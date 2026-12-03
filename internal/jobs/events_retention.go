@@ -12,10 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
 
-// eventsRetentionBatch bounds the rows one DELETE of the tracking attempts removes so a large
-// backlog never holds a long lock.
-const eventsRetentionBatch = 2000
-
 // PruneEventsArgs is the daily tick that deletes expired analytical Events
 // (ADR 0019).
 type PruneEventsArgs struct{}
@@ -64,5 +60,5 @@ func NewPruneTrackingAttemptsWorker(client *ent.Client, now func() time.Time) *P
 }
 
 func (w *PruneTrackingAttemptsWorker) Work(ctx context.Context, _ *river.Job[PruneTrackingAttemptsArgs]) error {
-	return events.PruneAttempts(ctx, w.client, w.now(), eventsRetentionBatch)
+	return events.PruneAttempts(ctx, w.client, w.now(), eventretention.Batch)
 }

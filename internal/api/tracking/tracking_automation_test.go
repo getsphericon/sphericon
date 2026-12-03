@@ -68,7 +68,7 @@ func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 	require.NotEmpty(t, page.Items)
 	click := page.Items[0].Properties.Value // the newest
 	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationWelcomeSeriesID)+`"`, string(click[systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationWelcomeSeriesVersionID)+`"`, string(click[systemevent.AutomationVersionIDProperty]))
+	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
 	assert.JSONEq(t, `"8cdd0b49-43f8-527f-8de5-aa77c9a36138"`, string(click[systemevent.AutomationStepIDProperty]), "the welcome email's Step")
 }
 

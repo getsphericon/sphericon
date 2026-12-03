@@ -90,6 +90,8 @@ const (
 	FieldAutomationRunID = "automation_run_id"
 	// FieldAutomationVersionID holds the string denoting the automation_version_id field in the database.
 	FieldAutomationVersionID = "automation_version_id"
+	// FieldAutomationVersionNumber holds the string denoting the automation_version_number field in the database.
+	FieldAutomationVersionNumber = "automation_version_number"
 	// FieldAutomationStepID holds the string denoting the automation_step_id field in the database.
 	FieldAutomationStepID = "automation_step_id"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
@@ -244,6 +246,7 @@ var Columns = []string{
 	FieldAutomationID,
 	FieldAutomationRunID,
 	FieldAutomationVersionID,
+	FieldAutomationVersionNumber,
 	FieldAutomationStepID,
 	FieldIntegrationID,
 	FieldTemplateID,
@@ -573,6 +576,11 @@ func ByAutomationRunID(opts ...sql.OrderTermOption) OrderOption {
 // ByAutomationVersionID orders the results by the automation_version_id field.
 func ByAutomationVersionID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAutomationVersionID, opts...).ToFunc()
+}
+
+// ByAutomationVersionNumber orders the results by the automation_version_number field.
+func ByAutomationVersionNumber(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutomationVersionNumber, opts...).ToFunc()
 }
 
 // ByAutomationStepID orders the results by the automation_step_id field.

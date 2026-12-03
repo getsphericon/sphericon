@@ -18,7 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-// Batch bounds the rows one DELETE removes, so a large backlog never holds a long lock.
+// Batch bounds the rows one DELETE removes, so a large backlog never holds a long lock: Event
+// retention's, and that of every prune that runs by its window or beside it (the tracking attempts,
+// the skipped entries, the frequency counts).
 const Batch = 2000
 
 // UseCase is Event retention over the raw client.
@@ -45,26 +47,25 @@ type Pruned struct {
 
 // Prune deletes what is past the window. It is idempotent: a rerun finds nothing left to delete.
 func (u *UseCase) Prune(ctx context.Context) (Pruned, error) {
-	var p Pruned
 	if u.retention <= 0 {
-		return p, nil
+		return Pruned{}, nil
 	}
 	now := u.now()
-	var err error
-	if p.Events, err = events.PruneEvents(ctx, u.client, u.retention, u.batch, now); err != nil {
-		return p, err
+	evs, err := events.PruneEvents(ctx, u.client, u.retention, u.batch, now)
+	if err != nil {
+		return Pruned{Events: evs}, err
 	}
-	if p.Receipts, err = events.PruneReceipts(ctx, u.client, u.retention, u.batch, now); err != nil {
-		return p, err
+	receipts, err := events.PruneReceipts(ctx, u.client, u.retention, u.batch, now)
+	if err != nil {
+		return Pruned{Events: evs, Receipts: receipts}, err
 	}
-	if p.Firings, err = u.rules.PruneFirings(ctx, u.client, u.retention, u.batch); err != nil {
-		return p, err
+	firings, err := u.rules.PruneFirings(ctx, u.client, u.retention, u.batch)
+	if err != nil {
+		return Pruned{Events: evs, Receipts: receipts, Firings: firings}, err
 	}
 	// Last, by the cutoff the Events were pruned by: every Event that names a tombstone's message was
 	// stored before the tombstone.
 	in := outboundmessagesunchecked.TombstonePrune{Before: now.Add(-u.retention), Batch: u.batch}
-	if p.Tombstones, err = u.messages.PruneTombstones(ctx, u.client, in); err != nil {
-		return p, err
-	}
-	return p, nil
+	tombstones, err := u.messages.PruneTombstones(ctx, u.client, in)
+	return Pruned{Events: evs, Receipts: receipts, Firings: firings, Tombstones: tombstones}, err
 }

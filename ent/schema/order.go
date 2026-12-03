@@ -18,17 +18,18 @@ type Order struct {
 }
 
 // Annotations checks the credit (at most one of the Broadcast and the Automation, and the click time
-// and the clicked message exactly when one is set; the clicked message's version and Step id exactly
-// when the Automation is, so its per-Step revenue sums to its whole, ADR 0191) and the currency's
-// form.
+// and the clicked message exactly when one is set; of the clicked message's send, its version and
+// Step id exactly when the Automation is, so its per-Step revenue sums to its whole, and its send
+// time only on a credit, ADR 0191) and the currency's form.
 func (Order) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		WithFormatCheck(entsql.Annotation{Table: "orders", Checks: map[string]string{
 			"orders_credit_check": "(broadcast_id IS NULL OR automation_id IS NULL) AND " +
 				"(credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND " +
 				"(credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-			"orders_credited_step_check": "(credited_version_id IS NULL) = (automation_id IS NULL) AND " +
-				"(credited_step_id IS NULL) = (automation_id IS NULL)",
+			"orders_credited_send_check": "(credited_version_id IS NULL) = (automation_id IS NULL) AND " +
+				"(credited_step_id IS NULL) = (automation_id IS NULL) AND " +
+				"(credited_sent_at IS NULL OR credited_message_id IS NOT NULL)",
 		}}, "currency", currencyPattern),
 	}
 }
@@ -94,6 +95,14 @@ func (Order) Fields() []ent.Field {
 			Nillable(),
 		field.String("credited_step_id").
 			GoType(automationstep.ID("")).
+			Optional().
+			Nillable(),
+		// When the clicked message was sent, copied from the message when the credit is set while it
+		// is kept, so the Revenue per recipient of a send cohort selects its credits by it (ADR 0191).
+		// Null on a credit set after message retention deleted the message (ADR 0143), which no
+		// cohort counts, as the cohort's tracked messages are its live ones.
+		field.Time("credited_sent_at").
+			Annotations(Attribute(reasonFact)).
 			Optional().
 			Nillable(),
 		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked

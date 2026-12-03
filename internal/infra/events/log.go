@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
 // The reads of the Event log (GLOSSARY): the bus owns the Events (ADR 0102), so the app and the
@@ -97,10 +98,10 @@ func OutboundMessageID(e *ent.Event) (int64, bool) {
 	return messageIDOf(e)
 }
 
-// ClickedMessageID is the Outbound message a click Event (ClickActions) was on, from the id the
+// ClickedMessageID is the Outbound message a click Event (systemevent.ClickActions) was on, from the id the
 // recorder stamped on it; false for any other Event and for a click that names none.
 func ClickedMessageID(e *ent.Event) (int64, bool) {
-	if !slices.Contains(ClickActions, e.Action) {
+	if !slices.Contains(systemevent.ClickActions, e.Action) {
 		return 0, false
 	}
 	return messageIDOf(e)

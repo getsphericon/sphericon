@@ -139,16 +139,11 @@ func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p Repor
 	if err != nil {
 		return Results{}, err
 	}
-	// The credits of both periods' cohorts: the messages sent from the previous period's start on.
-	credits, err := m.revenues.CohortCreditedToAutomation(ctx, s, id, prev.Since)
+	current, err := m.periodResultsOf(ctx, s, id, cur, byDay)
 	if err != nil {
 		return Results{}, err
 	}
-	current, err := m.periodResultsOf(ctx, s, id, cur, byDay, credits)
-	if err != nil {
-		return Results{}, err
-	}
-	previous, err := m.periodResultsOf(ctx, s, id, prev, byDay, credits)
+	previous, err := m.periodResultsOf(ctx, s, id, prev, byDay)
 	if err != nil {
 		return Results{}, err
 	}
@@ -219,8 +214,8 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 }
 
 // periodResultsOf sums the days of w and reads its average duration, its revenue and its send
-// cohort's Revenue per recipient from credits.
-func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts, credits orders.CohortCredits) (PeriodResults, error) {
+// cohort's Revenue per recipient.
+func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
 	out := PeriodResults{From: w.First(), To: w.Last()}
 	for _, day := range w.Dates {
 		out.plus(byDay[day])
@@ -246,20 +241,23 @@ func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w
 		d := time.Duration(math.Round(*avg[0].Seconds)) * time.Second
 		out.AverageDuration = &d
 	}
-	if out.Contacts, err = contactsBegun(ctx, s, id, w); err != nil {
+	contacts, err := contactsBegun(ctx, s, id, w)
+	if err != nil {
 		return PeriodResults{}, err
 	}
-	if out.Skipped, err = skippedIn(ctx, s, id, w); err != nil {
+	skipped, err := skippedIn(ctx, s, id, w)
+	if err != nil {
 		return PeriodResults{}, err
 	}
 	revenue, err := m.revenues.CreditedToAutomationsOver(ctx, s, w, id)
 	if err != nil {
 		return PeriodResults{}, err
 	}
-	out.Revenue = revenue.Of(id)
-	if out.RevenuePerRecipient, err = cohortPerRecipient(ctx, s, id, w, credits); err != nil {
+	perRecipient, err := m.cohortPerRecipient(ctx, s, id, w)
+	if err != nil {
 		return PeriodResults{}, err
 	}
+	out.Contacts, out.Skipped, out.Revenue, out.RevenuePerRecipient = contacts, skipped, revenue.Of(id), perRecipient
 	return out, nil
 }
 

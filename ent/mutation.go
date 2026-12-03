@@ -66928,6 +66928,7 @@ type OrderMutation struct {
 	credited_message_id            *int64
 	addcredited_message_id         *int64
 	credited_step_id               *automationstep.ID
+	credited_sent_at               *time.Time
 	credited_tracking_withdrawn_at *time.Time
 	clearedFields                  map[string]struct{}
 	workspace                      *int64
@@ -67596,6 +67597,55 @@ func (m *OrderMutation) ResetCreditedStepID() {
 	delete(m.clearedFields, order.FieldCreditedStepID)
 }
 
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (m *OrderMutation) SetCreditedSentAt(t time.Time) {
+	m.credited_sent_at = &t
+}
+
+// CreditedSentAt returns the value of the "credited_sent_at" field in the mutation.
+func (m *OrderMutation) CreditedSentAt() (r time.Time, exists bool) {
+	v := m.credited_sent_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedSentAt returns the old "credited_sent_at" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedSentAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedSentAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedSentAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedSentAt: %w", err)
+	}
+	return oldValue.CreditedSentAt, nil
+}
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (m *OrderMutation) ClearCreditedSentAt() {
+	m.credited_sent_at = nil
+	m.clearedFields[order.FieldCreditedSentAt] = struct{}{}
+}
+
+// CreditedSentAtCleared returns if the "credited_sent_at" field was cleared in this mutation.
+func (m *OrderMutation) CreditedSentAtCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedSentAt]
+	return ok
+}
+
+// ResetCreditedSentAt resets all changes to the "credited_sent_at" field.
+func (m *OrderMutation) ResetCreditedSentAt() {
+	m.credited_sent_at = nil
+	delete(m.clearedFields, order.FieldCreditedSentAt)
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (m *OrderMutation) SetCreditedTrackingWithdrawnAt(t time.Time) {
 	m.credited_tracking_withdrawn_at = &t
@@ -67868,7 +67918,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -67905,6 +67955,9 @@ func (m *OrderMutation) Fields() []string {
 	if m.credited_step_id != nil {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
+	if m.credited_sent_at != nil {
+		fields = append(fields, order.FieldCreditedSentAt)
+	}
 	if m.credited_tracking_withdrawn_at != nil {
 		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
 	}
@@ -67940,6 +67993,8 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.CreditedVersionID()
 	case order.FieldCreditedStepID:
 		return m.CreditedStepID()
+	case order.FieldCreditedSentAt:
+		return m.CreditedSentAt()
 	case order.FieldCreditedTrackingWithdrawnAt:
 		return m.CreditedTrackingWithdrawnAt()
 	}
@@ -67975,6 +68030,8 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreditedVersionID(ctx)
 	case order.FieldCreditedStepID:
 		return m.OldCreditedStepID(ctx)
+	case order.FieldCreditedSentAt:
+		return m.OldCreditedSentAt(ctx)
 	case order.FieldCreditedTrackingWithdrawnAt:
 		return m.OldCreditedTrackingWithdrawnAt(ctx)
 	}
@@ -68070,6 +68127,13 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreditedStepID(v)
 		return nil
+	case order.FieldCreditedSentAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedSentAt(v)
+		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -68143,6 +68207,9 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldCreditedStepID) {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
+	if m.FieldCleared(order.FieldCreditedSentAt) {
+		fields = append(fields, order.FieldCreditedSentAt)
+	}
 	if m.FieldCleared(order.FieldCreditedTrackingWithdrawnAt) {
 		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
 	}
@@ -68180,6 +68247,9 @@ func (m *OrderMutation) ClearField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ClearCreditedStepID()
+		return nil
+	case order.FieldCreditedSentAt:
+		m.ClearCreditedSentAt()
 		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		m.ClearCreditedTrackingWithdrawnAt()
@@ -68227,6 +68297,9 @@ func (m *OrderMutation) ResetField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ResetCreditedStepID()
+		return nil
+	case order.FieldCreditedSentAt:
+		m.ResetCreditedSentAt()
 		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		m.ResetCreditedTrackingWithdrawnAt()
@@ -69353,71 +69426,73 @@ func (m *OrderMovementMutation) ResetEdge(name string) error {
 // OutboundMessageMutation represents an operation that mutates the OutboundMessage nodes in the graph.
 type OutboundMessageMutation struct {
 	config
-	op                         Op
-	typ                        string
-	id                         *int64
-	created_at                 *time.Time
-	updated_at                 *time.Time
-	kind                       *outboundmessage.Kind
-	idempotency_key            *string
-	channel                    *channels.Channel
-	destination                *string
-	destinations               *[]string
-	appenddestinations         []string
-	sending_source             *string
-	sending_domain             *string
-	provider_message_id        *string
-	status                     *outboundmessage.Status
-	skipped_reason             *skipreason.Reason
-	failure                    *string
-	deferred_since             *time.Time
-	deferral_cause             *deferralcause.Cause
-	window_zones               *outboundmessage.WindowZones
-	claimed_at                 *time.Time
-	sent_at                    *time.Time
-	delivered_at               *time.Time
-	bounced_at                 *time.Time
-	complained_at              *time.Time
-	undelivered_at             *time.Time
-	undelivered_code           *string
-	opened_at                  *time.Time
-	clicked_at                 *time.Time
-	captured                   *bool
-	tracked                    *bool
-	tracking_decided_at        *time.Time
-	tracking_withdrawn_at      *time.Time
-	automation_step_id         *automationstep.ID
-	request_digest             *string
-	subject                    *string
-	app_origin                 *string
-	clearedFields              map[string]struct{}
-	workspace                  *int64
-	clearedworkspace           bool
-	tracked_links              map[int64]struct{}
-	removedtracked_links       map[int64]struct{}
-	clearedtracked_links       bool
-	frequency_counts           map[int64]struct{}
-	removedfrequency_counts    map[int64]struct{}
-	clearedfrequency_counts    bool
-	broadcast                  *int64
-	clearedbroadcast           bool
-	automation                 *int64
-	clearedautomation          bool
-	automation_version         *int64
-	clearedautomation_version  bool
-	integration                *int64
-	clearedintegration         bool
-	broadcast_recipient        *int64
-	clearedbroadcast_recipient bool
-	automation_run             *int64
-	clearedautomation_run      bool
-	contact                    *int64
-	clearedcontact             bool
-	template                   *int64
-	clearedtemplate            bool
-	done                       bool
-	oldValue                   func(context.Context) (*OutboundMessage, error)
-	predicates                 []predicate.OutboundMessage
+	op                           Op
+	typ                          string
+	id                           *int64
+	created_at                   *time.Time
+	updated_at                   *time.Time
+	kind                         *outboundmessage.Kind
+	idempotency_key              *string
+	channel                      *channels.Channel
+	destination                  *string
+	destinations                 *[]string
+	appenddestinations           []string
+	sending_source               *string
+	sending_domain               *string
+	provider_message_id          *string
+	status                       *outboundmessage.Status
+	skipped_reason               *skipreason.Reason
+	failure                      *string
+	deferred_since               *time.Time
+	deferral_cause               *deferralcause.Cause
+	window_zones                 *outboundmessage.WindowZones
+	claimed_at                   *time.Time
+	sent_at                      *time.Time
+	delivered_at                 *time.Time
+	bounced_at                   *time.Time
+	complained_at                *time.Time
+	undelivered_at               *time.Time
+	undelivered_code             *string
+	opened_at                    *time.Time
+	clicked_at                   *time.Time
+	captured                     *bool
+	tracked                      *bool
+	tracking_decided_at          *time.Time
+	tracking_withdrawn_at        *time.Time
+	automation_version_number    *int
+	addautomation_version_number *int
+	automation_step_id           *automationstep.ID
+	request_digest               *string
+	subject                      *string
+	app_origin                   *string
+	clearedFields                map[string]struct{}
+	workspace                    *int64
+	clearedworkspace             bool
+	tracked_links                map[int64]struct{}
+	removedtracked_links         map[int64]struct{}
+	clearedtracked_links         bool
+	frequency_counts             map[int64]struct{}
+	removedfrequency_counts      map[int64]struct{}
+	clearedfrequency_counts      bool
+	broadcast                    *int64
+	clearedbroadcast             bool
+	automation                   *int64
+	clearedautomation            bool
+	automation_version           *int64
+	clearedautomation_version    bool
+	integration                  *int64
+	clearedintegration           bool
+	broadcast_recipient          *int64
+	clearedbroadcast_recipient   bool
+	automation_run               *int64
+	clearedautomation_run        bool
+	contact                      *int64
+	clearedcontact               bool
+	template                     *int64
+	clearedtemplate              bool
+	done                         bool
+	oldValue                     func(context.Context) (*OutboundMessage, error)
+	predicates                   []predicate.OutboundMessage
 }
 
 var _ ent.Mutation = (*OutboundMessageMutation)(nil)
@@ -71161,6 +71236,76 @@ func (m *OutboundMessageMutation) ResetAutomationVersionID() {
 	delete(m.clearedFields, outboundmessage.FieldAutomationVersionID)
 }
 
+// SetAutomationVersionNumber sets the "automation_version_number" field.
+func (m *OutboundMessageMutation) SetAutomationVersionNumber(i int) {
+	m.automation_version_number = &i
+	m.addautomation_version_number = nil
+}
+
+// AutomationVersionNumber returns the value of the "automation_version_number" field in the mutation.
+func (m *OutboundMessageMutation) AutomationVersionNumber() (r int, exists bool) {
+	v := m.automation_version_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutomationVersionNumber returns the old "automation_version_number" field's value of the OutboundMessage entity.
+// If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OutboundMessageMutation) OldAutomationVersionNumber(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationVersionNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutomationVersionNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationVersionNumber: %w", err)
+	}
+	return oldValue.AutomationVersionNumber, nil
+}
+
+// AddAutomationVersionNumber adds i to the "automation_version_number" field.
+func (m *OutboundMessageMutation) AddAutomationVersionNumber(i int) {
+	if m.addautomation_version_number != nil {
+		*m.addautomation_version_number += i
+	} else {
+		m.addautomation_version_number = &i
+	}
+}
+
+// AddedAutomationVersionNumber returns the value that was added to the "automation_version_number" field in this mutation.
+func (m *OutboundMessageMutation) AddedAutomationVersionNumber() (r int, exists bool) {
+	v := m.addautomation_version_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAutomationVersionNumber clears the value of the "automation_version_number" field.
+func (m *OutboundMessageMutation) ClearAutomationVersionNumber() {
+	m.automation_version_number = nil
+	m.addautomation_version_number = nil
+	m.clearedFields[outboundmessage.FieldAutomationVersionNumber] = struct{}{}
+}
+
+// AutomationVersionNumberCleared returns if the "automation_version_number" field was cleared in this mutation.
+func (m *OutboundMessageMutation) AutomationVersionNumberCleared() bool {
+	_, ok := m.clearedFields[outboundmessage.FieldAutomationVersionNumber]
+	return ok
+}
+
+// ResetAutomationVersionNumber resets all changes to the "automation_version_number" field.
+func (m *OutboundMessageMutation) ResetAutomationVersionNumber() {
+	m.automation_version_number = nil
+	m.addautomation_version_number = nil
+	delete(m.clearedFields, outboundmessage.FieldAutomationVersionNumber)
+}
+
 // SetAutomationStepID sets the "automation_step_id" field.
 func (m *OutboundMessageMutation) SetAutomationStepID(a automationstep.ID) {
 	m.automation_step_id = &a
@@ -71840,7 +71985,7 @@ func (m *OutboundMessageMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OutboundMessageMutation) Fields() []string {
-	fields := make([]string, 0, 42)
+	fields := make([]string, 0, 43)
 	if m.created_at != nil {
 		fields = append(fields, outboundmessage.FieldCreatedAt)
 	}
@@ -71949,6 +72094,9 @@ func (m *OutboundMessageMutation) Fields() []string {
 	if m.automation_version != nil {
 		fields = append(fields, outboundmessage.FieldAutomationVersionID)
 	}
+	if m.automation_version_number != nil {
+		fields = append(fields, outboundmessage.FieldAutomationVersionNumber)
+	}
 	if m.automation_step_id != nil {
 		fields = append(fields, outboundmessage.FieldAutomationStepID)
 	}
@@ -72047,6 +72195,8 @@ func (m *OutboundMessageMutation) Field(name string) (ent.Value, bool) {
 		return m.AutomationRunID()
 	case outboundmessage.FieldAutomationVersionID:
 		return m.AutomationVersionID()
+	case outboundmessage.FieldAutomationVersionNumber:
+		return m.AutomationVersionNumber()
 	case outboundmessage.FieldAutomationStepID:
 		return m.AutomationStepID()
 	case outboundmessage.FieldIntegrationID:
@@ -72140,6 +72290,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldAutomationRunID(ctx)
 	case outboundmessage.FieldAutomationVersionID:
 		return m.OldAutomationVersionID(ctx)
+	case outboundmessage.FieldAutomationVersionNumber:
+		return m.OldAutomationVersionNumber(ctx)
 	case outboundmessage.FieldAutomationStepID:
 		return m.OldAutomationStepID(ctx)
 	case outboundmessage.FieldIntegrationID:
@@ -72413,6 +72565,13 @@ func (m *OutboundMessageMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAutomationVersionID(v)
 		return nil
+	case outboundmessage.FieldAutomationVersionNumber:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutomationVersionNumber(v)
+		return nil
 	case outboundmessage.FieldAutomationStepID:
 		v, ok := value.(automationstep.ID)
 		if !ok {
@@ -72463,6 +72622,9 @@ func (m *OutboundMessageMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *OutboundMessageMutation) AddedFields() []string {
 	var fields []string
+	if m.addautomation_version_number != nil {
+		fields = append(fields, outboundmessage.FieldAutomationVersionNumber)
+	}
 	return fields
 }
 
@@ -72471,6 +72633,8 @@ func (m *OutboundMessageMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *OutboundMessageMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case outboundmessage.FieldAutomationVersionNumber:
+		return m.AddedAutomationVersionNumber()
 	}
 	return nil, false
 }
@@ -72480,6 +72644,13 @@ func (m *OutboundMessageMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *OutboundMessageMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case outboundmessage.FieldAutomationVersionNumber:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAutomationVersionNumber(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage numeric field %s", name)
 }
@@ -72562,6 +72733,9 @@ func (m *OutboundMessageMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(outboundmessage.FieldAutomationVersionID) {
 		fields = append(fields, outboundmessage.FieldAutomationVersionID)
+	}
+	if m.FieldCleared(outboundmessage.FieldAutomationVersionNumber) {
+		fields = append(fields, outboundmessage.FieldAutomationVersionNumber)
 	}
 	if m.FieldCleared(outboundmessage.FieldAutomationStepID) {
 		fields = append(fields, outboundmessage.FieldAutomationStepID)
@@ -72669,6 +72843,9 @@ func (m *OutboundMessageMutation) ClearField(name string) error {
 		return nil
 	case outboundmessage.FieldAutomationVersionID:
 		m.ClearAutomationVersionID()
+		return nil
+	case outboundmessage.FieldAutomationVersionNumber:
+		m.ClearAutomationVersionNumber()
 		return nil
 	case outboundmessage.FieldAutomationStepID:
 		m.ClearAutomationStepID()
@@ -72803,6 +72980,9 @@ func (m *OutboundMessageMutation) ResetField(name string) error {
 		return nil
 	case outboundmessage.FieldAutomationVersionID:
 		m.ResetAutomationVersionID()
+		return nil
+	case outboundmessage.FieldAutomationVersionNumber:
+		m.ResetAutomationVersionNumber()
 		return nil
 	case outboundmessage.FieldAutomationStepID:
 		m.ResetAutomationStepID()

@@ -265,9 +265,8 @@ type LinkClick struct {
 	OutboundMessageID int64     `json:"outboundMessageId"`
 	Machine           bool      `json:"machine,omitempty"`
 	DedupID           string    `json:"dedupId,omitempty"`
-	// The version and the Step id of the Automation message, as EmailEngagement's.
-	AutomationVersionID int64             `json:"automationVersionId,omitempty"`
-	AutomationStepID    automationstep.ID `json:"automationStepId,omitempty"`
+	// The version and the Step of the Automation message, as EmailEngagement's.
+	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
 }
 
 // project is the click's Event row, as the action names it.
@@ -276,12 +275,12 @@ func (e *LinkClick) project(action string) Projection {
 	setNonZero(props, "integrationId", e.IntegrationID)
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)
-	setAutomationStep(props, e.AutomationVersionID, e.AutomationStepID)
+	step := setAutomationStep(props, e.AutomationStep)
 	setNonZero(props, MachineProperty, e.Machine)
 	return Projection{
 		OccurredAt: e.ObservedAt,
 		Action:     action, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, AutomationVersionID: e.AutomationVersionID, AutomationStepID: e.AutomationStepID,
+		AutomationID: e.AutomationID, AutomationStep: step,
 		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Properties: props,
 	}
 }

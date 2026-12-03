@@ -140,7 +140,7 @@ func TestAClickOfAnAutomationTelegramMessageNamesItsVersionAndStep(t *testing.T)
 	require.Len(t, page.Items, 1)
 	click := page.Items[0].Properties.Value
 	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationJobsTelegramLinkAndButtonID)+`"`, string(click[systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, `"`+publicid.Encode(fixtures.AutomationJobsTelegramLinkAndButtonVersionID)+`"`, string(click[systemevent.AutomationVersionIDProperty]))
+	assert.JSONEq(t, `1`, string(click[systemevent.AutomationVersionProperty]), "the version by its number")
 	assert.JSONEq(t, `"c8fc3bb4-c049-5b2f-882e-a269977ee912"`, string(click[systemevent.AutomationStepIDProperty]), "the Telegram Step")
 }
 

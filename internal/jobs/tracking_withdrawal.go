@@ -92,7 +92,7 @@ func NewWithdrawUngrantedWorker(client *ent.Client, withdrawal *trackingwithdraw
 }
 
 func (w *WithdrawUngrantedWorker) Work(ctx context.Context, job *river.Job[outboundmessages.WithdrawUngrantedArgs]) error {
-	got, err := w.withdrawal.WithdrawUngranted(ctx, w.ent.Scoped(job.Args.WorkspaceID), outboundmessages.UngrantedWithdrawal{
+	got, err := w.withdrawal.WithdrawUngranted(ctx, w.ent.Scoped(job.Args.WorkspaceID), trackingwithdrawal.Ungranted{
 		Before: job.Args.Before, After: job.Args.After,
 		Limit: outboundmessages.UngrantedBatch, Batches: outboundmessages.UngrantedBudget,
 	})

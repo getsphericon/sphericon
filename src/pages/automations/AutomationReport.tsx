@@ -22,7 +22,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+import { formatMessageRevenue } from '../../utils/messageRevenue.tsx'
 import { SkippedEntriesLink } from './SkippedEntries.tsx'
 import { reportedStepLabel } from './stepLabel.ts'
 

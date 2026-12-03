@@ -12,7 +12,6 @@ import { EventActionName } from '../../components/EventActionName.tsx'
 import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
@@ -35,7 +34,7 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { getApiErrorMessage, isPostalAddressRequiredError } from '../../utils/apiErrors.ts'
-import { messageRevenueCells } from '../../utils/messageRevenue.ts'
+import { messageRevenueCells } from '../../utils/messageRevenue.tsx'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -384,24 +383,19 @@ export function AutomationsListPage() {
             accessor: 'orders',
             title: t(($) => $.messageRevenue.orders),
             textAlign: 'right',
-            render: (record) => messageRevenueCells(record.revenue, locale).orders,
+            render: (record) => messageRevenueCells(record, locale).orders,
           },
           {
             accessor: 'revenue',
             title: t(($) => $.messageRevenue.revenue),
             textAlign: 'right',
-            render: (record) => messageRevenueCells(record.revenue, locale).revenue,
+            render: (record) => messageRevenueCells(record, locale).revenue,
           },
           {
             accessor: 'revenuePerRecipient',
             title: t(($) => $.messageRevenue.perRecipient),
             textAlign: 'right',
-            render: (record) =>
-              record.revenuePerRecipient === undefined ? (
-                '-'
-              ) : (
-                <RevenuePerRecipientFigure figure={record.revenuePerRecipient} />
-              ),
+            render: (record) => messageRevenueCells(record, locale).perRecipient,
           },
           {
             accessor: SiteAutomationsSort.CREATED_AT,

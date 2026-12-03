@@ -42,21 +42,12 @@ type WithdrawUngrantedArgs struct {
 
 func (WithdrawUngrantedArgs) Kind() string { return "tracking_withdrawal_ungranted" }
 
-// UngrantedWithdrawal is a run of the withdrawal by the default: the messages created up to Before,
-// after the message id After, in up to Batches transactions of Limit messages (a batch,
-// WithdrawUngrantedIn, reads all but Batches).
-type UngrantedWithdrawal struct {
-	Before  time.Time
-	After   int64
-	Limit   int
-	Batches int
-}
-
-// WithdrawalProgress is how far a withdrawal got: the last message id it reached, and whether
-// messages may be left after it.
-type WithdrawalProgress struct {
-	Last int64
-	More bool
+// UngrantedPage is one batch of the withdrawal by the default: up to Limit messages created up to
+// Before, after the message id After.
+type UngrantedPage struct {
+	Before time.Time
+	After  int64
+	Limit  int
 }
 
 // WithdrawUngrantedIn is one batch of the withdrawal by the default (the use case
@@ -68,7 +59,7 @@ type WithdrawalProgress struct {
 // reads the default then. The consent is read as it stands now: a Destination granted before the
 // withdrawal reaches its messages keeps them tracked, and one granted after gets nothing back. It
 // returns the messages it withdrew, in id order; fewer than in.Limit means none is left.
-func (m *Module) WithdrawUngrantedIn(ctx context.Context, ts *ent.Scoped, in UngrantedWithdrawal) ([]*ent.OutboundMessage, error) {
+func (m *Module) WithdrawUngrantedIn(ctx context.Context, ts *ent.Scoped, in UngrantedPage) ([]*ent.OutboundMessage, error) {
 	return m.WithdrawTracking(ctx, ts, WithdrawalBatch{
 		Messages: outboundmessage.And(TrackedMessages(),
 			outboundmessage.CreatedAtLTE(in.Before), m.ungranted()),

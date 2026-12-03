@@ -46,19 +46,19 @@ func (BroadcastRef) mode() eligibility.Mode {
 	return eligibility.Marketing(eligibility.SourceBroadcasts)
 }
 
-// AutomationRef is the message of an Automation's send Step: the version and the Step id that sent
-// it (ADR 0122), and the run, 0 for none.
+// AutomationRef is the message of an Automation's send Step: the version, by its row and by its
+// number, and the Step id that sent it (ADR 0122), and the run, 0 for none.
 type AutomationRef struct {
 	AutomationID int64
-	VersionID    int64
+	Step         automationstep.Sent
 	RunID        int64
-	StepID       automationstep.ID
 }
 
 func (AutomationRef) Kind() outboundmessage.Kind { return outboundmessage.KindAutomation }
 
 func (r AutomationRef) stamp(c *ent.OutboundMessageScopedCreate) {
-	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.VersionID).SetAutomationStepID(r.StepID)
+	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.Step.VersionID).
+		SetAutomationVersionNumber(r.Step.Version).SetAutomationStepID(r.Step.StepID)
 	if r.RunID != 0 {
 		c.SetAutomationRunID(r.RunID)
 	}
@@ -69,6 +69,20 @@ func (r AutomationRef) owners() (broadcastID, automationID int64) { return 0, r.
 // mode: each Automation is its own Sending source.
 func (r AutomationRef) mode() eligibility.Mode {
 	return eligibility.Marketing(eligibility.AutomationSource(r.AutomationID))
+}
+
+// SentStep is the version and the Step that sent an Automation's message, as AutomationRef stamped
+// them, and nil for any other message: the provenance check sets all of them on an Automation
+// message and none on another.
+func SentStep(msg *ent.OutboundMessage) *automationstep.Sent {
+	if msg.Kind != outboundmessage.KindAutomation || msg.AutomationVersionID == nil ||
+		msg.AutomationVersionNumber == nil || msg.AutomationStepID == nil {
+		return nil
+	}
+	return &automationstep.Sent{
+		VersionStep: automationstep.VersionStep{VersionID: *msg.AutomationVersionID, StepID: *msg.AutomationStepID},
+		Version:     *msg.AutomationVersionNumber,
+	}
 }
 
 // TransactionalRef is a Transactional message, of the Template it referenced (0 for none).

@@ -156,11 +156,10 @@ type Projection struct {
 	// An author filters a Trigger by it to leave the Automation's own Events out; the cycle guard
 	// reads the chain (Envelope.Automations), not this (ADR 0053 as amended, ADR 0127).
 	AutomationID int64
-	// AutomationVersionID and AutomationStepID are the version and the Step id of the Automation
-	// message the Event is about (→ events.automation_version_id, events.automation_step_id,
-	// ADR 0122), zero for any other Event.
-	AutomationVersionID int64
-	AutomationStepID    automationstep.ID
+	// AutomationStep is the version and the Step id of the Automation message an open or a click
+	// is about (→ events.automation_version_id, events.automation_step_id, ADR 0122), nil for any
+	// other Event.
+	AutomationStep *automationstep.VersionStep
 	// BroadcastID is the Broadcast whose email the Event came from (→ events.broadcast_id), 0 for
 	// any other Event.
 	BroadcastID int64
@@ -224,11 +223,16 @@ func setNonZero[T comparable](props map[string]any, key string, v T) {
 	}
 }
 
-// setAutomationStep names on an Event's properties the version and the Step id of the Automation
-// message it is about (ADR 0122): none for any other message.
-func setAutomationStep(props map[string]any, versionID int64, stepID automationstep.ID) {
-	setNonZero(props, systemevent.AutomationVersionIDProperty, versionID)
-	setNonZero(props, systemevent.AutomationStepIDProperty, string(stepID))
+// setAutomationStep names on an Event's properties the version, by its number, and the Step id of
+// the Automation message it is about (ADR 0122), and returns the version and Step its row keeps:
+// none for any other message.
+func setAutomationStep(props map[string]any, sent *automationstep.Sent) *automationstep.VersionStep {
+	if sent == nil {
+		return nil
+	}
+	props[systemevent.AutomationVersionProperty] = sent.Version
+	props[systemevent.AutomationStepIDProperty] = string(sent.StepID)
+	return &sent.VersionStep
 }
 
 // IsUnprojected reports whether name is the bus type of events that are not Projected (an Audit
@@ -466,11 +470,10 @@ type EmailEngagement struct {
 	AutomationID      int64  `json:"automationId,omitempty"`
 	OutboundMessageID int64  `json:"outboundMessageId,omitempty"`
 	ProviderMessageID string `json:"providerMessageId,omitempty"`
-	// The version and the Step id of the Automation message an open or a click is about (ADR 0122),
+	// The version and the Step of the Automation message an open or a click is about (ADR 0122),
 	// as the message holds them: a credit the click earns names its Step after message retention
 	// deleted the message (ADR 0191).
-	AutomationVersionID int64             `json:"automationVersionId,omitempty"`
-	AutomationStepID    automationstep.ID `json:"automationStepId,omitempty"`
+	AutomationStep *automationstep.Sent `json:"automationStep,omitempty"`
 	// Captured is set when the send went through a sender that delivers nowhere outside (a
 	// Test inbox): Activity says "captured, not delivered".
 	Captured bool `json:"captured,omitempty"`
@@ -494,7 +497,7 @@ func (e *EmailEngagement) Project() Projection {
 	setNonZero(props, "sendingDomain", e.SendingDomain)
 	setNonZero(props, "providerMessageId", e.ProviderMessageID)
 	setNonZero(props, "automationId", e.AutomationID)
-	setAutomationStep(props, e.AutomationVersionID, e.AutomationStepID)
+	step := setAutomationStep(props, e.AutomationStep)
 	setNonZero(props, outboundMessageIDProperty, e.OutboundMessageID)
 	setNonZero(props, CapturedProperty, e.Captured)
 	setNonZero(props, MachineProperty, e.Machine)
@@ -502,7 +505,7 @@ func (e *EmailEngagement) Project() Projection {
 	return Projection{
 		OccurredAt: e.ObservedAt,
 		Subject:    e.Email, Action: e.Action, Email: e.Email, Properties: props, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, AutomationVersionID: e.AutomationVersionID, AutomationStepID: e.AutomationStepID,
+		AutomationID: e.AutomationID, AutomationStep: step,
 		BroadcastID: e.BroadcastID, URL: e.URL, Machine: e.Machine, Captured: e.Captured,
 	}
 }

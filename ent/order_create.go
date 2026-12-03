@@ -173,6 +173,20 @@ func (_c *OrderCreate) SetNillableCreditedStepID(v *automationstep.ID) *OrderCre
 	return _c
 }
 
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (_c *OrderCreate) SetCreditedSentAt(v time.Time) *OrderCreate {
+	_c.mutation.SetCreditedSentAt(v)
+	return _c
+}
+
+// SetNillableCreditedSentAt sets the "credited_sent_at" field if the given value is not nil.
+func (_c *OrderCreate) SetNillableCreditedSentAt(v *time.Time) *OrderCreate {
+	if v != nil {
+		_c.SetCreditedSentAt(*v)
+	}
+	return _c
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_c *OrderCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderCreate {
 	_c.mutation.SetCreditedTrackingWithdrawnAt(v)
@@ -368,6 +382,10 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CreditedStepID(); ok {
 		_spec.SetField(order.FieldCreditedStepID, field.TypeString, value)
 		_node.CreditedStepID = &value
+	}
+	if value, ok := _c.mutation.CreditedSentAt(); ok {
+		_spec.SetField(order.FieldCreditedSentAt, field.TypeTime, value)
+		_node.CreditedSentAt = &value
 	}
 	if value, ok := _c.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
@@ -682,6 +700,24 @@ func (u *OrderUpsert) ClearCreditedStepID() *OrderUpsert {
 	return u
 }
 
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (u *OrderUpsert) SetCreditedSentAt(v time.Time) *OrderUpsert {
+	u.Set(order.FieldCreditedSentAt, v)
+	return u
+}
+
+// UpdateCreditedSentAt sets the "credited_sent_at" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateCreditedSentAt() *OrderUpsert {
+	u.SetExcluded(order.FieldCreditedSentAt)
+	return u
+}
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (u *OrderUpsert) ClearCreditedSentAt() *OrderUpsert {
+	u.SetNull(order.FieldCreditedSentAt)
+	return u
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (u *OrderUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpsert {
 	u.Set(order.FieldCreditedTrackingWithdrawnAt, v)
@@ -936,6 +972,27 @@ func (u *OrderUpsertOne) UpdateCreditedStepID() *OrderUpsertOne {
 func (u *OrderUpsertOne) ClearCreditedStepID() *OrderUpsertOne {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearCreditedStepID()
+	})
+}
+
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (u *OrderUpsertOne) SetCreditedSentAt(v time.Time) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedSentAt(v)
+	})
+}
+
+// UpdateCreditedSentAt sets the "credited_sent_at" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateCreditedSentAt() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedSentAt()
+	})
+}
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (u *OrderUpsertOne) ClearCreditedSentAt() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedSentAt()
 	})
 }
 
@@ -1362,6 +1419,27 @@ func (u *OrderUpsertBulk) UpdateCreditedStepID() *OrderUpsertBulk {
 func (u *OrderUpsertBulk) ClearCreditedStepID() *OrderUpsertBulk {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearCreditedStepID()
+	})
+}
+
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (u *OrderUpsertBulk) SetCreditedSentAt(v time.Time) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedSentAt(v)
+	})
+}
+
+// UpdateCreditedSentAt sets the "credited_sent_at" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateCreditedSentAt() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedSentAt()
+	})
+}
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (u *OrderUpsertBulk) ClearCreditedSentAt() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedSentAt()
 	})
 }
 

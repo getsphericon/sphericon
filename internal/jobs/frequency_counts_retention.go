@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 )
 
 // PruneFrequencyCountsArgs is the daily tick that deletes the count rows of the Frequency cap older
@@ -31,7 +32,7 @@ func NewPruneFrequencyCountsWorker(module *frequencycap.Module, client *ent.Clie
 }
 
 func (w *PruneFrequencyCountsWorker) Work(ctx context.Context, _ *river.Job[PruneFrequencyCountsArgs]) error {
-	deleted, err := w.caps.Prune(ctx, w.ent, eventsRetentionBatch)
+	deleted, err := w.caps.Prune(ctx, w.ent, eventretention.Batch)
 	if err != nil {
 		return err
 	}

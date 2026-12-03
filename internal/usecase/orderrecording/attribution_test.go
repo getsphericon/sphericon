@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -214,7 +213,7 @@ func TestAnOrderSkipsAClickWithdrawnByTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.EmporiumID)
 	withdrawal := testhelper.Module[*trackingwithdrawal.UseCase](env)
-	progress, err := withdrawal.WithdrawUngranted(t.Context(), s, outboundmessages.UngrantedWithdrawal{
+	progress, err := withdrawal.WithdrawUngranted(t.Context(), s, trackingwithdrawal.Ungranted{
 		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
 	})
 	require.NoError(t, err)

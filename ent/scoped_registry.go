@@ -3043,6 +3043,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.CreditedStepID != nil {
 					b.SetCreditedStepID(*src.CreditedStepID)
 				}
+				if src.CreditedSentAt != nil {
+					b.SetCreditedSentAt(*src.CreditedSentAt)
+				}
 				if src.CreditedTrackingWithdrawnAt != nil {
 					b.SetCreditedTrackingWithdrawnAt(*src.CreditedTrackingWithdrawnAt)
 				}
@@ -3243,6 +3246,9 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.AutomationVersionID != nil {
 					b.SetAutomationVersionID(remap("AutomationVersion", *src.AutomationVersionID))
+				}
+				if src.AutomationVersionNumber != nil {
+					b.SetAutomationVersionNumber(*src.AutomationVersionNumber)
 				}
 				if src.AutomationStepID != nil {
 					b.SetAutomationStepID(*src.AutomationStepID)

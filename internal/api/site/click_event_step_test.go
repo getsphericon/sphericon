@@ -15,8 +15,9 @@ import (
 )
 
 // A click Event names what sent the message it is about (ADR 0191): an Automation's text names the
-// Automation, the version and the Step id that sent it, as the Event resource shows them; a
-// Broadcast's text names the Broadcast and neither of the others.
+// Automation, the version by its number (as the contract names a version) and the Step id that sent
+// it, as the Event resource shows them; a Broadcast's text names the Broadcast and neither of the
+// others.
 
 // lacunaCartStep is the Step of the cart Automation's version that texts the cart
 // (fixtures/automation_versions.yml, AutomationLacunaSmsCartVersion).
@@ -65,7 +66,7 @@ func TestAClickOfAnAutomationTextNamesItsVersionAndStep(t *testing.T) {
 	exported := exportedTextClickOf(t, env, fixtures.ContactLacunaBeaID)
 
 	assert.JSONEq(t, quoted(publicid.Encode(fixtures.AutomationLacunaSmsCartID)), string(listed[systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, quoted(publicid.Encode(fixtures.AutomationLacunaSmsCartVersionID)), string(listed[systemevent.AutomationVersionIDProperty]))
+	assert.JSONEq(t, `1`, string(listed[systemevent.AutomationVersionProperty]), "the version by its number")
 	assert.JSONEq(t, quoted(lacunaCartStep), string(listed[systemevent.AutomationStepIDProperty]))
 	assert.Equal(t, listed, exported, "the export shows the Event as the list does")
 }
@@ -78,6 +79,6 @@ func TestAClickOfABroadcastTextNamesNoVersionOrStep(t *testing.T) {
 	click := textClickOf(t, env, fixtures.ContactLacunaBeaID)
 
 	assert.JSONEq(t, quoted(publicid.Encode(fixtures.BroadcastLacunaSmsOfferID)), string(click[systemevent.BroadcastIDProperty]))
-	assert.NotContains(t, lo.Keys(click), systemevent.AutomationVersionIDProperty)
+	assert.NotContains(t, lo.Keys(click), systemevent.AutomationVersionProperty)
 	assert.NotContains(t, lo.Keys(click), systemevent.AutomationStepIDProperty)
 }

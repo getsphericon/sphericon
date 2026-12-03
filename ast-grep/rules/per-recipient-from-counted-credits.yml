@@ -1,7 +1,7 @@
 id: per-recipient-from-counted-credits
 language: Go
 severity: error
-message: "rule 6: a per-recipient amount (orders.Counted, orders.PerRecipient or orders.MessageAmount) is built outside the Orders module's sum of the credits it counts; fix: read it from orders.HistoryFigures.PerRecipient, orders.StepAmounts.PerRecipient or orders.Revenues.ByMessage, or add the read to internal/domain/contacts/orders/perrecipient.go over perRecipientAmounts"
+message: "rule 6: a per-recipient amount (orders.Counted, orders.PerRecipient or orders.MessageAmount) is built outside the Orders module's sum of the credits it counts; fix: read it from orders.HistoryFigures.PerRecipient, orders.Amounts.PerRecipient or orders.Revenues.ByMessage, or add the read to internal/domain/contacts/orders/perrecipient.go over perRecipientAmounts"
 note: >-
   Every per-recipient amount is summed from the credits countsPerRecipient selects
   (internal/domain/contacts/orders/perrecipient.go, ADR 0191): a credit whose message's tracking a

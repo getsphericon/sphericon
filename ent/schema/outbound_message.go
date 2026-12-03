@@ -46,14 +46,14 @@ func (OutboundMessage) Annotations() []schema.Annotation {
 }
 
 // outboundProvenance is the surface record each kind of Outbound message points at: a Broadcast
-// message its Broadcast, an Automation message its Automation, the version and the Step id that
-// sent it (ADR 0122), and neither of them the
+// message its Broadcast, an Automation message its Automation, the version (by its row and by its
+// number) and the Step id that sent it (ADR 0122), and neither of them the
 // other's. A column whose foreign key is ON DELETE SET NULL (the recipient, the run, the Template)
 // is never required: it is cleared when its row goes and the message stays. A kind added to the
 // enum adds its entry here.
 var outboundProvenance = []variant{
 	{value: "broadcast", required: []string{"broadcast_id"}, optional: []string{"broadcast_recipient_id"}},
-	{value: "automation", required: []string{"automation_id", "automation_version_id", "automation_step_id"}, optional: []string{"automation_run_id"}},
+	{value: "automation", required: []string{"automation_id", "automation_version_id", "automation_version_number", "automation_step_id"}, optional: []string{"automation_run_id"}},
 	{value: "transactional", optional: []string{"template_id"}},
 	// A confirmation email (ADR 0013) points at no surface record: its Contact is its subject.
 	{value: "confirmation"},
@@ -219,6 +219,9 @@ func (OutboundMessage) Fields() []ent.Field {
 		// its id in every version, so a Step inserted above it in a later version moves neither its
 		// report nor its key.
 		field.Int64("automation_version_id").Optional().Nillable(),
+		// The number of that version, as the contract names a version: the message's Events record
+		// it, and an Event is final once it is recorded (ADR 0002), so it is copied at the send.
+		field.Int("automation_version_number").Optional().Nillable().Immutable(),
 		field.String("automation_step_id").GoType(automationstep.ID("")).Optional().Nillable(),
 		// The Integration the message went out through (ADR 0023), its sent count over 24 hours is the
 		// Integration's usage. Nil when the sender had no Integration row.

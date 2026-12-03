@@ -64,6 +64,7 @@ const BROWSER_LOGIC = [
   'src/pages/workspace/settings/sendingRules.test.ts',
   'src/components/conditions/fieldOperators.test.ts',
   'src/console/format.test.ts',
+  'src/utils/messageRevenue.test.ts',
   'src/pages/rules/ruleEditor.test.ts',
   'src/pages/auth/signupSurveySchema.test.ts',
   'src/instance.test.ts',

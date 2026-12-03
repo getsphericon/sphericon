@@ -258,14 +258,14 @@ func (e engaged) contactID() int64 {
 // version and the Step id that sent it (ADR 0122); zero for neither. Every Channel's Event of a hit
 // takes it from here.
 type source struct {
-	broadcastID, automationID, versionID int64
-	stepID                               automationstep.ID
+	broadcastID, automationID int64
+	step                      *automationstep.Sent
 }
 
 func (e engaged) source() source {
 	return source{
 		broadcastID: lo.FromPtr(e.msg.BroadcastID), automationID: lo.FromPtr(e.msg.AutomationID),
-		versionID: lo.FromPtr(e.msg.AutomationVersionID), stepID: lo.FromPtr(e.msg.AutomationStepID),
+		step: outboundmessages.SentStep(e.msg),
 	}
 }
 
@@ -274,7 +274,7 @@ func (e engaged) engagement(action, dest string, machine bool, at time.Time) *ev
 	return &events.EmailEngagement{
 		ObservedAt: at, Action: action, WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(),
 		Email: e.email, BroadcastID: from.broadcastID, URL: dest,
-		AutomationID: from.automationID, AutomationVersionID: from.versionID, AutomationStepID: from.stepID,
+		AutomationID: from.automationID, AutomationStep: from.step,
 		OutboundMessageID: e.msg.ID,
 		Machine:           machine,
 	}
@@ -288,8 +288,7 @@ func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.Dom
 			ObservedAt:  at,
 			WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(), Destination: e.msg.Destination,
 			IntegrationID: lo.FromPtr(e.msg.IntegrationID), URL: dest,
-			BroadcastID: from.broadcastID, AutomationID: from.automationID,
-			AutomationVersionID: from.versionID, AutomationStepID: from.stepID,
+			BroadcastID: from.broadcastID, AutomationID: from.automationID, AutomationStep: from.step,
 			OutboundMessageID: e.msg.ID, Machine: machine,
 		}
 		switch e.msg.Channel {

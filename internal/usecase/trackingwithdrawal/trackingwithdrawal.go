@@ -28,6 +28,7 @@ package trackingwithdrawal
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -114,6 +115,23 @@ func (u *UseCase) forget(ctx context.Context, ts *ent.Scoped, msgs []*ent.Outbou
 	return u.orders.ClearCredits(ctx, ts, ids)
 }
 
+// Ungranted is a run of the withdrawal by the default: the messages created up to Before, after the
+// message id After, in up to Batches transactions of Limit messages each
+// (outboundmessages.WithdrawUngrantedIn).
+type Ungranted struct {
+	Before  time.Time
+	After   int64
+	Limit   int
+	Batches int
+}
+
+// Progress is how far a withdrawal by the default got: the last message id it reached, and whether
+// messages may be left after it.
+type Progress struct {
+	Last int64
+	More bool
+}
+
 // WithdrawUngranted withdraws the tracking of the tracked messages of the Workspace of s created up
 // to in.Before whose Destination has no granted Engagement tracking consent on their Channel (ADR
 // 0120), in up to in.Batches batches of in.Limit messages after the message id in.After, each in a
@@ -121,11 +139,11 @@ func (u *UseCase) forget(ctx context.Context, ts *ent.Scoped, msgs []*ent.Outbou
 // messages' clicks earned in the transaction that withdraws them, and deletes nothing. It is
 // idempotent: a message withdrawn stays so, a mark keeps its first moment, and a run over them
 // again changes nothing more.
-func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in outboundmessages.UngrantedWithdrawal) (outboundmessages.WithdrawalProgress, error) {
-	out := outboundmessages.WithdrawalProgress{Last: in.After, More: true}
+func (u *UseCase) WithdrawUngranted(ctx context.Context, s *ent.Scoped, in Ungranted) (Progress, error) {
+	out := Progress{Last: in.After, More: true}
 	for range in.Batches {
 		err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-			taken, err := u.messages.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedWithdrawal{Before: in.Before, After: out.Last, Limit: in.Limit})
+			taken, err := u.messages.WithdrawUngrantedIn(ctx, ts, outboundmessages.UngrantedPage{Before: in.Before, After: out.Last, Limit: in.Limit})
 			if err != nil {
 				return err
 			}

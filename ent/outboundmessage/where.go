@@ -204,6 +204,11 @@ func AutomationVersionID(v int64) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldAutomationVersionID, v))
 }
 
+// AutomationVersionNumber applies equality check predicate on the "automation_version_number" field. It's identical to AutomationVersionNumberEQ.
+func AutomationVersionNumber(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAutomationVersionNumber, v))
+}
+
 // AutomationStepID applies equality check predicate on the "automation_step_id" field. It's identical to AutomationStepIDEQ.
 func AutomationStepID(v automationstep.ID) predicate.OutboundMessage {
 	vc := string(v)
@@ -1768,6 +1773,56 @@ func AutomationVersionIDIsNil() predicate.OutboundMessage {
 // AutomationVersionIDNotNil applies the NotNil predicate on the "automation_version_id" field.
 func AutomationVersionIDNotNil() predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldNotNull(FieldAutomationVersionID))
+}
+
+// AutomationVersionNumberEQ applies the EQ predicate on the "automation_version_number" field.
+func AutomationVersionNumberEQ(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldAutomationVersionNumber, v))
+}
+
+// AutomationVersionNumberNEQ applies the NEQ predicate on the "automation_version_number" field.
+func AutomationVersionNumberNEQ(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldAutomationVersionNumber, v))
+}
+
+// AutomationVersionNumberIn applies the In predicate on the "automation_version_number" field.
+func AutomationVersionNumberIn(vs ...int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldAutomationVersionNumber, vs...))
+}
+
+// AutomationVersionNumberNotIn applies the NotIn predicate on the "automation_version_number" field.
+func AutomationVersionNumberNotIn(vs ...int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldAutomationVersionNumber, vs...))
+}
+
+// AutomationVersionNumberGT applies the GT predicate on the "automation_version_number" field.
+func AutomationVersionNumberGT(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldAutomationVersionNumber, v))
+}
+
+// AutomationVersionNumberGTE applies the GTE predicate on the "automation_version_number" field.
+func AutomationVersionNumberGTE(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldAutomationVersionNumber, v))
+}
+
+// AutomationVersionNumberLT applies the LT predicate on the "automation_version_number" field.
+func AutomationVersionNumberLT(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldAutomationVersionNumber, v))
+}
+
+// AutomationVersionNumberLTE applies the LTE predicate on the "automation_version_number" field.
+func AutomationVersionNumberLTE(v int) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldAutomationVersionNumber, v))
+}
+
+// AutomationVersionNumberIsNil applies the IsNil predicate on the "automation_version_number" field.
+func AutomationVersionNumberIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldAutomationVersionNumber))
+}
+
+// AutomationVersionNumberNotNil applies the NotNil predicate on the "automation_version_number" field.
+func AutomationVersionNumberNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldAutomationVersionNumber))
 }
 
 // AutomationStepIDEQ applies the EQ predicate on the "automation_step_id" field.

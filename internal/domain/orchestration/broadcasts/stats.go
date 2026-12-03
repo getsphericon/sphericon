@@ -387,14 +387,15 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 		Total        int   `json:"total"`
 		Unsubscribed int   `json:"unsubscribed"`
 	}
-	if err := s.BroadcastRecipient().Query().
+	err := s.BroadcastRecipient().Query().
 		Where(broadcastrecipient.BroadcastIDIn(ids...)).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
 		Aggregate(
 			ent.As(ent.Count(), "total"),
 			aggregates.CountSet(broadcastrecipient.FieldUnsubscribedAt, "unsubscribed"),
 		).
-		Scan(ctx, &recipients); err != nil {
+		Scan(ctx, &recipients)
+	if err != nil {
 		return nil, err
 	}
 	for _, r := range recipients {
@@ -414,7 +415,7 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 		Captured    int                    `json:"captured"`
 		SingleZone  int                    `json:"single_zone"`
 	}
-	if err := s.OutboundMessage().Query().
+	err = s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastIDIn(ids...)).
 		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldStatus).
 		Aggregate(
@@ -426,7 +427,8 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 			aggregates.CountTrue(outboundmessage.FieldCaptured, "captured"),
 			aggregates.CountEQ(outboundmessage.FieldWindowZones, string(outboundmessage.WindowZonesOneZone), "single_zone"),
 		).
-		Scan(ctx, &messages); err != nil {
+		Scan(ctx, &messages)
+	if err != nil {
 		return nil, err
 	}
 	for _, row := range messages {
@@ -448,20 +450,23 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 		}
 		out[row.BroadcastID] = st
 	}
-	if err := engagementOf(ctx, s, ids, out); err != nil {
+	err = engagementOf(ctx, s, ids, out)
+	if err != nil {
 		return nil, err
 	}
-	if err := skippedByReasonOf(ctx, s, ids, out); err != nil {
+	err = skippedByReasonOf(ctx, s, ids, out)
+	if err != nil {
 		return nil, err
 	}
-	if err := waitingOf(ctx, s, ids, out); err != nil {
+	err = waitingOf(ctx, s, ids, out)
+	if err != nil {
 		return nil, err
 	}
 	var cancelled []struct {
 		BroadcastID int64 `json:"broadcast_id"`
 		Count       int   `json:"count"`
 	}
-	if err := s.BroadcastRecipient().Query().
+	err = s.BroadcastRecipient().Query().
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.HasBroadcastWith(broadcast.StatusEQ(broadcast.StatusCancelled)),
@@ -469,7 +474,8 @@ func (m *Module) RowStatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (m
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
 		Aggregate(ent.As(ent.Count(), "count")).
-		Scan(ctx, &cancelled); err != nil {
+		Scan(ctx, &cancelled)
+	if err != nil {
 		return nil, err
 	}
 	for _, c := range cancelled {
@@ -493,11 +499,12 @@ func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[
 		Reason      skipreason.Reason `json:"skipped_reason"`
 		Count       int               `json:"count"`
 	}
-	if err := s.OutboundMessage().Query().
+	err := s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessage.StatusEQ(outboundmessage.StatusSkipped)).
 		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldSkippedReason).
 		Aggregate(ent.As(ent.Count(), "count")).
-		Scan(ctx, &rows); err != nil {
+		Scan(ctx, &rows)
+	if err != nil {
 		return err
 	}
 	for _, row := range rows {
@@ -521,7 +528,7 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]St
 		Cause       deferralcause.Cause `json:"deferral_cause"`
 		Count       int                 `json:"count"`
 	}
-	if err := s.BroadcastRecipient().Query().
+	err := s.BroadcastRecipient().Query().
 		Where(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.DeferralCauseNotNil(),
@@ -530,7 +537,8 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]St
 		).
 		GroupBy(broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldDeferralCause).
 		Aggregate(ent.As(ent.Count(), "count")).
-		Scan(ctx, &rows); err != nil {
+		Scan(ctx, &rows)
+	if err != nil {
 		return err
 	}
 	for _, row := range rows {
@@ -553,14 +561,15 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		Opened      int   `json:"opened"`
 		Clicked     int   `json:"clicked"`
 	}
-	if err := s.OutboundMessage().Query().
+	err := s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessages.TrackedMessages()).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(
 			aggregates.CountSet(outboundmessage.FieldOpenedAt, "opened"),
 			aggregates.CountSet(outboundmessage.FieldClickedAt, "clicked"),
 		).
-		Scan(ctx, &engaged); err != nil {
+		Scan(ctx, &engaged)
+	if err != nil {
 		return err
 	}
 	for _, row := range engaged {
@@ -572,7 +581,7 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		BroadcastID int64 `json:"broadcast_id"`
 		Count       int   `json:"count"`
 	}
-	if err := s.OutboundMessage().Query().
+	err = s.OutboundMessage().Query().
 		Where(
 			outboundmessage.BroadcastIDIn(ids...),
 			outboundmessage.StatusEQ(outboundmessage.StatusSent),
@@ -580,7 +589,8 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(ent.As(ent.Count(), "count")).
-		Scan(ctx, &untracked); err != nil {
+		Scan(ctx, &untracked)
+	if err != nil {
 		return err
 	}
 	for _, row := range untracked {
@@ -592,16 +602,16 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		BroadcastID int64     `json:"broadcast_id"`
 		SentAt      time.Time `json:"sent_at"`
 	}
-	if err := s.OutboundMessage().Query().
+	err = s.OutboundMessage().Query().
 		Where(
 			outboundmessage.BroadcastIDIn(ids...),
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
 			outboundmessage.SentAtNotNil(),
-			outboundmessages.TrackedMessages(),
+			outboundmessages.SentTracked(),
 		).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).
-		Scan(ctx, &last); err != nil {
+		Scan(ctx, &last)
+	if err != nil {
 		return err
 	}
 	for _, row := range last {

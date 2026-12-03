@@ -22,9 +22,9 @@ func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testi
 	s := env.DB.Scoped(fixtures.GlobexID)
 	now := time.Now()
 
-	first, err := u.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: now, Limit: 1, Batches: 1})
+	first, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{Before: now, Limit: 1, Batches: 1})
 	require.NoError(t, err)
-	rest, err := u.WithdrawUngranted(ctx, s, outboundmessages.UngrantedWithdrawal{Before: now, After: first.Last, Limit: 1, Batches: 100})
+	rest, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{Before: now, After: first.Last, Limit: 1, Batches: 100})
 	require.NoError(t, err)
 
 	assert.True(t, first.More, "one batch of one message leaves Globex's other messages")

@@ -61072,6 +61072,24 @@ func (x *OrderScopedCreate) SetNillableCreditedStepID(v *automationstep.ID) *Ord
 
 const RoleOf_OrderScopedCreate_SetNillableCreditedStepID = RoleStep
 
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (x *OrderScopedCreate) SetCreditedSentAt(v time.Time) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedSentAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedSentAt = RoleStep
+
+// SetNillableCreditedSentAt sets the "credited_sent_at" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedSentAt(v *time.Time) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedSentAt = RoleStep
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (x *OrderScopedCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedTrackingWithdrawnAt(v) })
@@ -61410,6 +61428,30 @@ func (u *OrderScopedUpsert) ClearCreditedStepID() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_ClearCreditedStepID = RoleStep
+
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (u *OrderScopedUpsert) SetCreditedSentAt(v time.Time) *OrderScopedUpsert {
+	u.u.Set(order.FieldCreditedSentAt, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetCreditedSentAt = RoleStep
+
+// UpdateCreditedSentAt sets the "credited_sent_at" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedSentAt() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedSentAt)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedSentAt = RoleStep
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (u *OrderScopedUpsert) ClearCreditedSentAt() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedSentAt)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedSentAt = RoleStep
 
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (u *OrderScopedUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpsert {
@@ -61820,6 +61862,32 @@ func (x *OrderScopedUpdateOne) ClearCreditedStepID() *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_ClearCreditedStepID = RoleStep
+
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (x *OrderScopedUpdateOne) SetCreditedSentAt(v time.Time) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedSentAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedSentAt = RoleStep
+
+// SetNillableCreditedSentAt sets the "credited_sent_at" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedSentAt(v *time.Time) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedSentAt = RoleStep
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (x *OrderScopedUpdateOne) ClearCreditedSentAt() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedSentAt() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedSentAt = RoleStep
 
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (x *OrderScopedUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdateOne {
@@ -62237,6 +62305,32 @@ func (x *OrderScopedUpdate) ClearCreditedStepID() *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_ClearCreditedStepID = RoleStep
+
+// SetCreditedSentAt sets the "credited_sent_at" field.
+func (x *OrderScopedUpdate) SetCreditedSentAt(v time.Time) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedSentAt(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedSentAt = RoleStep
+
+// SetNillableCreditedSentAt sets the "credited_sent_at" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedSentAt(v *time.Time) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedSentAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedSentAt = RoleStep
+
+// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
+func (x *OrderScopedUpdate) ClearCreditedSentAt() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedSentAt() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedSentAt = RoleStep
 
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (x *OrderScopedUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdate {
@@ -63898,6 +63992,24 @@ func (x *OutboundMessageScopedCreate) SetNillableAutomationVersionID(v *int64) *
 }
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableAutomationVersionID = RoleStep
+
+// SetAutomationVersionNumber sets the "automation_version_number" field.
+func (x *OutboundMessageScopedCreate) SetAutomationVersionNumber(v int) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetAutomationVersionNumber(v) })
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetAutomationVersionNumber = RoleStep
+
+// SetNillableAutomationVersionNumber sets the "automation_version_number" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableAutomationVersionNumber(v *int) *OutboundMessageScopedCreate {
+	if v != nil {
+		x.SetAutomationVersionNumber(*v)
+	}
+	return x
+}
+
+const RoleOf_OutboundMessageScopedCreate_SetNillableAutomationVersionNumber = RoleStep
 
 // SetAutomationStepID sets the "automation_step_id" field.
 func (x *OutboundMessageScopedCreate) SetAutomationStepID(v automationstep.ID) *OutboundMessageScopedCreate {

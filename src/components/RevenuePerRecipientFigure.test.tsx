@@ -25,6 +25,11 @@ test('shows a hyphen, not a zero, for a figure with no value', async () => {
   await expect.element(screen.getByText('-', { exact: true })).toBeVisible()
 })
 
+test('shows a hyphen for a resource read without the figure', async () => {
+  const screen = await renderWithProviders(<RevenuePerRecipientFigure figure={undefined} />)
+  await expect.element(screen.getByText('-', { exact: true })).toBeVisible()
+})
+
 test('says the figure is still accruing until its credit closes', async () => {
   const open = { ...CLOSED, creditClosesAt: '2999-05-04T09:30:00Z' }
   const screen = await renderWithProviders(<RevenuePerRecipientFigure figure={open} />)

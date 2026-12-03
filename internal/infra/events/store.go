@@ -44,8 +44,6 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		SetCaptured(p.Captured).
 		SetNillableBroadcastID(lo.EmptyableToPtr(p.BroadcastID)).
 		SetNillableAutomationID(lo.EmptyableToPtr(p.AutomationID)).
-		SetNillableAutomationVersionID(lo.EmptyableToPtr(p.AutomationVersionID)).
-		SetNillableAutomationStepID(lo.EmptyableToPtr(p.AutomationStepID)).
 		SetNillableURL(lo.EmptyableToPtr(p.URL)).
 		SetNillableVisitorID(lo.EmptyableToPtr(p.VisitorID)).
 		// The address is in its Email case, as every stored address is (the CHECK refuses one
@@ -54,6 +52,9 @@ func storeEvent(ctx context.Context, client *ent.Client, env Envelope, p Project
 		SetNillablePhone(lo.EmptyableToPtr(p.Phone)).
 		// Envelope.SourceID is never empty: the DedupKey, else the envelope's own id.
 		SetSourceID(env.SourceID())
+	if st := p.AutomationStep; st != nil {
+		create.SetAutomationVersionID(st.VersionID).SetAutomationStepID(st.StepID)
+	}
 	// A repeat is told from a first write by the insert its conflict skipped.
 	err := create.OnConflictColumns(event.FieldWorkspaceID, event.FieldSourceID).DoNothing().Exec(ctx)
 	stored, err := db.Inserted(err)

@@ -16,8 +16,8 @@ import (
 // The database refuses an Order credited to both a Broadcast and an Automation, or credited without
 // the click time and the clicked message, or with either and no credit, whatever code writes it
 // (orders_credit_check), an Automation's credit without the clicked message's version and Step id,
-// one without the other, or either on a credit that is no Automation's (orders_credited_step_check,
-// ADR 0191), and a currency that is no ISO 4217 code in
+// one without the other, either on a credit that is no Automation's, or the clicked message's send
+// time without a credit (orders_credited_send_check, ADR 0191), and a currency that is no ISO 4217 code in
 // capitals (orders_currency_format).
 // clickedStep is a Step id; the CHECK reads only whether it is set.
 const clickedStep = automationstep.ID("0245f8a8-d748-5892-a036-75c8761fefa4")
@@ -60,6 +60,9 @@ func TestTheDatabaseRefusesABrokenCredit(t *testing.T) {
 		},
 		"a Step with no credit": func(c *ent.OrderScopedCreate) {
 			c.SetCreditedVersionID(fixtures.AutomationWelcomeSeriesVersionID).SetCreditedStepID(clickedStep)
+		},
+		"a send time with no credit": func(c *ent.OrderScopedCreate) {
+			c.SetCreditedSentAt(time.Now())
 		},
 		"a lower-case currency": func(c *ent.OrderScopedCreate) { c.SetCurrency("usd") },
 	}

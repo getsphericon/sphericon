@@ -29,14 +29,16 @@ type Event struct {
 	ent.Schema
 }
 
-// Annotations adds to the address check that a version names its Step: an Automation message's
-// Events carry both (ADR 0191), never a Broadcast's. Each half holds whatever a foreign key's
-// SET NULL clears first (a late Event of a Workspace being erased), since the Step id is no
-// reference.
+// Annotations adds to the address check what an Automation message's Events name of what sent it
+// (ADR 0191): a click names the version and the Step (systemevent.ClickActions), so the credit it
+// earns names them; a version names its Step; and a Step is named only beside its Automation, never
+// on a Broadcast's Event.
 func (Event) Annotations() []schema.Annotation {
 	a := WithLowerCheck(entsql.Annotation{Table: "events"}, "email")
 	a.Checks["events_automation_step_check"] = "(automation_version_id IS NULL OR automation_step_id IS NOT NULL) AND " +
-		"(automation_step_id IS NULL OR broadcast_id IS NULL)"
+		"(automation_step_id IS NULL OR (automation_id IS NOT NULL AND broadcast_id IS NULL)) AND " +
+		"(automation_id IS NULL OR action NOT IN ('" + strings.Join(systemevent.ClickActions, "', '") + "') OR " +
+		"(automation_version_id IS NOT NULL AND automation_step_id IS NOT NULL))"
 	return []schema.Annotation{a}
 }
 
@@ -172,7 +174,8 @@ func (Event) Edges() []ent.Edge {
 			Field("automation_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
-		// The version goes with its Automation, so the same holds for it.
+		// The version goes with its Automation, so the same holds for it: a version that sent a
+		// message is never deleted (only a draft is), and the Workspace erase deletes the Events first.
 		edge.To("automation_version", AutomationVersion.Type).
 			Field("automation_version_id").
 			Unique().

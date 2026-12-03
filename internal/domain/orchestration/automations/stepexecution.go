@@ -342,7 +342,7 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 		if _, sends := st.Kind().Channel(); sends {
 			// The send names its Step by the id the Enrollment stands on (ADR 0122): the send
 			// reads no position.
-			return m.send(ctx, s, a, run, at, SendStep{Step: *st})
+			return m.send(ctx, s, a, run, version.number, at, SendStep{Step: *st})
 		}
 		return m.fail(ctx, s, run.ID, fmt.Errorf("unknown step type %q", st.Kind()))
 	}
@@ -484,7 +484,7 @@ func (m *StepExecution) tag(ctx context.Context, s *ent.Scoped, run *ent.Automat
 // one to the Destination that refused it, while its other Steps run (ADR 0081, ADR 0127). A Failed
 // send fails the Enrollment, except one the provider refused for that message alone
 // (Result.MessageOnly), which moves on too.
-func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, a *ent.Automation, run *ent.AutomationRun, at place, st SendStep) error {
+func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, a *ent.Automation, run *ent.AutomationRun, version int, at place, st SendStep) error {
 	content, err := st.Content()
 	if err != nil {
 		return m.fail(ctx, s, run.ID, err)
@@ -502,7 +502,7 @@ func (m *StepExecution) send(ctx context.Context, s *ent.Scoped, a *ent.Automati
 	var res outboundmessages.Result
 	err = m.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var sendErr error
-		res, sendErr = m.out.Send(ctx, s, outboundmessages.AutomationStep(a, run, kept, at.step, st.Step.Integration(), c, content, waitedOf(run)))
+		res, sendErr = m.out.Send(ctx, s, outboundmessages.AutomationStep(a, run, version, kept, at.step, st.Step.Integration(), c, content, waitedOf(run)))
 		return sendErr
 	})
 	if stale(err) {

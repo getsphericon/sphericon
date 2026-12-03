@@ -18,38 +18,30 @@ import (
 // every Channel. They are counted by the version and the Step id that sent them, as Step figures are
 // keyed (ADR 0122), so the whole history, a Step and a window of sends all read the one count.
 
-// automationStep names a send Step of one version of an Automation.
-type automationStep struct {
-	versionStep
-
-	automationID int64
-}
-
 // trackedSends is the tracked messages of Automations by Automation, version and Step id.
-type trackedSends map[automationStep]orders.Tracked
+type trackedSends map[automationstep.Sender]orders.Tracked
 
 // add adds t to the tracked messages of the Step k.
-func (ts trackedSends) add(k automationStep, t orders.Tracked) {
-	ts[k] = plusTracked(ts[k], t)
+func (ts trackedSends) add(k automationstep.Sender, t orders.Tracked) {
+	ts[k] = ts[k].Plus(t)
 }
 
 // of is the tracked messages of every version and Step of the Automation.
 func (ts trackedSends) of(automationID int64) orders.Tracked {
 	var out orders.Tracked
 	for k, t := range ts {
-		if k.automationID == automationID {
-			out = plusTracked(out, t)
+		if k.AutomationID == automationID {
+			out = out.Plus(t)
 		}
 	}
 	return out
 }
 
-// plusTracked is the tracked messages of a and b together: their counts added, sent last when the
-// later of the two was.
-func plusTracked(a, b orders.Tracked) orders.Tracked {
-	out := orders.Tracked{Messages: a.Messages + b.Messages, LastSentAt: a.LastSentAt}
-	if b.LastSentAt != nil && (out.LastSentAt == nil || b.LastSentAt.After(*out.LastSentAt)) {
-		out.LastSentAt = b.LastSentAt
+// ofSteps is the tracked messages of the given versions' Steps of the Automation together.
+func (ts trackedSends) ofSteps(automationID int64, steps ...automationstep.VersionStep) orders.Tracked {
+	var out orders.Tracked
+	for _, k := range steps {
+		out = out.Plus(ts[automationstep.Sender{AutomationID: automationID, VersionStep: k}])
 	}
 	return out
 }
@@ -67,17 +59,12 @@ func trackedOf(ctx context.Context, s *ent.Scoped, ids []int64) (trackedSends, e
 	return ts, nil
 }
 
-// liveTrackedOf is the given Automations' live tracked messages: sent, tracked and not withdrawn
-// since (outboundmessages.TrackedMessages).
-func liveTrackedOf(ids ...int64) []predicate.OutboundMessage {
-	return []predicate.OutboundMessage{
-		outboundmessage.AutomationIDIn(ids...),
-		outboundmessage.StatusEQ(outboundmessage.StatusSent),
-		outboundmessages.TrackedMessages(),
-	}
+// senderOf is the send Step of the Automation's version that sent a message.
+func senderOf(automationID, versionID int64, stepID automationstep.ID) automationstep.Sender {
+	return automationstep.Sender{AutomationID: automationID, VersionStep: automationstep.VersionStep{VersionID: versionID, StepID: stepID}}
 }
 
-// liveTracked counts the given Automations' live tracked messages, those of them that match where
+// liveTracked counts the given Automations' live tracked messages (outboundmessages.SentTracked), those of them that match where
 // (a window of sends) when it is given, and when the last of them was sent.
 func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predicate.OutboundMessage) (trackedSends, error) {
 	var rows []struct {
@@ -88,7 +75,7 @@ func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predi
 		SentAt       *time.Time        `json:"sent_at"`
 	}
 	err := s.OutboundMessage().Query().
-		Where(liveTrackedOf(ids...)...).
+		Where(outboundmessage.AutomationIDIn(ids...), outboundmessages.SentTracked()).
 		Where(where...).
 		GroupBy(outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationStepID).
 		Aggregate(ent.Count(), ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).
@@ -98,8 +85,7 @@ func liveTracked(ctx context.Context, s *ent.Scoped, ids []int64, where ...predi
 	}
 	ts := trackedSends{}
 	for _, r := range rows {
-		k := automationStep{automationID: r.AutomationID, versionID: r.VersionID, stepID: r.StepID}
-		ts.add(k, orders.Tracked{Messages: r.Count, LastSentAt: r.SentAt})
+		ts.add(senderOf(r.AutomationID, r.VersionID, r.StepID), orders.Tracked{Messages: r.Count, LastSentAt: r.SentAt})
 	}
 	return ts, nil
 }
@@ -112,8 +98,7 @@ func addPrunedTracked(ctx context.Context, s *ent.Scoped, ids []int64, ts tracke
 		return err
 	}
 	for _, f := range pruned {
-		k := automationStep{automationID: f.AutomationID, versionID: f.VersionID, stepID: f.StepID}
-		ts.add(k, orders.Tracked{Messages: f.Sent - f.Untracked, LastSentAt: f.LastTrackedSentAt})
+		ts.add(senderOf(f.AutomationID, f.VersionID, f.StepID), orders.Tracked{Messages: f.Sent - f.Untracked, LastSentAt: f.LastTrackedSentAt})
 	}
 	return nil
 }

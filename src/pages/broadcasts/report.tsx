@@ -18,7 +18,7 @@ import {
 import type { SiteBroadcastResource, SiteBroadcastStats } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+import { formatMessageRevenue } from '../../utils/messageRevenue.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'

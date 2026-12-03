@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationfigure"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
@@ -22,17 +23,14 @@ import (
 // and the delivery stamps whatever the status, so the report reads the same figures after the
 // prune as before. Run alone, it would count messages twice.
 func (m *Module) AddPruned(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) error {
-	type key struct {
-		automation, version int64
-		step                automationstep.ID
-	}
-	byStep := map[key]*counts{}
-	var order []key
+	byStep := map[automationstep.Sender]*counts{}
+	var order []automationstep.Sender
 	for _, m := range msgs {
-		if m.AutomationID == nil || m.AutomationVersionID == nil || m.AutomationStepID == nil {
-			continue // the provenance check makes them required on an Automation message
+		step := outboundmessages.SentStep(m)
+		if m.AutomationID == nil || step == nil {
+			continue // not an Automation message: the provenance check sets all of them on one
 		}
-		k := key{automation: *m.AutomationID, version: *m.AutomationVersionID, step: *m.AutomationStepID}
+		k := automationstep.Sender{AutomationID: *m.AutomationID, VersionStep: step.VersionStep}
 		c := byStep[k]
 		if c == nil {
 			c = &counts{}
@@ -44,10 +42,10 @@ func (m *Module) AddPruned(ctx context.Context, s *ent.Scoped, msgs []*ent.Outbo
 	for _, k := range order {
 		c := byStep[k]
 		create := s.AutomationFigure().Create().
-			SetAutomationID(k.automation).SetVersionID(k.version).SetStepID(k.step).
+			SetAutomationID(k.AutomationID).SetVersionID(k.VersionID).SetStepID(k.StepID).
 			SetSent(c.sent).SetSkipped(c.skipped).SetDelivered(c.delivered).
 			SetBounced(c.bounced).SetComplained(c.complained).SetCaptured(c.captured).
-			SetSingleZone(c.singleZone).SetUntracked(c.untracked).SetNillableLastTrackedSentAt(c.lastTrackedSentAt)
+			SetSingleZone(c.singleZone).SetUntracked(c.untracked).SetNillableLastTrackedSentAt(c.tracked.LastSentAt)
 		for _, r := range skipreason.All() {
 			setSkipped(create, r, c.skippedBy[r])
 		}
@@ -66,23 +64,24 @@ func (m *Module) AddPruned(ctx context.Context, s *ent.Scoped, msgs []*ent.Outbo
 		if err != nil {
 			return err
 		}
-		if err := keepLastTracked(ctx, s, k.automation, k.version, k.step, c.lastTrackedSentAt); err != nil {
+		if err := keepLastTracked(ctx, s, k, c.tracked.LastSentAt); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// keepLastTracked stores at as when the Step's last tracked message was sent unless the row keeps a
+// keepLastTracked stores at as when the Step k's last tracked message was sent unless the row keeps a
 // later one: a batch is taken by when its messages were created, so it may hold none sent after
-// what an earlier batch stored.
-func keepLastTracked(ctx context.Context, s *ent.Scoped, automationID, versionID int64, stepID automationstep.ID, at *time.Time) error {
+// what an earlier batch stored. It is orders.Tracked.Plus's rule as one conditional write, so a
+// concurrent batch cannot store an earlier time over a later one.
+func keepLastTracked(ctx context.Context, s *ent.Scoped, k automationstep.Sender, at *time.Time) error {
 	if at == nil {
 		return nil
 	}
 	return s.AutomationFigure().Update().
 		Where(
-			automationfigure.AutomationID(automationID), automationfigure.VersionID(versionID), automationfigure.StepID(stepID),
+			automationfigure.AutomationID(k.AutomationID), automationfigure.VersionID(k.VersionID), automationfigure.StepID(k.StepID),
 			automationfigure.Or(automationfigure.LastTrackedSentAtIsNil(), automationfigure.LastTrackedSentAtLT(*at)),
 		).
 		SetLastTrackedSentAt(*at).
@@ -93,8 +92,8 @@ func keepLastTracked(ctx context.Context, s *ent.Scoped, automationID, versionID
 type counts struct {
 	sent, skipped, delivered, bounced, complained, captured, singleZone, untracked int
 	skippedBy                                                                      map[skipreason.Reason]int
-	// lastTrackedSentAt is when the last of the batch's tracked sent messages was sent, nil for none.
-	lastTrackedSentAt *time.Time
+	// tracked is the batch's tracked sent messages and when the last of them was sent.
+	tracked orders.Tracked
 }
 
 func (c *counts) add(m *ent.OutboundMessage) {
@@ -104,7 +103,7 @@ func (c *counts) add(m *ent.OutboundMessage) {
 		if m.WindowZones == outboundmessage.WindowZonesOneZone {
 			c.singleZone++
 		}
-		c.tracked(m)
+		c.countTracked(m)
 	case outboundmessage.StatusSkipped:
 		c.skipped++
 		if c.skippedBy == nil {
@@ -128,16 +127,13 @@ func (c *counts) add(m *ent.OutboundMessage) {
 	}
 }
 
-// tracked counts a sent message as untracked (ADR 0120), or keeps when it was sent when it is the
-// last tracked one so far.
-func (c *counts) tracked(m *ent.OutboundMessage) {
+// countTracked counts a sent message as untracked (ADR 0120) or as tracked, with when it was sent.
+func (c *counts) countTracked(m *ent.OutboundMessage) {
 	if !outboundmessages.IsTracked(m) {
 		c.untracked++
 		return
 	}
-	if m.SentAt != nil && (c.lastTrackedSentAt == nil || m.SentAt.After(*c.lastTrackedSentAt)) {
-		c.lastTrackedSentAt = m.SentAt
-	}
+	c.tracked = c.tracked.Plus(orders.Tracked{Messages: 1, LastSentAt: m.SentAt})
 }
 
 // setSkipped and addSkipped are the one mapping of the Skipped reasons onto a step's figures row's

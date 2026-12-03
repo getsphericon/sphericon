@@ -22,7 +22,7 @@ func TestTheWithdrawalByTheDefaultLeavesTheMessagesCreatedAfterTheTurn(t *testin
 	s := env.DB.Scoped(fixtures.GlobexID)
 	turned := time.Now().Add(-2 * time.Hour) // before the usage message was created (outbound_messages.yml)
 
-	_, err := m.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedWithdrawal{Before: turned, Limit: 100})
+	_, err := m.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedPage{Before: turned, Limit: 100})
 	require.NoError(t, err)
 
 	msg, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexUsageID)
@@ -38,7 +38,7 @@ func TestTheWithdrawalByTheDefaultLeavesAMessageNotRenderedYet(t *testing.T) {
 	m := testhelper.Module[*outboundmessages.Module](env)
 	s := env.DB.Scoped(fixtures.GlobexID)
 
-	_, err := m.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedWithdrawal{Before: time.Now(), Limit: 100})
+	_, err := m.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedPage{Before: time.Now(), Limit: 100})
 	require.NoError(t, err)
 
 	pending, err := s.OutboundMessage().Get(ctx, fixtures.OutboundMessageGlobexID)
@@ -61,7 +61,7 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	env.CustomerMail.SetErr(nil)
 
 	setAcmeDefault(t, env, workspace.EngagementTrackingDefaultDontTrack)
-	_, err = mod.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedWithdrawal{Before: time.Now(), Limit: 1000})
+	_, err = mod.WithdrawUngrantedIn(ctx, s, outboundmessages.UngrantedPage{Before: time.Now(), Limit: 1000})
 	require.NoError(t, err)
 	res, err := mod.Send(ctx, s, req)
 	require.NoError(t, err)

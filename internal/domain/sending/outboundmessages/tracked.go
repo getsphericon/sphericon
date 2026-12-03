@@ -24,6 +24,12 @@ func TrackedMessages() predicate.OutboundMessage {
 	return outboundmessage.And(outboundmessage.Tracked(true), outboundmessage.TrackingWithdrawnAtIsNil())
 }
 
+// SentTracked is the sent messages that are tracked: the denominator of a rate and of a Revenue per
+// recipient (ADR 0120, ADR 0191).
+func SentTracked() predicate.OutboundMessage {
+	return outboundmessage.And(outboundmessage.StatusEQ(outboundmessage.StatusSent), TrackedMessages())
+}
+
 // UntrackedMessages is TrackedMessages' complement: the messages no render decided, that went out
 // untracked, or whose tracking was withdrawn since.
 func UntrackedMessages() predicate.OutboundMessage {

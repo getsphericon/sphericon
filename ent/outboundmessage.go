@@ -103,6 +103,8 @@ type OutboundMessage struct {
 	AutomationRunID *int64 `json:"automation_run_id,omitempty"`
 	// AutomationVersionID holds the value of the "automation_version_id" field.
 	AutomationVersionID *int64 `json:"automation_version_id,omitempty"`
+	// AutomationVersionNumber holds the value of the "automation_version_number" field.
+	AutomationVersionNumber *int `json:"automation_version_number,omitempty"`
 	// AutomationStepID holds the value of the "automation_step_id" field.
 	AutomationStepID *automationstep.ID `json:"automation_step_id,omitempty"`
 	// IntegrationID holds the value of the "integration_id" field.
@@ -276,7 +278,7 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case outboundmessage.FieldCaptured, outboundmessage.FieldTracked:
 			values[i] = new(sql.NullBool)
-		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldIntegrationID, outboundmessage.FieldTemplateID:
+		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldTemplateID:
 			values[i] = new(sql.NullInt64)
 		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldStatus, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldAutomationStepID, outboundmessage.FieldRequestDigest, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
 			values[i] = new(sql.NullString)
@@ -543,6 +545,13 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.AutomationVersionID = new(int64)
 				*_m.AutomationVersionID = value.Int64
+			}
+		case outboundmessage.FieldAutomationVersionNumber:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_version_number", values[i])
+			} else if value.Valid {
+				_m.AutomationVersionNumber = new(int)
+				*_m.AutomationVersionNumber = int(value.Int64)
 			}
 		case outboundmessage.FieldAutomationStepID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -828,6 +837,11 @@ func (_m *OutboundMessage) String() string {
 	builder.WriteString(", ")
 	if v := _m.AutomationVersionID; v != nil {
 		builder.WriteString("automation_version_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AutomationVersionNumber; v != nil {
+		builder.WriteString("automation_version_number=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

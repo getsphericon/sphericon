@@ -116,14 +116,17 @@ func (w Waited) restamp(u *ent.OutboundMessageScopedUpdate) {
 // and the Step id, which every version keeps, so a Step inserted above it never changes the key
 // (ADR 0122). waited is how the send has waited at the Step so far (the zero Waited: not at all),
 // which its message keeps.
-func AutomationStep(a *ent.Automation, run *ent.AutomationRun, kept Kept, stepID automationstep.ID, integrationID *int64, c *ent.Contact, content Content, waited Waited) Request {
+func AutomationStep(a *ent.Automation, run *ent.AutomationRun, version int, kept Kept, stepID automationstep.ID, integrationID *int64, c *ent.Contact, content Content, waited Waited) Request {
 	return Request{
-		Key:           fmt.Sprintf("automation:%d:%s", run.ID, stepID),
-		Destination:   contactDestination(content.Channel(), c),
-		Contact:       c,
-		Content:       content,
-		Track:         true,
-		Ref:           AutomationRef{AutomationID: a.ID, VersionID: run.VersionID, RunID: run.ID, StepID: stepID},
+		Key:         fmt.Sprintf("automation:%d:%s", run.ID, stepID),
+		Destination: contactDestination(content.Channel(), c),
+		Contact:     c,
+		Content:     content,
+		Track:       true,
+		Ref: AutomationRef{
+			AutomationID: a.ID, RunID: run.ID,
+			Step: automationstep.Sent{VersionStep: automationstep.VersionStep{VersionID: run.VersionID, StepID: stepID}, Version: version},
+		},
 		IntegrationID: integrationID,
 		Variables:     EnrollmentVariables(run, kept),
 		Waited:        waited,

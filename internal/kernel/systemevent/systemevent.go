@@ -25,13 +25,14 @@ const (
 
 // The properties a message's System event carries for what sent the message (MessageActions): the
 // Broadcast, or the Automation, by its key. A message sent by neither carries none. An open and a
-// click of an Automation's message also name the version, by its key, and the Step id that sent it
-// (ADR 0122), so a credit they earn names its Step (ADR 0191).
+// click of an Automation's message also name the version, by its number as the contract names a
+// version, and the Step id that sent it (ADR 0122), so a reader tells which Step earned them (ADR
+// 0191).
 const (
-	BroadcastIDProperty         = "broadcastId"
-	AutomationIDProperty        = "automationId"
-	AutomationVersionIDProperty = "automationVersionId"
-	AutomationStepIDProperty    = "automationStepId"
+	BroadcastIDProperty       = "broadcastId"
+	AutomationIDProperty      = "automationId"
+	AutomationVersionProperty = "automationVersion"
+	AutomationStepIDProperty  = "automationStepId"
 )
 
 // MessageActions are the System events about one message the Workspace sent (ADR 0153): its send,
@@ -45,6 +46,11 @@ var MessageActions = []string{
 	TelegramSent, TelegramClicked, TelegramUnsubscribed,
 }
 
+// ClickActions are the Events of a click on a link of a message, one per Channel that tracks them
+// (ADR 0083): what a link report counts and what Attribution credits. A click of an Automation's
+// message names the version and the Step that sent it (ADR 0191), which the events check requires.
+var ClickActions = []string{EmailClicked, TelegramClicked, SmsClicked}
+
 // KeptActions are the evidentiary System events Event retention never deletes by age (ADR 0019):
 // consent proof, Engagement tracking consent, complaints, unsubscribes and the returns that lift them. A hard bounce is kept
 // too, which its bounceKind says (BounceKindProperty), so email.bounced as an action is not.
@@ -56,9 +62,8 @@ var KeptActions = []string{
 }
 
 // KeyProperties are the properties of a System event that hold a primary key: what the Event is
-// about (an Automation and its version, a Broadcast, an Integration), the message it came from, who
-// asked.
-var KeyProperties = []string{AutomationIDProperty, AutomationVersionIDProperty, BroadcastIDProperty, "integrationId", "outboundMessageId", "requesterId"}
+// about (an Automation, a Broadcast, an Integration), the message it came from, who asked.
+var KeyProperties = []string{AutomationIDProperty, BroadcastIDProperty, "integrationId", "outboundMessageId", "requesterId"}
 
 // PublicProperties is the properties of an Event of action as a client sees them (ADR 0142): a
 // System event's KeyProperties by their public form (publicid). A customer's own Event is its

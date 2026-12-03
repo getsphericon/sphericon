@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
@@ -24,7 +23,7 @@ import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspa
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as broadcastsCreateRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { messageRevenueCells } from '../../utils/messageRevenue.ts'
+import { messageRevenueCells } from '../../utils/messageRevenue.tsx'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
@@ -225,29 +224,32 @@ export function BroadcastsListPage() {
           {
             accessor: 'recipients',
             title: t(($) => $.broadcasts.recipientsLabel),
+            textAlign: 'right',
             render: (record) => record.stats.recipientsTotal,
           },
           {
             accessor: 'opened',
             title: t(($) => $.broadcasts.openedLabel),
+            textAlign: 'right',
             render: (record) => record.stats.openedCount ?? '–',
           },
           {
             accessor: 'orders',
             title: t(($) => $.messageRevenue.orders),
-            render: (record) => messageRevenueCells(record.stats.revenue, locale).orders,
+            textAlign: 'right',
+            render: (record) => messageRevenueCells(record.stats, locale).orders,
           },
           {
             accessor: 'revenue',
             title: t(($) => $.messageRevenue.revenue),
-            render: (record) => messageRevenueCells(record.stats.revenue, locale).revenue,
+            textAlign: 'right',
+            render: (record) => messageRevenueCells(record.stats, locale).revenue,
           },
           {
             accessor: 'revenuePerRecipient',
             title: t(($) => $.messageRevenue.perRecipient),
-            render: (record) => (
-              <RevenuePerRecipientFigure figure={record.stats.revenuePerRecipient} />
-            ),
+            textAlign: 'right',
+            render: (record) => messageRevenueCells(record.stats, locale).perRecipient,
           },
           {
             accessor: 'actions',

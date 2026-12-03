@@ -3,8 +3,6 @@ package orders
 import (
 	"context"
 	"fmt"
-	"maps"
-	"slices"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -14,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
 
 // Revenue per recipient (ADR 0191) is a set of messages' attributed revenue in the Reporting
@@ -74,12 +73,14 @@ func byColumn(column string) grouping[int64] {
 
 // byStep groups a per-recipient sum by the version and the Step of the clicked message, which every
 // Automation credit names (Credit).
-var byStep = grouping[VersionStep]{
+var byStep = grouping[automationstep.VersionStep]{
 	columns: []groupColumn{
 		{column: order.FieldCreditedVersionID, as: "version_id"},
 		{column: order.FieldCreditedStepID, as: "step_id"},
 	},
-	key: func(g countedGroup) VersionStep { return VersionStep{VersionID: g.VersionID, StepID: g.StepID} },
+	key: func(g countedGroup) automationstep.VersionStep {
+		return automationstep.VersionStep{VersionID: g.VersionID, StepID: g.StepID}
+	},
 }
 
 // perRecipientAmounts is the one per-recipient sum: the net revenue in the Reporting currency cur
@@ -117,8 +118,8 @@ func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *
 type HistoryFigures struct {
 	Figures
 
-	// counted is the per-recipient amount of each id (perRecipientAmounts), filled only by history.
-	counted map[int64]int64
+	// counted is the per-recipient amount of each id, filled only by history.
+	counted Amounts[int64]
 }
 
 // history reads the Figures of the ids, whose Orders of selects by the Order column column, and the
@@ -128,9 +129,9 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 	if err != nil {
 		return HistoryFigures{}, err
 	}
-	counted := map[int64]int64{}
+	counted := Amounts[int64]{currency: f.Currency, windowDays: f.AttributionWindowDays}
 	if len(ids) > 0 {
-		counted, err = perRecipientAmounts(ctx, s, f.Currency, of, byColumn(column))
+		counted.counted, err = perRecipientAmounts(ctx, s, f.Currency, of, byColumn(column))
 		if err != nil {
 			return HistoryFigures{}, err
 		}
@@ -141,7 +142,40 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 // PerRecipient is the Revenue per recipient of the set of messages credited to id, over its tracked
 // messages t: the one computation every report of the figure reads.
 func (h HistoryFigures) PerRecipient(id int64, t Tracked) PerRecipient {
-	return Counted{Currency: h.Currency, Amount: h.counted[id]}.PerRecipient(t, h.AttributionWindowDays)
+	return h.counted.PerRecipient(t, id)
+}
+
+// Amounts is what a Revenue per recipient counts of a set of credits (countsPerRecipient), by the
+// key K its reader groups them by: an Automation, or the version and the Step of the clicked
+// message. It is read only from perRecipientAmounts, in the Reporting currency, with the
+// Attribution window in force now.
+type Amounts[K comparable] struct {
+	currency   *string
+	windowDays int
+	counted    map[K]int64
+}
+
+// amounts reads what a Revenue per recipient counts of the Orders of selects, grouped as by says.
+func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Order, by grouping[K]) (Amounts[K], error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return Amounts[K]{}, err
+	}
+	counted, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, of, by)
+	if err != nil {
+		return Amounts[K]{}, err
+	}
+	return Amounts[K]{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, counted: counted}, nil
+}
+
+// PerRecipient is the Revenue per recipient of the credits of the given keys together, over their
+// tracked messages t.
+func (a Amounts[K]) PerRecipient(t Tracked, keys ...K) PerRecipient {
+	var amount int64
+	for _, k := range keys {
+		amount += a.counted[k]
+	}
+	return Counted{Currency: a.currency, Amount: amount}.PerRecipient(t, a.windowDays)
 }
 
 // Tracked is the denominator of a Revenue per recipient, counted by the owner of the messages: the
@@ -151,6 +185,16 @@ func (h HistoryFigures) PerRecipient(id int64, t Tracked) PerRecipient {
 type Tracked struct {
 	Messages   int
 	LastSentAt *time.Time
+}
+
+// Plus is the tracked messages of t and o together: their counts added, sent last when the later
+// of the two was. It is the one place that keeps the later send time.
+func (t Tracked) Plus(o Tracked) Tracked {
+	out := Tracked{Messages: t.Messages + o.Messages, LastSentAt: t.LastSentAt}
+	if o.LastSentAt != nil && (out.LastSentAt == nil || o.LastSentAt.After(*out.LastSentAt)) {
+		out.LastSentAt = o.LastSentAt
+	}
+	return out
 }
 
 // Counted is the numerator of a Revenue per recipient: the net revenue of a set's Orders whose
@@ -226,89 +270,20 @@ func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []in
 	return out, nil
 }
 
-// VersionStep names a send Step of one version of an Automation: the version's row id and the Step's
-// id, as an Automation credit names the clicked message's (Credit) and as Step figures are keyed
-// (ADR 0122).
-type VersionStep struct {
-	VersionID int64
-	StepID    automationstep.ID
-}
-
-// StepAmounts is what a Revenue per recipient counts of the Orders credited to one Automation, by
-// the version and the Step of the message whose click earned each credit (ADR 0191). Every
-// Automation credit names its Step, so the Steps' amounts add up to the Automation's
-// (HistoryFigures.PerRecipient).
-type StepAmounts struct {
-	currency   *string
-	windowDays int
-	counted    map[VersionStep]int64
-}
-
 // CreditedToAutomationSteps reads what a Revenue per recipient counts of the Orders credited to the
-// Automation id, by version and Step.
-func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped, id int64) (StepAmounts, error) {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return StepAmounts{}, err
-	}
-	counted, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.AutomationID(id), byStep)
-	if err != nil {
-		return StepAmounts{}, err
-	}
-	return StepAmounts{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, counted: counted}, nil
-}
-
-// PerRecipient is the Revenue per recipient of the messages of the given Steps, one version's Step
-// or every version of one Step, over their tracked messages t.
-func (f StepAmounts) PerRecipient(t Tracked, steps ...VersionStep) PerRecipient {
-	var amount int64
-	for _, k := range steps {
-		amount += f.counted[k]
-	}
-	return Counted{Currency: f.currency, Amount: amount}.PerRecipient(t, f.windowDays)
-}
-
-// CohortCredits is what a Revenue per recipient counts of an Automation's credits
-// (countsPerRecipient), by the message whose click earned each, for its send cohorts: the messages
-// it sent in a period of Report days (ADR 0191). Orders does not read the messages, so their owner
-// tells which of Messages were sent in a period, and PerRecipient sums those alone, whenever their
-// Movements are dated.
-type CohortCredits struct {
-	currency   *string
-	windowDays int
-	// byMessage is the counted amount of each credited message (perRecipientAmounts).
-	byMessage map[int64]int64
+// Automation id, by the version and the Step of the message whose click earned each credit (ADR
+// 0191). Every Automation credit names its Step, so the Steps' amounts add up to the Automation's
+// (HistoryFigures.PerRecipient).
+func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped, id int64) (Amounts[automationstep.VersionStep], error) {
+	return amounts(ctx, s, order.AutomationID(id), byStep)
 }
 
 // CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's
-// credits earned by its messages sent at since or later: a message is clicked after it was sent, so
-// only the credits of clicks from since on are read.
-func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, since time.Time) (CohortCredits, error) {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return CohortCredits{}, err
-	}
-	byMessage, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency,
-		order.And(order.AutomationID(id), order.CreditedClickAtGTE(since)), byColumn(order.FieldCreditedMessageID))
-	if err != nil {
-		return CohortCredits{}, err
-	}
-	return CohortCredits{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, byMessage: byMessage}, nil
-}
-
-// Messages is the messages whose clicks earned a counted credit, in ascending order.
-func (c CohortCredits) Messages() []int64 {
-	out := slices.Collect(maps.Keys(c.byMessage))
-	slices.Sort(out)
-	return out
-}
-
-// PerRecipient is the Revenue per recipient of a send cohort: the counted credits of the messages
-// sent, which the owner found sent in the period (each once), over its tracked messages t.
-func (c CohortCredits) PerRecipient(sent []int64, t Tracked) PerRecipient {
-	var amount int64
-	for _, id := range sent {
-		amount += c.byMessage[id]
-	}
-	return Counted{Currency: c.currency, Amount: amount}.PerRecipient(t, c.windowDays)
+// credits earned by clicks of its messages sent in the window w, [w.Since, w.Until): a period's send
+// cohort (ADR 0191), by the send time each credit copied from its message (Credit.SentAt), whenever
+// its Movements are dated. A credit set after message retention deleted its message names no send
+// time, and its message counts in no cohort's tracked messages either. The amount is keyed by id.
+func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (Amounts[int64], error) {
+	return amounts(ctx, s, order.And(order.AutomationID(id), order.CreditedSentAtGTE(w.Since), order.CreditedSentAtLT(w.Until)),
+		byColumn(order.FieldAutomationID))
 }
