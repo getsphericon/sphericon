@@ -55,7 +55,7 @@ export function SkippedEntriesPage() {
     contactFilter,
     (next) =>
       void navigate({
-        search: (prev) => ({ ...prev, contactId: next, page: undefined }),
+        search: (prev) => ({ ...prev, contactId: next, page: 1 }),
         replace: true,
       }),
   )

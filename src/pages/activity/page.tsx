@@ -43,11 +43,11 @@ export function ActivityPage() {
   const [live, setLive] = useState(true)
   const labelOf = useEventActionLabel()
   // The filter and the page are the URL's; another filter starts on its first page.
-  const { action = '', page = 1 } = activityRoute.useSearch()
+  const { action = '', page } = activityRoute.useSearch()
   const navigate = activityRoute.useNavigate()
   const applyAction = (next: string | null) =>
     void navigate({
-      search: (prev) => ({ ...prev, action: next ?? undefined, page: undefined }),
+      search: (prev) => ({ ...prev, action: next ?? undefined, page: 1 }),
       replace: true,
     })
   // The actions the Workspace has recorded, a System event by its name; the URL's own stays

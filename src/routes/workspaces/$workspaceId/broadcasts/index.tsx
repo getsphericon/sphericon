@@ -1,9 +1,9 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
 import { siteIntegrationsListOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { zBroadcastChannel, zBroadcastStatus } from '../../../../generated/site/zod.gen.ts'
-import { archivableSearch } from '../../../../searchSchemas.ts'
+import { archivableSearch, ARCHIVABLE_DEFAULTS } from '../../../../searchSchemas.ts'
 import { broadcastsListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -15,6 +15,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/')({
     channel: zBroadcastChannel.optional().catch(undefined),
     status: zBroadcastStatus.optional().catch(undefined),
   }),
+  search: { middlewares: [stripSearchParams(ARCHIVABLE_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in. The Integrations too: the create modal opens on the Channels they send on, and

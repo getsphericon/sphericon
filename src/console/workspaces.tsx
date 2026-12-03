@@ -28,7 +28,7 @@ export function ConsoleWorkspacesPage() {
   // A filter changes only its own key of the search and starts again from the first page.
   const changeSearch = (patch: Partial<typeof listSearch>) =>
     void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
     })
   const textFilter = useTableSearch(

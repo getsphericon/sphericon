@@ -14,8 +14,8 @@ the ticket the marker names. A screen that departs from a rule says so in its pu
 Give each distinct settings screen a static route and its own page component, such as
 `settings/channels/email`, `settings/channels/sms` and `settings/channels/telegram`.
 Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
-Use search parameters for filters and pagination within a page. A search parameter's default is
-the absent parameter: a page opened from a link or by hand keeps a bare URL, a URL that names the
+Use search parameters for filters and pagination within a page. A search parameter at its default
+stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the
 default drops it, and a parameter in the URL is always something the person picked. When reviewing
 a new destination, check that opening its URL directly renders the intended screen. Cover each
 channel settings URL with a router test that starts at that path.

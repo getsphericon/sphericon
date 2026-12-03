@@ -31,7 +31,7 @@ type Query<TData extends { query?: object }> = NonNullable<TData['query']>
 type Filters<T> = { [K in keyof T]?: T[K] | undefined }
 
 interface Paged {
-  page?: number | undefined
+  page: number
 }
 
 interface TextSearch extends Paged {
@@ -39,10 +39,10 @@ interface TextSearch extends Paged {
 }
 
 interface Archivable extends Paged {
-  archived?: boolean | undefined
+  archived: boolean
 }
 
-const paging = (search: Paged, pageSize = 10) => ({ page: search.page ?? 1, pageSize })
+const paging = (search: Paged, pageSize = 10) => ({ page: search.page, pageSize })
 
 export const automationsListQuery = (
   workspaceId: string,
@@ -53,7 +53,7 @@ export const automationsListQuery = (
     path: { workspaceId },
     query: {
       ...paging(search),
-      archived: search.archived ?? false,
+      archived: search.archived,
       ...(search.name && { name: search.name }),
       ...(search.state && { state: search.state }),
       ...(search.sort && { sort: search.sort }),
@@ -72,7 +72,7 @@ export const broadcastsListQuery = (
     path: { workspaceId },
     query: {
       ...paging(search),
-      archived: search.archived ?? false,
+      archived: search.archived,
       ...(search.name && { name: search.name }),
       ...(search.channel && { channel: search.channel }),
       ...(search.status && { status: [search.status] }),
@@ -117,7 +117,7 @@ export const segmentsListQuery = (workspaceId: string, search: Archivable & Text
     query: {
       ...paging(search),
       ...(search.search && { search: search.search }),
-      archived: search.archived ?? false,
+      archived: search.archived,
     },
   })
 

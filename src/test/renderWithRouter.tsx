@@ -50,13 +50,27 @@ function mirroredTree(pages: PageMount[]) {
     const getParentRoute = () => parent
     const ui = screens.get(route.id)
     const component = ui ? () => ui : Outlet
-    // The route's own search schema and static data too: the page reads its search as the app hands
-    // it over, and a layout reads what the route declares.
-    const { validateSearch, staticData = {} } = options
+    // The route's own search schema, its search middlewares and its static data too: the page reads
+    // its search and builds its URLs as the app does, and a layout reads what the route declares.
+    const { validateSearch, search = {}, staticData = {} } = options
     const copy =
       'path' in options
-        ? createRoute({ getParentRoute, path: options.path, component, validateSearch, staticData })
-        : createRoute({ getParentRoute, id: options.id, component, validateSearch, staticData })
+        ? createRoute({
+            getParentRoute,
+            path: options.path,
+            component,
+            validateSearch,
+            search,
+            staticData,
+          })
+        : createRoute({
+            getParentRoute,
+            id: options.id,
+            component,
+            validateSearch,
+            search,
+            staticData,
+          })
     // A file route that opts out of a parent layout has a distinct id and URL path.
     if ('path' in options && 'id' in options) {
       Object.assign(copy.options, { id: options.id })

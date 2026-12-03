@@ -145,7 +145,7 @@ function SuppressionsTable({
                 variant="default"
                 onClick={() =>
                   void navigate({
-                    search: (prev) => ({ ...prev, search: undefined, page: undefined }),
+                    search: (prev) => ({ ...prev, search: undefined, page: 1 }),
                   })
                 }
               >
@@ -251,7 +251,7 @@ function SuppressionsTable({
 export function SuppressionsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = suppressionsRoute.useParams()
-  const { page = 1, lifted = false, search } = suppressionsRoute.useSearch()
+  const { page, lifted, search } = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
   const setPage = (next: number) => void navigate({ search: withPage(next) })
   // The table reads deferred copies, so while another page or the lifted list loads the table
@@ -263,7 +263,7 @@ export function SuppressionsListPage() {
     t(($) => $.table.searchDestination),
     (value) =>
       void navigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
       }),
   )
@@ -320,7 +320,7 @@ export function SuppressionsListPage() {
             onChange={(event) => {
               const next = event.currentTarget.checked
               void navigate({
-                search: (prev) => ({ ...prev, lifted: next || undefined, page: undefined }),
+                search: (prev) => ({ ...prev, lifted: next, page: 1 }),
                 replace: true,
               })
             }}
