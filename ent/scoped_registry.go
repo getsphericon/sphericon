@@ -3127,9 +3127,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.CreditedStepID != nil {
 					b.SetCreditedStepID(*src.CreditedStepID)
 				}
-				if src.CreditedSentAt != nil {
-					b.SetCreditedSentAt(*src.CreditedSentAt)
-				}
 				if src.CreditedTrackingWithdrawnAt != nil {
 					b.SetCreditedTrackingWithdrawnAt(*src.CreditedTrackingWithdrawnAt)
 				}

@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
 
 // Revenue per recipient (ADR 0191) is a set of messages' attributed revenue in the Reporting
@@ -279,11 +278,10 @@ func (r *Revenues) CreditedToAutomationSteps(ctx context.Context, s *ent.Scoped,
 }
 
 // CohortCreditedToAutomation reads what a Revenue per recipient counts of the Automation id's
-// credits earned by clicks of its messages sent in the window w, [w.Since, w.Until): a period's send
-// cohort (ADR 0191), by the send time each credit copied from its message (Credit.SentAt), whenever
-// its Movements are dated. A credit set after message retention deleted its message names no send
-// time, and its message counts in no cohort's tracked messages either. The amount is keyed by id.
-func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (Amounts[int64], error) {
-	return amounts(ctx, s, order.And(order.AutomationID(id), order.CreditedSentAtGTE(w.Since), order.CreditedSentAtLT(w.Until)),
-		byColumn(order.FieldAutomationID))
+// credits earned by clicks of a period's send cohort (ADR 0191), whenever their Movements are dated.
+// The owner of the messages selects the cohort (cohort): the live tracked messages sent in the
+// period, the ones its tracked messages count, so a credit whose message retention deleted counts on
+// neither side. The amount is keyed by id.
+func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, cohort predicate.Order) (Amounts[int64], error) {
+	return amounts(ctx, s, order.And(order.AutomationID(id), cohort), byColumn(order.FieldAutomationID))
 }

@@ -67107,7 +67107,6 @@ type OrderMutation struct {
 	credited_message_id            *int64
 	addcredited_message_id         *int64
 	credited_step_id               *automationstep.ID
-	credited_sent_at               *time.Time
 	credited_tracking_withdrawn_at *time.Time
 	clearedFields                  map[string]struct{}
 	workspace                      *int64
@@ -67776,55 +67775,6 @@ func (m *OrderMutation) ResetCreditedStepID() {
 	delete(m.clearedFields, order.FieldCreditedStepID)
 }
 
-// SetCreditedSentAt sets the "credited_sent_at" field.
-func (m *OrderMutation) SetCreditedSentAt(t time.Time) {
-	m.credited_sent_at = &t
-}
-
-// CreditedSentAt returns the value of the "credited_sent_at" field in the mutation.
-func (m *OrderMutation) CreditedSentAt() (r time.Time, exists bool) {
-	v := m.credited_sent_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreditedSentAt returns the old "credited_sent_at" field's value of the Order entity.
-// If the Order object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OrderMutation) OldCreditedSentAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreditedSentAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreditedSentAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreditedSentAt: %w", err)
-	}
-	return oldValue.CreditedSentAt, nil
-}
-
-// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
-func (m *OrderMutation) ClearCreditedSentAt() {
-	m.credited_sent_at = nil
-	m.clearedFields[order.FieldCreditedSentAt] = struct{}{}
-}
-
-// CreditedSentAtCleared returns if the "credited_sent_at" field was cleared in this mutation.
-func (m *OrderMutation) CreditedSentAtCleared() bool {
-	_, ok := m.clearedFields[order.FieldCreditedSentAt]
-	return ok
-}
-
-// ResetCreditedSentAt resets all changes to the "credited_sent_at" field.
-func (m *OrderMutation) ResetCreditedSentAt() {
-	m.credited_sent_at = nil
-	delete(m.clearedFields, order.FieldCreditedSentAt)
-}
-
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (m *OrderMutation) SetCreditedTrackingWithdrawnAt(t time.Time) {
 	m.credited_tracking_withdrawn_at = &t
@@ -68097,7 +68047,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -68134,9 +68084,6 @@ func (m *OrderMutation) Fields() []string {
 	if m.credited_step_id != nil {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
-	if m.credited_sent_at != nil {
-		fields = append(fields, order.FieldCreditedSentAt)
-	}
 	if m.credited_tracking_withdrawn_at != nil {
 		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
 	}
@@ -68172,8 +68119,6 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.CreditedVersionID()
 	case order.FieldCreditedStepID:
 		return m.CreditedStepID()
-	case order.FieldCreditedSentAt:
-		return m.CreditedSentAt()
 	case order.FieldCreditedTrackingWithdrawnAt:
 		return m.CreditedTrackingWithdrawnAt()
 	}
@@ -68209,8 +68154,6 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreditedVersionID(ctx)
 	case order.FieldCreditedStepID:
 		return m.OldCreditedStepID(ctx)
-	case order.FieldCreditedSentAt:
-		return m.OldCreditedSentAt(ctx)
 	case order.FieldCreditedTrackingWithdrawnAt:
 		return m.OldCreditedTrackingWithdrawnAt(ctx)
 	}
@@ -68306,13 +68249,6 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreditedStepID(v)
 		return nil
-	case order.FieldCreditedSentAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreditedSentAt(v)
-		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -68386,9 +68322,6 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldCreditedStepID) {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
-	if m.FieldCleared(order.FieldCreditedSentAt) {
-		fields = append(fields, order.FieldCreditedSentAt)
-	}
 	if m.FieldCleared(order.FieldCreditedTrackingWithdrawnAt) {
 		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
 	}
@@ -68426,9 +68359,6 @@ func (m *OrderMutation) ClearField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ClearCreditedStepID()
-		return nil
-	case order.FieldCreditedSentAt:
-		m.ClearCreditedSentAt()
 		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		m.ClearCreditedTrackingWithdrawnAt()
@@ -68476,9 +68406,6 @@ func (m *OrderMutation) ResetField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ResetCreditedStepID()
-		return nil
-	case order.FieldCreditedSentAt:
-		m.ResetCreditedSentAt()
 		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		m.ResetCreditedTrackingWithdrawnAt()

@@ -117,11 +117,6 @@ func CreditedStepID(v automationstep.ID) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldCreditedStepID, vc))
 }
 
-// CreditedSentAt applies equality check predicate on the "credited_sent_at" field. It's identical to CreditedSentAtEQ.
-func CreditedSentAt(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldEQ(FieldCreditedSentAt, v))
-}
-
 // CreditedTrackingWithdrawnAt applies equality check predicate on the "credited_tracking_withdrawn_at" field. It's identical to CreditedTrackingWithdrawnAtEQ.
 func CreditedTrackingWithdrawnAt(v time.Time) predicate.Order {
 	return predicate.Order(sql.FieldEQ(FieldCreditedTrackingWithdrawnAt, v))
@@ -669,56 +664,6 @@ func CreditedStepIDEqualFold(v automationstep.ID) predicate.Order {
 func CreditedStepIDContainsFold(v automationstep.ID) predicate.Order {
 	vc := string(v)
 	return predicate.Order(sql.FieldContainsFold(FieldCreditedStepID, vc))
-}
-
-// CreditedSentAtEQ applies the EQ predicate on the "credited_sent_at" field.
-func CreditedSentAtEQ(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldEQ(FieldCreditedSentAt, v))
-}
-
-// CreditedSentAtNEQ applies the NEQ predicate on the "credited_sent_at" field.
-func CreditedSentAtNEQ(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldNEQ(FieldCreditedSentAt, v))
-}
-
-// CreditedSentAtIn applies the In predicate on the "credited_sent_at" field.
-func CreditedSentAtIn(vs ...time.Time) predicate.Order {
-	return predicate.Order(sql.FieldIn(FieldCreditedSentAt, vs...))
-}
-
-// CreditedSentAtNotIn applies the NotIn predicate on the "credited_sent_at" field.
-func CreditedSentAtNotIn(vs ...time.Time) predicate.Order {
-	return predicate.Order(sql.FieldNotIn(FieldCreditedSentAt, vs...))
-}
-
-// CreditedSentAtGT applies the GT predicate on the "credited_sent_at" field.
-func CreditedSentAtGT(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldGT(FieldCreditedSentAt, v))
-}
-
-// CreditedSentAtGTE applies the GTE predicate on the "credited_sent_at" field.
-func CreditedSentAtGTE(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldGTE(FieldCreditedSentAt, v))
-}
-
-// CreditedSentAtLT applies the LT predicate on the "credited_sent_at" field.
-func CreditedSentAtLT(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldLT(FieldCreditedSentAt, v))
-}
-
-// CreditedSentAtLTE applies the LTE predicate on the "credited_sent_at" field.
-func CreditedSentAtLTE(v time.Time) predicate.Order {
-	return predicate.Order(sql.FieldLTE(FieldCreditedSentAt, v))
-}
-
-// CreditedSentAtIsNil applies the IsNil predicate on the "credited_sent_at" field.
-func CreditedSentAtIsNil() predicate.Order {
-	return predicate.Order(sql.FieldIsNull(FieldCreditedSentAt))
-}
-
-// CreditedSentAtNotNil applies the NotNil predicate on the "credited_sent_at" field.
-func CreditedSentAtNotNil() predicate.Order {
-	return predicate.Order(sql.FieldNotNull(FieldCreditedSentAt))
 }
 
 // CreditedTrackingWithdrawnAtEQ applies the EQ predicate on the "credited_tracking_withdrawn_at" field.

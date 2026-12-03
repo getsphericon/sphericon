@@ -203,26 +203,6 @@ func (_u *OrderUpdate) ClearCreditedStepID() *OrderUpdate {
 	return _u
 }
 
-// SetCreditedSentAt sets the "credited_sent_at" field.
-func (_u *OrderUpdate) SetCreditedSentAt(v time.Time) *OrderUpdate {
-	_u.mutation.SetCreditedSentAt(v)
-	return _u
-}
-
-// SetNillableCreditedSentAt sets the "credited_sent_at" field if the given value is not nil.
-func (_u *OrderUpdate) SetNillableCreditedSentAt(v *time.Time) *OrderUpdate {
-	if v != nil {
-		_u.SetCreditedSentAt(*v)
-	}
-	return _u
-}
-
-// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
-func (_u *OrderUpdate) ClearCreditedSentAt() *OrderUpdate {
-	_u.mutation.ClearCreditedSentAt()
-	return _u
-}
-
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_u *OrderUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdate {
 	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
@@ -424,12 +404,6 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CreditedStepIDCleared() {
 		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
-	}
-	if value, ok := _u.mutation.CreditedSentAt(); ok {
-		_spec.SetField(order.FieldCreditedSentAt, field.TypeTime, value)
-	}
-	if _u.mutation.CreditedSentAtCleared() {
-		_spec.ClearField(order.FieldCreditedSentAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
@@ -816,26 +790,6 @@ func (_u *OrderUpdateOne) ClearCreditedStepID() *OrderUpdateOne {
 	return _u
 }
 
-// SetCreditedSentAt sets the "credited_sent_at" field.
-func (_u *OrderUpdateOne) SetCreditedSentAt(v time.Time) *OrderUpdateOne {
-	_u.mutation.SetCreditedSentAt(v)
-	return _u
-}
-
-// SetNillableCreditedSentAt sets the "credited_sent_at" field if the given value is not nil.
-func (_u *OrderUpdateOne) SetNillableCreditedSentAt(v *time.Time) *OrderUpdateOne {
-	if v != nil {
-		_u.SetCreditedSentAt(*v)
-	}
-	return _u
-}
-
-// ClearCreditedSentAt clears the value of the "credited_sent_at" field.
-func (_u *OrderUpdateOne) ClearCreditedSentAt() *OrderUpdateOne {
-	_u.mutation.ClearCreditedSentAt()
-	return _u
-}
-
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_u *OrderUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdateOne {
 	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
@@ -1067,12 +1021,6 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	}
 	if _u.mutation.CreditedStepIDCleared() {
 		_spec.ClearField(order.FieldCreditedStepID, field.TypeString)
-	}
-	if value, ok := _u.mutation.CreditedSentAt(); ok {
-		_spec.SetField(order.FieldCreditedSentAt, field.TypeTime, value)
-	}
-	if _u.mutation.CreditedSentAtCleared() {
-		_spec.ClearField(order.FieldCreditedSentAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)

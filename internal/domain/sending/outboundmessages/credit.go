@@ -29,9 +29,7 @@ type LastClickInput struct {
 //
 // The credit carries what sent the clicked message as the click Event names it: the Broadcast, or
 // the Automation with the version and the Step id that sent it, which every Automation click records
-// (ADR 0191), so a click whose message is gone credits its Step too. It
-// carries when the message was sent while the message is kept, so a send cohort selects the credit
-// by it. The clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its
+// (ADR 0191), so a click whose message is gone credits its Step too. The clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its
 // tracking (which takes the message's row for its update) either commits first, and the click is
 // passed over for the one before it, or waits for the Order and then clears or marks its credit. A
 // message that is gone (message retention, ADR 0143) still credits through its kept click, unless
@@ -62,11 +60,11 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if !ok {
 			return nil, nil // a key with no id of a message, which the recorder never writes: nothing to credit
 		}
-		clicked, err := trackedClick(ctx, s, messageID)
+		tracked, err := trackedClick(ctx, s, messageID)
 		if err != nil {
 			return nil, err
 		}
-		if !clicked.tracked {
+		if !tracked {
 			withdrawn = append(withdrawn, messageID)
 			continue
 		}
@@ -74,7 +72,7 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if err != nil {
 			return nil, err
 		}
-		return &orders.Credit{Source: source, MessageID: messageID, At: e.OccurredAt, SentAt: clicked.sentAt}, nil
+		return &orders.Credit{Source: source, MessageID: messageID, At: e.OccurredAt}, nil
 	}
 }
 
@@ -93,35 +91,28 @@ func sourceOf(e *ent.Event) (orders.Source, error) {
 	return nil, fmt.Errorf("the click Event %d names an Automation without its version and Step, which every Automation click records", e.ID)
 }
 
-// clickedMessage is what LastClick reads of a clicked message: whether a click of it credits
-// (trackedClick), and when it was sent, nil once message retention deleted it.
-type clickedMessage struct {
-	tracked bool
-	sentAt  *time.Time
-}
-
 // trackedClick reads whether a click recorded of the Outbound message id is a click of a tracked
-// message (ADR 0120), the one definition LastClick reads, and when the message was sent. A click was
-// recorded only while its message was tracked, so a message that is no longer tracked (IsTracked)
-// was withdrawn since; its row is held FOR SHARE until the Order's transaction ends. A message that
-// is gone (message retention, ADR 0143) is tracked unless its tracking was withdrawn before it went,
-// which its WithdrawalTombstone says: the tombstone is kept in the transaction that deletes the
-// message, so a retention that commits while this waits for the row leaves it to read.
-func trackedClick(ctx context.Context, s *ent.Scoped, id int64) (clickedMessage, error) {
+// message (ADR 0120), the one definition LastClick reads. A click was recorded only while its message
+// was tracked, so a message that is no longer tracked (IsTracked) was withdrawn since; its row is
+// held FOR SHARE until the Order's transaction ends. A message that is gone (message retention, ADR
+// 0143) is tracked unless its tracking was withdrawn before it went, which its WithdrawalTombstone
+// says: the tombstone is kept in the transaction that deletes the message, so a retention that
+// commits while this waits for the row leaves it to read.
+func trackedClick(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
 	msgs, err := s.OutboundMessage().Query().
 		Where(outboundmessage.ID(id)).
-		Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt, outboundmessage.FieldSentAt).
+		Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt).
 		ForShare().
 		All(ctx)
 	if err != nil {
-		return clickedMessage{}, fmt.Errorf("read the clicked message: %w", err)
+		return false, fmt.Errorf("read the clicked message: %w", err)
 	}
 	if len(msgs) > 0 {
-		return clickedMessage{tracked: IsTracked(msgs[0]), sentAt: msgs[0].SentAt}, nil
+		return IsTracked(msgs[0]), nil
 	}
 	withdrawn, err := s.WithdrawalTombstone().Query().Where(withdrawaltombstone.OutboundMessageID(id)).Exist(ctx)
 	if err != nil {
-		return clickedMessage{}, fmt.Errorf("read the tombstone of the clicked message: %w", err)
+		return false, fmt.Errorf("read the tombstone of the clicked message: %w", err)
 	}
-	return clickedMessage{tracked: !withdrawn}, nil
+	return !withdrawn, nil
 }

@@ -86,14 +86,6 @@ func (Order) Fields() []ent.Field {
 			GoType(automationstep.ID("")).
 			Optional().
 			Nillable(),
-		// When the clicked message was sent, copied from the message when the credit is set while it
-		// is kept, so the Revenue per recipient of a send cohort selects its credits by it (ADR 0191).
-		// Null on a credit set after message retention deleted the message (ADR 0143), which no
-		// cohort counts, as the cohort's tracked messages are its live ones.
-		field.Time("credited_sent_at").
-			Annotations(Attribute(reasonFact)).
-			Optional().
-			Nillable(),
 		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked
 		// message (ADR 0120): the credit stays, so the attributed revenue keeps the Order, but a
 		// Revenue per recipient counts it no more, as its message counts in no rate (ADR 0191).

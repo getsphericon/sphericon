@@ -13,15 +13,11 @@ import (
 )
 
 // Credit records the human click that earned an Order its attribution (ADR 0064): what sent the
-// clicked message (Source), the message, the time of the click and when the message was sent.
+// clicked message (Source), the message and the time of the click.
 type Credit struct {
 	Source    Source
 	MessageID int64
 	At        time.Time
-	// SentAt is when the clicked message was sent, copied while the message is kept, so a send
-	// cohort selects its credits by it (ADR 0191); nil when message retention had deleted it already
-	// (ADR 0143).
-	SentAt *time.Time
 }
 
 // Source is what sent the clicked message of a credit: a Broadcast (BroadcastSource) or the send
@@ -55,7 +51,7 @@ func (c *Credit) apply(create *ent.OrderScopedCreate) {
 		return
 	}
 	c.Source.stamp(create)
-	create.SetCreditedClickAt(c.At).SetCreditedMessageID(c.MessageID).SetNillableCreditedSentAt(c.SentAt)
+	create.SetCreditedClickAt(c.At).SetCreditedMessageID(c.MessageID)
 }
 
 // WindowStart is the earliest click eligible to earn an Order placed at orderedAt.
@@ -69,8 +65,8 @@ func (m *Module) WindowStart(ctx context.Context, s *ent.Scoped, orderedAt time.
 
 // ClearCredits takes the credit from every Order credited through a click of one of the Outbound
 // messages messageIDs names: a refusal of tracking by their Destination leaves no credit its clicks
-// earned (ADR 0120). The Broadcast or Automation, the click's time, its message, the message's
-// version and Step and when it was sent are cleared together, as the credit's checks require, and
+// earned (ADR 0120). The Broadcast or Automation, the click's time, its message and the message's
+// version and Step are cleared together, as the credit's checks require, and
 // the Order is not credited again: the credit is looked for once. Run it in the transaction that
 // holds the messages' rows, so a credit found meanwhile waits for it and finds the message
 // withdrawn.
@@ -86,7 +82,6 @@ func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []i
 		ClearCreditedMessageID().
 		ClearCreditedVersionID().
 		ClearCreditedStepID().
-		ClearCreditedSentAt().
 		Save(ctx)
 	if err != nil {
 		return fmt.Errorf("clear the credits of withdrawn messages: %w", err)

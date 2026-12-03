@@ -47,8 +47,6 @@ type Order struct {
 	CreditedVersionID *int64 `json:"credited_version_id,omitempty"`
 	// CreditedStepID holds the value of the "credited_step_id" field.
 	CreditedStepID *automationstep.ID `json:"credited_step_id,omitempty"`
-	// CreditedSentAt holds the value of the "credited_sent_at" field.
-	CreditedSentAt *time.Time `json:"credited_sent_at,omitempty"`
 	// CreditedTrackingWithdrawnAt holds the value of the "credited_tracking_withdrawn_at" field.
 	CreditedTrackingWithdrawnAt *time.Time `json:"credited_tracking_withdrawn_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -149,7 +147,7 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case order.FieldOrderID, order.FieldCurrency, order.FieldCreditedStepID:
 			values[i] = new(sql.NullString)
-		case order.FieldCreatedAt, order.FieldUpdatedAt, order.FieldCreditedClickAt, order.FieldCreditedSentAt, order.FieldCreditedTrackingWithdrawnAt:
+		case order.FieldCreatedAt, order.FieldUpdatedAt, order.FieldCreditedClickAt, order.FieldCreditedTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -250,13 +248,6 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CreditedStepID = new(automationstep.ID)
 				*_m.CreditedStepID = automationstep.ID(value.String)
-			}
-		case order.FieldCreditedSentAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field credited_sent_at", values[i])
-			} else if value.Valid {
-				_m.CreditedSentAt = new(time.Time)
-				*_m.CreditedSentAt = value.Time
 			}
 		case order.FieldCreditedTrackingWithdrawnAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -379,11 +370,6 @@ func (_m *Order) String() string {
 	if v := _m.CreditedStepID; v != nil {
 		builder.WriteString("credited_step_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.CreditedSentAt; v != nil {
-		builder.WriteString("credited_sent_at=")
-		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	if v := _m.CreditedTrackingWithdrawnAt; v != nil {

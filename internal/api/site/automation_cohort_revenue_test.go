@@ -138,22 +138,28 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 	assert.EqualValues(t, 5000, got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
 }
 
-// Message retention deletes this week's four texts after Bea's text earned her Order its credit:
-// the credit keeps when her text went out, so the week's amount keeps her Order, while its tracked
-// messages are the week's live texts, none now, and the figure has no value (ADR 0191).
-func TestACreditKeepsItsPeriodAfterRetentionDeletesItsText(t *testing.T) {
+// Message retention deletes Ada's and Bea's texts after Bea's text earned her Order its credit,
+// while Cyd's and Dot's, sent after them, stay. The week's figure reads its live texts on both sides
+// (ADR 0191): Dot's 30.00 over Cyd's and Dot's two texts, Bea's credit leaving with her text, while
+// the week's revenue keeps her Order.
+func TestACreditLeavesItsPeriodWithTheTextRetentionDeletes(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	textCarts(t, env, "cart_abandoned",
-		fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
+	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	pruned := pruneLacuna(t, env, time.Now().Add(500*24*time.Hour), 400*24*time.Hour)
+	between := time.Now()
+	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
+	env.FollowTextLink(t, fixtures.ContactLacunaDotPhone)
+	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "Order Completed", shopOrder("D-1", "30.00", "USD"))
+	later := time.Now().Add(500 * 24 * time.Hour)
+	pruned := pruneLacuna(t, env, later, later.Sub(between))
 
 	got := lacunaCartWeeks(t, env)
 
-	assert.Equal(t, 4, pruned, "the texts are gone")
-	assert.EqualValues(t, 2000, got.Current.RevenuePerRecipient.Amount)
-	assert.Zero(t, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.True(t, got.Current.RevenuePerRecipient.Value.Null)
+	assert.Equal(t, 2, pruned, "Ada's and Bea's texts are gone")
+	assert.EqualValues(t, 3000, got.Current.RevenuePerRecipient.Amount, "Bea's credit leaves with her text")
+	assert.EqualValues(t, 2, got.Current.RevenuePerRecipient.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Current.RevenuePerRecipient.Value)
+	assert.EqualValues(t, 5000, got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
 }
