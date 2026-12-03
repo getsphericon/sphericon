@@ -76,5 +76,5 @@ var JobsUIStub = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 // Abuse is the abuse detector as the composition root builds it (ADR 0026), over the
 // env's bus and platform sender, on the env's clock; a pass is Run(ctx).
 func (env *TestEnv) Abuse() *abusedetector.Detector {
-	return env.edition.Abuse()
+	return Module[*abusedetector.Detector](env)
 }

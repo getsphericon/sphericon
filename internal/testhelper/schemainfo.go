@@ -91,17 +91,17 @@ func HoldInTransaction(t *testing.T, sqlDB *sql.DB, statement string) (release f
 // HoldAdvisoryLock takes the advisory lock key in a transaction of its own on sqlDB and holds it
 // until the returned release is called (or the test ends). It returns the pid of the session that
 // holds it, which a report of the lock's holder names.
-func HoldAdvisoryLock(t *testing.T, sqlDB *sql.DB, key int64) (pid int, release func()) {
-	t.Helper()
-	ctx := context.WithoutCancel(t.Context()) // the release may run in the cleanup, after the test's context ends
+func HoldAdvisoryLock(tb testing.TB, sqlDB *sql.DB, key int64) (pid int, release func()) {
+	tb.Helper()
+	ctx := context.WithoutCancel(tb.Context()) // the release may run in the cleanup, after the test's context ends
 	tx, err := sqlDB.BeginTx(ctx, nil)
-	require.NoError(t, err)
+	require.NoError(tb, err)
 	err = postgres.LockTx(ctx, tx, key)
-	require.NoError(t, err)
+	require.NoError(tb, err)
 	pid, err = postgres.BackendPID(ctx, tx)
-	require.NoError(t, err)
-	release = sync.OnceFunc(func() { require.NoError(t, tx.Commit()) })
-	t.Cleanup(release)
+	require.NoError(tb, err)
+	release = sync.OnceFunc(func() { require.NoError(tb, tx.Commit()) })
+	tb.Cleanup(release)
 	return pid, release
 }
 

@@ -25,7 +25,7 @@ func (env *TestEnv) SiteBrowser(t *testing.T) *siteapi.Client {
 	jar, err := cookiejar.New(nil)
 	require.NoError(t, err)
 	browser := &http.Client{
-		Transport:     handlerTripper{handler: env.Server},
+		Transport:     injectClient{handler: env.Server},
 		Jar:           jar,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
