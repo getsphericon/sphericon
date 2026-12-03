@@ -29349,6 +29349,7 @@
           "holds",
           "secondFactorRequiredAt",
           "secondFactorGraceEndsAt",
+          "secondFactorWithheld",
           "secondFactorRequirementGraceEndsAt",
           "sendCap",
           "accountLinkAvailable",
@@ -29499,6 +29500,10 @@
             ],
             "nullable": true,
             "description": "When the authenticated User's grace under the Two-factor requirement ends:\n7 days after the later of the requirement's start and their Membership's\ncreation. Absent without a requirement or once the User has a Second factor.\nAfter it, every request to this Workspace answers 403 with code\nsecond_factor_required until the User enrolls one."
+          },
+          "secondFactorWithheld": {
+            "type": "boolean",
+            "description": "Whether the Two-factor requirement withholds the Workspace from the authenticated User now:\ntheir grace is over and they have no Second factor, so every request to this Workspace\nanswers 403 with code second_factor_required until they enroll one. The server's clock\ndecides, not the reader's."
           },
           "secondFactorRequirementGraceEndsAt": {
             "type": "string",

@@ -11827,6 +11827,13 @@ export type SiteWorkspaceResource = {
    */
   secondFactorGraceEndsAt: Timestamp | null;
   /**
+   * Whether the Two-factor requirement withholds the Workspace from the authenticated User now:
+   * their grace is over and they have no Second factor, so every request to this Workspace
+   * answers 403 with code second_factor_required until they enroll one. The server's clock
+   * decides, not the reader's.
+   */
+  secondFactorWithheld: boolean;
+  /**
    * When the grace of the members the Workspace had when its Two-factor requirement was
    * switched on ends: 7 days after `secondFactorRequiredAt`. A later member's grace counts
    * from their joining. Absent without a requirement.

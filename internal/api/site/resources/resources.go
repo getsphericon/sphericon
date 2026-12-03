@@ -255,9 +255,10 @@ type Converter interface {
 	// mapper cannot see: the handler sets it.
 	// goverter:ignore Provider
 	PendingSignupToResource(source *ent.PendingSignup) *siteapi.SitePendingSignup
-	// The grace end, the role and its Permissions belong to the authenticated User's Membership,
-	// which the mapper cannot see: the handler attaches them.
+	// The grace end, whether it is over, the role and its Permissions belong to the authenticated
+	// User's Membership, which the mapper cannot see: the handler attaches them.
 	// goverter:ignore SecondFactorGraceEndsAt
+	// goverter:ignore SecondFactorWithheld
 	// The requirement's grace end is the Two-factor module's rule, read into the summary: the
 	// handler attaches it.
 	// goverter:ignore SecondFactorRequirementGraceEndsAt

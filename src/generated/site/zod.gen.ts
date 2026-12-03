@@ -5741,6 +5741,7 @@ export const zSiteWorkspaceResource = z.object({
   holds: z.array(zSiteWorkspaceHold),
   secondFactorRequiredAt: zTimestamp.nullable(),
   secondFactorGraceEndsAt: zTimestamp.nullable(),
+  secondFactorWithheld: z.boolean(),
   secondFactorRequirementGraceEndsAt: zTimestamp.nullable(),
   sendCap: zSendCap.nullable(),
   accountLinkAvailable: z.boolean(),

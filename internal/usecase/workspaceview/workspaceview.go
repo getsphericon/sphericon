@@ -77,6 +77,9 @@ type View struct {
 	// requirement ends (ADR 0020), nil when none applies: the Workspace has no requirement, the
 	// User has a Second factor, or the session is strong.
 	SecondFactorGraceEndsAt *time.Time
+	// SecondFactorWithheld is whether that grace is over: the requirement withholds the Workspace
+	// from the member (secondfactors.Module.CheckRequirement) until they enroll.
+	SecondFactorWithheld bool
 }
 
 // Caller is the member who reads or changes the Workspace of a scope, as their session presents
@@ -336,7 +339,8 @@ func (u *UseCase) view(ctx context.Context, s *ent.Scoped, c Caller, ws *ent.Wor
 	return views[0], nil
 }
 
-// withGrace sets each View's grace end, read for all of them at once; a strong session has none.
+// withGrace sets each View's grace end and whether it is over, read for all of them at once on the
+// Instance clock; a strong session has none.
 func (u *UseCase) withGrace(ctx context.Context, views []View, strongSession bool) error {
 	if strongSession || len(views) == 0 {
 		return nil
@@ -346,9 +350,11 @@ func (u *UseCase) withGrace(ctx context.Context, views []View, strongSession boo
 	if err != nil {
 		return err
 	}
+	now := u.now()
 	for i := range views {
 		if end, ok := ends[views[i].Membership.ID]; ok {
 			views[i].SecondFactorGraceEndsAt = &end
+			views[i].SecondFactorWithheld = !now.Before(end)
 		}
 	}
 	return nil

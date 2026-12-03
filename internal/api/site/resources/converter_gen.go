@@ -4469,6 +4469,7 @@ func (c *ConverterImpl) WorkspaceToResource(source *ent.Workspace) site.SiteWork
 		// siteapiSiteWorkspaceResource.Holds: ignore
 		siteapiSiteWorkspaceResource.SecondFactorRequiredAt = nilTimestamp((*source).SecondFactorRequiredAt)
 		// siteapiSiteWorkspaceResource.SecondFactorGraceEndsAt: ignore
+		// siteapiSiteWorkspaceResource.SecondFactorWithheld: ignore
 		// siteapiSiteWorkspaceResource.SecondFactorRequirementGraceEndsAt: ignore
 		// siteapiSiteWorkspaceResource.SendCap: ignore
 		// siteapiSiteWorkspaceResource.AccountLinkAvailable: ignore

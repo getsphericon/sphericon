@@ -189,10 +189,11 @@ function TagsProbe() {
 
 const DAY = 24 * 60 * 60 * 1000
 
-// A Workspace whose Two-factor requirement's grace is over.
+// A Workspace whose Two-factor requirement's grace is over: the server says it is withheld.
 const GRACE_OVER = {
   secondFactorRequiredAt: '2026-03-01T00:00:00Z',
   secondFactorGraceEndsAt: new Date(Date.now() - DAY).toISOString(),
+  secondFactorWithheld: true,
 }
 
 const SECOND_FACTOR_REFUSED = () =>
@@ -227,8 +228,15 @@ test('after the grace the workspace is replaced by the screen that leads to enro
     .toHaveAttribute('href', securityRoute.to)
 })
 
-test('a 403 second_factor_required from the workspace shows the blocked screen', async () => {
-  worker.use(list([workspace({})]), handleSiteTagsList(SECOND_FACTOR_REFUSED))
+test('a 403 second_factor_required reads the workspace list again, whose word shows the blocked screen', async () => {
+  let refused = false
+  worker.use(
+    handleSiteWorkspacesList(() => HttpResponse.json([workspace(refused ? GRACE_OVER : {})])),
+    handleSiteTagsList(() => {
+      refused = true
+      return SECOND_FACTOR_REFUSED()
+    }),
+  )
   const { screen } = await renderWithRouter(
     <>
       <WorkspaceLayout />
