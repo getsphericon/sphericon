@@ -166,13 +166,13 @@ function ResultsFigures({ results }: { results: AutomationResults }) {
                 change: formatChange(current.revenue.amount, previous.revenue.amount),
               }}
             />
+            <RevenuePerRecipientCard
+              label={t(($) => $.automations.results.perRecipient)}
+              figure={current.revenuePerRecipient}
+              comparison={{ label, figure: previous.revenuePerRecipient }}
+            />
           </>
         )}
-        <RevenuePerRecipientCard
-          label={t(($) => $.automations.results.perRecipient)}
-          figure={current.revenuePerRecipient}
-          comparison={{ label, figure: previous.revenuePerRecipient }}
-        />
       </SimpleGrid>
     </>
   )
@@ -355,9 +355,9 @@ function Engagement({ report }: { report: AutomationReport }) {
           <>
             <StatCard label={t(($) => $.messageRevenue.orders)} value={report.revenue.orders} />
             <StatCard label={t(($) => $.messageRevenue.revenue)} value={revenue} />
+            <RevenuePerRecipientCard figure={report.revenuePerRecipient} />
           </>
         )}
-        <RevenuePerRecipientCard figure={report.revenuePerRecipient} />
       </SimpleGrid>
       <LinkClickTable links={report.links} />
     </Stack>

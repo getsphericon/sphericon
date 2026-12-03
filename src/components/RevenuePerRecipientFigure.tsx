@@ -7,15 +7,12 @@ import { minutesUntil } from '../utils/datetime.ts'
 
 // A Revenue per recipient (ADR 0191) as every screen shows it, the one reader of its value
 // (ast-grep revenue-per-recipient-value): in the Reporting currency with its minor unit, a hyphen
-// when there is no value (no Reporting currency, or no tracked message) or no figure at all (a
-// resource read without it), never a zero it did not count, and while the Attribution window of its
-// last tracked message is open, that it still accrues and until when.
-export function RevenuePerRecipientFigure({ figure }: { figure: RevenuePerRecipient | undefined }) {
+// when there is no value (no Reporting currency, or no tracked message), never a zero it did not
+// count, and while the Attribution window of its last tracked message is open, that it still accrues
+// and until when.
+export function RevenuePerRecipientFigure({ figure }: { figure: RevenuePerRecipient }) {
   const { t } = useTranslation()
   const { formatMoney, formatDate } = useFormat()
-  if (figure === undefined) {
-    return <span>{'-'}</span>
-  }
   const { value, reportingCurrency, creditClosesAt } = figure
   const shown =
     value === null || reportingCurrency === null ? '-' : formatMoney(value, reportingCurrency)

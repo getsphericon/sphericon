@@ -245,6 +245,61 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
   await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
 })
 
+// Before the first Order sets the Reporting currency, the report hides its revenue figures, the
+// Revenue per recipient among them: neither the whole history's nor the period's (ADR 0191).
+const NO_CURRENCY = { reportingCurrency: null, orders: 0, amount: 0 }
+
+test('hides the revenue per recipient with the revenue until the reporting currency is set', async () => {
+  worker.use(
+    handleSiteAutomationsGet({
+      body: {
+        archivedAt: null,
+        id: testId(1),
+        name: 'Welcome series',
+        status: 'active',
+        live: {
+          number: 1,
+          trigger: {
+            kind: 'event' as const,
+            action: 'contact.created',
+            entryPolicy: 'once' as const,
+            cooldown: 3600,
+          },
+          exitEvents: [],
+          goalEvent: null,
+          steps: { id: stepId(1), steps: [] },
+        },
+        draft: null,
+        revision: 1,
+        ...TIMESTAMPS,
+      },
+    }),
+    handleSiteAutomationReportsGet({
+      body: {
+        ...NO_AUTOMATION_REPORT,
+        revenue: NO_CURRENCY,
+        results: {
+          ...NO_AUTOMATION_RESULTS,
+          current: { ...NO_AUTOMATION_RESULTS.current, revenue: NO_CURRENCY },
+          previous: { ...NO_AUTOMATION_RESULTS.previous, revenue: NO_CURRENCY },
+        },
+      },
+    }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+
+  await expect.element(screen.getByText('Clicks', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient', { exact: true }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient by messages sent in the period'))
+    .not.toBeInTheDocument()
+})
+
 // An active Automation with a draft above its live version (ADR 0065).
 const PENDING: SiteAutomationResource = {
   archivedAt: null,
