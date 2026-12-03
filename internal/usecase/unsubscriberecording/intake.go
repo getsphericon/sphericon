@@ -21,7 +21,8 @@ import (
 // widening is the evidence of consent the customer collected (the confirmations' Confirm, ADR 0077),
 // which never lifts an opt-out.
 
-// ErrUnknownAutomation: the automation:<id> source names no Automation of this Workspace.
+// ErrUnknownAutomation refuses an automation:<id> source that names no Automation of this
+// Workspace.
 var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
 
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
