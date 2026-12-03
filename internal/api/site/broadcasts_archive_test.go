@@ -130,8 +130,9 @@ func TestSiteAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	_, err := c.SiteBroadcastsArchive(ctx, archiveParams(fixtures.BroadcastDraftID))
 	require.NoError(t, err)
 
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))), Name: siteapi.NewOptName("Renamed")},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "Renamed"
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
@@ -144,7 +145,7 @@ func TestSiteAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 	kept := got
-	assert.Equal(t, fixtures.BroadcastDraftName, kept.Name)
+	assert.EqualValues(t, fixtures.BroadcastDraftName, kept.Name)
 	assert.Equal(t, siteapi.BroadcastStatusDraft, kept.Status)
 }
 

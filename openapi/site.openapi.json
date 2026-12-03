@@ -4916,7 +4916,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateBroadcastInput"
+                "$ref": "#/components/schemas/SiteUpdateBroadcastInput"
               }
             }
           }
@@ -5003,7 +5003,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/review": {
       "get": {
         "operationId": "SiteBroadcasts_review",
-        "description": "What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to\nit since it was last scheduled or sent, and the revision that was read on. It warns and never\nblocks: Send and Schedule do not need it read.",
+        "description": "What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to\nit since it was last scheduled or sent, and the revision that was read on. It warns and never\nblocks: Send and Schedule do not need it read. A draft whose audience is not chosen has no\nreview: it is a 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastResourceKey.workspaceId"
@@ -14934,7 +14934,7 @@
             "description": "Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient"
           }
         },
-        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks."
+        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none."
       },
       "BroadcastStatus": {
         "type": "string",
@@ -23434,15 +23434,62 @@
         },
         "description": "A Telegram chat a contact is reached through: its own, or that of one of its visitors. Made only by what the bot receives, so it is read here and never written."
       },
+      "SiteBroadcastContent": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteEmailBroadcastContent"
+          },
+          {
+            "$ref": "#/components/schemas/SiteTelegramBroadcastContent"
+          },
+          {
+            "$ref": "#/components/schemas/SiteSmsBroadcastContent"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "channel",
+          "mapping": {
+            "email": "#/components/schemas/SiteEmailBroadcastContent",
+            "telegram": "#/components/schemas/SiteTelegramBroadcastContent",
+            "sms": "#/components/schemas/SiteSmsBroadcastContent"
+          }
+        },
+        "description": "What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)"
+      },
+      "SiteBroadcastContentInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteEmailBroadcastContentInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteTelegramBroadcastContentInput"
+          },
+          {
+            "$ref": "#/components/schemas/SiteSmsBroadcastContentInput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "channel",
+          "mapping": {
+            "email": "#/components/schemas/SiteEmailBroadcastContentInput",
+            "telegram": "#/components/schemas/SiteTelegramBroadcastContentInput",
+            "sms": "#/components/schemas/SiteSmsBroadcastContentInput"
+          }
+        },
+        "description": "What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)"
+      },
       "SiteBroadcastDetail": {
         "type": "object",
         "required": [
           "id",
           "name",
-          "channel",
           "content",
           "segmentId",
           "integrationId",
+          "channel",
+          "editorVersion",
           "status",
           "holdReason",
           "scheduledAt",
@@ -23465,31 +23512,20 @@
             "description": "Unique identifier"
           },
           "name": {
-            "type": "string",
-            "description": "Internal broadcast name"
-          },
-          "channel": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/BroadcastChannel"
+                "$ref": "#/components/schemas/Name"
               }
             ],
-            "description": "The Channel the broadcast sends on, fixed when it was created"
+            "description": "Internal broadcast name"
           },
           "content": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/BroadcastContent"
+                "$ref": "#/components/schemas/SiteBroadcastContent"
               }
             ],
             "description": "What the broadcast says, in the shape of its Channel"
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LintFinding"
-            },
-            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule"
           },
           "segmentId": {
             "type": "string",
@@ -23499,7 +23535,7 @@
               }
             ],
             "nullable": true,
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send and\nSchedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
           },
           "integrationId": {
             "type": "string",
@@ -23509,7 +23545,27 @@
               }
             ],
             "nullable": true,
-            "description": "Sending integration; null means the workspace default"
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel the broadcast sends on, fixed when it was created"
+          },
+          "editorVersion": {
+            "type": "string",
+            "nullable": true,
+            "description": "Version of the editor that rendered the email document; null without one"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LintFinding"
+            },
+            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule"
           },
           "status": {
             "allOf": [
@@ -23967,10 +24023,11 @@
         "required": [
           "id",
           "name",
-          "channel",
           "content",
           "segmentId",
           "integrationId",
+          "channel",
+          "editorVersion",
           "status",
           "holdReason",
           "scheduledAt",
@@ -23993,31 +24050,20 @@
             "description": "Unique identifier"
           },
           "name": {
-            "type": "string",
-            "description": "Internal broadcast name"
-          },
-          "channel": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/BroadcastChannel"
+                "$ref": "#/components/schemas/Name"
               }
             ],
-            "description": "The Channel the broadcast sends on, fixed when it was created"
+            "description": "Internal broadcast name"
           },
           "content": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/BroadcastContent"
+                "$ref": "#/components/schemas/SiteBroadcastContent"
               }
             ],
             "description": "What the broadcast says, in the shape of its Channel"
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/LintFinding"
-            },
-            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule"
           },
           "segmentId": {
             "type": "string",
@@ -24027,7 +24073,7 @@
               }
             ],
             "nullable": true,
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send and\nSchedule refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from."
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
           },
           "integrationId": {
             "type": "string",
@@ -24037,7 +24083,27 @@
               }
             ],
             "nullable": true,
-            "description": "Sending integration; null means the workspace default"
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel the broadcast sends on, fixed when it was created"
+          },
+          "editorVersion": {
+            "type": "string",
+            "nullable": true,
+            "description": "Version of the editor that rendered the email document; null without one"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LintFinding"
+            },
+            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule"
           },
           "status": {
             "allOf": [
@@ -25703,6 +25769,93 @@
           }
         },
         "description": "Whether the Workspace admits Users by Join domain"
+      },
+      "SiteEmailBroadcastContent": {
+        "type": "object",
+        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line",
+            "x-untrusted": true
+          },
+          "fromName": {
+            "type": "string",
+            "description": "Sender display name; empty for the integration's default",
+            "x-untrusted": true
+          },
+          "fromEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable."
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.",
+            "x-untrusted": true
+          },
+          "doc": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorDocument"
+              }
+            ],
+            "nullable": true,
+            "description": "The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.",
+            "x-untrusted": true
+          }
+        },
+        "description": "Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string."
+      },
+      "SiteEmailBroadcastContentInput": {
+        "type": "object",
+        "required": ["channel", "subject", "fromName", "fromEmail", "body", "doc"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject line",
+            "x-untrusted": true
+          },
+          "fromName": {
+            "type": "string",
+            "description": "Sender display name; empty for the integration's default",
+            "x-untrusted": true
+          },
+          "fromEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "description": "Sender email address; empty for the integration's default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 422; an unchanged one is not checked again, so a draft whose domain lost verification stays editable."
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.",
+            "x-untrusted": true
+          },
+          "doc": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorDocument"
+              }
+            ],
+            "nullable": true,
+            "description": "The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.",
+            "x-untrusted": true
+          }
+        },
+        "description": "Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string.",
+        "additionalProperties": false
       },
       "SiteEmailChangeInput": {
         "type": "object",
@@ -28447,6 +28600,49 @@
         "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only\nwith its question's `other` choice.",
         "additionalProperties": false
       },
+      "SiteSmsBroadcastContent": {
+        "type": "object",
+        "required": ["channel", "text", "linkTracking"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.",
+            "x-untrusted": true
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083)"
+          }
+        },
+        "description": "SMS's content of a broadcast as its editor holds it (ADR 0203)"
+      },
+      "SiteSmsBroadcastContentInput": {
+        "type": "object",
+        "required": ["channel", "text", "linkTracking"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.",
+            "x-untrusted": true
+          },
+          "linkTracking": {
+            "type": "boolean",
+            "description": "Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `sms.clicked` (ADR 0083)"
+          }
+        },
+        "description": "SMS's content of a broadcast as its editor holds it (ADR 0203)",
+        "additionalProperties": false
+      },
       "SiteSmsLengthLimit": {
         "type": "object",
         "required": ["gsm7", "ucs2"],
@@ -28570,6 +28766,87 @@
           }
         },
         "description": "A Tag: a presence-only, workspace-scoped label on Contacts (auto-created on first use)."
+      },
+      "SiteTelegramBroadcastContent": {
+        "type": "object",
+        "required": ["channel", "text", "imageUrl", "buttons", "linkPreview", "unsubscribeButton"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)",
+            "x-untrusted": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButton"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 link buttons under the message, one per row, in order"
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview; no effect with an image"
+          },
+          "unsubscribeButton": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.",
+            "x-untrusted": true
+          }
+        },
+        "description": "Telegram's content of a broadcast as its editor holds it (ADR 0203)"
+      },
+      "SiteTelegramBroadcastContentInput": {
+        "type": "object",
+        "required": ["channel", "text", "imageUrl", "buttons", "linkPreview", "unsubscribeButton"],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"],
+            "description": "The Channel the content is for: the broadcast's own, which an update cannot change"
+          },
+          "text": {
+            "type": "string",
+            "description": "The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)",
+            "x-untrusted": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "description": "An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message",
+            "x-untrusted": true
+          },
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TelegramButtonInput"
+            },
+            "maxItems": 8,
+            "description": "Up to 8 link buttons under the message, one per row, in order"
+          },
+          "linkPreview": {
+            "type": "boolean",
+            "description": "Whether a link in the text unfolds a preview; no effect with an image"
+          },
+          "unsubscribeButton": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.",
+            "x-untrusted": true
+          }
+        },
+        "description": "Telegram's content of a broadcast as its editor holds it (ADR 0203)",
+        "additionalProperties": false
       },
       "SiteTestSendBroadcastResult": {
         "type": "object",
@@ -28751,6 +29028,58 @@
           }
         },
         "description": "Restore the login address using the recovery link mailed to the former address.",
+        "additionalProperties": false
+      },
+      "SiteUpdateBroadcastInput": {
+        "type": "object",
+        "required": ["revision", "name", "content", "segmentId", "integrationId"],
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with"
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Internal broadcast name"
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastContentInput"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
+          },
+          "segmentId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          }
+        },
+        "description": "Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
         "additionalProperties": false
       },
       "SiteUpdateConfirmationEmailInput": {
@@ -31177,7 +31506,7 @@
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "The segment the broadcast goes to. An archived segment is refused with 422."
+            "description": "The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not."
           },
           "integrationId": {
             "type": "string",
@@ -31187,11 +31516,10 @@
               }
             ],
             "nullable": true,
-            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422."
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
           }
         },
-        "description": "Request body for updating a draft broadcast: an omitted field keeps its value, null clears it",
-        "additionalProperties": false
+        "description": "Request body for updating a draft broadcast: an omitted field keeps its value, null clears it"
       },
       "UpdateContactInput": {
         "type": "object",

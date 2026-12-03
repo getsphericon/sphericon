@@ -98,11 +98,14 @@ function broadcast(status: string, content: Record<string, unknown> = {}) {
       fromName: 'Ada',
       fromEmail: 'ada@example.com',
       body: '<p></p>',
+      doc: null,
       ...content,
     },
+    editorVersion: null,
     status,
     revision: 1,
     segmentId: EVERYONE.id,
+    integrationId: null,
   }
 }
 
@@ -192,7 +195,9 @@ async function confirmSendNow(screen: Screen) {
     .click()
 }
 
-test('editing a draft; a cleared sender name is sent as null and the Segment is kept', async () => {
+// A Save sends the Broadcast as the form holds it (ADR 0203): an emptied text is empty, and the
+// rest is written back as it was read.
+test('editing a draft; a cleared sender name is sent empty and the rest as it was read', async () => {
   const { bodies, requests } = serve('draft')
 
   const { screen } = await renderWithRouter(
@@ -225,9 +230,10 @@ test('editing a draft; a cleared sender name is sent as null and the Segment is 
         content: {
           channel: 'email',
           subject: 'Hello',
-          fromName: null,
+          fromName: '',
           fromEmail: 'ada@example.com',
           body: '<p></p>',
+          doc: null,
         },
       },
     ])
@@ -247,6 +253,8 @@ test('editing a Telegram draft loads its message content and clears what is empt
         status: 'draft',
         revision: 1,
         segmentId: EVERYONE.id,
+        integrationId: null,
+        editorVersion: null,
         content: {
           channel: 'telegram',
           text: 'Hi',
@@ -350,7 +358,8 @@ const DOC = {
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
 }
 
-test('saving a broadcast written in the editor sends its document and no body', async () => {
+// The server renders the body from the document (ADR 0203): the form sends both as it holds them.
+test('saving a broadcast written in the editor sends its document beside the body it was read with', async () => {
   const { bodies } = serve('draft')
   worker.use(
     workspaces,
@@ -376,6 +385,7 @@ test('saving a broadcast written in the editor sends its document and no body', 
           subject: 'Hello',
           fromName: 'Ada',
           fromEmail: 'ada@example.com',
+          body: '<p>Hello there</p>',
           doc: DOC,
         },
       },
@@ -439,7 +449,7 @@ test('the From is a local part on a verified Sending domain', async () => {
   ])
   worker.use(
     handleSiteBroadcastsGet(() =>
-      HttpResponse.json(broadcast('draft', { fromName: undefined, fromEmail: undefined })),
+      HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
     ),
   )
 
@@ -457,7 +467,7 @@ test('a workspace with no verified Sending domain sees a hint with a link to set
   serve('draft', [sendingDomain('pending.example.com', false)])
   worker.use(
     handleSiteBroadcastsGet(() =>
-      HttpResponse.json(broadcast('draft', { fromName: undefined, fromEmail: undefined })),
+      HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
     ),
   )
 
@@ -490,7 +500,7 @@ test('the Integration a broadcast sends through is chosen among the email ones a
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
   const picker = screen.getByRole('combobox', { name: 'Send through' })
-  await expect.element(picker).toHaveValue('Workspace default')
+  await expect.element(picker).toHaveAttribute('placeholder', 'Workspace default')
   await picker.click()
   const smsGatewayOption = screen.getByRole('option', { name: 'SMS gateway' }).elements()
   expect(smsGatewayOption).toEqual([])
@@ -514,7 +524,8 @@ test('a saved Integration is shown, and switching back to the default clears it'
   const picker = screen.getByRole('combobox', { name: 'Send through' })
   await expect.element(picker).toHaveValue('Postmark')
   await picker.click()
-  await screen.getByRole('option', { name: 'Workspace default' }).click()
+  await screen.getByRole('option', { name: 'Postmark' }).click()
+  await expect.element(picker).toHaveAttribute('placeholder', 'Workspace default')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toMatchObject([{ integrationId: null }])
@@ -824,7 +835,10 @@ test('a rejected test send shows the error toast', async () => {
 // Telegram has no Test send (ADR 0080): the action is not offered, and scheduling is.
 test('a Telegram broadcast offers no test send and can be scheduled', async () => {
   const bodies: unknown[] = []
-  const draft = serveDraft({ text: 'Hello', buttons: [], linkPreview: true }, 'telegram')
+  const draft = serveDraft(
+    { text: 'Hello', imageUrl: '', buttons: [], linkPreview: true, unsubscribeButton: '' },
+    'telegram',
+  )
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
     handleSiteBroadcastsSchedule(recording(bodies, draft.as('scheduled'))),

@@ -41,6 +41,7 @@ var Bounds = []Bound{
 		Name: "EmailAddress", Doc: "is a stored email address.",
 		Spec: site, Schema: "EmailAddress", Owners: []string{"internal/kernel/validation"},
 	},
+	{Name: "EmailAddress", Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
 		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},
@@ -205,12 +206,14 @@ var Bounds = []Bound{
 		Owners: []string{"internal/kernel/telegramrender"},
 	},
 	{Name: "TelegramButtons", Spec: site, Schema: "TelegramStepInput", Property: "buttons"},
+	{Name: "TelegramButtons", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "buttons"},
 	{
 		Name: "TelegramUnsubscribeButton", Doc: "is the label of a Telegram message's unsubscribe button.",
 		Spec: site, Schema: "TelegramBroadcastContentInput", Property: "unsubscribeButton",
 		Owners: []string{"internal/kernel/telegramrender"},
 	},
 	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "TelegramStepInput", Property: "unsubscribeButton"},
+	{Name: "TelegramUnsubscribeButton", Spec: site, Schema: "SiteTelegramBroadcastContentInput", Property: "unsubscribeButton"},
 	{
 		Name: "VisitorID", Doc: "is the tracker's id of a Visitor, the device an Event, an Identify or a start link names.",
 		Spec: collect, Schema: "CollectEventInput", Property: "visitorId", Owners: []string{"Visitor"},

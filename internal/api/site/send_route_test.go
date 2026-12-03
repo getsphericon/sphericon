@@ -44,9 +44,9 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := idStr(fixtures.BroadcastDraftID)
-	_, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))),
-		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeSesID)),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
+	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.IntegrationId = siteapi.NewNilEntityId(idStr(fixtures.IntegrationAcmeSesID))
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))),

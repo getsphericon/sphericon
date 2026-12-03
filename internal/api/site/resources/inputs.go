@@ -59,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/samber/lo"
 )
 
 // Inputs maps request bodies onto the modules' inputs: the input direction of the contract, so a
@@ -87,13 +88,11 @@ import (
 // goverter:extend nilLocalePatch
 // goverter:extend nilImageURLPatch
 // goverter:extend nilDatePatch
-// goverter:extend nilEntityIDPatch
 // goverter:extend boolPatch
 // goverter:extend maxPerSecondPatch
 // goverter:extend maxPerDayPatch
 // goverter:extend listPatch
 // goverter:extend buttonsPtrIn
-// goverter:extend buttonsPatch
 // goverter:extend stringIn
 // goverter:extend emailIn
 // goverter:extend signingSecretIn
@@ -138,7 +137,6 @@ import (
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
 // goverter:extend broadcastContentIn
-// goverter:extend broadcastContentPatch
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend automationStateIn
 // goverter:extend enrollmentStatusIn
@@ -236,14 +234,34 @@ type Inputs interface {
 	TestAddress(source *siteapi.TestSendBroadcastInput) outboundmessages.TestAddress
 
 	BroadcastCreate(source *siteapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
-	BroadcastUpdate(source *siteapi.UpdateBroadcastInput) (broadcasts.UpdateInput, error)
-	// The arms of a Broadcast's content, which broadcastContentIn and broadcastContentPatch pick.
+	// An update writes the Broadcast whole (ADR 0203): every field is set, and null clears a
+	// reference.
+	// goverter:map Name | nameSet
+	// goverter:map Content | siteBroadcastContentPatch
+	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	BroadcastUpdate(source *siteapi.SiteUpdateBroadcastInput) (broadcasts.UpdateInput, error)
+	// The arms of an update's content, which siteBroadcastContentPatch picks: each field is set, an
+	// empty sender clears it, and a document is written in place of the body it renders.
+	// goverter:map Subject | stringSet
+	// goverter:map FromName | emptyClears
+	// goverter:map FromEmail | emptyClears
+	// goverter:map . Body | siteBodyPatch
+	// goverter:map . Doc | siteDocPatch
+	SiteEmailBroadcastContentPatch(source siteapi.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch
+	// goverter:map Text | stringSet
+	// goverter:map ImageUrl ImageURL | stringSet
+	// goverter:map Buttons | buttonsSet
+	// goverter:map LinkPreview | boolSet
+	// goverter:map UnsubscribeButton | stringSet
+	SiteTelegramBroadcastContentPatch(source siteapi.SiteTelegramBroadcastContentInput) broadcasts.TelegramContentPatch
+	// goverter:map Text | stringSet
+	// goverter:map LinkTracking | boolSet
+	SiteSmsBroadcastContentPatch(source siteapi.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch
+	// The arms of a Broadcast's content, which broadcastContentIn picks.
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
-	EmailBroadcastContentPatch(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
-	TelegramBroadcastContentPatch(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
-	SmsBroadcastContentPatch(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
 	// The list's filter; the statuses go member by member (BroadcastStatuses). The order, which has a
 	// default of its own, is BroadcastsOrder's.
 	// goverter:map Status Statuses
@@ -488,7 +506,6 @@ func nilImageURLPatch(o siteapi.OptNilImageUrl) patch.Field[string] {
 	return convert.StringPatch(o)
 }
 func nilDatePatch(o siteapi.OptNilDate) patch.Field[time.Time]        { return convert.Patch(o) }
-func nilEntityIDPatch(o siteapi.OptNilEntityId) patch.Field[int64]    { return convert.Int64Patch(o) }
 func boolPatch(o siteapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
@@ -545,10 +562,6 @@ func buttonsPtrIn(c Inputs, list []siteapi.TelegramButtonInput) *[]telegramrende
 		out[i] = c.TelegramButton(b)
 	}
 	return &out
-}
-
-func buttonsPatch(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
-	return patch.FromPtr(buttonsPtrIn(c, list))
 }
 
 // timeIn is a required time as the module takes it.
@@ -1029,22 +1042,54 @@ func broadcastContentIn(c Inputs, in siteapi.BroadcastContentInput) (broadcasts.
 	}
 }
 
-// broadcastContentPatch is the content of an update: absent keeps the content.
-func broadcastContentPatch(c Inputs, o siteapi.OptBroadcastContentInput) (broadcasts.ContentPatch, error) {
-	in, ok := o.Get()
-	if !ok {
-		return nil, nil
-	}
+// siteBroadcastContentPatch is the content of an update, written whole (ADR 0203).
+func siteBroadcastContentPatch(c Inputs, in siteapi.SiteBroadcastContentInput) (broadcasts.ContentPatch, error) {
 	switch in.OneOf.Type {
-	case siteapi.EmailBroadcastContentInputBroadcastContentInputSum:
-		return c.EmailBroadcastContentPatch(in.OneOf.EmailBroadcastContentInput), nil
-	case siteapi.TelegramBroadcastContentInputBroadcastContentInputSum:
-		return c.TelegramBroadcastContentPatch(in.OneOf.TelegramBroadcastContentInput), nil
-	case siteapi.SmsBroadcastContentInputBroadcastContentInputSum:
-		return c.SmsBroadcastContentPatch(in.OneOf.SmsBroadcastContentInput), nil
+	case siteapi.SiteEmailBroadcastContentInputSiteBroadcastContentInputSum:
+		return c.SiteEmailBroadcastContentPatch(in.OneOf.SiteEmailBroadcastContentInput), nil
+	case siteapi.SiteTelegramBroadcastContentInputSiteBroadcastContentInputSum:
+		return c.SiteTelegramBroadcastContentPatch(in.OneOf.SiteTelegramBroadcastContentInput), nil
+	case siteapi.SiteSmsBroadcastContentInputSiteBroadcastContentInputSum:
+		return c.SiteSmsBroadcastContentPatch(in.OneOf.SiteSmsBroadcastContentInput), nil
 	default:
 		return nil, errUnknownChannel
 	}
+}
+
+// stringSet and boolSet are a field of a write that takes it whole.
+func stringSet(v string) patch.Field[string] { return patch.Set(v) }
+func boolSet(v bool) patch.Field[bool]       { return patch.Set(v) }
+
+// emptyClears is an optional text of a write that takes it whole: empty clears it.
+func emptyClears(v string) patch.Field[string] { return patch.Of(v, true, v == "") }
+
+// buttonsSet is a Telegram message's buttons, written whole.
+func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
+	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
+}
+
+// siteBodyPatch and siteDocPatch are an email's body and document: while the document is set the
+// server renders the body from it, so the body beside it is not written.
+func siteBodyPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[string] {
+	if e.Doc.Null {
+		return patch.Set(e.Body)
+	}
+	return patch.Keep[string]()
+}
+
+func siteDocPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[json.RawMessage] {
+	if e.Doc.Null {
+		return patch.Keep[json.RawMessage]()
+	}
+	return patch.Set(convert.DocJSON(e.Doc.Value, true))
+}
+
+// nameSet is the name of a write that takes it whole.
+func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }
+
+// nilEntityIDSet is a reference of a write that takes it whole: null clears it.
+func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
+	return patch.Of(int64(n.Value), true, n.Null)
 }
 
 // broadcastChannelPtrIn is the Channel a list is narrowed to: nil for every Channel.

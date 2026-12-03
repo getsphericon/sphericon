@@ -868,12 +868,13 @@ func (c *ConverterImpl) BroadcastDetailToResource(source *ent.Broadcast) site.Si
 	var siteapiSiteBroadcastDetail site.SiteBroadcastDetail
 	if source != nil {
 		siteapiSiteBroadcastDetail.ID = site.EntityId((*source).ID)
-		siteapiSiteBroadcastDetail.Name = (*source).Name
-		siteapiSiteBroadcastDetail.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteBroadcastDetail.Name = site.Name((*source).Name)
 		siteapiSiteBroadcastDetail.Content = broadcastContent(c, source)
-		// siteapiSiteBroadcastDetail.Warnings: ignore
 		siteapiSiteBroadcastDetail.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteBroadcastDetail.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteBroadcastDetail.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteBroadcastDetail.EditorVersion = nilString((*source).EditorVersion)
+		// siteapiSiteBroadcastDetail.Warnings: ignore
 		siteapiSiteBroadcastDetail.Status = c.BroadcastStatusToResource((*source).Status)
 		siteapiSiteBroadcastDetail.HoldReason = nilHoldReason(c, (*source).HoldReason)
 		siteapiSiteBroadcastDetail.ScheduledAt = nilTimestamp((*source).ScheduledAt)
@@ -1000,12 +1001,13 @@ func (c *ConverterImpl) BroadcastToResource(source *ent.Broadcast) site.SiteBroa
 	var siteapiSiteBroadcastResource site.SiteBroadcastResource
 	if source != nil {
 		siteapiSiteBroadcastResource.ID = site.EntityId((*source).ID)
-		siteapiSiteBroadcastResource.Name = (*source).Name
-		siteapiSiteBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteBroadcastResource.Name = site.Name((*source).Name)
 		siteapiSiteBroadcastResource.Content = broadcastContent(c, source)
-		// siteapiSiteBroadcastResource.Warnings: ignore
 		siteapiSiteBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteBroadcastResource.EditorVersion = nilString((*source).EditorVersion)
+		// siteapiSiteBroadcastResource.Warnings: ignore
 		siteapiSiteBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
 		siteapiSiteBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
 		siteapiSiteBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
@@ -1800,22 +1802,25 @@ func (c *ConverterImpl) DomainJoinToResource(source *ent.Workspace) *site.SiteDo
 	}
 	return pSiteapiSiteDomainJoinResource
 }
-func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) site.EmailBroadcastContent {
-	var siteapiEmailBroadcastContent site.EmailBroadcastContent
+func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) site.SiteEmailBroadcastContent {
+	var siteapiSiteEmailBroadcastContent site.SiteEmailBroadcastContent
 	if source != nil {
-		siteapiEmailBroadcastContent.Channel = emailContentChannel((*source).Channel)
+		siteapiSiteEmailBroadcastContent.Channel = emailContentChannel((*source).Channel)
 		if (*source).Subject != nil {
-			siteapiEmailBroadcastContent.Subject = *(*source).Subject
+			siteapiSiteEmailBroadcastContent.Subject = *(*source).Subject
 		}
-		siteapiEmailBroadcastContent.FromName = nilString((*source).FromName)
-		siteapiEmailBroadcastContent.FromEmail = nilEmailAddress((*source).FromEmail)
+		if (*source).FromName != nil {
+			siteapiSiteEmailBroadcastContent.FromName = *(*source).FromName
+		}
+		if (*source).FromEmail != nil {
+			siteapiSiteEmailBroadcastContent.FromEmail = *(*source).FromEmail
+		}
 		if (*source).Body != nil {
-			siteapiEmailBroadcastContent.Body = *(*source).Body
+			siteapiSiteEmailBroadcastContent.Body = *(*source).Body
 		}
-		siteapiEmailBroadcastContent.Doc = editorDocument((*source).Doc)
-		siteapiEmailBroadcastContent.EditorVersion = nilString((*source).EditorVersion)
+		siteapiSiteEmailBroadcastContent.Doc = editorDocument((*source).Doc)
 	}
-	return siteapiEmailBroadcastContent
+	return siteapiSiteEmailBroadcastContent
 }
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.EmailStep {
 	var siteapiEmailStep site.EmailStep
@@ -3727,16 +3732,16 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) site.S
 	}
 	return siteapiSkippedReason
 }
-func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) site.SmsBroadcastContent {
-	var siteapiSmsBroadcastContent site.SmsBroadcastContent
+func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) site.SiteSmsBroadcastContent {
+	var siteapiSiteSmsBroadcastContent site.SiteSmsBroadcastContent
 	if source != nil {
-		siteapiSmsBroadcastContent.Channel = smsContentChannel((*source).Channel)
+		siteapiSiteSmsBroadcastContent.Channel = smsContentChannel((*source).Channel)
 		if (*source).Text != nil {
-			siteapiSmsBroadcastContent.Text = *(*source).Text
+			siteapiSiteSmsBroadcastContent.Text = *(*source).Text
 		}
-		siteapiSmsBroadcastContent.LinkTracking = (*source).LinkTracking
+		siteapiSiteSmsBroadcastContent.LinkTracking = (*source).LinkTracking
 	}
-	return siteapiSmsBroadcastContent
+	return siteapiSiteSmsBroadcastContent
 }
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) site.SmsConfirmation {
 	var siteapiSmsConfirmation site.SmsConfirmation
@@ -4003,24 +4008,28 @@ func (c *ConverterImpl) TagsToResources(source []*ent.Tag) []site.SiteTagResourc
 	}
 	return siteapiSiteTagResourceList
 }
-func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast) site.TelegramBroadcastContent {
-	var siteapiTelegramBroadcastContent site.TelegramBroadcastContent
+func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast) site.SiteTelegramBroadcastContent {
+	var siteapiSiteTelegramBroadcastContent site.SiteTelegramBroadcastContent
 	if source != nil {
-		siteapiTelegramBroadcastContent.Channel = telegramContentChannel((*source).Channel)
+		siteapiSiteTelegramBroadcastContent.Channel = telegramContentChannel((*source).Channel)
 		if (*source).Text != nil {
-			siteapiTelegramBroadcastContent.Text = *(*source).Text
+			siteapiSiteTelegramBroadcastContent.Text = *(*source).Text
 		}
-		siteapiTelegramBroadcastContent.ImageUrl = nilString((*source).ImageURL)
+		if (*source).ImageURL != nil {
+			siteapiSiteTelegramBroadcastContent.ImageUrl = *(*source).ImageURL
+		}
 		if (*source).Buttons != nil {
-			siteapiTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len((*source).Buttons))
+			siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len((*source).Buttons))
 			for i := 0; i < len((*source).Buttons); i++ {
-				siteapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
+				siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
 			}
 		}
-		siteapiTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
-		siteapiTelegramBroadcastContent.UnsubscribeButton = nilString((*source).UnsubscribeButton)
+		siteapiSiteTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
+		if (*source).UnsubscribeButton != nil {
+			siteapiSiteTelegramBroadcastContent.UnsubscribeButton = *(*source).UnsubscribeButton
+		}
 	}
-	return siteapiTelegramBroadcastContent
+	return siteapiSiteTelegramBroadcastContent
 }
 func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) site.TelegramButton {
 	var siteapiTelegramButton site.TelegramButton

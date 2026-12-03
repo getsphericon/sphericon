@@ -30,7 +30,11 @@ import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { resourceEditorAdapter } from './resourceEditor.ts'
 import type { ResourceOperation, ResourceUpdate, SaveWarnings } from './resourceEditor.ts'
-import type { ResourceFormSchema, ResourceValues } from './resourceFormSchema.ts'
+import type {
+  ResourceEditSchema,
+  ResourceFormSchema,
+  ResourceValues,
+} from './resourceFormSchema.ts'
 import { useSchemaForm } from './schemaForm.ts'
 import type { SchemaForm } from './schemaForm.ts'
 
@@ -93,6 +97,9 @@ export interface ResourceEditor<TOperation extends string, TValues = unknown> {
   run: (operation: TOperation, input?: unknown) => Promise<EditorOutcome>
   // Saves the form as its own Save does: an invalid form shows its errors and resolves `error`.
   save: () => Promise<EditorOutcome>
+  // Shows a refusal of the operation as the session shows its own (a read the operation is
+  // confirmed on, refused before it starts): under the fields it names, the rest as its toast.
+  refuse: (operation: TOperation, error: unknown) => void
 }
 
 // The whole interface of the resource form lifecycle module: describe a resource once and
@@ -180,7 +187,7 @@ export function defineResource<
     TOperation
   >,
 ) {
-  const EditForm = defineEditForm({ ...resource, editorId: `${resource.idParam}Editor` })
+  const EditPage = defineEditPage(resource)
 
   function CreatePage() {
     const { t } = useTranslation()
@@ -249,6 +256,41 @@ export function defineResource<
     )
   }
 
+  return { CreatePage, CreateModal, EditPage }
+}
+
+// The edit page of a resource (defineResource's, and that of a resource created by a form of its
+// own): it loads the resource and edits it in an editor session, or opens the page a resource that
+// takes no edit has instead.
+export function defineEditPage<
+  TPayload,
+  TValues extends object,
+  TResource extends ResourceValues<TPayload>,
+  TError extends ApiErrorLike,
+  TGetKey extends QueryKey,
+  TIdParam extends string,
+  TOperation extends string,
+>(
+  resource: Omit<
+    EditDescription<TPayload, TValues, TResource, TError, TGetKey, TOperation>,
+    'editorId'
+  > &
+    Pick<
+      ResourceDescription<
+        TPayload,
+        TValues,
+        TResource,
+        { id: string },
+        TError,
+        TGetKey,
+        TIdParam,
+        TOperation
+      >,
+      'editRoute' | 'idParam' | 'viewTarget' | 'readOnlyTarget'
+    >,
+) {
+  const EditForm = defineEditForm({ ...resource, editorId: `${resource.idParam}Editor` })
+
   // The loaded resource; the edit page's boundary shows its load and a failed load.
   function LoadedEditForm({
     children,
@@ -286,7 +328,7 @@ export function defineResource<
     )
   }
 
-  return { CreatePage, CreateModal, EditPage }
+  return EditPage
 }
 
 // What an edit needs of a resource: a subset of ResourceDescription, and the id of its editor
@@ -309,15 +351,16 @@ export type EditDescription<
     string,
     TOperation
   >,
-  'schema' | 'Form' | 'getOptions' | 'update' | 'operations' | 'editedValues'
+  'Form' | 'getOptions' | 'update' | 'operations' | 'editedValues'
 > & {
+  schema: ResourceEditSchema<TPayload, TValues>
   texts: (t: TFunction) => EditTexts
   editorId: string
   // A form whose constraints depend on the stored resource or a fetched field format.
   updateSchema?: (
     stored: TResource,
     client: QueryClient,
-  ) => ResourceFormSchema<TPayload, TValues>['update']
+  ) => ResourceEditSchema<TPayload, TValues>['update']
   // The form's values of a stored resource, when they are not its payload's fields.
   valuesOf?: (loaded: TResource) => TValues
   // Given, a refused Save shows each refusal of a field under the form's field this names for its
@@ -416,12 +459,10 @@ export function defineEditForm<
         if (onFailed?.(error, operation)) {
           return
         }
-        const placed =
-          operation === 'SAVE' &&
-          refusalField !== undefined &&
-          form.showFieldErrors(error, (field) => refusalField(field, form.getValues())) ===
-            undefined
-        if (!placed) {
+        // A refusal of any operation shows under the fields its problem names, and only what no
+        // field shows is the toast (ADR 0203).
+        const fieldOf = refusalField && ((field: string) => refusalField(field, form.getValues()))
+        if (form.showFieldErrors(error, fieldOf) !== undefined) {
           toasts.failed(operation, error)
         }
       },
@@ -489,6 +530,9 @@ export function defineEditForm<
       can: (type) => can(type, current),
       run,
       save: validatedSave,
+      refuse: (operation, error) => {
+        effects.failed(operation, error)
+      },
     }
 
     return (

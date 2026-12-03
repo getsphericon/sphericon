@@ -605,7 +605,8 @@ func (UnimplementedHandler) SiteBroadcastsOutsideWindow(ctx context.Context, req
 //
 // What sending or scheduling the broadcast would approve (ADR 0132): every author of a change to it
 // since it was last scheduled or sent, and the revision that was read on. It warns and never blocks:
-// Send and Schedule do not need it read.
+// Send and Schedule do not need it read. A draft whose audience is not chosen has no review: it is a
+// 422 naming `segmentId`, as Send and Schedule would be (ADR 0203).
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}/review
 func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (r *BroadcastReview, _ error) {
@@ -667,7 +668,7 @@ func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params 
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/broadcasts/{id}
-func (UnimplementedHandler) SiteBroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params SiteBroadcastsUpdateParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsUpdate(ctx context.Context, req *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (r *SiteBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

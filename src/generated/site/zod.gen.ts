@@ -2699,6 +2699,32 @@ export const zSiteDomainJoinResource = z.object({
 });
 
 /**
+ * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+ * written whole by an update. A text with no value is an empty string.
+ */
+export const zSiteEmailBroadcastContent = z.object({
+  channel: z.enum(['email']),
+  subject: z.string(),
+  fromName: z.string(),
+  fromEmail: z.string().max(320),
+  body: z.string(),
+  doc: zEditorDocument.nullable()
+});
+
+/**
+ * Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and
+ * written whole by an update. A text with no value is an empty string.
+ */
+export const zSiteEmailBroadcastContentInput = z.strictObject({
+  channel: z.enum(['email']),
+  subject: z.string(),
+  fromName: z.string(),
+  fromEmail: z.string().max(320),
+  body: z.string(),
+  doc: zEditorDocument.nullable()
+});
+
+/**
  * Request a change of the login email. The new address must be confirmed via a
  * link sent to it before the change takes effect.
  */
@@ -3471,6 +3497,24 @@ export const zSiteSignupSurveyInput = z.strictObject({
 });
 
 /**
+ * SMS's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export const zSiteSmsBroadcastContent = z.object({
+  channel: z.enum(['sms']),
+  text: z.string(),
+  linkTracking: z.boolean()
+});
+
+/**
+ * SMS's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export const zSiteSmsBroadcastContentInput = z.strictObject({
+  channel: z.enum(['sms']),
+  text: z.string(),
+  linkTracking: z.boolean()
+});
+
+/**
  * The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2)
  */
 export const zSiteSmsLengthLimit = z.object({
@@ -4215,6 +4259,27 @@ export const zTelegramButton = z.object({
 });
 
 /**
+ * Telegram's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export const zSiteTelegramBroadcastContent = z.object({
+  channel: z.enum(['telegram']),
+  text: z.string(),
+  imageUrl: z.string(),
+  buttons: z.array(zTelegramButton).max(8),
+  linkPreview: z.boolean(),
+  unsubscribeButton: z.string().max(64)
+});
+
+/**
+ * What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ */
+export const zSiteBroadcastContent = z.discriminatedUnion('channel', [
+  zSiteEmailBroadcastContent.extend({ channel: z.literal('email') }),
+  zSiteTelegramBroadcastContent.extend({ channel: z.literal('telegram') }),
+  zSiteSmsBroadcastContent.extend({ channel: z.literal('sms') })
+]);
+
+/**
  * Telegram's content of a Broadcast as stored
  */
 export const zTelegramBroadcastContent = z.object({
@@ -4241,6 +4306,38 @@ export const zBroadcastContent = z.discriminatedUnion('channel', [
 export const zTelegramButtonInput = z.strictObject({
   label: z.string(),
   url: z.string()
+});
+
+/**
+ * Telegram's content of a broadcast as its editor holds it (ADR 0203)
+ */
+export const zSiteTelegramBroadcastContentInput = z.strictObject({
+  channel: z.enum(['telegram']),
+  text: z.string(),
+  imageUrl: z.string(),
+  buttons: z.array(zTelegramButtonInput).max(8),
+  linkPreview: z.boolean(),
+  unsubscribeButton: z.string().max(64)
+});
+
+/**
+ * What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ */
+export const zSiteBroadcastContentInput = z.discriminatedUnion('channel', [
+  zSiteEmailBroadcastContentInput.extend({ channel: z.literal('email') }),
+  zSiteTelegramBroadcastContentInput.extend({ channel: z.literal('telegram') }),
+  zSiteSmsBroadcastContentInput.extend({ channel: z.literal('sms') })
+]);
+
+/**
+ * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export const zSiteUpdateBroadcastInput = z.strictObject({
+  revision: zRevision,
+  name: zName,
+  content: zSiteBroadcastContentInput,
+  segmentId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable()
 });
 
 /**
@@ -4617,7 +4714,7 @@ export const zBrandKitResource = z.object({
 });
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none.
  */
 export const zBroadcastReview = z.object({
   revision: zRevision,
@@ -5187,12 +5284,13 @@ export const zSiteBroadcastProgress = z.object({
  */
 export const zSiteBroadcastDetail = z.object({
   id: zEntityId,
-  name: z.string(),
-  channel: zBroadcastChannel,
-  content: zBroadcastContent,
-  warnings: z.array(zLintFinding).exactOptional(),
+  name: zName,
+  content: zSiteBroadcastContent,
   segmentId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
+  channel: zBroadcastChannel,
+  editorVersion: z.string().nullable(),
+  warnings: z.array(zLintFinding).exactOptional(),
   status: zBroadcastStatus,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
@@ -5213,12 +5311,13 @@ export const zSiteBroadcastDetail = z.object({
  */
 export const zSiteBroadcastResource = z.object({
   id: zEntityId,
-  name: z.string(),
-  channel: zBroadcastChannel,
-  content: zBroadcastContent,
-  warnings: z.array(zLintFinding).exactOptional(),
+  name: zName,
+  content: zSiteBroadcastContent,
   segmentId: zEntityId.nullable(),
   integrationId: zEntityId.nullable(),
+  channel: zBroadcastChannel,
+  editorVersion: z.string().nullable(),
+  warnings: z.array(zLintFinding).exactOptional(),
   status: zBroadcastStatus,
   holdReason: zHoldReason.nullable(),
   scheduledAt: zTimestamp.nullable(),
@@ -6040,7 +6139,7 @@ export const zCreateIntegrationInput = z.strictObject({
 /**
  * Request body for updating a draft broadcast: an omitted field keeps its value, null clears it
  */
-export const zUpdateBroadcastInput = z.strictObject({
+export const zUpdateBroadcastInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   content: zBroadcastContentInput.exactOptional(),
@@ -8879,7 +8978,7 @@ export const zSiteBroadcastsGetPath = z.object({
  */
 export const zSiteBroadcastsGetResponse = zSiteBroadcastDetail;
 
-export const zSiteBroadcastsUpdateBody = zUpdateBroadcastInput;
+export const zSiteBroadcastsUpdateBody = zSiteUpdateBroadcastInput;
 
 export const zSiteBroadcastsUpdatePath = z.object({
   workspaceId: zEntityId,

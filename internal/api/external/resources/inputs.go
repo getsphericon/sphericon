@@ -128,6 +128,7 @@ type Inputs interface {
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
 
 	BroadcastCreate(source *externalapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
+	// goverter:map SegmentId SegmentID | entityIDPatch
 	BroadcastUpdate(source *externalapi.UpdateBroadcastInput) (broadcasts.UpdateInput, error)
 	// The arms of a Broadcast's content, which broadcastContentIn and broadcastContentPatch pick.
 	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
@@ -348,6 +349,7 @@ func nilImageURLPatch(o externalapi.OptNilImageUrl) patch.Field[string] {
 }
 func nilDatePatch(o externalapi.OptNilDate) patch.Field[time.Time]        { return convert.Patch(o) }
 func nilEntityIDPatch(o externalapi.OptNilEntityId) patch.Field[int64]    { return convert.Int64Patch(o) }
+func entityIDPatch(o externalapi.OptEntityId) patch.Field[int64]          { return convert.Int64Patch(o) }
 func boolPatch(o externalapi.OptBool) patch.Field[bool]                   { return convert.Patch(o) }
 func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { return convert.IntPatch(o) }
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }

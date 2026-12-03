@@ -8,7 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { siteBroadcastsGet, siteBroadcastsUpdate } from '../../generated/site/sdk.gen.ts'
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
-import { zUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
+import { zSiteUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { resourceEditorAdapter, withRevision } from '../../resources/resourceEditor.ts'
 import { editorSessionRaces, resourceSessionRig } from '../../test/editorSessionRaces.ts'
 import { openFigure, TIMESTAMPS, testId } from '../../test/payloads.ts'
@@ -17,7 +17,7 @@ import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastOperations, broadcastSchema } from './broadcastEditor.ts'
 
-// The Broadcast's editor session, as its edit page assembles it (defineResource).
+// The Broadcast's editor session, as its edit page assembles it (defineEditPage).
 const adapter = resourceEditorAdapter({
   id: 'broadcastId',
   schema: broadcastSchema,
@@ -37,8 +37,8 @@ const RESOURCE: SiteBroadcastResource = {
     fromEmail: 'ada@example.com',
     body: '<p>Hi</p>',
     doc: null,
-    editorVersion: null,
   },
+  editorVersion: null,
   status: 'draft',
   segmentId: null,
   integrationId: null,
@@ -91,12 +91,12 @@ function serve({ refuse }: { refuse: boolean }) {
   worker.use(
     handleSiteBroadcastsGet(() => HttpResponse.json(server)),
     handleSiteBroadcastsUpdate(async ({ request }) => {
-      const { name } = zUpdateBroadcastInput.parse(await request.json())
+      const { name } = zSiteUpdateBroadcastInput.parse(await request.json())
       await gate.hold()
       if (refuse) {
         return problem(422, 'Refused broadcast')
       }
-      server = { ...server, name: (name ?? server.name).trim(), revision: server.revision + 1 }
+      server = { ...server, name: name.trim(), revision: server.revision + 1 }
       return HttpResponse.json(server)
     }),
     handleSiteBroadcastsSend(() => {

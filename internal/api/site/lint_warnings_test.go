@@ -134,9 +134,10 @@ func TestSiteBroadcastSaveReturnsWarnings(t *testing.T) {
 	assert.Equal(t, templateWarnings[siteapi.LintCodeOffBrandFont], got[siteapi.LintCodeOffBrandFont])
 	assert.Equal(t, templateWarnings[siteapi.LintCodeReservedHost], got[siteapi.LintCodeReservedHost])
 
-	// A write of the subject alone lints what is stored.
-	updated, err := c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID))), Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")})},
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
+	// A write that changes the subject alone lints what is stored.
+	updated, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).Subject = "Hello"
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	upd := updated
 	altWarnings := findings(upd.Warnings)[siteapi.LintCodeMissingAlt]

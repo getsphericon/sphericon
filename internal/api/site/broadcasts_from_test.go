@@ -13,8 +13,8 @@ import (
 )
 
 // A Broadcast's From is a verified Sending domain of the Workspace (ADR 0010): setting another
-// one is a 422 on create and on update, empty stays valid, and an update that leaves the From
-// alone is not re-validated, so a draft whose domain lost verification stays editable.
+// one is a 422 on create and on update, empty stays valid, and an update that writes the From back
+// unchanged is not re-validated, so a draft whose domain lost verification stays editable.
 func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -46,27 +46,27 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	_, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{Name: "no from", Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}), SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)}, createParams)
 	require.NoError(t, err)
 
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(updateParams.ID))),
-		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{FromEmail: siteapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)}),
-	}, updateParams)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = c.SiteBroadcastsUpdate(ctx, &siteapi.UpdateBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(updateParams.ID))),
-		Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{FromEmail: siteapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainVerifiedDomain)}),
-	}, updateParams)
+	fromEdit := func(from string) *siteapi.SiteUpdateBroadcastInput {
+		return testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(updateParams.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+			testhelper.SiteEmailIn(in).FromEmail = from
+		})
+	}
+	_, err = c.SiteBroadcastsUpdate(ctx, fromEdit("news@"+fixtures.SendingDomainUnverifiedDomain), updateParams)
+	unverified := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, unverified.Errors.Or(nil), "content.fromEmail", "the refusal is placed on the From")
+	_, err = c.SiteBroadcastsUpdate(ctx, fromEdit("a b@"+fixtures.SendingDomainVerifiedDomain), updateParams)
+	notAnAddress := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "a From is one bare address")
+	assert.Contains(t, notAnAddress.Errors.Or(nil), "content.fromEmail")
+	_, err = c.SiteBroadcastsUpdate(ctx, fromEdit("news@"+fixtures.SendingDomainVerifiedDomain), updateParams)
 	require.NoError(t, err)
 
-	// The draft's From lost its verification: the subject is still editable, with or without
-	// the unchanged From in the request.
+	// The draft's From lost its verification: the subject is still editable, the unchanged From
+	// written back with it.
 	lost := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftFromLostDomainID}
-	for _, in := range []*siteapi.UpdateBroadcastInput{
-		{Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("New subject")})},
-		{Content: testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{
-			Subject:   siteapi.NewOptString("Newer subject"),
-			FromEmail: siteapi.NewOptNilEmailAddress("hello@" + fixtures.SendingDomainLostDomain),
-		})},
-	} {
-		in.Revision = siteapi.Revision(env.BroadcastRevision(ctx, t, int64(lost.ID)))
-		_, err := c.SiteBroadcastsUpdate(ctx, in, lost)
-		require.NoError(t, err)
-	}
+	res, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(lost.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+		require.Equal(t, "hello@"+fixtures.SendingDomainLostDomain, testhelper.SiteEmailIn(in).FromEmail)
+		testhelper.SiteEmailIn(in).Subject = "New subject"
+	}), lost)
+	require.NoError(t, err)
+	assert.Equal(t, "New subject", testhelper.SiteEmailOf(res).Subject)
 }

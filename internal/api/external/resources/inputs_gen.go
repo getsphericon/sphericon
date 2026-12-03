@@ -194,7 +194,7 @@ func (c *InputsImpl) BroadcastUpdate(source *external.UpdateBroadcastInput) (bro
 			return broadcastsUpdateInput, err
 		}
 		broadcastsUpdateInput.Content = broadcastsContentPatch
-		broadcastsUpdateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
+		broadcastsUpdateInput.SegmentID = entityIDPatch((*source).SegmentId)
 		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
 	}
 	return broadcastsUpdateInput, nil

@@ -2011,7 +2011,7 @@ export type BroadcastResource = {
 };
 
 /**
- * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks.
+ * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none.
  */
 export type BroadcastReview = {
   /**
@@ -9117,11 +9117,11 @@ export type UpdateBroadcastInput = {
    */
   content?: BroadcastContentInput;
   /**
-   * The segment the broadcast goes to. An archived segment is refused with 422.
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
    */
   segmentId?: EntityId;
   /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId?: EntityId | null;
 };

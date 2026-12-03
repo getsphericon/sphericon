@@ -8359,7 +8359,8 @@ func (s *BroadcastResource) SetUpdatedAt(val Timestamp) {
 }
 
 // What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
-// last scheduled or sent, and who last changed its segment. It warns and never blocks.
+// last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose
+// audience is not chosen has none.
 // Ref: #/components/schemas/BroadcastReview
 type BroadcastReview struct {
 	// The broadcast's revision the review was computed on (ADR 0119): Schedule and Send name the revision
@@ -37938,10 +37939,12 @@ type UpdateBroadcastInput struct {
 	// What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps
 	// the content.
 	Content OptBroadcastContentInput `json:"content"`
-	// The segment the broadcast goes to. An archived segment is refused with 422.
+	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// one written again is kept, archived or not.
 	SegmentId OptEntityId `json:"segmentId"`
-	// Sending integration, of the broadcast's Channel; null means the Channel's default. An archived
-	// integration, or one of another Channel, is refused with 422.
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
 	IntegrationId OptNilEntityId `json:"integrationId"`
 }
 

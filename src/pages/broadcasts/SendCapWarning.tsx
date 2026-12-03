@@ -10,13 +10,13 @@ import { sendCapDays } from './sendCapDays.ts'
 
 interface SendCapWarningProps {
   workspaceId: string
-  // The chosen Segment, blank while no audience is chosen (ADR 0202).
-  segmentId: string
+  // The chosen Segment, null while no audience is chosen (ADR 0202).
+  segmentId: string | null
   segments: SiteSegmentResource[] | undefined
   // A Channel whose audience is narrower than the Segment's match (Telegram: only the Contacts
   // with a Binding on the bot): the count is then the recipients the Broadcast would take through
-  // the Integration, "" being the Channel's default.
-  reach?: { channel: BroadcastChannel; integrationId: string }
+  // the Integration, null being the Channel's default.
+  reach?: { channel: BroadcastChannel; integrationId: string | null }
 }
 
 // Warns that a Broadcast to more contacts than the Send cap (ADR 0067) lets out within a day goes

@@ -251,7 +251,7 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	seg := int64(fixtures.SegmentProPlanID)
 	_, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID),
-		Content: broadcasts.EmailContentPatch{FromName: patch.Set("Acme")}, SegmentID: &seg,
+		Content: broadcasts.EmailContentPatch{FromName: patch.Set("Acme")}, SegmentID: patch.Set(seg),
 	})
 	require.NoError(t, err)
 
@@ -262,6 +262,13 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	assert.Nil(t, b.FromName, "a clear drops the stored value")
 	require.NotNil(t, b.SegmentID, "an absent field keeps the stored value")
 	assert.Equal(t, seg, *b.SegmentID)
+
+	// A cleared Segment leaves the audience to be chosen again (ADR 0202).
+	b, err = m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID),
+		SegmentID: patch.Clear[int64](),
+	})
+	require.NoError(t, err)
+	assert.Nil(t, b.SegmentID, "a cleared Segment unchooses the audience")
 }
 
 func TestCreateAndUpdateRefuseABlankName(t *testing.T) {

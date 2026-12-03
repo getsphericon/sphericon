@@ -1477,7 +1477,7 @@
     "/broadcasts/{id}/review": {
       "get": {
         "operationId": "Broadcasts_review",
-        "description": "Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. Not send-class: over MCP no mcp:send.",
+        "description": "Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send.",
         "parameters": [
           {
             "$ref": "#/components/parameters/BroadcastResourceKey"
@@ -9045,7 +9045,7 @@
             "description": "Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient"
           }
         },
-        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks."
+        "description": "What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none."
       },
       "BroadcastStatus": {
         "type": "string",
@@ -19283,7 +19283,7 @@
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "The segment the broadcast goes to. An archived segment is refused with 422."
+            "description": "The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not."
           },
           "integrationId": {
             "type": "string",
@@ -19293,7 +19293,7 @@
               }
             ],
             "nullable": true,
-            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. An archived integration, or one of another Channel, is refused with 422."
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
           }
         },
         "description": "Request body for updating a draft broadcast: an omitted field keeps its value, null clears it",

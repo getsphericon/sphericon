@@ -38,11 +38,10 @@ func newHosts(r *siteapi.BroadcastReview) []string {
 // writeBody sets the body of the Acme email Broadcast id in the app, as its Owner.
 func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	t.Helper()
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
-		Content:  testhelper.SiteEmailEdit(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString(html)}),
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
-	require.NoError(t, err)
+	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).Body = html
+		testhelper.SiteEmailIn(in).Doc = siteapi.NilEditorDocument{Null: true}
+	})
 }
 
 var (
@@ -217,13 +216,12 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 }
 
-// writeContent sets the content of the Acme Broadcast id in the app, as its Owner.
-func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, content siteapi.OptBroadcastContentInput) {
+// writeContent changes the Acme Broadcast id in the app by edit, as its Owner.
+func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) {
 	t.Helper()
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUpdate(t.Context(), &siteapi.UpdateBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
-		Content:  content,
-	}, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, id, edit),
+		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -233,9 +231,10 @@ func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, content sitea
 func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastSmsDraftID)
-	writeContent(t, env, id, testhelper.SiteSMSEdit(
-		`Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me `+
-			`Yours: https://{{ contact.shop }}/offer`))
+	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteSMSIn(in).Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
+			`Yours: https://{{ contact.shop }}/offer`
+	})
 
 	got := reviewedHosts(reviewOf(t, env, id))
 
@@ -251,11 +250,12 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastTelegramDraftID)
-	writeContent(t, env, id, testhelper.SiteTelegramContentEdit(siteapi.TelegramBroadcastContentInput{
-		Text:     siteapi.NewOptString(`The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`),
-		ImageUrl: siteapi.NewOptString("https://cdn.shopfront.io/cover.png"),
-		Buttons:  []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}},
-	}))
+	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
+		g := testhelper.SiteTelegramIn(in)
+		g.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
+		g.ImageUrl = "https://cdn.shopfront.io/cover.png"
+		g.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
+	})
 
 	got := reviewedHosts(reviewOf(t, env, id))
 

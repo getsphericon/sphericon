@@ -1918,7 +1918,7 @@ func (s *Server) decodeSiteBroadcastsTestSendRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteBroadcastsUpdateRequest(r *http.Request) (
-	req *UpdateBroadcastInput,
+	req *SiteUpdateBroadcastInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1965,7 +1965,7 @@ func (s *Server) decodeSiteBroadcastsUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateBroadcastInput
+		var request SiteUpdateBroadcastInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
