@@ -133,7 +133,7 @@ var (
 		"DELETE": "Authorization",
 	}
 	rn59AllowedHeaders = map[string]string{
-		"POST": "Authorization",
+		"POST": "Accept,Authorization",
 	}
 	rn51AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
