@@ -53,7 +53,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	ctx := t.Context()
 	updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{CustomFields: patch.Set(map[string]any{"trial_ends_at": "2027-01-20"})})
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	sunday := time.Date(2027, time.January, 17, 10, 0, 0, 0, newYork)
 
 	runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilDateID, fixtures.ContactLiamID)
@@ -95,7 +95,7 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 			ctx := t.Context()
 			updateContact(t, env, fixtures.ContactLiamID, contacts.UpdateInput{CustomFields: patch.Set(tc.fields)})
 			fs := &fakeSender{}
-			stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
+			stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 			runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilDateID, fixtures.ContactLiamID)
 
 			env.RunQueuedSteps(t, stepper)

@@ -42,9 +42,9 @@ func send(t *testing.T, m *outboundmessages.Module, env *testhelper.TestEnv, key
 func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
 
 func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(2), nil)
 
 	first := send(t, m, env, "bc:1")
@@ -63,9 +63,9 @@ func TestSpentPerSecondLimitIsADeferralWithTheWaitUntilCapacityReturns(t *testin
 }
 
 func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 
 	first := send(t, m, env, "bc:a")
@@ -91,9 +91,9 @@ func TestDeferredSendLeavesNoClaimAndSendsExactlyOnceAfterTheWait(t *testing.T) 
 }
 
 func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, nil, new(2))
 
 	first := send(t, m, env, "bc:1")
@@ -113,9 +113,9 @@ func TestDailyLimitIsRollingAndReportsItsOwnWait(t *testing.T) {
 }
 
 func TestReservationTakesFromBothBucketsOrNone(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), new(2))
 
 	first := send(t, m, env, "bc:1") // second 0, day 1
@@ -135,9 +135,9 @@ func TestReservationTakesFromBothBucketsOrNone(t *testing.T) {
 }
 
 func TestSkippedAndHeldMessagesSpendNoCapacity(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 	ctx := t.Context()
 
@@ -160,9 +160,9 @@ func TestSkippedAndHeldMessagesSpendNoCapacity(t *testing.T) {
 }
 
 func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 
 	for _, key := range []string{"bc:1", "bc:2", "bc:3", "bc:4", "bc:5"} {
 		res := send(t, m, env, key)
@@ -174,9 +174,9 @@ func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
 }
 
 func TestTransactionalSendsAreNeverDeferredEvenWithTheLimitSpent(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 
 	first := send(t, m, env, "bc:1")
@@ -192,9 +192,9 @@ func TestTransactionalSendsAreNeverDeferredEvenWithTheLimitSpent(t *testing.T) {
 }
 
 func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 	ctx := t.Context()
 
@@ -218,9 +218,9 @@ func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T
 }
 
 func TestTransactionalSendsCountTowardTheDailyBucketToo(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, nil, new(2))
 
 	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
@@ -234,9 +234,9 @@ func TestTransactionalSendsCountTowardTheDailyBucketToo(t *testing.T) {
 }
 
 func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 
 	res, err := m.Send(t.Context(), acme(env), transactional("tx:sup", suppressd))
@@ -248,9 +248,9 @@ func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 }
 
 func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 
 	res, err := m.Send(t.Context(), acme(env), transactional("tx:1", "a@example.com"))
 	require.NoError(t, err)
@@ -261,9 +261,9 @@ func TestUnlimitedIntegrationKeepsNoStateForTransactional(t *testing.T) {
 }
 
 func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(1), nil)
 
 	auto := marketing(t, env, "auto:1", fixtures.ContactAliceID)
@@ -279,9 +279,9 @@ func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {
 // A changed limit takes effect at once and keeps the bucket's messages (#1808): a lowered one caps
 // them at the new ceiling.
 func TestALoweredLimitTakesEffectAtOnceAndCapsTheBucket(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 	limited(t, env, new(10), nil)
 
 	first := send(t, m, env, "bc:1") // 9 of 10 left
@@ -296,9 +296,9 @@ func TestALoweredLimitTakesEffectAtOnceAndCapsTheBucket(t *testing.T) {
 }
 
 func TestSentMessageIsStampedWithItsIntegrationAndCountsAsUsage(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := newModule(env, c.Now)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := newModule(env)
 
 	before, err := providerlimit.New(time.Now).Usage(t.Context(), acme(env))
 	require.NoError(t, err)

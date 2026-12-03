@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -222,7 +223,7 @@ func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	at := time.Date(2026, 3, 12, 9, 30, 0, 0, time.UTC)
-	steps := automations.NewStepExecution(env.Bus, env.OutboundModule(), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, nil, func() time.Time { return at })
+	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), noFence, env.Cipher, nil, func() time.Time { return at })
 
 	// The Enrollment walks its two tag steps and completes.
 	firstStep := env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)

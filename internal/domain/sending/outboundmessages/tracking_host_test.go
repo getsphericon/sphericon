@@ -48,12 +48,12 @@ func tracked(env *testhelper.TestEnv, mods outboundmessages.Modules) *outboundme
 // trackingDomains is the send's modules over the Instance's Tracking domains, which the test
 // profile offers.
 func trackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
-	return env.OutboundModules(env.Bus, time.Now)
+	return testhelper.Module[outboundmessages.Modules](env)
 }
 
 // noTrackingDomains is the send's modules over Tracking domains of an Instance that offers none.
 func noTrackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
-	mods := env.OutboundModules(env.Bus, time.Now)
+	mods := testhelper.Module[outboundmessages.Modules](env)
 	mods.TrackingDomains = trackingdomains.New(env.DB, env.Bus, trackingdomains.Config{Now: time.Now})
 	return mods
 }

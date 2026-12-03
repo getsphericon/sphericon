@@ -28,9 +28,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee"
-	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
-	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
@@ -45,7 +43,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -181,13 +178,6 @@ type TestEnv struct {
 
 	// Confirmations records the subscription URLs a Preset's confirm action fetched.
 	Confirmations *Confirmations
-
-	// StaffEnterprise is the module of the Staff console's Enterprise sections and of the
-	// service endpoints; it refuses every call on an unlicensed env.
-	StaffEnterprise *workspaceoversight.Module
-	// ServiceCredentials is the module of the service endpoints' Service credentials (ADR
-	// 0026); it refuses every call on an unlicensed env.
-	ServiceCredentials *servicecredentials.Module
 }
 
 // TrackingCNAMETarget is the edge host the test instance names for Tracking domain CNAMEs
@@ -539,40 +529,30 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	}
 
 	env := &TestEnv{
-		AppURL:          cfg.AppURL.String(),
-		DB:              do.MustInvoke[*ent.Client](injector),
-		SQLDB:           txDB,
-		Bus:             do.MustInvoke[*events.Bus](injector),
-		Server:          handler.Handler,
-		Internal:        internal.Handler,
-		Tracker:         do.MustInvoke[*messagetoken.Tracker](injector),
-		Cipher:          do.MustInvoke[*secrets.Cipher](injector),
-		performers:      workers,
-		riverClient:     RiverClientOn(t, txDB),
-		injector:        injector,
-		committed:       st.database != nil,
-		SystemMail:      systemMail,
-		CustomerMail:    customerMail,
-		SES:             fakeSES,
-		Telegram:        botAPI,
-		Twilio:          twilioAPI,
-		PrivateRelay:    relay,
-		Confirmations:   confirmations,
-		StaffEnterprise: edition.Staff,
-
-		ServiceCredentials: edition.ServiceCredentials,
+		AppURL:        cfg.AppURL.String(),
+		DB:            do.MustInvoke[*ent.Client](injector),
+		SQLDB:         txDB,
+		Bus:           do.MustInvoke[*events.Bus](injector),
+		Server:        handler.Handler,
+		Internal:      internal.Handler,
+		Tracker:       do.MustInvoke[*messagetoken.Tracker](injector),
+		Cipher:        do.MustInvoke[*secrets.Cipher](injector),
+		performers:    workers,
+		riverClient:   RiverClientOn(t, txDB),
+		injector:      injector,
+		committed:     st.database != nil,
+		SystemMail:    systemMail,
+		CustomerMail:  customerMail,
+		SES:           fakeSES,
+		Telegram:      botAPI,
+		Twilio:        twilioAPI,
+		PrivateRelay:  relay,
+		Confirmations: confirmations,
 	}
 	// The Notices a request's events call for are sent by the time a test reads them.
 	env.tb = t
 	systemMail.pending = env.performMail
 	return env
-}
-
-// CoreHolds is the holds module of an instance that ignores Staff holds (no `staff` license),
-// for a test under testing/synctest: fake time starts in 2000, before the real-clock expiry
-// of the fixture holds, which would read active there.
-func (env *TestEnv) CoreHolds() *holds.Holds {
-	return holds.New(func() bool { return false }, 0, time.Now)
 }
 
 // CapturingSender is a messaging.EmailSender that records sends for assertions.

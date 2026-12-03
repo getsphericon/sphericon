@@ -60,7 +60,7 @@ func TestAWaitUntilTheNextWeekdayStandsOnItUntilMondayInTheContactsZone(t *testi
 	ctx := t.Context()
 	monday := time.Date(2027, time.January, 18, 9, 0, 0, 0, newYork)
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 
 	reached := env.DB.AutomationRun.GetX(ctx, runID)
@@ -122,7 +122,7 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	ctx := t.Context()
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactLiamID)
 	due := env.DB.AutomationRun.GetX(ctx, runID).ResumeAt
 

@@ -11,6 +11,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -61,7 +62,7 @@ func refuseInLacuna(t *testing.T, env *testhelper.TestEnv, channel externalapi.E
 func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
 	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
@@ -96,7 +97,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 		Phone:    siteapi.NewOptNilString(benPhone),
 	}, siteapi.SiteContactsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.ContactLacunaBenID)})
 	require.NoError(t, err)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	bens, benButtons := shortPaths(t, env, benChat)
 	fays, fayButtons := shortPaths(t, env, fayChat)
@@ -125,7 +126,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	tias, tiaButtons := shortPaths(t, env, tiaOtherChat)
 	// The message to Tia's two chats is one, stored under the chat it reached first.
@@ -150,7 +151,7 @@ func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
 	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))

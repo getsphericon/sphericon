@@ -27,7 +27,7 @@ func TestTheReportCountsTheEnrollmentsAWaitUntilLetGoOnByReason(t *testing.T) {
 		updateContact(t, env, contactID, contacts.UpdateInput{CustomFields: patch.Set(fields)})
 		enrollOnItsTrigger(t, env, clock, fixtures.AutomationJobsWaitUntilDateID, contactID)
 	}
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	env.RunQueuedSteps(t, stepper)
 
 	report := automationReport(t, env, fixtures.AutomationJobsWaitUntilDateID)

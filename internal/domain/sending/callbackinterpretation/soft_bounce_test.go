@@ -80,7 +80,7 @@ func TestMailboxFullRunSkipsTransactionalMailToAnAddressWithoutAContact(t *testi
 	entry := r.entry(t)
 	require.NotNil(t, entry)
 	require.Equal(t, "soft_bounce_run", string(entry.Reason))
-	result, err := r.env.OutboundModule().SendTransactional(t.Context(), r.scope, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: r.address})
+	result, err := testhelper.Module[*outboundmessages.Module](r.env).SendTransactional(t.Context(), r.scope, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: r.address})
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.TransactionalSuppressed, result.Status)
 	existing, err := r.env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite).SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: r.address})

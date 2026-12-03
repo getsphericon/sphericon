@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -71,7 +72,7 @@ func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	env.LacunaTwilio(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateDenied)
 
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
@@ -89,7 +90,7 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 	env.LacunaTwilio(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, externalapi.EngagementTrackingStateGranted)
 
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsUntrackedID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsUntrackedID)
 
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
@@ -103,7 +104,7 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 func TestARefusalAfterAnSMSWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaSmsLinksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsLinksID)
 	require.NoError(t, sendErr)
 	paths := smsShortPaths(t, env)
 	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaSmsLinksID, outboundmessage.Destination(fixtures.ContactLacunaBeaPhone))
@@ -125,9 +126,9 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 	env.LacunaTelegram(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, benChat, externalapi.EngagementTrackingStateDenied)
 
-	clicksErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	clicksErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, clicksErr)
-	richErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramRichID)
+	richErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramRichID)
 	require.NoError(t, richErr)
 
 	bens := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), benChat)
@@ -150,7 +151,7 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 func TestARefusalAfterATelegramMessageWentOutRecordsNothingOfItsClick(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTelegram(t)
-	sendErr := env.SendBroadcastThrough(t, env.OutboundModule(), fixtures.BroadcastLacunaTelegramClicksID)
+	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaTelegramClicksID)
 	require.NoError(t, sendErr)
 	text, buttons := shortPaths(t, env, benChat)
 	tracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.Destination(benChat))

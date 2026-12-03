@@ -89,7 +89,7 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	}
 	setRelayEnabled(false)
 	// The send worker records the hold when its provider cannot send.
-	err := env.SendBroadcastThrough(t, newMod(env, failingResolver(messaging.ErrNoProvider), clock.Now), fixtures.BroadcastDraftID)
+	err := env.SendBroadcastThrough(t, newMod(env, failingResolver(messaging.ErrNoProvider)), fixtures.BroadcastDraftID)
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	clock.Advance(time.Minute)
 	firstObservation := clock.Now()
@@ -109,7 +109,7 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	check(events.NameAttentionOpened, nil)
 	require.Empty(t, tick())
 	setRelayEnabled(true)
-	err = env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(&fakeSender{}), clock.Now))
+	err = env.DeliverQueuedBroadcastsThrough(t, newMod(env, resolvingTo(&fakeSender{})))
 	require.NoError(t, err)
 	clock.Advance(time.Minute)
 	check(events.NameAttentionResolved, new(clock.Now()))
@@ -136,7 +136,7 @@ func TestSendCapSpendingAndFailedBroadcastAgingAreSilentAtReceiver(t *testing.T)
 	require.False(t, has(needsattentionreport.KindSendCapSpent))
 	require.True(t, has(needsattentionreport.KindBroadcastFailed))
 	require.Empty(t, tick())
-	result, err := env.OutboundModule().Send(ctx, s, outboundmessages.Request{
+	result, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, s, outboundmessages.Request{
 		Key: "attention-cap-spend", Destination: fixtures.ContactAliceEmail,
 		Ref: outboundmessages.TransactionalRef{}, Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Received</p>"},
 	})

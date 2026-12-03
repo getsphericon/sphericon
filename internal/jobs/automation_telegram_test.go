@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -58,7 +59,7 @@ func telegramStep(bot testhelper.TelegramBot, text string) automationstep.Step {
 // runSteps drives the queued steps through the harness's own Outbound module.
 func runSteps(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
-	env.RunQueuedSteps(t, stepperAt(env, env.OutboundModule(), passingClock()))
+	env.RunQueuedSteps(t, stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock()))
 }
 
 func TestATelegramStepSendsTheRenderedAndEscapedTextToTheBoundChat(t *testing.T) {
@@ -134,7 +135,7 @@ func TestARenderedTextOverTheLimitFailsThatMessageAlone(t *testing.T) {
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555021, 555021)
 	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
 
-	err := stepOnce(t, env, stepperWith(env, env.OutboundModule()), runID)
+	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "content_too_long", "the Enrollment fails with the message's reason")
 	assert.Equal(t, automationrun.StatusFailed, env.DB.AutomationRun.GetX(t.Context(), runID).Status)
@@ -192,7 +193,7 @@ func TestARenderedCaptionOverTheCaptionLimitFails(t *testing.T) {
 	env.BindTelegram(t, bot, fixtures.ContactBobID, 555051, 555051)
 	runID := enrollVia(t, env, automationID, fixtures.ContactBobID)
 
-	err := stepOnce(t, env, stepperWith(env, env.OutboundModule()), runID)
+	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
 	require.ErrorContains(t, err, "content_too_long")
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendPhoto))

@@ -21,7 +21,7 @@ import (
 
 func TestProviderTooFastIsADeferralThenSentExactlyOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(messaging.ErrBusy)
 	res := send(t, m, env, "bc:fast")
@@ -49,7 +49,7 @@ func TestProviderTooFastIsADeferralThenSentExactlyOnce(t *testing.T) {
 
 func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(messaging.ErrQuotaExceeded)
 	res := send(t, m, env, "bc:quota")
@@ -60,7 +60,7 @@ func TestProviderDailyQuotaIsADeferralWithALongerBackoff(t *testing.T) {
 
 func TestWrappedBusyReplyIsStillADeferral(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(errors.Join(errors.New("ses: send"), messaging.ErrBusy))
 	res := send(t, m, env, "bc:wrapped")
@@ -71,7 +71,7 @@ func TestWrappedBusyReplyIsStillADeferral(t *testing.T) {
 // a retryable error and the claim is released, so the caller's retry starts clean.
 func TestTransactionalBusyReplyIsARetryableErrorNotADeferral(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	ctx := t.Context()
 
 	env.CustomerMail.SetErr(messaging.ErrBusy)
@@ -88,9 +88,9 @@ func TestTransactionalBusyReplyIsARetryableErrorNotADeferral(t *testing.T) {
 }
 
 func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := configured(env, c.Now, outboundmessages.Config{Lease: time.Nanosecond})
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := configured(env, outboundmessages.Config{Lease: time.Nanosecond})
 	ctx := t.Context()
 
 	env.CustomerMail.SetErr(errors.New("554 mailbox does not exist"))

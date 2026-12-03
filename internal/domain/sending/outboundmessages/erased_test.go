@@ -36,7 +36,7 @@ func TestSendToAnErasedContactIsDroppedAtTheChokepoint(t *testing.T) {
 		contacterasure.Requester{Kind: contacterasure.RequesterAPIToken}))
 	before := env.CustomerMail.Messages()
 
-	res, err := newModule(env, time.Now).Send(ctx, s, req)
+	res, err := newModule(env).Send(ctx, s, req)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.ContactErased, res.SkippedReason)
@@ -60,7 +60,7 @@ func TestSendToAnErasedContactIdIsRefusedAtTheClaim(t *testing.T) {
 
 	req := transactional("tx:erased-id", fixtures.ContactAliceEmail)
 	req.ContactID = fixtures.ContactAliceID
-	_, err := newModule(env, time.Now).Send(ctx, s, req)
+	_, err := newModule(env).Send(ctx, s, req)
 
 	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
 	after := env.CustomerMail.Messages()

@@ -65,7 +65,7 @@ func sentAndWaiting(t *testing.T, e conditiontree.Engagement) waitingOnMessage {
 	auto := publishedBranching(t, env, fixtures.AcmeID, email, wait.step)
 	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
 	clock := testhelper.NewClock(time.Now())
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran, "the email Step ran")
 	return waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
@@ -131,7 +131,7 @@ func openedBeforeTheWait(t *testing.T) waitingOnMessage {
 	auto := publishedBranching(t, env, fixtures.AcmeID, email, tagStep("welcomed"), wait.step)
 	runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
 	clock := testhelper.NewClock(time.Now())
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran, "the email Step ran")
 	w := waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
@@ -257,7 +257,7 @@ func TestAWaitForAnOpenItCannotKnowOfTakesUnknownAtOnce(t *testing.T) {
 			runID := enrollIn(t, env, fixtures.AcmeID, auto.ID, fixtures.ContactAliceID)
 			clock := testhelper.NewClock(time.Now())
 
-			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(&fakeSender{}), time.Now), clock.Now))
+			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now))
 
 			rec := recordOf(t, env, runID, wait.step.ID)
 			require.NotNil(t, rec.DueAt, "the record keeps the deadline")

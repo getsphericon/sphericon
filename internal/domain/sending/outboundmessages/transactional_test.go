@@ -3,7 +3,6 @@ package outboundmessages_test
 import (
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,7 +16,7 @@ import (
 func TestSendTransactionalRefusesARequestThatCannotBeSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := m.SendTransactional(ctx, acme, outboundmessages.TransactionalRequest{TemplateID: fixtures.TemplateWithVariablesID, Destination: "  "})
@@ -45,7 +44,7 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env, time.Now).SendTransactional(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TransactionalRequest{
+	res, err := newModule(env).SendTransactional(ctx, env.DB.Scoped(fixtures.AcmeID), outboundmessages.TransactionalRequest{
 		TemplateID: fixtures.TemplateWithVariablesID, Destination: "  Receipt@Example.com ",
 	})
 	require.NoError(t, err)
@@ -64,7 +63,7 @@ func TestSendTransactionalSendsTheTemplateToTheNormalizedAddress(t *testing.T) {
 func TestSendTransactionalReplaysAKeyOnlyForTheSameRequest(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	request := func(destination, vars string, track bool) outboundmessages.TransactionalRequest {
 		var variables map[string]json.RawMessage

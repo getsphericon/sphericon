@@ -52,7 +52,7 @@ func telegramToTia(t *testing.T, env *testhelper.TestEnv, bot testhelper.Telegra
 
 func sendToTia(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
-	res, err := env.OutboundModule().Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
 	require.NoError(t, err)
 	return res
 }
@@ -66,7 +66,7 @@ func TestAMarketingEmailWithNoCapIsCountedWithoutItsDestinationLock(t *testing.T
 
 	err := env.RunBesideKey(t, key, func() error {
 		var err error
-		res, err = env.OutboundModule().Send(t.Context(), acme(env), marketing(t, env, "count:email", alice.ID))
+		res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), marketing(t, env, "count:email", alice.ID))
 		return err
 	})
 
@@ -86,7 +86,7 @@ func TestAMarketingTextToACappedNumberWaitsForItsDestinationLock(t *testing.T) {
 
 	errs := env.QueueBehindKey(t, key, testhelper.Writer{Name: "text", Run: func() error {
 		var err error
-		res, err = env.OutboundModule().Send(t.Context(), acme(env), textTo(t, env, account, "count:sms"))
+		res, err = testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), acme(env), textTo(t, env, account, "count:sms"))
 		return err
 	}})
 
@@ -113,9 +113,9 @@ func TestATelegramMessageCountsAtEachBindingAndADroppedBindingLosesItsPlace(t *t
 }
 
 func TestASendCapDeferralLeavesNoPlaceCounted(t *testing.T) {
-	env := testhelper.Setup(t)
 	c := startClock()
-	m := sendCapModule(env, c)
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	m := sendCapModule(env)
 	capped(t, env, fixtures.AcmeID, new(1))
 
 	first := send(t, m, env, "count:cap:1")
@@ -131,7 +131,7 @@ func TestAFailedMessageFreesItsPlace(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	req := withSubject(marketing(t, env, "count:failed", fixtures.ContactAliceID), "{% if %}broken")
-	res, err := newModule(env, time.Now).Send(t.Context(), acme(env), req)
+	res, err := newModule(env).Send(t.Context(), acme(env), req)
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Failed, res.Outcome)
@@ -158,7 +158,7 @@ func TestASkippedMessageFreesItsPlaces(t *testing.T) {
 // retry, the retry Skips the message, and its place no longer counts.
 func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:skipped-claim", fixtures.ContactAliceID))
@@ -178,7 +178,7 @@ func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 // along, so the retry counts nothing new.
 func TestAClaimTakenOverDoesNotCountTwice(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:retry", fixtures.ContactAliceID))
@@ -195,7 +195,7 @@ func TestAClaimTakenOverDoesNotCountTwice(t *testing.T) {
 func TestATransactionalEmailIsNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res, err := newModule(env, time.Now).Send(t.Context(), acme(env), transactional("count:transactional", fixtures.ContactAliceEmail))
+	res, err := newModule(env).Send(t.Context(), acme(env), transactional("count:transactional", fixtures.ContactAliceEmail))
 
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)

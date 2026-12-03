@@ -372,7 +372,7 @@ func TestMessageRetentionExpiresTestSendReceipts(t *testing.T) {
 		u := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), window, messageretention.Batch, func() time.Time { return now })
 		_, err := u.Prune(t.Context(), fixtures.AcmeID, messageretention.Budget)
 		require.NoError(t, err)
-		match, err := env.OutboundModule().MatchTestSend(t.Context(), env.DB.Scoped(fixtures.AcmeID), ref)
+		match, err := testhelper.Module[*outboundmessages.Module](env).MatchTestSend(t.Context(), env.DB.Scoped(fixtures.AcmeID), ref)
 		require.NoError(t, err)
 		assert.Equal(t, tc.want, match)
 	}

@@ -42,7 +42,7 @@ func newCappedTexter(t *testing.T) *cappedTexter {
 	account := env.AcmeTwilio(t)
 	confirmSMS(t, env, fixtures.ContactTexterPhone)
 	return &cappedTexter{
-		env: env, clock: c, account: account, stepper: stepperAt(env, env.OutboundModule(), c.Now), start: c.Now(),
+		env: env, clock: c, account: account, stepper: stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now), start: c.Now(),
 	}
 }
 
@@ -63,7 +63,7 @@ func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	id := int64(ct.account.Integration.ID)
 	for range n {
 		ct.texted++
-		res, err := ct.env.OutboundModule().Send(t.Context(), ct.env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
+		res, err := testhelper.Module[*outboundmessages.Module](ct.env).Send(t.Context(), ct.env.DB.Scoped(fixtures.AcmeID), outboundmessages.Request{
 			Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastSmsSentID}, Key: fmt.Sprintf("cap:broadcast:%d", ct.texted),
 			Destination: *c.Phone, Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
 		})

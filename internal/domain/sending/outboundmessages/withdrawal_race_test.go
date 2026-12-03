@@ -2,7 +2,6 @@ package outboundmessages_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,7 +25,7 @@ import (
 func TestAMessageRenderedWhileARefusalIsInFlightIsWithdrawnByItsReachBack(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
-	mod := newModule(env, time.Now)
+	mod := newModule(env)
 	req := marketing(t, env, "render-meets-refusal", fixtures.ContactAliceID)
 	req.Track = true
 	s := env.DB.Scoped(fixtures.AcmeID)

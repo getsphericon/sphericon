@@ -41,7 +41,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	res, err := newModule(env, time.Now).Send(t.Context(), s, confirmationTo(t, env, "confirmation:test", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
+	res, err := newModule(env).Send(t.Context(), s, confirmationTo(t, env, "confirmation:test", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
@@ -80,7 +80,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 func TestConfirmationEmailIsCheckedInTheModeOfWhoAsked(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := newModule(env, time.Now)
+	m := newModule(env)
 	env.UnsubscribeFromEverything(t.Context(), fixtures.ContactAliceEmail)
 
 	byWorkspace, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:ws", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))

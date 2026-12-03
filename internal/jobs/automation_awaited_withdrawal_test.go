@@ -118,7 +118,7 @@ func TestARefusalOfTrackingDeletesTheKeptCopyOfTheDestinationsClick(t *testing.T
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	welcome := welcomeEmail()
 	thanks := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.Email{Subject: "Thanks", Body: "<p>Clicked [{{ awaited.click.action }}]</p>"}}
 	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, []automationstep.Step{thanks})
@@ -191,7 +191,7 @@ func moveAddress(t *testing.T, env *testhelper.TestEnv, contactID int64, address
 func TestAnErasureBeforeTheReachBackDeletesTheKeptCopyOfTheAddressesClick(t *testing.T) {
 	env, clock := waitUntilEnv(t, time.Now().UTC().Truncate(time.Second))
 	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs), clock.Now), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
 	welcome := welcomeEmail()
 	clicks := publishedAwaiting(t, env, clickFlowTrigger, "click", systemevent.EmailClicked, []automationstep.Step{welcome}, nil)
 	alice := enrollOn(t, env, clock, clickFlowTrigger, clicks.automationID, fixtures.ContactAliceID)
