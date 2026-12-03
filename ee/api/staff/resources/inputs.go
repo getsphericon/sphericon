@@ -9,7 +9,6 @@ import (
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // StaffInputs maps the Enterprise Staff API's requests onto the module's inputs: the input
@@ -99,4 +98,4 @@ type ServiceInputs interface {
 }
 
 func serviceTimestampIn(t serviceapi.Timestamp) time.Time     { return time.Time(t) }
-func serviceNilStringPtrIn(o serviceapi.OptNilString) *string { return convert.Ptr(o) }
+func serviceNilStringPtrIn(o serviceapi.OptNilString) *string { return o.Ptr() }

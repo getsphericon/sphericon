@@ -1,6 +1,8 @@
 # The Telemetry spec is client-only: the receiver is a separate service outside this repository.
 generator:
   features:
+    enable:
+      - schema/optional_pointers
     disable:
       - paths/server
       - webhooks/server

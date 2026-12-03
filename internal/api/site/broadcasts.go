@@ -16,8 +16,8 @@ func broadcastResource(v broadcasts.View) siteapi.SiteBroadcastResource {
 	res := mapper.BroadcastToResource(v.Broadcast)
 	res.Stats = mapper.BroadcastStatsToResource(v.Stats.Figures())
 	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
-	res.Recipients = convert.Opt[siteapi.OptInt32](convert.Int32Ptr(v.Recipients))
-	res.Unsent = convert.Opt[siteapi.OptInt32](convert.Int32Ptr(v.Unsent))
+	res.Recipients = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Recipients))
+	res.Unsent = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Unsent))
 	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
 	return res
 }

@@ -440,6 +440,25 @@ func (o OptInt32) Or(d int32) int32 {
 	return d
 }
 
+// NewOptInt32FromPtr returns new OptInt32 with value set to *v.
+//
+// A nil v is not set.
+func NewOptInt32FromPtr(v *int32) OptInt32 {
+	if v == nil {
+		return OptInt32{}
+	}
+	return NewOptInt32(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptInt32) Ptr() *int32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilCollectIdentifyContext returns new OptNilCollectIdentifyContext with value set to v.
 func NewOptNilCollectIdentifyContext(v CollectIdentifyContext) OptNilCollectIdentifyContext {
 	return OptNilCollectIdentifyContext{
@@ -506,6 +525,29 @@ func (o OptNilCollectIdentifyContext) Or(d CollectIdentifyContext) CollectIdenti
 		return v
 	}
 	return d
+}
+
+// NewOptNilCollectIdentifyContextFromPtr returns new OptNilCollectIdentifyContext with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilCollectIdentifyContext for a value omitted from the payload.
+func NewOptNilCollectIdentifyContextFromPtr(v *CollectIdentifyContext) OptNilCollectIdentifyContext {
+	if v == nil {
+		return OptNilCollectIdentifyContext{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilCollectIdentifyContext(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilCollectIdentifyContext) Ptr() *CollectIdentifyContext {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilEmailAddress returns new OptNilEmailAddress with value set to v.
@@ -576,6 +618,29 @@ func (o OptNilEmailAddress) Or(d EmailAddress) EmailAddress {
 	return d
 }
 
+// NewOptNilEmailAddressFromPtr returns new OptNilEmailAddress with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEmailAddress for a value omitted from the payload.
+func NewOptNilEmailAddressFromPtr(v *EmailAddress) OptNilEmailAddress {
+	if v == nil {
+		return OptNilEmailAddress{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEmailAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilJsonObject returns new OptNilJsonObject with value set to v.
 func NewOptNilJsonObject(v JsonObject) OptNilJsonObject {
 	return OptNilJsonObject{
@@ -642,6 +707,29 @@ func (o OptNilJsonObject) Or(d JsonObject) JsonObject {
 		return v
 	}
 	return d
+}
+
+// NewOptNilJsonObjectFromPtr returns new OptNilJsonObject with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilJsonObject for a value omitted from the payload.
+func NewOptNilJsonObjectFromPtr(v *JsonObject) OptNilJsonObject {
+	if v == nil {
+		return OptNilJsonObject{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilJsonObject(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilJsonObject) Ptr() *JsonObject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilString returns new OptNilString with value set to v.
@@ -712,6 +800,29 @@ func (o OptNilString) Or(d string) string {
 	return d
 }
 
+// NewOptNilStringFromPtr returns new OptNilString with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilString for a value omitted from the payload.
+func NewOptNilStringFromPtr(v *string) OptNilString {
+	if v == nil {
+		return OptNilString{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilString(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilTimestamp returns new OptNilTimestamp with value set to v.
 func NewOptNilTimestamp(v Timestamp) OptNilTimestamp {
 	return OptNilTimestamp{
@@ -780,6 +891,29 @@ func (o OptNilTimestamp) Or(d Timestamp) Timestamp {
 	return d
 }
 
+// NewOptNilTimestampFromPtr returns new OptNilTimestamp with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilTimestamp for a value omitted from the payload.
+func NewOptNilTimestampFromPtr(v *Timestamp) OptNilTimestamp {
+	if v == nil {
+		return OptNilTimestamp{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilTimestamp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptProblemCode returns new OptProblemCode with value set to v.
 func NewOptProblemCode(v ProblemCode) OptProblemCode {
 	return OptProblemCode{
@@ -824,6 +958,25 @@ func (o OptProblemCode) Or(d ProblemCode) ProblemCode {
 		return v
 	}
 	return d
+}
+
+// NewOptProblemCodeFromPtr returns new OptProblemCode with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemCodeFromPtr(v *ProblemCode) OptProblemCode {
+	if v == nil {
+		return OptProblemCode{}
+	}
+	return NewOptProblemCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemCode) Ptr() *ProblemCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptProblemDebug returns new OptProblemDebug with value set to v.
@@ -872,6 +1025,25 @@ func (o OptProblemDebug) Or(d ProblemDebug) ProblemDebug {
 	return d
 }
 
+// NewOptProblemDebugFromPtr returns new OptProblemDebug with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
+	if v == nil {
+		return OptProblemDebug{}
+	}
+	return NewOptProblemDebug(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemDebug) Ptr() *ProblemDebug {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptProblemDetailsErrors returns new OptProblemDetailsErrors with value set to v.
 func NewOptProblemDetailsErrors(v ProblemDetailsErrors) OptProblemDetailsErrors {
 	return OptProblemDetailsErrors{
@@ -916,6 +1088,25 @@ func (o OptProblemDetailsErrors) Or(d ProblemDetailsErrors) ProblemDetailsErrors
 		return v
 	}
 	return d
+}
+
+// NewOptProblemDetailsErrorsFromPtr returns new OptProblemDetailsErrors with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemDetailsErrorsFromPtr(v *ProblemDetailsErrors) OptProblemDetailsErrors {
+	if v == nil {
+		return OptProblemDetailsErrors{}
+	}
+	return NewOptProblemDetailsErrors(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemDetailsErrors) Ptr() *ProblemDetailsErrors {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptProblemDetailsFields returns new OptProblemDetailsFields with value set to v.
@@ -964,6 +1155,25 @@ func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields
 	return d
 }
 
+// NewOptProblemDetailsFieldsFromPtr returns new OptProblemDetailsFields with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemDetailsFieldsFromPtr(v *ProblemDetailsFields) OptProblemDetailsFields {
+	if v == nil {
+		return OptProblemDetailsFields{}
+	}
+	return NewOptProblemDetailsFields(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptString returns new OptString with value set to v.
 func NewOptString(v string) OptString {
 	return OptString{
@@ -1008,6 +1218,25 @@ func (o OptString) Or(d string) string {
 		return v
 	}
 	return d
+}
+
+// NewOptStringFromPtr returns new OptString with value set to *v.
+//
+// A nil v is not set.
+func NewOptStringFromPtr(v *string) OptString {
+	if v == nil {
+		return OptString{}
+	}
+	return NewOptString(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // A machine-readable reason a client branches on, beyond the HTTP status.

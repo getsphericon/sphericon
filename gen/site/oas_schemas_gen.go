@@ -20584,6 +20584,27 @@ func (o NilAbuseWarning) Or(d AbuseWarning) AbuseWarning {
 	return d
 }
 
+// NewNilAbuseWarningFromPtr returns new NilAbuseWarning with value set to *v.
+//
+// A nil v is null.
+func NewNilAbuseWarningFromPtr(v *AbuseWarning) NilAbuseWarning {
+	if v == nil {
+		return NilAbuseWarning{
+			Null: true,
+		}
+	}
+	return NewNilAbuseWarning(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAbuseWarning) Ptr() *AbuseWarning {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilAuditCredential returns new NilAuditCredential with value set to v.
 func NewNilAuditCredential(v AuditCredential) NilAuditCredential {
 	return NilAuditCredential{
@@ -20627,6 +20648,27 @@ func (o NilAuditCredential) Or(d AuditCredential) AuditCredential {
 		return v
 	}
 	return d
+}
+
+// NewNilAuditCredentialFromPtr returns new NilAuditCredential with value set to *v.
+//
+// A nil v is null.
+func NewNilAuditCredentialFromPtr(v *AuditCredential) NilAuditCredential {
+	if v == nil {
+		return NilAuditCredential{
+			Null: true,
+		}
+	}
+	return NewNilAuditCredential(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAuditCredential) Ptr() *AuditCredential {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilAutomationVersion returns new NilAutomationVersion with value set to v.
@@ -20674,6 +20716,27 @@ func (o NilAutomationVersion) Or(d AutomationVersion) AutomationVersion {
 	return d
 }
 
+// NewNilAutomationVersionFromPtr returns new NilAutomationVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilAutomationVersionFromPtr(v *AutomationVersion) NilAutomationVersion {
+	if v == nil {
+		return NilAutomationVersion{
+			Null: true,
+		}
+	}
+	return NewNilAutomationVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAutomationVersion) Ptr() *AutomationVersion {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilBool returns new NilBool with value set to v.
 func NewNilBool(v bool) NilBool {
 	return NilBool{
@@ -20717,6 +20780,27 @@ func (o NilBool) Or(d bool) bool {
 		return v
 	}
 	return d
+}
+
+// NewNilBoolFromPtr returns new NilBool with value set to *v.
+//
+// A nil v is null.
+func NewNilBoolFromPtr(v *bool) NilBool {
+	if v == nil {
+		return NilBool{
+			Null: true,
+		}
+	}
+	return NewNilBool(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilContactImportDateFormat returns new NilContactImportDateFormat with value set to v.
@@ -20764,6 +20848,27 @@ func (o NilContactImportDateFormat) Or(d ContactImportDateFormat) ContactImportD
 	return d
 }
 
+// NewNilContactImportDateFormatFromPtr returns new NilContactImportDateFormat with value set to *v.
+//
+// A nil v is null.
+func NewNilContactImportDateFormatFromPtr(v *ContactImportDateFormat) NilContactImportDateFormat {
+	if v == nil {
+		return NilContactImportDateFormat{
+			Null: true,
+		}
+	}
+	return NewNilContactImportDateFormat(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactImportDateFormat) Ptr() *ContactImportDateFormat {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilContactImportIssue returns new NilContactImportIssue with value set to v.
 func NewNilContactImportIssue(v ContactImportIssue) NilContactImportIssue {
 	return NilContactImportIssue{
@@ -20807,6 +20912,27 @@ func (o NilContactImportIssue) Or(d ContactImportIssue) ContactImportIssue {
 		return v
 	}
 	return d
+}
+
+// NewNilContactImportIssueFromPtr returns new NilContactImportIssue with value set to *v.
+//
+// A nil v is null.
+func NewNilContactImportIssueFromPtr(v *ContactImportIssue) NilContactImportIssue {
+	if v == nil {
+		return NilContactImportIssue{
+			Null: true,
+		}
+	}
+	return NewNilContactImportIssue(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactImportIssue) Ptr() *ContactImportIssue {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilCountryCode returns new NilCountryCode with value set to v.
@@ -20854,6 +20980,27 @@ func (o NilCountryCode) Or(d CountryCode) CountryCode {
 	return d
 }
 
+// NewNilCountryCodeFromPtr returns new NilCountryCode with value set to *v.
+//
+// A nil v is null.
+func NewNilCountryCodeFromPtr(v *CountryCode) NilCountryCode {
+	if v == nil {
+		return NilCountryCode{
+			Null: true,
+		}
+	}
+	return NewNilCountryCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCountryCode) Ptr() *CountryCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilCurrencyCode returns new NilCurrencyCode with value set to v.
 func NewNilCurrencyCode(v CurrencyCode) NilCurrencyCode {
 	return NilCurrencyCode{
@@ -20897,6 +21044,27 @@ func (o NilCurrencyCode) Or(d CurrencyCode) CurrencyCode {
 		return v
 	}
 	return d
+}
+
+// NewNilCurrencyCodeFromPtr returns new NilCurrencyCode with value set to *v.
+//
+// A nil v is null.
+func NewNilCurrencyCodeFromPtr(v *CurrencyCode) NilCurrencyCode {
+	if v == nil {
+		return NilCurrencyCode{
+			Null: true,
+		}
+	}
+	return NewNilCurrencyCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCurrencyCode) Ptr() *CurrencyCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilDate returns new NilDate with value set to v.
@@ -20944,6 +21112,27 @@ func (o NilDate) Or(d time.Time) time.Time {
 	return d
 }
 
+// NewNilDateFromPtr returns new NilDate with value set to *v.
+//
+// A nil v is null.
+func NewNilDateFromPtr(v *time.Time) NilDate {
+	if v == nil {
+		return NilDate{
+			Null: true,
+		}
+	}
+	return NewNilDate(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilDate) Ptr() *time.Time {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilEditorDocument returns new NilEditorDocument with value set to v.
 func NewNilEditorDocument(v EditorDocument) NilEditorDocument {
 	return NilEditorDocument{
@@ -20987,6 +21176,27 @@ func (o NilEditorDocument) Or(d EditorDocument) EditorDocument {
 		return v
 	}
 	return d
+}
+
+// NewNilEditorDocumentFromPtr returns new NilEditorDocument with value set to *v.
+//
+// A nil v is null.
+func NewNilEditorDocumentFromPtr(v *EditorDocument) NilEditorDocument {
+	if v == nil {
+		return NilEditorDocument{
+			Null: true,
+		}
+	}
+	return NewNilEditorDocument(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEditorDocument) Ptr() *EditorDocument {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilEmailAddress returns new NilEmailAddress with value set to v.
@@ -21034,6 +21244,27 @@ func (o NilEmailAddress) Or(d EmailAddress) EmailAddress {
 	return d
 }
 
+// NewNilEmailAddressFromPtr returns new NilEmailAddress with value set to *v.
+//
+// A nil v is null.
+func NewNilEmailAddressFromPtr(v *EmailAddress) NilEmailAddress {
+	if v == nil {
+		return NilEmailAddress{
+			Null: true,
+		}
+	}
+	return NewNilEmailAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilEngagementTrackingProvenance returns new NilEngagementTrackingProvenance with value set to v.
 func NewNilEngagementTrackingProvenance(v EngagementTrackingProvenance) NilEngagementTrackingProvenance {
 	return NilEngagementTrackingProvenance{
@@ -21077,6 +21308,27 @@ func (o NilEngagementTrackingProvenance) Or(d EngagementTrackingProvenance) Enga
 		return v
 	}
 	return d
+}
+
+// NewNilEngagementTrackingProvenanceFromPtr returns new NilEngagementTrackingProvenance with value set to *v.
+//
+// A nil v is null.
+func NewNilEngagementTrackingProvenanceFromPtr(v *EngagementTrackingProvenance) NilEngagementTrackingProvenance {
+	if v == nil {
+		return NilEngagementTrackingProvenance{
+			Null: true,
+		}
+	}
+	return NewNilEngagementTrackingProvenance(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEngagementTrackingProvenance) Ptr() *EngagementTrackingProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilEntityId returns new NilEntityId with value set to v.
@@ -21124,6 +21376,27 @@ func (o NilEntityId) Or(d EntityId) EntityId {
 	return d
 }
 
+// NewNilEntityIdFromPtr returns new NilEntityId with value set to *v.
+//
+// A nil v is null.
+func NewNilEntityIdFromPtr(v *EntityId) NilEntityId {
+	if v == nil {
+		return NilEntityId{
+			Null: true,
+		}
+	}
+	return NewNilEntityId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEntityId) Ptr() *EntityId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilEventMatcher returns new NilEventMatcher with value set to v.
 func NewNilEventMatcher(v EventMatcher) NilEventMatcher {
 	return NilEventMatcher{
@@ -21167,6 +21440,27 @@ func (o NilEventMatcher) Or(d EventMatcher) EventMatcher {
 		return v
 	}
 	return d
+}
+
+// NewNilEventMatcherFromPtr returns new NilEventMatcher with value set to *v.
+//
+// A nil v is null.
+func NewNilEventMatcherFromPtr(v *EventMatcher) NilEventMatcher {
+	if v == nil {
+		return NilEventMatcher{
+			Null: true,
+		}
+	}
+	return NewNilEventMatcher(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilEventMatcher) Ptr() *EventMatcher {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilFloat32 returns new NilFloat32 with value set to v.
@@ -21214,6 +21508,27 @@ func (o NilFloat32) Or(d float32) float32 {
 	return d
 }
 
+// NewNilFloat32FromPtr returns new NilFloat32 with value set to *v.
+//
+// A nil v is null.
+func NewNilFloat32FromPtr(v *float32) NilFloat32 {
+	if v == nil {
+		return NilFloat32{
+			Null: true,
+		}
+	}
+	return NewNilFloat32(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilFloat32) Ptr() *float32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilFloat64 returns new NilFloat64 with value set to v.
 func NewNilFloat64(v float64) NilFloat64 {
 	return NilFloat64{
@@ -21257,6 +21572,27 @@ func (o NilFloat64) Or(d float64) float64 {
 		return v
 	}
 	return d
+}
+
+// NewNilFloat64FromPtr returns new NilFloat64 with value set to *v.
+//
+// A nil v is null.
+func NewNilFloat64FromPtr(v *float64) NilFloat64 {
+	if v == nil {
+		return NilFloat64{
+			Null: true,
+		}
+	}
+	return NewNilFloat64(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilFloat64) Ptr() *float64 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilFrequencyCapMaxMessages returns new NilFrequencyCapMaxMessages with value set to v.
@@ -21304,6 +21640,27 @@ func (o NilFrequencyCapMaxMessages) Or(d FrequencyCapMaxMessages) FrequencyCapMa
 	return d
 }
 
+// NewNilFrequencyCapMaxMessagesFromPtr returns new NilFrequencyCapMaxMessages with value set to *v.
+//
+// A nil v is null.
+func NewNilFrequencyCapMaxMessagesFromPtr(v *FrequencyCapMaxMessages) NilFrequencyCapMaxMessages {
+	if v == nil {
+		return NilFrequencyCapMaxMessages{
+			Null: true,
+		}
+	}
+	return NewNilFrequencyCapMaxMessages(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilFrequencyCapMaxMessages) Ptr() *FrequencyCapMaxMessages {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilFrequencyCapPeriodMinutes returns new NilFrequencyCapPeriodMinutes with value set to v.
 func NewNilFrequencyCapPeriodMinutes(v FrequencyCapPeriodMinutes) NilFrequencyCapPeriodMinutes {
 	return NilFrequencyCapPeriodMinutes{
@@ -21347,6 +21704,27 @@ func (o NilFrequencyCapPeriodMinutes) Or(d FrequencyCapPeriodMinutes) FrequencyC
 		return v
 	}
 	return d
+}
+
+// NewNilFrequencyCapPeriodMinutesFromPtr returns new NilFrequencyCapPeriodMinutes with value set to *v.
+//
+// A nil v is null.
+func NewNilFrequencyCapPeriodMinutesFromPtr(v *FrequencyCapPeriodMinutes) NilFrequencyCapPeriodMinutes {
+	if v == nil {
+		return NilFrequencyCapPeriodMinutes{
+			Null: true,
+		}
+	}
+	return NewNilFrequencyCapPeriodMinutes(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilFrequencyCapPeriodMinutes) Ptr() *FrequencyCapPeriodMinutes {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilHoldReason returns new NilHoldReason with value set to v.
@@ -21394,6 +21772,27 @@ func (o NilHoldReason) Or(d HoldReason) HoldReason {
 	return d
 }
 
+// NewNilHoldReasonFromPtr returns new NilHoldReason with value set to *v.
+//
+// A nil v is null.
+func NewNilHoldReasonFromPtr(v *HoldReason) NilHoldReason {
+	if v == nil {
+		return NilHoldReason{
+			Null: true,
+		}
+	}
+	return NewNilHoldReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilHoldReason) Ptr() *HoldReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilInt32 returns new NilInt32 with value set to v.
 func NewNilInt32(v int32) NilInt32 {
 	return NilInt32{
@@ -21437,6 +21836,27 @@ func (o NilInt32) Or(d int32) int32 {
 		return v
 	}
 	return d
+}
+
+// NewNilInt32FromPtr returns new NilInt32 with value set to *v.
+//
+// A nil v is null.
+func NewNilInt32FromPtr(v *int32) NilInt32 {
+	if v == nil {
+		return NilInt32{
+			Null: true,
+		}
+	}
+	return NewNilInt32(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilInt32) Ptr() *int32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilInt64 returns new NilInt64 with value set to v.
@@ -21484,6 +21904,27 @@ func (o NilInt64) Or(d int64) int64 {
 	return d
 }
 
+// NewNilInt64FromPtr returns new NilInt64 with value set to *v.
+//
+// A nil v is null.
+func NewNilInt64FromPtr(v *int64) NilInt64 {
+	if v == nil {
+		return NilInt64{
+			Null: true,
+		}
+	}
+	return NewNilInt64(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilInt64) Ptr() *int64 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilJsonObject returns new NilJsonObject with value set to v.
 func NewNilJsonObject(v JsonObject) NilJsonObject {
 	return NilJsonObject{
@@ -21527,6 +21968,27 @@ func (o NilJsonObject) Or(d JsonObject) JsonObject {
 		return v
 	}
 	return d
+}
+
+// NewNilJsonObjectFromPtr returns new NilJsonObject with value set to *v.
+//
+// A nil v is null.
+func NewNilJsonObjectFromPtr(v *JsonObject) NilJsonObject {
+	if v == nil {
+		return NilJsonObject{
+			Null: true,
+		}
+	}
+	return NewNilJsonObject(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilJsonObject) Ptr() *JsonObject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilMailboxProvider returns new NilMailboxProvider with value set to v.
@@ -21574,6 +22036,27 @@ func (o NilMailboxProvider) Or(d MailboxProvider) MailboxProvider {
 	return d
 }
 
+// NewNilMailboxProviderFromPtr returns new NilMailboxProvider with value set to *v.
+//
+// A nil v is null.
+func NewNilMailboxProviderFromPtr(v *MailboxProvider) NilMailboxProvider {
+	if v == nil {
+		return NilMailboxProvider{
+			Null: true,
+		}
+	}
+	return NewNilMailboxProvider(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMailboxProvider) Ptr() *MailboxProvider {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilName returns new NilName with value set to v.
 func NewNilName(v Name) NilName {
 	return NilName{
@@ -21617,6 +22100,27 @@ func (o NilName) Or(d Name) Name {
 		return v
 	}
 	return d
+}
+
+// NewNilNameFromPtr returns new NilName with value set to *v.
+//
+// A nil v is null.
+func NewNilNameFromPtr(v *Name) NilName {
+	if v == nil {
+		return NilName{
+			Null: true,
+		}
+	}
+	return NewNilName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilOpenCount returns new NilOpenCount with value set to v.
@@ -21664,6 +22168,27 @@ func (o NilOpenCount) Or(d OpenCount) OpenCount {
 	return d
 }
 
+// NewNilOpenCountFromPtr returns new NilOpenCount with value set to *v.
+//
+// A nil v is null.
+func NewNilOpenCountFromPtr(v *OpenCount) NilOpenCount {
+	if v == nil {
+		return NilOpenCount{
+			Null: true,
+		}
+	}
+	return NewNilOpenCount(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOpenCount) Ptr() *OpenCount {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilOpenRate returns new NilOpenRate with value set to v.
 func NewNilOpenRate(v OpenRate) NilOpenRate {
 	return NilOpenRate{
@@ -21707,6 +22232,27 @@ func (o NilOpenRate) Or(d OpenRate) OpenRate {
 		return v
 	}
 	return d
+}
+
+// NewNilOpenRateFromPtr returns new NilOpenRate with value set to *v.
+//
+// A nil v is null.
+func NewNilOpenRateFromPtr(v *OpenRate) NilOpenRate {
+	if v == nil {
+		return NilOpenRate{
+			Null: true,
+		}
+	}
+	return NewNilOpenRate(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOpenRate) Ptr() *OpenRate {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilOptOutVia returns new NilOptOutVia with value set to v.
@@ -21754,6 +22300,27 @@ func (o NilOptOutVia) Or(d OptOutVia) OptOutVia {
 	return d
 }
 
+// NewNilOptOutViaFromPtr returns new NilOptOutVia with value set to *v.
+//
+// A nil v is null.
+func NewNilOptOutViaFromPtr(v *OptOutVia) NilOptOutVia {
+	if v == nil {
+		return NilOptOutVia{
+			Null: true,
+		}
+	}
+	return NewNilOptOutVia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilOptOutVia) Ptr() *OptOutVia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilPostalAddress returns new NilPostalAddress with value set to v.
 func NewNilPostalAddress(v PostalAddress) NilPostalAddress {
 	return NilPostalAddress{
@@ -21797,6 +22364,27 @@ func (o NilPostalAddress) Or(d PostalAddress) PostalAddress {
 		return v
 	}
 	return d
+}
+
+// NewNilPostalAddressFromPtr returns new NilPostalAddress with value set to *v.
+//
+// A nil v is null.
+func NewNilPostalAddressFromPtr(v *PostalAddress) NilPostalAddress {
+	if v == nil {
+		return NilPostalAddress{
+			Null: true,
+		}
+	}
+	return NewNilPostalAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilPostalAddress) Ptr() *PostalAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilProviderLimitSource returns new NilProviderLimitSource with value set to v.
@@ -21844,6 +22432,27 @@ func (o NilProviderLimitSource) Or(d ProviderLimitSource) ProviderLimitSource {
 	return d
 }
 
+// NewNilProviderLimitSourceFromPtr returns new NilProviderLimitSource with value set to *v.
+//
+// A nil v is null.
+func NewNilProviderLimitSourceFromPtr(v *ProviderLimitSource) NilProviderLimitSource {
+	if v == nil {
+		return NilProviderLimitSource{
+			Null: true,
+		}
+	}
+	return NewNilProviderLimitSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilProviderLimitSource) Ptr() *ProviderLimitSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilRateTriple returns new NilRateTriple with value set to v.
 func NewNilRateTriple(v RateTriple) NilRateTriple {
 	return NilRateTriple{
@@ -21887,6 +22496,27 @@ func (o NilRateTriple) Or(d RateTriple) RateTriple {
 		return v
 	}
 	return d
+}
+
+// NewNilRateTripleFromPtr returns new NilRateTriple with value set to *v.
+//
+// A nil v is null.
+func NewNilRateTripleFromPtr(v *RateTriple) NilRateTriple {
+	if v == nil {
+		return NilRateTriple{
+			Null: true,
+		}
+	}
+	return NewNilRateTriple(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilRateTriple) Ptr() *RateTriple {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilRegionalFormat returns new NilRegionalFormat with value set to v.
@@ -21934,6 +22564,27 @@ func (o NilRegionalFormat) Or(d RegionalFormat) RegionalFormat {
 	return d
 }
 
+// NewNilRegionalFormatFromPtr returns new NilRegionalFormat with value set to *v.
+//
+// A nil v is null.
+func NewNilRegionalFormatFromPtr(v *RegionalFormat) NilRegionalFormat {
+	if v == nil {
+		return NilRegionalFormat{
+			Null: true,
+		}
+	}
+	return NewNilRegionalFormat(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilRegionalFormat) Ptr() *RegionalFormat {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilRetentionDays returns new NilRetentionDays with value set to v.
 func NewNilRetentionDays(v RetentionDays) NilRetentionDays {
 	return NilRetentionDays{
@@ -21977,6 +22628,27 @@ func (o NilRetentionDays) Or(d RetentionDays) RetentionDays {
 		return v
 	}
 	return d
+}
+
+// NewNilRetentionDaysFromPtr returns new NilRetentionDays with value set to *v.
+//
+// A nil v is null.
+func NewNilRetentionDaysFromPtr(v *RetentionDays) NilRetentionDays {
+	if v == nil {
+		return NilRetentionDays{
+			Null: true,
+		}
+	}
+	return NewNilRetentionDays(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilRetentionDays) Ptr() *RetentionDays {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilRuleVersion returns new NilRuleVersion with value set to v.
@@ -22024,6 +22696,27 @@ func (o NilRuleVersion) Or(d RuleVersion) RuleVersion {
 	return d
 }
 
+// NewNilRuleVersionFromPtr returns new NilRuleVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilRuleVersionFromPtr(v *RuleVersion) NilRuleVersion {
+	if v == nil {
+		return NilRuleVersion{
+			Null: true,
+		}
+	}
+	return NewNilRuleVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilRuleVersion) Ptr() *RuleVersion {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSendCap returns new NilSendCap with value set to v.
 func NewNilSendCap(v SendCap) NilSendCap {
 	return NilSendCap{
@@ -22067,6 +22760,27 @@ func (o NilSendCap) Or(d SendCap) SendCap {
 		return v
 	}
 	return d
+}
+
+// NewNilSendCapFromPtr returns new NilSendCap with value set to *v.
+//
+// A nil v is null.
+func NewNilSendCapFromPtr(v *SendCap) NilSendCap {
+	if v == nil {
+		return NilSendCap{
+			Null: true,
+		}
+	}
+	return NewNilSendCap(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSendCap) Ptr() *SendCap {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilSendingDomainMailFrom returns new NilSendingDomainMailFrom with value set to v.
@@ -22114,6 +22828,27 @@ func (o NilSendingDomainMailFrom) Or(d SendingDomainMailFrom) SendingDomainMailF
 	return d
 }
 
+// NewNilSendingDomainMailFromFromPtr returns new NilSendingDomainMailFrom with value set to *v.
+//
+// A nil v is null.
+func NewNilSendingDomainMailFromFromPtr(v *SendingDomainMailFrom) NilSendingDomainMailFrom {
+	if v == nil {
+		return NilSendingDomainMailFrom{
+			Null: true,
+		}
+	}
+	return NewNilSendingDomainMailFrom(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSendingDomainMailFrom) Ptr() *SendingDomainMailFrom {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSesConfigurationSetName returns new NilSesConfigurationSetName with value set to v.
 func NewNilSesConfigurationSetName(v SesConfigurationSetName) NilSesConfigurationSetName {
 	return NilSesConfigurationSetName{
@@ -22157,6 +22892,27 @@ func (o NilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigurati
 		return v
 	}
 	return d
+}
+
+// NewNilSesConfigurationSetNameFromPtr returns new NilSesConfigurationSetName with value set to *v.
+//
+// A nil v is null.
+func NewNilSesConfigurationSetNameFromPtr(v *SesConfigurationSetName) NilSesConfigurationSetName {
+	if v == nil {
+		return NilSesConfigurationSetName{
+			Null: true,
+		}
+	}
+	return NewNilSesConfigurationSetName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilSiteAttentionSubject returns new NilSiteAttentionSubject with value set to v.
@@ -22204,6 +22960,27 @@ func (o NilSiteAttentionSubject) Or(d SiteAttentionSubject) SiteAttentionSubject
 	return d
 }
 
+// NewNilSiteAttentionSubjectFromPtr returns new NilSiteAttentionSubject with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteAttentionSubjectFromPtr(v *SiteAttentionSubject) NilSiteAttentionSubject {
+	if v == nil {
+		return NilSiteAttentionSubject{
+			Null: true,
+		}
+	}
+	return NewNilSiteAttentionSubject(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteAttentionSubject) Ptr() *SiteAttentionSubject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteBroadcastLimit returns new NilSiteBroadcastLimit with value set to v.
 func NewNilSiteBroadcastLimit(v SiteBroadcastLimit) NilSiteBroadcastLimit {
 	return NilSiteBroadcastLimit{
@@ -22247,6 +23024,27 @@ func (o NilSiteBroadcastLimit) Or(d SiteBroadcastLimit) SiteBroadcastLimit {
 		return v
 	}
 	return d
+}
+
+// NewNilSiteBroadcastLimitFromPtr returns new NilSiteBroadcastLimit with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteBroadcastLimitFromPtr(v *SiteBroadcastLimit) NilSiteBroadcastLimit {
+	if v == nil {
+		return NilSiteBroadcastLimit{
+			Null: true,
+		}
+	}
+	return NewNilSiteBroadcastLimit(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteBroadcastLimit) Ptr() *SiteBroadcastLimit {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilSiteBroadcastProgress returns new NilSiteBroadcastProgress with value set to v.
@@ -22294,6 +23092,27 @@ func (o NilSiteBroadcastProgress) Or(d SiteBroadcastProgress) SiteBroadcastProgr
 	return d
 }
 
+// NewNilSiteBroadcastProgressFromPtr returns new NilSiteBroadcastProgress with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteBroadcastProgressFromPtr(v *SiteBroadcastProgress) NilSiteBroadcastProgress {
+	if v == nil {
+		return NilSiteBroadcastProgress{
+			Null: true,
+		}
+	}
+	return NewNilSiteBroadcastProgress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteBroadcastProgress) Ptr() *SiteBroadcastProgress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteEventReference returns new NilSiteEventReference with value set to v.
 func NewNilSiteEventReference(v SiteEventReference) NilSiteEventReference {
 	return NilSiteEventReference{
@@ -22337,6 +23156,27 @@ func (o NilSiteEventReference) Or(d SiteEventReference) SiteEventReference {
 		return v
 	}
 	return d
+}
+
+// NewNilSiteEventReferenceFromPtr returns new NilSiteEventReference with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteEventReferenceFromPtr(v *SiteEventReference) NilSiteEventReference {
+	if v == nil {
+		return NilSiteEventReference{
+			Null: true,
+		}
+	}
+	return NewNilSiteEventReference(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteEventReference) Ptr() *SiteEventReference {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilSkippedReason returns new NilSkippedReason with value set to v.
@@ -22384,6 +23224,27 @@ func (o NilSkippedReason) Or(d SkippedReason) SkippedReason {
 	return d
 }
 
+// NewNilSkippedReasonFromPtr returns new NilSkippedReason with value set to *v.
+//
+// A nil v is null.
+func NewNilSkippedReasonFromPtr(v *SkippedReason) NilSkippedReason {
+	if v == nil {
+		return NilSkippedReason{
+			Null: true,
+		}
+	}
+	return NewNilSkippedReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSkippedReason) Ptr() *SkippedReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSmsConfirmation returns new NilSmsConfirmation with value set to v.
 func NewNilSmsConfirmation(v SmsConfirmation) NilSmsConfirmation {
 	return NilSmsConfirmation{
@@ -22427,6 +23288,27 @@ func (o NilSmsConfirmation) Or(d SmsConfirmation) SmsConfirmation {
 		return v
 	}
 	return d
+}
+
+// NewNilSmsConfirmationFromPtr returns new NilSmsConfirmation with value set to *v.
+//
+// A nil v is null.
+func NewNilSmsConfirmationFromPtr(v *SmsConfirmation) NilSmsConfirmation {
+	if v == nil {
+		return NilSmsConfirmation{
+			Null: true,
+		}
+	}
+	return NewNilSmsConfirmation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSmsConfirmation) Ptr() *SmsConfirmation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilSmsOptOut returns new NilSmsOptOut with value set to v.
@@ -22474,6 +23356,27 @@ func (o NilSmsOptOut) Or(d SmsOptOut) SmsOptOut {
 	return d
 }
 
+// NewNilSmsOptOutFromPtr returns new NilSmsOptOut with value set to *v.
+//
+// A nil v is null.
+func NewNilSmsOptOutFromPtr(v *SmsOptOut) NilSmsOptOut {
+	if v == nil {
+		return NilSmsOptOut{
+			Null: true,
+		}
+	}
+	return NewNilSmsOptOut(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSmsOptOut) Ptr() *SmsOptOut {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilString returns new NilString with value set to v.
 func NewNilString(v string) NilString {
 	return NilString{
@@ -22517,6 +23420,27 @@ func (o NilString) Or(d string) string {
 		return v
 	}
 	return d
+}
+
+// NewNilStringFromPtr returns new NilString with value set to *v.
+//
+// A nil v is null.
+func NewNilStringFromPtr(v *string) NilString {
+	if v == nil {
+		return NilString{
+			Null: true,
+		}
+	}
+	return NewNilString(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewNilTimeZoneName returns new NilTimeZoneName with value set to v.
@@ -22564,6 +23488,27 @@ func (o NilTimeZoneName) Or(d TimeZoneName) TimeZoneName {
 	return d
 }
 
+// NewNilTimeZoneNameFromPtr returns new NilTimeZoneName with value set to *v.
+//
+// A nil v is null.
+func NewNilTimeZoneNameFromPtr(v *TimeZoneName) NilTimeZoneName {
+	if v == nil {
+		return NilTimeZoneName{
+			Null: true,
+		}
+	}
+	return NewNilTimeZoneName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTimeZoneName) Ptr() *TimeZoneName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilTimestamp returns new NilTimestamp with value set to v.
 func NewNilTimestamp(v Timestamp) NilTimestamp {
 	return NilTimestamp{
@@ -22607,6 +23552,27 @@ func (o NilTimestamp) Or(d Timestamp) Timestamp {
 		return v
 	}
 	return d
+}
+
+// NewNilTimestampFromPtr returns new NilTimestamp with value set to *v.
+//
+// A nil v is null.
+func NewNilTimestampFromPtr(v *Timestamp) NilTimestamp {
+	if v == nil {
+		return NilTimestamp{
+			Null: true,
+		}
+	}
+	return NewNilTimestamp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // How a number test compares the value with its own: greater than, greater than or equal, less than,
@@ -22967,6 +23933,25 @@ func (o OptAttributionWindowDays) Or(d AttributionWindowDays) AttributionWindowD
 	return d
 }
 
+// NewOptAttributionWindowDaysFromPtr returns new OptAttributionWindowDays with value set to *v.
+//
+// A nil v is not set.
+func NewOptAttributionWindowDaysFromPtr(v *AttributionWindowDays) OptAttributionWindowDays {
+	if v == nil {
+		return OptAttributionWindowDays{}
+	}
+	return NewOptAttributionWindowDays(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAttributionWindowDays) Ptr() *AttributionWindowDays {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAuditAction returns new OptAuditAction with value set to v.
 func NewOptAuditAction(v AuditAction) OptAuditAction {
 	return OptAuditAction{
@@ -23011,6 +23996,25 @@ func (o OptAuditAction) Or(d AuditAction) AuditAction {
 		return v
 	}
 	return d
+}
+
+// NewOptAuditActionFromPtr returns new OptAuditAction with value set to *v.
+//
+// A nil v is not set.
+func NewOptAuditActionFromPtr(v *AuditAction) OptAuditAction {
+	if v == nil {
+		return OptAuditAction{}
+	}
+	return NewOptAuditAction(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAuditAction) Ptr() *AuditAction {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAuditActorKind returns new OptAuditActorKind with value set to v.
@@ -23059,6 +24063,25 @@ func (o OptAuditActorKind) Or(d AuditActorKind) AuditActorKind {
 	return d
 }
 
+// NewOptAuditActorKindFromPtr returns new OptAuditActorKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptAuditActorKindFromPtr(v *AuditActorKind) OptAuditActorKind {
+	if v == nil {
+		return OptAuditActorKind{}
+	}
+	return NewOptAuditActorKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAuditActorKind) Ptr() *AuditActorKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAuthor returns new OptAuthor with value set to v.
 func NewOptAuthor(v Author) OptAuthor {
 	return OptAuthor{
@@ -23103,6 +24126,25 @@ func (o OptAuthor) Or(d Author) Author {
 		return v
 	}
 	return d
+}
+
+// NewOptAuthorFromPtr returns new OptAuthor with value set to *v.
+//
+// A nil v is not set.
+func NewOptAuthorFromPtr(v *Author) OptAuthor {
+	if v == nil {
+		return OptAuthor{}
+	}
+	return NewOptAuthor(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAuthor) Ptr() *Author {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAuthorClient returns new OptAuthorClient with value set to v.
@@ -23151,6 +24193,25 @@ func (o OptAuthorClient) Or(d AuthorClient) AuthorClient {
 	return d
 }
 
+// NewOptAuthorClientFromPtr returns new OptAuthorClient with value set to *v.
+//
+// A nil v is not set.
+func NewOptAuthorClientFromPtr(v *AuthorClient) OptAuthorClient {
+	if v == nil {
+		return OptAuthorClient{}
+	}
+	return NewOptAuthorClient(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAuthorClient) Ptr() *AuthorClient {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAuthorToken returns new OptAuthorToken with value set to v.
 func NewOptAuthorToken(v AuthorToken) OptAuthorToken {
 	return OptAuthorToken{
@@ -23195,6 +24256,25 @@ func (o OptAuthorToken) Or(d AuthorToken) AuthorToken {
 		return v
 	}
 	return d
+}
+
+// NewOptAuthorTokenFromPtr returns new OptAuthorToken with value set to *v.
+//
+// A nil v is not set.
+func NewOptAuthorTokenFromPtr(v *AuthorToken) OptAuthorToken {
+	if v == nil {
+		return OptAuthorToken{}
+	}
+	return NewOptAuthorToken(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAuthorToken) Ptr() *AuthorToken {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAuthorUser returns new OptAuthorUser with value set to v.
@@ -23243,6 +24323,25 @@ func (o OptAuthorUser) Or(d AuthorUser) AuthorUser {
 	return d
 }
 
+// NewOptAuthorUserFromPtr returns new OptAuthorUser with value set to *v.
+//
+// A nil v is not set.
+func NewOptAuthorUserFromPtr(v *AuthorUser) OptAuthorUser {
+	if v == nil {
+		return OptAuthorUser{}
+	}
+	return NewOptAuthorUser(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAuthorUser) Ptr() *AuthorUser {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAutomationHttpErrorKind returns new OptAutomationHttpErrorKind with value set to v.
 func NewOptAutomationHttpErrorKind(v AutomationHttpErrorKind) OptAutomationHttpErrorKind {
 	return OptAutomationHttpErrorKind{
@@ -23287,6 +24386,25 @@ func (o OptAutomationHttpErrorKind) Or(d AutomationHttpErrorKind) AutomationHttp
 		return v
 	}
 	return d
+}
+
+// NewOptAutomationHttpErrorKindFromPtr returns new OptAutomationHttpErrorKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationHttpErrorKindFromPtr(v *AutomationHttpErrorKind) OptAutomationHttpErrorKind {
+	if v == nil {
+		return OptAutomationHttpErrorKind{}
+	}
+	return NewOptAutomationHttpErrorKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationHttpErrorKind) Ptr() *AutomationHttpErrorKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAutomationPath returns new OptAutomationPath with value set to v.
@@ -23335,6 +24453,25 @@ func (o OptAutomationPath) Or(d AutomationPath) AutomationPath {
 	return d
 }
 
+// NewOptAutomationPathFromPtr returns new OptAutomationPath with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationPathFromPtr(v *AutomationPath) OptAutomationPath {
+	if v == nil {
+		return OptAutomationPath{}
+	}
+	return NewOptAutomationPath(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationPath) Ptr() *AutomationPath {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAutomationPathInput returns new OptAutomationPathInput with value set to v.
 func NewOptAutomationPathInput(v AutomationPathInput) OptAutomationPathInput {
 	return OptAutomationPathInput{
@@ -23379,6 +24516,25 @@ func (o OptAutomationPathInput) Or(d AutomationPathInput) AutomationPathInput {
 		return v
 	}
 	return d
+}
+
+// NewOptAutomationPathInputFromPtr returns new OptAutomationPathInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationPathInputFromPtr(v *AutomationPathInput) OptAutomationPathInput {
+	if v == nil {
+		return OptAutomationPathInput{}
+	}
+	return NewOptAutomationPathInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationPathInput) Ptr() *AutomationPathInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAutomationTriggerInput returns new OptAutomationTriggerInput with value set to v.
@@ -23427,6 +24583,25 @@ func (o OptAutomationTriggerInput) Or(d AutomationTriggerInput) AutomationTrigge
 	return d
 }
 
+// NewOptAutomationTriggerInputFromPtr returns new OptAutomationTriggerInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptAutomationTriggerInputFromPtr(v *AutomationTriggerInput) OptAutomationTriggerInput {
+	if v == nil {
+		return OptAutomationTriggerInput{}
+	}
+	return NewOptAutomationTriggerInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAutomationTriggerInput) Ptr() *AutomationTriggerInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptBool returns new OptBool with value set to v.
 func NewOptBool(v bool) OptBool {
 	return OptBool{
@@ -23471,6 +24646,25 @@ func (o OptBool) Or(d bool) bool {
 		return v
 	}
 	return d
+}
+
+// NewOptBoolFromPtr returns new OptBool with value set to *v.
+//
+// A nil v is not set.
+func NewOptBoolFromPtr(v *bool) OptBool {
+	if v == nil {
+		return OptBool{}
+	}
+	return NewOptBool(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptBroadcastChannel returns new OptBroadcastChannel with value set to v.
@@ -23519,6 +24713,25 @@ func (o OptBroadcastChannel) Or(d BroadcastChannel) BroadcastChannel {
 	return d
 }
 
+// NewOptBroadcastChannelFromPtr returns new OptBroadcastChannel with value set to *v.
+//
+// A nil v is not set.
+func NewOptBroadcastChannelFromPtr(v *BroadcastChannel) OptBroadcastChannel {
+	if v == nil {
+		return OptBroadcastChannel{}
+	}
+	return NewOptBroadcastChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptBroadcastChannel) Ptr() *BroadcastChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptControlGroupShare returns new OptControlGroupShare with value set to v.
 func NewOptControlGroupShare(v ControlGroupShare) OptControlGroupShare {
 	return OptControlGroupShare{
@@ -23563,6 +24776,25 @@ func (o OptControlGroupShare) Or(d ControlGroupShare) ControlGroupShare {
 		return v
 	}
 	return d
+}
+
+// NewOptControlGroupShareFromPtr returns new OptControlGroupShare with value set to *v.
+//
+// A nil v is not set.
+func NewOptControlGroupShareFromPtr(v *ControlGroupShare) OptControlGroupShare {
+	if v == nil {
+		return OptControlGroupShare{}
+	}
+	return NewOptControlGroupShare(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptControlGroupShare) Ptr() *ControlGroupShare {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptCountryCode returns new OptCountryCode with value set to v.
@@ -23611,6 +24843,25 @@ func (o OptCountryCode) Or(d CountryCode) CountryCode {
 	return d
 }
 
+// NewOptCountryCodeFromPtr returns new OptCountryCode with value set to *v.
+//
+// A nil v is not set.
+func NewOptCountryCodeFromPtr(v *CountryCode) OptCountryCode {
+	if v == nil {
+		return OptCountryCode{}
+	}
+	return NewOptCountryCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCountryCode) Ptr() *CountryCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptCurrencyCode returns new OptCurrencyCode with value set to v.
 func NewOptCurrencyCode(v CurrencyCode) OptCurrencyCode {
 	return OptCurrencyCode{
@@ -23655,6 +24906,25 @@ func (o OptCurrencyCode) Or(d CurrencyCode) CurrencyCode {
 		return v
 	}
 	return d
+}
+
+// NewOptCurrencyCodeFromPtr returns new OptCurrencyCode with value set to *v.
+//
+// A nil v is not set.
+func NewOptCurrencyCodeFromPtr(v *CurrencyCode) OptCurrencyCode {
+	if v == nil {
+		return OptCurrencyCode{}
+	}
+	return NewOptCurrencyCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCurrencyCode) Ptr() *CurrencyCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptCustomFieldType returns new OptCustomFieldType with value set to v.
@@ -23703,6 +24973,25 @@ func (o OptCustomFieldType) Or(d CustomFieldType) CustomFieldType {
 	return d
 }
 
+// NewOptCustomFieldTypeFromPtr returns new OptCustomFieldType with value set to *v.
+//
+// A nil v is not set.
+func NewOptCustomFieldTypeFromPtr(v *CustomFieldType) OptCustomFieldType {
+	if v == nil {
+		return OptCustomFieldType{}
+	}
+	return NewOptCustomFieldType(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCustomFieldType) Ptr() *CustomFieldType {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptDeferralCause returns new OptDeferralCause with value set to v.
 func NewOptDeferralCause(v DeferralCause) OptDeferralCause {
 	return OptDeferralCause{
@@ -23747,6 +25036,25 @@ func (o OptDeferralCause) Or(d DeferralCause) DeferralCause {
 		return v
 	}
 	return d
+}
+
+// NewOptDeferralCauseFromPtr returns new OptDeferralCause with value set to *v.
+//
+// A nil v is not set.
+func NewOptDeferralCauseFromPtr(v *DeferralCause) OptDeferralCause {
+	if v == nil {
+		return OptDeferralCause{}
+	}
+	return NewOptDeferralCause(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptDeferralCause) Ptr() *DeferralCause {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptEditorDocument returns new OptEditorDocument with value set to v.
@@ -23795,6 +25103,25 @@ func (o OptEditorDocument) Or(d EditorDocument) EditorDocument {
 	return d
 }
 
+// NewOptEditorDocumentFromPtr returns new OptEditorDocument with value set to *v.
+//
+// A nil v is not set.
+func NewOptEditorDocumentFromPtr(v *EditorDocument) OptEditorDocument {
+	if v == nil {
+		return OptEditorDocument{}
+	}
+	return NewOptEditorDocument(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEditorDocument) Ptr() *EditorDocument {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEmailAddress returns new OptEmailAddress with value set to v.
 func NewOptEmailAddress(v EmailAddress) OptEmailAddress {
 	return OptEmailAddress{
@@ -23839,6 +25166,25 @@ func (o OptEmailAddress) Or(d EmailAddress) EmailAddress {
 		return v
 	}
 	return d
+}
+
+// NewOptEmailAddressFromPtr returns new OptEmailAddress with value set to *v.
+//
+// A nil v is not set.
+func NewOptEmailAddressFromPtr(v *EmailAddress) OptEmailAddress {
+	if v == nil {
+		return OptEmailAddress{}
+	}
+	return NewOptEmailAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptEnrollmentFailure returns new OptEnrollmentFailure with value set to v.
@@ -23887,6 +25233,25 @@ func (o OptEnrollmentFailure) Or(d EnrollmentFailure) EnrollmentFailure {
 	return d
 }
 
+// NewOptEnrollmentFailureFromPtr returns new OptEnrollmentFailure with value set to *v.
+//
+// A nil v is not set.
+func NewOptEnrollmentFailureFromPtr(v *EnrollmentFailure) OptEnrollmentFailure {
+	if v == nil {
+		return OptEnrollmentFailure{}
+	}
+	return NewOptEnrollmentFailure(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEnrollmentFailure) Ptr() *EnrollmentFailure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEnrollmentOccurrence returns new OptEnrollmentOccurrence with value set to v.
 func NewOptEnrollmentOccurrence(v EnrollmentOccurrence) OptEnrollmentOccurrence {
 	return OptEnrollmentOccurrence{
@@ -23931,6 +25296,25 @@ func (o OptEnrollmentOccurrence) Or(d EnrollmentOccurrence) EnrollmentOccurrence
 		return v
 	}
 	return d
+}
+
+// NewOptEnrollmentOccurrenceFromPtr returns new OptEnrollmentOccurrence with value set to *v.
+//
+// A nil v is not set.
+func NewOptEnrollmentOccurrenceFromPtr(v *EnrollmentOccurrence) OptEnrollmentOccurrence {
+	if v == nil {
+		return OptEnrollmentOccurrence{}
+	}
+	return NewOptEnrollmentOccurrence(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEnrollmentOccurrence) Ptr() *EnrollmentOccurrence {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptEnrollmentStatus returns new OptEnrollmentStatus with value set to v.
@@ -23979,6 +25363,25 @@ func (o OptEnrollmentStatus) Or(d EnrollmentStatus) EnrollmentStatus {
 	return d
 }
 
+// NewOptEnrollmentStatusFromPtr returns new OptEnrollmentStatus with value set to *v.
+//
+// A nil v is not set.
+func NewOptEnrollmentStatusFromPtr(v *EnrollmentStatus) OptEnrollmentStatus {
+	if v == nil {
+		return OptEnrollmentStatus{}
+	}
+	return NewOptEnrollmentStatus(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEnrollmentStatus) Ptr() *EnrollmentStatus {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEntityId returns new OptEntityId with value set to v.
 func NewOptEntityId(v EntityId) OptEntityId {
 	return OptEntityId{
@@ -24023,6 +25426,25 @@ func (o OptEntityId) Or(d EntityId) EntityId {
 		return v
 	}
 	return d
+}
+
+// NewOptEntityIdFromPtr returns new OptEntityId with value set to *v.
+//
+// A nil v is not set.
+func NewOptEntityIdFromPtr(v *EntityId) OptEntityId {
+	if v == nil {
+		return OptEntityId{}
+	}
+	return NewOptEntityId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEntityId) Ptr() *EntityId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptEventFilter returns new OptEventFilter with value set to v.
@@ -24071,6 +25493,25 @@ func (o OptEventFilter) Or(d EventFilter) EventFilter {
 	return d
 }
 
+// NewOptEventFilterFromPtr returns new OptEventFilter with value set to *v.
+//
+// A nil v is not set.
+func NewOptEventFilterFromPtr(v *EventFilter) OptEventFilter {
+	if v == nil {
+		return OptEventFilter{}
+	}
+	return NewOptEventFilter(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEventFilter) Ptr() *EventFilter {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEventFilterInput returns new OptEventFilterInput with value set to v.
 func NewOptEventFilterInput(v EventFilterInput) OptEventFilterInput {
 	return OptEventFilterInput{
@@ -24115,6 +25556,25 @@ func (o OptEventFilterInput) Or(d EventFilterInput) EventFilterInput {
 		return v
 	}
 	return d
+}
+
+// NewOptEventFilterInputFromPtr returns new OptEventFilterInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptEventFilterInputFromPtr(v *EventFilterInput) OptEventFilterInput {
+	if v == nil {
+		return OptEventFilterInput{}
+	}
+	return NewOptEventFilterInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEventFilterInput) Ptr() *EventFilterInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptEventTriggerInputEntryPolicy returns new OptEventTriggerInputEntryPolicy with value set to v.
@@ -24163,6 +25623,25 @@ func (o OptEventTriggerInputEntryPolicy) Or(d EventTriggerInputEntryPolicy) Even
 	return d
 }
 
+// NewOptEventTriggerInputEntryPolicyFromPtr returns new OptEventTriggerInputEntryPolicy with value set to *v.
+//
+// A nil v is not set.
+func NewOptEventTriggerInputEntryPolicyFromPtr(v *EventTriggerInputEntryPolicy) OptEventTriggerInputEntryPolicy {
+	if v == nil {
+		return OptEventTriggerInputEntryPolicy{}
+	}
+	return NewOptEventTriggerInputEntryPolicy(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEventTriggerInputEntryPolicy) Ptr() *EventTriggerInputEntryPolicy {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptHttpBodyDropped returns new OptHttpBodyDropped with value set to v.
 func NewOptHttpBodyDropped(v HttpBodyDropped) OptHttpBodyDropped {
 	return OptHttpBodyDropped{
@@ -24207,6 +25686,25 @@ func (o OptHttpBodyDropped) Or(d HttpBodyDropped) HttpBodyDropped {
 		return v
 	}
 	return d
+}
+
+// NewOptHttpBodyDroppedFromPtr returns new OptHttpBodyDropped with value set to *v.
+//
+// A nil v is not set.
+func NewOptHttpBodyDroppedFromPtr(v *HttpBodyDropped) OptHttpBodyDropped {
+	if v == nil {
+		return OptHttpBodyDropped{}
+	}
+	return NewOptHttpBodyDropped(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptHttpBodyDropped) Ptr() *HttpBodyDropped {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptInt32 returns new OptInt32 with value set to v.
@@ -24255,6 +25753,25 @@ func (o OptInt32) Or(d int32) int32 {
 	return d
 }
 
+// NewOptInt32FromPtr returns new OptInt32 with value set to *v.
+//
+// A nil v is not set.
+func NewOptInt32FromPtr(v *int32) OptInt32 {
+	if v == nil {
+		return OptInt32{}
+	}
+	return NewOptInt32(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptInt32) Ptr() *int32 {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptIntegrationConfigInput returns new OptIntegrationConfigInput with value set to v.
 func NewOptIntegrationConfigInput(v IntegrationConfigInput) OptIntegrationConfigInput {
 	return OptIntegrationConfigInput{
@@ -24299,6 +25816,25 @@ func (o OptIntegrationConfigInput) Or(d IntegrationConfigInput) IntegrationConfi
 		return v
 	}
 	return d
+}
+
+// NewOptIntegrationConfigInputFromPtr returns new OptIntegrationConfigInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptIntegrationConfigInputFromPtr(v *IntegrationConfigInput) OptIntegrationConfigInput {
+	if v == nil {
+		return OptIntegrationConfigInput{}
+	}
+	return NewOptIntegrationConfigInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptIntegrationConfigInput) Ptr() *IntegrationConfigInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptJsonObject returns new OptJsonObject with value set to v.
@@ -24347,6 +25883,25 @@ func (o OptJsonObject) Or(d JsonObject) JsonObject {
 	return d
 }
 
+// NewOptJsonObjectFromPtr returns new OptJsonObject with value set to *v.
+//
+// A nil v is not set.
+func NewOptJsonObjectFromPtr(v *JsonObject) OptJsonObject {
+	if v == nil {
+		return OptJsonObject{}
+	}
+	return NewOptJsonObject(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptJsonObject) Ptr() *JsonObject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptName returns new OptName with value set to v.
 func NewOptName(v Name) OptName {
 	return OptName{
@@ -24391,6 +25946,25 @@ func (o OptName) Or(d Name) Name {
 		return v
 	}
 	return d
+}
+
+// NewOptNameFromPtr returns new OptName with value set to *v.
+//
+// A nil v is not set.
+func NewOptNameFromPtr(v *Name) OptName {
+	if v == nil {
+		return OptName{}
+	}
+	return NewOptName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilDate returns new OptNilDate with value set to v.
@@ -24461,6 +26035,29 @@ func (o OptNilDate) Or(d time.Time) time.Time {
 	return d
 }
 
+// NewOptNilDateFromPtr returns new OptNilDate with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilDate for a value omitted from the payload.
+func NewOptNilDateFromPtr(v *time.Time) OptNilDate {
+	if v == nil {
+		return OptNilDate{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilDate(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilDate) Ptr() *time.Time {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilEmailAddress returns new OptNilEmailAddress with value set to v.
 func NewOptNilEmailAddress(v EmailAddress) OptNilEmailAddress {
 	return OptNilEmailAddress{
@@ -24527,6 +26124,29 @@ func (o OptNilEmailAddress) Or(d EmailAddress) EmailAddress {
 		return v
 	}
 	return d
+}
+
+// NewOptNilEmailAddressFromPtr returns new OptNilEmailAddress with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEmailAddress for a value omitted from the payload.
+func NewOptNilEmailAddressFromPtr(v *EmailAddress) OptNilEmailAddress {
+	if v == nil {
+		return OptNilEmailAddress{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEmailAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilEntityId returns new OptNilEntityId with value set to v.
@@ -24597,6 +26217,29 @@ func (o OptNilEntityId) Or(d EntityId) EntityId {
 	return d
 }
 
+// NewOptNilEntityIdFromPtr returns new OptNilEntityId with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEntityId for a value omitted from the payload.
+func NewOptNilEntityIdFromPtr(v *EntityId) OptNilEntityId {
+	if v == nil {
+		return OptNilEntityId{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEntityId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEntityId) Ptr() *EntityId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilEventMatcherInput returns new OptNilEventMatcherInput with value set to v.
 func NewOptNilEventMatcherInput(v EventMatcherInput) OptNilEventMatcherInput {
 	return OptNilEventMatcherInput{
@@ -24663,6 +26306,29 @@ func (o OptNilEventMatcherInput) Or(d EventMatcherInput) EventMatcherInput {
 		return v
 	}
 	return d
+}
+
+// NewOptNilEventMatcherInputFromPtr returns new OptNilEventMatcherInput with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEventMatcherInput for a value omitted from the payload.
+func NewOptNilEventMatcherInputFromPtr(v *EventMatcherInput) OptNilEventMatcherInput {
+	if v == nil {
+		return OptNilEventMatcherInput{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEventMatcherInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEventMatcherInput) Ptr() *EventMatcherInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilMaxPerDay returns new OptNilMaxPerDay with value set to v.
@@ -24733,6 +26399,29 @@ func (o OptNilMaxPerDay) Or(d MaxPerDay) MaxPerDay {
 	return d
 }
 
+// NewOptNilMaxPerDayFromPtr returns new OptNilMaxPerDay with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilMaxPerDay for a value omitted from the payload.
+func NewOptNilMaxPerDayFromPtr(v *MaxPerDay) OptNilMaxPerDay {
+	if v == nil {
+		return OptNilMaxPerDay{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilMaxPerDay(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilMaxPerDay) Ptr() *MaxPerDay {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilMaxPerSecond returns new OptNilMaxPerSecond with value set to v.
 func NewOptNilMaxPerSecond(v MaxPerSecond) OptNilMaxPerSecond {
 	return OptNilMaxPerSecond{
@@ -24799,6 +26488,29 @@ func (o OptNilMaxPerSecond) Or(d MaxPerSecond) MaxPerSecond {
 		return v
 	}
 	return d
+}
+
+// NewOptNilMaxPerSecondFromPtr returns new OptNilMaxPerSecond with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilMaxPerSecond for a value omitted from the payload.
+func NewOptNilMaxPerSecondFromPtr(v *MaxPerSecond) OptNilMaxPerSecond {
+	if v == nil {
+		return OptNilMaxPerSecond{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilMaxPerSecond(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilMaxPerSecond) Ptr() *MaxPerSecond {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilPostalAddressInput returns new OptNilPostalAddressInput with value set to v.
@@ -24869,6 +26581,29 @@ func (o OptNilPostalAddressInput) Or(d PostalAddressInput) PostalAddressInput {
 	return d
 }
 
+// NewOptNilPostalAddressInputFromPtr returns new OptNilPostalAddressInput with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilPostalAddressInput for a value omitted from the payload.
+func NewOptNilPostalAddressInputFromPtr(v *PostalAddressInput) OptNilPostalAddressInput {
+	if v == nil {
+		return OptNilPostalAddressInput{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilPostalAddressInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilPostalAddressInput) Ptr() *PostalAddressInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilRegionalFormat returns new OptNilRegionalFormat with value set to v.
 func NewOptNilRegionalFormat(v RegionalFormat) OptNilRegionalFormat {
 	return OptNilRegionalFormat{
@@ -24935,6 +26670,29 @@ func (o OptNilRegionalFormat) Or(d RegionalFormat) RegionalFormat {
 		return v
 	}
 	return d
+}
+
+// NewOptNilRegionalFormatFromPtr returns new OptNilRegionalFormat with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilRegionalFormat for a value omitted from the payload.
+func NewOptNilRegionalFormatFromPtr(v *RegionalFormat) OptNilRegionalFormat {
+	if v == nil {
+		return OptNilRegionalFormat{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilRegionalFormat(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilRegionalFormat) Ptr() *RegionalFormat {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilSesConfigurationSetName returns new OptNilSesConfigurationSetName with value set to v.
@@ -25005,6 +26763,29 @@ func (o OptNilSesConfigurationSetName) Or(d SesConfigurationSetName) SesConfigur
 	return d
 }
 
+// NewOptNilSesConfigurationSetNameFromPtr returns new OptNilSesConfigurationSetName with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilSesConfigurationSetName for a value omitted from the payload.
+func NewOptNilSesConfigurationSetNameFromPtr(v *SesConfigurationSetName) OptNilSesConfigurationSetName {
+	if v == nil {
+		return OptNilSesConfigurationSetName{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilSesConfigurationSetName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilString returns new OptNilString with value set to v.
 func NewOptNilString(v string) OptNilString {
 	return OptNilString{
@@ -25071,6 +26852,29 @@ func (o OptNilString) Or(d string) string {
 		return v
 	}
 	return d
+}
+
+// NewOptNilStringFromPtr returns new OptNilString with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilString for a value omitted from the payload.
+func NewOptNilStringFromPtr(v *string) OptNilString {
+	if v == nil {
+		return OptNilString{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilString(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptNilTimeZoneName returns new OptNilTimeZoneName with value set to v.
@@ -25141,6 +26945,29 @@ func (o OptNilTimeZoneName) Or(d TimeZoneName) TimeZoneName {
 	return d
 }
 
+// NewOptNilTimeZoneNameFromPtr returns new OptNilTimeZoneName with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilTimeZoneName for a value omitted from the payload.
+func NewOptNilTimeZoneNameFromPtr(v *TimeZoneName) OptNilTimeZoneName {
+	if v == nil {
+		return OptNilTimeZoneName{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilTimeZoneName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilTimeZoneName) Ptr() *TimeZoneName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilTimestamp returns new OptNilTimestamp with value set to v.
 func NewOptNilTimestamp(v Timestamp) OptNilTimestamp {
 	return OptNilTimestamp{
@@ -25207,6 +27034,29 @@ func (o OptNilTimestamp) Or(d Timestamp) Timestamp {
 		return v
 	}
 	return d
+}
+
+// NewOptNilTimestampFromPtr returns new OptNilTimestamp with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilTimestamp for a value omitted from the payload.
+func NewOptNilTimestampFromPtr(v *Timestamp) OptNilTimestamp {
+	if v == nil {
+		return OptNilTimestamp{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilTimestamp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword),
@@ -25337,6 +27187,25 @@ func (o OptProblemCode) Or(d ProblemCode) ProblemCode {
 	return d
 }
 
+// NewOptProblemCodeFromPtr returns new OptProblemCode with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemCodeFromPtr(v *ProblemCode) OptProblemCode {
+	if v == nil {
+		return OptProblemCode{}
+	}
+	return NewOptProblemCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemCode) Ptr() *ProblemCode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptProblemDebug returns new OptProblemDebug with value set to v.
 func NewOptProblemDebug(v ProblemDebug) OptProblemDebug {
 	return OptProblemDebug{
@@ -25381,6 +27250,25 @@ func (o OptProblemDebug) Or(d ProblemDebug) ProblemDebug {
 		return v
 	}
 	return d
+}
+
+// NewOptProblemDebugFromPtr returns new OptProblemDebug with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
+	if v == nil {
+		return OptProblemDebug{}
+	}
+	return NewOptProblemDebug(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemDebug) Ptr() *ProblemDebug {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptProblemDetailsErrors returns new OptProblemDetailsErrors with value set to v.
@@ -25429,6 +27317,25 @@ func (o OptProblemDetailsErrors) Or(d ProblemDetailsErrors) ProblemDetailsErrors
 	return d
 }
 
+// NewOptProblemDetailsErrorsFromPtr returns new OptProblemDetailsErrors with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemDetailsErrorsFromPtr(v *ProblemDetailsErrors) OptProblemDetailsErrors {
+	if v == nil {
+		return OptProblemDetailsErrors{}
+	}
+	return NewOptProblemDetailsErrors(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemDetailsErrors) Ptr() *ProblemDetailsErrors {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptProblemDetailsFields returns new OptProblemDetailsFields with value set to v.
 func NewOptProblemDetailsFields(v ProblemDetailsFields) OptProblemDetailsFields {
 	return OptProblemDetailsFields{
@@ -25473,6 +27380,25 @@ func (o OptProblemDetailsFields) Or(d ProblemDetailsFields) ProblemDetailsFields
 		return v
 	}
 	return d
+}
+
+// NewOptProblemDetailsFieldsFromPtr returns new OptProblemDetailsFields with value set to *v.
+//
+// A nil v is not set.
+func NewOptProblemDetailsFieldsFromPtr(v *ProblemDetailsFields) OptProblemDetailsFields {
+	if v == nil {
+		return OptProblemDetailsFields{}
+	}
+	return NewOptProblemDetailsFields(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
@@ -25521,6 +27447,25 @@ func (o OptRuleConditionInput) Or(d RuleConditionInput) RuleConditionInput {
 	return d
 }
 
+// NewOptRuleConditionInputFromPtr returns new OptRuleConditionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptRuleConditionInputFromPtr(v *RuleConditionInput) OptRuleConditionInput {
+	if v == nil {
+		return OptRuleConditionInput{}
+	}
+	return NewOptRuleConditionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptRuleConditionInput) Ptr() *RuleConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSegmentConditionInput returns new OptSegmentConditionInput with value set to v.
 func NewOptSegmentConditionInput(v SegmentConditionInput) OptSegmentConditionInput {
 	return OptSegmentConditionInput{
@@ -25565,6 +27510,25 @@ func (o OptSegmentConditionInput) Or(d SegmentConditionInput) SegmentConditionIn
 		return v
 	}
 	return d
+}
+
+// NewOptSegmentConditionInputFromPtr returns new OptSegmentConditionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSegmentConditionInputFromPtr(v *SegmentConditionInput) OptSegmentConditionInput {
+	if v == nil {
+		return OptSegmentConditionInput{}
+	}
+	return NewOptSegmentConditionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSigningSecret returns new OptSigningSecret with value set to v.
@@ -25613,6 +27577,25 @@ func (o OptSigningSecret) Or(d SigningSecret) SigningSecret {
 	return d
 }
 
+// NewOptSigningSecretFromPtr returns new OptSigningSecret with value set to *v.
+//
+// A nil v is not set.
+func NewOptSigningSecretFromPtr(v *SigningSecret) OptSigningSecret {
+	if v == nil {
+		return OptSigningSecret{}
+	}
+	return NewOptSigningSecret(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSigningSecret) Ptr() *SigningSecret {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSignupSource returns new OptSignupSource with value set to v.
 func NewOptSignupSource(v SignupSource) OptSignupSource {
 	return OptSignupSource{
@@ -25657,6 +27640,25 @@ func (o OptSignupSource) Or(d SignupSource) SignupSource {
 		return v
 	}
 	return d
+}
+
+// NewOptSignupSourceFromPtr returns new OptSignupSource with value set to *v.
+//
+// A nil v is not set.
+func NewOptSignupSourceFromPtr(v *SignupSource) OptSignupSource {
+	if v == nil {
+		return OptSignupSource{}
+	}
+	return NewOptSignupSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSignupSource) Ptr() *SignupSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSiteAnalyticsRange returns new OptSiteAnalyticsRange with value set to v.
@@ -25705,6 +27707,25 @@ func (o OptSiteAnalyticsRange) Or(d SiteAnalyticsRange) SiteAnalyticsRange {
 	return d
 }
 
+// NewOptSiteAnalyticsRangeFromPtr returns new OptSiteAnalyticsRange with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAnalyticsRangeFromPtr(v *SiteAnalyticsRange) OptSiteAnalyticsRange {
+	if v == nil {
+		return OptSiteAnalyticsRange{}
+	}
+	return NewOptSiteAnalyticsRange(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAnalyticsRange) Ptr() *SiteAnalyticsRange {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteAnalyticsRevenueRange returns new OptSiteAnalyticsRevenueRange with value set to v.
 func NewOptSiteAnalyticsRevenueRange(v SiteAnalyticsRevenueRange) OptSiteAnalyticsRevenueRange {
 	return OptSiteAnalyticsRevenueRange{
@@ -25749,6 +27770,25 @@ func (o OptSiteAnalyticsRevenueRange) Or(d SiteAnalyticsRevenueRange) SiteAnalyt
 		return v
 	}
 	return d
+}
+
+// NewOptSiteAnalyticsRevenueRangeFromPtr returns new OptSiteAnalyticsRevenueRange with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAnalyticsRevenueRangeFromPtr(v *SiteAnalyticsRevenueRange) OptSiteAnalyticsRevenueRange {
+	if v == nil {
+		return OptSiteAnalyticsRevenueRange{}
+	}
+	return NewOptSiteAnalyticsRevenueRange(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAnalyticsRevenueRange) Ptr() *SiteAnalyticsRevenueRange {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSiteAutomationReportsGetPeriod returns new OptSiteAutomationReportsGetPeriod with value set to v.
@@ -25797,6 +27837,25 @@ func (o OptSiteAutomationReportsGetPeriod) Or(d SiteAutomationReportsGetPeriod) 
 	return d
 }
 
+// NewOptSiteAutomationReportsGetPeriodFromPtr returns new OptSiteAutomationReportsGetPeriod with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAutomationReportsGetPeriodFromPtr(v *SiteAutomationReportsGetPeriod) OptSiteAutomationReportsGetPeriod {
+	if v == nil {
+		return OptSiteAutomationReportsGetPeriod{}
+	}
+	return NewOptSiteAutomationReportsGetPeriod(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAutomationReportsGetPeriod) Ptr() *SiteAutomationReportsGetPeriod {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteAutomationState returns new OptSiteAutomationState with value set to v.
 func NewOptSiteAutomationState(v SiteAutomationState) OptSiteAutomationState {
 	return OptSiteAutomationState{
@@ -25841,6 +27900,25 @@ func (o OptSiteAutomationState) Or(d SiteAutomationState) SiteAutomationState {
 		return v
 	}
 	return d
+}
+
+// NewOptSiteAutomationStateFromPtr returns new OptSiteAutomationState with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAutomationStateFromPtr(v *SiteAutomationState) OptSiteAutomationState {
+	if v == nil {
+		return OptSiteAutomationState{}
+	}
+	return NewOptSiteAutomationState(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAutomationState) Ptr() *SiteAutomationState {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSiteAutomationsSort returns new OptSiteAutomationsSort with value set to v.
@@ -25889,6 +27967,25 @@ func (o OptSiteAutomationsSort) Or(d SiteAutomationsSort) SiteAutomationsSort {
 	return d
 }
 
+// NewOptSiteAutomationsSortFromPtr returns new OptSiteAutomationsSort with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAutomationsSortFromPtr(v *SiteAutomationsSort) OptSiteAutomationsSort {
+	if v == nil {
+		return OptSiteAutomationsSort{}
+	}
+	return NewOptSiteAutomationsSort(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAutomationsSort) Ptr() *SiteAutomationsSort {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteBroadcastsOrder returns new OptSiteBroadcastsOrder with value set to v.
 func NewOptSiteBroadcastsOrder(v SiteBroadcastsOrder) OptSiteBroadcastsOrder {
 	return OptSiteBroadcastsOrder{
@@ -25933,6 +28030,25 @@ func (o OptSiteBroadcastsOrder) Or(d SiteBroadcastsOrder) SiteBroadcastsOrder {
 		return v
 	}
 	return d
+}
+
+// NewOptSiteBroadcastsOrderFromPtr returns new OptSiteBroadcastsOrder with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteBroadcastsOrderFromPtr(v *SiteBroadcastsOrder) OptSiteBroadcastsOrder {
+	if v == nil {
+		return OptSiteBroadcastsOrder{}
+	}
+	return NewOptSiteBroadcastsOrder(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSiteOptionalConsentDecision returns new OptSiteOptionalConsentDecision with value set to v.
@@ -25981,6 +28097,25 @@ func (o OptSiteOptionalConsentDecision) Or(d SiteOptionalConsentDecision) SiteOp
 	return d
 }
 
+// NewOptSiteOptionalConsentDecisionFromPtr returns new OptSiteOptionalConsentDecision with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteOptionalConsentDecisionFromPtr(v *SiteOptionalConsentDecision) OptSiteOptionalConsentDecision {
+	if v == nil {
+		return OptSiteOptionalConsentDecision{}
+	}
+	return NewOptSiteOptionalConsentDecision(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteOptionalConsentDecision) Ptr() *SiteOptionalConsentDecision {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSitePasskeyAuthenticatorSelection returns new OptSitePasskeyAuthenticatorSelection with value set to v.
 func NewOptSitePasskeyAuthenticatorSelection(v SitePasskeyAuthenticatorSelection) OptSitePasskeyAuthenticatorSelection {
 	return OptSitePasskeyAuthenticatorSelection{
@@ -26025,6 +28160,25 @@ func (o OptSitePasskeyAuthenticatorSelection) Or(d SitePasskeyAuthenticatorSelec
 		return v
 	}
 	return d
+}
+
+// NewOptSitePasskeyAuthenticatorSelectionFromPtr returns new OptSitePasskeyAuthenticatorSelection with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePasskeyAuthenticatorSelectionFromPtr(v *SitePasskeyAuthenticatorSelection) OptSitePasskeyAuthenticatorSelection {
+	if v == nil {
+		return OptSitePasskeyAuthenticatorSelection{}
+	}
+	return NewOptSitePasskeyAuthenticatorSelection(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePasskeyAuthenticatorSelection) Ptr() *SitePasskeyAuthenticatorSelection {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment returns new OptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment with value set to v.
@@ -26073,6 +28227,25 @@ func (o OptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment) Or(d SitePa
 	return d
 }
 
+// NewOptSitePasskeyAuthenticatorSelectionAuthenticatorAttachmentFromPtr returns new OptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePasskeyAuthenticatorSelectionAuthenticatorAttachmentFromPtr(v *SitePasskeyAuthenticatorSelectionAuthenticatorAttachment) OptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment {
+	if v == nil {
+		return OptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment{}
+	}
+	return NewOptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePasskeyAuthenticatorSelectionAuthenticatorAttachment) Ptr() *SitePasskeyAuthenticatorSelectionAuthenticatorAttachment {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSitePasskeyAuthenticatorSelectionResidentKey returns new OptSitePasskeyAuthenticatorSelectionResidentKey with value set to v.
 func NewOptSitePasskeyAuthenticatorSelectionResidentKey(v SitePasskeyAuthenticatorSelectionResidentKey) OptSitePasskeyAuthenticatorSelectionResidentKey {
 	return OptSitePasskeyAuthenticatorSelectionResidentKey{
@@ -26117,6 +28290,25 @@ func (o OptSitePasskeyAuthenticatorSelectionResidentKey) Or(d SitePasskeyAuthent
 		return v
 	}
 	return d
+}
+
+// NewOptSitePasskeyAuthenticatorSelectionResidentKeyFromPtr returns new OptSitePasskeyAuthenticatorSelectionResidentKey with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePasskeyAuthenticatorSelectionResidentKeyFromPtr(v *SitePasskeyAuthenticatorSelectionResidentKey) OptSitePasskeyAuthenticatorSelectionResidentKey {
+	if v == nil {
+		return OptSitePasskeyAuthenticatorSelectionResidentKey{}
+	}
+	return NewOptSitePasskeyAuthenticatorSelectionResidentKey(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePasskeyAuthenticatorSelectionResidentKey) Ptr() *SitePasskeyAuthenticatorSelectionResidentKey {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSitePasskeyAuthenticatorSelectionUserVerification returns new OptSitePasskeyAuthenticatorSelectionUserVerification with value set to v.
@@ -26165,6 +28357,25 @@ func (o OptSitePasskeyAuthenticatorSelectionUserVerification) Or(d SitePasskeyAu
 	return d
 }
 
+// NewOptSitePasskeyAuthenticatorSelectionUserVerificationFromPtr returns new OptSitePasskeyAuthenticatorSelectionUserVerification with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePasskeyAuthenticatorSelectionUserVerificationFromPtr(v *SitePasskeyAuthenticatorSelectionUserVerification) OptSitePasskeyAuthenticatorSelectionUserVerification {
+	if v == nil {
+		return OptSitePasskeyAuthenticatorSelectionUserVerification{}
+	}
+	return NewOptSitePasskeyAuthenticatorSelectionUserVerification(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePasskeyAuthenticatorSelectionUserVerification) Ptr() *SitePasskeyAuthenticatorSelectionUserVerification {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSitePasskeyCreationOptionsAttestation returns new OptSitePasskeyCreationOptionsAttestation with value set to v.
 func NewOptSitePasskeyCreationOptionsAttestation(v SitePasskeyCreationOptionsAttestation) OptSitePasskeyCreationOptionsAttestation {
 	return OptSitePasskeyCreationOptionsAttestation{
@@ -26209,6 +28420,25 @@ func (o OptSitePasskeyCreationOptionsAttestation) Or(d SitePasskeyCreationOption
 		return v
 	}
 	return d
+}
+
+// NewOptSitePasskeyCreationOptionsAttestationFromPtr returns new OptSitePasskeyCreationOptionsAttestation with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePasskeyCreationOptionsAttestationFromPtr(v *SitePasskeyCreationOptionsAttestation) OptSitePasskeyCreationOptionsAttestation {
+	if v == nil {
+		return OptSitePasskeyCreationOptionsAttestation{}
+	}
+	return NewOptSitePasskeyCreationOptionsAttestation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePasskeyCreationOptionsAttestation) Ptr() *SitePasskeyCreationOptionsAttestation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSitePasskeyRequestOptionsUserVerification returns new OptSitePasskeyRequestOptionsUserVerification with value set to v.
@@ -26257,6 +28487,25 @@ func (o OptSitePasskeyRequestOptionsUserVerification) Or(d SitePasskeyRequestOpt
 	return d
 }
 
+// NewOptSitePasskeyRequestOptionsUserVerificationFromPtr returns new OptSitePasskeyRequestOptionsUserVerification with value set to *v.
+//
+// A nil v is not set.
+func NewOptSitePasskeyRequestOptionsUserVerificationFromPtr(v *SitePasskeyRequestOptionsUserVerification) OptSitePasskeyRequestOptionsUserVerification {
+	if v == nil {
+		return OptSitePasskeyRequestOptionsUserVerification{}
+	}
+	return NewOptSitePasskeyRequestOptionsUserVerification(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSitePasskeyRequestOptionsUserVerification) Ptr() *SitePasskeyRequestOptionsUserVerification {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteTrackingOutcome returns new OptSiteTrackingOutcome with value set to v.
 func NewOptSiteTrackingOutcome(v SiteTrackingOutcome) OptSiteTrackingOutcome {
 	return OptSiteTrackingOutcome{
@@ -26301,6 +28550,25 @@ func (o OptSiteTrackingOutcome) Or(d SiteTrackingOutcome) SiteTrackingOutcome {
 		return v
 	}
 	return d
+}
+
+// NewOptSiteTrackingOutcomeFromPtr returns new OptSiteTrackingOutcome with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteTrackingOutcomeFromPtr(v *SiteTrackingOutcome) OptSiteTrackingOutcome {
+	if v == nil {
+		return OptSiteTrackingOutcome{}
+	}
+	return NewOptSiteTrackingOutcome(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteTrackingOutcome) Ptr() *SiteTrackingOutcome {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSiteTrackingSource returns new OptSiteTrackingSource with value set to v.
@@ -26349,6 +28617,25 @@ func (o OptSiteTrackingSource) Or(d SiteTrackingSource) SiteTrackingSource {
 	return d
 }
 
+// NewOptSiteTrackingSourceFromPtr returns new OptSiteTrackingSource with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteTrackingSourceFromPtr(v *SiteTrackingSource) OptSiteTrackingSource {
+	if v == nil {
+		return OptSiteTrackingSource{}
+	}
+	return NewOptSiteTrackingSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteTrackingSource) Ptr() *SiteTrackingSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteTransactionalEmailStatus returns new OptSiteTransactionalEmailStatus with value set to v.
 func NewOptSiteTransactionalEmailStatus(v SiteTransactionalEmailStatus) OptSiteTransactionalEmailStatus {
 	return OptSiteTransactionalEmailStatus{
@@ -26393,6 +28680,25 @@ func (o OptSiteTransactionalEmailStatus) Or(d SiteTransactionalEmailStatus) Site
 		return v
 	}
 	return d
+}
+
+// NewOptSiteTransactionalEmailStatusFromPtr returns new OptSiteTransactionalEmailStatus with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteTransactionalEmailStatusFromPtr(v *SiteTransactionalEmailStatus) OptSiteTransactionalEmailStatus {
+	if v == nil {
+		return OptSiteTransactionalEmailStatus{}
+	}
+	return NewOptSiteTransactionalEmailStatus(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteTransactionalEmailStatus) Ptr() *SiteTransactionalEmailStatus {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptSortDirection returns new OptSortDirection with value set to v.
@@ -26441,6 +28747,25 @@ func (o OptSortDirection) Or(d SortDirection) SortDirection {
 	return d
 }
 
+// NewOptSortDirectionFromPtr returns new OptSortDirection with value set to *v.
+//
+// A nil v is not set.
+func NewOptSortDirectionFromPtr(v *SortDirection) OptSortDirection {
+	if v == nil {
+		return OptSortDirection{}
+	}
+	return NewOptSortDirection(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSortDirection) Ptr() *SortDirection {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptStepId returns new OptStepId with value set to v.
 func NewOptStepId(v StepId) OptStepId {
 	return OptStepId{
@@ -26485,6 +28810,25 @@ func (o OptStepId) Or(d StepId) StepId {
 		return v
 	}
 	return d
+}
+
+// NewOptStepIdFromPtr returns new OptStepId with value set to *v.
+//
+// A nil v is not set.
+func NewOptStepIdFromPtr(v *StepId) OptStepId {
+	if v == nil {
+		return OptStepId{}
+	}
+	return NewOptStepId(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptStepId) Ptr() *StepId {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptString returns new OptString with value set to v.
@@ -26533,6 +28877,25 @@ func (o OptString) Or(d string) string {
 	return d
 }
 
+// NewOptStringFromPtr returns new OptString with value set to *v.
+//
+// A nil v is not set.
+func NewOptStringFromPtr(v *string) OptString {
+	if v == nil {
+		return OptString{}
+	}
+	return NewOptString(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSuppressionChannel returns new OptSuppressionChannel with value set to v.
 func NewOptSuppressionChannel(v SuppressionChannel) OptSuppressionChannel {
 	return OptSuppressionChannel{
@@ -26577,6 +28940,25 @@ func (o OptSuppressionChannel) Or(d SuppressionChannel) SuppressionChannel {
 		return v
 	}
 	return d
+}
+
+// NewOptSuppressionChannelFromPtr returns new OptSuppressionChannel with value set to *v.
+//
+// A nil v is not set.
+func NewOptSuppressionChannelFromPtr(v *SuppressionChannel) OptSuppressionChannel {
+	if v == nil {
+		return OptSuppressionChannel{}
+	}
+	return NewOptSuppressionChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSuppressionChannel) Ptr() *SuppressionChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptTimestamp returns new OptTimestamp with value set to v.
@@ -26625,6 +29007,25 @@ func (o OptTimestamp) Or(d Timestamp) Timestamp {
 	return d
 }
 
+// NewOptTimestampFromPtr returns new OptTimestamp with value set to *v.
+//
+// A nil v is not set.
+func NewOptTimestampFromPtr(v *Timestamp) OptTimestamp {
+	if v == nil {
+		return OptTimestamp{}
+	}
+	return NewOptTimestamp(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTimestamp) Ptr() *Timestamp {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptTrackingReason returns new OptTrackingReason with value set to v.
 func NewOptTrackingReason(v TrackingReason) OptTrackingReason {
 	return OptTrackingReason{
@@ -26669,6 +29070,25 @@ func (o OptTrackingReason) Or(d TrackingReason) TrackingReason {
 		return v
 	}
 	return d
+}
+
+// NewOptTrackingReasonFromPtr returns new OptTrackingReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptTrackingReasonFromPtr(v *TrackingReason) OptTrackingReason {
+	if v == nil {
+		return OptTrackingReason{}
+	}
+	return NewOptTrackingReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTrackingReason) Ptr() *TrackingReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptUserName returns new OptUserName with value set to v.
@@ -26717,6 +29137,25 @@ func (o OptUserName) Or(d UserName) UserName {
 	return d
 }
 
+// NewOptUserNameFromPtr returns new OptUserName with value set to *v.
+//
+// A nil v is not set.
+func NewOptUserNameFromPtr(v *UserName) OptUserName {
+	if v == nil {
+		return OptUserName{}
+	}
+	return NewOptUserName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptUserName) Ptr() *UserName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptWaitForEventCondition returns new OptWaitForEventCondition with value set to v.
 func NewOptWaitForEventCondition(v WaitForEventCondition) OptWaitForEventCondition {
 	return OptWaitForEventCondition{
@@ -26761,6 +29200,25 @@ func (o OptWaitForEventCondition) Or(d WaitForEventCondition) WaitForEventCondit
 		return v
 	}
 	return d
+}
+
+// NewOptWaitForEventConditionFromPtr returns new OptWaitForEventCondition with value set to *v.
+//
+// A nil v is not set.
+func NewOptWaitForEventConditionFromPtr(v *WaitForEventCondition) OptWaitForEventCondition {
+	if v == nil {
+		return OptWaitForEventCondition{}
+	}
+	return NewOptWaitForEventCondition(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWaitForEventCondition) Ptr() *WaitForEventCondition {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptWaitForEventConditionInput returns new OptWaitForEventConditionInput with value set to v.
@@ -26809,6 +29267,25 @@ func (o OptWaitForEventConditionInput) Or(d WaitForEventConditionInput) WaitForE
 	return d
 }
 
+// NewOptWaitForEventConditionInputFromPtr returns new OptWaitForEventConditionInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptWaitForEventConditionInputFromPtr(v *WaitForEventConditionInput) OptWaitForEventConditionInput {
+	if v == nil {
+		return OptWaitForEventConditionInput{}
+	}
+	return NewOptWaitForEventConditionInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWaitForEventConditionInput) Ptr() *WaitForEventConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptWebhookDisabledReason returns new OptWebhookDisabledReason with value set to v.
 func NewOptWebhookDisabledReason(v WebhookDisabledReason) OptWebhookDisabledReason {
 	return OptWebhookDisabledReason{
@@ -26853,6 +29330,25 @@ func (o OptWebhookDisabledReason) Or(d WebhookDisabledReason) WebhookDisabledRea
 		return v
 	}
 	return d
+}
+
+// NewOptWebhookDisabledReasonFromPtr returns new OptWebhookDisabledReason with value set to *v.
+//
+// A nil v is not set.
+func NewOptWebhookDisabledReasonFromPtr(v *WebhookDisabledReason) OptWebhookDisabledReason {
+	if v == nil {
+		return OptWebhookDisabledReason{}
+	}
+	return NewOptWebhookDisabledReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWebhookDisabledReason) Ptr() *WebhookDisabledReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptWebhookErrorKind returns new OptWebhookErrorKind with value set to v.
@@ -26901,6 +29397,25 @@ func (o OptWebhookErrorKind) Or(d WebhookErrorKind) WebhookErrorKind {
 	return d
 }
 
+// NewOptWebhookErrorKindFromPtr returns new OptWebhookErrorKind with value set to *v.
+//
+// A nil v is not set.
+func NewOptWebhookErrorKindFromPtr(v *WebhookErrorKind) OptWebhookErrorKind {
+	if v == nil {
+		return OptWebhookErrorKind{}
+	}
+	return NewOptWebhookErrorKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWebhookErrorKind) Ptr() *WebhookErrorKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptWebhookFailure returns new OptWebhookFailure with value set to v.
 func NewOptWebhookFailure(v WebhookFailure) OptWebhookFailure {
 	return OptWebhookFailure{
@@ -26945,6 +29460,25 @@ func (o OptWebhookFailure) Or(d WebhookFailure) WebhookFailure {
 		return v
 	}
 	return d
+}
+
+// NewOptWebhookFailureFromPtr returns new OptWebhookFailure with value set to *v.
+//
+// A nil v is not set.
+func NewOptWebhookFailureFromPtr(v *WebhookFailure) OptWebhookFailure {
+	if v == nil {
+		return OptWebhookFailure{}
+	}
+	return NewOptWebhookFailure(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWebhookFailure) Ptr() *WebhookFailure {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // One Step of a Branch's listed path, by `type`: the arms of AutomationStep.

@@ -22,8 +22,9 @@ frontend's types made every such property optional.
 - **The contract refuses the mix at compile.** `tsp compile` reports `optional-null-in-response`
   (`typespec/lib`) on an optional nullable property any response of any surface reaches, once where
   it is written.
-- **The mappers say null with `Nil`.** Such a property is an ogen `Nil*` in Go, mapped with
-  `convert.Nil`, `NilVia`, `NilNonZero` or `NilObject`. A `Nil*` zero value is the type's zero, not
+- **The mappers say null with `Nil`.** Such a property is an ogen `Nil*` in Go, mapped with the
+  type's own `NewNil*FromPtr` (ogen's `schema/optional_pointers`), or `convert.NilVia`,
+  `NilNonZero` or `NilObject`. A `Nil*` zero value is the type's zero, not
   null, so a field a converter leaves to its handler (`goverter:ignore`) is set by the handler on
   every path, `null` included. A required nullable list is a plain slice, `nil` encoded as `null`.
 

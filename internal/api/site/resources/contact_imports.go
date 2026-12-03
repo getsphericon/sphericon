@@ -96,8 +96,8 @@ func contactImportMappingIn(c Inputs, source *siteapi.ContactImportMappingInput)
 	return csvimport.Mapping{
 		Columns:          columns,
 		DecimalSeparator: csvimport.DecimalSeparator(string(source.DecimalSeparator)),
-		DefaultCountry:   lo.FromPtr(convert.StringPtr(source.DefaultCountry)),
-		Tag:              lo.FromPtr(convert.StringPtr(source.Tag)),
+		DefaultCountry:   lo.FromPtr((*string)(source.DefaultCountry.Ptr())),
+		Tag:              lo.FromPtr((*string)(source.Tag.Ptr())),
 	}
 }
 

@@ -45,17 +45,17 @@ func (c *StaffConverterImpl) AbuseToResource(source *ent.Workspace) staffee.Staf
 func (c *StaffConverterImpl) AuditActorToResource(source auditlog.View) staffee.StaffAuditActor {
 	var staffeeapiStaffAuditActor staffee.StaffAuditActor
 	staffeeapiStaffAuditActor.Kind = staffee.StaffAuditActorKind(source.ActorKind)
-	staffeeapiStaffAuditActor.ID = nilableString(source.ActorID)
-	staffeeapiStaffAuditActor.Name = nilableString(source.ActorName)
+	staffeeapiStaffAuditActor.ID = staffee.NewNilStringFromPtr(source.ActorID)
+	staffeeapiStaffAuditActor.Name = staffee.NewNilStringFromPtr(source.ActorName)
 	return staffeeapiStaffAuditActor
 }
 func (c *StaffConverterImpl) AuditCredentialToResource(source auditlog.Credential) staffee.AuditCredential {
 	var staffeeapiAuditCredential staffee.AuditCredential
 	staffeeapiAuditCredential.Kind = staffee.AuditCredentialKind(source.Kind)
-	staffeeapiAuditCredential.TokenId = nilableString(source.TokenID)
-	staffeeapiAuditCredential.TokenName = nilableString(source.TokenName)
-	staffeeapiAuditCredential.ClientName = nilableString(source.ClientName)
-	staffeeapiAuditCredential.ClientHost = nilableString(source.ClientHost)
+	staffeeapiAuditCredential.TokenId = staffee.NewNilStringFromPtr(source.TokenID)
+	staffeeapiAuditCredential.TokenName = staffee.NewNilStringFromPtr(source.TokenName)
+	staffeeapiAuditCredential.ClientName = staffee.NewNilStringFromPtr(source.ClientName)
+	staffeeapiAuditCredential.ClientHost = staffee.NewNilStringFromPtr(source.ClientHost)
 	return staffeeapiAuditCredential
 }
 func (c *StaffConverterImpl) AuditEntriesToResources(source []auditlog.View) []staffee.StaffAuditEntryResource {
@@ -75,16 +75,16 @@ func (c *StaffConverterImpl) AuditEntryToResource(source auditlog.View) staffee.
 	staffeeapiStaffAuditEntryResource.Action = staffee.AuditAction(source.Action)
 	staffeeapiStaffAuditEntryResource.Target = c.AuditTargetToResource(source)
 	staffeeapiStaffAuditEntryResource.Diff = staffAuditDiff(source.Diff)
-	staffeeapiStaffAuditEntryResource.RequestId = nilableString(source.RequestID)
-	staffeeapiStaffAuditEntryResource.IP = nilableString(source.IP)
-	staffeeapiStaffAuditEntryResource.UserAgent = nilableString(source.UserAgent)
+	staffeeapiStaffAuditEntryResource.RequestId = staffee.NewNilStringFromPtr(source.RequestID)
+	staffeeapiStaffAuditEntryResource.IP = staffee.NewNilStringFromPtr(source.IP)
+	staffeeapiStaffAuditEntryResource.UserAgent = staffee.NewNilStringFromPtr(source.UserAgent)
 	return staffeeapiStaffAuditEntryResource
 }
 func (c *StaffConverterImpl) AuditTargetToResource(source auditlog.View) staffee.AuditTarget {
 	var staffeeapiAuditTarget staffee.AuditTarget
 	staffeeapiAuditTarget.Type = source.TargetType
-	staffeeapiAuditTarget.ID = nilableString(source.TargetID)
-	staffeeapiAuditTarget.Name = nilableString(source.TargetName)
+	staffeeapiAuditTarget.ID = staffee.NewNilStringFromPtr(source.TargetID)
+	staffeeapiAuditTarget.Name = staffee.NewNilStringFromPtr(source.TargetName)
 	return staffeeapiAuditTarget
 }
 func (c *StaffConverterImpl) BreachToWarning(source abusedetector.Breach) staffee.AbuseWarning {
@@ -126,7 +126,7 @@ func (c *StaffConverterImpl) HoldToResource(source *ent.Hold) staffee.StaffHold 
 		staffeeapiStaffHold.CreatedAt = staffTimestamp((*source).CreatedAt)
 		staffeeapiStaffHold.ExpiresAt = staffTimestamp((*source).ExpiresAt)
 		staffeeapiStaffHold.SetBy = (*source).SetBy
-		staffeeapiStaffHold.ActionUrl = nilableString((*source).ActionURL)
+		staffeeapiStaffHold.ActionUrl = staffee.NewNilStringFromPtr((*source).ActionURL)
 	}
 	return staffeeapiStaffHold
 }
@@ -142,7 +142,7 @@ func (c *StaffConverterImpl) RateToResource(source reputation.Rate) staffee.Staf
 	var staffeeapiStaffRate staffee.StaffRate
 	staffeeapiStaffRate.Numerator = count(source.Numerator)
 	staffeeapiStaffRate.Denominator = count(source.Denominator)
-	staffeeapiStaffRate.Rate = nilFloat64(source.Rate)
+	staffeeapiStaffRate.Rate = staffee.NewNilFloat64FromPtr(source.Rate)
 	return staffeeapiStaffRate
 }
 func (c *StaffConverterImpl) SendCapToResource(source *ent.Workspace) staffee.StaffSendCap {
@@ -271,13 +271,13 @@ func (c *StaffConverterImpl) SignupSurveyResponseToResource(source *ent.SignupSu
 	if source != nil {
 		staffeeapiStaffSignupSurveyResponseResource.UserId = staffee.EntityId((*source).UserID)
 		staffeeapiStaffSignupSurveyResponseResource.Role = c.SignupRoleToResource((*source).Role)
-		staffeeapiStaffSignupSurveyResponseResource.RoleOtherText = nilableString((*source).RoleOtherText)
+		staffeeapiStaffSignupSurveyResponseResource.RoleOtherText = staffee.NewNilStringFromPtr((*source).RoleOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.CompanySize = c.SignupCompanySizeToResource((*source).CompanySize)
-		staffeeapiStaffSignupSurveyResponseResource.CompanySizeOtherText = nilableString((*source).CompanySizeOtherText)
+		staffeeapiStaffSignupSurveyResponseResource.CompanySizeOtherText = staffee.NewNilStringFromPtr((*source).CompanySizeOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.MainGoal = c.SignupGoalToResource((*source).MainGoal)
-		staffeeapiStaffSignupSurveyResponseResource.MainGoalOtherText = nilableString((*source).MainGoalOtherText)
+		staffeeapiStaffSignupSurveyResponseResource.MainGoalOtherText = staffee.NewNilStringFromPtr((*source).MainGoalOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.HeardFrom = nilSource(c, (*source).HeardFrom)
-		staffeeapiStaffSignupSurveyResponseResource.HeardFromOtherText = nilableString((*source).HeardFromOtherText)
+		staffeeapiStaffSignupSurveyResponseResource.HeardFromOtherText = staffee.NewNilStringFromPtr((*source).HeardFromOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.AnsweredAt = staffTimestamp((*source).CreatedAt)
 	}
 	return staffeeapiStaffSignupSurveyResponseResource

@@ -20,7 +20,7 @@ func (c *ServiceConverterImpl) HoldToResource(source *ent.Hold) service.HoldReso
 		serviceapiHoldResource.Key = (*source).Key
 		serviceapiHoldResource.ReasonCode = (*source).ReasonCode
 		serviceapiHoldResource.Message = (*source).Message
-		serviceapiHoldResource.ActionUrl = serviceNilableString((*source).ActionURL)
+		serviceapiHoldResource.ActionUrl = service.NewNilStringFromPtr((*source).ActionURL)
 		serviceapiHoldResource.ExpiresAt = serviceTimestamp((*source).ExpiresAt)
 		serviceapiHoldResource.SetBy = (*source).SetBy
 		serviceapiHoldResource.CreatedAt = serviceTimestamp((*source).CreatedAt)

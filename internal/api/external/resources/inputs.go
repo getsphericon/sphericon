@@ -325,7 +325,7 @@ func backfillIn(backfill bool) bool { return backfill }
 func stringPatch(o externalapi.OptString) patch.Field[string] { return convert.Patch(o) }
 func namePatch(o externalapi.OptName) patch.Field[string]     { return convert.StringPatch(o) }
 func nameIn(n externalapi.Name) string                        { return string(n) }
-func namePtrIn(o externalapi.OptName) *string                 { return convert.StringPtr(o) }
+func namePtrIn(o externalapi.OptName) *string                 { return (*string)(o.Ptr()) }
 
 // customFieldTypePatch is a Custom field's new type as the enum's value: the module reads it as its own.
 func customFieldTypePatch(o externalapi.OptCustomFieldType) patch.Field[string] {
@@ -357,23 +357,23 @@ func listPatch(list []string) patch.Field[[]string]                       { retu
 func stringIn(o externalapi.OptString) string                             { return o.Or("") }
 func emailIn(o externalapi.OptEmailAddress) string                        { return string(o.Or("")) }
 func signingSecretIn(o externalapi.OptSigningSecret) string               { return string(o.Or("")) }
-func stringPtrIn(o externalapi.OptString) *string                         { return convert.Ptr(o) }
-func emailPtrIn(o externalapi.OptEmailAddress) *string                    { return convert.StringPtr(o) }
-func entityIDPtrIn(o externalapi.OptEntityId) *int64                      { return convert.Int64Ptr(o) }
-func nilStringPtrIn(o externalapi.OptNilString) *string                   { return convert.Ptr(o) }
-func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string              { return convert.StringPtr(o) }
-func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string           { return convert.StringPtr(o) }
-func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string             { return convert.StringPtr(o) }
-func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string                { return convert.StringPtr(o) }
-func nilImageURLPtrIn(o externalapi.OptNilImageUrl) *string               { return convert.StringPtr(o) }
-func nilDatePtrIn(o externalapi.OptNilDate) *time.Time                    { return convert.Ptr(o) }
-func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64                { return convert.Int64Ptr(o) }
+func stringPtrIn(o externalapi.OptString) *string                         { return o.Ptr() }
+func emailPtrIn(o externalapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
+func entityIDPtrIn(o externalapi.OptEntityId) *int64                      { return (*int64)(o.Ptr()) }
+func nilStringPtrIn(o externalapi.OptNilString) *string                   { return o.Ptr() }
+func nilEmailPtrIn(o externalapi.OptNilEmailAddress) *string              { return (*string)(o.Ptr()) }
+func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string           { return (*string)(o.Ptr()) }
+func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string             { return (*string)(o.Ptr()) }
+func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string                { return (*string)(o.Ptr()) }
+func nilImageURLPtrIn(o externalapi.OptNilImageUrl) *string               { return (*string)(o.Ptr()) }
+func nilDatePtrIn(o externalapi.OptNilDate) *time.Time                    { return o.Ptr() }
+func nilEntityIDPtrIn(o externalapi.OptNilEntityId) *int64                { return (*int64)(o.Ptr()) }
 
 // enrollmentStatusIn is the status the Enrollment list is narrowed to: empty for every status.
 func enrollmentStatusIn(o externalapi.OptEnrollmentStatus) string { return string(o.Or("")) }
 
 func boolIn(o externalapi.OptBool) bool                       { return o.Or(false) }
-func boolPtrIn(o externalapi.OptBool) *bool                   { return convert.Ptr(o) }
+func boolPtrIn(o externalapi.OptBool) *bool                   { return o.Ptr() }
 func int32ToInt(v int32) int                                  { return int(v) }
 func entityIDIn(o externalapi.OptEntityId) int64              { return int64(o.Or(0)) }
 func maxPerSecondPtrIn(o externalapi.OptNilMaxPerSecond) *int { return intPtr(o) }

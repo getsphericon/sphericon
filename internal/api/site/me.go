@@ -7,7 +7,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 )
 
 // SiteUserGetMe returns the authenticated user's profile. Auth is enforced by
@@ -31,10 +30,10 @@ func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdateMeInput) (*siteapi.SiteUserResourceHeaders, error) {
 	u := sessionUser(ctx)
 	change := users.ProfileChange{
-		Name:                convert.StringPtr(req.Name),
-		Timezone:            convert.StringPtr(req.Timezone),
+		Name:                (*string)(req.Name.Ptr()),
+		Timezone:            (*string)(req.Timezone.Ptr()),
 		ClearTimezone:       req.Timezone.IsNull(),
-		RegionalFormat:      convert.StringPtr(req.RegionalFormat),
+		RegionalFormat:      (*string)(req.RegionalFormat.Ptr()),
 		ClearRegionalFormat: req.RegionalFormat.IsNull(),
 		NewPassword:         req.NewPassword.Or(""),
 		CurrentPassword:     req.CurrentPassword.Or(""),

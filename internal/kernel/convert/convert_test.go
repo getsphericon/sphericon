@@ -41,14 +41,6 @@ func TestListPatchKeepsANilListAndSetsAnEmptyOne(t *testing.T) {
 	assert.Equal(t, patch.Set([]string{}), convert.ListPatch([]string{}))
 }
 
-// optInt mimics an ogen OptInt: Get reports the value and whether it is set.
-type optInt struct {
-	v   int
-	set bool
-}
-
-func (o optInt) Get() (int, bool) { return o.v, o.set }
-
 type zone string
 
 type optZone struct {
@@ -87,14 +79,6 @@ func TestRawMapNilAndInvalid(t *testing.T) {
 	assert.Equal(t, map[string]any{}, convert.RawMap(map[string]jx.Raw{}), "empty stays an empty, non-nil map")
 }
 
-func TestPtr(t *testing.T) {
-	got := convert.Ptr[int](optInt{v: 7, set: true})
-	require.NotNil(t, got)
-	assert.Equal(t, 7, *got)
-
-	assert.Nil(t, convert.Ptr[int](optInt{v: 7, set: false}))
-}
-
 // nilInt mimics an ogen NilInt64: a value, or null.
 type nilInt struct {
 	v    int64
@@ -103,16 +87,6 @@ type nilInt struct {
 
 func (n *nilInt) SetTo(v int64) { n.v, n.null = v, false }
 func (n *nilInt) SetToNull()    { n.v, n.null = 0, true }
-
-func TestNilIsNullWithoutAValue(t *testing.T) {
-	seven := int64(7)
-
-	set := convert.Nil[nilInt](&seven)
-	unset := convert.Nil[nilInt]((*int64)(nil))
-
-	assert.Equal(t, nilInt{v: 7}, set)
-	assert.Equal(t, nilInt{null: true}, unset)
-}
 
 func TestNilViaMapsAValueAndMakesNoneNull(t *testing.T) {
 	tenfold := func(v int) int64 { return int64(v * 10) }
@@ -131,13 +105,6 @@ type optText struct {
 }
 
 func (o *optText) SetTo(v string) { o.v, o.set = v, true }
-
-func TestOptIsAbsentWithoutAValue(t *testing.T) {
-	text := "hi"
-
-	assert.Equal(t, optText{v: "hi", set: true}, convert.Opt[optText](&text))
-	assert.Equal(t, optText{}, convert.Opt[optText]((*string)(nil)))
-}
 
 func TestOptViaMapsAValueAndLeavesNoneAbsent(t *testing.T) {
 	upper := func(v int) string { return strconv.Itoa(v * 10) }
@@ -192,14 +159,6 @@ func TestWholeSecondsDropsTheFraction(t *testing.T) {
 	require.NotNil(t, got)
 	assert.Equal(t, int64(90), *got)
 	assert.Nil(t, none)
-}
-
-func TestStringPtr(t *testing.T) {
-	got := convert.StringPtr[zone](optZone{v: "Europe/Berlin", set: true})
-	require.NotNil(t, got)
-	assert.Equal(t, "Europe/Berlin", *got)
-
-	assert.Nil(t, convert.StringPtr[zone](optZone{}))
 }
 
 // group mimics an ogen model with its own decoder, which refuses a document without its entries.
