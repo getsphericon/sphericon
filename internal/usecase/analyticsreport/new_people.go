@@ -65,6 +65,9 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 		}
 		byDay[r.Day] = p
 	}
-	report.Series = zeroFilled(days, byDay, func(p *NewPeoplePoint, day string) { p.Date = day })
+	report.Series = reportday.Fill(days, byDay, func(day string, p NewPeoplePoint) NewPeoplePoint {
+		p.Date = day
+		return p
+	})
 	return report, nil
 }

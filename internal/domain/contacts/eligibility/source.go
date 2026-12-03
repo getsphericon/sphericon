@@ -4,6 +4,10 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Sending sources — the unit a destination unsubscribes from. A source is
@@ -32,4 +36,18 @@ func ParseAutomationSource(src string) (int64, bool) {
 		return 0, false
 	}
 	return id, true
+}
+
+// ErrInvalidSource refuses a sending source that is none of `broadcasts`, `everything` and
+// `automation:<id>`.
+var ErrInvalidSource = validation.RefuseField(fieldname.SendingSource, "consent: sendingSource must be broadcasts, everything or automation:<id>", i18n.ErrorsSendingSourceInvalid)
+
+// CheckSource holds src to the grammar of a sending source: `broadcasts`, `everything` or
+// `automation:<id>`; anything else is ErrInvalidSource. Whether the Automation of an
+// `automation:<id>` source exists is its owner's to say.
+func CheckSource(src string) error {
+	if _, isAutomation := ParseAutomationSource(src); isAutomation || src == SourceBroadcasts || src == SourceEverything {
+		return nil
+	}
+	return ErrInvalidSource
 }

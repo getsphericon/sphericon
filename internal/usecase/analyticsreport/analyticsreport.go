@@ -31,16 +31,18 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
-	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Window is the selectable trailing window in Report days, today included.
@@ -115,17 +117,32 @@ type UseCase struct {
 	clicks          *linkclick.Module
 	rates           *reputation.Module
 	split           *mailboxproviders.Split
+	broadcasts      *broadcasts.Module
+	automations     *automations.Module
 	now             func() time.Time
 	eventsRetention time.Duration
 	revenues        *orders.Revenues
 }
 
-// New builds the use case over the count of the Link clicks, the Sending domains' rates, the split
-// of the messages by Mailbox provider and the Instance clock, with eventsRetention the Event
-// retention it reports (config.EventsRetention): the age past which Events are deleted, 0 when they
-// are kept forever.
-func New(clicks *linkclick.Module, rates *reputation.Module, split *mailboxproviders.Split, now func() time.Time, eventsRetention time.Duration) *UseCase {
-	return &UseCase{clicks: clicks, rates: rates, split: split, now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues()}
+// Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
+// rates, the split of the messages by Mailbox provider, and the Broadcasts and Automations whose
+// names a report shows.
+type Modules struct {
+	Clicks      *linkclick.Module
+	Rates       *reputation.Module
+	Split       *mailboxproviders.Split
+	Broadcasts  *broadcasts.Module
+	Automations *automations.Module
+}
+
+// New builds the use case over the modules it reads and the Instance clock, with eventsRetention
+// the Event retention it reports (config.EventsRetention): the age past which Events are deleted, 0
+// when they are kept forever.
+func New(m Modules, now func() time.Time, eventsRetention time.Duration) *UseCase {
+	return &UseCase{
+		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
+		now: now, eventsRetention: eventsRetention, revenues: orders.NewRevenues(),
+	}
 }
 
 // RetentionDays is the Event retention in whole days, which a report over history states next
@@ -143,11 +160,7 @@ func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (report
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	loc, err := timezone.Location(ws.Timezone)
-	if err != nil {
-		return reportday.Window{}, err
-	}
-	return reportday.Trailing(now, loc, int(w)), nil
+	return reportday.TrailingIn(now, ws.Timezone, int(w))
 }
 
 // Overview computes the dashboard for the Workspace behind s over the window.
@@ -161,20 +174,26 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 	if err != nil {
 		return nil, err
 	}
-	automations, err := automationCounts(ctx, s)
+	automationsNow, err := automationCounts(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	current, err := m.periodOf(ctx, s, days, now)
+	// The current period's sends are read by Report day, for the series, and its totals summed from
+	// the same rows; the previous period's only need the totals.
+	sentNow, err := sentCounts(ctx, s, days, true)
+	if err != nil {
+		return nil, err
+	}
+	current, err := m.periodOf(ctx, s, days, now, sentNow)
 	if err != nil {
 		return nil, err
 	}
 	prev := days.Previous()
-	previous, err := m.periodOf(ctx, s, prev, now)
+	sentBefore, err := sentCounts(ctx, s, prev, false)
 	if err != nil {
 		return nil, err
 	}
-	series, err := timeSeries(ctx, s, days)
+	previous, err := m.periodOf(ctx, s, prev, now, sentBefore)
 	if err != nil {
 		return nil, err
 	}
@@ -182,15 +201,15 @@ func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overv
 	if err != nil {
 		return nil, err
 	}
-	return &Overview{Contacts: contacts, Automations: automations, Current: current, Previous: previous, Series: series, Deliverability: deliverability}, nil
+	return &Overview{
+		Contacts: contacts, Automations: automationsNow, Current: current, Previous: previous,
+		Series: timeSeries(days, sentNow), Deliverability: deliverability,
+	}, nil
 }
 
-// periodOf reads the figures of the period of Report days w.
-func (m *UseCase) periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window, now time.Time) (Period, error) {
-	sending, email, err := sendCounts(ctx, s, w.Since, w.Until)
-	if err != nil {
-		return Period{}, err
-	}
+// periodOf reads the figures of the period of Report days w, whose sends sent counts.
+func (m *UseCase) periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window, now time.Time, sent []sentRow) (Period, error) {
+	sending, email := tally(sent)
 	email.EventsRetentionDays = m.RetentionDays()
 	if events.HorizonAt(m.eventsRetention, now).Covers(w.Since) {
 		n, err := machineOpenedCount(ctx, s, w)
@@ -206,35 +225,55 @@ func (m *UseCase) periodOf(ctx context.Context, s *ent.Scoped, w reportday.Windo
 	return Period{From: w.First(), To: w.Last(), Sending: sending, Email: email, NewContacts: newContacts}, nil
 }
 
+// contactCounts counts the Contacts and, in the same statement, those globally opted out.
 func contactCounts(ctx context.Context, s *ent.Scoped) (Contacts, error) {
-	total, err := s.Contact().Query().Count(ctx)
+	var rows []struct {
+		Total        int `sql:"total"`
+		Unsubscribed int `sql:"unsubscribed"`
+	}
+	err := s.Contact().Query().
+		Modify(func(sel *sql.Selector) {
+			sel.Select(sql.As(sql.Count("*"), "total"))
+			sel.AppendSelectExprAs(aggregates.CountMatching(sel, eligibility.GloballyOptedOut(channels.Email)), "unsubscribed")
+		}).
+		Scan(ctx, &rows)
 	if err != nil {
 		return Contacts{}, err
 	}
-	unsub, err := s.Contact().Query().Where(eligibility.GloballyOptedOut(channels.Email)).Count(ctx)
-	if err != nil {
-		return Contacts{}, err
+	var out Contacts
+	for _, r := range rows {
+		out = Contacts{Total: r.Total, Active: r.Total - r.Unsubscribed, Unsubscribed: r.Unsubscribed}
 	}
-	return Contacts{Total: total, Active: total - unsub, Unsubscribed: unsub}, nil
+	return out, nil
 }
 
-// marketingSent matches the marketing messages sent in [since, until): the Broadcast and
-// Automation sends, a Transactional one left out (ADR 0053). The send time is the Outbound
-// message's (ADR 0015), and so are its opened and clicked stamps (ADR 0053), so every message
-// counts, not one per person.
-func marketingSent(since, until time.Time) predicate.OutboundMessage {
+// sentIn matches the Outbound messages sent in [since, until), through every surface. The send
+// time is the Outbound message's (ADR 0015), and so are its opened and clicked stamps (ADR 0053),
+// so every message counts, not one per person.
+func sentIn(since, until time.Time) predicate.OutboundMessage {
 	return outboundmessage.And(
-		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation),
 		outboundmessage.StatusEQ(outboundmessage.StatusSent),
 		outboundmessage.SentAtGTE(since), outboundmessage.SentAtLT(until),
 	)
 }
 
-// engagementCohort matches the send cohort of [since, until): the marketing messages sent in it
-// that are tracked (ADR 0120). One sent untracked or withdrawn since is out of it, its stamps
-// included: a withdrawal by the Workspace's default keeps them.
-func engagementCohort(since, until time.Time) predicate.OutboundMessage {
-	return outboundmessage.And(marketingSent(since, until), outboundmessages.TrackedMessages())
+// marketing matches the marketing messages: the Broadcast and Automation sends, a Transactional
+// one left out (ADR 0053).
+func marketing() predicate.OutboundMessage {
+	return outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation)
+}
+
+// engagementCohort matches the send cohort among the messages sentIn a window: the marketing
+// messages that are tracked (ADR 0120). One sent untracked or withdrawn since is out of it, its
+// stamps included: a withdrawal by the Workspace's default keeps them.
+func engagementCohort() predicate.OutboundMessage {
+	return outboundmessage.And(marketing(), outboundmessages.TrackedMessages())
+}
+
+// untrackedBeside matches the marketing messages that are not tracked: the ones the reports count
+// beside the rates.
+func untrackedBeside() predicate.OutboundMessage {
+	return outboundmessage.And(marketing(), outboundmessages.UntrackedMessages())
 }
 
 // machineOpenedCount counts each tracked message in the send cohort once, however many machine
@@ -246,187 +285,142 @@ func machineOpenedCount(ctx context.Context, s *ent.Scoped, w reportday.Window) 
 		sql.EQ(log.C(event.FieldAction), systemevent.EmailOpened),
 		sql.EQ(log.C(event.FieldMachine), true),
 	))
-	return s.OutboundMessage().Query().Where(engagementCohort(w.Since, w.Until), func(sel *sql.Selector) {
+	return s.OutboundMessage().Query().Where(sentIn(w.Since, w.Until), engagementCohort(), func(sel *sql.Selector) {
 		sel.Where(sql.In(sel.C(outboundmessage.FieldID), opened))
 	}).Count(ctx)
 }
 
-// untrackedBeside matches the marketing messages sent in [since, until) that are not tracked: the
-// ones the reports count beside the rates.
-func untrackedBeside(since, until time.Time) predicate.OutboundMessage {
-	return outboundmessage.And(marketingSent(since, until), outboundmessages.UntrackedMessages())
+// sentRow is the messages of one kind sent in a window, or on one Report day of it: how many went
+// out and the delivery stamps among them, tracked or not, since delivery is not tracking; and of
+// the marketing ones, the engagementCohort's sends, opens and clicks and the untracked messages
+// beside it.
+type sentRow struct {
+	Day        string               `sql:"day"`
+	Kind       outboundmessage.Kind `sql:"kind"`
+	Sent       int                  `sql:"sent"`
+	Delivered  int                  `sql:"delivered"`
+	Bounced    int                  `sql:"bounced"`
+	Complained int                  `sql:"complained"`
+	Cohort     int                  `sql:"cohort"`
+	Opened     int                  `sql:"opened"`
+	Clicked    int                  `sql:"clicked"`
+	Untracked  int                  `sql:"untracked"`
 }
 
-// sendCounts counts the Outbound messages sent in [since, until) per kind and the delivery stamps
-// among them, then the engagementCohort's sends, opens and clicks, which are the Engagement rates,
-// and the untracked marketing messages beside it.
-func sendCounts(ctx context.Context, s *ent.Scoped, since, until time.Time) (Sending, Email, error) {
-	sending, err := sendingCounts(ctx, s, since, until)
-	if err != nil {
-		return Sending{}, Email{}, err
-	}
-	var cohort []struct {
-		Sent    int `sql:"sent"`
-		Opened  int `sql:"opened"`
-		Clicked int `sql:"clicked"`
-	}
-	err = s.OutboundMessage().Query().
-		Where(engagementCohort(since, until)).
-		Modify(func(sel *sql.Selector) {
-			sel.Select(
-				sql.As(sql.Count("*"), "sent"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldOpenedAt)), "opened"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldClickedAt)), "clicked"),
-			)
-		}).
-		Scan(ctx, &cohort)
-	if err != nil {
-		return Sending{}, Email{}, err
-	}
-	untracked, err := s.OutboundMessage().Query().Where(untrackedBeside(since, until)).Count(ctx)
-	if err != nil {
-		return Sending{}, Email{}, err
-	}
-	var email Email
-	for _, r := range cohort {
-		email.Sent, email.Opened, email.Clicked = r.Sent, r.Opened, r.Clicked
-	}
-	email.Untracked = untracked
-	email.OpenRate = broadcasts.Ratio(email.Opened, email.Sent)
-	email.ClickRate = broadcasts.Ratio(email.Clicked, email.Sent)
-	email.ClickToOpenRate = broadcasts.Ratio(email.Clicked, email.Opened)
-	return sending, email, nil
-}
-
-// sendingCounts counts the Outbound messages sent in [since, until) per kind, tracked or not, and
-// the delivery stamps among them: delivery is not tracking.
-func sendingCounts(ctx context.Context, s *ent.Scoped, since, until time.Time) (Sending, error) {
-	var rows []struct {
-		Kind       outboundmessage.Kind `sql:"kind"`
-		Sent       int                  `sql:"sent"`
-		Delivered  int                  `sql:"delivered"`
-		Bounced    int                  `sql:"bounced"`
-		Complained int                  `sql:"complained"`
-	}
+// sentCounts counts the Outbound messages sentIn the window w per kind, and per Report day of their
+// send time as well when byDay, in one statement: every figure of the period's Sending and Email
+// is a filtered count over the same rows.
+func sentCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]sentRow, error) {
+	var rows []sentRow
 	err := s.OutboundMessage().Query().
-		Where(
-			outboundmessage.StatusEQ(outboundmessage.StatusSent),
-			outboundmessage.SentAtGTE(since),
-			outboundmessage.SentAtLT(until),
-		).
+		Where(sentIn(w.Since, w.Until)).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(
 				sel.C(outboundmessage.FieldKind),
 				sql.As(sql.Count("*"), "sent"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldDeliveredAt)), "delivered"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldBouncedAt)), "bounced"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldComplainedAt)), "complained"),
-			).GroupBy(sel.C(outboundmessage.FieldKind))
+				aggregates.CountSet(outboundmessage.FieldDeliveredAt, "delivered")(sel),
+				aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced")(sel),
+				aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained")(sel),
+			)
+			sel.AppendSelectExprAs(aggregates.CountMatching(sel, engagementCohort()), "cohort").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(engagementCohort(), outboundmessage.OpenedAtNotNil())), "opened").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(engagementCohort(), outboundmessage.ClickedAtNotNil())), "clicked").
+				AppendSelectExprAs(aggregates.CountMatching(sel, untrackedBeside()), "untracked").
+				GroupBy(sel.C(outboundmessage.FieldKind))
+			if byDay {
+				sel.AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
+					GroupBy("day")
+			}
 		}).
 		Scan(ctx, &rows)
-	if err != nil {
-		return Sending{}, err
-	}
-	var out Sending
+	return rows, err
+}
+
+// tally sums a period's sentCounts into its Sending by surface and its send cohort's Email, with
+// the Engagement rates.
+func tally(rows []sentRow) (Sending, Email) {
+	var sending Sending
+	var email Email
 	for _, r := range rows {
 		switch r.Kind {
 		case outboundmessage.KindBroadcast:
-			out.Broadcast = r.Sent
+			sending.Broadcast += r.Sent
 		case outboundmessage.KindAutomation:
-			out.Automation = r.Sent
+			sending.Automation += r.Sent
 		case outboundmessage.KindTransactional:
-			out.Transactional = r.Sent
+			sending.Transactional += r.Sent
 		case outboundmessage.KindConfirmation:
 			// The confirmation emails of double opt-in (ADR 0013) are no surface of the Workspace's
 			// own: they count only in what became of all the messages.
 		}
-		out.Delivered += r.Delivered
-		out.Bounced += r.Bounced
-		out.Complained += r.Complained
+		sending.Delivered += r.Delivered
+		sending.Bounced += r.Bounced
+		sending.Complained += r.Complained
+		email.Sent += r.Cohort
+		email.Opened += r.Opened
+		email.Clicked += r.Clicked
+		email.Untracked += r.Untracked
+	}
+	email.OpenRate = ratio.Of(email.Opened, email.Sent)
+	email.ClickRate = ratio.Of(email.Clicked, email.Sent)
+	email.ClickToOpenRate = ratio.Of(email.Clicked, email.Opened)
+	return sending, email
+}
+
+func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
+	var automationsByStatus []struct {
+		Status automation.Status `json:"status"`
+		Count  int               `json:"count"`
+	}
+	err := s.Automation().Query().GroupBy(automation.FieldStatus).Aggregate(ent.Count()).Scan(ctx, &automationsByStatus)
+	if err != nil {
+		return Automations{}, err
+	}
+	var runsByStatus []struct {
+		Status automationrun.Status `json:"status"`
+		Count  int                  `json:"count"`
+	}
+	err = s.AutomationRun().Query().
+		Where(automationrun.StatusIn(automationrun.StatusActive, automationrun.StatusCompleted)).
+		GroupBy(automationrun.FieldStatus).Aggregate(ent.Count()).Scan(ctx, &runsByStatus)
+	if err != nil {
+		return Automations{}, err
+	}
+	var out Automations
+	for _, r := range automationsByStatus {
+		out.Total += r.Count
+		if r.Status == automation.StatusActive {
+			out.Active = r.Count
+		}
+	}
+	for _, r := range runsByStatus {
+		switch r.Status {
+		case automationrun.StatusActive:
+			out.RunsActive = r.Count
+		case automationrun.StatusCompleted:
+			out.RunsCompleted = r.Count
+		default:
+			// The query reads only active and completed runs.
+		}
 	}
 	return out, nil
 }
 
-func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
-	total, err := s.Automation().Query().Count(ctx)
-	if err != nil {
-		return Automations{}, err
-	}
-	active, err := s.Automation().Query().Where(automation.StatusEQ(automation.StatusActive)).Count(ctx)
-	if err != nil {
-		return Automations{}, err
-	}
-	runsActive, err := s.AutomationRun().Query().Where(automationrun.StatusEQ(automationrun.StatusActive)).Count(ctx)
-	if err != nil {
-		return Automations{}, err
-	}
-	runsCompleted, err := s.AutomationRun().Query().Where(automationrun.StatusEQ(automationrun.StatusCompleted)).Count(ctx)
-	if err != nil {
-		return Automations{}, err
-	}
-	return Automations{Total: total, Active: active, RunsActive: runsActive, RunsCompleted: runsCompleted}, nil
-}
-
-// timeSeries buckets the send cohort, and the untracked messages beside it, by the Report day of
-// their send time, then zero-fills every day of the window from the local dates, so a 23- or
-// 25-hour day is one bucket.
-func timeSeries(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]Point, error) {
-	var rows []struct {
-		Day     string `sql:"day"`
-		Sent    int    `sql:"sent"`
-		Opened  int    `sql:"opened"`
-		Clicked int    `sql:"clicked"`
-	}
-	err := s.OutboundMessage().Query().
-		Where(engagementCohort(days.Since, days.Until)).
-		Modify(func(sel *sql.Selector) {
-			sel.Select(
-				sql.As(sql.Count("*"), "sent"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldOpenedAt)), "opened"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldClickedAt)), "clicked"),
-			)
-			sel.AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), days.Loc), "day").
-				GroupBy("day")
-		}).
-		Scan(ctx, &rows)
-	if err != nil {
-		return nil, err
-	}
-	var untracked []struct {
-		Day   string `sql:"day"`
-		Count int    `sql:"untracked"`
-	}
-	err = s.OutboundMessage().Query().
-		Where(untrackedBeside(days.Since, days.Until)).
-		Modify(func(sel *sql.Selector) {
-			sel.Select(sql.As(sql.Count("*"), "untracked"))
-			sel.AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), days.Loc), "day").
-				GroupBy("day")
-		}).
-		Scan(ctx, &untracked)
-	if err != nil {
-		return nil, err
-	}
-	byDay := make(map[string]Point, len(rows))
+// timeSeries is the send cohort, and the untracked messages beside it, of each Report day of days
+// from the current period's sentCounts by day, zero-filled over every day of the window from the
+// local dates, so a 23- or 25-hour day is one bucket.
+func timeSeries(days reportday.Window, rows []sentRow) []Point {
+	byDay := make(map[string]Point, len(days.Dates))
 	for _, r := range rows {
-		byDay[r.Day] = Point{Date: r.Day, Sent: r.Sent, Opened: r.Opened, Clicked: r.Clicked}
-	}
-	for _, r := range untracked {
 		p := byDay[r.Day]
-		p.Untracked = r.Count
+		p.Sent += r.Cohort
+		p.Opened += r.Opened
+		p.Clicked += r.Clicked
+		p.Untracked += r.Untracked
 		byDay[r.Day] = p
 	}
-	return zeroFilled(days, byDay, func(p *Point, day string) { p.Date = day }), nil
-}
-
-// zeroFilled lists one point per Report day of the window, in order: the day's point of byDay,
-// or the zero point on a day with none, each dated by date.
-func zeroFilled[P any](days reportday.Window, byDay map[string]P, date func(*P, string)) []P {
-	points := make([]P, 0, len(days.Dates))
-	for _, day := range days.Dates {
-		p := byDay[day]
-		date(&p, day)
-		points = append(points, p)
-	}
-	return points
+	return reportday.Fill(days, byDay, func(day string, p Point) Point {
+		p.Date = day
+		return p
+	})
 }

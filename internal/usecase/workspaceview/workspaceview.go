@@ -87,8 +87,6 @@ type View struct {
 type Caller struct {
 	// Membership is the caller's Membership of the Workspace, its User and Workspace loaded.
 	Membership *ent.Membership
-	// Actor is who the Audit log records for a change.
-	Actor events.Actor
 	// StrongSession is a session that passed a Second factor step or began with a Passkey (ADR
 	// 0052): it meets the Two-factor requirement by itself, so it has no grace to count down, as
 	// admission.Module.Admit decides.
@@ -174,7 +172,7 @@ func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
 		defaultSendCap: mods.DefaultSendCap, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
-		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(now), now: now,
+		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(bus, now), now: now,
 	}
 }
 
@@ -360,9 +358,11 @@ func (u *UseCase) withGrace(ctx context.Context, views []View, strongSession boo
 	return nil
 }
 
-// summarize reads the summary of the Workspace ws through s, its scope.
+// summarize reads the summary of the Workspace ws through s, its scope. ws is its row as it reads
+// now, after any change the caller made: its standing and its sending rules' revision are read
+// from it.
 func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Summary, error) {
-	standing, err := u.holds.Standing(ctx, s)
+	standing, err := u.holds.StandingWith(ctx, s, ws)
 	if err != nil {
 		return Summary{}, err
 	}
@@ -374,7 +374,7 @@ func (u *UseCase) summarize(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 	if err != nil {
 		return Summary{}, err
 	}
-	rules, err := u.workspaces.SendingRules(ctx, s)
+	rules, err := u.workspaces.SendingRulesWith(ctx, s, ws)
 	if err != nil {
 		return Summary{}, err
 	}

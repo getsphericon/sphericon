@@ -2,8 +2,10 @@
 // customer-tracked Events and anonymizing its system Events. It is a step of a Contact's Erasure
 // (ADR 0021), which harms a live Contact when it runs alone: the use case
 // internal/usecase/contacterasure runs each owner's step in its order, in the one transaction of
-// the Erasure; only a use case may import this one (ADR 0110). The events module does not import
-// it.
+// the Erasure. It also holds the deletion of the opens and clicks a refusal's reach-back takes
+// back, and the mark message retention keeps on a Broadcast's machine opens. Only a use case may
+// import this one, or an unchecked operation of orchestration that only a use case imports in
+// turn, the reach-back (ADR 0110). The events module does not import it.
 package eventsunchecked
 
 import (
@@ -33,9 +35,8 @@ const eraseChunk = 10_000
 // send and not the person.
 var anonymousKeep = []string{"sendingDomain", systemevent.BounceKindProperty}
 
-// Module holds the Events steps of the use cases that remove Events: a Contact's Erasure and a
-// refusal's reach-back. It holds nothing: every call takes the scope of the use case's
-// transaction.
+// Module holds the Events steps of the operations that remove Events: a Contact's Erasure and a
+// refusal's reach-back. It holds nothing: every call takes the scope of its caller's transaction.
 type Module struct{}
 
 // New builds the module.

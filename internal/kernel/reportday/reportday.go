@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+
+	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 )
 
 // Format is the layout of a Report day's label.
@@ -27,6 +29,17 @@ func Trailing(now time.Time, loc *time.Location, days int) Window {
 	return span(loc, y, m, d-(days-1), days)
 }
 
+// TrailingIn is Trailing in the time zone a Workspace names (timezone.Location: an unset zone is
+// UTC), the window every report of a Workspace cuts; a name the zone database does not know is
+// refused.
+func TrailingIn(now time.Time, zone *string, days int) (Window, error) {
+	loc, err := timezone.Location(zone)
+	if err != nil {
+		return Window{}, err
+	}
+	return Trailing(now, loc, days), nil
+}
+
 // Previous is the window of as many Report days just before w, ending where w begins: the period
 // a report compares w with.
 func (w Window) Previous() Window {
@@ -40,6 +53,16 @@ func (w Window) First() string { return w.Dates[0] }
 
 // Last is the label of w's last Report day, included.
 func (w Window) Last() string { return w.Dates[len(w.Dates)-1] }
+
+// Fill lists one point per Report day of w, oldest first: point builds each from its day's value
+// of byDay, the zero value on a day with none, so a series has every day of its window.
+func Fill[V, P any](w Window, byDay map[string]V, point func(day string, v V) P) []P {
+	points := make([]P, 0, len(w.Dates))
+	for _, day := range w.Dates {
+		points = append(points, point(day, byDay[day]))
+	}
+	return points
+}
 
 // span is the days Report days in loc from the calendar date y-m-first on; time.Date normalizes a
 // first day outside the month.

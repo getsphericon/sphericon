@@ -131,8 +131,8 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 		return nil, fmt.Errorf("channelstop: an email opt-out by another route is of everything or broadcasts, not %q", in.Source)
 	}
 	err = m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {
-		ws, err := ts.Workspace(ctx)
-		if err != nil || workspaces.DeletionStateOf(ws) == workspaces.StateErased {
+		erased, err := workspaces.NewErasures().Erased(ctx, ts)
+		if err != nil || erased {
 			return err
 		}
 		stopped, err := m.StopEmailByHand(ctx, ts, in)

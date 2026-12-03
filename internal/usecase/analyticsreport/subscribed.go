@@ -6,8 +6,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -34,7 +37,9 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window)
 	if err != nil {
 		return nil, err
 	}
-	contacts, err := contactCounts(ctx, s)
+	// GloballyOptedOut is an OR of EXISTS, which is never NULL, so its negation keeps every Contact
+	// it does not match.
+	current, err := s.Contact().Query().Where(contact.Not(eligibility.GloballyOptedOut(channels.Email))).Count(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +47,7 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window)
 	if err != nil {
 		return nil, err
 	}
-	return &SubscribedPeople{Current: contacts.Active, Series: series}, nil
+	return &SubscribedPeople{Current: current, Series: series}, nil
 }
 
 // subscriptionSeries buckets the subscription Events by the Report day they happened on
@@ -73,7 +78,10 @@ func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Windo
 	}
 	byDay := make(map[string]SubscribedPoint, len(rows))
 	for _, r := range rows {
-		byDay[r.Day] = SubscribedPoint{Date: r.Day, Subscribed: r.Subscribed, Unsubscribed: r.Unsubscribed, Net: r.Subscribed - r.Unsubscribed}
+		byDay[r.Day] = SubscribedPoint{Subscribed: r.Subscribed, Unsubscribed: r.Unsubscribed, Net: r.Subscribed - r.Unsubscribed}
 	}
-	return zeroFilled(days, byDay, func(p *SubscribedPoint, day string) { p.Date = day }), nil
+	return reportday.Fill(days, byDay, func(day string, p SubscribedPoint) SubscribedPoint {
+		p.Date = day
+		return p
+	}), nil
 }

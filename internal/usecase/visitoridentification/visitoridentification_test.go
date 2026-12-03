@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -192,7 +193,7 @@ func TestIdentifyRefusesWhatCannotBeIdentified(t *testing.T) {
 	ctx := t.Context()
 
 	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "   ", Email: new("a@example.com")})
-	require.ErrorIs(t, err, visitoridentification.ErrVisitorIDRequired)
+	require.ErrorIs(t, err, visitors.ErrVisitorIDRequired)
 
 	err = testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-x"})
 	require.ErrorIs(t, err, contacts.ErrIdentityRequired)

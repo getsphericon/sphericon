@@ -1,12 +1,14 @@
 // Package memberships owns the Membership of a User in a Workspace (ADR 0061, ADR 0102): the
 // lookup that turns a /w/{id} into the Workspace's scope, the Roles and the Permissions they
 // hold, the Owners of a Workspace with the one notice to them, the creation of a Workspace with
-// its creator as Owner (CreateWorkspaceIn), and the changes of a Role, removal and Leaving under
-// the Owner invariant. It sits low in identity, above workspaces, so
+// its creator as Owner (CreateWorkspaceIn), the deleted Workspaces an Owner may restore and the
+// deletion of one, each with whether its Owner is the only one (Deleted, DeleteWorkspace), and the
+// changes of a Role, removal and Leaving under the Owner invariant. It sits low in identity, above workspaces, so
 // every module can ask a Permission or tell the Owners something.
 //
 // The module takes the raw client: a User's Memberships span Workspaces (the lookup before any
-// scope exists, the list of a User's Workspaces, the Owners of many Workspaces), and the
+// scope exists, the list of a User's Workspaces, deleted ones included, the Owners of many
+// Workspaces), and the
 // notice to the Owners scopes to the Workspace it is given.
 package memberships
 
@@ -15,10 +17,14 @@ import (
 	"strconv"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/infra/db"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -71,8 +77,9 @@ func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (Me
 // (its Owners, ADR 0061): the Membership a restore needs. Any other Workspace, live, of which the
 // User is no member, whose User's Role does not hold the Permission, or already erased (the erase
 // removes the Memberships), is workspaces.ErrNotFound: a deleted Workspace is not exposed to
-// anyone else. The deletion window is not asked: a Workspace past it is found, and its restore
-// refused by the cycle.
+// anyone else. Unlike Deleted, which lists the Workspaces a screen can still restore, it does not
+// ask the deletion window: a Workspace past it is found, and its restore refused by the cycle
+// (a conflict, not not-found).
 func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (int64, error) {
 	m, err := ms.client.Membership.Query().
 		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
@@ -82,6 +89,57 @@ func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (in
 		return 0, db.NotFoundAs(err, workspaces.ErrNotFound)
 	}
 	return m.WorkspaceID, nil
+}
+
+// DeletedWorkspace is a Workspace in its deletion window, and whether it has one Owner alone: no
+// other Owner could restore it.
+type DeletedWorkspace struct {
+	Workspace *ent.Workspace
+	OnlyOwner bool
+}
+
+// Deleted lists the Workspaces in their deletion window now whose User's Role holds
+// workspace:delete (their Owners, ADR 0061), most recently deleted first, each with whether the
+// User is its only Owner: the ones the screen offers to restore. Unlike Restorable it asks the
+// window, so a Workspace past it is not listed.
+func (ms *Module) Deleted(ctx context.Context, userID int64) ([]DeletedWorkspace, error) {
+	held, err := ms.client.Membership.Query().
+		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
+			membership.HasWorkspaceWith(workspaces.InsideDeletionWindow(ms.now()))).
+		WithWorkspace().
+		Order(membership.ByWorkspaceField(workspace.FieldDiscardedAt, sql.OrderDesc()), ent.Desc(membership.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return ms.withSoleOwnership(ctx, lo.Map(held, func(m *ent.Membership, _ int) *ent.Workspace { return m.Edges.Workspace }))
+}
+
+// DeleteWorkspace deletes the Workspace of s once typedName matches its name
+// (workspaces.Module.Delete) and answers it with whether its Owner is its only one.
+func (ms *Module) DeleteWorkspace(ctx context.Context, s *ent.Scoped, actor events.Actor, typedName string) (DeletedWorkspace, error) {
+	w, err := ms.workspaces.Delete(ctx, s, actor, typedName)
+	if err != nil {
+		return DeletedWorkspace{}, err
+	}
+	deleted, err := ms.withSoleOwnership(ctx, []*ent.Workspace{w})
+	if err != nil {
+		return DeletedWorkspace{}, err
+	}
+	return deleted[0], nil
+}
+
+// withSoleOwnership pairs each Workspace with whether it has exactly one Owner. Asked of the
+// Workspaces a User owns, it names the ones that have no other Owner to restore them.
+func (ms *Module) withSoleOwnership(ctx context.Context, ws []*ent.Workspace) ([]DeletedWorkspace, error) {
+	owners, err := ms.OwnersOf(ctx, lo.Map(ws, func(w *ent.Workspace, _ int) int64 { return w.ID })...)
+	if err != nil {
+		return nil, err
+	}
+	perWorkspace := lo.CountValues(lo.Map(owners, func(o *ent.Membership, _ int) int64 { return o.WorkspaceID }))
+	return lo.Map(ws, func(w *ent.Workspace, _ int) DeletedWorkspace {
+		return DeletedWorkspace{Workspace: w, OnlyOwner: perWorkspace[w.ID] == 1}
+	}), nil
 }
 
 // ScopeOf is the scoped client of a loaded Membership's Workspace, acting as its User

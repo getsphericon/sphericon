@@ -180,3 +180,40 @@ Two facts about easement 0.5.1 bear on the fix:
   deletion, whose check needs `memberships` and `secondfactors` beside `users`. (An authorization
   code was removed by `oauthclientsunchecked.DeleteCodesIn` while it was no scoped row; it is
   Workspace-owned now, ADR 0017, so the erase removes it as it removes every Workspace-owned row.)
+
+## Amendment: an unchecked operation that two use cases share
+
+A refusal's reach-back (ADR 0120) was written twice: by its own use case, `trackingwithdrawal`, a
+transaction per batch, and by a Contact's Erasure, `contacterasure`, which must do the same work
+when it comes first, since it blanks the Destination the messages are found by (ADR 0113). Each
+batch withdraws the messages' tracking (`outboundmessages`), clears their stamps, deletes their
+opens and clicks (`eventsunchecked`), clears the copies a Wait for event kept of them
+(`automations`) and the credits their clicks earned (`orders`). The two copies had to be kept in
+step by hand, though ADR 0113 asks for one outcome whichever runs first. The use cases are
+isolated, and "a piece two of them need moves down into the domain module that owns it" found no
+home: no owner may call the others, and the bus's deletion of the Events is an unchecked operation
+only a use case imported.
+
+- **An unchecked operation that composes the writes of owners in several contexts, and that more
+  than one use case runs, is one package of the highest context it touches**, named for the
+  operation, with no owner of its own: `internal/domain/orchestration/reachbackunchecked`. Its name
+  puts it in that context's `domain-<context>-unchecked` component, so only a use case imports it,
+  and each that does builds its `Module`. It is unchecked: run for a Destination that refused
+  nothing, it deletes what was lawfully recorded, and whether the refusal stands is the use case's
+  to know (the job runs on a recorded refusal, the Erasure reads it).
+- **One unchecked operation may call another**, when the component of the one it calls names the
+  caller's in its `allow_importers` (`infra-unchecked` names `domain-orchestration-unchecked`). The
+  fence holds: a use case is still the only caller that reaches either. The caller does the check
+  the operation it calls leaves to it: the reach-back deletes only the Events of the messages it
+  withdrew, and holds, in the same transaction.
+- The transaction stays the use case's: the reach-back takes one batch in the transaction its scope
+  is bound to and says whether more are left, and each use case loops over it, the job a
+  transaction per batch, the Erasure in its one transaction. The size of a batch is the reach-back's
+  (`reachbackunchecked.Batch`).
+
+Considered: making the deletion of the Events a checked operation of the bus that a domain module
+may call (it cannot check that the messages were withdrawn without reading a table of sending, which
+the infrastructure never imports); a checked domain module of orchestration (every driver and
+module could then delete a Destination's engagement, and opening `infra-unchecked` to
+`domain-orchestration` would open the Erasure's step of the bus too); and a domain module handed the
+deletion as a function by the use cases (the same hole, behind a parameter).

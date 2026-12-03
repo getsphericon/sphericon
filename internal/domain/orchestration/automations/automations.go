@@ -466,8 +466,8 @@ func (s SendStep) Content() (outboundmessages.Content, error) {
 	}
 }
 
-// SendSteps are the send steps of the version, in step order.
-func SendSteps(v *ent.AutomationVersion) []SendStep {
+// sendSteps are the send steps of the version, in step order.
+func sendSteps(v *ent.AutomationVersion) []SendStep {
 	var out []SendStep
 	for _, st := range automationstep.All(v.Steps) {
 		if _, sends := st.Kind().Channel(); sends {
@@ -1369,7 +1369,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, vers
 	if err := checkUnknownPaths(version.Steps); err != nil {
 		return err
 	}
-	sends := SendSteps(version)
+	sends := sendSteps(version)
 	for i := range sends {
 		st := &sends[i]
 		content, err := st.Content()
@@ -1430,10 +1430,10 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 	return resetCursor(ctx, l.Scope(), version.AutomationID, v.m.now())
 }
 
-// Senders returns the Workspace's active, kept Automations whose live version has a send step,
-// each with its live version loaded, in id order: the ones that send through a Send route whenever
-// a run reaches such a step. A draft sends nothing until it is published.
-func (m *Module) Senders(ctx context.Context, s *ent.Scoped) ([]*ent.Automation, error) {
+// activeSenders returns the Workspace's active, kept Automations whose live version has a send
+// step, each with its live version loaded, in id order: the ones that send through a Send route
+// whenever a run reaches such a step. A draft sends nothing until it is published.
+func (m *Module) activeSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Automation, error) {
 	active, err := s.Automation().Query().
 		Where(automation.StatusEQ(automation.StatusActive), automation.HasLiveVersion()).
 		WithLiveVersion().
@@ -1444,7 +1444,7 @@ func (m *Module) Senders(ctx context.Context, s *ent.Scoped) ([]*ent.Automation,
 	}
 	senders := active[:0]
 	for _, a := range active {
-		if len(SendSteps(a.Edges.LiveVersion)) > 0 {
+		if len(sendSteps(a.Edges.LiveVersion)) > 0 {
 			senders = append(senders, a)
 		}
 	}

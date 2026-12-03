@@ -49,12 +49,13 @@ included: the Workspace erase job calls `workspacedeletion`). It takes the
 `*ent.Scoped` its driver built, opens the transaction the domain modules it calls join (taking the
 Workspace lock where ADR 0099 requires it, so a removal that runs the Removal check opens it with
 `WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedPurgeTx`, takes no Workspace lock and locks the Contact through `contactlock`; `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, the Enrollment's exit and anonymous attribution work), reads them, and changes their rows only through their functions
-(Erasure calls an erase function of each owner, from its `<module>unchecked` subpackage: `eventsunchecked.Module.EraseSubject`, `visitorsunchecked.Module.EraseSubject`, `outboundmessagesunchecked.Module.AnonymizeContact`, `confirmationsunchecked.Module.EraseNumber`, `unsubscribesunchecked.Module.EraseSMS` and the rest, then `contactsunchecked.Module.DeleteIn`, whose foreign keys delete or detach the Contact's other rows; an unsubscribe writes the opt-out through `unsubscribes`, drops the Confirmation an opt-out of everything ends through `confirmations.Module.Withdraw`, calls `automations.Module.Exit` and publishes anonymous attribution for the Broadcast consumer).
+(Erasure calls an erase function of each owner, from its `<module>unchecked` subpackage: `eventsunchecked.Module.EraseSubject`, `visitorsunchecked.Module.EraseSubject`, `outboundmessagesunchecked.Module.AnonymizeContact`, `confirmationsunchecked.Module.EraseNumber`, `unsubscribesunchecked.Module.EraseSMS` and the rest, then `contactsunchecked.Module.DeleteIn`, whose foreign keys delete or detach the Contact's other rows; an unsubscribe records the opt-out with its contacts effects through `channelstop`, `StopEmail` or `StopEmailByHand` then `PublishEmailStop` on email and `StopTelegramByLink` then `PublishTelegramStop` on Telegram, calls `automations.Module.Exit` between the two and publishes anonymous attribution for the Broadcast consumer; the grammar of its sending source is `eligibility.CheckSource`, and whether the Automation it names exists is asked of `automations`).
 Work that starts before any scope exists, such as a job given only a row's id, has its driver read
 the row's Workspace and build the scope the use case takes (a signed unsubscribe link's comes from
 `workspaces.Module.LinkScope`). easement
 isolates the use cases (`isolated`: none imports another; a piece two of them need moves down into
-the domain module that owns it), lets only the drivers and the wiring import one (`allow_importers`)
+the domain module that owns it, or into an unchecked package when it composes unchecked operations,
+below), lets only the drivers and the wiring import one (`allow_importers`)
 and forbids it the raw client. The exception is a use case whose rows belong to no Workspace
 when it starts, so there is no `*ent.Scoped` to take. Such a use case holds the
 raw client, opens the raw transaction its modules' `...In(ctx, tx, ...)` functions join and is
@@ -62,18 +63,19 @@ in the closed list of [Workspace scoping](workspace-scoping.md); easement names 
 of `ent.Client` (`internal/usecase/workspacedeletion/*.go`), and it stays an isolated `usecase`
 like the others.
 Such use cases are the deletion cycle of a Workspace
-(`internal/usecase/workspacedeletion`), which lists the Workspaces that have no scope yet, erases one
+(`internal/usecase/workspacedeletion`), which erases the Workspaces past their window, which have no scope yet, one
 table at a time, each batch of listed ids deleted by itself through `*ent.Scoped`, the Enterprise Edition's tables included (ADR 0110: the one writer of a Workspace-owned table besides its owner,
 [Table ownership](modules.md#table-ownership)), and moves the
 Workspace row on through
 `TombstoneIn` (deleting one checks only its typed name, so it is `workspaces.Module.Delete`,
-ADR 0110; the table of the cycle's moves is `workspaces.DeletionCycle`), with every
+ADR 0110, which `memberships.Module.DeleteWorkspace` answers with whether its Owner is the only one, as
+`memberships.Module.Deleted` lists the deleted Workspaces an Owner may restore; the table of the cycle's moves is `workspaces.DeletionCycle`), with every
 job of the Workspace left in the queue by the bus (`events.Bus.WithinWorkspacePurgeTx`, [Async jobs](events-and-jobs.md#async-jobs)) in the tombstone's transaction; the
 Workspace view (`internal/usecase/workspaceview`), the operations of the Workspace screens, each answering with the Workspace summary as the caller sees it (ADR 0111, amended by #1218): it creates a Workspace for a Verified User
 through `memberships.Module.CreateWorkspaceIn`, which writes it with its Owner Membership, the Send cap it
 starts with (which the use case reads in the same transaction, `suspension.DefaultSendCap.StartingIn`,
 ADR 0067, ADR 0146) and its `workspace.create` Audit entry, moves a deleted one back through
-`workspacesunchecked.Module.RestoreIn`, and renames one or changes its postal address through
+`workspacesunchecked.Module.RestoreIn`, which records its `workspace.restore` Audit entry, and renames one or changes its postal address through
 `workspacesunchecked.Module.EditIn`, which it applies (`ApplyEdit`) after the Removal check under the Workspace lock when
 the edit takes away an address that marketing email still to send needs (ADR 0156); and User deletion
 (`internal/usecase/userdeletion`), which proves who asks (the password through `login`'s `Prove`,
@@ -103,7 +105,20 @@ handler, job, MCP tool, command, other domain module, Enterprise package nor the
 check. Each sits in `layers` right above its context, so a subpackage reaches its owner and what
 its owner's context may, never a context above. The Enterprise Edition's are
 `ee-domain-<context>-unchecked` (`ee/domain/<context>/**/*unchecked`), imported only by its own use
-cases; none exists today. No `forbid_symbol`
+cases; none exists today. An unchecked operation that composes the writes of owners in several contexts, none of which
+may call the others, and that more than one use case runs, is one package of the highest context it
+touches, named for the operation with no owner of its own: a refusal's reach-back (ADR 0120) is
+`internal/domain/orchestration/reachbackunchecked`, which withdraws a batch of a Destination's
+messages through `outboundmessages`, deletes their opens and clicks through the bus's
+`eventsunchecked`, the kept copies of those through `automations` and their credits through
+`orders`, and which the refusal's use case (`trackingwithdrawal`, a transaction per batch) and an
+Erasure that comes first (`contacterasure`, in its one transaction) both run, so their outcome is
+one definition's (ADR 0113). Its run alone deletes what was lawfully recorded, so it is fenced like
+the others; whether the refusal stands is the use case's to know. One unchecked operation that
+calls another is named in that one's component's `allow_importers` (`infra-unchecked` names
+`domain-orchestration-unchecked`): a use case is still the only caller that reaches either, so the
+fence holds, and the first does the check the second leaves to its caller (the reach-back deletes
+only the Events of the messages it withdrew in the same transaction). No `forbid_symbol`
 names an unchecked operation: that list holds only what the program's builders use (the raw
 client, the ent hooks and guards, the upgrade boundaries, river's workers). They are the Live
 use writes behind the Removal check (`tagsunchecked.Deletion`, the edit
@@ -117,11 +132,11 @@ Removal writes), the restore and the tombstone of a Workspace's deletion cycle
 0110, so no owner's removal of them has a name) and each owner's step of a Contact's Erasure (`visitorsunchecked.Module.EraseSubject`, `eventsunchecked.Module.EraseSubject` of
 the bus, `suppressionsunchecked.Module.EraseContact` and the others
 `internal/usecase/contacterasure`
-sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; the purge of its queued jobs runs in the Erasure's transaction: an owner's step purges through `Bus.PurgeJobsIn`, and the use case purges the Events' and Webhooks' jobs through the `events.PurgingPublisher` that `WithinScopedPurgeTx` hands it). A new fence for any other caller has the same form: a
+sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; the purge of its queued jobs runs in the Erasure's transaction: an owner's step purges through `Bus.PurgeJobsIn`, and the use case purges the Events' and Webhooks' jobs through the `events.PurgingPublisher` that `WithinScopedPurgeTx` hands it), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
 subpackage and one component whose `allow_importers` names who may import it, as the readers of
 the Removal check are (`<module>use`). The tests of the operation live in the use case's own `_test` package
 (`internal/usecase/tagdeletion`, `internal/usecase/customfieldretyping`, `internal/usecase/unsubscriberecording`; a retype's refusal is also tested through the API's Custom field update, an Erasure through the APIs' Contact deletion and Privacy request), through its exports; the domain module keeps the tests of its own
-rows, and an unchecked operation's own tests of its rows are its subpackage's (`broadcastsunchecked`, `suppressionsunchecked`). What the Removal check finds is tested in its own package
+rows, and an unchecked operation's own tests of its rows are its subpackage's (`broadcastsunchecked`, `suppressionsunchecked`, and the reach-back's batch in `reachbackunchecked`). What the Removal check finds is tested in its own package
 (`internal/domain/orchestration/removalcheck`, with the writes that create a use waiting for the
 Workspace lock), and each removal that runs it races those writes in its use case's own
 `workspace_lock_test.go`. The Secret re-encryption (`sphericon encryption-key reencrypt`) spans
@@ -139,10 +154,19 @@ A use case need not guard a removal: an operation whose subject's owner would ha
 module above it is one too, and so is one that reads modules of several contexts. A Visitor
 identification (`internal/usecase/visitoridentification`, built in the container like every
 use case and handed to the collect surface) upserts the Contact through `contacts`, binds the
-Visitor through `visitors`, hands over its Bindings through `bindings`
-and stitches its Events through the bus, in one transaction. The Analytics reports (`analyticsreport`) and what Needs
-attention (`needsattentionreport`) serve live reads. Needs attention also compares blocked items for subscribed Webhook
-endpoints (ADR 0187). The Event log (`eventlog`) serves a page of the feed with what each row names (the
+Visitor and stitches its Events onto the Contact through `visitors` (`BindIn`, which reads the
+Visitor id by its own rule, `visitors.VisitorID`) and hands over its Bindings through `bindings`, in
+one transaction; whether a key sent beside an Identity token is the token's is
+`contacts.AliasKeys.AgreeWith`'s to say. The Analytics reports (`analyticsreport`) and what Needs
+attention (`needsattentionreport`) serve live reads. Needs attention asks each owner what of its own needs attention,
+in the owner's terms: `sendingdomains` the domains that lost their verification, the broken SES envelopes and the domains
+not bulk-ready, `integrations` each enabled Integration's provider standing and spent Provider limit, `broadcasts` the
+held and failed Broadcasts and the scheduled ones the Send cap will not let out in full (`ScheduledOverSendCap`, which
+paces them against the bucket the send path drains), `automations` the active Automations that cannot send and their
+failed runs, `webhookendpoints` the disabled endpoints and `outboundmessages` the Send cap that applies and a missing
+postal address. The use case keeps only what is the report's: the Kinds, their severity, the merge and the order. It
+also compares blocked items for subscribed Webhook endpoints (ADR 0187), running only the reads whose Kinds can be
+blocked. The Event log (`eventlog`) serves a page of the feed with what each row names (the
 subject of its email, its Tag, Custom field, Automation and Broadcast), read once per page from their owners.
 The Workspace view (`workspaceview`) reads the Workspace summary, and
 makes the changes of a Workspace a member answers with it, its creation and its restore included:
@@ -155,7 +179,12 @@ against the order of the contexts (`domain-contacts`), so only `unsubscriberecor
 Enrollment, in the opt-out's transaction. An email opt-out's contacts effects (the opt-out, the
 Confirmation withdrawn on `everything`, `contact.consent_superseded` when a later return stands and
 `email.unsubscribed`) are `channelstop`'s email hand stop: the use case runs it in the transaction it
-opens for a link or an opt-out by hand, and the Contact import (`contactimports`) records each opt-out
+opens for a link or an opt-out by hand. A Telegram link's are the stop a Telegram button makes, from
+the same core as `channelstop.StopTelegram` (`StopTelegramByLink`, then `PublishTelegramStop`): the
+opt-out of the link's source and `telegram.unsubscribed` for every Contact the user is Bound to, keyed
+by the opt-out, so a click after a `/start` is a new Event. A link of an erased Workspace records
+nothing (`workspaces.Erasures`, the one rule of every write a link reached through
+`workspaces.Module.LinkScope` makes), and the Contact import (`contactimports`) records each opt-out
 of its refusal columns through `channelstop` on every Channel. No opt-out writes a Broadcast row: the recipient row is the
 `broadcasts` module's (ADR 0102). Every new opt-out made on a received message, by a link on any
 Channel or a Telegram button, publishes the internal `message.unsubscribed` in its transaction

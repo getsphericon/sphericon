@@ -124,6 +124,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
@@ -1058,7 +1059,7 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1117,15 +1118,16 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*orderrecording.UseCase, error) {
 		return orderrecording.New(do.MustInvoke[*orders.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
-	// The reach-back of a refusal of tracking (ADR 0120).
+	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
+	// default.
 	do.Lazy(func(i do.Injector) (*trackingwithdrawal.UseCase, error) {
 		return trackingwithdrawal.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), trackingwithdrawal.Batch), nil
+			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i)), nil
 	}),
 	// The use case of message retention (ADR 0143), over the raw client.
 	do.Lazy(func(i do.Injector) (*messageretention.UseCase, error) {
 		return messageretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
-			do.MustInvoke[*config.Config](i).MessagesRetention, messageretention.Batch, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*config.Config](i).MessagesRetention, drain.Size, do.MustInvoke[Clock](i)), nil
 	}),
 	// The use case of Event retention (ADR 0019), over the raw client: the Events, their receipts,
 	// the Rule Firings and the withdrawal tombstones past the window.
@@ -1133,11 +1135,12 @@ var usecasePackage = do.Package(
 		return eventretention.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*rules.Module](i),
 			do.MustInvoke[*config.Config](i).EventsRetention, do.MustInvoke[Clock](i)), nil
 	}),
-	// The use case of the Workspace deletion cycle (ADR 0043, ADR 0102), over the raw client; its
-	// erase removes every Workspace-owned table's rows itself, the Enterprise Edition's too (ADR 0110).
+	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
+	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
+	// (ADR 0110).
 	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
 		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*memberships.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[Clock](i)), nil
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
@@ -1155,7 +1158,7 @@ var usecasePackage = do.Package(
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationemailsaving.UseCase, error) {
-		return confirmationemailsaving.New(do.MustInvoke[Clock](i)), nil
+		return confirmationemailsaving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1186,7 +1189,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
-		return needsattentionreport.New(watch, do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(watch, do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that
@@ -1208,7 +1211,10 @@ var usecasePackage = do.Package(
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
-		return analyticsreport.New(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*mailboxproviders.Split](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return analyticsreport.New(analyticsreport.Modules{
+			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
+			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
+		}, do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 )
 
@@ -1412,7 +1418,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SignupItems:     do.MustInvoke[*signupitems.Module](i),
 		ConsentRecords:  do.MustInvoke[*consentrecords.Module](i),
 		Instance:        do.MustInvoke[*instancestates.Module](i),
-		Deletion:        do.MustInvoke[*workspacedeletion.UseCase](i),
 		AccountLink:     accountLink,
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,

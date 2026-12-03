@@ -174,7 +174,7 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 	var erased bool
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		var err error
-		erased, err = workspacesunchecked.New(func() time.Time { return eraseAt }).TombstoneIn(ctx, tx, fixtures.BluthID)
+		erased, err = workspacesunchecked.New(env.Bus, func() time.Time { return eraseAt }).TombstoneIn(ctx, tx, fixtures.BluthID)
 		return err
 	})
 	require.NoError(t, err)

@@ -5,7 +5,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -22,12 +21,9 @@ import (
 // widening is the evidence of consent the customer collected (the confirmations' Confirm, ADR 0077),
 // which never lifts an opt-out.
 
-var (
-	// ErrInvalidSource: the sending source is not broadcasts, everything or automation:<id>.
-	ErrInvalidSource = validation.RefuseField(fieldname.SendingSource, "consent: sendingSource must be broadcasts, everything or automation:<id>", i18n.ErrorsSendingSourceInvalid)
-	// ErrUnknownAutomation: the automation:<id> source names no Automation of this Workspace.
-	ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
-)
+// ErrUnknownAutomation refuses an automation:<id> source that names no Automation of this
+// Workspace.
+var ErrUnknownAutomation = validation.RefuseField(fieldname.SendingSource, "consent: unknown automation in sendingSource", i18n.ErrorsSendingSourceAutomationUnknown)
 
 // OptOutInput is an opt-out recorded by hand: the Channel, the destination that opted out and the
 // sending source it opted out of (empty is the Channel's default).
@@ -64,7 +60,7 @@ func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination, s
 	if err != nil {
 		return nil, err
 	}
-	if err := validateSource(ctx, s, source); err != nil {
+	if err := u.checkSource(ctx, s, source); err != nil {
 		return nil, err
 	}
 
@@ -75,21 +71,24 @@ func (u *UseCase) Unsubscribe(ctx context.Context, s *ent.Scoped, destination, s
 	return u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest, Source: source})
 }
 
-func validateSource(ctx context.Context, s *ent.Scoped, source string) error {
-	automationID, isAutomation := eligibility.ParseAutomationSource(source)
-	switch {
-	case source == eligibility.SourceBroadcasts || source == eligibility.SourceEverything:
-		return nil
-	case isAutomation:
-		exists, err := s.Automation().QueryWithArchived().Where(automation.ID(automationID)).Exist(ctx)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return ErrUnknownAutomation
-		}
-		return nil
-	default:
-		return ErrInvalidSource
+// checkSource holds source to the grammar of a sending source (eligibility.CheckSource, else
+// eligibility.ErrInvalidSource), and an `automation:<id>` source to an Automation of the Workspace,
+// archived or not (ErrUnknownAutomation): the Automations are above the opt-outs' context, so the
+// use case asks them.
+func (u *UseCase) checkSource(ctx context.Context, s *ent.Scoped, source string) error {
+	if err := eligibility.CheckSource(source); err != nil {
+		return err
 	}
+	automationID, isAutomation := eligibility.ParseAutomationSource(source)
+	if !isAutomation {
+		return nil
+	}
+	found, err := u.automations.ByIDs(ctx, s, []int64{automationID})
+	if err != nil {
+		return err
+	}
+	if _, ok := found[automationID]; !ok {
+		return ErrUnknownAutomation
+	}
+	return nil
 }

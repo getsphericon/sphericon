@@ -25,18 +25,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Module is the workspaces module's unchecked operations, which date their moves by the clock it
-// is built with.
+// is built with and record their Audit entries in the transaction of the bus they are given.
 type Module struct {
+	bus *events.Bus
 	now func() time.Time
 }
 
-// New builds the unchecked operations on the Instance clock now.
-func New(now func() time.Time) *Module { return &Module{now: now} }
+// New builds the unchecked operations over the bus, whose transaction a move that records an Audit
+// entry joins (events.Bus.RecordAuditIn), on the Instance clock now.
+func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
 
 // Edit is the rename of the Workspace of a locked scope and, when it carries one, the change of its
 // postal address, opened on the row and written by ApplyEdit once the use case's check holds:
@@ -105,14 +108,23 @@ func (m *Module) ApplyEdit(ctx context.Context, l *ent.WorkspaceLocked, e *Edit)
 	return upd.Save(ctx)
 }
 
-// RestoreIn moves the Workspace id from pending deletion back to active inside tx, only while
-// it is inside its deletion window now, and returns it as it now reads. One past it, already
-// erased or not deleted is lifecycle.ErrInvalidTransition and nothing changes.
-func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64) (*ent.Workspace, error) {
+// RestoreIn moves the Workspace id from pending deletion back to active inside tx, a transaction
+// of the bus, only while it is inside its deletion window now, records it as the `workspace.restore`
+// Audit entry of actor, the restoring User, and returns the Workspace as it now reads. One past
+// it, already erased or not deleted is lifecycle.ErrInvalidTransition and nothing changes.
+func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64, actor events.Actor) (*ent.Workspace, error) {
 	if err := workspaces.DeletionCycle(cycleStorage(tx, id, m.now())).FireCtx(ctx, workspaces.TriggerRestore); err != nil {
 		return nil, err
 	}
-	return tx.Workspace.Get(ctx, id)
+	ws, err := tx.Workspace.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	diff := map[string]any{workspaces.DiffDeleted: events.Change(true, false)}
+	if err := m.bus.RecordAuditIn(ctx, tx, events.WorkspaceAudit(ws, actor, events.ActionWorkspaceRestore, diff)); err != nil {
+		return nil, err
+	}
+	return ws, nil
 }
 
 // TombstoneIn moves the Workspace id from pending deletion to erased inside tx, only once it is
@@ -220,8 +232,32 @@ func (m *Module) SwitchConfirmedOptInIn(ctx context.Context, s *ent.Scoped, in S
 	}, nil
 }
 
-// SetConfirmationEmail saves the settings after the use case verifies the From address.
-func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, in workspaces.SetConfirmationEmailInput) (*ent.Workspace, error) {
+// ConfirmationEmail is a save of the confirmation email's settings, opened on its input with the
+// From held to the rule of an address (validation.Email: in its Email case, a single bare
+// address). The use case checks that From against the Workspace's verified Sending domains, which
+// sending says and identity cannot ask, then SetConfirmationEmail writes it.
+type ConfirmationEmail struct {
+	in workspaces.SetConfirmationEmailInput
+}
+
+// OpenConfirmationEmail opens the save of in: a From that is blank or no address is refused on
+// fromEmail.
+func OpenConfirmationEmail(in workspaces.SetConfirmationEmailInput) (*ConfirmationEmail, error) {
+	from, err := validation.Email(fieldname.FromEmail, in.FromEmail)
+	if err != nil {
+		return nil, err
+	}
+	in.FromEmail = from
+	return &ConfirmationEmail{in: in}, nil
+}
+
+// From is the From address the save writes, as the address rule reads it.
+func (e *ConfirmationEmail) From() string { return e.in.FromEmail }
+
+// SetConfirmationEmail writes the save e once the use case has verified its From: a FromName,
+// Subject or Intro that is nil or blank goes back to the default.
+func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, e *ConfirmationEmail) (*ent.Workspace, error) {
+	in := e.in
 	upd := s.EditWorkspaceAt(in.Revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetConfirmationFromEmail(in.FromEmail)
 	setOrClear(in.FromName, upd.SetConfirmationFromName, upd.ClearConfirmationFromName)
 	setOrClear(in.Subject, upd.SetConfirmationSubject, upd.ClearConfirmationSubject)

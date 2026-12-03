@@ -142,12 +142,12 @@ func (h *Holds) Standing(ctx context.Context, s *ent.Scoped) (Standing, error) {
 	if err != nil {
 		return Standing{}, err
 	}
-	return h.standingWith(ctx, s, ws)
+	return h.StandingWith(ctx, s, ws)
 }
 
-// standingWith is Standing for a caller that already holds the scope's Workspace row ws: one query,
+// StandingWith is Standing for a caller that already holds the scope's Workspace row ws: one query,
 // for its active Staff holds (none when they are not honoured).
-func (h *Holds) standingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Standing, error) {
+func (h *Holds) StandingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Standing, error) {
 	honoured := h.honoured()
 	var staff []*ent.Hold
 	if honoured {
@@ -163,7 +163,7 @@ func (h *Holds) standingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 // ReasonOf is the reason a send is Held for the scope's Workspace, whose row is ws, "" when it may
 // send.
 func (h *Holds) ReasonOf(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (holdreason.Reason, error) {
-	st, err := h.standingWith(ctx, s, ws)
+	st, err := h.StandingWith(ctx, s, ws)
 	if err != nil {
 		return "", fmt.Errorf("holds: freeze check: %w", err)
 	}

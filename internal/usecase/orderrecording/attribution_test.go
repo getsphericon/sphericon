@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
@@ -154,7 +155,7 @@ func TestACreditStaysOnItsStepAfterTheMessageIsPruned(t *testing.T) {
 	env := testhelper.Setup(t)
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
-		messageretention.Batch, func() time.Time { return time.Now().Add(1000 * day) })
+		drain.Size, func() time.Time { return time.Now().Add(1000 * day) })
 
 	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
@@ -171,7 +172,7 @@ func TestACreditStaysOnItsStepAfterTheMessageIsPruned(t *testing.T) {
 func TestACreditSetAfterTheMessageIsPrunedCountsOnItsStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
-		messageretention.Batch, func() time.Time { return time.Now().Add(1000 * day) })
+		drain.Size, func() time.Time { return time.Now().Add(1000 * day) })
 	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
 	require.NotZero(t, pruned.Automation, "the Automation messages are gone")

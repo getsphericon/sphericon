@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -133,30 +134,22 @@ func (st Stats) Processed() int { return st.Recipients - st.Pending }
 func (st Stats) Tracked() int { return st.Sent - st.Untracked }
 
 // OpenRate is the share of tracked messages that were opened, in [0,1].
-func (st Stats) OpenRate() float32 { return Ratio(st.Opened, st.Tracked()) }
+func (st Stats) OpenRate() float32 { return ratio.Of(st.Opened, st.Tracked()) }
 
 // ClickRate is the share of tracked messages that were clicked, in [0,1].
-func (st Stats) ClickRate() float32 { return Ratio(st.Clicked, st.Tracked()) }
+func (st Stats) ClickRate() float32 { return ratio.Of(st.Clicked, st.Tracked()) }
 
 // DeliveryRate is the share of recipients whose message was sent, in [0,1].
-func (st Stats) DeliveryRate() float32 { return Ratio(st.Sent, st.Recipients) }
+func (st Stats) DeliveryRate() float32 { return ratio.Of(st.Sent, st.Recipients) }
 
 // ClickToOpenRate is the share of opened messages that were clicked, in [0,1].
-func (st Stats) ClickToOpenRate() float32 { return Ratio(st.Clicked, st.Opened) }
+func (st Stats) ClickToOpenRate() float32 { return ratio.Of(st.Clicked, st.Opened) }
 
 // UnsubscribeRate is the share of sent messages whose recipient unsubscribed, in [0,1].
-func (st Stats) UnsubscribeRate() float32 { return Ratio(st.Unsubscribed, st.Sent) }
+func (st Stats) UnsubscribeRate() float32 { return ratio.Of(st.Unsubscribed, st.Sent) }
 
 // FailureRate is the share of recipients whose send failed, in [0,1].
-func (st Stats) FailureRate() float32 { return Ratio(st.Failed, st.Recipients) }
-
-// Ratio is num/denom as a float32 in [0,1]; a zero denominator yields 0.
-func Ratio(num, denom int) float32 {
-	if denom <= 0 {
-		return 0
-	}
-	return float32(num) / float32(denom)
-}
+func (st Stats) FailureRate() float32 { return ratio.Of(st.Failed, st.Recipients) }
 
 // unclaimed matches the recipients no Outbound message was created for: nothing was claimed or
 // recorded for them. On a cancelled Broadcast they are the ones Cancel left unsent (ADR 0150).
@@ -185,9 +178,9 @@ func Pending() predicate.BroadcastRecipient {
 	}
 }
 
-// PendingOfSending counts the recipients the Workspace's sending Broadcasts, held ones aside, still
+// pendingOfSending counts the recipients the Workspace's sending Broadcasts, held ones aside, still
 // have to send: what they draw from the Send cap bucket before a Broadcast that has yet to start.
-func (m *Module) PendingOfSending(ctx context.Context, s *ent.Scoped) (int, error) {
+func (m *Module) pendingOfSending(ctx context.Context, s *ent.Scoped) (int, error) {
 	return s.BroadcastRecipient().Query().
 		Where(Pending(), broadcastrecipient.HasBroadcastWith(broadcast.StatusEQ(broadcast.StatusSending), broadcast.HoldReasonIsNil())).
 		Count(ctx)

@@ -75,7 +75,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
-	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -91,7 +90,6 @@ type Handlers struct {
 	workspaces      *workspaces.Module
 	revenues        *orders.Revenues
 	memberships     *memberships.Module
-	deletion        *workspacedeletion.UseCase
 	webhooks        *webhookendpoints.Module
 	identityTokens  *identitytokens.Module
 	broadcasts      *broadcasts.Module
@@ -201,8 +199,6 @@ type Deps struct {
 	Invitations *invitations.Module
 	// Memberships is the lookup of a scope, the Roles and their changes (ADR 0102).
 	Memberships *memberships.Module
-	// Deletion is the Workspace deletion cycle (ADR 0043).
-	Deletion *workspacedeletion.UseCase
 	// Instance is the Instance state, whose Release check (ADR 0032) finds the newer release an
 	// owner is told of.
 	Instance *instancestates.Module
@@ -284,7 +280,7 @@ func NewHandlers(d *Deps) *Handlers {
 		panic("site: Deps.Clock is required: the handlers read the Instance clock")
 	}
 	h := &Handlers{
-		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, deletion: d.Deletion, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
+		users: d.Users, invitations: d.Invitations, workspaces: d.Workspaces, revenues: d.Revenues, memberships: d.Memberships, webhooks: d.Webhooks, identityTokens: d.IdentityTokens, outbound: d.Outbound,
 		segments: d.Segments, contactsExport: d.ContactsExport, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, unsubscribe: d.Unsubscribe, templates: d.Templates, templateViews: d.TemplateViews, brandKit: brandkits.New(), brandKitSaving: d.BrandKitSaving,
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,

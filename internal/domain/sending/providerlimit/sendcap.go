@@ -44,6 +44,12 @@ type SendCapStatus struct {
 	Sent24h int
 }
 
+// Spent reports whether the Workspace sent its whole Send cap over the last 24 hours: what it
+// sends next waits for the bucket to refill.
+func (st SendCapStatus) Spent() bool {
+	return st.Sent24h >= st.PerDay
+}
+
 // SentLast24h counts the messages the Workspace of s sent over the 24 hours before the clock,
 // through any route, Transactional included: every message the Send cap was spent for and the
 // provider accepted (ADR 0067).

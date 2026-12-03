@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -33,6 +34,16 @@ func (m *Module) RequirePostalAddress(ctx context.Context, s *ent.Scoped, ch cha
 	case channels.SMS, channels.Telegram: // These messages have no postal address footer.
 	}
 	return nil
+}
+
+// PostalAddressMissing reports whether the Workspace ws, whose scope s is, has an email Integration
+// and no postal address: its marketing email cannot be armed until a person sets one (ADR 0156). A
+// Workspace that sends no email needs none.
+func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (bool, error) {
+	if workspaces.HasPostalAddress(ws) {
+		return false, nil
+	}
+	return s.Integration().Query().Where(integration.ChannelEQ(channels.Email)).Exist(ctx)
 }
 
 // Armable refuses to arm marketing sends on the Channel ch through the Integration integrationID

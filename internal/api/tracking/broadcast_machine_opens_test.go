@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -50,7 +51,7 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	check(1, 1, 1)
 
 	// Message retention freezes the human figures and deletes the message. Its Events survive.
-	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, messageretention.Batch, time.Now)
+	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, drain.Size, time.Now)
 	_, err := prune.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
 	require.NoError(t, err)
 	check(1, 1, 1)
@@ -83,7 +84,7 @@ func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
 	clock.Advance(2 * 24 * time.Hour)
 	pastReport, pastDetail := read()
 	clock.Set(now)
-	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, messageretention.Batch, clock.Now)
+	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, drain.Size, clock.Now)
 	_, err := prune.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
 	require.NoError(t, err)
 	frozenReport, frozenDetail := read()

@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -34,7 +33,7 @@ func (h *Handlers) SiteWorkspacesList(ctx context.Context) ([]siteapi.SiteWorksp
 // viewCaller is the caller of an operation on the Workspace it addresses, as the Workspace
 // view takes them: their Membership, the actor and whether their session is strong.
 func (h *Handlers) viewCaller(ctx context.Context) workspaceview.Caller {
-	return workspaceview.Caller{Membership: callerMembership(ctx), Actor: h.actor(ctx), StrongSession: currentSession(ctx).Method.Strong()}
+	return workspaceview.Caller{Membership: callerMembership(ctx), StrongSession: currentSession(ctx).Method.Strong()}
 }
 
 // workspaceResource maps the Workspace summary as the member of the View sees it, with their Role
@@ -185,7 +184,7 @@ func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *sitea
 
 // deletedWorkspaceResource is a Workspace in its deletion window with the date its data
 // will be erased.
-func deletedWorkspaceResource(d workspacedeletion.DeletedWorkspace) siteapi.SiteDeletedWorkspaceResource {
+func deletedWorkspaceResource(d memberships.DeletedWorkspace) siteapi.SiteDeletedWorkspaceResource {
 	res := mapper.DeletedWorkspaceToResource(d.Workspace)
 	res.OnlyOwner = d.OnlyOwner
 	return res
@@ -195,18 +194,18 @@ func deletedWorkspaceResource(d workspacedeletion.DeletedWorkspace) siteapi.Site
 // holds workspace:delete.
 func (h *Handlers) SiteWorkspacesListDeleted(ctx context.Context) ([]siteapi.SiteDeletedWorkspaceResource, error) {
 	a := auth.GetSiteAuth(ctx)
-	items, err := h.deletion.Deleted(ctx, a.User.ID)
+	items, err := h.memberships.Deleted(ctx, a.User.ID)
 	if err != nil {
 		return nil, err
 	}
-	return lo.Map(items, func(d workspacedeletion.DeletedWorkspace, _ int) siteapi.SiteDeletedWorkspaceResource {
+	return lo.Map(items, func(d memberships.DeletedWorkspace, _ int) siteapi.SiteDeletedWorkspaceResource {
 		return deletedWorkspaceResource(d)
 	}), nil
 }
 
 // SiteWorkspacesDelete deletes a Workspace (Owner only) after the typed name matches.
 func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, req *siteapi.SiteDeleteWorkspaceInput, _ siteapi.SiteWorkspacesDeleteParams) (*siteapi.SiteDeletedWorkspaceResource, error) {
-	d, err := h.deletion.Delete(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
+	d, err := h.memberships.DeleteWorkspace(ctx, workspaceScope(ctx), h.actor(ctx), req.Name)
 	if err != nil {
 		return nil, err
 	}

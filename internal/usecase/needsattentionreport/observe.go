@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -27,8 +29,14 @@ func (m *UseCase) Observe(ctx context.Context, s *ent.Scoped) error {
 	})
 }
 
+// blocked is the blocked items of the report and the Workspace's own standing, both read from one
+// read of its row. Only the readers that can yield a blocked item run.
 func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoints.BlockedItem, error) {
-	items, err := m.Items(ctx, s)
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items, err := m.items(ctx, s, ws, lo.Filter(m.readers(), func(r reader, _ int) bool { return r.mayBlock() }))
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +54,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 		}
 		blocked = append(blocked, change)
 	}
-	standing, err := m.holds.Standing(ctx, s)
+	standing, err := m.holds.StandingWith(ctx, s, ws)
 	if err != nil {
 		return nil, err
 	}

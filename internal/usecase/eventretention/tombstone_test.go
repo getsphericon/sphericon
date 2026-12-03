@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
@@ -71,7 +72,7 @@ func TestAWithdrawnMessagesTombstoneOutlivesItAndEndsWithEventRetention(t *testi
 	})
 	require.NoError(t, err)
 	messages := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
-		messageretention.Batch, func() time.Time { return time.Now().Add(1000 * day) })
+		drain.Size, func() time.Time { return time.Now().Add(1000 * day) })
 	gone, err := messages.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
 	require.NotZero(t, gone.Broadcast, "the withdrawn email is gone")

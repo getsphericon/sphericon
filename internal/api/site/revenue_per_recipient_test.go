@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -163,7 +164,7 @@ func TestAFrozenBroadcastKeepsItsRevenuePerRecipient(t *testing.T) {
 
 	later := time.Now().Add(500 * 24 * time.Hour)
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), 400*24*time.Hour,
-		messageretention.Batch, func() time.Time { return later })
+		drain.Size, func() time.Time { return later })
 	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
 	require.NoError(t, err)
 
@@ -211,7 +212,7 @@ func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T)
 	withdrawn := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 	later := time.Now().Add(500 * 24 * time.Hour)
 	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), 400*24*time.Hour,
-		messageretention.Batch, func() time.Time { return later })
+		drain.Size, func() time.Time { return later })
 	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
 	require.NoError(t, err)
 

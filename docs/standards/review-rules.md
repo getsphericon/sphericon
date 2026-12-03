@@ -47,7 +47,9 @@ or `AGENTS.md`.
    A write whose check needs a module its owner may not call is an unchecked operation of the
    owner's subpackage `<module>unchecked` (the owner's own for this rule), which only a use case
    imports, after the check (ADR 0110); the owner exports for it nothing that writes, and nothing
-   else calls it. A domain module calls only the modules of its own context and of the contexts below it
+   else calls it but another unchecked operation that only a use case imports (a refusal's
+   reach-back, `reachbackunchecked`, which composes the writes of several owners for the two use
+   cases that run it). A domain module calls only the modules of its own context and of the contexts below it
    (`internal/domain/<context>`, and the Enterprise Edition's `ee/domain/<context>` in the same
    contexts, ADR 0102); an operation that needs a module above is a use case. A use case is called
    one way (ADR 0104): its `New` takes every dependency and the clock, and each method takes the

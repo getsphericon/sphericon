@@ -16,16 +16,15 @@
 // adding one step, or a foreign key that does the work, not a second code path. The Contact row
 // goes last, through the contacts module's unchecked removal contactsunchecked.Module.DeleteIn. Each step is
 // an unchecked operation of its owner's subpackage (`<module>unchecked`), which only a use case may
-// import (ADR 0110), but one: a refusal's reach-back for the subject's refused Destinations, which
-// the Erasure runs itself before it blanks what the reach-back finds the messages by (ADR 0113), and
-// which calls the checked operations of its owners (outboundmessages, orders) as the reach-back's
-// own use case does, with eventsunchecked for the Events. The record of an Erasure (the Erasures stream, ADR 0045)
+// import (ADR 0110), and so is the one that spans several owners: a refusal's reach-back for the
+// subject's refused Destinations (reachbackunchecked), which the Erasure runs itself before it
+// blanks what the reach-back finds the messages by (ADR 0113), as the refusal's own use case
+// (internal/usecase/trackingwithdrawal) runs it. The record of an Erasure (the Erasures stream, ADR 0045)
 // is written from the contact.erased Event by its own consumer, not here.
 package contacterasure
 
 import (
 	"context"
-	"slices"
 	"strconv"
 	"time"
 
@@ -56,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts/broadcastsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
@@ -151,10 +151,14 @@ type Target struct {
 	// VisitorIDs are the anonymous devices bound to the Contact; their Events are
 	// erased with it.
 	VisitorIDs []string
-	// Destinations are the Contact's addresses.
-	Destinations []string
+	// Email is the subject's address in its Email case; empty when it has none.
+	Email string
 	// Phone is the Contact's phone number; empty when it has none or there is no Contact.
 	Phone string
+	// TelegramUsers are the Telegram users Bound to the Contact. They are read once, when the
+	// Contact is resolved and locked: every step that names them runs before the Visitors step
+	// deletes the Bindings.
+	TelegramUsers []string
 	// SubjectID is the customer's own id for the person (the Contact's subject_id, or
 	// its sphericon id when it has none); only the contact.erased delivery carries it.
 	// Empty for an address alone: the address is never echoed into the message.
@@ -165,14 +169,13 @@ type Target struct {
 	Requester Requester
 }
 
-// destinations are the Target's addresses and its phone number: what a delivery record or a queued
+// addresses is the Target's address as a list, empty when it has none: the form the owners'
+// Erasure steps take addresses in.
+func (t *Target) addresses() []string { return lo.Compact([]string{t.Email}) }
+
+// destinations are the Target's address and its phone number: what a delivery record or a queued
 // message names the subject by besides its Contact id.
-func (t *Target) destinations() []string {
-	if t.Phone == "" {
-		return t.Destinations
-	}
-	return append(slices.Clone(t.Destinations), t.Phone)
-}
+func (t *Target) destinations() []string { return lo.Compact([]string{t.Email, t.Phone}) }
 
 // step is one part of the erasure, run inside the transaction.
 type step func(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error
@@ -205,42 +208,36 @@ type UseCase struct {
 	// trackingSteps deletes its grants.
 	tracking      *engagementtracking.Module
 	trackingSteps *engagementtrackingunchecked.Module
-	// messages and credits take what a refusal of the subject's Destinations deletes, should the
-	// Erasure come before the refusal's reach-back.
-	messages *outboundmessages.Module
-	credits  *orders.Module
-	// automationsModule clears the copies Enrollments kept of the opens and clicks that refusal
-	// deletes.
-	automationsModule *automations.Module
+	// reachBack takes what a refusal of the subject's Destinations deletes, should the Erasure come
+	// before the refusal's own use case.
+	reachBack *reachbackunchecked.Module
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
 // the Broadcasts whose pending work it cancels, the contacts module whose unchecked removal of the
 // Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
-// to the Contact it reads, the Engagement tracking consent whose refusals it keeps, the Outbound
-// messages and Orders whose tracked engagement a refusal deletes, and the Automations whose kept
-// copies of it go too; now is the Instance clock the Broadcasts' unchecked operations read.
+// to the Contact it reads, the Engagement tracking consent whose refusals it keeps, and the
+// Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
+// (reachbackunchecked); now is the Instance clock the Broadcasts' unchecked operations read.
 func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus: bus, broadcasts: broadcastsunchecked.New(catalogue, bus, now), unsubs: unsubs,
 		automations: automationsunchecked.New(bus), rules: rulesunchecked.New(bus),
-		locks:             contactlock.New(),
-		contacts:          contactsunchecked.New(people),
-		visitors:          visitorsunchecked.New(),
-		stamps:            consentstampsunchecked.New(),
-		outbound:          outboundmessagesunchecked.New(),
-		counts:            frequencycapunchecked.New(),
-		captured:          capturedmessagesunchecked.New(),
-		optOuts:           unsubscribesunchecked.New(),
-		suppressions:      suppressionsunchecked.New(),
-		confirmations:     confirmationsunchecked.New(),
-		events:            eventsunchecked.New(),
-		chats:             chats,
-		tracking:          tracking,
-		trackingSteps:     engagementtrackingunchecked.New(),
-		messages:          messages,
-		credits:           credits,
-		automationsModule: automationsModule,
+		locks:         contactlock.New(),
+		contacts:      contactsunchecked.New(people),
+		visitors:      visitorsunchecked.New(),
+		stamps:        consentstampsunchecked.New(),
+		outbound:      outboundmessagesunchecked.New(),
+		counts:        frequencycapunchecked.New(),
+		captured:      capturedmessagesunchecked.New(),
+		optOuts:       unsubscribesunchecked.New(),
+		suppressions:  suppressionsunchecked.New(),
+		confirmations: confirmationsunchecked.New(),
+		events:        eventsunchecked.New(),
+		chats:         chats,
+		tracking:      tracking,
+		trackingSteps: engagementtrackingunchecked.New(),
+		reachBack:     reachbackunchecked.New(messages, automationsModule, credits),
 	}
 }
 
@@ -299,20 +296,12 @@ func (u *UseCase) steps() []step {
 		// The queued event consumer jobs whose envelope names the subject: the bus inserted them,
 		// and the purge shares Erasure's transaction.
 		func(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
-			named, err := u.namedDestinations(ctx, s, t)
-			if err != nil {
-				return err
-			}
-			return pub.PurgeEventJobs(ctx, s.WorkspaceID(), t.ContactID, named)
+			return pub.PurgeEventJobs(ctx, s.WorkspaceID(), t.ContactID, addressesOf(t.held()))
 		},
 		// The queued webhook deliveries whose payload names the subject; the event envelope's
 		// owner knows that payload shape.
 		func(ctx context.Context, s *ent.Scoped, t *Target, pub events.PurgingPublisher) error {
-			named, err := u.namedDestinations(ctx, s, t)
-			if err != nil {
-				return err
-			}
-			return pub.PurgeWebhookJobs(ctx, s.WorkspaceID(), t.ContactID, named)
+			return pub.PurgeWebhookJobs(ctx, s.WorkspaceID(), t.ContactID, addressesOf(t.held()))
 		},
 		u.eraseConsentStamps,
 		// What a refusal of the subject's Destinations deletes, should its reach-back not have run
@@ -329,7 +318,7 @@ func (u *UseCase) steps() []step {
 		// anonymizes its system Events in place.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
 			return u.events.EraseSubject(ctx, s, eventsunchecked.Subject{
-				ContactID: t.ContactID, SubjectID: t.SubjectID, Phone: t.Phone, Addresses: t.Destinations, VisitorIDs: t.VisitorIDs,
+				ContactID: t.ContactID, SubjectID: t.SubjectID, Phone: t.Phone, Addresses: t.addresses(), VisitorIDs: t.VisitorIDs,
 			})
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
@@ -346,7 +335,7 @@ func (u *UseCase) steps() []step {
 		u.anonymizeDelivery,
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
 		func(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
-			return u.captured.EraseTo(ctx, s, t.Destinations)
+			return u.captured.EraseTo(ctx, s, t.addresses())
 		},
 		// The Contact itself. Its Custom field values go with the row, and its foreign keys delete
 		// its Tag links, Automation runs, Rule firings, Bindings, Start tokens and Confirmations and
@@ -366,22 +355,18 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	if c == nil {
 		return resolveContactless(ctx, s, id)
 	}
-	seen, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10)}
+	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10), Phone: lo.FromPtr(c.Phone)}
 	if c.SubjectID != nil && *c.SubjectID != "" {
 		t.SubjectID = *c.SubjectID
 	}
-	for _, v := range seen {
-		t.VisitorIDs = append(t.VisitorIDs, v.VisitorID)
-	}
 	if c.Email != nil {
-		t.Destinations = append(t.Destinations, emailcase.Of(*c.Email))
+		t.Email = emailcase.Of(*c.Email)
 	}
-	if c.Phone != nil {
-		t.Phone = *c.Phone
+	if t.VisitorIDs, err = s.Visitor().Query().Where(visitor.ContactID(c.ID)).Select(visitor.FieldVisitorID).Strings(ctx); err != nil {
+		return nil, err
+	}
+	if t.TelegramUsers, err = u.chats.DestinationsOf(ctx, s, c.ID); err != nil {
+		return nil, err
 	}
 	return t, nil
 }
@@ -434,7 +419,7 @@ func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target
 	)
 	switch {
 	case id.Email != "":
-		t = &Target{Destinations: []string{id.Email}}
+		t = &Target{Email: id.Email}
 		known, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(id.Email)).Exist(ctx)
 		if err == nil && !known {
 			known, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(id.Email)).Exist(ctx)

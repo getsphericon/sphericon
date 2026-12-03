@@ -3,19 +3,42 @@ package broadcastsunchecked
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
 // The steps of message retention's prune of a finished Broadcast (ADR 0143), which the use case
-// internal/usecase/messageretention runs in their order: Freeze, then RecipientsOf and
-// DeleteRecipients in the transaction that deletes those recipients' messages, then Pruned once
-// its last message is gone. Freezing a Broadcast that still sends would stop its figures, and
+// internal/usecase/messageretention runs in their order on each Broadcast Finished lists: Freeze,
+// then RecipientsOf and DeleteRecipients in the transaction that deletes those recipients'
+// messages, then Pruned once its last message is gone. Freezing a Broadcast that still sends would stop its figures, and
 // deleting recipients before their messages would make them read as pending, so none runs alone.
+
+// FinishedBefore selects the Broadcasts sent, failed (both final, ADR 0046) or cancelled (final
+// too, ADR 0150, frozen like them by ADR 0151) before cutoff and not pruned yet (Pruned): what
+// message retention prunes once the window is past. Each is counted from the moment it took its
+// final state, never from when it was created or started sending.
+func FinishedBefore(cutoff time.Time) predicate.Broadcast {
+	return broadcast.And(
+		broadcast.Or(
+			broadcast.And(broadcast.StatusEQ(broadcast.StatusSent), broadcast.SentAtLT(cutoff)),
+			broadcast.And(broadcast.StatusEQ(broadcast.StatusFailed), broadcast.FailedAtLT(cutoff)),
+			broadcast.And(broadcast.StatusEQ(broadcast.StatusCancelled), broadcast.CancelledAtLT(cutoff)),
+		),
+		broadcast.Not(broadcast.HasFiguresWith(broadcastfigure.PrunedAtNotNil())),
+	)
+}
+
+// Finished lists the Workspace's Broadcasts FinishedBefore cutoff, archived ones included.
+func (m *Module) Finished(ctx context.Context, s *ent.Scoped, cutoff time.Time) ([]int64, error) {
+	return s.Broadcast().QueryWithArchived().Where(FinishedBefore(cutoff)).IDs(ctx)
+}
 
 // Freeze writes the Broadcast's figures, as its rows count them, to its BroadcastFigure and its
 // skips by reason, unless one is there already: a figures row is written once and never

@@ -1,4 +1,5 @@
-// Package aggregates holds the ent aggregate functions the report modules share.
+// Package aggregates holds the ent aggregate functions and the filtered counts the report modules
+// share.
 package aggregates
 
 import (
@@ -31,8 +32,26 @@ func CountEQ(column, value, alias string) ent.AggregateFunc {
 	}
 }
 
+// CountMatching counts the rows of sel that where matches: an ent predicate of sel's table, such as
+// the rule of the module that owns it, so one statement counts several cuts of the same rows. A
+// row where leaves NULL is not counted, as WHERE leaves it out. The predicate's values are bound
+// arguments, so it is a select expression and not an ent.AggregateFunc: append it with
+// sel.AppendSelectExprAs, after any sel.Select, which replaces the selection.
+func CountMatching(sel *sql.Selector, where func(*sql.Selector)) sql.Querier {
+	// The predicate writes its condition onto a copy of sel with no WHERE of its own, so its columns
+	// name sel's table as they would in sel's WHERE.
+	probe := sel.Clone().SetP(nil)
+	where(probe)
+	condition := probe.P()
+	// raw sql: ent has no filtered aggregate (COUNT(*) FILTER (WHERE ...)); the condition is ent's
+	// own predicate.
+	return sql.ExprFunc(func(b *sql.Builder) {
+		b.WriteString("COUNT(*) FILTER (WHERE ").Join(condition).WriteString(")")
+	})
+}
+
 func countWhere(condition, alias string) string {
-	// raw sql: ent has no filtered aggregate (COUNT(*) FILTER (WHERE ...)), and an aggregate is
-	// text, so its condition cannot bind an argument.
+	// raw sql: ent has no filtered aggregate (COUNT(*) FILTER (WHERE ...)), and an ent.AggregateFunc
+	// is text, so its condition cannot bind an argument (CountMatching's can).
 	return sql.As("COUNT(*) FILTER (WHERE "+condition+")", alias)
 }

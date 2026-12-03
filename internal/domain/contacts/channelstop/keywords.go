@@ -4,7 +4,8 @@
 // every way of stopping there (a keyword, the unsubscribe button or link, blocking the bot, a send
 // the provider refuses) ends in. It also records every opt-out made by hand or brought by an import,
 // on email, Telegram and SMS, and the contacts effects of an email opt-out by a link or by hand
-// (StopEmail, StopEmailByHand), which the unsubscribe use case runs in its transaction. It records each through the owners of the
+// (StopEmail, StopEmailByHand) and of a Telegram link (StopTelegramByLink, the same stop as
+// StopTelegram's), which the unsubscribe use case runs in its transaction. It records each through the owners of the
 // rows: the Unsubscribe through unsubscribes, and the Confirmation a stop drops through
 // confirmations.
 package channelstop

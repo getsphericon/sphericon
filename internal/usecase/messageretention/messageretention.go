@@ -2,7 +2,9 @@
 // Outbound messages, Broadcast recipients and tracked links older than the window and keeps the
 // figures they made, and the tombstone of each message whose tracking was withdrawn (ADR 0120). A finished Broadcast is frozen whole (broadcastsunchecked), an Automation's
 // old messages are counted into its figures as they go (automationsunchecked), and a Transactional
-// message just goes; the deletes are Outbound send's (outboundmessagesunchecked).
+// message just goes; the deletes are Outbound send's (outboundmessagesunchecked). What is past the
+// window is each owner's to say (broadcastsunchecked.FinishedBefore, outboundmessagesunchecked.Expired
+// and TestReceiptExpired): the use case only unions and works them.
 //
 // The work fans out by Workspace (ADR 0144): Due lists the Workspaces with something past the
 // window, and Prune works one of them in batches, a transaction each, whose results persist at
@@ -21,10 +23,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -33,11 +33,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
-
-// Batch is the rows one transaction removes: few enough that a large backlog never holds a long
-// lock.
-const Batch = 2000
 
 // Budget is the batches one run of Prune works before it stops and says more is left: enough to
 // drain a day of a large Workspace's sends in a few runs, few enough for a run to fit its job's
@@ -61,7 +58,7 @@ type UseCase struct {
 }
 
 // New returns the use case deleting messages older than retention (0 disables it), batch rows to a
-// transaction (Batch; a test passes 1 to turn every loop), by the Instance clock now. A finished
+// transaction (drain.Size; a test passes 1 to turn every loop), by the Instance clock now. A finished
 // Broadcast of catalogue is frozen and pruned by its unchecked steps.
 func New(client *ent.Client, bus *events.Bus, catalogue *broadcasts.Module, retention time.Duration, batch int, now func() time.Time) *UseCase {
 	return &UseCase{client: client, bus: bus, unchecked: broadcastsunchecked.New(catalogue, bus, now), retention: retention, batch: batch, now: now,
@@ -75,8 +72,10 @@ type Pruned struct {
 	More                                                             bool
 }
 
-// Due lists the Workspaces with something past the window: a finished Broadcast not pruned yet, or
-// an Automation, Transactional or confirmation message that has left pending.
+// Due lists the Workspaces with something past the window: a finished Broadcast not pruned yet
+// (broadcastsunchecked.FinishedBefore), a message of a kind pruned by kind that has left pending
+// (outboundmessagesunchecked.Expired), or a Test send reference
+// (outboundmessagesunchecked.TestReceiptExpired).
 func (u *UseCase) Due(ctx context.Context) ([]int64, error) {
 	if u.retention <= 0 {
 		return nil, nil
@@ -84,20 +83,17 @@ func (u *UseCase) Due(ctx context.Context) ([]int64, error) {
 	cutoff := u.now().Add(-u.retention)
 	var withBroadcasts []int64
 	err := u.client.Broadcast.Query().
-		Where(finishedBefore(cutoff)).
+		Where(broadcastsunchecked.FinishedBefore(cutoff)).
 		Unique(true).
 		Select(broadcast.FieldWorkspaceID).
 		Scan(ctx, &withBroadcasts)
 	if err != nil {
 		return nil, err
 	}
+	kinds := lo.Map(u.byKind(), func(k kindPrune, _ int) outboundmessage.Kind { return k.kind })
 	var withMessages []int64
 	err = u.client.OutboundMessage.Query().
-		Where(
-			outboundmessage.KindIn(outboundmessage.KindAutomation, outboundmessage.KindTransactional, outboundmessage.KindConfirmation),
-			outboundmessage.CreatedAtLT(cutoff),
-			outboundmessage.StatusNEQ(outboundmessage.StatusPending),
-		).
+		Where(outboundmessagesunchecked.Expired(cutoff, kinds...)).
 		Unique(true).
 		Select(outboundmessage.FieldWorkspaceID).
 		Scan(ctx, &withMessages)
@@ -105,7 +101,7 @@ func (u *UseCase) Due(ctx context.Context) ([]int64, error) {
 		return nil, err
 	}
 	var withTestReceipts []int64
-	if err := u.client.TestSendReceipt.Query().Where(testsendreceipt.CreatedAtLT(cutoff)).
+	if err := u.client.TestSendReceipt.Query().Where(outboundmessagesunchecked.TestReceiptExpired(cutoff)).
 		Unique(true).Select(testsendreceipt.FieldWorkspaceID).Scan(ctx, &withTestReceipts); err != nil {
 		return nil, err
 	}
@@ -114,18 +110,23 @@ func (u *UseCase) Due(ctx context.Context) ([]int64, error) {
 	return slices.Compact(due), nil
 }
 
-// finishedBefore matches the Broadcasts sent, failed (both final, ADR 0046) or cancelled (final
-// too, ADR 0150, frozen like them by ADR 0151) before cutoff and not pruned yet. Each is counted
-// from the moment it took its final state, never from when it was created or started sending.
-func finishedBefore(cutoff time.Time) predicate.Broadcast {
-	return broadcast.And(
-		broadcast.Or(
-			broadcast.And(broadcast.StatusEQ(broadcast.StatusSent), broadcast.SentAtLT(cutoff)),
-			broadcast.And(broadcast.StatusEQ(broadcast.StatusFailed), broadcast.FailedAtLT(cutoff)),
-			broadcast.And(broadcast.StatusEQ(broadcast.StatusCancelled), broadcast.CancelledAtLT(cutoff)),
-		),
-		broadcast.Not(broadcast.HasFiguresWith(broadcastfigure.PrunedAtNotNil())),
-	)
+// kindPrune is how a run prunes the Outbound messages of one kind no Broadcast frees: keep, when
+// set, counts each batch into the figures it made in the transaction that deletes it, and into is
+// where Pruned reports how many went.
+type kindPrune struct {
+	kind outboundmessage.Kind
+	keep func(context.Context, *ent.Scoped, []*ent.OutboundMessage) error
+	into func(*Pruned) *int
+}
+
+// byKind is the kinds a run prunes by kind, in its order: an Automation's messages are counted
+// into its figures as they go, and a Transactional or confirmation message just goes.
+func (u *UseCase) byKind() []kindPrune {
+	return []kindPrune{
+		{outboundmessage.KindAutomation, u.automations.AddPruned, func(p *Pruned) *int { return &p.Automation }},
+		{outboundmessage.KindTransactional, nil, func(p *Pruned) *int { return &p.Transactional }},
+		{outboundmessage.KindConfirmation, nil, func(p *Pruned) *int { return &p.Confirmation }},
+	}
 }
 
 // Prune works the Workspace's messages past the window, at most budget batches, and returns how
@@ -135,8 +136,7 @@ func (u *UseCase) Prune(ctx context.Context, workspaceID int64, budget int) (Pru
 	if u.retention <= 0 {
 		return p, nil
 	}
-	r := run{UseCase: u, s: u.client.Scoped(workspaceID), now: u.now(), budget: budget}
-	r.cutoff = r.now.Add(-u.retention)
+	r := run{UseCase: u, s: u.client.Scoped(workspaceID), cutoff: u.now().Add(-u.retention), budget: budget}
 	var err error
 	if p.TestReceipts, err = r.testReceipts(ctx); err != nil {
 		return p, fmt.Errorf("prune test send receipts: %w", err)
@@ -144,14 +144,10 @@ func (u *UseCase) Prune(ctx context.Context, workspaceID int64, budget int) (Pru
 	if p.Broadcast, err = r.broadcasts(ctx); err != nil {
 		return p, fmt.Errorf("prune finished broadcasts: %w", err)
 	}
-	if p.Automation, err = r.kind(ctx, outboundmessage.KindAutomation, u.automations.AddPruned); err != nil {
-		return p, fmt.Errorf("prune automation messages: %w", err)
-	}
-	if p.Transactional, err = r.kind(ctx, outboundmessage.KindTransactional, nil); err != nil {
-		return p, fmt.Errorf("prune transactional messages: %w", err)
-	}
-	if p.Confirmation, err = r.kind(ctx, outboundmessage.KindConfirmation, nil); err != nil {
-		return p, fmt.Errorf("prune confirmation messages: %w", err)
+	for _, k := range u.byKind() {
+		if *k.into(&p), err = r.kind(ctx, k.kind, k.keep); err != nil {
+			return p, fmt.Errorf("prune %s messages: %w", k.kind, err)
+		}
 	}
 	p.More = r.exhausted
 	return p, nil
@@ -161,9 +157,9 @@ func (u *UseCase) Prune(ctx context.Context, workspaceID int64, budget int) (Pru
 type run struct {
 	*UseCase
 
-	s           *ent.Scoped
-	now, cutoff time.Time
-	budget      int
+	s      *ent.Scoped
+	cutoff time.Time
+	budget int
 	// exhausted is set once the budget refused a batch: work may be left for the next run. A run
 	// whose every kind found its work done before the budget ran out leaves it false.
 	exhausted bool
@@ -181,7 +177,7 @@ func (r *run) spend() bool {
 
 // broadcasts freezes and deletes the Workspace's finished Broadcasts not pruned yet.
 func (r *run) broadcasts(ctx context.Context) (int, error) {
-	finished, err := r.s.Broadcast().QueryWithArchived().Where(finishedBefore(r.cutoff)).IDs(ctx)
+	finished, err := r.unchecked.Finished(ctx, r.s, r.cutoff)
 	if err != nil {
 		return 0, err
 	}
@@ -202,15 +198,18 @@ func (r *run) broadcasts(ctx context.Context) (int, error) {
 }
 
 // broadcast freezes one finished Broadcast's figures, deletes its recipients each with its
-// messages, then the messages left, and marks it pruned once nothing is.
+// messages, then the messages left, and marks it pruned once nothing is. A spent budget stops it
+// before the mark: the next run deletes what is left, and only then marks it.
 func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 	if err := r.unchecked.Freeze(ctx, r.s, id); err != nil {
 		return 0, err
 	}
+	// The recipients are taken a batch at a time and their batch ends the drain when it is short,
+	// but what the Broadcast reports is the messages that went with them.
 	var total int
-	for {
+	_, err := drain.Batches(r.batch, func() (int, error) {
 		if !r.spend() {
-			return total, nil
+			return 0, nil // a spent budget ends the drain as a short batch does
 		}
 		var ids []int64
 		var deleted int
@@ -230,16 +229,17 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 			return r.unchecked.DeleteRecipients(ctx, ts, ids)
 		})
 		if err != nil {
-			return total, err
+			return 0, err
 		}
 		total += deleted
-		if len(ids) < r.batch {
-			break
-		}
+		return len(ids), nil
+	})
+	if err != nil || r.exhausted {
+		return total, err
 	}
-	for {
+	left, err := drain.Batches(r.batch, func() (int, error) {
 		if !r.spend() {
-			return total, nil
+			return 0, nil // a spent budget ends the drain as a short batch does
 		}
 		var n int
 		err := r.bus.WithinAuditTx(ctx, r.s, func(ts *ent.Scoped) error {
@@ -250,23 +250,23 @@ func (r *run) broadcast(ctx context.Context, id int64) (int, error) {
 			n = len(msgs)
 			return r.markMachineOpens(ctx, ts, id, msgs)
 		})
-		if err != nil {
-			return total, err
-		}
-		total += n
-		if n < r.batch {
-			break
-		}
+		return n, err
+	})
+	total += left
+	if err != nil || r.exhausted {
+		return total, err
 	}
 	return total, r.unchecked.Pruned(ctx, r.s, id)
 }
 
-// kind deletes the Workspace's messages of the kind created before the cutoff that have left
-// pending, a batch to a transaction; keep, when set, counts each batch in the transaction that
-// deletes it.
+// kind deletes the Workspace's messages of the kind expired before the cutoff
+// (outboundmessagesunchecked.Expired), a batch to a transaction; keep, when set, counts each batch
+// in the transaction that deletes it.
 func (r *run) kind(ctx context.Context, kind outboundmessage.Kind, keep func(context.Context, *ent.Scoped, []*ent.OutboundMessage) error) (int, error) {
-	var total int
-	for r.spend() {
+	return drain.Batches(r.batch, func() (int, error) {
+		if !r.spend() {
+			return 0, nil // a spent budget ends the kind as a short batch does
+		}
 		var taken []*ent.OutboundMessage
 		err := r.bus.WithinAuditTx(ctx, r.s, func(ts *ent.Scoped) error {
 			var err error
@@ -275,15 +275,8 @@ func (r *run) kind(ctx context.Context, kind outboundmessage.Kind, keep func(con
 			}
 			return keep(ctx, ts, taken)
 		})
-		if err != nil {
-			return total, err
-		}
-		total += len(taken)
-		if len(taken) < r.batch {
-			break
-		}
-	}
-	return total, nil
+		return len(taken), err
+	})
 }
 
 // testReceipts uses the message retention window for the callback references Test sends leave.
@@ -291,8 +284,7 @@ func (r *run) kind(ctx context.Context, kind outboundmessage.Kind, keep func(con
 func (r *run) testReceipts(ctx context.Context) (int, error) {
 	total := 0
 	for {
-		ids, err := r.s.TestSendReceipt().Query().Where(testsendreceipt.CreatedAtLT(r.cutoff)).
-			Order(testsendreceipt.ByCreatedAt()).Limit(r.batch).IDs(ctx)
+		ids, err := r.messages.ExpiredTestReceipts(ctx, r.s, r.cutoff, r.batch)
 		if err != nil || len(ids) == 0 {
 			return total, err
 		}

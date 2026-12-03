@@ -4,8 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
-	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 )
 
@@ -45,7 +43,7 @@ func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, w Window) ([]
 	if err != nil {
 		return nil, err
 	}
-	names, err := ownerNames(ctx, s, rows)
+	names, err := m.ownerNames(ctx, s, rows)
 	if err != nil {
 		return nil, err
 	}
@@ -69,9 +67,9 @@ type ownerKey struct {
 	id   int64
 }
 
-// ownerNames reads the names of the Broadcasts and Automations the clicks name, archived ones
-// too: clicks are history (ADR 0099).
-func ownerNames(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]string, error) {
+// ownerNames reads the names of the Broadcasts and Automations the clicks name from their owners,
+// archived ones too: clicks are history (ADR 0099). An owner the Workspace no longer has is no key.
+func (m *UseCase) ownerNames(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]string, error) {
 	if len(rows) == 0 {
 		return nil, nil
 	}
@@ -83,22 +81,20 @@ func ownerNames(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks
 			automationIDs = append(automationIDs, r.ID)
 		}
 	}
+	broadcasts, err := m.broadcasts.ByIDs(ctx, s, broadcastIDs)
+	if err != nil {
+		return nil, err
+	}
+	automations, err := m.automations.ByIDs(ctx, s, automationIDs)
+	if err != nil {
+		return nil, err
+	}
 	names := map[ownerKey]string{}
-	broadcasts, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(broadcastIDs...)).
-		Select(broadcast.FieldID, broadcast.FieldName).All(ctx)
-	if err != nil {
-		return nil, err
+	for id, b := range broadcasts {
+		names[ownerKey{OwnerBroadcast, id}] = b.Name
 	}
-	for _, b := range broadcasts {
-		names[ownerKey{OwnerBroadcast, b.ID}] = b.Name
-	}
-	automations, err := s.Automation().QueryWithArchived().Where(automation.IDIn(automationIDs...)).
-		Select(automation.FieldID, automation.FieldName).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	for _, a := range automations {
-		names[ownerKey{OwnerAutomation, a.ID}] = a.Name
+	for id, a := range automations {
+		names[ownerKey{OwnerAutomation, id}] = a.Name
 	}
 	return names, nil
 }

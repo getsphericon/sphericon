@@ -348,7 +348,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   package) carries `// raw sql: <why ent cannot express it>` on the line above it or its statement,
   or trailing. The advisory lock and the Postgres version are written once, in
   `internal/infra/postgres` (`LockTx`, `ServerMajor`); call those. A filtered count is
-  `aggregates.CountTrue` or `CountEQ`.
+  `aggregates.CountTrue` or `CountEQ`, or `CountMatching` over an ent predicate, so one statement
+  counts several cuts of the same rows.
 - **Plain tables only: no database functions, triggers, stored procedures, views or CHECK
   constraints.** The schema is tables, columns, keys (primary, unique, foreign), `NOT NULL` and
   indexes. A rule about a column's values (an enum's set, a normalised form, which columns a kind

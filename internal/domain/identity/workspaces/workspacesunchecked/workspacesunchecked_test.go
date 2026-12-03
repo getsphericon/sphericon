@@ -18,8 +18,10 @@ import (
 // erasedAt is the moment the tombstone tests erase at.
 var erasedAt = time.Date(2026, time.October, 19, 12, 0, 0, 0, time.UTC)
 
-// unchecked runs the moves at erasedAt.
-var unchecked = workspacesunchecked.New(func() time.Time { return erasedAt })
+// unchecked runs the moves of env at erasedAt.
+func unchecked(env *testhelper.TestEnv) *workspacesunchecked.Module {
+	return workspacesunchecked.New(env.Bus, func() time.Time { return erasedAt })
+}
 
 // deletedAgo puts Initech into deletion, deleted ago before erasedAt.
 func deletedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) {
@@ -33,7 +35,7 @@ func tombstone(t *testing.T, env *testhelper.TestEnv) (bool, error) {
 	var erased bool
 	var err error
 	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		erased, err = unchecked.TombstoneIn(t.Context(), tx, fixtures.InitechID)
+		erased, err = unchecked(env).TombstoneIn(t.Context(), tx, fixtures.InitechID)
 		return nil
 	})
 	require.NoError(t, txErr)
@@ -63,7 +65,7 @@ func TestTombstoneInFinishesAWorkspaceRestoredFirstAsANoOp(t *testing.T) {
 	env := testhelper.Setup(t)
 	deletedAgo(t, env, 24*time.Hour)
 	require.NoError(t, env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
-		_, err := unchecked.RestoreIn(t.Context(), tx, fixtures.InitechID)
+		_, err := unchecked(env).RestoreIn(t.Context(), tx, fixtures.InitechID, events.CLIStaff())
 		return err
 	}))
 	before := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
@@ -118,7 +120,7 @@ func switchAcme(t *testing.T, env *testhelper.TestEnv, on bool) workspacesunchec
 	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID).As(ent.Actor{Kind: ent.ActorUser, ID: "owner"}, nil),
 		func(ts *ent.Scoped, _ events.Publisher) error {
 			var err error
-			switched, err = unchecked.SwitchConfirmedOptInIn(t.Context(), ts, workspacesunchecked.SwitchConfirmedOptInInput{On: on, Recorded: 3})
+			switched, err = unchecked(env).SwitchConfirmedOptInIn(t.Context(), ts, workspacesunchecked.SwitchConfirmedOptInInput{On: on, Recorded: 3})
 			return err
 		})
 	require.NoError(t, err)
