@@ -490,6 +490,10 @@ func literals(fields map[string]json.RawMessage, of []kind) (map[string]string, 
 		if !ok {
 			continue
 		}
+		// A text's default is the empty input (ADR 0203), which bounds nothing and has no constant.
+		if k.keyword == "default" && strings.HasPrefix(string(v), `"`) {
+			continue
+		}
 		lit, err := literal(k.keyword, v)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", k.keyword, err)

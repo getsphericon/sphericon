@@ -15,7 +15,7 @@ const (
 )
 
 // EmailAddress is a stored email address.
-// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail.
+// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email.
 const (
 	EmailAddressMaxLength = 320
 )
@@ -104,6 +104,12 @@ const (
 	LocaleTagPattern   = `^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$`
 )
 
+// ContactLocale is a Contact's locale as the console writes it, ” for none (ADR 0203); its form is LocaleTagPattern.
+// From site SiteCreateContactInput.locale, site SiteUpdateContactInput.locale.
+const (
+	ContactLocaleMaxLength = 35
+)
+
 // CountryCode is an ISO 3166-1 alpha-2 country code, a Contact's country.
 // From site CountryCode.
 const (
@@ -154,6 +160,12 @@ const (
 const (
 	ImageURLMaxLength = 2048
 	ImageURLPattern   = `^https://\S+$`
+)
+
+// ContactAvatar is a Contact's avatar URL as the console writes it, ” for none (ADR 0203); its form is ImageURLPattern.
+// From site SiteCreateContactInput.avatar, site SiteUpdateContactInput.avatar.
+const (
+	ContactAvatarMaxLength = 2048
 )
 
 // BrandKitLogoURL is the URL of a Brand kit's logo.
@@ -540,6 +552,7 @@ var Owners = map[string][]string{
 	"ContactCityMaxLength":                  {"Contact"},
 	"LocaleTagMaxLength":                    {"Contact"},
 	"LocaleTagPattern":                      {"Contact"},
+	"ContactLocaleMaxLength":                {"Contact"},
 	"CountryCodePattern":                    {"Contact", "FrequencyCap", "SendingWindow"},
 	"FrequencyCapMaxMessagesMin":            {"FrequencyCap"},
 	"FrequencyCapMaxMessagesMax":            {"FrequencyCap"},
@@ -552,6 +565,7 @@ var Owners = map[string][]string{
 	"SendingWindowHoursMaxItems":            {"SendingWindow"},
 	"ImageURLMaxLength":                     {"Contact"},
 	"ImageURLPattern":                       {"Contact"},
+	"ContactAvatarMaxLength":                {"Contact"},
 	"BrandKitLogoURLMaxLength":              {"BrandKit"},
 	"BrandKitWebsiteURLMaxLength":           {"BrandKit"},
 	"BrandKitButtonRadiusMin":               {"BrandKit"},
