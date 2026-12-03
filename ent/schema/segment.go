@@ -1,13 +1,22 @@
 package schema
 
 import (
+	"encoding/json"
+
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 )
+
+// emptyConditionSQL is the empty Condition (conditiontree.Empty) as the default a column gives a
+// row written without one: the group with no tests, which matches every Contact.
+var emptyConditionSQL = string(lo.Must(json.Marshal(conditiontree.Empty())))
 
 // Segment is a named Condition on Contacts (ADR 0016). Its name and Condition are Authored: who
 // changes them is kept in SegmentAuthor, every author since it was made, since nothing approves a
@@ -18,10 +27,7 @@ type Segment struct {
 
 func (Segment) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "segments", Checks: map[string]string{
-			"segments_condition_check":         conditionCheck("condition"),
-			"segments_condition_entries_check": conditionEntriesCheck("condition"),
-		}},
+		entsql.Annotation{Table: "segments"},
 		Audited{Action: "segment", NameField: NameColumn},
 	}
 }

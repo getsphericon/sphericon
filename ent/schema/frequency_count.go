@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -22,7 +23,7 @@ type FrequencyCount struct {
 }
 
 func (FrequencyCount) Annotations() []schema.Annotation {
-	return []schema.Annotation{TableWithEnumChecks("frequency_counts", FrequencyCount{}.Fields())}
+	return []schema.Annotation{entsql.Annotation{Table: "frequency_counts"}}
 }
 
 func (FrequencyCount) Mixin() []ent.Mixin {

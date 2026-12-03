@@ -37,12 +37,3 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, next)
 }
-
-// Even a write outside the settings cannot store a country with a whitespace-only first line.
-func TestTheDatabaseRefusesABlankPostalAddressLine(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the CHECK on the stored address is the operation under test.
-	err := env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetPostalLine1(" \t\n").Exec(t.Context())
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "a constraint refuses it: %v", err)
-}

@@ -14,10 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 )
 
-// Whatever Normalize accepts, it returns in Pattern, the form the database checks, and reading its
-// own output again changes nothing.
-func TestNormalizeReturnsThePattern(t *testing.T) {
-	pattern := regexp.MustCompile(domainname.Pattern)
+// Whatever Normalize accepts, it returns as lower-case ASCII labels of letters, digits and hyphens
+// (a punycode label included), at least two of them, joined by single dots and with no dot at the
+// end, and reading its own output again changes nothing.
+func TestNormalizeReturnsLowerCaseASCIILabels(t *testing.T) {
+	pattern := regexp.MustCompile(`^[a-z0-9-]+(\.[a-z0-9-]+)+$`)
 	label := rapid.StringMatching(`[A-Za-z0-9äöüßé_-]{0,12}`)
 	rapid.Check(t, func(t *rapid.T) {
 		labels := rapid.SliceOfN(label, 1, 4).Draw(t, "labels")

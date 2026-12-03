@@ -29,13 +29,13 @@ about a hosted offering.
 - **Nothing keeps a person's address or client past need.** An Audit entry names a person by the
   name they gave: a User or Membership target by the User's name, an Invitation target by nothing,
   since its only name is the address (`events.AuditEntry.TargetName`). Acceptance clears an
-  Invitation's address with the `accepted_at` latch, and a CHECK keeps an accepted row without one:
-  the Membership and the Audit entry are what remain of the offer. An entry's client address and user
-  agent are cleared once older than 90 days (`auditlogretention.ClientWindow`), licensed or not and
-  whatever the Workspace's retention: the one change an entry takes after it is written. Before
-  this, the address survived a deleted User in three Audit actions and every accepted Invitation, and
-  the client details stayed for ever in a Workspace with no retention window; the migration that
-  brought the rule cleared the addresses those entries and Invitations already held.
+  Invitation's address with the `accepted_at` latch: the Membership and the Audit entry are what
+  remain of the offer. An entry's client address and user agent are cleared once older than 90 days
+  (`auditlogretention.ClientWindow`), licensed or not and whatever the Workspace's retention: the
+  one change an entry takes after it is written. Before this, the address survived a deleted User in
+  three Audit actions and every accepted Invitation, and the client details stayed for ever in a
+  Workspace with no retention window; the migration that brought the rule cleared the addresses
+  those entries and Invitations already held.
 - **A pending Invitation outlives its sender.** `invited_by` is cleared, and any Owner can still
   revoke it.
 - **The scope ends at the User.** Contacts keep their own Erasure (ADR 0021) and Staff members are

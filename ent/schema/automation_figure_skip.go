@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -19,7 +20,7 @@ type AutomationFigureSkip struct {
 }
 
 func (AutomationFigureSkip) Annotations() []schema.Annotation {
-	return []schema.Annotation{TableWithEnumChecks("automation_figure_skips", AutomationFigureSkip{}.Fields())}
+	return []schema.Annotation{entsql.Annotation{Table: "automation_figure_skips"}}
 }
 
 func (AutomationFigureSkip) Mixin() []ent.Mixin {

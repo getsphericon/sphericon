@@ -11,7 +11,7 @@ import (
 )
 
 // Order is every member of a closed enum with its place in the order the enum lists them: the
-// order of an ent enum column's values, of a check constraint's arms, of a report's counts. The
+// order of an ent enum column's values, of a report's counts. The
 // places are distinct; members that shared one would follow each other by value.
 type Order[T ~string] map[T]int
 

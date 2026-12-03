@@ -15,15 +15,9 @@ type Order struct {
 	ent.Schema
 }
 
-// Annotations checks the credit (at most one of the Broadcast and the Automation, and the click time
-// and the clicked message exactly when one is set) and the currency's form.
 func (Order) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithFormatCheck(entsql.Annotation{Table: "orders", Checks: map[string]string{
-			"orders_credit_check": "(broadcast_id IS NULL OR automation_id IS NULL) AND " +
-				"(credited_click_at IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL) AND " +
-				"(credited_message_id IS NULL) = (broadcast_id IS NULL AND automation_id IS NULL)",
-		}}, "currency", currencyPattern),
+		entsql.Annotation{Table: "orders"},
 	}
 }
 
@@ -127,7 +121,7 @@ type OrderMovement struct {
 
 func (OrderMovement) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("order_movements", OrderMovement{}.Fields()),
+		entsql.Annotation{Table: "order_movements"},
 	}
 }
 
@@ -208,7 +202,7 @@ type HeldOrderEvent struct {
 
 func (HeldOrderEvent) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("held_order_events", HeldOrderEvent{}.Fields()),
+		entsql.Annotation{Table: "held_order_events"},
 	}
 }
 

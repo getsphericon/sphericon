@@ -20,7 +20,7 @@ func TestASegmentWhoseStoredConditionDoesNotDecodeFailsTheRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	var broken conditiontree.Segment
 	require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[{"kind":"nope"}]}`), &broken))
-	// test writes: a row no write path makes, which only the database's CHECK of entries lets by.
+	// test writes: a row no write path makes.
 	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Segment().UpdateOneID(fixtures.SegmentActiveID).SetCondition(broken).Exec(t.Context()))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 

@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -19,7 +20,7 @@ type IntegrationProviderState struct {
 
 func (IntegrationProviderState) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("integration_provider_state", IntegrationProviderState{}.Fields()),
+		entsql.Annotation{Table: "integration_provider_state"},
 	}
 }
 

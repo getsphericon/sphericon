@@ -90,17 +90,18 @@ or `AGENTS.md`.
       edits, the latest observation). A state with another name declares it too. A change to an
       archived row is an update conditioned on its not being archived, and a miss is the module's
       "archived" refusal; a lock is taken only where Live use needs it.
-8. **The database holds declarative invariants and no logic.** Constraints, keys, checks and indexes
-   yes; functions, triggers and views no. Logic that runs on every write lives in Go. Every reference
-   to a row is a foreign key with an explicit `ON DELETE` (`SET NULL` for a fact that outlives its
-   target, `CASCADE` for a row that dies with it). A reference without a key is allowed only for a
-   tombstone or a snapshot, with the reason written at the field.
+8. **The database holds keys and indexes, and no logic.** Primary, unique and foreign keys, `NOT NULL`
+   and indexes yes; CHECK constraints, functions, triggers and views no. A rule about a column's
+   values and logic that runs on every write live in Go. Every reference to a row is a foreign key
+   with an explicit `ON DELETE` (`SET NULL` for a fact that outlives its target, `CASCADE` for a row
+   that dies with it). A reference without a key is allowed only for a tombstone or a snapshot, with
+   the reason written at the field.
    A violation is read by its class (ADR 0106). The owner of a table declares each of its unique
    constraints, by exact name, beside the writes: a refusal (its exported `Conflict` sentinel) or a
    fault with the reason no client can break it (`db.Declare`, `db.Refusal`, `db.Fault`). A write
    that may be refused runs through `Constraints.Write`, which reads the violation and holds a
    savepoint so the caller's transaction stays usable; no module inspects `pgconn` or
-   `ent.IsConstraintError`. A foreign key or CHECK violation is a fault, never caught. A write that is
+   `ent.IsConstraintError`. A foreign key violation is a fault, never caught. A write that is
    done when the row is already there says so in SQL (`ON CONFLICT ... DO NOTHING`), and no read
    before an insert looks for a duplicate: the constraint is the one check. A test in `internal/app`
    holds the declarations to the schema and to the owners of the tables.

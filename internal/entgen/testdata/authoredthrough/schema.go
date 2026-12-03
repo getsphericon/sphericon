@@ -58,10 +58,6 @@ func (ThingAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{schema.TimeMixin{}, schema.WorkspaceMixin{Ref: "thing_authors"}, schema.AuthorMixin{Of: Thing.Type}}
 }
 
-func (ThingAuthor) Annotations() []entschema.Annotation {
-	return []entschema.Annotation{schema.AuthorTable("thing_authors")}
-}
-
 // Part is authored through its Thing.
 type Part struct{ ent.Schema }
 

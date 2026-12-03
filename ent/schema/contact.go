@@ -8,9 +8,6 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
-
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
 )
 
 type Contact struct {
@@ -18,11 +15,8 @@ type Contact struct {
 }
 
 func (Contact) Annotations() []schema.Annotation {
-	table := WithLowerCheck(TableWithEnumChecks("contacts", Contact{}.Fields()), "email")
-	table = WithFormatCheck(table, "phone", phone.E164Pattern)
-	table = WithFormatCheck(table, "country", bounds.CountryCodePattern)
 	return []schema.Annotation{
-		table,
+		entsql.Annotation{Table: "contacts"},
 		Audited{Action: "contact", NamesOnly: true},
 	}
 }

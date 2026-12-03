@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -17,9 +18,7 @@ type ContactImportChunk struct {
 }
 
 func (ContactImportChunk) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("contact_import_chunks", ContactImportChunk{}.Fields())
-	a.Checks["contact_import_chunks_seq_check"] = "seq >= 0"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "contact_import_chunks"}}
 }
 
 func (ContactImportChunk) Mixin() []ent.Mixin {

@@ -1,14 +1,13 @@
 package schema
 
 import (
-	"slices"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 )
@@ -25,7 +24,7 @@ type Rule struct {
 
 func (Rule) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("rules", slices.Concat(Rule{}.Fields(), VersionedMixin{}.Fields())),
+		entsql.Annotation{Table: "rules"},
 		Audited{Action: "rule", NameField: NameColumn},
 	}
 }
@@ -68,11 +67,7 @@ type RuleVersion struct {
 
 func (RuleVersion) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "rule_versions", Checks: map[string]string{
-			"rule_versions_condition_check":         conditionCheck("condition"),
-			"rule_versions_condition_entries_check": conditionEntriesCheck("condition"),
-			"rule_versions_actions_check":           jsonCheck("actions", "array"),
-		}},
+		entsql.Annotation{Table: "rule_versions"},
 		// Its definition is the Rule's content (ADR 0132): an edit of the draft records its author on
 		// the Rule.
 		AuthoredThrough{Edge: "rule"},

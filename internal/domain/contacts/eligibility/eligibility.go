@@ -26,8 +26,8 @@
 // and an opt-out of everything when the Workspace asked for it. Whether the workspace requires
 // confirmed opt-in is read inside the rule, so no caller can forget the confirmation gate.
 //
-// Stored destinations and contact.email are both in their Email case (internal/kernel/emailcase,
-// held by each column's lower-case CHECK), so the Contact-side comparison is a plain equality,
+// Stored destinations and contact.email are both in their Email case (internal/kernel/emailcase),
+// so the Contact-side comparison is a plain equality,
 // while Check puts its input in its Email case too.
 package eligibility
 

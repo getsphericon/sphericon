@@ -25,7 +25,7 @@ rules below make a jump safe without asking the Self-hoster to step through ever
   destructive finding (the `destructiveRules` table in `internal/upgradecheck`: a dropped or renamed
   column or table, a changed column type, a NOT NULL column without a default) whose commit is not
   breaking. It also fails a **blocking** finding under any title (the `blockingRules` table: an index
-  built or dropped without `CONCURRENTLY`, a UNIQUE, FOREIGN KEY or CHECK constraint added without
+  built or dropped without `CONCURRENTLY`, a UNIQUE or FOREIGN KEY constraint added without
   `NOT VALID`, `SET NOT NULL`, a volatile default), because a lock on a live table stops writes
   whether or not the Major changes. A statement the author has checked, such as a constraint on an
   empty table, carries `-- squawk-ignore <rule>` on the line before it. A migration is linted as

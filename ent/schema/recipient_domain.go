@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 
@@ -23,7 +24,7 @@ func (RecipientDomain) Mixin() []ent.Mixin {
 
 func (RecipientDomain) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(TableWithEnumChecks("recipient_domains", RecipientDomain{}.Fields()), "domain"),
+		entsql.Annotation{Table: "recipient_domains"},
 	}
 }
 

@@ -22,10 +22,7 @@ type SignupItem struct {
 }
 
 func (SignupItem) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("signup_items", SignupItem{}.Fields())
-	// Only an optional consent can stand for consent to the operator's mailings.
-	a.Checks["signup_items_mailings_consent_check"] = "NOT mailings_consent OR kind = 'optional_consent'"
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "signup_items"}}
 }
 
 func (SignupItem) Mixin() []ent.Mixin {

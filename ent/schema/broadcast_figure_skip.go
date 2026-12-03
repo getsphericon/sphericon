@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -19,7 +20,7 @@ type BroadcastFigureSkip struct {
 }
 
 func (BroadcastFigureSkip) Annotations() []schema.Annotation {
-	return []schema.Annotation{TableWithEnumChecks("broadcast_figure_skips", BroadcastFigureSkip{}.Fields())}
+	return []schema.Annotation{entsql.Annotation{Table: "broadcast_figure_skips"}}
 }
 
 func (BroadcastFigureSkip) Mixin() []ent.Mixin {

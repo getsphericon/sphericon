@@ -42,7 +42,6 @@ func TestCheckFindsEveryProblem(t *testing.T) {
 		{"versionededges", []string{"Thing versioned-live-edge", "Thing versioned-owner"}},
 		{"versionedowner", []string{"Definition versioned-owner"}},
 		{"versionedfields", []string{"Definition versioned-fields"}},
-		{"enumwithoutcheck", []string{"Unchecked.color enum-without-check", "Misnamed.shade enum-without-check"}},
 		{"givenupnotbool", []string{"Thing.label given-up-not-bool"}},
 		{"givenupwithoutdiscard", []string{"Thing.is_default given-up-without-discard"}},
 		{"uncheckedrefreason", []string{"Thing.gone_id unchecked-ref-reason"}},

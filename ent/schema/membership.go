@@ -17,7 +17,7 @@ type Membership struct {
 
 func (Membership) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		TableWithEnumChecks("memberships", Membership{}.Fields()),
+		entsql.Annotation{Table: "memberships"},
 	}
 }
 

@@ -2,6 +2,7 @@ package schema
 
 import (
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -15,7 +16,7 @@ type RuleAuthor struct {
 }
 
 func (RuleAuthor) Annotations() []schema.Annotation {
-	return []schema.Annotation{AuthorTable("rule_authors")}
+	return []schema.Annotation{entsql.Annotation{Table: "rule_authors"}}
 }
 
 func (RuleAuthor) Mixin() []ent.Mixin {

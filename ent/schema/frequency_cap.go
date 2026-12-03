@@ -1,14 +1,12 @@
 package schema
 
 import (
-	"fmt"
-
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
@@ -23,15 +21,7 @@ type FrequencyCap struct {
 }
 
 func (FrequencyCap) Annotations() []schema.Annotation {
-	a := WithFormatCheck(TableWithEnumChecks("frequency_caps", FrequencyCap{}.Fields()), "country", bounds.CountryCodePattern)
-	// A country takes a cap of its own only on a phone Channel, by the number's country.
-	a.Checks["frequency_caps_country_check"] = "country IS NULL OR channel = 'sms'"
-	// A cap is a maximum over a period; a row without one removes the cap, and has no period.
-	a.Checks["frequency_caps_cap_check"] = "(max_messages IS NULL) = (period_minutes IS NULL)"
-	a.Checks["frequency_caps_max_messages_check"] = fmt.Sprintf("max_messages >= %d", bounds.FrequencyCapMaxMessagesMin)
-	// A rolling period of one minute to seven days: the count of a Destination is kept no longer.
-	a.Checks["frequency_caps_period_minutes_check"] = fmt.Sprintf("period_minutes BETWEEN %d AND %d", bounds.FrequencyCapPeriodMinutesMin, bounds.FrequencyCapPeriodMinutesMax)
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "frequency_caps"}}
 }
 
 func (FrequencyCap) Mixin() []ent.Mixin {

@@ -21,8 +21,7 @@ Contact, and a missing one is nil, meaning none. Nothing queries inside these co
   re-encoding goes.
 - **An empty Condition is an empty group, never `''`.** A Condition with no tests, the group
   `condition.Parse` already returns for `''`, matches every Contact; nil means there is no Condition, as
-  on a Broadcast to all Contacts (ADR 0149). The check becomes the document's JSON type (an object or an
-  array).
+  on a Broadcast to all Contacts (ADR 0149).
 - **Secret rotation is a compare-and-swap on the revision.** It reads the row, re-encrypts the secrets in
   the value and writes it on condition that the revision it read still stands (ADR 0119), trying again
   on a miss. The columns stay `Sensitive`.

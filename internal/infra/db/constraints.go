@@ -101,8 +101,8 @@ type Savepointer interface {
 // Write runs write on the handle it writes through, under a savepoint when that handle is bound to
 // a transaction, so a refused write leaves the caller's transaction usable whoever opened it. The
 // error of the write is read against the declarations: a unique or exclusion violation of a
-// constraint declared a refusal is that refusal; any other error, a fault's or a foreign key's or
-// a CHECK's violation included, is returned unchanged.
+// constraint declared a refusal is that refusal; any other error, a fault's or a foreign key's
+// violation included, is returned unchanged.
 func (cs Constraints) Write(ctx context.Context, on Savepointer, write func() error) error {
 	return cs.read(on.Savepoint(ctx, write))
 }

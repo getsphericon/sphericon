@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -33,18 +32,4 @@ func TestAFinalReportStampsNothingOnATextThatWasNotSent(t *testing.T) {
 			assert.Nil(t, got.UndeliveredCode)
 		})
 	}
-}
-
-// A message's final report is delivered or undelivered, never both: the table refuses the second,
-// whoever writes it.
-func TestTheDatabaseRefusesAMessageBothDeliveredAndUndelivered(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	err := testhelper.Module[*outboundmessages.Module](env).StampFinal(t.Context(), s, fixtures.OutboundTexterSmsID, outboundmessages.StampFinalInput{Result: outboundmessages.ResultDelivered, At: time.Now()})
-	require.NoError(t, err)
-
-	err = env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundTexterSmsID).SetUndeliveredAt(time.Now()).Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsConstraintError(err), "got %v", err)
 }

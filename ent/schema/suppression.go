@@ -27,7 +27,7 @@ type Suppression struct {
 
 func (Suppression) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		WithLowerCheck(TableWithEnumChecks("suppressions", Suppression{}.Fields()), "destination"),
+		entsql.Annotation{Table: "suppressions"},
 	}
 }
 

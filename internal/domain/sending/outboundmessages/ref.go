@@ -10,7 +10,7 @@ import (
 // Ref is the surface record a message is sent for, and through it the message's kind and its mode
 // of Send-eligibility: a BroadcastRef, an AutomationRef, a TransactionalRef or a ConfirmationRef.
 // The kind is never given apart from the record, so a message cannot claim one surface and point at
-// another's; the database checks the same rule (outbound_messages_provenance_check). Nor is the mode:
+// another's. Nor is the mode:
 // a new kind of message names its own, or it does not compile (ADR 0013).
 type Ref interface {
 	Kind() outboundmessage.Kind

@@ -1,7 +1,7 @@
 // Package emailcase keeps the Email case (GLOSSARY "Email case"): every stored address is trimmed
 // and lower-cased, so one address is one row whatever case it was typed in, and it matches the same
 // address wherever it is stored. Every owner of an address column calls Of on each write and on each
-// lookup by address (ADR 0107); the column's lower-case CHECK fails a write that skipped it.
+// lookup by address (ADR 0107).
 package emailcase
 
 import "strings"

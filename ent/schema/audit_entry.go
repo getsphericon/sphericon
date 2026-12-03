@@ -20,25 +20,8 @@ type AuditEntry struct {
 }
 
 func (AuditEntry) Annotations() []schema.Annotation {
-	a := TableWithEnumChecks("audit_entries", AuditEntry{}.Fields())
-	a.Checks["audit_entries_credential_check"] = credentialCheck
-	return []schema.Annotation{a}
+	return []schema.Annotation{entsql.Annotation{Table: "audit_entries"}}
 }
-
-// credentialColumns are the columns each credential kind of an entry keeps: a token its id and
-// name, a Connection also its client's name and, when it has one, its host. A session keeps none.
-var credentialColumns = []variant{
-	{value: "session"},
-	{value: "personal_token", required: []string{"credential_token_id", "credential_token_name"}},
-	{value: "connection", required: []string{"credential_token_id", "credential_token_name", "credential_client_name"}, optional: []string{"credential_client_host"}},
-	{value: "api_token", required: []string{"credential_token_id", "credential_token_name"}},
-}
-
-// credentialCheck holds an entry with no credential to none of the credential columns, and one with
-// a credential to the columns of its kind.
-var credentialCheck = "(credential_kind IS NULL AND credential_token_id IS NULL AND credential_token_name IS NULL" +
-	" AND credential_client_name IS NULL AND credential_client_host IS NULL) OR (credential_kind IS NOT NULL AND (" +
-	variantCheck("credential_kind", credentialColumns) + "))"
 
 func (AuditEntry) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "audit_entries"}}
@@ -77,7 +60,8 @@ func (AuditEntry) Fields() []ent.Field {
 		// The credential the actor acted with (ADR 0132), so the log tells an agent from a person
 		// without parsing a name: the User's own session, a Personal token or a Connection of theirs
 		// (actor_kind user), or the Workspace's API token. Absent for the system, Staff, a Service
-		// credential and a job acting for a User; credentialColumns says which columns each kind owns.
+		// credential and a job acting for a User. A token keeps its id and name, a Connection also
+		// its client's name and, when it has one, its host; a session keeps none.
 		field.Enum("credential_kind").
 			Values("session", "personal_token", "connection", "api_token").
 			Optional().
