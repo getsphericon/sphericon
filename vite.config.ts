@@ -141,8 +141,15 @@ export default defineConfig({
         // too) refuses @vitejs/plugin-react 6.3's /@react-refresh on the first load.
         fs: { allow: [] },
         // Worktrees are full repo copies and `test:cover` rewrites coverage/ (HTML files
-        // Vite treats as pages): watching either triggers spurious full reloads.
-        watch: { ignored: ['**/.worktrees/**', '**/.claude/worktrees/**', '**/coverage/**'] },
+        // Vite treats as pages): watching either triggers spurious full reloads. The patterns are
+        // matched against absolute paths, so they start at this checkout's root: a bare
+        // `**/.worktrees/**` also matches every file of a linked worktree, which lives under the
+        // primary checkout's .worktrees/, and its dev server then sees none of its own edits.
+        watch: {
+          ignored: ['.worktrees', '.claude/worktrees', 'coverage'].map(
+            (dir) => `${import.meta.dirname}/${dir}/**`,
+          ),
+        },
         // The primary checkout is sphericon.localhost, a linked worktree <dir>.sphericon.localhost.
         allowedHosts: ['.sphericon.localhost'],
         // HMR runs through Caddy's HTTPS origin, so the client connects over wss to the
