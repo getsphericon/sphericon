@@ -75,7 +75,7 @@ interface PageHeaderSlots {
 // A server-paged mantine-datatable over a generated list query: owns the page, the load
 // states and the error alert, so a list page only describes its columns. The page lives in the
 // route's `page` search param, so it is linkable and Back returns to it; a link that changes the
-// list (a filter, the archived view) leaves the param out and lands on the first page.
+// list (a filter, the archived view) sets the first page, which the route leaves out of the URL.
 export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
   collection,
   pageHeader,

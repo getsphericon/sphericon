@@ -39,14 +39,14 @@ export function SegmentsListPage() {
     errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
   })
   const listSearch = segmentsRoute.useSearch()
-  const { archived = false, search } = listSearch
+  const { archived, search } = listSearch
   const routeNavigate = segmentsRoute.useNavigate()
   const textFilter = useTableSearch(
     search,
     t(($) => $.table.searchName),
     (value) =>
       void routeNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
       }),
   )
@@ -83,7 +83,7 @@ export function SegmentsListPage() {
               archived={archived}
               onChange={(next) =>
                 void routeNavigate({
-                  search: (prev) => ({ ...prev, archived: next || undefined, page: undefined }),
+                  search: (prev) => ({ ...prev, archived: next, page: 1 }),
                   replace: true,
                 })
               }

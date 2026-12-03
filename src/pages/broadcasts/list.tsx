@@ -50,12 +50,12 @@ export function BroadcastsListPage() {
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const search = broadcastsRoute.useSearch()
-  const { archived = false, name, channel, status } = search
+  const { archived, name, channel, status } = search
   const routeNavigate = broadcastsRoute.useNavigate()
   // The filters a change keeps; a change starts again from the first page.
   const changeFilter = (patch: Partial<ReturnType<typeof broadcastsRoute.useSearch>>) =>
     void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
     })
   const textFilter = useTableSearch(
@@ -128,7 +128,7 @@ export function BroadcastsListPage() {
           view: (
             <ArchiveViewControl
               archived={archived}
-              onChange={(next) => changeFilter({ archived: next || undefined })}
+              onChange={(next) => changeFilter({ archived: next })}
             />
           ),
           toolbar: <ActiveTableFilters filters={activeFilters} />,

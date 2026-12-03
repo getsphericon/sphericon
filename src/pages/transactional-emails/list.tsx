@@ -40,7 +40,7 @@ export function TransactionalEmailsListPage() {
 
   const changeFilter = (patch: Partial<ReturnType<typeof transactionalEmailsRoute.useSearch>>) =>
     void pageNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
     })
   const textFilter = useTableSearch(

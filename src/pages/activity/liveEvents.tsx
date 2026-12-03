@@ -23,7 +23,7 @@ export function LiveEventsPage() {
   const navigate = Route.useNavigate()
   const [live, setLive] = useState(true)
   const update = (values: Partial<typeof filters>) =>
-    void navigate({ search: (prev) => ({ ...prev, page: undefined, ...values }), replace: true })
+    void navigate({ search: (prev) => ({ ...prev, page: 1, ...values }), replace: true })
   const result = useQuery({
     ...listOptions(workspaceId, filters),
     refetchInterval: live ? 5000 : false,
@@ -85,7 +85,7 @@ export function LiveEventsPage() {
         <DataTable
           records={items}
           fetching={result.isFetching}
-          page={filters.page ?? 1}
+          page={filters.page}
           totalRecords={totalItems ?? 0}
           recordsPerPage={pageSize}
           onPageChange={(page) => update({ page })}
@@ -149,7 +149,7 @@ function listOptions(workspaceId: string, filters: ReturnType<typeof Route.useSe
   return siteLiveEventsListOptions({
     path: { workspaceId },
     query: {
-      page: filters.page ?? 1,
+      page: filters.page,
       ...(filters.action && { action: filters.action }),
       ...(filters.identifier && { identifier: filters.identifier }),
       ...(filters.source && { source: filters.source }),

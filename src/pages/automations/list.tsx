@@ -119,7 +119,7 @@ export function AutomationsListPage() {
   })
 
   const search = automationsRoute.useSearch()
-  const { archived = false, name, state, sort, direction } = search
+  const { archived, name, state, sort, direction } = search
   const routeNavigate = automationsRoute.useNavigate()
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
@@ -128,7 +128,7 @@ export function AutomationsListPage() {
   type ListSearch = ReturnType<typeof automationsRoute.useSearch>
   const changeSearch = (patch: Partial<ListSearch>) =>
     void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: undefined }),
+      search: (prev) => ({ ...prev, ...patch, page: 1 }),
       replace: true,
     })
   const textFilter = useTableSearch(
@@ -267,7 +267,7 @@ export function AutomationsListPage() {
           view: (
             <ArchiveViewControl
               archived={archived}
-              onChange={(next) => changeSearch({ archived: next || undefined })}
+              onChange={(next) => changeSearch({ archived: next })}
             />
           ),
           toolbar: state && (

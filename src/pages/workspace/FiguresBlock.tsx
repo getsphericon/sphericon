@@ -15,7 +15,6 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as deliverabilityRoute } from '../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
 import { Route as subscribedPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
-import { analyticsSearch } from '../../utils/analyticsRange.ts'
 
 interface FiguresProps {
   workspaceId: string
@@ -76,7 +75,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
               <AnchorLink
                 to={emailMetricsRoute.to}
                 params={{ workspaceId }}
-                search={analyticsSearch(range)}
+                search={{ range }}
                 size="sm"
               >
                 {t(($) => $.overview.sending.report)}
@@ -116,7 +115,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
                   <AnchorLink
                     to={deliverabilityRoute.to}
                     params={{ workspaceId }}
-                    search={analyticsSearch(range)}
+                    search={{ range }}
                     size="sm"
                   >
                     {t(($) => $.overview.sending.deliverabilityReport)}
@@ -145,7 +144,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
               <AnchorLink
                 to={subscribedPeopleRoute.to}
                 params={{ workspaceId }}
-                search={analyticsSearch(range)}
+                search={{ range }}
                 size="sm"
               >
                 {t(($) => $.overview.audience.report)}

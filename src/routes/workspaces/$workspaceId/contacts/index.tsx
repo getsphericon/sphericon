@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 import { z } from 'zod'
 
-import { pageParam } from '../../../../searchSchemas.ts'
+import { pageParam, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { contactsListQuery } from '../../../../utils/listQueries.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -16,6 +16,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
     page: pageParam,
     importId: z.coerce.string().optional().catch(undefined),
   }),
+  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => omit(search, ['importId']),
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.

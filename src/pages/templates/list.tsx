@@ -27,7 +27,7 @@ export function TemplatesListPage() {
     t(($) => $.table.searchNameSubject),
     (value) =>
       void pageNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
       }),
   )

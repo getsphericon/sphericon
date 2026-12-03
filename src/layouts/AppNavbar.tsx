@@ -51,7 +51,6 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
-import { analyticsSearch } from '../utils/analyticsRange.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -216,7 +215,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
         label={t(($) => $.nav.analytics)}
         icon={<IconChartBar size={18} />}
         pages={reports}
-        search={analyticsSearch(range)}
+        search={{ range }}
       />
       <WorkspaceNavLink
         workspaceId={workspaceId}

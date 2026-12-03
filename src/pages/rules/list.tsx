@@ -59,7 +59,7 @@ export function RulesListPage() {
     t(($) => $.table.searchName),
     (value) =>
       void routeNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
       }),
   )

@@ -28,7 +28,7 @@ export function TagsListPage() {
     t(($) => $.table.searchName),
     (value) =>
       void pageNavigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
       }),
   )

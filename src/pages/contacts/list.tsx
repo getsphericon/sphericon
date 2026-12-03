@@ -119,7 +119,7 @@ export function ContactsListPage() {
     email?: string | undefined
     tag?: string | undefined
     country?: string | undefined
-  }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: undefined }), replace: true })
+  }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   const searchPlaceholder = t(($) => $.contacts.searchPlaceholder)
   const textFilter = useTableSearch(email, searchPlaceholder, (value) =>
     setFilter({ email: value }),

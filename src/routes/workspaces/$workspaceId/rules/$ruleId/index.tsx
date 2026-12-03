@@ -1,12 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
 import { siteRulesGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
-import { pagedSearch } from '../../../../../searchSchemas.ts'
+import { pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
 import { ruleFiringsListQuery } from '../../../../../utils/listQueries.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/rules/$ruleId/')({
   validateSearch: pagedSearch,
+  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,
   // Fetched while the link is hovered, with the page of its list; a failure is left to the page,
   // which shows it inline.

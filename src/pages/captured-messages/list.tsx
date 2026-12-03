@@ -28,7 +28,7 @@ export function CapturedMessagesListPage() {
     t(($) => $.table.searchRecipientSubject),
     (value) =>
       void navigate({
-        search: (prev) => ({ ...prev, search: value, page: undefined }),
+        search: (prev) => ({ ...prev, search: value, page: 1 }),
         replace: true,
       }),
   )

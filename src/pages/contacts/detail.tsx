@@ -113,7 +113,7 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
 function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contactId: string }) {
   const { t } = useTranslation()
   const paginationText = usePaginationText()
-  const { page = 1, machine: showMachine = false } = eventsRoute.useSearch()
+  const { page, machine: showMachine } = eventsRoute.useSearch()
   const navigate = eventsRoute.useNavigate()
   const setPage = (next: number) =>
     void navigate({
@@ -151,7 +151,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
               onChange={(e) =>
                 // Another set of events: back to its first page.
                 void navigate({
-                  search: { machine: e.currentTarget.checked || undefined },
+                  search: { machine: e.currentTarget.checked },
                   replace: true,
                 })
               }
