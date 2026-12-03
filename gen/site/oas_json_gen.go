@@ -87379,6 +87379,10 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 		s.SecondFactorGraceEndsAt.Encode(e)
 	}
 	{
+		e.FieldStart("secondFactorWithheld")
+		e.Bool(s.SecondFactorWithheld)
+	}
+	{
 		e.FieldStart("secondFactorRequirementGraceEndsAt")
 		s.SecondFactorRequirementGraceEndsAt.Encode(e)
 	}
@@ -87400,7 +87404,7 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceResource = [27]string{
+var jsonFieldsNameOfSiteWorkspaceResource = [28]string{
 	0:  "id",
 	1:  "name",
 	2:  "collectKey",
@@ -87423,11 +87427,12 @@ var jsonFieldsNameOfSiteWorkspaceResource = [27]string{
 	19: "holds",
 	20: "secondFactorRequiredAt",
 	21: "secondFactorGraceEndsAt",
-	22: "secondFactorRequirementGraceEndsAt",
-	23: "sendCap",
-	24: "accountLinkAvailable",
-	25: "createdAt",
-	26: "revision",
+	22: "secondFactorWithheld",
+	23: "secondFactorRequirementGraceEndsAt",
+	24: "sendCap",
+	25: "accountLinkAvailable",
+	26: "createdAt",
+	27: "revision",
 }
 
 // Decode decodes SiteWorkspaceResource from json.
@@ -87699,8 +87704,20 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"secondFactorGraceEndsAt\"")
 			}
-		case "secondFactorRequirementGraceEndsAt":
+		case "secondFactorWithheld":
 			requiredBitSet[2] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.SecondFactorWithheld = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secondFactorWithheld\"")
+			}
+		case "secondFactorRequirementGraceEndsAt":
+			requiredBitSet[2] |= 1 << 7
 			if err := func() error {
 				if err := s.SecondFactorRequirementGraceEndsAt.Decode(d); err != nil {
 					return err
@@ -87710,7 +87727,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"secondFactorRequirementGraceEndsAt\"")
 			}
 		case "sendCap":
-			requiredBitSet[2] |= 1 << 7
+			requiredBitSet[3] |= 1 << 0
 			if err := func() error {
 				if err := s.SendCap.Decode(d); err != nil {
 					return err
@@ -87720,7 +87737,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sendCap\"")
 			}
 		case "accountLinkAvailable":
-			requiredBitSet[3] |= 1 << 0
+			requiredBitSet[3] |= 1 << 1
 			if err := func() error {
 				v, err := d.Bool()
 				s.AccountLinkAvailable = bool(v)
@@ -87732,7 +87749,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
 			}
 		case "createdAt":
-			requiredBitSet[3] |= 1 << 1
+			requiredBitSet[3] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -87742,7 +87759,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "revision":
-			requiredBitSet[3] |= 1 << 2
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -87764,7 +87781,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111110,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

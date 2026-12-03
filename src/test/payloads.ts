@@ -156,6 +156,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     supportEmail: null,
     secondFactorRequiredAt: null,
     secondFactorGraceEndsAt: null,
+    secondFactorWithheld: false,
     secondFactorRequirementGraceEndsAt: null,
     sendCap: null,
     ...extra,

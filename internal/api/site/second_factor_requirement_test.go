@@ -141,6 +141,7 @@ func TestGraceEndsSevenDaysAfterTheLaterOfTheRequirementAndTheMembership(t *test
 
 	rita := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.UmbrellaID)
 	assert.True(t, time.Time(rita.SecondFactorGraceEndsAt.Value).Equal(ritaGraceEnds), "existing Membership")
+	assert.False(t, rita.SecondFactorWithheld, "in grace the Workspace is not withheld")
 
 	nina := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaMemberNinaEmail), fixtures.UmbrellaID)
 	assert.True(t, time.Time(nina.SecondFactorGraceEndsAt.Value).Equal(ninaGraceEnds), "new Membership")
@@ -167,6 +168,11 @@ func TestAfterGraceTheRequiringWorkspaceAloneIsWithheld(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, code)
 	problem := problemCode(t, body)
 	assert.Equal(t, "second_factor_required", problem)
+	rita := env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail)
+	umbrella := workspaceOf(t, rita, fixtures.UmbrellaID)
+	initech := workspaceOf(t, rita, fixtures.InitechID)
+	assert.True(t, umbrella.SecondFactorWithheld, "the list says the Workspace is withheld")
+	assert.False(t, initech.SecondFactorWithheld, "a Workspace without the requirement")
 
 	for _, path := range []string{
 		"/site/workspaces/" + testhelper.ID(fixtures.InitechID) + "/tags",

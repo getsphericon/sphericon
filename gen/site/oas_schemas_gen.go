@@ -48782,6 +48782,10 @@ type SiteWorkspaceResource struct {
 	// User has a Second factor. After it, every request to this Workspace answers 403 with code
 	// second_factor_required until the User enrolls one.
 	SecondFactorGraceEndsAt NilTimestamp `json:"secondFactorGraceEndsAt"`
+	// Whether the Two-factor requirement withholds the Workspace from the authenticated User now: their
+	// grace is over and they have no Second factor, so every request to this Workspace answers 403 with
+	// code second_factor_required until they enroll one. The server's clock decides, not the reader's.
+	SecondFactorWithheld bool `json:"secondFactorWithheld"`
 	// When the grace of the members the Workspace had when its Two-factor requirement was switched on
 	// ends: 7 days after `secondFactorRequiredAt`. A later member's grace counts from their joining.
 	// Absent without a requirement.
@@ -48908,6 +48912,11 @@ func (s *SiteWorkspaceResource) GetSecondFactorRequiredAt() NilTimestamp {
 // GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
 func (s *SiteWorkspaceResource) GetSecondFactorGraceEndsAt() NilTimestamp {
 	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteWorkspaceResource) GetSecondFactorWithheld() bool {
+	return s.SecondFactorWithheld
 }
 
 // GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
@@ -49043,6 +49052,11 @@ func (s *SiteWorkspaceResource) SetSecondFactorRequiredAt(val NilTimestamp) {
 // SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
 func (s *SiteWorkspaceResource) SetSecondFactorGraceEndsAt(val NilTimestamp) {
 	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteWorkspaceResource) SetSecondFactorWithheld(val bool) {
+	s.SecondFactorWithheld = val
 }
 
 // SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.

@@ -1,8 +1,7 @@
 import { Alert, Anchor, Group, Select, Text } from '@mantine/core'
 import { IconPlayerPause, IconPlus } from '@tabler/icons-react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useMatches, useNavigate } from '@tanstack/react-router'
-import { useCallback, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
@@ -12,7 +11,6 @@ import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as newWorkspaceRoute } from '../routes/workspaces/new.tsx'
-import { isSecondFactorRequiredError } from '../utils/apiErrors.ts'
 import { can } from '../utils/permissions.ts'
 import { secondFactorStanding } from '../utils/secondFactorStanding.ts'
 import { AppNavbar } from './AppNavbar.tsx'
@@ -149,31 +147,6 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
   )
 }
 
-// useSecondFactorRefused reports whether a query of the Workspace was refused with 403
-// second_factor_required since the Workspace list last loaded: the server's word that
-// the grace is over, even when this browser's clock says otherwise. A reload of the list after
-// the refusal (the requirement was turned off, or the User enrolled) lifts it; a page still
-// refused refuses again.
-function useSecondFactorRefused(workspaceId: string) {
-  const queryCache = useQueryClient().getQueryCache()
-  const subscribe = useCallback(
-    (onChange: () => void) => queryCache.subscribe(onChange),
-    [queryCache],
-  )
-  const listKey = siteWorkspacesListOptions().queryKey
-  return useSyncExternalStore(subscribe, () => {
-    const listedAt = queryCache.find({ queryKey: listKey, exact: true })?.state.dataUpdatedAt ?? 0
-    // A generated query key's path names the Workspace; the key matches partially.
-    return (
-      queryCache.findAll({
-        queryKey: [{ path: { workspaceId } }],
-        predicate: (query) =>
-          isSecondFactorRequiredError(query.state.error) && query.state.errorUpdatedAt >= listedAt,
-      }).length > 0
-    )
-  })
-}
-
 // WorkspaceLayout is the shell for workspace-scoped pages (overview, contacts,
 // activity; workspace settings under its own sidebar): workspace sidebar + switcher. Under a Two-factor
 // requirement it shows the grace banner, and once the grace is over it replaces
@@ -187,9 +160,7 @@ export function WorkspaceLayout() {
   })
   const { data: workspaces = [] } = useQuery(siteWorkspacesListOptions())
   const current = workspaces.find((w) => w.id === workspaceId)
-  const [now] = useState(() => Date.now())
-  const refused = useSecondFactorRefused(workspaceId)
-  const standing = refused ? { kind: 'blocked' as const } : secondFactorStanding(current, now)
+  const standing = secondFactorStanding(current)
 
   return (
     <DashboardShell
