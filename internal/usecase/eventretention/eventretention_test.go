@@ -179,8 +179,8 @@ func tombstoneWorkspaces(t *testing.T, env *testhelper.TestEnv) []int64 {
 func TestARunWhoseEventPruneFailsKeepsTheTombstones(t *testing.T) {
 	env := setupRetaining(t, 24*time.Hour)
 	down := errors.New("events down")
-	failure := down
-	env.DB.Event.Use(failingDeletes(&failure))
+	failing := true
+	env.DB.Event.Use(failingDeletes(down, &failing))
 	retention := testhelper.Module[*eventretention.UseCase](env)
 
 	_, err := retention.Prune(t.Context())
@@ -188,19 +188,19 @@ func TestARunWhoseEventPruneFailsKeepsTheTombstones(t *testing.T) {
 	kept := tombstoneWorkspaces(t, env)
 	assert.Equal(t, []int64{fixtures.AcmeID, fixtures.GlobexID}, kept)
 
-	failure = nil
+	failing = false
 	_, err = retention.Prune(t.Context())
 	require.NoError(t, err)
 	left := tombstoneWorkspaces(t, env)
 	assert.Empty(t, left)
 }
 
-// failingDeletes is an ent hook that fails every delete with *failure while it is set.
-func failingDeletes(failure *error) ent.Hook {
+// failingDeletes is an ent hook that fails every delete with err while *failing is true.
+func failingDeletes(err error, failing *bool) ent.Hook {
 	return func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if *failure != nil && m.Op().Is(ent.OpDelete|ent.OpDeleteOne) {
-				return nil, *failure
+			if *failing && m.Op().Is(ent.OpDelete|ent.OpDeleteOne) {
+				return nil, err
 			}
 			return next.Mutate(ctx, m)
 		})

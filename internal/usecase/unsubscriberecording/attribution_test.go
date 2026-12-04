@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -69,7 +68,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			assert.Nil(t, r.UnsubscribedAt, "the opt-out commits before its report projection")
 			queued := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
 			want := jobArgs(t, jobs.BroadcastUnsubscribeEventArgs{
-				Workspace: jobkind.Workspace{WorkspaceID: fixtures.InitechID}, MessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at,
+				WorkspaceID: fixtures.InitechID, MessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at,
 			})
 			assert.Equal(t, []map[string]any{want}, queued, "one job, with no address and no Contact")
 			beforeErasure(t, env)
