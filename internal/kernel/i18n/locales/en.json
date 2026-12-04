@@ -174,7 +174,7 @@
   "errors.contact_import_running": "another import of this workspace is running; run this one when it ends",
   "errors.contact_import_not_running": "the import is not running, or it is already stopping",
   "errors.contact_import_no_mapping": "save how the file is read before running the import",
-  "errors.contact_import_started": "the import has already run; upload the file again to import it anew",
+  "errors.contact_import_started": "the import has already started; upload the file again to import it anew",
   "errors.contact_import_no_report": "the import has no report to download: nothing was refused or dropped, or it was downloaded or expired",
   "contact_import.reason.no_key": "the row names no subject ID, email or phone",
   "contact_import.reason.cell_count": "the row has another number of cells than the header",

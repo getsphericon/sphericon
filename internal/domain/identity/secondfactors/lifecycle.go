@@ -36,12 +36,14 @@ const (
 
 // change carries the new secret on Start, or the matched TOTP step on Confirm and Verify. A
 // zero step on Verify fences recovery-code consumption in the same transaction. stale marks a
-// Confirm of an enrollment other than the pending one.
+// Confirm of an enrollment other than the pending one; held marks a Reset of a User who holds
+// Passkeys.
 type change struct {
 	trigger      trigger
 	sealedSecret string
 	step         int64
 	stale        bool
+	held         bool
 	at           time.Time
 }
 
@@ -64,9 +66,9 @@ func active(f *ent.SecondFactor) bool { return stateOf(f) == factorActive }
 // compare-and-swap of the factor row (ADR 0109); its Read is not called, since the machine reads
 // the state of before. Internal transitions write through lifecycle.Loaded's action. A reset from
 // none (a User who holds only Passkeys) still bumps the session epoch, which fences the removal of
-// the Passkeys; resetIn checks that there is something to reset before it fires. The table names
-// the refusals the User hears (ADR 0208): no pending enrollment to confirm, a stale one, a factor
-// already active, none active to act on. A code's TOTP step is no move's condition: the code is
+// the Passkeys, and is refused when the User holds none either. The table names the refusals
+// (ADR 0208): no pending enrollment to confirm, a stale one, a factor already active, none active
+// to act on, nothing to reset. A code's TOTP step is no move's condition: the code is
 // matched past the factor's last accepted step (totpStep), and the write's compare-and-swap on that
 // step fences a race.
 func newMachine(before *ent.SecondFactor, c change, storage lifecycle.Storage[state]) *stateless.StateMachine {
@@ -76,7 +78,7 @@ func newMachine(before *ent.SecondFactor, c change, storage lifecycle.Storage[st
 	notActive := refuse.Refuse(ErrNotActive)
 	machine.Configure(factorNone).
 		Permit(factorStart, factorPending, hasSecret).
-		InternalTransition(factorReset, internal).
+		InternalTransition(factorReset, internal, refuse.Unless(!c.held, ErrNothingToReset)).
 		Ignore(factorConfirm, refuse.Refuse(ErrNoPending)).
 		Ignore(factorVerify, notActive).
 		Ignore(factorRegenerate, notActive).

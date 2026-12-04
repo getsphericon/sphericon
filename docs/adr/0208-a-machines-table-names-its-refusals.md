@@ -83,7 +83,8 @@ table is the only map of the lifecycle.
     - An import's table names the run before a mapping is saved, and a mapping or a run once it
       started.
     - A factor's table names a confirmation with no pending enrollment, of a stale one, or with a
-      factor already active, and the steps that need an active factor.
+      factor already active, the steps that need an active factor, and a reset with nothing to
+      clear. That last one stays a 422 on the member field.
     - Confirm, Verify and Disable decide by a dry run before they match a code against the
       factor's secret.
     - The TOTP step is no longer a guard. The code is matched past the last accepted step, and the

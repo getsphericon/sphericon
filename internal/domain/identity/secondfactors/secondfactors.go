@@ -310,7 +310,7 @@ func (m *Module) Disable(ctx context.Context, u *ent.User, in DisableInput) (*en
 		if err != nil {
 			return err
 		}
-		removed, err := m.remove(ctx, tx, verified, factorDisable)
+		removed, err := m.remove(ctx, tx, verified, change{trigger: factorDisable})
 		if err != nil {
 			return err
 		}
@@ -448,10 +448,10 @@ func (m *Module) totpStep(f *ent.SecondFactor, code string) (int64, error) {
 	return step, nil
 }
 
-// remove clears the factor by t (disabling it, or a Second factor reset) before its Recovery codes
+// remove clears the factor by c (disabling it, or a Second factor reset) before its Recovery codes
 // go, and bumps the epoch in the same transaction.
-func (m *Module) remove(ctx context.Context, tx *ent.Client, before snapshot, t trigger) (snapshot, error) {
-	moved, err := m.move(ctx, tx, before, change{trigger: t})
+func (m *Module) remove(ctx context.Context, tx *ent.Client, before snapshot, c change) (snapshot, error) {
+	moved, err := m.move(ctx, tx, before, c)
 	if err != nil {
 		return snapshot{}, err
 	}

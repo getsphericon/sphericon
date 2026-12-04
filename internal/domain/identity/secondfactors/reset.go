@@ -93,7 +93,8 @@ func (m *Module) ClearFactorAndPasskeysIn(ctx context.Context, tx *ent.Client, u
 
 // resetIn clears the User's factor (a pending enrollment included), Recovery codes and Passkeys on
 // the transaction tx and returns the User with its session epoch bumped. A User without a factor
-// row (one who holds only Passkeys) still has the epoch bumped. The factor's move comes first, the
+// row (one who holds only Passkeys) still has the epoch bumped; one who holds neither is
+// ErrNothingToReset, which the factor's table names. The factor's move comes first, the
 // lock order of every change of the factor: the User row, the factor row, then the codes.
 func (m *Module) resetIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
 	before, err := snapshotIn(ctx, tx, userID)
@@ -104,10 +105,7 @@ func (m *Module) resetIn(ctx context.Context, tx *ent.Client, userID int64) (*en
 	if err != nil {
 		return nil, err
 	}
-	if stateOf(before.Factor) == factorNone && !held {
-		return nil, ErrNothingToReset
-	}
-	removed, err := m.remove(ctx, tx, before, factorReset)
+	removed, err := m.remove(ctx, tx, before, change{trigger: factorReset, held: held})
 	if err != nil {
 		return nil, err
 	}
