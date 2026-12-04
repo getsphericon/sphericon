@@ -77,10 +77,12 @@ test('renders the key figures above a table of every figure', async () => {
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
   await expect.element(screen.getByText('Subject: Read this')).toBeInTheDocument()
   await expect.element(screen.getByText('of 200 recipients')).toBeVisible()
-  // The headline cards carry no role or name to scope to: the Sent card's rate comes before the
-  // table's Sent row repeats it, and the open and click cards share their base.
-  await expect.element(screen.getByText('95%').first()).toBeVisible()
-  await expect.element(screen.getByText('of 178 tracked sent').first()).toBeVisible()
+  // A headline card is named by its label: the table's Sent row repeats the Sent card's rate, and
+  // the open and click cards share their base.
+  const card = (name: string) => screen.getByRole('article', { name, exact: true })
+  await expect.element(card('Sent').getByText('95%')).toBeVisible()
+  await expect.element(card('Open rate').getByText('of 178 tracked sent')).toBeVisible()
+  await expect.element(card('Click rate').getByText('of 178 tracked sent')).toBeVisible()
   await expect.element(screen.getByText('of 190 sent')).toBeVisible()
   await expectAccessible()
 

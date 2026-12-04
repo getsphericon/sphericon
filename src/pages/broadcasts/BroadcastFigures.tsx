@@ -1,6 +1,6 @@
 import { Card, Group, Progress, SimpleGrid, Table, Text, VisuallyHidden } from '@mantine/core'
 import type { TFunction } from 'i18next'
-import { isValidElement } from 'react'
+import { isValidElement, useId } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -349,6 +349,34 @@ function HeadlineFigure({
   return percent ? formatPercent(figure) : formatNumber(figure)
 }
 
+// A key figure as a card: the rate large, its count and base under it. The card is an article named
+// by its label, so the rates and bases that read alike on two cards are told apart.
+function HeadlineCard({
+  headline,
+}: {
+  headline: Headline & { rate: number | OpenRate; count: number | OpenCount }
+}) {
+  const labelId = useId()
+  return (
+    <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
+      <Text id={labelId} size="sm" c="dimmed">
+        {headline.label}
+      </Text>
+      <Text component="div" fz={32} fw={700} lh={1.2}>
+        <HeadlineFigure figure={headline.rate} percent />
+      </Text>
+      <Group gap={4}>
+        <Text component="div" size="sm" fw={600}>
+          <HeadlineFigure figure={headline.count} percent={false} />
+        </Text>
+        <Text size="sm" c="dimmed">
+          {headline.base}
+        </Text>
+      </Group>
+    </Card>
+  )
+}
+
 // The key figures above the table, a block each: the rate large, its count and base under it. A
 // rate the Channel does not report has no block (no delivery rate off email, no open rate off
 // email).
@@ -391,22 +419,7 @@ export function BroadcastHeadline({ stats }: { stats: SiteBroadcastDetailStats }
   return (
     <SimpleGrid cols={{ base: 2, md: shown.length }}>
       {shown.map((headline) => (
-        <Card key={headline.label} withBorder padding="md">
-          <Text size="sm" c="dimmed">
-            {headline.label}
-          </Text>
-          <Text component="div" fz={32} fw={700} lh={1.2}>
-            <HeadlineFigure figure={headline.rate} percent />
-          </Text>
-          <Group gap={4}>
-            <Text component="div" size="sm" fw={600}>
-              <HeadlineFigure figure={headline.count} percent={false} />
-            </Text>
-            <Text size="sm" c="dimmed">
-              {headline.base}
-            </Text>
-          </Group>
-        </Card>
+        <HeadlineCard key={headline.label} headline={headline} />
       ))}
     </SimpleGrid>
   )

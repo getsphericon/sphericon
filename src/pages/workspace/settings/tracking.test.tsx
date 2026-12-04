@@ -225,10 +225,20 @@ test('shows the CNAME, a pending replacement and the retired hosts', async () =>
   await expect
     .element(screen.getByRole('paragraph').filter({ hasText: /^t\.acme\.test$/ }))
     .toBeInTheDocument()
-  // The current host's CNAME and its replacement's point at the same edge; the current card comes
-  // first and carries no role or name to scope to.
+  // The current host's CNAME and its replacement's point at the same edge.
   await expect
-    .element(screen.getByText('edge.sphericon.test', { exact: true }).first())
+    .element(
+      screen
+        .getByRole('region', { name: 'Current host' })
+        .getByText('edge.sphericon.test', { exact: true }),
+    )
+    .toBeInTheDocument()
+  await expect
+    .element(
+      screen
+        .getByRole('region', { name: 'Replacement' })
+        .getByText('edge.sphericon.test', { exact: true }),
+    )
     .toBeInTheDocument()
   await expect
     .element(screen.getByText('_sphericon-tracking.t.acme.test', { exact: true }))

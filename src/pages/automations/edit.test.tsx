@@ -498,7 +498,7 @@ test("a save shows each email step's warnings in its panel, with their message a
       return HttpResponse.json(WARNED)
     }),
   )
-  await nodeButton(screen, 'Send email').click()
+  await nodeButton(screen, 'Send email', 'Hi').click()
   const properties = panelOf(screen, 'Send email')
   await expect.element(properties.getByLabelText('Subject')).toHaveValue('Hi')
   await expect.element(properties.getByText('Image has no alt text')).not.toBeInTheDocument()

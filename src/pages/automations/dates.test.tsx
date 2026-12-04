@@ -270,11 +270,11 @@ test('a version holding a date Trigger and Wait until Steps opens editable and s
 
   await nodeButton(screen, 'Trigger').click()
   await expect.element(panelOf(screen, 'Trigger').getByLabelText('Local time')).toHaveValue('10:00')
-  await nodeButton(screen, 'Wait until').click()
+  await nodeButton(screen, 'Wait until', '09:00').click()
   await expect
     .element(panelOf(screen, 'Wait until').getByLabelText('Local time'))
     .toHaveValue('09:00')
-  await screen.getByRole('button', { name: /^Wait until 08:00/ }).click()
+  await nodeButton(screen, 'Wait until', '08:00').click()
   await expect
     .element(panelOf(screen, 'Wait until').getByLabelText('Local time'))
     .toHaveValue('08:00')

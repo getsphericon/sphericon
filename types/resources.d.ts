@@ -3046,6 +3046,7 @@ export default interface Resources {
         "change": "Change",
         "changeDescription": "While {{host}} serves, the new host becomes its replacement and takes over once it serves too, so there is no gap. If {{host}} does not serve, the new host replaces it at once.",
         "changeTitle": "Change the tracking domain",
+        "currentTitle": "Current host",
         "description": "Serve the links in your mail and the tracking snippet on a host of your own, such as t.example.com. Point it at {{target}} with a CNAME record and publish the TXT record that shows it is this workspace's; once it serves, new mail and the snippet use it.",
         "empty": "No tracking domain yet: links and the snippet use the default host",
         "forget": "Forget",

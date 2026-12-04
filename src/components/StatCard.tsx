@@ -1,4 +1,5 @@
 import { Card, Text } from '@mantine/core'
+import { useId } from 'react'
 import type { ReactNode } from 'react'
 
 import type { OpenCount, OpenRate } from '../generated/site/types.gen.ts'
@@ -12,7 +13,8 @@ type Figure = number | string | OpenCount | OpenRate
 // already formatted by the caller (an amount in a currency) and shown as it is. A `comparison` is a
 // line under the value: the figure of an earlier period, shown the way the value is, with its
 // label and the change since.
-// Shared by the broadcast report and the workspace analytics dashboard.
+// Shared by the broadcast report and the workspace analytics dashboard. The card is an article named
+// by its label, so its figures are told apart from another card's that read alike.
 export function StatCard({
   label,
   value,
@@ -32,6 +34,7 @@ export function StatCard({
   }
 }) {
   const { formatNumber, formatPercent } = useFormat()
+  const labelId = useId()
   function figure(metric: Figure, changeTo?: OpenCount | OpenRate) {
     if (typeof metric === 'object') {
       return <OpenFigure figure={metric} percent={percent} changeTo={changeTo} />
@@ -42,8 +45,8 @@ export function StatCard({
     return metric
   }
   return (
-    <Card withBorder padding="md">
-      <Text size="xs" c="dimmed" tt="uppercase">
+    <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
+      <Text id={labelId} size="xs" c="dimmed" tt="uppercase">
         {label}
       </Text>
       <Text fw={700} size="xl">
