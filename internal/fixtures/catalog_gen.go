@@ -3485,6 +3485,10 @@ const (
 	OutboundMessageGothamYahooComplainedDestination = "cat@hosted-by-yahoo.test"
 	// OutboundMessageGothamYahooComplainedID is from fixtures/outbound_messages.
 	OutboundMessageGothamYahooComplainedID = 18532
+	// OutboundMessageLumonConfirmationDestination is from fixtures/outbound_messages.
+	OutboundMessageLumonConfirmationDestination = "confirmed@lumon.test"
+	// OutboundMessageLumonConfirmationID is from fixtures/outbound_messages.
+	OutboundMessageLumonConfirmationID = 5530
 	// OutboundMessageMailgunAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageMailgunAliceDestination = "alice@example.com"
 	// OutboundMessageMailgunAliceID is from fixtures/outbound_messages.
