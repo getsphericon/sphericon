@@ -88,6 +88,7 @@ export function RuleForm({
         >
           <ConditionBuilder
             workspaceId={workspaceId}
+            label={t(($) => $.rules.conditionLabel)}
             place="rule"
             initialValue={toCondition(form.values.condition, 'rule') ?? emptyGroup}
             onChange={(next) => form.setFieldValue('condition', next)}

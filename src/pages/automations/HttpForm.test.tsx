@@ -84,18 +84,21 @@ test('headers are rows: added, edited and removed, at most five', async () => {
 
   const addHeader = screen.getByRole('button', { name: 'Add header' })
   const names = ['X-Region', 'X-Contact', 'X-Campaign', 'X-Source']
-  const addNamedHeader = async (name: string) => {
+  // Adds a header and names it, in the row of its place.
+  const addNamedHeader = async (row: string, name: string) => {
     await addHeader.click()
-    // A header row has no name of its own: the one just added is the last.
-    await screen.getByLabelText('Header name').last().fill(name)
+    await screen.getByRole('group', { name: row }).getByLabelText('Header name').fill(name)
   }
-  await addNamedHeader('X-Region')
-  await addNamedHeader('X-Contact')
-  await addNamedHeader('X-Campaign')
-  await addNamedHeader('X-Source')
+  await addNamedHeader('Header 2', 'X-Region')
+  await addNamedHeader('Header 3', 'X-Contact')
+  await addNamedHeader('Header 4', 'X-Campaign')
+  await addNamedHeader('Header 5', 'X-Source')
   await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
-  // A header row has no name of its own: this removes the first, Authorization.
-  await screen.getByRole('button', { name: 'Remove header' }).first().click()
+  // The first row is Authorization's.
+  await screen
+    .getByRole('group', { name: 'Header 1' })
+    .getByRole('button', { name: 'Remove header' })
+    .click()
   await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name })))
 })
 

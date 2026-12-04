@@ -39,6 +39,7 @@ async function renderBuilder(
   return renderWithRouter(
     <ConditionBuilder
       workspaceId="101"
+      label="Condition"
       place={place}
       initialValue={initialValue}
       onChange={onChange}
@@ -302,9 +303,8 @@ test('a number Custom field shows a comparison with its number', async () => {
   serve()
   const { screen } = await renderBuilder(customFieldTests)
 
-  // The rules keep the order of the Condition's entries: the first is the age test. A rule has no
-  // name of its own to find it by.
-  const age = screen.getByTestId('rule').first()
+  // The rules keep the order of the Condition's entries: the first is the age test.
+  const age = screen.getByRole('group', { name: 'Rule 1' })
   await expect
     .element(age.getByRole('combobox', { name: 'Operator' }))
     .toHaveValue('greater than or equal to')

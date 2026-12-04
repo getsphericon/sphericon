@@ -40,6 +40,7 @@ export function SegmentForm({
           <Stack gap="xs">
             <ConditionBuilder
               workspaceId={workspaceId}
+              label={t(($) => $.segments.conditionLabel)}
               place="segment"
               initialValue={toCondition(form.values.condition, 'segment') ?? emptyGroup}
               onChange={(next) => form.setFieldValue('condition', next)}

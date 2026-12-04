@@ -1,11 +1,11 @@
-import { Checkbox, Stack } from '@mantine/core'
+import { Checkbox, Fieldset, Stack } from '@mantine/core'
 import { QueryBuilderMantine } from '@react-querybuilder/mantine'
 import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { QueryBuilder } from 'react-querybuilder'
-import type { Field, Operator, Translations } from 'react-querybuilder'
+import { QueryBuilder, Rule } from 'react-querybuilder'
+import type { Field, Operator, RuleProps, Translations } from 'react-querybuilder'
 
 import {
   siteAutomationsListOptions,
@@ -177,6 +177,9 @@ function testsContact(place: ConditionPlace): boolean {
 
 interface ConditionBuilderProps {
   workspaceId: string
+  // The builder's name to assistive technology, the label its form shows above it: a panel can
+  // hold several builders (a Wait for event's awaited Events' filters and its Condition).
+  label: string
   // The Condition the builder starts from. The builder keeps its own state from then on (an
   // operator the user picked stays picked, a count can be blank while it is typed), so a later
   // change of this value is not read: a form that loads another Condition remounts the builder.
@@ -204,13 +207,31 @@ interface ConditionBuilderProps {
 // Module-level, so the builder's memoized rules see the same props on every render.
 const getInputType = (_field: string, operator: string, { fieldData }: { fieldData: Field }) =>
   inputTypeOf(operator, fieldData)
-const controlElements = { valueEditor: ConditionValueEditor }
+const controlElements = { valueEditor: ConditionValueEditor, rule: NamedRule }
+
+// A rule of the builder, named by its place ("Rule 2.1": the first rule of the second entry's
+// group), which react-querybuilder leaves unnamed: a person on a screen reader and a test tell the
+// rules apart by it. Its fieldset adds no box: the rule keeps the library's layout.
+function NamedRule(props: RuleProps) {
+  const { t } = useTranslation()
+  const place = props.path.map((at) => at + 1).join('.')
+  return (
+    <Fieldset
+      variant="unstyled"
+      display="contents"
+      aria-label={t(($) => $.conditions.builder.ruleNumbered, { place })}
+    >
+      <Rule {...props} />
+    </Fieldset>
+  )
+}
 
 // ConditionBuilder is the visual Condition editor (react-querybuilder + the official
 // Mantine compat package — no hand-rolled condition rows, no custom CSS). It edits the
 // API's typed rule group and hands every edit to its form as a draft.
 export function ConditionBuilder({
   workspaceId,
+  label,
   initialValue,
   onChange,
   place,
@@ -284,26 +305,28 @@ export function ConditionBuilder({
   const operators = useMemo(() => attributeOperators(t), [t])
 
   return (
-    <Stack gap="xs">
-      <QueryBuilderMantine>
-        <QueryBuilder
-          fields={fields}
-          operators={operators}
-          getInputType={getInputType}
-          defaultQuery={initialQuery}
-          enableMountQueryChange={false}
-          controlElements={controlElements}
-          translations={translations}
-          context={context}
-          onQueryChange={(q) => {
-            const next = toDraft(q, timeZone)
-            setDraft(next)
-            onChange(next)
-          }}
-        />
-      </QueryBuilderMantine>
-      <WeakOpenWarning test={draft} />
-    </Stack>
+    <Fieldset variant="unstyled" m={0} aria-label={label}>
+      <Stack gap="xs">
+        <QueryBuilderMantine>
+          <QueryBuilder
+            fields={fields}
+            operators={operators}
+            getInputType={getInputType}
+            defaultQuery={initialQuery}
+            enableMountQueryChange={false}
+            controlElements={controlElements}
+            translations={translations}
+            context={context}
+            onQueryChange={(q) => {
+              const next = toDraft(q, timeZone)
+              setDraft(next)
+              onChange(next)
+            }}
+          />
+        </QueryBuilderMantine>
+        <WeakOpenWarning test={draft} />
+      </Stack>
+    </Fieldset>
   )
 }
 
@@ -365,6 +388,7 @@ const NO_KEYS: readonly string[] = []
 // property tests naming no subject.
 export function EventFilterBuilder({
   workspaceId,
+  label,
   action,
   initialValue,
   onChange,
@@ -448,6 +472,7 @@ export function EventFilterBuilder({
       ) : null}
       <ConditionBuilder
         workspaceId={workspaceId}
+        label={label}
         place="eventFilter"
         initialValue={initialValue}
         propertyValues={offered}

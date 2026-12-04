@@ -341,23 +341,27 @@ function PathNodeView({ data: { fork, pathId, role } }: NodeProps<PathNode>) {
 }
 
 // An insertion point on an edge or in an empty path: it offers each kind of Step, and puts the one
-// chosen there. An End is offered only at the end of a path.
-function InsertNodeView({ data: { path, at, end } }: NodeProps<InsertNode>) {
+// chosen there. An End is offered only at the end of a path. It is named by its place: before the
+// Step it precedes, or at the end of its path.
+function InsertNodeView({ data: { path, at, end, before, head } }: NodeProps<InsertNode>) {
   const { t } = useTranslation()
   const { editable, insert } = useControls()
   const kinds = insertableKinds(useStepKinds(), end)
+  const infoOf = useStepInfo()
+  const pathLabel = usePathLabel()
+  let name: string = t(($) => $.automations.insertStepAtEnd)
+  if (before !== null) {
+    name = t(($) => $.automations.insertStepBefore, { step: infoOf(before).label })
+  } else if (head !== null) {
+    name = t(($) => $.automations.insertStepAtEndOf, { path: pathLabel(head.role) })
+  }
   return (
     <>
       <Handles />
       {editable && (
         <Menu position="right-start" withinPortal>
           <Menu.Target>
-            <ActionIcon
-              variant="default"
-              radius="xl"
-              size={28}
-              aria-label={t(($) => $.automations.insertStep)}
-            >
+            <ActionIcon variant="default" radius="xl" size={28} aria-label={name}>
               <IconPlus size={16} />
             </ActionIcon>
           </Menu.Target>
@@ -390,7 +394,19 @@ const nodeTypes = {
 // are neither dragged nor connected: the canvas cannot hold a shape the server would refuse.
 export function FlowCanvas(controls: CanvasControls) {
   const { flow } = controls
-  const { nodes, edges } = useMemo(() => layoutFlow(flow), [flow])
+  const infoOf = useStepInfo()
+  const { nodes: drawn, edges } = useMemo(() => layoutFlow(flow), [flow])
+  // A Step's node is a group named as it reads, so its buttons (Remove step) are told apart from
+  // the other nodes'. The canvas gives a node no role while nodes are not focusable.
+  const nodes = useMemo(
+    () =>
+      drawn.map((node) =>
+        node.type === 'step'
+          ? { ...node, ariaRole: 'group' as const, ariaLabel: infoOf(node.data.step).label }
+          : node,
+      ),
+    [drawn, infoOf],
+  )
   const warnings = useMemo(() => keptWarnings(flow.path), [flow])
   const scheme = useComputedColorScheme('light', { getInitialValueInEffect: true })
 

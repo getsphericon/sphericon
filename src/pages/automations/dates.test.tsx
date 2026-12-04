@@ -166,8 +166,7 @@ test('a birthday only repeats every year', async () => {
 test('a Wait until inserted on an edge stops the Save until its time is set, then is saved', async () => {
   const { screen, saved } = await editing(EVENT, [TAG])
 
-  // The insertion points have no name of their own: the first is before the Step.
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
+  await screen.getByRole('button', { name: 'Add a step before Apply tag' }).click()
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
   await save(screen)
   // The node names the field left blank.
@@ -205,7 +204,7 @@ test('a Wait until inserted on an edge stops the Save until its time is set, the
 test("a Wait until on a date is edited in the date Trigger's form", async () => {
   const { screen, saved } = await editing(EVENT, [])
 
-  await screen.getByRole('button', { name: 'Add a step here' }).click()
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
   const waitUntil = panelOf(screen, 'Wait until')
   await waitUntil.getByText('A date').click()
