@@ -23,8 +23,9 @@ func (m *Module) VerificationLost(ctx context.Context, s *ent.Scoped) ([]*ent.Se
 		All(ctx)
 }
 
-// BrokenEnvelope is a kept SES envelope of a kept Sending domain whose MAIL FROM its last check
-// found broken.
+// BrokenEnvelope is a kept envelope of a kept Sending domain whose MAIL FROM its last check
+// found broken: SES's custom MAIL FROM, SES being the one provider that keeps an envelope
+// (providers.Provider.KeepsEnvelope).
 type BrokenEnvelope struct {
 	ID int64
 	// MailFromDomain is the envelope's MAIL FROM domain, and IntegrationName the name of the SES
@@ -36,14 +37,16 @@ type BrokenEnvelope struct {
 	OnMXFailure providers.MXFailureBehavior
 }
 
-// BrokenEnvelopes reads the last check of each kept SES envelope of a kept Sending domain, in id
-// order. A timeout reading a record leaves its presence unknown, so only SES's failure of the MAIL
-// FROM setup or a confirmed absence of its MX or SPF record makes it broken.
+// BrokenEnvelopes reads the last check of each kept envelope of a kept Sending domain, in id
+// order. Only an Integration whose provider keeps an envelope has one stored
+// (providers.Provider.KeepsEnvelope), so the query names no provider. A timeout reading a record
+// leaves its presence unknown, so only SES's failure of the MAIL FROM setup or a confirmed absence
+// of its MX or SPF record makes it broken.
 func (m *Module) BrokenEnvelopes(ctx context.Context, s *ent.Scoped) ([]BrokenEnvelope, error) {
 	envelopes, err := s.SendingDomainEnvelope().Query().
 		Where(sendingdomainenvelope.StateEQ(sendingdomainenvelope.StateCustom),
 			sendingdomainenvelope.HasSendingDomainWith(sendingdomain.DiscardedAtIsNil()),
-			sendingdomainenvelope.HasIntegrationWith(integration.ProviderEQ(providers.SES), integration.DiscardedAtIsNil()),
+			sendingdomainenvelope.HasIntegrationWith(integration.DiscardedAtIsNil()),
 			sendingdomainenvelope.Or(
 				sendingdomainenvelope.MailFromStatusIn(providers.MailFromFailed, providers.MailFromTemporaryFailure),
 				sendingdomainenvelope.MailFromMxStatusEQ(domainname.RecordMissing),
