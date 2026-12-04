@@ -1,4 +1,4 @@
-import { Badge, EmptyState, Group, Menu, Stack, TextInput } from '@mantine/core'
+import { Badge, EmptyState, Group, Menu, Stack } from '@mantine/core'
 import { IconPencil } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -20,7 +20,7 @@ import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-import { customFieldEditor } from './customFieldEditor.ts'
+import { CustomFieldEditModal } from './CustomFieldEditModal.tsx'
 
 // The catalogue is small and the server returns it whole (the segment builder needs all of it),
 // so this is a plain table, not a paged one. Every member reads it; renaming a field and changing
@@ -145,11 +145,7 @@ function CustomFieldsTable({
           },
         ]}
       />
-      <customFieldEditor.EditModal id={editing?.id ?? null} onClose={() => setEditing(null)}>
-        {(field) => (
-          <TextInput label={t(($) => $.customFields.keyLabel)} value={field.key} readOnly />
-        )}
-      </customFieldEditor.EditModal>
+      <CustomFieldEditModal id={editing?.id ?? null} onClose={() => setEditing(null)} />
     </>
   )
 }
