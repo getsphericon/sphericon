@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastfigure"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -22,19 +23,35 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
 
-const messagesRetention = 400 * 24 * time.Hour
+// setupRetaining is an Instance that keeps messages for retention, by a clock the test moves. The
+// fixtures were loaded before it starts, so moving it past the window puts every fixture row past.
+func setupRetaining(t *testing.T, retention time.Duration) (*testhelper.TestEnv, *testhelper.Clock) {
+	t.Helper()
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now),
+		testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = retention }))
+	return env, clock
+}
 
-// past is a clock far enough ahead that every fixture row is older than the window.
-func past() time.Time { return time.Now().Add(1000 * 24 * time.Hour) }
+// setupPastTheWindow is an Instance that keeps messages for an hour, its clock two hours on: every
+// fixture row is past the window.
+func setupPastTheWindow(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
+	env, clock := setupRetaining(t, time.Hour)
+	clock.Advance(2 * time.Hour)
+	return env
+}
 
-func retentionAt(env *testhelper.TestEnv, retention time.Duration, batch int, now time.Time) *messageretention.UseCase {
-	return messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), retention, batch, func() time.Time { return now })
+// batchesOfOne is the Instance's message retention a row to a transaction, which only New takes,
+// so every loop of a prune turns.
+func batchesOfOne(env *testhelper.TestEnv) *messageretention.UseCase {
+	return messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env),
+		testhelper.Module[*config.Config](env).MessagesRetention, 1, testhelper.Module[app.Clock](env))
 }
 
 // pruneAll runs the prune of every Workspace Due lists, each run within budget, until none says
@@ -61,9 +78,10 @@ func pruneAll(t *testing.T, u *messageretention.UseCase, budget int) messagerete
 	return total
 }
 
-func pruneMessages(t *testing.T, env *testhelper.TestEnv, retention time.Duration, now time.Time) messageretention.Pruned {
+// pruneMessages runs the Instance's message retention over every Workspace it lists as due.
+func pruneMessages(t *testing.T, env *testhelper.TestEnv) messageretention.Pruned {
 	t.Helper()
-	return pruneAll(t, retentionAt(env, retention, drain.Size, now), messageretention.Budget)
+	return pruneAll(t, testhelper.Module[*messageretention.UseCase](env), messageretention.Budget)
 }
 
 // automationFigures is what the Automation report reads from its messages.
@@ -98,7 +116,7 @@ func reports(t *testing.T, env *testhelper.TestEnv) (stats map[int64]broadcasts.
 }
 
 func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetaining(t, time.Hour)
 	ctx := t.Context()
 	beforeStats, beforeFigures := reports(t, env)
 	require.NotEmpty(t, beforeStats)
@@ -125,7 +143,8 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 
 	// Batches of one and a budget of three: every loop of the prune turns, and a run its budget cuts
 	// short is continued by the next (TestARunCutShortLeavesItsBroadcastFrozenButNotPruned).
-	pruned := pruneAll(t, retentionAt(env, messagesRetention, 1, past()), 3)
+	clock.Advance(2 * time.Hour)
+	pruned := pruneAll(t, batchesOfOne(env), 3)
 	assert.Positive(t, pruned.Broadcast)
 	assert.Positive(t, pruned.Automation)
 	assert.Positive(t, pruned.Transactional)
@@ -154,8 +173,10 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 // The Onboarding drip's first email is one Step that both its versions hold (ADR 0122): what its
 // pruned messages sent stays under each version and that Step, beside what was pruned before.
 func TestPrunedMessagesStayUnderTheirVersionAndStep(t *testing.T) {
-	env := testhelper.Setup(t)
-	pruneMessages(t, env, messagesRetention, past())
+	env := setupPastTheWindow(t)
+	pruneMessages(t, env)
+	left := env.DB.OutboundMessage.Query().Where(outboundmessage.AutomationID(fixtures.AutomationOnboardingDripID)).IDsX(t.Context())
+	require.Empty(t, left, "the drip's messages are gone")
 
 	_, figures := reports(t, env)
 
@@ -182,13 +203,14 @@ func TestPrunedMessagesStayUnderTheirVersionAndStep(t *testing.T) {
 }
 
 func TestPruneMessagesIsIdempotent(t *testing.T) {
-	env := testhelper.Setup(t)
-	now := past()
-	pruneMessages(t, env, messagesRetention, now)
+	env := setupPastTheWindow(t)
+	pruneMessages(t, env)
+	left := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastUmbrellaTrackingMixID)).IDsX(t.Context())
+	require.Empty(t, left, "the tracking mix Broadcast's messages are gone")
 	stats, figures := reports(t, env)
 	frozen := frozenRows(t, env)
 
-	again := pruneMessages(t, env, messagesRetention, now)
+	again := pruneMessages(t, env)
 	assert.Zero(t, again, "nothing is left to delete")
 
 	againStats, againFigures := reports(t, env)
@@ -209,17 +231,27 @@ func frozenRows(t *testing.T, env *testhelper.TestEnv) []string {
 	return out
 }
 
+func TestAZeroRetentionDisablesThePrune(t *testing.T) {
+	env, clock := setupRetaining(t, 0)
+	ctx := t.Context()
+	messages := env.DB.OutboundMessage.Query().IDsX(ctx)
+	clock.Advance(1000 * 24 * time.Hour)
+
+	pruneMessages(t, env)
+
+	kept := env.DB.OutboundMessage.Query().IDsX(ctx)
+	assert.ElementsMatch(t, messages, kept)
+}
+
+// The oldest fixture messages, Meter's, are 19 months old: inside a window of 1000 days.
 func TestPruneMessagesLeavesRowsInsideTheWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, _ := setupRetaining(t, 1000*24*time.Hour)
 	ctx := t.Context()
 	messages := env.DB.OutboundMessage.Query().IDsX(ctx)
 	frozen := env.DB.BroadcastFigure.Query().IDsX(ctx)
 
-	pruneMessages(t, env, 0, past())
-	kept := env.DB.OutboundMessage.Query().IDsX(ctx)
-	assert.ElementsMatch(t, messages, kept, "a zero retention disables the prune")
+	pruneMessages(t, env)
 
-	pruneMessages(t, env, messagesRetention, time.Now().Add(-messagesRetention))
 	inside := env.DB.OutboundMessage.Query().IDsX(ctx)
 	assert.ElementsMatch(t, messages, inside, "nothing is older than the window")
 	stillFrozen := env.DB.BroadcastFigure.Query().IDsX(ctx)
@@ -230,10 +262,10 @@ func TestPruneMessagesLeavesRowsInsideTheWindow(t *testing.T) {
 // Initech's one finished Broadcast has two recipients, and a budget of one batch of one deletes
 // one of them, either.
 func TestARunCutShortLeavesItsBroadcastFrozenButNotPruned(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupPastTheWindow(t)
 	ctx := t.Context()
 
-	pruned, err := retentionAt(env, messagesRetention, 1, past()).Prune(ctx, fixtures.InitechID, 1)
+	pruned, err := batchesOfOne(env).Prune(ctx, fixtures.InitechID, 1)
 
 	require.NoError(t, err)
 	assert.True(t, pruned.More)
@@ -246,14 +278,14 @@ func TestARunCutShortLeavesItsBroadcastFrozenButNotPruned(t *testing.T) {
 
 // A send job of a frozen Broadcast's recipient finds its recipient gone and sends nothing.
 func TestAFrozenBroadcastsRecipientSendsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupPastTheWindow(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	untracked := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientUntrackedID))
 	present := untracked.Clone().ExistX(ctx)
 	require.True(t, present, "the recipient is there before the prune")
 
-	pruneMessages(t, env, messagesRetention, past())
+	pruneMessages(t, env)
 	remains := untracked.Clone().ExistX(ctx)
 	require.False(t, remains, "the prune froze its Broadcast and deleted the recipient")
 	pruned := env.DB.OutboundMessage.Query().IDsX(ctx)
@@ -286,15 +318,15 @@ func cancelledRows(env *testhelper.TestEnv) (recipients []int64, frozen bool) {
 }
 
 // A cancelled Broadcast is final (ADR 0150) and is frozen once its Cancel is past the window (ADR
-// 0151): its figures, cancelled included, go to its figures row and its rows are deleted.
+// 0151): its figures, cancelled included, go to its figures row and its rows are deleted. Its Cancel
+// is two days old in the fixtures, past a window of one.
 func TestPruneMessagesFreezesACancelledBroadcastPastTheWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, _ := setupRetaining(t, 24*time.Hour)
 	ctx := t.Context()
 	before := cancelledStats(t, env)
 	require.Equal(t, cancelledFigures, before)
-	now := time.Now().Add(messagesRetention)
 
-	pruneMessages(t, env, messagesRetention, now)
+	pruneMessages(t, env)
 
 	after := cancelledStats(t, env)
 	assert.Equal(t, cancelledFigures, after, "the report reads the frozen row, cancelled included")
@@ -307,16 +339,15 @@ func TestPruneMessagesFreezesACancelledBroadcastPastTheWindow(t *testing.T) {
 }
 
 // The window of a cancelled Broadcast counts from its Cancel (two days ago in the fixtures), not
-// from when it was created or its recipients were resolved (four and three days ago).
+// from when it was created or its recipients were resolved (four and three days ago): a window of
+// three days keeps it.
 func TestPruneMessagesLeavesACancelledBroadcastInsideTheWindow(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetaining(t, 3*24*time.Hour)
 	ctx := t.Context()
-	now := time.Now().Add(messagesRetention - 3*24*time.Hour)
-	cutoff := now.Add(-messagesRetention)
 	created := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastCancelledID).CreatedAt
-	require.Less(t, created, cutoff, "it was created before the window")
+	require.Less(t, created, clock.Now().Add(-3*24*time.Hour), "it was created before the window")
 
-	pruneMessages(t, env, messagesRetention, now)
+	pruneMessages(t, env)
 
 	recipients, frozen := cancelledRows(env)
 	assert.False(t, frozen)
@@ -329,8 +360,10 @@ func TestPruneMessagesLeavesACancelledBroadcastInsideTheWindow(t *testing.T) {
 // untracked (ADR 0120): its figures keep that count, and its opened and clicked over the tracked
 // one, once its messages are gone.
 func TestAFrozenBroadcastKeepsItsUntrackedCount(t *testing.T) {
-	env := testhelper.Setup(t)
-	pruneMessages(t, env, messagesRetention, past())
+	env := setupPastTheWindow(t)
+	pruneMessages(t, env)
+	left := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastUmbrellaTrackingMixID)).IDsX(t.Context())
+	require.Empty(t, left, "the tracking mix Broadcast's messages are gone")
 
 	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.BroadcastUmbrellaTrackingMixID)
 	require.NoError(t, err)
@@ -347,7 +380,10 @@ func TestAFrozenBroadcastKeepsItsUntrackedCount(t *testing.T) {
 func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testing.T) {
 	const retention = 4 * time.Hour
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) {
+		c.EventsRetention = retention
+		c.MessagesRetention = time.Hour
+	}))
 	// The fixtures are dated from FixturesNow, so the horizon is read on that clock.
 	clock.Set(env.FixturesNow())
 	ctx := t.Context()
@@ -365,8 +401,10 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 	clock.Advance(2 * time.Hour)
 	past := read()
 	clock.Set(now)
-	_, err := retentionAt(env, time.Hour, 1, now).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
+	_, err := testhelper.Module[*messageretention.UseCase](env).Prune(ctx, fixtures.UmbrellaID, messageretention.Budget)
 	require.NoError(t, err)
+	left := env.DB.OutboundMessage.Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastUmbrellaTrackingMixID)).IDsX(t.Context())
+	require.Empty(t, left, "the tracking mix Broadcast's messages are gone")
 	frozen := read()
 	clock.Advance(2 * time.Hour)
 	frozenPast := read()
@@ -380,10 +418,10 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 // A confirmation email past the window is pruned by its kind: Lumon has only one
 // (OutboundMessageLumonConfirmation), and nothing else past the window.
 func TestAConfirmationEmailPastTheWindowIsPruned(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupPastTheWindow(t)
 	ctx := t.Context()
 
-	pruned, err := retentionAt(env, messagesRetention, drain.Size, past()).Prune(ctx, fixtures.LumonID, messageretention.Budget)
+	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(ctx, fixtures.LumonID, messageretention.Budget)
 
 	require.NoError(t, err)
 	assert.Equal(t, messageretention.Pruned{Confirmation: 1}, pruned)

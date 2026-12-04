@@ -153,15 +153,16 @@ func TestTheStepsRevenuePerRecipientAddsUpToTheWholeHistorys(t *testing.T) {
 // first version 1's, while version 2's stay, then the rest. The Step figures read the same after
 // each prune, their tracked texts and the close of their credit kept.
 func TestAStepsRevenuePerRecipientReadsTheSameAfterRetentionPrunesItsTexts(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetainingAnHour(t)
 	env.LacunaTwilio(t)
 	between := revisedCartOrders(t, env)
 	fresh := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)
-	later := time.Now().Add(500 * 24 * time.Hour)
 
-	first := pruneLacuna(t, env, later, later.Sub(between))
+	clock.Set(between.Add(time.Hour))
+	first := pruneLacuna(t, env).Automation
 	partly := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)
-	rest := pruneLacuna(t, env, later, 400*24*time.Hour)
+	clock.Advance(time.Hour)
+	rest := pruneLacuna(t, env).Automation
 	wholly := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)
 
 	assert.Equal(t, 2, first, "version 1's texts went first")

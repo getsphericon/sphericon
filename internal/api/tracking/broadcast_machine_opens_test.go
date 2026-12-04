@@ -8,19 +8,22 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
 
 func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = 0 }))
+	// Messages are kept an hour: the sample message, sent a day ago, is past the window.
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
+		c.EventsRetention = 0
+		c.MessagesRetention = time.Hour
+	}))
 	ctx := t.Context()
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -51,9 +54,10 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	check(1, 1, 1)
 
 	// Message retention freezes the human figures and deletes the message. Its Events survive.
-	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, drain.Size, time.Now)
-	_, err := prune.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
+	_, err := testhelper.Module[*messageretention.UseCase](env).Prune(ctx, fixtures.AcmeID, messageretention.Budget)
 	require.NoError(t, err)
+	gone := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(fixtures.OutboundMessageTrackingSampleID)).ExistX(ctx)
+	require.False(t, gone, "the sample message is gone")
 	check(1, 1, 1)
 }
 
@@ -62,7 +66,10 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
 	const retention = 3 * 24 * time.Hour
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) {
+		c.EventsRetention = retention
+		c.MessagesRetention = time.Hour
+	}))
 	ctx := t.Context()
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -84,9 +91,10 @@ func TestBroadcastMachineCountIsUnknownPastTheEventRetention(t *testing.T) {
 	clock.Advance(2 * 24 * time.Hour)
 	pastReport, pastDetail := read()
 	clock.Set(now)
-	prune := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), time.Hour, drain.Size, clock.Now)
-	_, err := prune.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
+	_, err := testhelper.Module[*messageretention.UseCase](env).Prune(ctx, fixtures.AcmeID, messageretention.Budget)
 	require.NoError(t, err)
+	gone := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(fixtures.OutboundMessageTrackingSampleID)).ExistX(ctx)
+	require.False(t, gone, "the sample message is gone")
 	frozenReport, frozenDetail := read()
 	clock.Advance(2 * 24 * time.Hour)
 	frozenPastReport, frozenPastDetail := read()

@@ -10,13 +10,10 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
 
 // Revenue per recipient of a Broadcast (ADR 0191): its attributed revenue over its tracked messages.
@@ -156,17 +153,14 @@ func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testin
 // Message retention freezes the sent offer and deletes its texts (ADR 0143): the figure reads the
 // same, its tracked messages and the close of its credit kept.
 func TestAFrozenBroadcastKeepsItsRevenuePerRecipient(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetainingAnHour(t)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 	fresh := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 
-	later := time.Now().Add(500 * 24 * time.Hour)
-	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), 400*24*time.Hour,
-		drain.Size, func() time.Time { return later })
-	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
-	require.NoError(t, err)
+	clock.Advance(2 * time.Hour)
+	pruned := pruneLacuna(t, env)
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 	assert.Positive(t, pruned.Broadcast, "the texts are gone")
@@ -201,20 +195,20 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t
 // did after the withdrawal, and Bea's later Order, inside the window of her kept click, is credited
 // to nothing, since a click of a withdrawn text earns no credit, its text gone or not.
 func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetainingAnHour(t)
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+	// The texts were created on the wall clock: the default changes after them.
+	clock.Set(time.Now())
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-	later := time.Now().Add(500 * 24 * time.Hour)
-	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), 400*24*time.Hour,
-		drain.Size, func() time.Time { return later })
-	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
-	require.NoError(t, err)
+	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
+	clock.Advance(2 * time.Hour)
+	pruned := pruneLacuna(t, env)
 
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 

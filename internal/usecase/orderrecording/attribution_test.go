@@ -9,16 +9,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
@@ -142,15 +141,20 @@ func TestAnOrderCreditedByABroadcastClickCountsOnNoAutomationStep(t *testing.T) 
 	assert.Zero(t, step)
 }
 
+// setupRetainingADay is an Instance that keeps messages a day: Emporium's, two days old and more
+// in the fixtures, are past the window.
+func setupRetainingADay(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
+	return testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = day }))
+}
+
 // Message retention deletes the clicked message (ADR 0143); the credit, fixed when it was set
 // (ADR 0064), keeps its version and Step, so the Step's figure keeps the Order.
 func TestACreditStaysOnItsStepAfterTheMessageIsPruned(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetainingADay(t)
 	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
-	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
-		drain.Size, func() time.Time { return time.Now().Add(1000 * day) })
 
-	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
+	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
 	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
 	require.False(t, pruned.More, "every message past the window is gone")
@@ -163,10 +167,8 @@ func TestACreditStaysOnItsStepAfterTheMessageIsPruned(t *testing.T) {
 // Message retention deletes the clicked message before the Order comes (ADR 0143); its click, still
 // kept, names the message's version and Step, so the credit set now counts on the Step (ADR 0191).
 func TestACreditSetAfterTheMessageIsPrunedCountsOnItsStep(t *testing.T) {
-	env := testhelper.Setup(t)
-	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
-		drain.Size, func() time.Time { return time.Now().Add(1000 * day) })
-	pruned, err := retention.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
+	env := setupRetainingADay(t)
+	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
 	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
 	require.False(t, pruned.More, "every message past the window is gone")

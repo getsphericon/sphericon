@@ -18,7 +18,8 @@ or a surface gets no wiring of its own in the harness: add its provider to `inte
 and a test reads it with `testhelper.Module[*automations.Module](env)`, not through a new `TestEnv`
 field. A difference a test needs (no System sender, a volume floor) is configuration, set on the
 test's config. A test builds a module with `New` only to hand it a seam of its own (a clock, a
-sender, an HTTP client).
+sender, an HTTP client, batches of one row), never a value the configuration sets: a retention
+window comes through `WithConfig`.
 
 Code under test queues jobs through the real river client, and they wait in the test's transaction.
 `env.PerformEnqueuedJobs(t, only...)` works them with their real workers through river's test
@@ -204,7 +205,9 @@ test of a race on a new address, on a database of its own, replaces the lookup o
 with one whose first lookup misses (`SetLookup`, the one `export_test.go`, review rule 11).
 A use case reads the time from the clock `New` takes (ADR 0104), so a test that needs a moment
 builds it with a clock it controls: `testhelper.NewClock(at)`, moved with `Set` and `Advance`
-and handed over as `clock.Now` (to `WithClock` for the Instance).
+and handed over as `clock.Now` (to `WithClock` for the Instance). A row's `created_at` is stamped
+on the wall clock (`TimeMixin`), not on that clock: a test whose clock stands before rows it
+created sets it to `time.Now()` before an action that must come after them.
 
 ## Fixture catalog
 
