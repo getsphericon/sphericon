@@ -7,9 +7,9 @@ import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 
 // Options layered on top of a generated mutation: the toasts every CRUD mutation of this app shows
-// on success and on failure collapse into declarative fields. What a write changed, or what a
-// refused one found stored, is read again by the QueryClient (src/queryClient.ts), which invalidates
-// every query either way.
+// on success and on failure collapse into declarative fields. What a write changed is read again by
+// the QueryClient (src/queryClient.ts), which invalidates every query, and so is what a refused one
+// found stored (every query that holds data).
 export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // The generated react-query mutation, e.g. siteTemplatesCreateMutation().
   mutation: UseMutationOptions<TData, TError, TVars, TCtx>
