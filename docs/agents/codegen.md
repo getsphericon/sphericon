@@ -203,7 +203,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   XInput is X` for a leaf; a test that edits what it read and sends it back goes through
   the wire with `testhelper.Resend`. The server
   answers an undeclared property with a 400 whose field errors name its path, an array's item by
-  its index (`content.subjct`, `condition.entries.1.name`). ogen's errors name the keys only, so
+  its index in brackets (`content.subjct`, `condition.entries[1].name`, ADR 0206). ogen's errors name the keys only, so
   `internal/api/problem/items.go` finds each item by decoding the body again with its arrays cut,
   with the request types `problem.Middleware[H]` reads off the surface's `Handler`. Its fixture is
   `typespec/lib/testdata/bodies.tsp`.

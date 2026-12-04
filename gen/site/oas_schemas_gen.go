@@ -31541,7 +31541,8 @@ type ProblemDetails struct {
 	Detail OptString `json:"detail"`
 	// A URI reference that identifies the specific occurrence.
 	Instance OptString `json:"instance"`
-	// Validation errors grouped by field.
+	// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
+	// by dots and an array item's index in brackets (`entries[1].name`).
 	Errors OptProblemDetailsErrors `json:"errors"`
 	// Form-level validation error.
 	Form OptString `json:"form"`
@@ -31689,7 +31690,8 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
 }
 
-// Validation errors grouped by field.
+// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
+// by dots and an array item's index in brackets (`entries[1].name`).
 type ProblemDetailsErrors map[string][]string
 
 func (s *ProblemDetailsErrors) init() ProblemDetailsErrors {

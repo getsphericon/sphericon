@@ -60,9 +60,9 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 	for _, tc := range []struct {
 		name, leaf, path string
 	}{
-		{"a test of a Contact field", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries.1.entries.0"},
-		{"a test of the Contact's Tag", `{"kind":"tag","name":"vip","operator":"has"}`, "trigger.filter.entries.1.entries.0"},
-		{"a property test with a subject", `{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries.1.entries.0.of"},
+		{"a test of a Contact field", `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries[1].entries[0]"},
+		{"a test of the Contact's Tag", `{"kind":"tag","name":"vip","operator":"has"}`, "trigger.filter.entries[1].entries[0]"},
+		{"a property test with a subject", `{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`, "trigger.filter.entries[1].entries[0].of"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -121,7 +121,7 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	assert.NoError(t, knownField)
 }
 
-// filterNesting is an Event filter holding leaf at entries.1.entries.0, behind a valid test.
+// filterNesting is an Event filter holding leaf at entries[1].entries[0], behind a valid test.
 func filterNesting(t *testing.T, leaf string) map[string]any {
 	t.Helper()
 	var filter map[string]any

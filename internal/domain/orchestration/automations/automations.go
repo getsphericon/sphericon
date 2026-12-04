@@ -177,7 +177,7 @@ func refusePart(st *automationstep.Step, within string, err error) error {
 }
 
 // placeStep places a refusal of one of the steps a save writes at the Step's location in the
-// request (`steps.steps.1`), where a client shows it beside the Step; any other error is as it is.
+// request (`steps.steps[1]`), where a client shows it beside the Step; any other error is as it is.
 func placeStep(err error, steps automationstep.Path) error {
 	refused, ok := errors.AsType[*stepRefusalError](err)
 	if !ok {

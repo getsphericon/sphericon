@@ -51,7 +51,7 @@ func TestExternalTriggerRefusesWhatItDoesNotHoldByItsPath(t *testing.T) {
 				{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}
 			]}`), &filter))
 			trigger["filter"] = filter
-		}, "trigger.filter.entries.0"},
+		}, "trigger.filter.entries[0]"},
 		{"an unknown field of the Trigger", func(trigger map[string]any) { trigger["event"] = "order.completed" }, "trigger.event"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

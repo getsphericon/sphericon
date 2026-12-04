@@ -3,7 +3,6 @@ package contactimports
 import (
 	"context"
 	"errors"
-	"strconv"
 	"strings"
 
 	"github.com/samber/lo"
@@ -130,7 +129,7 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 	out := mapping
 	out.Columns = make([]csvimport.Column, len(mapping.Columns))
 	for i, col := range mapping.Columns {
-		at := validation.Nested(fieldname.Columns, strconv.Itoa(i))
+		at := validation.Index(fieldname.Columns, i)
 		checked, target, err := checkedColumn(col, fields)
 		if err != nil {
 			return csvimport.Mapping{}, refusalAt(err, at)

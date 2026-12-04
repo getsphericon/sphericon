@@ -42,5 +42,5 @@ func TestADateOutOfItsBoundsIsRefusedOnItsField(t *testing.T) {
 	require.ErrorIs(t, step, validation.ErrPatternMismatch)
 	stepField, ok := errors.AsType[*validation.RefusalError](step)
 	require.True(t, ok)
-	assert.Equal(t, "steps.steps.0.until.localTime", stepField.Field())
+	assert.Equal(t, "steps.steps[0].until.localTime", stepField.Field())
 }

@@ -1,7 +1,6 @@
 package contactimports
 
 import (
-	"strconv"
 	"strings"
 	"time"
 
@@ -186,7 +185,7 @@ func pairs(columns []csvimport.Column) error {
 	timed := map[int]bool{}
 	for i := range columns {
 		col := &columns[i]
-		at := validation.Nested(fieldname.Columns, strconv.Itoa(i))
+		at := validation.Index(fieldname.Columns, i)
 		switch col.Kind {
 		case csvimport.KindTime:
 			of := *col.Fact.Of

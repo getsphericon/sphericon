@@ -211,8 +211,8 @@ test("a refusal of an action's fields shows under them and focuses the first", a
   const refusal = {
     status: 422,
     errors: {
-      'actions.0.tag': ['Tag is too long.'],
-      'actions.1.headers.0.name': ['Header name is not valid.'],
+      'actions[0].tag': ['Tag is too long.'],
+      'actions[1].headers[0].name': ['Header name is not valid.'],
     },
   }
 

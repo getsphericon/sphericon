@@ -84,10 +84,10 @@ func TestExternalAutomationRefusesAWaitUntilOnADateOutsideTheContract(t *testing
 		edit func(until map[string]any)
 		path string
 	}{
-		{"an offset beyond a year", func(until map[string]any) { until["offsetDays"] = 366 }, "steps.steps.0.until.offsetDays"},
-		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "10am" }, "steps.steps.0.until.localTime"},
-		{"a field of no known kind", func(until map[string]any) { until["field"] = map[string]any{"kind": "anniversary"} }, "steps.steps.0.until.field"},
-		{"a field the form does not hold", func(until map[string]any) { until["weekdays"] = []any{"monday"} }, "steps.steps.0.until.weekdays"},
+		{"an offset beyond a year", func(until map[string]any) { until["offsetDays"] = 366 }, "steps.steps[0].until.offsetDays"},
+		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "10am" }, "steps.steps[0].until.localTime"},
+		{"a field of no known kind", func(until map[string]any) { until["field"] = map[string]any{"kind": "anniversary"} }, "steps.steps[0].until.field"},
+		{"a field the form does not hold", func(until map[string]any) { until["weekdays"] = []any{"monday"} }, "steps.steps[0].until.weekdays"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)

@@ -5,7 +5,6 @@ import (
 	"context"
 	"fmt"
 	"slices"
-	"strconv"
 
 	entsql "entgo.io/ent/dialect/sql"
 
@@ -85,8 +84,8 @@ type ReplaceSendingRulesInput struct {
 }
 
 // The refusals of a replacement of the sending rules, each reported against the field of the cap or
-// window it is about, as the request names it (frequencyCaps.<i>.country,
-// sendingWindows.<i>.hours.<j>.endMinute).
+// window it is about, as the request names it (frequencyCaps[<i>].country,
+// sendingWindows[<i>].hours[<j>].endMinute).
 var (
 	// ErrSendingRuleChannel refuses a Channel that is none.
 	ErrSendingRuleChannel = validation.RefuseField(fieldname.FrequencyCaps,
@@ -317,7 +316,7 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 	out := make([]FrequencyCap, 0, len(caps))
 	seen := map[ruleKey]bool{}
 	for i, c := range caps {
-		at := validation.Nested(fieldname.FrequencyCaps, strconv.Itoa(i))
+		at := validation.Index(fieldname.FrequencyCaps, i)
 		key, err := checkRuleKey(at, c.Channel, c.Country)
 		if err != nil {
 			return nil, err
@@ -358,7 +357,7 @@ func checkSendingWindows(windows []SendingWindow) ([]SendingWindow, error) {
 	out := make([]SendingWindow, 0, len(windows))
 	seen := map[ruleKey]bool{}
 	for i, w := range windows {
-		at := validation.Nested(fieldname.SendingWindows, strconv.Itoa(i))
+		at := validation.Index(fieldname.SendingWindows, i)
 		key, err := checkRuleKey(at, w.Channel, w.Country)
 		if err != nil {
 			return nil, err
@@ -391,7 +390,7 @@ func checkHours(at string, hours []OpenHours) ([]OpenHours, error) {
 	}
 	seen := map[localcalendar.Weekday]bool{}
 	for j, h := range hours {
-		day := validation.Nested(field, strconv.Itoa(j))
+		day := validation.Index(field, j)
 		if !slices.Contains(localcalendar.Weekdays, h.Day) || seen[h.Day] {
 			return nil, ErrSendingWindowDayRepeated.On(validation.Nested(day, fieldname.Day))
 		}

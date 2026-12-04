@@ -3,7 +3,8 @@ package automationstep
 import (
 	"iter"
 	"slices"
-	"strconv"
+
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // The walker is the one way a reader visits a version's stored Steps: no reader indexes into the
@@ -63,8 +64,9 @@ func Forks(st *Step) []Path {
 }
 
 // Locations are where each Step of the tree lies in the path's document, as a request writes it,
-// by its id: `steps.1` for the second Step of the path, `steps.1.paths.0.steps.0` for the first of
-// the first listed path of that fork, `steps.1.otherwise.steps.0` in a Branch's otherwise. A
+// by its id: `steps[1]` for the second Step of the path, `steps[1].paths[0].steps[0]` for the first
+// of the first listed path of that fork, `steps[1].otherwise.steps[0]` in a Branch's otherwise
+// (ADR 0206). A
 // refusal of a Step is placed there.
 func Locations(p Path) map[ID]string {
 	out := map[ID]string{}
@@ -77,7 +79,7 @@ func Locations(p Path) map[ID]string {
 func locate(p Path, prefix string, out map[ID]string) {
 	for i := range p.Steps {
 		st := &p.Steps[i]
-		at := prefix + "steps." + strconv.Itoa(i)
+		at := validation.Index(prefix+"steps", i)
 		out[st.ID] = at
 		f, ok := st.Payload.(Fork)
 		if !ok {

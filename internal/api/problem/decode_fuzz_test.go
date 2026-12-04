@@ -120,22 +120,19 @@ func reaches(value any, segments []string) bool {
 	if len(segments) == 0 {
 		return true
 	}
-	head, quoted := segments[0], strings.HasPrefix(segments[0], `"`)
-	key := head
-	if quoted {
-		unquoted, err := strconv.Unquote(head)
-		if err != nil {
-			return false
-		}
-		key = unquoted
-	}
+	head := segments[0]
 	switch v := value.(type) {
 	case map[string]any:
-		item, ok := v[key]
-		return ok && reaches(item, segments[1:])
+		key, ok := keyOf(head)
+		if !ok {
+			return false
+		}
+		item, found := v[key]
+		return found && reaches(item, segments[1:])
 	case []any:
-		if i, err := strconv.Atoi(head); err == nil && !quoted {
-			return i >= 0 && i < len(v) && reaches(v[i], segments[1:])
+		if digits, isItem := strings.CutPrefix(head, "["); isItem {
+			i, err := strconv.Atoi(strings.TrimSuffix(digits, "]"))
+			return err == nil && i >= 0 && i < len(v) && reaches(v[i], segments[1:])
 		}
 		for _, item := range v {
 			if reaches(item, segments) {
@@ -146,33 +143,57 @@ func reaches(value any, segments []string) bool {
 	return false
 }
 
-// splitPath is path's segments, a quoted one kept quoted; ok is false for an empty segment.
+// keyOf is the object key a segment names, unquoted when it is quoted; ok is false for an index.
+func keyOf(segment string) (key string, ok bool) {
+	switch {
+	case strings.HasPrefix(segment, "["):
+		return "", false
+	case strings.HasPrefix(segment, `"`):
+		unquoted, err := strconv.Unquote(segment)
+		return unquoted, err == nil
+	}
+	return segment, true
+}
+
+// splitPath is path's segments (ADR 0206): a key, a quoted one kept quoted, and an index kept in
+// its brackets (`[1]`); ok is false for an empty key or a path that does not parse.
 func splitPath(path string) (segments []string, ok bool) {
-	for rest := path; ; {
+	for rest := path; rest != ""; {
 		var segment string
-		if strings.HasPrefix(rest, `"`) {
+		switch {
+		case strings.HasPrefix(rest, "["):
+			end := strings.IndexByte(rest, ']')
+			if end < 0 {
+				return nil, false
+			}
+			segment, rest = rest[:end+1], rest[end+1:]
+		case strings.HasPrefix(rest, `"`):
 			quoted, err := strconv.QuotedPrefix(rest)
 			if err != nil {
 				return nil, false
 			}
 			segment, rest = quoted, rest[len(quoted):]
-		} else if dot := strings.IndexByte(rest, '.'); dot >= 0 {
-			segment, rest = rest[:dot], rest[dot:]
-		} else {
-			segment, rest = rest, ""
+		default:
+			end := strings.IndexAny(rest, ".[")
+			if end < 0 {
+				end = len(rest)
+			}
+			segment, rest = rest[:end], rest[end:]
 		}
 		if segment == "" {
 			return nil, false
 		}
 		segments = append(segments, segment)
-		if rest == "" {
-			return segments, true
-		}
-		if rest[0] != '.' || len(rest) == 1 {
+		if after, dotted := strings.CutPrefix(rest, "."); dotted {
+			if after == "" || after[0] == '[' {
+				return nil, false
+			}
+			rest = after
+		} else if rest != "" && rest[0] != '[' {
 			return nil, false
 		}
-		rest = rest[1:]
 	}
+	return segments, len(segments) > 0
 }
 
 // A body nested deeper than the item search may decode it again for is still refused, and its
@@ -200,7 +221,7 @@ func TestAFailureNestedWithinTheSearchNamesEveryItem(t *testing.T) {
 	path := "bogus"
 	for range depth {
 		condition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"v","operator":"has"},` + condition + `]}`
-		path = "entries.1." + path
+		path = "entries[1]." + path
 	}
 	body := `{"name":"x","condition":` + condition + `}`
 
@@ -229,7 +250,7 @@ func TestAValueOutsideTheContractNamesItsPath(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, status)
 	assert.Equal(t, map[string][]string{
-		"condition.entries.1.entries.0.test.operator": {"invalid value: contains"},
-		"condition.entries.1.entries.1.attribute":     {"invalid value: password"},
+		"condition.entries[1].entries[0].test.operator": {"invalid value: contains"},
+		"condition.entries[1].entries[1].attribute":     {"invalid value: password"},
 	}, fields)
 }

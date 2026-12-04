@@ -132,7 +132,7 @@ func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, refused.Errors.Or(nil), "steps.steps.1."+tc.field)
+			assert.Contains(t, refused.Errors.Or(nil), "steps.steps[1]."+tc.field)
 		})
 	}
 }

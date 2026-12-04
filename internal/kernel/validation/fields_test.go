@@ -78,6 +78,19 @@ func TestTheDetailNamesTheParentOfNestedFieldsOnce(t *testing.T) {
 	assert.Equal(t, "check the sign-up items", form.Detail())
 }
 
+// An item of a list field is named with its index in brackets (ADR 0206), and its refusals, a
+// field of an item's own included, are worded by the list's label, once.
+func TestTheDetailNamesTheListOfIndexedFieldsOnce(t *testing.T) {
+	labels := validation.Labels{fieldname.SignupItems: i18n.FieldsSignupItems}
+	first := validation.Index(fieldname.SignupItems, 0)
+	nested := validation.Nested(validation.Index(fieldname.SignupItems, 1), fieldname.Name)
+
+	form := fieldsOf(t, labels.Fields(errTooLong.On(first), errTooLong.On(nested)))
+
+	assert.Equal(t, []string{"signupItems[0]", "signupItems[1].name"}, namesOf(form))
+	assert.Equal(t, "check the sign-up items", form.Detail())
+}
+
 func TestTheDetailNamesNestedFieldsWithoutALabelByTheirNames(t *testing.T) {
 	host, port := validation.Nested("params", "host"), validation.Nested("params", "port")
 

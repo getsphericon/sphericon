@@ -51,8 +51,8 @@ func TestAWaitForEventRoundTripsAndItsPathsAreWalked(t *testing.T) {
 	assert.NotNil(t, awaited.Matchers[0].Filter, "the first matcher keeps its filter")
 	assert.Nil(t, awaited.Matchers[1].Filter)
 	assert.NotNil(t, awaited.Condition)
-	assert.Equal(t, "steps.1.arrived.steps.0", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05")])
-	assert.Equal(t, "steps.1.timedOut.steps.0", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07")])
+	assert.Equal(t, "steps[1].arrived.steps[0]", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a05")])
+	assert.Equal(t, "steps[1].timedOut.steps[0]", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1a07")])
 	assert.JSONEq(t, storedWait, string(written))
 }
 
@@ -112,6 +112,6 @@ func TestAWaitForAMessageRoundTripsWithItsUnknownPath(t *testing.T) {
 	w := p.Steps[1].Payload.(automationstep.WaitForEvent)
 
 	assert.Equal(t, automationstep.AwaitedMessage{Step: automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02"), Engagement: conditiontree.MessageOpened}, w.Awaits)
-	assert.Equal(t, "steps.1.unknown.steps.0", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b07")])
+	assert.Equal(t, "steps[1].unknown.steps[0]", locations[automationstep.MustParseID("6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b07")])
 	assert.JSONEq(t, storedMessageWait, string(written))
 }
