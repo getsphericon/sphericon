@@ -73,8 +73,14 @@ func (s *soukShop) record(in events.OrderEvent, credit *orders.Credit) {
 // week is Souk's revenue over its last 7 Report days.
 func (s *soukShop) week() *orders.WorkspaceRevenue {
 	s.t.Helper()
+	return s.over(7)
+}
+
+// over is Souk's revenue over its last n Report days.
+func (s *soukShop) over(n int) *orders.WorkspaceRevenue {
+	s.t.Helper()
 	got, err := testhelper.Module[*orders.Revenues](s.env).WorkspaceRevenueOver(s.t.Context(),
-		s.env.DB.Scoped(fixtures.SoukID), reportday.Trailing(s.noon, time.UTC, 7))
+		s.env.DB.Scoped(fixtures.SoukID), reportday.Trailing(s.noon, time.UTC, n))
 	require.NoError(s.t, err)
 	return got
 }
