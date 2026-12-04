@@ -82,10 +82,10 @@ var (
 	ErrIntegrationNotFound = validation.Refuse("automations: integration not found", i18n.ErrorsAutomationIntegrationNotFound)
 
 	// ErrNothingToPublish: the Automation has neither a draft nor a live version.
-	ErrNothingToPublish = validation.Refuse("automations: nothing to publish", i18n.ErrorsAutomationNothingToPublish)
+	ErrNothingToPublish = validation.Conflict("automations: nothing to publish", i18n.ErrorsAutomationNothingToPublish)
 	// ErrNothingToRevert: the Automation has no draft above a live version. A never-published
 	// Automation's draft is its whole definition, so it is not reverted either.
-	ErrNothingToRevert = validation.Refuse("automations: nothing to revert", i18n.ErrorsAutomationNothingToRevert)
+	ErrNothingToRevert = validation.Conflict("automations: nothing to revert", i18n.ErrorsAutomationNothingToRevert)
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Automation has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("automations: automation changed since it was read", i18n.ErrorsAutomationRevisionChanged).Coded(validation.CodeRevisionChanged)

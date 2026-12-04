@@ -126,9 +126,9 @@ func (UnimplementedHandler) AutomationsList(ctx context.Context, params Automati
 // AutomationsPublish implements Automations_publish operation.
 //
 // Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-// default for the step's channel): a draft may name such an integration, only publishing it is
+// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+// no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set
 // only in the console, ADR 0156). Needs the automations:publish scope.
@@ -153,8 +153,8 @@ func (UnimplementedHandler) AutomationsReport(ctx context.Context, params Automa
 
 // AutomationsRevert implements Automations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-// 409 when the automation is archived. Needs the automations:write scope.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+// or when the automation is archived. Needs the automations:write scope.
 //
 // POST /automations/{id}/revert
 func (UnimplementedHandler) AutomationsRevert(ctx context.Context, req *RevisionInput, params AutomationsRevertParams) (r *AutomationResource, _ error) {
@@ -818,7 +818,7 @@ func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParam
 // RulesPublish implements Rules_publish operation.
 //
 // Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version. Needs the automations:publish scope.
 //
 // POST /rules/{id}/publish
@@ -828,7 +828,7 @@ func (UnimplementedHandler) RulesPublish(ctx context.Context, req *RevisionInput
 
 // RulesRevert implements Rules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 // Needs the automations:write scope.
 //
 // POST /rules/{id}/revert

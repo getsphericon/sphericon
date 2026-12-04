@@ -85,5 +85,5 @@ func TestExternalRevertDropsTheDraft(t *testing.T) {
 	assert.Equal(t, "rule-clicked", live.Actions[0].Tag.Or(""))
 
 	_, err = author.RulesRevert(ctx, &externalapi.RevisionInput{Revision: externalapi.Revision(env.RuleRevision(ctx, t, int64(id)))}, externalapi.RulesRevertParams{ID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }

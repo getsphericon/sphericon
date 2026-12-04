@@ -4317,7 +4317,7 @@
     "/workspaces/{workspaceId}/automations/{id}/publish": {
       "post": {
         "operationId": "SiteAutomations_publish",
-        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 422 with neither. 409 when any send step of the version\ngoing live sends through an integration that cannot send (disabled, archived, of another\nchannel, or no default for the step's channel): a draft may name such an integration, only\npublishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156).",
+        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -4365,7 +4365,7 @@
     "/workspaces/{workspaceId}/automations/{id}/revert": {
       "post": {
         "operationId": "SiteAutomations_revert",
-        "description": "Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live, 409 when the automation is archived.",
+        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -9345,7 +9345,7 @@
     "/workspaces/{workspaceId}/rules/{id}/publish": {
       "post": {
         "operationId": "SiteRules_publish",
-        "description": "Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with neither draft nor live version.",
+        "description": "Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
@@ -9393,7 +9393,7 @@
     "/workspaces/{workspaceId}/rules/{id}/revert": {
       "post": {
         "operationId": "SiteRules_revert",
-        "description": "Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.",
+        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"

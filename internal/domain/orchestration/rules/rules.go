@@ -73,10 +73,10 @@ var (
 	// ErrEventNotFound: no such Event in this Workspace (a dry run reads a stored Event).
 	ErrEventNotFound = validation.NotFound("rules: event not found", i18n.ErrorsEventNotFound)
 	// ErrNothingToPublish: the Rule has neither a draft nor a live version.
-	ErrNothingToPublish = validation.Refuse("rules: nothing to publish", i18n.ErrorsRuleNothingToPublish)
+	ErrNothingToPublish = validation.Conflict("rules: nothing to publish", i18n.ErrorsRuleNothingToPublish)
 	// ErrNothingToRevert: the Rule has no draft above a live version. A Rule never published has
 	// only its draft, which is its whole definition, so it has nothing to revert either.
-	ErrNothingToRevert = validation.Refuse("rules: nothing to revert", i18n.ErrorsRuleNothingToRevert)
+	ErrNothingToRevert = validation.Conflict("rules: nothing to revert", i18n.ErrorsRuleNothingToRevert)
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Rule has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("rules: rule changed since it was read", i18n.ErrorsRuleRevisionChanged).Coded(validation.CodeRevisionChanged)

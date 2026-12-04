@@ -131,10 +131,10 @@ interface SiteAutomations
     > {
   /**
    * Publish an automation: the draft becomes live and the automation active, enrolling contacts;
-   * with no draft, the live version is resumed. 422 with neither. 409 when any send step of the version
-   * going live sends through an integration that cannot send (disabled, archived, of another
-   * channel, or no default for the step's channel): a draft may name such an integration, only
-   * publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
+   * with no draft, the live version is resumed. 409 with neither, and 409 when any send step of
+   * the version going live sends through an integration that cannot send (disabled, archived, of
+   * another channel, or no default for the step's channel): a draft may name such an integration,
+   * only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
    * when the version has an email send step and the Workspace has no postal address (ADR 0156).
    */
   @action("publish")
@@ -145,7 +145,7 @@ interface SiteAutomations
     @body body: RevisionInput,
   ): SiteAutomationResource | Problem;
 
-  /** Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live, 409 when the automation is archived. */
+  /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. */
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
