@@ -25,7 +25,8 @@ layer of its own.
 - **No engine.** A page writes its query, its form, its mutation and its buttons in the open. A
   shared piece is a component or a plain function, never a hook that loads, saves and navigates.
 - **A save blocks.** The form is disabled while its write is pending. After it succeeds the form
-  is reset to the values it sent, which makes it clean for the leave warning.
+  is reset to the resource the server answered, which makes it clean for the leave warning and
+  shows what the server normalized.
 - **The last write wins on `/site`.** A console write sends no revision and the server compares
   none; the row's revision still moves for `/api` and MCP. An operation over what a review showed
   (Send, Schedule, Publish) still names the revision the review approved.
