@@ -30,7 +30,9 @@ const (
 // machine is the machine of the import id's state (ADR 0046, ADR 0109), written through ts, the
 // scope of the transaction the move is made in: a compare-and-swap on the state it leaves, which
 // also writes what set sets. uploaded and ready take a mapping, ready runs, a running import
-// finishes, is cancelled or fails; nothing moves an import that ended.
+// finishes, is cancelled or fails; nothing moves an import that ended. The table names the refusals
+// a Member hears (ADR 0208): a run before a mapping is saved, a mapping or a run once the import
+// started.
 func (m *Module) machine(ts *ent.Scoped, id int64, set func(*ent.ContactImportScopedUpdate)) *stateless.StateMachine {
 	mach := lifecycle.New(lifecycle.Storage[contactimport.State]{
 		Read: func(ctx context.Context) (contactimport.State, error) {
@@ -49,8 +51,10 @@ func (m *Module) machine(ts *ent.Scoped, id int64, set func(*ent.ContactImportSc
 			return n == 1, err
 		},
 	})
+	refuse := lifecycle.Refusing(mach)
 	mach.Configure(contactimport.StateUploaded).
-		Permit(triggerSaveMapping, contactimport.StateReady)
+		Permit(triggerSaveMapping, contactimport.StateReady).
+		Ignore(triggerRun, refuse.Refuse(ErrNoMapping))
 	mach.Configure(contactimport.StateReady).
 		PermitReentry(triggerSaveMapping).
 		Permit(triggerRun, contactimport.StateRunning)
@@ -58,5 +62,10 @@ func (m *Module) machine(ts *ent.Scoped, id int64, set func(*ent.ContactImportSc
 		Permit(triggerFinish, contactimport.StateDone).
 		Permit(triggerCancel, contactimport.StateCancelled).
 		Permit(triggerFail, contactimport.StateFailed)
+	for _, started := range []contactimport.State{contactimport.StateRunning, contactimport.StateDone, contactimport.StateCancelled, contactimport.StateFailed} {
+		mach.Configure(started).
+			Ignore(triggerSaveMapping, refuse.Refuse(ErrStarted)).
+			Ignore(triggerRun, refuse.Refuse(ErrStarted))
+	}
 	return mach
 }

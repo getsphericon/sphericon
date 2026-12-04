@@ -186,12 +186,14 @@ var (
 	ErrorsContactImportDefaultCountry                     = ID{key: "errors.contact_import_default_country"}
 	ErrorsContactImportEvidencePart                       = ID{key: "errors.contact_import_evidence_part"}
 	ErrorsContactImportNoHeader                           = ID{key: "errors.contact_import_no_header"}
+	ErrorsContactImportNoMapping                          = ID{key: "errors.contact_import_no_mapping"}
 	ErrorsContactImportNoReport                           = ID{key: "errors.contact_import_no_report"}
 	ErrorsContactImportNotFound                           = ID{key: "errors.contact_import_not_found"}
 	ErrorsContactImportNotRunning                         = ID{key: "errors.contact_import_not_running"}
 	ErrorsContactImportNotUtf8                            = ID{key: "errors.contact_import_not_utf8"}
 	ErrorsContactImportReportPending                      = ID{key: "errors.contact_import_report_pending"}
 	ErrorsContactImportRunning                            = ID{key: "errors.contact_import_running"}
+	ErrorsContactImportStarted                            = ID{key: "errors.contact_import_started"}
 	ErrorsContactImportTargetRepeated                     = ID{key: "errors.contact_import_target_repeated"}
 	ErrorsContactImportTimeOf                             = ID{key: "errors.contact_import_time_of"}
 	ErrorsContactImportTooManyColumns                     = ID{key: "errors.contact_import_too_many_columns"}
@@ -379,6 +381,7 @@ var (
 	ErrorsRuleSenderUnknown                               = ID{key: "errors.rule_sender_unknown"}
 	ErrorsSecondFactorAlreadyActive                       = ID{key: "errors.second_factor_already_active"}
 	ErrorsSecondFactorCodeInvalid                         = ID{key: "errors.second_factor_code_invalid"}
+	ErrorsSecondFactorEnrollmentChanged                   = ID{key: "errors.second_factor_enrollment_changed"}
 	ErrorsSecondFactorNoPending                           = ID{key: "errors.second_factor_no_pending"}
 	ErrorsSecondFactorNotActive                           = ID{key: "errors.second_factor_not_active"}
 	ErrorsSecondFactorRequired                            = ID{key: "errors.second_factor_required"}

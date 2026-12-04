@@ -3056,8 +3056,9 @@ export const siteContactImportsRunMutationKey = (options?: Partial<Options<SiteC
 
 /**
  * Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member,
- * and starts nothing (its Events are history). A date column without a format is refused (422),
- * and a refusal column recording a Suppression without `suppressions:manage` (403).
+ * and starts nothing (its Events are history). An import with no mapping saved is refused
+ * (409), and so is one that started: an import runs once. A mapping whose refusal column records
+ * a Suppression needs `suppressions:manage` (403).
  * The new Custom fields its mapping names are created first, which needs `custom_fields:manage`
  * again (403); a key the Workspace has taken since the mapping was saved is refused (409); so is
  * a run while another import of the Workspace runs (409): one runs at a time. A run resumes from
@@ -4285,9 +4286,9 @@ export const siteMembershipsResetSecondFactorMutationKey = (options?: Partial<Op
  * Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in
  * every other Workspace of the member: clears an active or pending factor, its Recovery codes and Passkeys, ends
  * every session of theirs, records the reset in each of their Workspaces and mails them. The acting session is
- * untouched. 422 when the member has neither an active or pending Second factor nor a Passkey, is the caller (who
- * disables their own with a password and a code), or belongs to another Workspace where the caller may not reset
- * it (the refusal names no Workspace).
+ * untouched. 409 when the member has neither an active or pending Second factor nor a Passkey; 422 when the
+ * member is the caller (who disables their own with a password and a code), or belongs to another Workspace where
+ * the caller may not reset it (the refusal names no Workspace).
  */
 export const siteMembershipsResetSecondFactorMutation = (options?: Partial<Options<SiteMembershipsResetSecondFactorData>>): UseMutationOptions<SiteMembershipsResetSecondFactorResponse, SiteMembershipsResetSecondFactorError, Options<SiteMembershipsResetSecondFactorData>> => {
   const mutationOptions: UseMutationOptions<SiteMembershipsResetSecondFactorResponse, SiteMembershipsResetSecondFactorError, Options<SiteMembershipsResetSecondFactorData>> = {

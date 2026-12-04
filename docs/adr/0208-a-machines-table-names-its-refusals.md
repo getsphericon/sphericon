@@ -40,6 +40,11 @@ table is the only map of the lifecycle.
   machine guards of the form `Unless(refused, refusal)`. A trigger that no move of the state takes
   fails with the refusal of the first `Unless` guard that failed, in the order the table declares
   them.
+- **A state names the refusal of a trigger it has no move for.** Most refusals are the state's
+  own: an import that started takes no mapping, a pending enrollment verifies nothing. The state
+  declares the trigger as an `Ignore` with the guard `Refuse(refusal)`, which never holds. The
+  trigger is refused, not ignored, and `CanFireCtx` reports it refused. A trigger a state does not
+  declare at all stays a bare `ErrInvalidTransition`.
 - **The refusal is wrapped with `ErrInvalidTransition`.** A surface answers the module's refusal by
   its kind (rule 15), and a worker that matches `ErrInvalidTransition` still sees a stale event.
 - **Plain guards pick a branch; they refuse nothing.** A guard that only chooses between moves of
@@ -74,7 +79,19 @@ table is the only map of the lifecycle.
   - The pre-checks of each move are gone.
   - Nothing to publish and nothing to revert answer 409.
 - The other machines follow, one module at a time:
-  - Contact imports and second factors first, since they answer a bare 409 today.
+  - Contact imports and second factors first, since they answer a bare 409 today:
+    - An import's table names the run before a mapping is saved, and a mapping or a run once it
+      started.
+    - A factor's table names a confirmation with no pending enrollment, of a stale one, or with a
+      factor already active, the steps that need an active factor, and a reset with nothing to
+      clear. That last one moves from 422 to 409, still listed under the member field.
+    - An import checks its mapping and the Member's rights before the table, and the table
+      refuses a started import after them. Rule 15 makes a refusal of the input a 422 whatever
+      the subject's state, so a started import with a bad mapping hears the 422 first.
+    - Confirm, Verify and Disable decide by a dry run before they match a code against the
+      factor's secret.
+    - The TOTP step is no longer a guard. The code is matched past the last accepted step, and the
+      compare-and-swap on that step fences a race.
   - Then Broadcasts.
   - Then the sending, tracking and join domains, the Workspace restore and staff enrolment.
   - A machine that only workers fire needs nothing: a worker skips any refusal.

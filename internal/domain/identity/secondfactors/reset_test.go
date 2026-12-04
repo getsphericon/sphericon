@@ -291,7 +291,7 @@ func TestLifecycleResetNeverReusesAnEnrollmentIdentity(t *testing.T) {
 
 	_, err = testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 
-	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+	require.ErrorIs(t, err, secondfactors.ErrEnrollmentChanged)
 }
 
 func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {

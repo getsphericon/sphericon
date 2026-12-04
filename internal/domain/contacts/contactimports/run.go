@@ -43,6 +43,11 @@ var (
 	// ErrNotRunning means a cancel of an import that is not running, or that was asked to stop
 	// already.
 	ErrNotRunning = validation.Conflict("contactimports: the import is not running", i18n.ErrorsContactImportNotRunning)
+	// ErrNoMapping means a run of an import whose mapping was never saved.
+	ErrNoMapping = validation.Conflict("contactimports: save the mapping before the run", i18n.ErrorsContactImportNoMapping)
+	// ErrStarted means a mapping or a run of an import that runs or ran: an import runs once,
+	// with the mapping it started with.
+	ErrStarted = validation.Conflict("contactimports: the import has started", i18n.ErrorsContactImportStarted)
 )
 
 // RunRecoveries is how many times a run whose job is gone is queued again (Recover) before it
@@ -74,8 +79,8 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 // Run runs the ready import id as a Member of role: it is `running`, its start stamped and the
 // Workspace's newest Contact kept as its checkpoint's floor, the Custom fields its mapping creates
 // created (which needs custom_fields:manage of role, and keys the Workspace has not taken since the
-// mapping was saved), and its job queued, in one transaction. An import not ready (no mapping
-// saved, running or ended) is lifecycle's ErrInvalidTransition; another import of the Workspace
+// mapping was saved), and its job queued, in one transaction. An import with no mapping saved is
+// ErrNoMapping, one running or ended ErrStarted; another import of the Workspace
 // running is ErrAlreadyRunning; one whose mapping records a Suppression needs role to hold
 // suppressions:manage (ADR 0138).
 func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role membership.Role) (View, error) {
