@@ -137,6 +137,31 @@ func TestSiteRuleActionIgnoresTheFieldsOfOtherKinds(t *testing.T) {
 	assert.False(t, got.HasSecret)
 }
 
+// An http Action switched to a tag Action in the console's form keeps its id, its header names and
+// whether a secret is stored: the update reads a tag Action's tag and ignores them.
+func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptString("Call Slack"), TriggerEvents: []string{"signup"},
+		Actions: []siteapi.SiteRuleActionInput{hookAction},
+	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
+	edit.Actions[0].Type, edit.Actions[0].Tag = siteapi.RuleActionTypeApplyTag, "slack"
+
+	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+
+	require.NoError(t, err)
+	got := updated.Actions[0]
+	assert.Equal(t, siteapi.RuleActionTypeApplyTag, got.Type)
+	assert.Equal(t, "slack", got.Tag)
+	assert.Empty(t, got.ID)
+	assert.Empty(t, got.Headers)
+	assert.False(t, got.HasSecret)
+}
+
 // A refused field of an Action is named by its place in the Rule, as the console's form names it.
 func TestSiteRuleRefusesAnActionFieldByItsPlace(t *testing.T) {
 	env := testhelper.Setup(t)
