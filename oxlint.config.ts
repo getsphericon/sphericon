@@ -18,6 +18,9 @@ export default defineConfig({
     'nextjs',
     'vue',
   ],
+  // TanStack's own ESLint plugins, through oxlint's ESLint-compatible plugin API: the rules of
+  // Query (keys, property order, queryOptions) and Router (the order inference depends on).
+  jsPlugins: ['@tanstack/eslint-plugin-query', '@tanstack/eslint-plugin-router'],
   categories: {
     correctness: 'error',
     suspicious: 'error',
@@ -147,6 +150,16 @@ export default defineConfig({
     'react/unsupported-syntax': 'error',
     'react/invariant': 'error',
     'react/rule-suppression': 'error',
+    '@tanstack/query/exhaustive-deps': 'error',
+    '@tanstack/query/stable-query-client': 'error',
+    '@tanstack/query/no-rest-destructuring': 'error',
+    '@tanstack/query/no-unstable-deps': 'error',
+    '@tanstack/query/infinite-query-property-order': 'error',
+    '@tanstack/query/no-void-query-fn': 'error',
+    '@tanstack/query/mutation-property-order': 'error',
+    '@tanstack/query/prefer-query-options': 'error',
+    '@tanstack/router/create-route-property-order': 'error',
+    '@tanstack/router/route-param-names': 'error',
     'eslint/no-restricted-imports': [
       'error',
       {

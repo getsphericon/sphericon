@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import { expect, test } from 'vitest'
 
 import {
@@ -31,8 +31,8 @@ function Harness({
   onDone?: () => void
   refused?: boolean
 }) {
-  const segments = useQuery({ queryKey: segmentsKey, queryFn: fetches.segments })
-  const tags = useQuery({ queryKey: tagsKey, queryFn: fetches.tags })
+  const segments = useQuery(queryOptions({ queryKey: segmentsKey, queryFn: fetches.segments }))
+  const tags = useQuery(queryOptions({ queryKey: tagsKey, queryFn: fetches.tags }))
   const save = useResourceMutation({
     mutation: {
       mutationKey: siteSegmentsUpdateMutationKey(),

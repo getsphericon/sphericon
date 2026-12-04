@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { expect, test } from 'vitest'
 
@@ -25,7 +25,7 @@ function failingOnce() {
 }
 
 function Loaded({ load }: { load: () => Promise<string> }) {
-  const { data } = useSuspenseQuery({ queryKey: ['boundary-test'], queryFn: load })
+  const { data } = useSuspenseQuery(queryOptions({ queryKey: ['boundary-test'], queryFn: load }))
   return <p>{data}</p>
 }
 

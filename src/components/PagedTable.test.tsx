@@ -51,24 +51,23 @@ interface Source {
 function source(rows = 1): Source {
   const answers: string[] = []
   let failing = false
+  // The server of the list: its state is not the query's, as a real server's is not.
+  const load = async () => {
+    const id = `row-${answers.length + 1}`
+    answers.push(failing ? 'boom' : id)
+    // Settled a tick later, as a request is.
+    await Promise.resolve()
+    if (failing) {
+      throw new Error('boom')
+    }
+    return rowsPage(rows ? [{ id }] : [], rows)
+  }
   return {
     answers,
     fail: (value) => {
       failing = value
     },
-    options: {
-      queryKey: ['paged-table-test'],
-      queryFn: async () => {
-        const id = `row-${answers.length + 1}`
-        answers.push(failing ? 'boom' : id)
-        // Settled a tick later, as a request is.
-        await Promise.resolve()
-        if (failing) {
-          throw new Error('boom')
-        }
-        return rowsPage(rows ? [{ id }] : [], rows)
-      },
-    },
+    options: { queryKey: ['paged-table-test'], queryFn: load },
   }
 }
 
@@ -216,9 +215,11 @@ test('a list with rows never shows its empty state while the first page loads', 
 // it.
 async function renderArchivableList(live: Promise<RowsPage>) {
   const queryClient = makeQueryClient()
+  // The server of the list: the live list answers when the test lets it.
+  const answer = async (archived: boolean) => (archived ? rowsPage([]) : live)
   const listQuery = (archived: boolean) => ({
     queryKey: ['paged-table-archivable', String(archived)],
-    queryFn: async () => (archived ? rowsPage([]) : live),
+    queryFn: async () => answer(archived),
   })
   const currentLabel = ['Cur', 'rent'].join('')
   const addLabel = ['Add', 'row'].join(' ')
