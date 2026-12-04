@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -71,16 +70,13 @@ func TestRecheckTracksBrokenEnvelopes(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithTXTLookup(dns.LookupTXT), testhelper.WithMXLookup(dns.LookupMX))
 	s := env.DB.Scoped(fixtures.GlobexID)
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	recheck := func(t *testing.T) []sendingdomains.BrokenEnvelope {
+	brokenAfterRecheck := func(t *testing.T) []sendingdomains.BrokenEnvelope {
 		t.Helper()
 		require.NoError(t, domains.Recheck(t.Context(), s, fixtures.SendingDomainGlobexID))
 		broken, err := domains.BrokenEnvelopes(t.Context(), s)
 		require.NoError(t, err)
 		return broken
 	}
-	envelope := env.DB.SendingDomainEnvelope.Query().
-		Where(sendingdomainenvelope.SendingDomainID(fixtures.SendingDomainGlobexID), sendingdomainenvelope.IntegrationID(fixtures.IntegrationGlobexSesNoTopicID)).
-		OnlyX(t.Context())
 	for _, tc := range []struct {
 		name     string
 		status   providers.MailFromStatus
@@ -95,24 +91,24 @@ func TestRecheckTracksBrokenEnvelopes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			dns.Zones[host+"."] = tc.records
 			env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: tc.status, OnMXFailure: tc.behavior})
-			broken := recheck(t)
+			broken := brokenAfterRecheck(t)
 			assert.Equal(t, []sendingdomains.BrokenEnvelope{{
-				ID: envelope.ID, MailFromDomain: host, IntegrationName: fixtures.IntegrationGlobexSesNoTopicName, OnMXFailure: tc.behavior,
+				ID: fixtures.SendingDomainEnvelopeGlobexSesID, MailFromDomain: host, IntegrationName: fixtures.IntegrationGlobexSesNoTopicName, OnMXFailure: tc.behavior,
 			}}, broken, "the envelope of the Globex SES Integration")
 			dns.Zones[host+"."] = healthy
 			env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: providers.MailFromSuccess, OnMXFailure: tc.behavior})
-			healed := recheck(t)
+			healed := brokenAfterRecheck(t)
 			assert.Empty(t, healed)
 		})
 	}
 	dns.Zones[host+"."] = mockdns.Zone{Err: errors.New("DNS unavailable")}
 	env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureReject})
-	unavailable := recheck(t)
+	unavailable := brokenAfterRecheck(t)
 	assert.Empty(t, unavailable, "a DNS failure leaves record presence unknown")
 	env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{})
-	providerDefault := recheck(t)
+	providerDefault := brokenAfterRecheck(t)
 	assert.Empty(t, providerDefault, "the provider default is not broken")
 	env.SES.SetMailFromErr(errors.New("access denied"))
-	unreadable := recheck(t)
+	unreadable := brokenAfterRecheck(t)
 	assert.Empty(t, unreadable, "an unreadable identity is not broken")
 }
