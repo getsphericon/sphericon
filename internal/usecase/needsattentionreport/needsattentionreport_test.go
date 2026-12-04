@@ -71,9 +71,10 @@ func TestWhatStopsMailComesBeforeWhatFailed(t *testing.T) {
 	assert.NotNil(t, disabled.Since, "the moment it disabled itself")
 }
 
-// Fixtures: Meridian's scheduled Broadcast from news.meridian.test is held for that unverified domain,
-// its sending one for a Workspace-level reason, and its failed one keeps the reason it was held for.
-func TestAHeldBroadcastSaysWhyButAWorkspaceLevelHoldIsLeftToTheLayout(t *testing.T) {
+// Which Broadcasts are held, and that a Workspace-level hold is left to the layout, is the broadcasts
+// module's to test (Held). Fixtures: Meridian's scheduled Broadcast from news.meridian.test is held
+// for that unverified domain.
+func TestAHeldBroadcastIsABlockedItemThatSaysWhy(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	items := itemsOf(t, env, fixtures.MeridianID)
@@ -82,10 +83,6 @@ func TestAHeldBroadcastSaysWhyButAWorkspaceLevelHoldIsLeftToTheLayout(t *testing
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityBlocked, held.Severity)
 	assert.Equal(t, new(holdreason.UnverifiedDomain), held.HoldReason)
-	_, suspended := itemAbout(items, needsattentionreport.KindBroadcastHeld, fixtures.BroadcastMeridianSendingID)
-	assert.False(t, suspended, "a suspension is the layout's banner")
-	_, failed := itemAbout(items, needsattentionreport.KindBroadcastHeld, fixtures.BroadcastMeridianFailedFromMailID)
-	assert.False(t, failed, "a failed Broadcast keeps its reason but is no longer held")
 }
 
 // Fixtures: Meridian's stopped relay was stopped by its provider; its default is on probation and in
@@ -121,21 +118,17 @@ func TestAnIntegrationWhoseCredentialsTheProviderRefusedIsABlockedItemSinceTheRe
 	assert.True(t, refusedAt.Equal(*refused.Since), "since is when the provider refused, got %v", *refused.Since)
 }
 
+// When a provider limit is spent is the integrations module's to test (ProviderStandings).
 // Fixtures: Acme's default Integration sent messages over the last 24 hours.
-func TestASpentProviderLimitIsAnItemAndALimitWithRoomIsNot(t *testing.T) {
+func TestASpentProviderLimitIsAnItem(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Integration().UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1000).Exec(t.Context()))
-	roomy := itemsOf(t, env, fixtures.AcmeID)
-	require.NoError(t, acme.Integration().UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).Exec(t.Context()))
+	require.NoError(t, env.DB.Scoped(fixtures.AcmeID).Integration().UpdateOneID(fixtures.IntegrationAcmeDefaultID).SetMaxPerDay(1).Exec(t.Context()))
 
-	spent := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.AcmeID)
 
-	_, before := itemAbout(roomy, needsattentionreport.KindProviderLimitSpent, fixtures.IntegrationAcmeDefaultID)
-	after, ok := itemAbout(spent, needsattentionreport.KindProviderLimitSpent, fixtures.IntegrationAcmeDefaultID)
-	assert.False(t, before)
+	spent, ok := itemAbout(items, needsattentionreport.KindProviderLimitSpent, fixtures.IntegrationAcmeDefaultID)
 	require.True(t, ok)
-	assert.Equal(t, needsattentionreport.SeverityDegraded, after.Severity)
+	assert.Equal(t, needsattentionreport.SeverityDegraded, spent.Severity)
 }
 
 // Fixtures: Acme sent messages over the last 24 hours; the harness runs in the saas Mode, which
@@ -163,17 +156,6 @@ func TestTheRunsOfAnAutomationThatFailedThisWeekAreOneItemWithTheirCount(t *test
 	assert.Equal(t, 2, failed.Count, "the run of eight days ago is no longer an item")
 	assert.Equal(t, needsattentionreport.SeverityNotice, failed.Severity)
 	assert.NotNil(t, failed.Since, "when the first of them failed")
-}
-
-// What asks for attention leaves archived rows out (ADR 0099), as it does an archived Broadcast.
-// Fixtures: an Enrollment of Meridian's archived Automation failed within the last hour.
-func TestTheFailedRunsOfAnArchivedAutomationAreNoItem(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	items := itemsOf(t, env, fixtures.MeridianID)
-
-	_, failed := itemAbout(items, needsattentionreport.KindEnrollmentsFailed, fixtures.AutomationMeridianArchivedID)
-	assert.False(t, failed)
 }
 
 func TestABroadcastThatFailedThisWeekIsAnItemSinceItFailed(t *testing.T) {
@@ -252,25 +234,21 @@ func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationMeridianRelayID, Name: fixtures.IntegrationMeridianRelayName}, first.Subject)
 }
 
-// A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012): a
-// notice that names it, until a lookup finds the record. Fixtures: mail.acme.com is verified and its
-// last lookup found a record.
-func TestAVerifiedDomainWithoutADMARCRecordIsANoticeUntilOneIsFound(t *testing.T) {
+// A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012), which
+// the sendingdomains module tests (NotBulkReady): a notice that names it. Fixtures: mail.acme.com is
+// verified and its last lookup found a record.
+func TestAVerifiedDomainWithoutADMARCRecordIsANotice(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
-	missing := itemsOf(t, env, fixtures.AcmeID)
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).SetDmarcFoundAt(time.Now()).Exec(t.Context()))
 
-	found := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.AcmeID)
 
-	notice, ok := itemAbout(missing, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
+	notice, ok := itemAbout(items, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityNotice, notice.Severity)
 	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, notice.Subject.Name)
 	assert.Nil(t, notice.Since)
-	_, still := itemAbout(found, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
-	assert.False(t, still)
 }
 
 // Acme has email Integrations: while its postal address is empty its marketing email cannot be

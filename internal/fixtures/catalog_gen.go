@@ -4239,6 +4239,8 @@ const (
 	SendingDomainCodebasicsDomain = "codebasics.dev"
 	// SendingDomainCodebasicsID is from fixtures/sending_domains.
 	SendingDomainCodebasicsID = 3
+	// SendingDomainEnvelopeGlobexSesID is from fixtures/sending_domain_envelopes.
+	SendingDomainEnvelopeGlobexSesID = 2
 	// SendingDomainGlobexDomain is from fixtures/sending_domains.
 	SendingDomainGlobexDomain = "mail.globex.test"
 	// SendingDomainGlobexID is from fixtures/sending_domains.
