@@ -137,9 +137,7 @@ func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, client 
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
-		NotFound: ErrNotFound,
-		// A Rule is discarded, never archived (ADR 0100): the lifecycle never finds one archived.
-		Archived:         ErrNotFound,
+		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,
 		NothingToRevert:  ErrNothingToRevert,
 		RevisionChanged:  ErrRevisionChanged,
@@ -237,9 +235,6 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 	}
 	return v.ID, nil
 }
-
-// Archivable never refuses: a Rule is discarded, never archived (ADR 0100), so it is never asked.
-func (versioned) Archivable(context.Context, *ent.WorkspaceLocked, *ent.Rule) error { return nil }
 
 // Merge lays the fields of an edit over the version it starts from (nil for a new Rule) and
 // validates what it changes, under the Workspace lock. An http Action that names one of the base's
