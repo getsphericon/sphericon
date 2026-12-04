@@ -7,11 +7,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,10 +39,16 @@ var (
 	}
 )
 
-func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
+// setupRetaining is the env of an Instance configured to keep Events for retention.
+func setupRetaining(t *testing.T, retention time.Duration) *testhelper.TestEnv {
 	t.Helper()
-	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), retention, time.Now)
-	_, err := u.Prune(t.Context())
+	return testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+}
+
+// pruneEvents runs the Instance's Event retention once.
+func pruneEvents(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	_, err := testhelper.Module[*eventretention.UseCase](env).Prune(t.Context())
 	require.NoError(t, err)
 }
 
@@ -54,9 +59,9 @@ func presentEvents(t *testing.T, env *testhelper.TestEnv, ids []int64) []int64 {
 }
 
 func TestPruneEventsDeletesAnalyticalPastWindowOnly(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	expired := presentEvents(t, env, expiring)
 	assert.Empty(t, expired, "analytical Events past the window are deleted")
@@ -65,30 +70,30 @@ func TestPruneEventsDeletesAnalyticalPastWindowOnly(t *testing.T) {
 }
 
 func TestPruneEventsKeepsEvidentiaryRegardlessOfAge(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	kept := presentEvents(t, env, evidentiary)
 	assert.ElementsMatch(t, evidentiary, kept)
 }
 
 func TestPruneEventsDisabledByZeroRetention(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, 0)
 	before := env.DB.Event.Query().IDsX(t.Context())
 
-	pruneEvents(t, env, 0)
+	pruneEvents(t, env)
 
 	after := env.DB.Event.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, before, after)
 }
 
 func TestPruneEventsIsIdempotent(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 	afterFirst := env.DB.Event.Query().IDsX(t.Context())
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	afterSecond := env.DB.Event.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, afterFirst, afterSecond)
@@ -114,9 +119,9 @@ func firingPresent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 
 // Firings expire with the analytical window (ADR 0019): the same use case, the same cutoff.
 func TestPruneEventsDeletesRuleFiringsPastTheWindowOnly(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	expired := firingPresent(t, env, fixtures.RuleFiringExpiredID)
 	assert.False(t, expired, "a Firing past the window is deleted")
@@ -125,9 +130,9 @@ func TestPruneEventsDeletesRuleFiringsPastTheWindowOnly(t *testing.T) {
 }
 
 func TestPruneEventsKeepsRuleFiringsWhenRetentionIsZero(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, 0)
 
-	pruneEvents(t, env, 0)
+	pruneEvents(t, env)
 
 	expired := firingPresent(t, env, fixtures.RuleFiringExpiredID)
 	assert.True(t, expired)
@@ -144,9 +149,9 @@ func TestPruneEventsDeletesReceiptsPastTheWindow(t *testing.T) {
 		"disabled":        {0, []int64{fixtures.EventReceiptOldID, fixtures.EventReceiptRecentID}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
+			env := setupRetaining(t, tc.retention)
 
-			pruneEvents(t, env, tc.retention)
+			pruneEvents(t, env)
 
 			left := env.DB.EventReceipt.Query().
 				Where(eventreceipt.IDIn(fixtures.EventReceiptOldID, fixtures.EventReceiptRecentID)).
