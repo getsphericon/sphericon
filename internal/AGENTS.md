@@ -153,7 +153,9 @@ cannot send and their failed runs, `sendingdomains` which domains are not bulk-r
 envelopes are broken, `integrations` the provider standings and limits, `abusedetector` what the
 warning tier judges), `internal/usecase/orderrecording` the window an Order's credit is looked for
 over, the Order it is stored on and what the reports make of it, while which click earns the credit
-is tested in `internal/domain/sending/outboundmessages` (`LastClick`), and the surfaces keep who may
+is tested in `internal/domain/sending/outboundmessages` (`LastClick`) and the window's start, the
+Reporting currency the first Order sets and what each order Event moves in
+`internal/domain/contacts/orders` (`WindowStart`, `Prepare`, `Record`), and the surfaces keep who may
 call them and how a refusal or an item reads). An operation that is
 only a driver's work leaves the tier with its tests (#1361): `internal/commandline` holds the tests of
 a re-encryption run of every stored secret and its report, and the Event history's reads and

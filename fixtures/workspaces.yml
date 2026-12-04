@@ -433,6 +433,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Souk: no Order and no Reporting currency yet; its Contact clicked its Broadcast four days ago.
+# Its Attribution window is 7 days, not the default 5.
 - id: 78 # fixture: Souk
   revision: 1
   name: Souk
@@ -442,6 +443,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
+  attribution_window_days: 7
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Suspended tenants (ADR 0026), one per actor kind the console and the owner notice tell apart,

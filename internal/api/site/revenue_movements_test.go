@@ -15,6 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// The path of order Events from the shop to the revenue report: what each Event moves is the
+// Orders module's, tested in internal/domain/contacts/orders.
+
 // noonDaysAgo is noon UTC, n Report days back: well inside a day, and inside the live window.
 func noonDaysAgo(n int) time.Time {
 	now := time.Now().UTC()
@@ -80,108 +83,6 @@ func TestARefundSubtractsItsTotalOnItsOwnDayAndTwoRefundsAreTwoEvents(t *testing
 	total, days := byDay(t, env)
 	assert.EqualValues(t, 8000, total)
 	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -1000, reportDay(1): -1000}, days)
-}
-
-func TestAResentRefundWithTheSameRefundIdIsANoOpAndWithoutOneEachEventCounts(t *testing.T) {
-	env, s := setup(t)
-	s.at(noonDaysAgo(2), "Order Completed", orderProps("A-1", "100.00"))
-
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "10.00", "refund_id", `"R-1"`))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "10.00", "refund_id", `"R-1"`))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "10.00", "refund_id", `"R-2"`))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "5.00"))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "5.00"))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	total, _ := byDay(t, env)
-	assert.EqualValues(t, 10000-1000-1000-500-500, total)
-}
-
-func TestTheSameRefundIdOnAnotherOrderIsAnotherRefund(t *testing.T) {
-	env, s := setup(t)
-	s.at(noonDaysAgo(2), "Order Completed", orderProps("A-1", "100.00"))
-	s.at(noonDaysAgo(2), "Order Completed", orderProps("A-2", "100.00"))
-
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "10.00", "refund_id", `"R-1"`))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-2", "10.00", "refund_id", `"R-1"`))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	total, _ := byDay(t, env)
-	assert.EqualValues(t, 18000, total)
-}
-
-func TestARefundLargerThanWhatIsLeftIsAppliedOnlyUpToIt(t *testing.T) {
-	env, s := setup(t)
-
-	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "30.00"))
-	s.at(noonDaysAgo(2), "Order Refunded", orderProps("A-1", "25.00"))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "25.00"))
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "25.00"))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	total, days := byDay(t, env)
-	assert.EqualValues(t, 0, total, "net revenue of an Order is never below zero")
-	assert.Equal(t, map[string]int64{reportDay(3): 3000, reportDay(2): -2500, reportDay(1): -500}, days)
-}
-
-func TestAnUpdateAddsTheDifferenceToTheNetTotalUpAndDown(t *testing.T) {
-	env, s := setup(t)
-
-	s.at(noonDaysAgo(4), "Order Completed", orderProps("A-1", "100.00"))
-	s.at(noonDaysAgo(3), "Order Refunded", orderProps("A-1", "20.00"))
-	s.at(noonDaysAgo(2), "Order Updated", orderProps("A-1", "130.00")) // net was 80: +50
-	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "90.00"))  // net was 130: -40
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	total, days := byDay(t, env)
-	assert.EqualValues(t, 9000, total)
-	assert.Equal(t, map[string]int64{reportDay(4): 10000, reportDay(3): -2000, reportDay(2): 5000, reportDay(1): -4000}, days)
-}
-
-func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZero(t *testing.T) {
-	env, s := setup(t)
-
-	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100.00"))
-	s.at(noonDaysAgo(2), "Order Refunded", orderProps("A-1", "40.00"))
-	s.at(noonDaysAgo(1), "Order Cancelled", map[string]string{"order_id": `"A-1"`, "cancel_reason": `"changed mind"`})
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("A-1", "10.00"))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	total, days := byDay(t, env)
-	assert.EqualValues(t, 0, total)
-	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -4000, reportDay(1): -6000}, days)
-}
-
-func TestAnOrderEventBeforeItsCompletionIsKeptAndAppliedInTimeOrderOnArrival(t *testing.T) {
-	env, s := setup(t)
-
-	// Sent out of order: the update and the refund first, the completion last.
-	s.at(noonDaysAgo(1), "Order Updated", orderProps("A-1", "80.00"))
-	s.at(noonDaysAgo(2), "Order Refunded", orderProps("A-1", "30.00"))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	before, _ := byDay(t, env)
-	s.at(noonDaysAgo(3), "Order Completed", orderProps("A-1", "100.00"))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	env.RetryJobs(t, jobs.OrderEventArgs{})
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	total, days := byDay(t, env)
-	assert.EqualValues(t, 0, before, "an Order not completed counts nothing")
-	// By time: 100, refund 30 -> 70, update to 80 -> +10. Applied in arrival order it would be 50.
-	assert.EqualValues(t, 8000, total)
-	assert.Equal(t, map[string]int64{reportDay(3): 10000, reportDay(2): -3000, reportDay(1): 1000}, days)
-}
-
-func TestAnOrderEventForAnOrderThatNeverCompletesCountsNothing(t *testing.T) {
-	env, s := setup(t)
-
-	s.at(noonDaysAgo(1), "Order Refunded", orderProps("GHOST", "30.00"))
-	s.at(noonDaysAgo(1), "Order Cancelled", map[string]string{"order_id": `"GHOST"`})
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
-	assert.EqualValues(t, 0, got.Current.Total)
-	assert.EqualValues(t, 0, got.Current.Orders)
 }
 
 func TestARefundIdThatIsNotTextOrANumberIsRefusedAtIngest(t *testing.T) {
