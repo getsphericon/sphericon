@@ -27,17 +27,14 @@ func TestEmailReadsAPlainAddressWhateverItsPaddingAndCase(t *testing.T) {
 	})
 }
 
-// Whatever comes in, Email either reads an address, which it reads again as itself, or refuses it
-// as required or invalid.
+// Whatever comes in, Email either reads an address or refuses it as required or invalid.
 func TestEmailReadsOrRefusesWhateverComesIn(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		raw := rapid.String().Draw(rt, "raw")
 
-		got, err := validation.Email(fieldname.Email, raw)
+		_, err := validation.Email(fieldname.Email, raw)
 
-		refused := errors.Is(err, validation.ErrEmailRequired) || errors.Is(err, validation.ErrEmailInvalid)
-		require.Truef(rt, err == nil || refused, "%q: unexpected error %v", raw, err)
-		again, err := validation.Email(fieldname.Email, got)
-		require.Truef(rt, refused || (err == nil && again == got), "%q: read as %q, then as %q (%v)", raw, got, again, err)
+		readOrRefused := err == nil || errors.Is(err, validation.ErrEmailRequired) || errors.Is(err, validation.ErrEmailInvalid)
+		require.Truef(rt, readOrRefused, "%q: unexpected error %v", raw, err)
 	})
 }

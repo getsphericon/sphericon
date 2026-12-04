@@ -35,9 +35,9 @@ func TestLookupRefusesWhatTheAddressRuleRefusesAsAnInvalidEmail(t *testing.T) {
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
-	_, blank := erasure.Lookup(t.Context(), acme, "  ")
-	_, named := erasure.Lookup(t.Context(), acme, "Alice <"+fixtures.ContactAliceEmail+">")
+	_, blankErr := erasure.Lookup(t.Context(), acme, "  ")
+	_, namedErr := erasure.Lookup(t.Context(), acme, "Alice <"+fixtures.ContactAliceEmail+">")
 
-	require.ErrorIs(t, blank, contacterasure.ErrInvalidEmail)
-	require.ErrorIs(t, named, contacterasure.ErrInvalidEmail)
+	require.ErrorIs(t, blankErr, contacterasure.ErrInvalidEmail)
+	require.ErrorIs(t, namedErr, contacterasure.ErrInvalidEmail)
 }
