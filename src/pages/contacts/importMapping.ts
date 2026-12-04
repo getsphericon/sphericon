@@ -65,12 +65,13 @@ export const newCustomField: Target = 'newCustomField'
 
 // The new Custom field proposed for a column: its header as the label, the header in lower case
 // with every run of other characters than letters and digits an underscore as the key, and text.
+// An underscore is such a character too, so no two are left side by side to trim.
 export function newFieldFor(header: string): NewFieldChoice {
   const label = header.trim()
   const key = label
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}]+/gu, '_')
-    .replaceAll(/^_+|_+$/g, '')
+    .replaceAll(/^_|_$/g, '')
   return { key, label, type: 'string' }
 }
 

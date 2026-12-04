@@ -95,6 +95,7 @@
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "4.14.1",
+    "eslint-plugin-regexp": "^3.3.3",
     "i18next-cli": "^1.96.1",
     "knip": "^6.51.0",
     "msw": "^3.0.8",

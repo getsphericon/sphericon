@@ -19,7 +19,7 @@ if (!/^\d+\.\d+\.\d+$/.test(pinned)) {
 
 const images = [
   ...readFileSync(workflow, 'utf8').matchAll(
-    /mcr\.microsoft\.com\/playwright:v([^@\s-]+)[^@\s]*@sha256:[0-9a-f]{64}/g,
+    /mcr\.microsoft\.com\/playwright:v([^@\s-]+)(?:-[^@\s]*)?@sha256:[0-9a-f]{64}/g,
   ),
 ].map((m) => m[1])
 if (images.length === 0) {

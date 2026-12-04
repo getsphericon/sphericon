@@ -50,16 +50,39 @@ export function httpBefore(root: FlowPath, id: string): string[] {
   return keptBefore(root, id, 'http')
 }
 
-// A Liquid output or tag, `{{ … }}` or `{% … %}`, whose text a merge tag lives in.
-const LIQUID = /\{\{([\s\S]*?)\}\}|\{%([\s\S]*?)%\}/g
+// What closes a Liquid output or tag, by its opening.
+const CLOSING: Readonly<Record<string, string>> = { '{{': '}}', '{%': '%}' }
+
+// liquidTexts are the texts of a text's Liquid outputs and tags, `{{ … }}` and `{% … %}`, where a
+// merge tag lives. It finds each closing with indexOf rather than a lazy regexp, which rescans the
+// rest of the text from every opening left unclosed (quadratic in the text being typed); a closing
+// that is not there is looked for once.
+function liquidTexts(text: string): string[] {
+  const texts: string[] = []
+  const unclosed = new Set<string>()
+  const openings = /\{[{%]/g
+  for (let opening = openings.exec(text); opening !== null; opening = openings.exec(text)) {
+    const close = CLOSING[opening[0]] ?? ''
+    const start = opening.index + 2
+    const end = unclosed.has(close) ? -1 : text.indexOf(close, start)
+    if (end === -1) {
+      unclosed.add(close)
+      openings.lastIndex = opening.index + 1
+    } else {
+      texts.push(text.slice(start, end))
+      openings.lastIndex = end + 2
+    }
+  }
+  return texts
+}
 // `awaited.<word>` or `http.<word>` within it, not as a part of a longer path: a word that is a name
 // of the form the contract takes (zStepName) is a name read.
 const KEPT = /(?<![\w.])(awaited|http)\.(\w+)/g
 
 // refsInText are what a text's Liquid reads as `awaited.<name>` or `http.<name>`.
 function refsInText(text: string): string[] {
-  return [...text.matchAll(LIQUID)].flatMap((liquid) =>
-    [...(liquid[1] ?? liquid[2] ?? '').matchAll(KEPT)]
+  return liquidTexts(text).flatMap((liquid) =>
+    [...liquid.matchAll(KEPT)]
       .filter((match) => zStepName.safeParse(match[2] ?? '').success)
       .map((match) => `${match[1] ?? ''}.${match[2] ?? ''}`),
   )
