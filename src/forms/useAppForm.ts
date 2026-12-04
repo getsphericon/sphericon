@@ -4,9 +4,12 @@ import {
   CheckboxField,
   DateField,
   NumberField,
+  OneTimeCodeField,
+  PasswordField,
   SelectField,
   SwitchField,
   TagsField,
+  TextareaField,
   TextField,
 } from './fields.tsx'
 import { fieldContext, formContext } from './formContext.ts'
@@ -20,6 +23,9 @@ export const { useAppForm, withForm } = createFormHook({
   formContext,
   fieldComponents: {
     TextField,
+    TextareaField,
+    PasswordField,
+    OneTimeCodeField,
     SelectField,
     TagsField,
     DateField,

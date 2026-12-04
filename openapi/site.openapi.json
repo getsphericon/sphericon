@@ -26352,7 +26352,7 @@
           },
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "The provider to link, and the proof of identity a link asks for",
@@ -27388,7 +27388,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           },
           "name": {
             "allOf": [
@@ -27434,7 +27434,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "The proof of identity a removal asks for",
@@ -27791,7 +27791,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes",
@@ -28151,7 +28151,7 @@
           },
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           },
           "code": {
             "type": "string",
@@ -28167,7 +28167,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           },
           "code": {
             "type": "string",
@@ -28209,7 +28209,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "Proof of the User's password (or a fresh provider login or Passkey check), for starting an enrollment",

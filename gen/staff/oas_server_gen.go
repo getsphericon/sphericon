@@ -87,8 +87,8 @@ type Handler interface {
 	StaffMeGet(ctx context.Context) (*StaffResource, error)
 	// StaffSignupItemsCreate implements StaffSignupItems_create operation.
 	//
-	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused (422);
-	// a taken key and a second mailings consent are refused (409).
+	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
+	// taken key and a second mailings consent are refused (409).
 	//
 	// POST /signup-items
 	StaffSignupItemsCreate(ctx context.Context, req *StaffSignupItemInput) (*StaffSignupItemResource, error)

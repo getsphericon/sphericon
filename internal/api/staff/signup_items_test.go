@@ -236,6 +236,32 @@ func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 	assert.Equal(t, before, after)
 }
 
+// The console sends the label as it was typed: the spaces around it are not part of it.
+func TestAPublishedLabelIsStoredWithoutTheSpacesAroundIt(t *testing.T) {
+	h := newHarness(t)
+	c := h.console(t)
+	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
+	saveDraft(t, c, fixtures.ServiceTermsID, "a new text")
+
+	item := published(t, c, fixtures.ServiceTermsID, "  2026-03 ")
+
+	assert.EqualValues(t, "2026-03", item.CurrentVersion.Value.Label)
+}
+
+func TestABlankLabelIsRefusedOnItsField(t *testing.T) {
+	h := newHarness(t)
+	c := h.console(t)
+	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
+	saveDraft(t, c, fixtures.ServiceTermsID, "a new text")
+
+	_, err := publish(t, c, fixtures.ServiceTermsID, "   ")
+
+	refused := refusedFields(t, err)
+	assert.Equal(t, []string{"label"}, refused)
+	visible := h.visibleItems(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
+}
+
 func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
@@ -258,18 +284,28 @@ func TestATakenKeyIsRefused(t *testing.T) {
 	assert.Equal(t, []string{"key"}, conflicting)
 }
 
-func TestAMailingsConsentIsOnlyAnOptionalConsent(t *testing.T) {
+// The console's add form keeps the mailings box it ticked before its kind changed: an item of
+// another kind is added, and never stands for the mailings consent.
+func TestAnItemOfAnotherKindIsAddedWithoutTheMailingsConsentItWasSent(t *testing.T) {
+	h := newHarness(t)
+	c := h.console(t)
+
+	added := addItem(t, c, staffapi.StaffSignupItemInput{Key: "terms", Title: "Terms", Kind: staffapi.SignupItemKindRequiredAcceptance, MailingsConsent: staffapi.NewOptBool(true)})
+
+	stored := getItem(t, c, added.ID)
+	assert.False(t, added.MailingsConsent)
+	assert.False(t, stored.MailingsConsent)
+}
+
+func TestMarkingAnItemOfAnotherKindAsTheMailingsConsentIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 	h.env.PutSignupItemsInEffect(t.Context(), fixtures.DataNoticeID)
 
-	_, required := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "terms", Title: "Terms", Kind: staffapi.SignupItemKindRequiredAcceptance, MailingsConsent: staffapi.NewOptBool(true)})
 	_, marked := tryUpdate(t, c, fixtures.DataNoticeID, staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
-	refusedCreate := refusedFields(t, required)
-	assert.Equal(t, []string{"mailingsConsent"}, refusedCreate)
-	refusedUpdate := refusedFields(t, marked)
-	assert.Equal(t, []string{"mailingsConsent"}, refusedUpdate)
+	refused := refusedFields(t, marked)
+	assert.Equal(t, []string{"mailingsConsent"}, refused)
 }
 
 func TestASecondMailingsConsentIsRefused(t *testing.T) {

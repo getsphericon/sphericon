@@ -125,8 +125,8 @@ func (UnimplementedHandler) StaffMeGet(ctx context.Context) (r *StaffResource, _
 
 // StaffSignupItemsCreate implements StaffSignupItems_create operation.
 //
-// Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused (422);
-// a taken key and a second mailings consent are refused (409).
+// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
+// taken key and a second mailings consent are refused (409).
 //
 // POST /signup-items
 func (UnimplementedHandler) StaffSignupItemsCreate(ctx context.Context, req *StaffSignupItemInput) (r *StaffSignupItemResource, _ error) {

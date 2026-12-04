@@ -53,7 +53,12 @@ test('the link token and the typed email finish the deletion', async () => {
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
   await screen.getByRole('button', { name: 'Delete my user' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ email: 'info@getsphericon.com', token: 'link-token' }])
+  // The fields the form does not show go blank: the server reads a blank one as not given.
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      { email: 'info@getsphericon.com', currentPassword: '', code: '', token: 'link-token' },
+    ])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
@@ -68,7 +73,9 @@ test('a user with a second factor also sends a code', async () => {
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ email: 'info@getsphericon.com', token: 'link-token', code: '123456' }])
+    .toEqual([
+      { email: 'info@getsphericon.com', currentPassword: '', code: '123456', token: 'link-token' },
+    ])
   // The deletion's success refetches the page's reads and leaves for the login screen; the test
   // ends only after, so no read reaches the worker once its handlers are reset.
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)

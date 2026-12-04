@@ -1,9 +1,10 @@
-import { Button, Group, NumberInput, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { useAppForm } from '../forms/useAppForm.ts'
 import { zMaxPerDay } from '../generated/staff/zod.gen.ts'
-import { useSchemaForm } from '../resources/schemaForm.ts'
 
 // The contract's bounds (TypeSpec -> zod) are the single source for the input's range.
 const PER_DAY = { min: zMaxPerDay.minValue ?? 1, max: zMaxPerDay.maxValue ?? 1 }
@@ -24,35 +25,47 @@ export function SendCapForm({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
-  // A blank NumberInput holds ''; the generated MaxPerDay judges the value, and one message names
-  // its bounds whatever was wrong.
+  // A blank input holds null (NumberField); the generated MaxPerDay judges the value, and one
+  // message names its bounds whatever was wrong.
   const schema = z.object({
     perDay: z
-      .union([z.number(), z.literal('')])
+      .number()
+      .nullable()
       .refine((value) => zMaxPerDay.safeParse(value).success, {
         error: t(($) => $.console.sendCapForm.invalid, PER_DAY),
-      })
-      .transform(Number),
+      }),
   })
-  const form = useSchemaForm(schema, { perDay: perDay ?? '' })
+  const form = useAppForm({
+    defaultValues: { perDay },
+    validators: { onChange: schema },
+    // The schema refused a blank before the submit gets here: the check only narrows the type.
+    onSubmit: ({ value }) => {
+      if (value.perDay !== null) {
+        onSubmit({ perDay: value.perDay })
+      }
+    },
+  })
 
   return (
-    <form onSubmit={form.onSubmit(onSubmit)}>
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <Text size="sm" c="dimmed">
           {description}
         </Text>
-        <NumberInput
-          label={t(($) => $.console.sendCapForm.perDayLabel)}
-          withAsterisk
-          data-autofocus
-          allowDecimal={false}
-          allowNegative={false}
-          min={PER_DAY.min}
-          max={PER_DAY.max}
-          clampBehavior="none"
-          {...form.getInputProps('perDay')}
-        />
+        <form.AppField name="perDay">
+          {(field) => (
+            <field.NumberField
+              label={t(($) => $.console.sendCapForm.perDayLabel)}
+              withAsterisk
+              data-autofocus
+              allowDecimal={false}
+              allowNegative={false}
+              min={PER_DAY.min}
+              max={PER_DAY.max}
+              clampBehavior="none"
+            />
+          )}
+        </form.AppField>
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel}>
             {t(($) => $.actions.cancel)}
@@ -62,6 +75,6 @@ export function SendCapForm({
           </Button>
         </Group>
       </Stack>
-    </form>
+    </SaveForm>
   )
 }

@@ -10,12 +10,10 @@ import {
   Table,
   Tabs,
   Text,
-  Textarea,
-  TextInput,
   Title,
 } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { IconTrash } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +26,9 @@ import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { showFieldErrors } from '../forms/showFieldErrors.ts'
+import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffSignupItemsGetOptions,
   staffSignupItemsListVersionsOptions,
@@ -38,42 +39,55 @@ import {
 } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { SignupItemKind } from '../generated/staff/types.gen.ts'
 import type { StaffSignupItemResource } from '../generated/staff/types.gen.ts'
-import { zLegalDocumentLabel, zSignupItemTitle } from '../generated/staff/zod.gen.ts'
+import { zSignupItemTitle, zStaffLegalDocumentPublishInput } from '../generated/staff/zod.gen.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { trimmed, useSchemaForm } from '../resources/schemaForm.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
 import { formatDateTime } from './format.ts'
 
-const titleSchema = z.object({ title: trimmed(zSignupItemTitle) })
-const publishSchema = z.object({ label: trimmed(zLegalDocumentLabel) })
+// The update of the title alone: the update leaves out what it does not change.
+const titleSchema = z.object({ title: zSignupItemTitle })
 
-// The title the sign-up form shows: changing it is not a new version of the document.
+// The title the sign-up form shows: changing it is not a new version of the document. A save
+// resets the form to the title the server stored (trimmed).
 function TitleForm({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
-  const form = useSchemaForm(titleSchema, { title: item.title })
+  const form = useAppForm({
+    defaultValues: { title: item.title },
+    validators: { onChange: titleSchema },
+    onSubmit: ({ value }) => save(value),
+  })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsUpdateMutation(),
     successMessage: t(($) => $.console.signupItem.titleSaved),
     errorTitle: t(($) => $.console.signupItem.titleError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (updated) => form.reset({ title: updated.title }),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: typeof form.state.values) {
+    mutation.mutate({ path: { id: item.id }, body })
+  }
 
   return (
-    <form onSubmit={form.onSubmit((body) => mutation.mutate({ path: { id: item.id }, body }))}>
+    <SaveForm form={form} pending={mutation.isPending}>
       <Group align="flex-end">
-        <TextInput
-          label={t(($) => $.console.signupItem.titleLabel)}
-          description={t(($) => $.console.signupItem.titleDescription)}
-          miw={260}
-          {...form.getInputProps('title')}
-        />
+        <form.AppField name="title">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.console.signupItem.titleLabel)}
+              description={t(($) => $.console.signupItem.titleDescription)}
+              miw={260}
+            />
+          )}
+        </form.AppField>
         <Button type="submit" variant="default" loading={mutation.isPending}>
           {t(($) => $.console.signupItem.saveTitle)}
         </Button>
       </Group>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -187,24 +201,37 @@ function MailingsSwitch({ item }: { item: StaffSignupItemResource }) {
   )
 }
 
+// The draft as the editor holds it: an item with no draft yet starts from an empty text.
+function draftOf(item: StaffSignupItemResource) {
+  return { markdown: item.draft ?? '' }
+}
+
 // The draft of the next version: Markdown written and saved freely, seen by no visitor until it
-// is published. Publishing takes the saved draft, so it waits while the text has unsaved edits.
+// is published. Publishing takes the saved draft, so it waits while the text differs from it; a
+// save resets the editor to the draft the server stored.
 function DraftEditor({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { markdown: item.draft ?? '' } })
+  const form = useAppForm({
+    defaultValues: draftOf(item),
+    onSubmit: ({ value }) => save(value),
+  })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsSaveDraftMutation(),
     successMessage: t(($) => $.console.signupItem.draftSaved),
     errorTitle: t(($) => $.console.signupItem.draftError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (updated) => form.reset(draftOf(updated)),
   })
+  function save(body: typeof form.state.values) {
+    mutation.mutate({ path: { id: item.id }, body })
+  }
+  const markdown = useSelector(form.store, (state) => state.values.markdown)
+  // isDirty stays once the text changed, even when it is typed back; this follows the values.
+  const unsaved = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <Stack>
-      <form
-        onSubmit={form.onSubmit(({ markdown }) =>
-          mutation.mutate({ path: { id: item.id }, body: { markdown } }),
-        )}
-      >
+      <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <Tabs defaultValue="write">
             <Tabs.List>
@@ -212,17 +239,20 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
               <Tabs.Tab value="preview">{t(($) => $.console.signupItem.preview)}</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="write" pt="sm">
-              <Textarea
-                label={t(($) => $.console.signupItem.draftLabel)}
-                description={t(($) => $.console.signupItem.draftDescription)}
-                autosize
-                minRows={12}
-                {...form.getInputProps('markdown')}
-              />
+              <form.AppField name="markdown">
+                {(field) => (
+                  <field.TextareaField
+                    label={t(($) => $.console.signupItem.draftLabel)}
+                    description={t(($) => $.console.signupItem.draftDescription)}
+                    autosize
+                    minRows={12}
+                  />
+                )}
+              </form.AppField>
             </Tabs.Panel>
             <Tabs.Panel value="preview" pt="sm">
               <Card withBorder padding="lg">
-                <LegalMarkdown markdown={form.values.markdown} />
+                <LegalMarkdown markdown={markdown} />
               </Card>
             </Tabs.Panel>
           </Tabs>
@@ -232,8 +262,8 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
             </Button>
           </Group>
         </Stack>
-      </form>
-      <PublishForm item={item} unsaved={form.isDirty()} />
+      </SaveForm>
+      <PublishForm item={item} unsaved={unsaved} />
     </Stack>
   )
 }
@@ -242,26 +272,33 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
 // who signed up before are asked nothing (ADR 0062).
 function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved: boolean }) {
   const { t } = useTranslation()
-  const form = useSchemaForm(publishSchema, { label: '' })
+  const form = useAppForm({
+    defaultValues: { label: '' },
+    validators: { onChange: zStaffLegalDocumentPublishInput },
+    onSubmit: ({ value }) => save(value),
+  })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsPublishMutation(),
     successMessage: t(($) => $.console.signupItem.published),
     errorTitle: t(($) => $.console.signupItem.publishError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: () => form.reset(),
   })
+  function save(body: typeof form.state.values) {
+    mutation.mutate({ path: { id: item.id }, body })
+  }
   return (
-    <form
-      onSubmit={form.onSubmit(({ label }) =>
-        mutation.mutate({ path: { id: item.id }, body: { label } }),
-      )}
-    >
+    <SaveForm form={form} pending={mutation.isPending}>
       <Stack gap="xs">
         <Group align="flex-end">
-          <TextInput
-            label={t(($) => $.console.signupItem.labelLabel)}
-            description={t(($) => $.console.signupItem.labelDescription)}
-            {...form.getInputProps('label')}
-          />
+          <form.AppField name="label">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.console.signupItem.labelLabel)}
+                description={t(($) => $.console.signupItem.labelDescription)}
+              />
+            )}
+          </form.AppField>
           <Button
             type="submit"
             loading={mutation.isPending}
@@ -276,7 +313,7 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
           </Text>
         ) : null}
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -332,8 +369,7 @@ function ConsoleSignupItem() {
           })}
         </Alert>
       ) : null}
-      {/* Remounted when the saved title changes, so the form starts from it. */}
-      {deleted ? null : <TitleForm key={item.title} item={item} />}
+      {deleted ? null : <TitleForm item={item} />}
       {!deleted && item.kind === SignupItemKind.OPTIONAL_CONSENT ? (
         <MailingsSwitch item={item} />
       ) : null}
@@ -360,8 +396,7 @@ function ConsoleSignupItem() {
         <Card withBorder>
           <Stack>
             <Title order={4}>{t(($) => $.console.signupItem.draftTitle)}</Title>
-            {/* Remounted when the saved draft changes, so the editor starts from it. */}
-            <DraftEditor key={item.draft ?? ''} item={item} />
+            <DraftEditor item={item} />
           </Stack>
         </Card>
       )}

@@ -398,7 +398,8 @@ test('suspending needs a reason, and sends it only after the confirm button', as
   await dialog.getByRole('textbox', { name: /Reason/ }).fill('  abuse report ')
   await dialog.getByRole('button', { name: 'Suspend sending' }).click()
 
-  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: 'abuse report' } }])
+  // The reason goes as it was typed: the server trims it.
+  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: '  abuse report ' } }])
 })
 
 test('lifting a suspension asks for confirmation first', async () => {

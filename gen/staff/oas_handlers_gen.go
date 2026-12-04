@@ -2117,8 +2117,8 @@ func (s *Server) handleStaffMeGetRequest(args [0]string, argsEscaped bool, w htt
 
 // handleStaffSignupItemsCreateRequest handles StaffSignupItems_create operation.
 //
-// Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused (422);
-// a taken key and a second mailings consent are refused (409).
+// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
+// taken key and a second mailings consent are refused (409).
 //
 // POST /signup-items
 func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

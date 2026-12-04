@@ -108,8 +108,8 @@ type Invoker interface {
 	StaffMeGet(ctx context.Context) (*StaffResource, error)
 	// StaffSignupItemsCreate invokes StaffSignupItems_create operation.
 	//
-	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused (422);
-	// a taken key and a second mailings consent are refused (409).
+	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
+	// taken key and a second mailings consent are refused (409).
 	//
 	// POST /signup-items
 	StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (*StaffSignupItemResource, error)
@@ -1453,8 +1453,8 @@ func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffResource, err er
 
 // StaffSignupItemsCreate invokes StaffSignupItems_create operation.
 //
-// Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused (422);
-// a taken key and a second mailings consent are refused (409).
+// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
+// taken key and a second mailings consent are refused (409).
 //
 // POST /signup-items
 func (c *Client) StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (*StaffSignupItemResource, error) {

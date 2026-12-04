@@ -1,19 +1,22 @@
-import { Anchor, Button, Code, Group, Image, Stack, Text, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Anchor, Button, Code, Group, Image, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
-import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
-import { PasswordField } from '../components/PasswordField.tsx'
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffAuthLoginMutation,
   staffAuthSecondFactorMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
-import type { StaffEnrolment, StaffLoginResult } from '../generated/staff/types.gen.ts'
+import type {
+  StaffEnrolment,
+  StaffLoginInput,
+  StaffLoginResult,
+} from '../generated/staff/types.gen.ts'
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
@@ -31,9 +34,15 @@ export function ConsoleLoginPage() {
   const navigate = useNavigate()
   const apiErrorMessage = useApiErrorMessage()
 
-  const form = useForm({ initialValues: { email: '', password: '' } })
-  const codeForm = useForm({ initialValues: { code: '' } })
+  const form = useAppForm({
+    defaultValues: { email: '', password: '' },
+    onSubmit: ({ value }) => logIn(value),
+  })
   const [step, setStep] = useState<CodeStep | null>(null)
+  const codeForm = useAppForm({
+    defaultValues: { code: '' },
+    onSubmit: ({ value }) => verify(value.code),
+  })
 
   const showError = (error: unknown) => {
     notify({
@@ -66,6 +75,16 @@ export function ConsoleLoginPage() {
     },
   })
 
+  // Each form's submit and its mutation name each other: a function declaration is hoisted.
+  function logIn(body: StaffLoginInput) {
+    loginMutation.mutate({ body })
+  }
+  function verify(code: string) {
+    if (step) {
+      secondStepMutation.mutate({ body: { challenge: step.challenge, code } })
+    }
+  }
+
   const startOver = () => {
     setStep(null)
     codeForm.reset()
@@ -73,7 +92,7 @@ export function ConsoleLoginPage() {
   }
 
   if (step) {
-    const { challenge, enrolment } = step
+    const { enrolment } = step
     return (
       <CenteredLayout maw={400}>
         <PageHeader
@@ -105,17 +124,16 @@ export function ConsoleLoginPage() {
           </Stack>
         ) : null}
 
-        <form
-          onSubmit={codeForm.onSubmit((values) =>
-            secondStepMutation.mutate({ body: { challenge, code: values.code.trim() } }),
-          )}
-        >
+        <SaveForm form={codeForm} pending={secondStepMutation.isPending}>
           <Stack>
-            <OneTimeCodeInput
-              label={t(($) => $.console.login.codeLabel)}
-              data-autofocus
-              {...codeForm.getInputProps('code')}
-            />
+            <codeForm.AppField name="code">
+              {(field) => (
+                <field.OneTimeCodeField
+                  label={t(($) => $.console.login.codeLabel)}
+                  data-autofocus
+                />
+              )}
+            </codeForm.AppField>
             <Group justify="space-between" align="center">
               <Anchor component="button" type="button" size="sm" onClick={startOver}>
                 {t(($) => $.console.login.startOver)}
@@ -127,7 +145,7 @@ export function ConsoleLoginPage() {
               </Button>
             </Group>
           </Stack>
-        </form>
+        </SaveForm>
       </CenteredLayout>
     )
   }
@@ -136,34 +154,34 @@ export function ConsoleLoginPage() {
     <CenteredLayout maw={400}>
       <PageHeader title={t(($) => $.console.login.title)} />
 
-      <form
-        onSubmit={form.onSubmit((values) =>
-          loginMutation.mutate({
-            body: { email: values.email.trim(), password: values.password },
-          }),
-        )}
-      >
+      <SaveForm form={form} pending={loginMutation.isPending}>
         <Stack>
-          <TextInput
-            label={t(($) => $.console.login.emailLabel)}
-            type="email"
-            autoComplete="username"
-            required
-            {...form.getInputProps('email')}
-          />
-          <PasswordField
-            label={t(($) => $.console.login.passwordLabel)}
-            autoComplete="current-password"
-            required
-            {...form.getInputProps('password')}
-          />
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.console.login.emailLabel)}
+                type="email"
+                autoComplete="username"
+                required
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.console.login.passwordLabel)}
+                autoComplete="current-password"
+                required
+              />
+            )}
+          </form.AppField>
           <Group justify="flex-end">
             <Button type="submit" loading={loginMutation.isPending}>
               {t(($) => $.console.login.submitButton)}
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
     </CenteredLayout>
   )
 }

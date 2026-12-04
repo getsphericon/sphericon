@@ -100,7 +100,8 @@ test('a User with no password and a fresh proof connects without typing one', as
   await screen.getByRole('button', { name: 'Connect' }).click()
   await screen.getByRole('button', { name: 'Continue' }).click()
 
-  await expect.poll(() => sent).toEqual([{ provider: 'google' }])
+  // A User with no password sends the password blank, which the server reads as none.
+  await expect.poll(() => sent).toEqual([{ provider: 'google', currentPassword: '' }])
 })
 
 test('a User with no password whose proof is stale is sent to a fresh check first', async () => {

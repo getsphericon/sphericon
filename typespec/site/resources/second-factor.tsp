@@ -44,8 +44,8 @@ model SiteSecondFactorEnrollment {
 // The proof of identity an operation on how the User signs in asks for (ADR 0048), spread into
 // each body: an alias, so that it is no schema of its own.
 alias SiteReauthentication = {
-  /** Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048). */
+  /** Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048). */
   currentPassword?: string;
 };
 

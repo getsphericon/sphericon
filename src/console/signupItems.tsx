@@ -1,18 +1,7 @@
-import {
-  ActionIcon,
-  Badge,
-  Button,
-  Modal,
-  Checkbox,
-  EmptyState,
-  Group,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-} from '@mantine/core'
+import { ActionIcon, Badge, Button, Modal, EmptyState, Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -23,95 +12,107 @@ import { AddButton, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { showFieldErrors } from '../forms/showFieldErrors.ts'
+import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffSignupItemsCreateMutation,
   staffSignupItemsListOptions,
   staffSignupItemsReorderMutation,
 } from '../generated/staff/@tanstack/react-query.gen.ts'
 import { SignupItemKind } from '../generated/staff/types.gen.ts'
-import type { StaffSignupItemResource } from '../generated/staff/types.gen.ts'
-import {
-  zSignupItemKey,
-  zSignupItemKind,
-  zSignupItemTitle,
-  zStaffSignupItemInput,
-} from '../generated/staff/zod.gen.ts'
+import type { StaffSignupItemInput, StaffSignupItemResource } from '../generated/staff/types.gen.ts'
+import { zSignupItemKind, zStaffSignupItemInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { trimmed, useSchemaForm } from '../resources/schemaForm.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import type { FieldColumn } from '../utils/tableColumns.ts'
 
 const KINDS = zSignupItemKind.options
 
 // Add a Sign-up item: its key (never changed, the address of its public page), title and kind,
-// and whether an optional consent stands for consent to the operator's mailings.
-// The kind starts unchosen (null), which the generated enum then reports as missing.
-const addItemSchema = z.object({
-  key: trimmed(zSignupItemKey),
-  title: trimmed(zSignupItemTitle),
+// and whether an optional consent stands for consent to the operator's mailings. The kind starts
+// unchosen (null), which the generated enum then reports as missing; the mailings consent is a
+// checkbox, false until it is ticked, and the server reads it of an optional consent only.
+const addItemSchema = zStaffSignupItemInput.extend({
   kind: z.custom<SignupItemKind | null>().pipe(zSignupItemKind),
-  mailingsConsent: zStaffSignupItemInput.shape.mailingsConsent.unwrap(),
+  mailingsConsent: z.boolean(),
 })
 
 function AddItemForm() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const form = useSchemaForm(addItemSchema, {
-    key: '',
-    title: '',
-    kind: null,
-    mailingsConsent: false,
+  const form = useAppForm({
+    defaultValues: {
+      key: '',
+      title: '',
+      kind: null as SignupItemKind | null,
+      mailingsConsent: false,
+    },
+    validators: { onChange: addItemSchema },
+    // The schema refused an unchosen kind before the submit gets here: the check only narrows it.
+    onSubmit: ({ value }) => {
+      const { kind } = value
+      if (kind !== null) {
+        save({ ...value, kind })
+      }
+    },
   })
   const mutation = useResourceMutation({
     mutation: staffSignupItemsCreateMutation(),
     errorTitle: t(($) => $.console.signupItems.add.error),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: async (created) =>
       navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } }),
   })
-  const optional = form.values.kind === SignupItemKind.OPTIONAL_CONSENT
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: StaffSignupItemInput) {
+    mutation.mutate({ body })
+  }
+  const optional = useSelector(
+    form.store,
+    (state) => state.values.kind === SignupItemKind.OPTIONAL_CONSENT,
+  )
 
   return (
-    <form
-      onSubmit={form.onSubmit(({ key, title, kind, mailingsConsent }) =>
-        mutation.mutate({
-          body: {
-            key,
-            title,
-            kind,
-            ...(kind === SignupItemKind.OPTIONAL_CONSENT ? { mailingsConsent } : {}),
-          },
-        }),
-      )}
-    >
+    <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <Group grow align="flex-start" wrap="wrap">
-          <TextInput
-            label={t(($) => $.console.signupItems.add.keyLabel)}
-            description={t(($) => $.console.signupItems.add.keyDescription)}
-            miw={200}
-            {...form.getInputProps('key')}
-          />
-          <TextInput
-            label={t(($) => $.console.signupItems.add.titleLabel)}
-            miw={200}
-            {...form.getInputProps('title')}
-          />
-          <Select
-            label={t(($) => $.console.signupItems.add.kindLabel)}
-            data={KINDS.map((k) => ({
-              value: k,
-              label: t(($) => $.console.signupItems.kind[k]),
-            }))}
-            miw={200}
-            {...form.getInputProps('kind')}
-          />
+          <form.AppField name="key">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.console.signupItems.add.keyLabel)}
+                description={t(($) => $.console.signupItems.add.keyDescription)}
+                miw={200}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="title">
+            {(field) => (
+              <field.TextField label={t(($) => $.console.signupItems.add.titleLabel)} miw={200} />
+            )}
+          </form.AppField>
+          <form.AppField name="kind">
+            {(field) => (
+              <field.SelectField
+                label={t(($) => $.console.signupItems.add.kindLabel)}
+                data={KINDS.map((k) => ({
+                  value: k,
+                  label: t(($) => $.console.signupItems.kind[k]),
+                }))}
+                miw={200}
+              />
+            )}
+          </form.AppField>
         </Group>
         {optional ? (
-          <Checkbox
-            label={t(($) => $.console.signupItems.mailingsLabel)}
-            description={t(($) => $.console.signupItems.mailingsDescription)}
-            {...form.getInputProps('mailingsConsent', { type: 'checkbox' })}
-          />
+          <form.AppField name="mailingsConsent">
+            {(field) => (
+              <field.CheckboxField
+                label={t(($) => $.console.signupItems.mailingsLabel)}
+                description={t(($) => $.console.signupItems.mailingsDescription)}
+              />
+            )}
+          </form.AppField>
         ) : null}
         <Group justify="flex-end">
           <Button type="submit" loading={mutation.isPending}>
@@ -119,7 +120,7 @@ function AddItemForm() {
           </Button>
         </Group>
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 

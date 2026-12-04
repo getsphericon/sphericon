@@ -1,8 +1,10 @@
 import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSigninProvidersOptions,
   siteIdentitiesLinkMutation,
@@ -18,7 +20,6 @@ import type {
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
-import { proofOf } from './proof.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecuritySection } from './SecuritySection.tsx'
 
@@ -139,38 +140,38 @@ function ConnectForm({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { currentPassword: '' } })
+  const form = useAppForm({
+    defaultValues: { currentPassword: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const start = useResourceMutation({
     mutation: siteIdentitiesLinkMutation(),
     // A link only begins here: nothing changes until the provider sends the browser back.
     invalidate: false,
     errorTitle: t(($) => $.signin.linked.errorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: (data) => window.location.assign(data.redirectUrl),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: typeof form.state.values) {
+    start.mutate({ body: { provider: provider.name, ...value } })
+  }
 
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        start.mutate({
-          body: { provider: provider.name, ...proofOf(passwordless, v.currentPassword) },
-        }),
-      )}
-    >
+    <SaveForm form={form} pending={start.isPending}>
       <Stack>
         <Text size="sm">
           {t(($) => $.signin.linked.connectDescription, { provider: provider.displayName })}
         </Text>
-        <ProofPasswordField
-          passwordless={passwordless}
-          data-autofocus
-          {...form.getInputProps('currentPassword')}
-        />
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.actions.continue)}
           loading={start.isPending}
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }

@@ -1,14 +1,15 @@
 import { Alert, Badge, Button, Code, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { OneTimeCodeInput } from '../../components/OneTimeCodeInput.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSecondFactorConfirmEnrollmentMutation,
   siteSecondFactorDisableMutation,
@@ -18,6 +19,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteSecondFactorEnrollment,
+  SiteSecondFactorStartInput,
   SiteSecondFactorStatus,
 } from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
@@ -26,8 +28,6 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { FormActions } from './FormActions.tsx'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
-import { proofOf } from './proof.ts'
-import type { Proof } from './proof.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 
 // RecoveryCodes shows a fresh set once: the server never returns them again.
@@ -80,7 +80,11 @@ function useRecoveryCodes() {
   return { codes, dismiss: () => setCodes(null), codeMutations: { confirm, regenerate } }
 }
 
-// The page's mutations that issue Recovery codes, handed down to the modals that run them.
+// The proof given when an enrollment started, which its confirmation carries again.
+type Proof = SiteSecondFactorStartInput
+
+// The page's mutations that issue Recovery codes, handed down to the modals that run them. They
+// live in the page, not in the modals' forms, so a refusal of theirs is a toast.
 type CodeMutations = ReturnType<typeof useRecoveryCodes>['codeMutations']
 
 // Enrollment shows the pending secret (QR code and key) and confirms it with a
@@ -96,20 +100,18 @@ function Enrollment({
   confirm: CodeMutations['confirm']
 }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { code: '' } })
+  const form = useAppForm({
+    defaultValues: { code: '' },
+    onSubmit: ({ value }) =>
+      confirm.mutate({ body: { ...proof, ...value, enrollmentId: enrollment.enrollmentId } }),
+  })
   // The page's confirmation may still be pending for an earlier enrollment, which this one's
   // Start replaced: only a confirmation of this one makes the button wait.
   const confirming =
     confirm.isPending && confirm.variables.body.enrollmentId === enrollment.enrollmentId
 
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        confirm.mutate({
-          body: { ...proof, enrollmentId: enrollment.enrollmentId, code: v.code.trim() },
-        }),
-      )}
-    >
+    <SaveForm form={form} pending={confirming}>
       <Stack>
         <Text size="sm">{t(($) => $.security.scanHint)}</Text>
         <Image src={enrollment.qrCode} alt={t(($) => $.security.qrAlt)} w={200} h={200} />
@@ -124,14 +126,16 @@ function Enrollment({
             copiedLabel={t(($) => $.security.copied)}
           />
         </Group>
-        <OneTimeCodeInput label={t(($) => $.security.codeLabel)} {...form.getInputProps('code')} />
+        <form.AppField name="code">
+          {(field) => <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} />}
+        </form.AppField>
         <Group justify="flex-end">
           <Button type="submit" loading={confirming}>
             {t(($) => $.security.confirmButton)}
           </Button>
         </Group>
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -148,7 +152,10 @@ function SetUp({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { currentPassword: '' } })
+  const form = useAppForm({
+    defaultValues: { currentPassword: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const [started, setStarted] = useState<{
     enrollment: SiteSecondFactorEnrollment
     proof: Proof
@@ -156,8 +163,13 @@ function SetUp({
   const start = useResourceMutation({
     mutation: siteSecondFactorStartEnrollmentMutation(),
     errorTitle: t(($) => $.security.startErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: (data, variables) => setStarted({ enrollment: data, proof: variables.body }),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: Proof) {
+    start.mutate({ body })
+  }
 
   if (started) {
     return (
@@ -169,24 +181,18 @@ function SetUp({
     )
   }
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        start.mutate({ body: proofOf(passwordless, v.currentPassword) }),
-      )}
-    >
+    <SaveForm form={form} pending={start.isPending}>
       <Stack>
-        <ProofPasswordField
-          passwordless={passwordless}
-          data-autofocus
-          {...form.getInputProps('currentPassword')}
-        />
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.actions.continue)}
           loading={start.isPending}
           onCancel={onCancel}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -229,61 +235,55 @@ function Regenerate({
   onCancel: () => void
 }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { currentPassword: '' } })
+  const form = useAppForm({
+    defaultValues: { currentPassword: '' },
+    onSubmit: ({ value }) => regenerate.mutate({ body: value }),
+  })
 
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        regenerate.mutate({ body: proofOf(passwordless, v.currentPassword) }),
-      )}
-    >
+    <SaveForm form={form} pending={regenerate.isPending}>
       <Stack>
         <Text size="sm">{t(($) => $.security.regenerateDescription)}</Text>
-        <ProofPasswordField
-          passwordless={passwordless}
-          data-autofocus
-          {...form.getInputProps('currentPassword')}
-        />
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.regenerateButton)}
           loading={regenerate.isPending}
           onCancel={onCancel}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
 // Disable turns the Second factor off with the proof and a code.
 function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: () => void }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { currentPassword: '', code: '' } })
+  const form = useAppForm({
+    defaultValues: { currentPassword: '', code: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const disable = useResourceMutation({
     mutation: siteSecondFactorDisableMutation(),
     successMessage: t(($) => $.security.disabledMessage),
     errorTitle: t(($) => $.security.disableErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onClose,
   })
+  function save(body: typeof form.state.values) {
+    disable.mutate({ body })
+  }
 
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        disable.mutate({
-          body: { ...proofOf(passwordless, v.currentPassword), code: v.code.trim() },
-        }),
-      )}
-    >
+    <SaveForm form={form} pending={disable.isPending}>
       <Stack>
-        <ProofPasswordField
-          passwordless={passwordless}
-          data-autofocus
-          {...form.getInputProps('currentPassword')}
-        />
-        <OneTimeCodeInput
-          label={t(($) => $.security.codeLabel)}
-          recovery
-          {...form.getInputProps('code')}
-        />
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
+        <form.AppField name="code">
+          {(field) => <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} recovery />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.disableButton)}
           destructive
@@ -291,7 +291,7 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 

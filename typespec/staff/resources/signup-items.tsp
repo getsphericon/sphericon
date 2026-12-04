@@ -70,8 +70,8 @@ model StaffSignupItemInput {
   /** Never changed */
   kind: SignupItemKind;
 
-  /** Mark the item as consent to the operator's mailings: only an optional consent, and only
-   * one item of the Instance */
+  /** Mark the item as consent to the operator's mailings: only one item of the Instance. It is
+   * read of an optional consent only, and an item of another kind is added without it. */
   mailingsConsent?: boolean;
 }
 
@@ -98,7 +98,8 @@ model StaffLegalDocumentDraftInput {
 
 /** Publish the draft as a new version */
 model StaffLegalDocumentPublishInput {
-  /** Unique among the item's versions */
+  /** Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty
+   * then is refused (422). */
   label: LegalDocumentLabel;
 }
 
@@ -109,8 +110,8 @@ namespace StaffSignupItems {
   @get
   op list(): StaffSignupItemList | Problem;
 
-  /** Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused
-   * (422); a taken key and a second mailings consent are refused (409). */
+  /** Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
+   * a taken key and a second mailings consent are refused (409). */
   @post
   op create(@body body: StaffSignupItemInput):
     | {

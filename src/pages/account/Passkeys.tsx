@@ -1,10 +1,12 @@
-import { Button, Group, Stack, Text, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { startRegistration } from '@simplewebauthn/browser'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   sitePasskeysListOptions,
   sitePasskeysRemoveMutation,
@@ -20,7 +22,6 @@ import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
-import { proofOf } from './proof.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecuritySection } from './SecuritySection.tsx'
 
@@ -31,11 +32,11 @@ interface AddPasskey {
 
 // The browser's side of a registration (ADR 0052): the server's creation options go to the
 // authenticator and its answer goes back, with the name and the proof of identity.
-async function addPasskey({ name, currentPassword }: AddPasskey, passwordless: boolean) {
+async function addPasskey(input: AddPasskey) {
   const begun = await sitePasskeysBeginRegistration({ throwOnError: true })
   const credential = await startRegistration({ optionsJSON: begun.data.options })
   return sitePasskeysFinishRegistration({
-    body: { name, credential: { ...credential }, ...proofOf(passwordless, currentPassword) },
+    body: { ...input, credential: { ...credential } },
     throwOnError: true,
   })
 }
@@ -44,37 +45,45 @@ async function addPasskey({ name, currentPassword }: AddPasskey, passwordless: b
 // answers.
 function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onClose: () => void }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { name: '', currentPassword: '' } })
+  const form = useAppForm({
+    defaultValues: { name: '', currentPassword: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const add = useResourceMutation({
-    mutation: {
-      mutationFn: async (input: AddPasskey) => addPasskey(input, passwordless),
-    },
+    mutation: { mutationFn: addPasskey },
     successMessage: t(($) => $.security.passkeys.added),
     errorTitle: t(($) => $.security.passkeys.addErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onClose,
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: AddPasskey) {
+    add.mutate(value)
+  }
 
   return (
-    <form onSubmit={form.onSubmit((v) => add.mutate(v))}>
+    <SaveForm form={form} pending={add.isPending}>
       <Stack>
-        <TextInput
-          label={t(($) => $.security.passkeys.nameLabel)}
-          required
-          data-autofocus
-          maxLength={zName.maxLength ?? undefined}
-          {...form.getInputProps('name')}
-        />
-        <ProofPasswordField
-          passwordless={passwordless}
-          {...form.getInputProps('currentPassword')}
-        />
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.security.passkeys.nameLabel)}
+              required
+              data-autofocus
+              maxLength={zName.maxLength ?? undefined}
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.actions.continue)}
           loading={add.isPending}
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -129,35 +138,41 @@ function PasskeyList() {
 // RenamePasskeyForm gives a Passkey a new name.
 function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose: () => void }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { name: passkey.name } })
+  const form = useAppForm({
+    defaultValues: { name: passkey.name },
+    onSubmit: ({ value }) => save(value),
+  })
   const rename = useResourceMutation({
     mutation: sitePasskeysRenameMutation(),
     successMessage: t(($) => $.security.passkeys.renamed),
     errorTitle: t(($) => $.security.passkeys.renameErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onClose,
   })
+  function save(body: typeof form.state.values) {
+    rename.mutate({ path: { id: passkey.id }, body })
+  }
 
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        rename.mutate({ path: { id: passkey.id }, body: { name: v.name } }),
-      )}
-    >
+    <SaveForm form={form} pending={rename.isPending}>
       <Stack>
-        <TextInput
-          label={t(($) => $.security.passkeys.renameLabel)}
-          required
-          data-autofocus
-          maxLength={zName.maxLength ?? undefined}
-          {...form.getInputProps('name')}
-        />
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.security.passkeys.renameLabel)}
+              required
+              data-autofocus
+              maxLength={zName.maxLength ?? undefined}
+            />
+          )}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.passkeys.save)}
           loading={rename.isPending}
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -172,29 +187,27 @@ function RemovePasskeyForm({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { currentPassword: '' } })
+  const form = useAppForm({
+    defaultValues: { currentPassword: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const remove = useResourceMutation({
     mutation: sitePasskeysRemoveMutation(),
     successMessage: t(($) => $.security.passkeys.removed),
     errorTitle: t(($) => $.security.passkeys.removeErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onClose,
   })
+  function save(body: typeof form.state.values) {
+    remove.mutate({ path: { id: passkey.id }, body })
+  }
 
   return (
-    <form
-      onSubmit={form.onSubmit((v) =>
-        remove.mutate({
-          path: { id: passkey.id },
-          body: proofOf(passwordless, v.currentPassword),
-        }),
-      )}
-    >
+    <SaveForm form={form} pending={remove.isPending}>
       <Stack>
-        <ProofPasswordField
-          passwordless={passwordless}
-          data-autofocus
-          {...form.getInputProps('currentPassword')}
-        />
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.passkeys.removeButton)}
           destructive
@@ -202,7 +215,7 @@ function RemovePasskeyForm({
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
