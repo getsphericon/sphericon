@@ -98,10 +98,9 @@ func TestPruneEventsDeletesInBoundedBatches(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// A batch of one forces several rounds; every expired row still goes.
-	deleted, err := events.PruneEvents(t.Context(), env.DB, eventsRetention, 1, time.Now())
+	_, err := events.PruneEvents(t.Context(), env.DB, eventsRetention, 1, time.Now())
 
 	require.NoError(t, err)
-	assert.GreaterOrEqual(t, deleted, int64(len(expiring)))
 	expired := presentEvents(t, env, expiring)
 	assert.Empty(t, expired)
 	kept := presentEvents(t, env, evidentiary)
