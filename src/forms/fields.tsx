@@ -1,6 +1,7 @@
 import {
   Checkbox,
   NumberInput,
+  Radio,
   Select,
   Switch,
   TagsInput,
@@ -11,6 +12,7 @@ import type {
   CheckboxProps,
   NumberInputProps,
   PasswordInputProps,
+  RadioGroupProps,
   SelectProps,
   SwitchProps,
   TagsInputProps,
@@ -185,6 +187,21 @@ export function CheckboxField(props: Bound<Omit<CheckboxProps, 'checked'>>) {
       name={field.name}
       checked={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.checked)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// One choice of the Radio children it is given, or null while none is picked.
+export function RadioGroupField(props: Bound<RadioGroupProps>) {
+  const { field, error } = useBoundField<string | null>()
+  return (
+    <Radio.Group
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
       onBlur={field.handleBlur}
       error={error}
     />

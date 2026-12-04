@@ -1,5 +1,4 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -8,9 +7,10 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthVerifyEmailMutation,
   siteAuthVerifyEmailMutationKey,
@@ -75,12 +75,10 @@ function PasswordForm({ token }: { token: string }) {
   const notify = useNotify()
   const navigate = useNavigate()
 
-  const form = useForm({
-    initialValues: { password: '', confirm: '' },
-    validate: {
-      confirm: (value, values) =>
-        value === values.password ? null : t(($) => $.verifyEmail.mismatch),
-    },
+  // The confirmation is the form's own: the request takes the password once.
+  const form = useAppForm({
+    defaultValues: { password: '', confirm: '' },
+    onSubmit: ({ value }) => save(value.password),
   })
 
   const mutation = useMutation({
@@ -93,7 +91,7 @@ function PasswordForm({ token }: { token: string }) {
         replace: true,
       }),
     onError: (error) => {
-      form.setValues({ password: '', confirm: '' })
+      form.reset()
       if (hasErrorStatus(error, [400])) {
         return
       }
@@ -108,6 +106,11 @@ function PasswordForm({ token }: { token: string }) {
     },
   })
 
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(password: string) {
+    mutation.mutate({ body: { token, password } })
+  }
+
   if (mutation.isError && hasErrorStatus(mutation.error, [400])) {
     return <SpentLink />
   }
@@ -117,31 +120,42 @@ function PasswordForm({ token }: { token: string }) {
       <PageHeader title={t(($) => $.verifyEmail.title)} />
       <Text c="dimmed">{t(($) => $.verifyEmail.otherBrowserBody)}</Text>
 
-      <form
-        onSubmit={form.onSubmit((values) =>
-          mutation.mutate({ body: { token, password: values.password } }),
-        )}
-      >
+      <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <PasswordField
-            label={t(($) => $.verifyEmail.passwordLabel)}
-            autoComplete="new-password"
-            required
-            {...form.getInputProps('password')}
-          />
-          <PasswordField
-            label={t(($) => $.verifyEmail.confirmPasswordLabel)}
-            autoComplete="new-password"
-            required
-            {...form.getInputProps('confirm')}
-          />
+          <form.AppField name="password">
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.verifyEmail.passwordLabel)}
+                autoComplete="new-password"
+                required
+              />
+            )}
+          </form.AppField>
+          <form.AppField
+            name="confirm"
+            validators={{
+              onChangeListenTo: ['password'],
+              onChange: ({ value, fieldApi }) =>
+                value === fieldApi.form.getFieldValue('password')
+                  ? undefined
+                  : t(($) => $.verifyEmail.mismatch),
+            }}
+          >
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.verifyEmail.confirmPasswordLabel)}
+                autoComplete="new-password"
+                required
+              />
+            )}
+          </form.AppField>
           <Group justify="flex-end">
             <Button type="submit" loading={mutation.isPending}>
               {t(($) => $.verifyEmail.submitButton)}
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
     </CenteredLayout>
   )
 }

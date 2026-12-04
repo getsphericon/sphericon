@@ -1,5 +1,4 @@
-import { Alert, Button, Group, Stack, Text, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import {
   WebAuthnAbortService,
   browserSupportsWebAuthn,
@@ -14,9 +13,10 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthLoginMutation,
   siteAuthResendVerificationMutation,
@@ -81,13 +81,10 @@ export function LoginPage() {
   const apiErrorMessage = useApiErrorMessage()
 
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
-  const form = useForm<SiteLoginInput>({
-    initialValues: {
-      email: signinEmail ?? '',
-      password: '',
-    },
+  const form = useAppForm({
+    defaultValues: { email: signinEmail ?? '', password: '' },
+    onSubmit: ({ value }) => signIn(value),
   })
-
   // Set when the login was refused because the address is not proven yet (ADR 0030):
   // the refusal offers to send the verification link again to this address.
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null)
@@ -128,7 +125,7 @@ export function LoginPage() {
 
   const loginMutation = useMutation({
     ...siteAuthLoginMutation(),
-    onSuccess: async (result: SiteLoginResult) => {
+    onSuccess: async (result: SiteLoginResult, variables) => {
       if (leaving.current) {
         return
       }
@@ -136,7 +133,7 @@ export function LoginPage() {
         return navigate({
           to: secondFactorRoute.to,
           search: { redirect },
-          state: { signinEmail: form.values.email, secondFactorChallenge: result.challenge },
+          state: { signinEmail: variables.body.email, secondFactorChallenge: result.challenge },
         })
       }
       return signedIn()
@@ -190,14 +187,10 @@ export function LoginPage() {
   const passkeyButtonPending =
     passkeyMutation.isPending && passkeyMutation.variables.from === 'button'
 
-  const handleSubmit = (values: SiteLoginInput) => {
+  // The form's submit and the login each name the other: a function declaration is hoisted.
+  function signIn(value: SiteLoginInput) {
     setUnverifiedEmail(null)
-    loginMutation.mutate({
-      body: {
-        email: values.email.trim(),
-        password: values.password,
-      },
-    })
+    loginMutation.mutate({ body: value })
   }
 
   return (
@@ -226,20 +219,21 @@ export function LoginPage() {
         </Alert>
       ) : null}
 
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <SaveForm form={form} pending={loginMutation.isPending}>
         <Stack>
-          <TextInput
-            label={t(($) => $.login.emailLabel)}
-            type="email"
-            autoComplete="username webauthn"
-            required
-            {...form.getInputProps('email')}
-          />
-          <PasswordField
-            label={t(($) => $.login.passwordLabel)}
-            required
-            {...form.getInputProps('password')}
-          />
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.login.emailLabel)}
+                type="email"
+                autoComplete="username webauthn"
+                required
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => <field.PasswordField label={t(($) => $.login.passwordLabel)} required />}
+          </form.AppField>
 
           <Group justify="space-between" align="center">
             {/* Apart enough that each link keeps the 24px target WCAG 2.2 asks of it. */}
@@ -256,7 +250,7 @@ export function LoginPage() {
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
 
       <SigninProviders returnTo={redirect} separator="above" />
 

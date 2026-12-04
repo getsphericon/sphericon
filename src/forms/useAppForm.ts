@@ -6,6 +6,7 @@ import {
   NumberField,
   OneTimeCodeField,
   PasswordField,
+  RadioGroupField,
   SelectField,
   SwitchField,
   TagsField,
@@ -18,7 +19,7 @@ import { fieldContext, formContext } from './formContext.ts'
 // so a page renders `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`
 // and never wires a value, a change or an error by hand. A part of a form shared by two pages (a
 // create and an edit) takes the form through withForm.
-export const { useAppForm, withForm } = createFormHook({
+export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   fieldContext,
   formContext,
   fieldComponents: {
@@ -26,6 +27,7 @@ export const { useAppForm, withForm } = createFormHook({
     TextareaField,
     PasswordField,
     OneTimeCodeField,
+    RadioGroupField,
     SelectField,
     TagsField,
     DateField,
