@@ -430,12 +430,11 @@ export function IntegrationsSection({
   })
 
   // Promoting a provider clears the channel's current default on the server. It is made on the
-  // revision the row shows (ADR 0119): a refusal says why and reads the list again.
+  // revision the row shows (ADR 0119): a refusal says why, and the QueryClient reads the list again.
   const defaultMutation = useResourceMutation({
     mutation: siteIntegrationsUpdateMutation(),
     successMessage: t(($) => $.settings.integrations.defaultChanged),
     errorTitle: t(($) => $.settings.integrations.defaultError),
-    rereadOnError: true,
   })
 
   const providerLabels = {
@@ -674,11 +673,7 @@ export function IntegrationsSection({
           ) : null}
         </Modal>
       ) : null}
-      <ProviderLimitModal
-        workspaceId={workspaceId}
-        integration={editing}
-        onClose={() => setEditing(null)}
-      />
+      <ProviderLimitModal integration={editing} onClose={() => setEditing(null)} />
       <InboundModal
         workspaceId={workspaceId}
         integration={inbound}

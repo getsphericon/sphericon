@@ -82,6 +82,7 @@ function start() {
         invalidate: () => {
           page.invalidated = true
         },
+        reread: () => undefined,
       },
     },
   }).start()

@@ -10,7 +10,7 @@ import {
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useWorkspaceSettingMutation } from '../../../hooks/useWorkspaceSettingMutation.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
 import { ConfirmationEmailEditForm } from './workspaceSettingsEditors.ts'
 import { CanEdit } from './workspaceSettingsForm.ts'
@@ -20,7 +20,7 @@ import { CanEdit } from './workspaceSettingsForm.ts'
 function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const mutation = useWorkspaceSettingMutation({
+  const mutation = useResourceMutation({
     mutation: siteWorkspacesSetConfirmedOptInMutation(),
     successMessage: t(($) => $.settings.confirmedOptIn.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.errorTitle),

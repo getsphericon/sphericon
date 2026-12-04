@@ -1,16 +1,12 @@
 import { Button, Card, Group, Progress, Radio, Stack, Text, TextInput } from '@mantine/core'
 import { useCounter } from '@mantine/hooks'
-import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import {
-  siteSignupSurveySubmitMutation,
-  siteUserGetMeQueryKey,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteSignupSurveySubmitMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   SignupCompanySize,
   SignupGoal,
@@ -48,7 +44,6 @@ function choices<T extends string>(values: Record<string, T>, labels: Record<T, 
 export function SignupSurveyPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const form = useSchemaForm(signupSurveySchema, blankSurvey)
 
   const steps: Step[] = [
@@ -106,15 +101,15 @@ export function SignupSurveyPage() {
 
   const submit = useResourceMutation({
     mutation: siteSignupSurveySubmitMutation(),
-    // The route guards read the current user from the cache: refresh it before leaving.
+    // The route guards read the current user from the cache, which the QueryClient reads again
+    // after the answer, accepted or refused, before the page leaves.
     errorTitle: t(($) => $.signupSurvey.errorTitle),
-    // A 409 says the survey is not due (answered elsewhere, or the Instance stopped asking):
-    // read the current user again and go where the guard sends them, with no error toast.
+    // A 409 says the survey is not due (answered elsewhere, or the Instance stopped asking): go
+    // where the guard sends them, with no error toast.
     handleError: async (error) => {
       if (!hasErrorStatus(error, [409])) {
         return false
       }
-      await queryClient.invalidateQueries({ queryKey: siteUserGetMeQueryKey() })
       await navigate({ to: indexRoute.to })
       return true
     },

@@ -62,6 +62,7 @@ export function useEditorSession<
         accepted: (operation) => latest.current.effects.accepted(operation),
         failed: (operation, error) => latest.current.effects.failed(operation, error),
         invalidate: () => latest.current.effects.invalidate(),
+        reread: () => latest.current.effects.reread(),
       },
     },
   })

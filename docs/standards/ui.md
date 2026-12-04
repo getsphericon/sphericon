@@ -405,8 +405,9 @@ reads the list again.
   content and asks first over unsaved edits in the leave dialog's words, and **Save mine over it**,
   which sends the same content on the newer revision. Nothing is merged.
 - **The acknowledgement is the write's success.** The cache write and the toast follow it; the
-  invalidation of every other query starts after it and is not part of the operation, so a failed
-  refetch never reads as a failed Save.
+  invalidation of every other query starts after it (after a refusal, of every query that holds
+  data), and is not part of the
+  operation, so a failed refetch never reads as a failed Save.
 - **A write outlives its editor.** Leaving does not cancel a pending Save or operation: its
   request is never aborted, and its acknowledgement still writes the cache and invalidates the
   other queries. Nothing else happens once the editor closed: no toast, no change of content.

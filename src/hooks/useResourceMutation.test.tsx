@@ -25,13 +25,11 @@ function Harness({
   invalidate,
   onDone,
   refused = false,
-  rereadOnError,
 }: {
   fetches: Fetches
   invalidate?: false
   onDone?: () => void
   refused?: boolean
-  rereadOnError?: boolean
 }) {
   const segments = useQuery({ queryKey: segmentsKey, queryFn: fetches.segments })
   const tags = useQuery({ queryKey: tagsKey, queryFn: fetches.tags })
@@ -42,7 +40,6 @@ function Harness({
         refused ? Promise.reject(new Error('refused')) : Promise.resolve('saved'),
     },
     ...(invalidate === undefined ? {} : { invalidate }),
-    ...(rereadOnError === undefined ? {} : { rereadOnError }),
     errorTitle: 'Error',
     ...(onDone ? { onDone } : {}),
   })
@@ -113,20 +110,9 @@ test('invalidate false refreshes nothing', async () => {
   await expect.element(screen.getByText('original tags')).toBeVisible()
 })
 
-test('a refused mutation refreshes nothing', async () => {
+test('a refused mutation refreshes every query that holds data, and still says why', async () => {
   const { data, fetches } = resources()
   const screen = await renderWithProviders(<Harness fetches={fetches} refused />)
-  await changeStored(screen, data)
-
-  await screen.getByRole('button', { name: SAVE }).click()
-
-  await expect.element(screen.getByText('Error')).toBeVisible()
-  await expect.element(screen.getByText('original segments')).toBeVisible()
-})
-
-test('rereadOnError refreshes every query on a refusal, and still says why', async () => {
-  const { data, fetches } = resources()
-  const screen = await renderWithProviders(<Harness fetches={fetches} refused rereadOnError />)
   await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()
@@ -134,4 +120,37 @@ test('rereadOnError refreshes every query on a refusal, and still says why', asy
   await expect.element(screen.getByText('updated segments')).toBeVisible()
   await expect.element(screen.getByText('updated tags')).toBeVisible()
   await expect.element(screen.getByText('Error')).toBeVisible()
+})
+
+// A query that holds no data (a refused probe) goes back to pending when it is read again, and the
+// loading state it drives would unmount the refused form: a refusal leaves it alone.
+test('a refused mutation leaves a query that holds no data alone', async () => {
+  const { data, fetches } = resources()
+  // Each read of the probe, by the data it was asked for when it ran.
+  const probes: string[] = []
+  const failed = Promise.withResolvers<undefined>()
+  function Probe() {
+    useQuery({
+      queryKey: ['probe'],
+      queryFn: async () => {
+        probes.push(data.segments)
+        failed.resolve(undefined)
+        return Promise.reject(new Error('signed out'))
+      },
+    })
+    return null
+  }
+  const screen = await renderWithProviders(
+    <>
+      <Probe />
+      <Harness fetches={fetches} refused />
+    </>,
+  )
+  await failed.promise
+  await changeStored(screen, data)
+
+  await screen.getByRole('button', { name: SAVE }).click()
+
+  await expect.element(screen.getByText('updated segments')).toBeVisible()
+  expect(probes).toEqual(['original segments'])
 })
