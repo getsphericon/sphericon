@@ -35,11 +35,13 @@ const (
 )
 
 // change carries the new secret on Start, or the matched TOTP step on Confirm and Verify. A
-// zero step on Verify fences recovery-code consumption in the same transaction.
+// zero step on Verify fences recovery-code consumption in the same transaction. stale marks a
+// Confirm of an enrollment other than the pending one.
 type change struct {
 	trigger      trigger
 	sealedSecret string
 	step         int64
+	stale        bool
 	at           time.Time
 }
 
@@ -57,40 +59,52 @@ func stateOf(f *ent.SecondFactor) state {
 // active reports whether f is a confirmed Second factor. A pending enrollment is not one.
 func active(f *ent.SecondFactor) bool { return stateOf(f) == factorActive }
 
-// lastStep is the last accepted TOTP step of f, 0 without a factor row.
-func lastStep(f *ent.SecondFactor) int64 {
-	if f == nil {
-		return 0
-	}
-	return f.LastStep
-}
-
 // newMachine declares the entire lifecycle of the factor row before (nil for a User who never
 // enrolled). Fire c.trigger once in the transaction of storage. storage.Write is the
 // compare-and-swap of the factor row (ADR 0109); its Read is not called, since the machine reads
-// the state of before. Internal transitions write through lifecycle.Loaded's action. A reset from none (a User who holds only Passkeys) still bumps the
-// session epoch, which fences the removal of the Passkeys; resetIn checks that there is something
-// to reset before it fires.
+// the state of before. Internal transitions write through lifecycle.Loaded's action. A reset from
+// none (a User who holds only Passkeys) still bumps the session epoch, which fences the removal of
+// the Passkeys; resetIn checks that there is something to reset before it fires. The table names
+// the refusals the User hears (ADR 0208): no pending enrollment to confirm, a stale one, a factor
+// already active, none active to act on. A code's TOTP step is no move's condition: the code is
+// matched past the factor's last accepted step (totpStep), and the write's compare-and-swap on that
+// step fences a race.
 func newMachine(before *ent.SecondFactor, c change, storage lifecycle.Storage[state]) *stateless.StateMachine {
 	machine, internal := lifecycle.Loaded(stateOf(before), storage.Write)
+	refuse := lifecycle.Refusing(machine)
 	hasSecret := func(context.Context, ...any) bool { return c.sealedSecret != "" }
-	freshStep := func(context.Context, ...any) bool { return c.step > lastStep(before) }
-	verifyStep := func(context.Context, ...any) bool {
-		return c.step == 0 || c.step > lastStep(before)
-	}
+	notActive := refuse.Refuse(ErrNotActive)
 	machine.Configure(factorNone).
 		Permit(factorStart, factorPending, hasSecret).
-		InternalTransition(factorReset, internal)
+		InternalTransition(factorReset, internal).
+		Ignore(factorConfirm, refuse.Refuse(ErrNoPending)).
+		Ignore(factorVerify, notActive).
+		Ignore(factorRegenerate, notActive).
+		Ignore(factorDisable, notActive)
 	machine.Configure(factorPending).
 		InternalTransition(factorStart, internal, hasSecret).
-		Permit(factorConfirm, factorActive, freshStep).
-		Permit(factorReset, factorNone)
+		Permit(factorConfirm, factorActive, refuse.Unless(c.stale, ErrEnrollmentChanged)).
+		Permit(factorReset, factorNone).
+		Ignore(factorVerify, notActive).
+		Ignore(factorRegenerate, notActive).
+		Ignore(factorDisable, notActive)
 	machine.Configure(factorActive).
-		InternalTransition(factorVerify, internal, verifyStep).
+		InternalTransition(factorVerify, internal).
 		InternalTransition(factorRegenerate, internal).
 		Permit(factorDisable, factorNone).
-		Permit(factorReset, factorNone)
+		Permit(factorReset, factorNone).
+		Ignore(factorStart, refuse.Refuse(ErrAlreadyActive)).
+		Ignore(factorConfirm, refuse.Refuse(ErrAlreadyActive))
 	return machine
+}
+
+// decide fires c on the table of before over a write that stores nothing (ADR 0208): the refusal
+// the table names, before the work a change runs between the decision and its write (matching a
+// code against the factor's secret).
+func decide(ctx context.Context, before *ent.SecondFactor, c change) error {
+	return newMachine(before, c, lifecycle.Storage[state]{Write: func(context.Context, state, state) (bool, error) {
+		return true, nil
+	}}).FireCtx(ctx, c.trigger)
 }
 
 // endsSessions is whether a change ends every session of the User: confirming, regenerating the

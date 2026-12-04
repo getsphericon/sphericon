@@ -91,3 +91,20 @@ func TestANamedRefusalReadsAsTheRefusal(t *testing.T) {
 
 	assert.EqualError(t, err, errGone.Error())
 }
+
+func TestAStateNamesTheRefusalOfATriggerItHasNoMoveFor(t *testing.T) {
+	r := &row{state: sent}
+	m := lifecycle.New(r.storage())
+	refuse := lifecycle.Refusing(m)
+	m.Configure(draft).Permit(send, sent)
+	m.Configure(sent).Ignore(send, refuse.Refuse(errGone))
+
+	can, err := m.CanFireCtx(t.Context(), send)
+	require.NoError(t, err)
+	fired := m.FireCtx(t.Context(), send)
+
+	assert.False(t, can, "the trigger is refused, not ignored")
+	require.ErrorIs(t, fired, errGone)
+	require.ErrorIs(t, fired, lifecycle.ErrInvalidTransition)
+	assert.Equal(t, sent, r.state)
+}

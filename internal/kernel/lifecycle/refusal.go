@@ -53,3 +53,10 @@ func (r *Refusals) Unless(refused bool, refusal error) stateless.GuardFunc {
 		return !refused
 	}
 }
+
+// Refuse is a guard that never holds: declared on an Ignore of a trigger the state has no move
+// for, it names why the state refuses the trigger. A trigger a state does not declare at all stays
+// a bare ErrInvalidTransition.
+func (r *Refusals) Refuse(refusal error) stateless.GuardFunc {
+	return r.Unless(true, refusal)
+}

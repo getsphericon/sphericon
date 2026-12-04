@@ -6,9 +6,10 @@
 // A move fails with ErrInvalidTransition in two cases, and callers handle one: the trigger is
 // not permitted from the state the machine read, or the storage write reports a compare-and-swap
 // miss (the row changed after it was read). A table built with Refusing wraps the domain refusal
-// of the guard that stopped the move in it (ADR 0208), which a surface answers by its kind; a bare
-// one is a lost race or a move no guard names, which an API handler answers 409. A worker treats
-// either as a stale event and finishes the job without a retry. It is never swallowed.
+// of the guard that stopped the move in it, or of the state that has no move for the trigger
+// (ADR 0208), which a surface answers by its kind; a bare one is a lost race or a move no table
+// names, which an API handler answers 409. A worker treats either as a stale event and finishes
+// the job without a retry. It is never swallowed.
 //
 // Exit actions carry no side effects. stateless runs them before the write and does not roll
 // them back, so an exit action that sends mail or enqueues a job would do so for a move that

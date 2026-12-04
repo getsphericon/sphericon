@@ -6074,7 +6074,7 @@
     "/workspaces/{workspaceId}/contact-imports/{importId}/run": {
       "post": {
         "operationId": "SiteContactImports_run",
-        "description": "Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member,\nand starts nothing (its Events are history). A date column without a format is refused (422),\nand a refusal column recording a Suppression without `suppressions:manage` (403).\nThe new Custom fields its mapping names are created first, which needs `custom_fields:manage`\nagain (403); a key the Workspace has taken since the mapping was saved is refused (409); so is\na run while another import of the Workspace runs (409): one runs at a time. A run resumes from\nits last batch after a restart, and ends `failed` when its job's tries are spent.",
+        "description": "Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member,\nand starts nothing (its Events are history). An import with no mapping saved is refused\n(409), and so is one that started: an import runs once. A mapping whose refusal column records\na Suppression needs `suppressions:manage` (403).\nThe new Custom fields its mapping names are created first, which needs `custom_fields:manage`\nagain (403); a key the Workspace has taken since the mapping was saved is refused (409); so is\na run while another import of the Workspace runs (409): one runs at a time. A run resumes from\nits last batch after a restart, and ends `failed` when its job's tries are spent.",
         "parameters": [
           {
             "name": "workspaceId",
