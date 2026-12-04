@@ -83,13 +83,13 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   ])
 })
 
-test('shows the refusal of a required acceptance under its box, focused, and clears it once ticked', async () => {
+test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   pendingSignup()
   worker.use(
     handleSiteAuthSigninPendingSubmit(() =>
       problem(422, {
         detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems.terms': ['accept the Terms of service to sign up'] },
+        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
       }),
     ),
   )
@@ -99,7 +99,6 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
-  await expect.element(terms).toHaveFocus()
   await expect.element(screen.getByText('Sign-up failed')).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(mount.initialPath)
   const canReturnToPreviousPage = router.history.canGoBack()
@@ -142,4 +141,21 @@ test('an expired sign-up says so and offers to start again', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Create account' }))
     .not.toBeInTheDocument()
+})
+
+test('a sign-up that expired before the answers came says so in place of the page', async () => {
+  pendingSignup()
+  worker.use(
+    handleSiteAuthSigninPendingSubmit(() => problem(400, { detail: 'this sign-up has expired' })),
+  )
+  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+
+  await screen.getByRole('checkbox', { name: 'Terms of service' }).click()
+  await screen.getByRole('button', { name: 'Create account' }).click()
+
+  await expect.element(screen.getByText('This sign-up has expired')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Create account' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByText(/nina@gmail\.com with Google/)).not.toBeInTheDocument()
 })

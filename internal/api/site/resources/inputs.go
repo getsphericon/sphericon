@@ -566,8 +566,9 @@ func timestampPtrIn(o siteapi.OptNilTimestamp) *time.Time {
 	return convert.PtrVia(o, timeIn)
 }
 
-// signupSourcePtrIn is where the User heard about the product, nil when the request does not say.
-func signupSourcePtrIn(c Inputs, o siteapi.OptSignupSource) *signupsurveyresponse.HeardFrom {
+// signupSourcePtrIn is where the User heard about the product, nil when the request does not say
+// (absent or null).
+func signupSourcePtrIn(c Inputs, o siteapi.OptNilSignupSource) *signupsurveyresponse.HeardFrom {
 	return convert.PtrVia(o, c.SignupSource)
 }
 

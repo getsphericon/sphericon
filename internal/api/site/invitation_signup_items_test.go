@@ -27,16 +27,29 @@ func setUpAccountAnswering(t *testing.T, env *testhelper.TestEnv, token string, 
 	})
 }
 
+// The form sends the name as typed (ADR 0206): the account has it without the spaces around it.
+func TestAnInvitationSetsUpTheAccountWithTheNameWithoutTheSpacesAround(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := acceptInvitation(t, env.SiteAnonymous(t), fixtures.InvitationAcmeNewcomerToken, &siteapi.SiteAcceptInvitationInput{
+		Name: siteapi.NewOptUserName("  Newcomer "), Password: siteapi.NewOptString(formPassword),
+	})
+	require.NoError(t, err)
+
+	u := userByEmail(t, env, inviteeAddress)
+	assert.Equal(t, "Newcomer", u.Name)
+}
+
 func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken
 	withSignupItems(t, env)
 
-	err := setUpAccountAnswering(t, env, token, newsUnticked)
+	err := setUpAccountAnswering(t, env, token, newsUnticked, termsUnticked)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{
-		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
+		"signupItems[1].accepted": {"accept the Terms of service to sign up"},
 	}, problem.Errors.Value)
 	exists := userExists(t, env, inviteeAddress)
 	assert.False(t, exists)

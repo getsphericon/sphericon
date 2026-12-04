@@ -14,6 +14,8 @@ import (
 	"log/slog"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/signupsurveyresponse"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -34,23 +36,6 @@ var _ = db.Declare(
 // Invitation).
 var ErrNotDue = validation.Conflict("signupsurvey: the user does not owe the survey", i18n.ErrorsSignupSurveyNotDue)
 
-// otherText is the refusal of an `other` text sent with a choice that is not `other` (blank
-// false), or of an `other` choice whose text is blank, on field, the contract field that carried
-// the text (`roleOther`).
-func otherText(field string, blank bool) error {
-	if blank {
-		return ErrOtherBlank.On(field)
-	}
-	return ErrOtherWithoutChoice.On(field)
-}
-
-// The refusals of an `other` text, each on the contract field that carried it.
-var (
-	ErrOtherWithoutChoice = validation.Refuse("signupsurvey: an other text without the other choice",
-		i18n.ErrorsSignupSurveyOtherText)
-	ErrOtherBlank = validation.Refuse("signupsurvey: a blank other text", i18n.ErrorsSignupSurveyOtherBlank)
-)
-
 // Enabled is whether the Instance asks the survey: its Mode asks for it (saas) and the `staff`
 // license is held, since only the Staff console reads the answers. A request without the license
 // is logged once, here, and is not a boot error.
@@ -61,8 +46,9 @@ func Enabled(requested, licensed bool, log *slog.Logger) bool {
 	return requested && licensed
 }
 
-// Answers are the four answers of one submit. The `…Other` texts are set only with the `other`
-// choice of their question; HeardFrom is nil when the optional question was skipped.
+// Answers are the four answers of one submit, as the form sends them (ADR 0206): every `…Other`
+// text whatever its question's choice, which Submit keeps only with the `other` choice, trimmed
+// and none when blank. HeardFrom is nil when the optional question was skipped.
 type Answers struct {
 	Role             signupsurveyresponse.Role
 	RoleOther        *string
@@ -93,13 +79,13 @@ func (m *Module) Enabled() bool { return m != nil && m.enabled }
 // Submit stores the User's answers and clears the "survey due" marker in one transaction, so a
 // response row exists exactly when the marker is gone. ErrNotDue when the Instance no longer asks
 // the survey or the User does not owe it (the clear is a conditional write: of two racing submits one wins), and an
-// refusal on the field of an `other` text without its `other` choice, a blank one or one too long;
-// nothing is stored then.
+// refusal on the field of an `other` text too long; nothing is stored then.
 func (m *Module) Submit(ctx context.Context, userID int64, a Answers) error {
 	if !m.Enabled() {
 		return ErrNotDue
 	}
-	if err := a.check(); err != nil {
+	a, err := a.kept()
+	if err != nil {
 		return err
 	}
 	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
@@ -124,30 +110,30 @@ func (m *Module) Submit(ctx context.Context, userID int64, a Answers) error {
 	})
 }
 
-// check refuses an `other` text whose question did not choose `other`, and an `other` choice
-// whose text is blank once trimmed. An `other` choice with no text at all is allowed.
-func (a Answers) check() error {
+// kept is the answers as they are stored: each `…Other` text trimmed, kept only with its
+// question's `other` choice and none when blank, an `other` choice with no text included. A text
+// longer than its limit once trimmed is refused on its field.
+func (a Answers) kept() (Answers, error) {
 	heardOther := a.HeardFrom != nil && *a.HeardFrom == signupsurveyresponse.HeardFromOther
 	for _, q := range []struct {
 		field string
 		other bool
-		text  *string
+		text  **string
 	}{
-		{"roleOther", a.Role == signupsurveyresponse.RoleOther, a.RoleOther},
-		{"companySizeOther", a.CompanySize == signupsurveyresponse.CompanySizeOther, a.CompanySizeOther},
-		{"mainGoalOther", a.MainGoal == signupsurveyresponse.MainGoalOther, a.MainGoalOther},
-		{"heardFromOther", heardOther, a.HeardFromOther},
+		{"roleOther", a.Role == signupsurveyresponse.RoleOther, &a.RoleOther},
+		{"companySizeOther", a.CompanySize == signupsurveyresponse.CompanySizeOther, &a.CompanySizeOther},
+		{"mainGoalOther", a.MainGoal == signupsurveyresponse.MainGoalOther, &a.MainGoalOther},
+		{"heardFromOther", heardOther, &a.HeardFromOther},
 	} {
-		switch {
-		case q.text != nil && !q.other:
-			return otherText(q.field, false)
-		case q.text != nil && strings.TrimSpace(*q.text) == "":
-			return otherText(q.field, true)
-		case q.text != nil:
-			if err := validation.MaxLength(q.field, *q.text, bounds.SignupSurveyOtherMaxLength); err != nil {
-				return err
-			}
+		text := strings.TrimSpace(lo.FromPtr(*q.text))
+		if !q.other || text == "" {
+			*q.text = nil
+			continue
 		}
+		if err := validation.MaxLength(q.field, text, bounds.SignupSurveyOtherMaxLength); err != nil {
+			return Answers{}, err
+		}
+		*q.text = &text
 	}
-	return nil
+	return a, nil
 }

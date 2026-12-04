@@ -108,10 +108,11 @@ model SiteAcceptInvitationInput {
   password?: string;
 
   /** The answers to the Sign-up items in effect, read only when the accept sets up the account
-   * (ADR 0062). Every required acceptance must be answered ticked at its current version, or the
-   * field `signupItems.<key>` is refused; an optional consent left out is not recorded. Each
+   * (ADR 0062). Every required acceptance must be answered ticked at its current version: one
+   * answered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),
+   * one not answered on `signupItems`; an optional consent left out is not recorded. Each
    * answered item is recorded as accepted or declined, and each notice in effect as shown, with
-   * the source Invitation. Absent with no items in effect. */
+   * the source Invitation. Absent or empty with no items in effect. */
   signupItems?: SiteSignupItemAnswer[];
 }
 

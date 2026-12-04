@@ -26857,6 +26857,97 @@ func (o OptNilSesConfigurationSetName) Ptr() *SesConfigurationSetName {
 	return &v
 }
 
+// NewOptNilSignupSource returns new OptNilSignupSource with value set to v.
+func NewOptNilSignupSource(v SignupSource) OptNilSignupSource {
+	return OptNilSignupSource{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSignupSource is optional nullable SignupSource.
+type OptNilSignupSource struct {
+	Value SignupSource
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSignupSource was set.
+func (o OptNilSignupSource) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSignupSource) Reset() {
+	var v SignupSource
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSignupSource) SetTo(v SignupSource) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSignupSource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSignupSource) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SignupSource
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSignupSource) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSignupSource) Get() (v SignupSource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSignupSource) Or(d SignupSource) SignupSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSignupSourceFromPtr returns new OptNilSignupSource with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilSignupSource for a value omitted from the payload.
+func NewOptNilSignupSourceFromPtr(v *SignupSource) OptNilSignupSource {
+	if v == nil {
+		return OptNilSignupSource{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilSignupSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilSignupSource) Ptr() *SignupSource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilString returns new OptNilString with value set to v.
 func NewOptNilString(v string) OptNilString {
 	return OptNilString{
@@ -27725,71 +27816,6 @@ func NewOptSigningSecretFromPtr(v *SigningSecret) OptSigningSecret {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSigningSecret) Ptr() *SigningSecret {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSignupSource returns new OptSignupSource with value set to v.
-func NewOptSignupSource(v SignupSource) OptSignupSource {
-	return OptSignupSource{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSignupSource is optional SignupSource.
-type OptSignupSource struct {
-	Value SignupSource
-	Set   bool
-}
-
-// IsSet returns true if OptSignupSource was set.
-func (o OptSignupSource) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSignupSource) Reset() {
-	var v SignupSource
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSignupSource) SetTo(v SignupSource) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSignupSource) Get() (v SignupSource, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSignupSource) Or(d SignupSource) SignupSource {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSignupSourceFromPtr returns new OptSignupSource with value set to *v.
-//
-// A nil v is not set.
-func NewOptSignupSourceFromPtr(v *SignupSource) OptSignupSource {
-	if v == nil {
-		return OptSignupSource{}
-	}
-	return NewOptSignupSource(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSignupSource) Ptr() *SignupSource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -36654,10 +36680,11 @@ type SiteAcceptInvitationInput struct {
 	Name     OptUserName `json:"name"`
 	Password OptString   `json:"password"`
 	// The answers to the Sign-up items in effect, read only when the accept sets up the account (ADR
-	// 0062). Every required acceptance must be answered ticked at its current version, or the field
-	// `signupItems.<key>` is refused; an optional consent left out is not recorded. Each answered item is
+	// 0062). Every required acceptance must be answered ticked at its current version: one answered
+	// unticked is refused on its box (`signupItems[0].accepted`, the index of its answer), one not
+	// answered on `signupItems`; an optional consent left out is not recorded. Each answered item is
 	// recorded as accepted or declined, and each notice in effect as shown, with the source Invitation.
-	// Absent with no items in effect.
+	// Absent or empty with no items in effect.
 	SignupItems []SiteSignupItemAnswer `json:"signupItems"`
 }
 
@@ -48725,9 +48752,10 @@ type SiteSignUpInput struct {
 	// address replaces it.
 	Password OptString `json:"password"`
 	// The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be answered
-	// ticked at its current version, or the field `signupItems.<key>` is refused; an optional consent left
-	// out is not recorded. Each answered item is recorded as accepted or declined, and each notice in
-	// effect as shown. Absent with no items in effect.
+	// ticked at its current version: one answered unticked is refused on its box
+	// (`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an optional
+	// consent left out is not recorded. Each answered item is recorded as accepted or declined, and each
+	// notice in effect as shown. Absent or empty with no items in effect.
 	SignupItems []SiteSignupItemAnswer `json:"signupItems"`
 }
 
@@ -48990,8 +49018,9 @@ func (s *SiteSignupItemList) SetItems(val []SiteSignupItem) {
 }
 
 // The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize` and
-// `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only with its
-// question's `other` choice.
+// `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each `…Other`
+// text is kept only with its question's `other` choice and ignored otherwise; it is trimmed, and a
+// blank one is none (ADR 0206).
 // Ref: #/components/schemas/SiteSignupSurveyInput
 type SiteSignupSurveyInput struct {
 	// What the User does.
@@ -49006,8 +49035,8 @@ type SiteSignupSurveyInput struct {
 	MainGoal SignupGoal `json:"mainGoal"`
 	// The main goal, when `mainGoal` is `other`.
 	MainGoalOther OptString `json:"mainGoalOther"`
-	// Where the User heard about the product.
-	HeardFrom OptSignupSource `json:"heardFrom"`
+	// Where the User heard about the product, `null` when the question was skipped.
+	HeardFrom OptNilSignupSource `json:"heardFrom"`
 	// Where the User heard about the product, when `heardFrom` is `other`.
 	HeardFromOther OptString `json:"heardFromOther"`
 }
@@ -49043,7 +49072,7 @@ func (s *SiteSignupSurveyInput) GetMainGoalOther() OptString {
 }
 
 // GetHeardFrom returns the value of HeardFrom.
-func (s *SiteSignupSurveyInput) GetHeardFrom() OptSignupSource {
+func (s *SiteSignupSurveyInput) GetHeardFrom() OptNilSignupSource {
 	return s.HeardFrom
 }
 
@@ -49083,7 +49112,7 @@ func (s *SiteSignupSurveyInput) SetMainGoalOther(val OptString) {
 }
 
 // SetHeardFrom sets the value of HeardFrom.
-func (s *SiteSignupSurveyInput) SetHeardFrom(val OptSignupSource) {
+func (s *SiteSignupSurveyInput) SetHeardFrom(val OptNilSignupSource) {
 	s.HeardFrom = val
 }
 

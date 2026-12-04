@@ -3501,8 +3501,9 @@ export const zSiteSignupItemList = z.object({
 
 /**
  * The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
- * and `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only
- * with its question's `other` choice.
+ * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
+ * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
+ * trimmed, and a blank one is none (ADR 0206).
  */
 export const zSiteSignupSurveyInput = z.strictObject({
   role: zSignupRole,
@@ -3511,7 +3512,7 @@ export const zSiteSignupSurveyInput = z.strictObject({
   companySizeOther: z.string().max(100).exactOptional(),
   mainGoal: zSignupGoal,
   mainGoalOther: z.string().max(100).exactOptional(),
-  heardFrom: zSignupSource.exactOptional(),
+  heardFrom: zSignupSource.nullable().exactOptional(),
   heardFromOther: z.string().max(100).exactOptional()
 });
 

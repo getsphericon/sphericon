@@ -1,11 +1,14 @@
-import { Button, Card, Group, Progress, Radio, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Card, Fieldset, Group, Progress, Radio, Stack, Text } from '@mantine/core'
 import { useCounter } from '@mantine/hooks'
+import { useSelector } from '@tanstack/react-form'
 import { useNavigate } from '@tanstack/react-router'
 import type { SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { submitForm } from '../../forms/submitForm.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteSignupSurveySubmitMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   SignupCompanySize,
@@ -15,7 +18,6 @@ import {
 } from '../../generated/site/types.gen.ts'
 import { zSiteSignupSurveyInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { blankSurvey, OTHER, signupSurveySchema } from './signupSurveySchema.ts'
@@ -44,8 +46,6 @@ function choices<T extends string>(values: Record<string, T>, labels: Record<T, 
 export function SignupSurveyPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const form = useSchemaForm(signupSurveySchema, blankSurvey)
-
   const steps: Step[] = [
     {
       question: 'role',
@@ -118,69 +118,87 @@ export function SignupSurveyPage() {
     },
   })
 
+  const form = useAppForm({
+    defaultValues: blankSurvey,
+    validators: { onChange: signupSurveySchema },
+    // The values go as they are; the parse, which changes none, gives them the request's type
+    // (a question is no longer null once the schema let the submit through).
+    onSubmit: ({ value }) => submit.mutate({ body: signupSurveySchema.parse(value) }),
+  })
+
   const [index, { increment, decrement }] = useCounter(0, { min: 0, max: steps.length - 1 })
   const step = steps[index]
+  const choice = useSelector(form.store, (state) => (step ? state.values[step.question] : null))
   if (!step) {
     return null
   }
   const isLast = index === steps.length - 1
   const otherField = `${step.question}Other` as const
 
-  // Next checks the screen's question before the following one shows; Finish checks them all and
-  // sends the answers.
-  const next = (event: SubmitEvent<HTMLFormElement>) => {
+  // Next checks the screen's fields, which shows their errors, before the following screen shows;
+  // Finish checks them all and sends the answers. A field's errors are read from its meta: the
+  // form's schema puts them there, and validateField answers only a field's own validators.
+  const next = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (form.validateFields([step.question, otherField])) {
+    const shown = choice === OTHER ? [step.question, otherField] : [step.question]
+    await Promise.all(shown.map(async (name) => form.validateField(name, 'change')))
+    if (shown.every((name) => form.getFieldMeta(name)?.errors.length === 0)) {
       increment()
     }
+  }
+  const finish = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void submitForm(form)
   }
 
   return (
     <CenteredLayout maw={520}>
       <Card withBorder padding="xl">
-        <form onSubmit={isLast ? form.onSubmit((body) => submit.mutate({ body })) : next}>
-          <Stack>
-            <Progress value={((index + 1) / steps.length) * 100} aria-hidden />
-            <Text size="sm" c="dimmed">
-              {t(($) => $.signupSurvey.progress, { current: index + 1, total: steps.length })}
-            </Text>
-            <PageHeader title={step.title} />
-            <Radio.Group
-              key={step.question}
-              aria-label={step.title}
-              {...form.getInputProps(step.question)}
-            >
-              <Stack gap="xs">
-                {step.options.map((option) => (
-                  <Radio key={option.value} value={option.value} label={option.label} />
-                ))}
-              </Stack>
-            </Radio.Group>
-            {form.values[step.question] === OTHER && (
-              <TextInput
-                label={t(($) => $.signupSurvey.otherLabel)}
-                maxLength={otherMaxLength(step.question)}
-                {...form.getInputProps(otherField)}
-              />
-            )}
-            {!step.required && (
+        <form onSubmit={isLast ? finish : (event) => void next(event)}>
+          {/* The answers being sent block the form, as SaveForm's do. */}
+          <Fieldset variant="unstyled" disabled={submit.isPending}>
+            <Stack>
+              <Progress value={((index + 1) / steps.length) * 100} aria-hidden />
               <Text size="sm" c="dimmed">
-                {t(($) => $.signupSurvey.optional)}
+                {t(($) => $.signupSurvey.progress, { current: index + 1, total: steps.length })}
               </Text>
-            )}
-            <Group justify="space-between">
-              <Button
-                variant="default"
-                disabled={index === 0 || submit.isPending}
-                onClick={decrement}
-              >
-                {t(($) => $.signupSurvey.back)}
-              </Button>
-              <Button type="submit" loading={submit.isPending}>
-                {isLast ? t(($) => $.signupSurvey.finish) : t(($) => $.signupSurvey.next)}
-              </Button>
-            </Group>
-          </Stack>
+              <PageHeader title={step.title} />
+              <form.AppField key={step.question} name={step.question}>
+                {(field) => (
+                  <field.RadioGroupField aria-label={step.title}>
+                    <Stack gap="xs">
+                      {step.options.map((option) => (
+                        <Radio key={option.value} value={option.value} label={option.label} />
+                      ))}
+                    </Stack>
+                  </field.RadioGroupField>
+                )}
+              </form.AppField>
+              {choice === OTHER && (
+                <form.AppField key={otherField} name={otherField}>
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.signupSurvey.otherLabel)}
+                      maxLength={otherMaxLength(step.question)}
+                    />
+                  )}
+                </form.AppField>
+              )}
+              {!step.required && (
+                <Text size="sm" c="dimmed">
+                  {t(($) => $.signupSurvey.optional)}
+                </Text>
+              )}
+              <Group justify="space-between">
+                <Button variant="default" disabled={index === 0} onClick={decrement}>
+                  {t(($) => $.signupSurvey.back)}
+                </Button>
+                <Button type="submit" loading={submit.isPending}>
+                  {isLast ? t(($) => $.signupSurvey.finish) : t(($) => $.signupSurvey.next)}
+                </Button>
+              </Group>
+            </Stack>
+          </Fieldset>
         </form>
       </Card>
     </CenteredLayout>

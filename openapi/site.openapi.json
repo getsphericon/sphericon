@@ -669,7 +669,7 @@
       },
       "post": {
         "operationId": "SiteAuth_signinPendingSubmit",
-        "description": "Complete a pending sign-up with the answers to the Sign-up items: creates the User with its\nVerified email, its Linked identity, its first Workspace (and the Membership of the\nInvitation the flow began from) and the Consent records (source `provider_screen`) in one\ntransaction, and starts the session. A required acceptance not ticked answers 422 under\n`signupItems.<key>` and keeps the pending sign-up; an item not in effect or a stale version\nanswers 422 under `signupItems`. An expired, completed, declined or forged token answers 400,\nand so does one whose address or provider account was taken meanwhile.",
+        "description": "Complete a pending sign-up with the answers to the Sign-up items: creates the User with its\nVerified email, its Linked identity, its first Workspace (and the Membership of the\nInvitation the flow began from) and the Consent records (source `provider_screen`) in one\ntransaction, and starts the session. A required acceptance not ticked answers 422 under\nthe box of its answer (`signupItems[0].accepted`) and keeps the pending sign-up; an item not in effect or a stale version\nanswers 422 under `signupItems`. An expired, completed, declined or forged token answers 400,\nand so does one whose address or provider account was taken meanwhile.",
         "parameters": [],
         "responses": {
           "204": {
@@ -2250,7 +2250,7 @@
     "/me/signup-survey": {
       "post": {
         "operationId": "SiteSignupSurvey_submit",
-        "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 422 for a missing required\nanswer, a value outside the lists, an `…Other` text over its length or without its\n`other` choice. Nothing is stored for a refused request.",
+        "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text over its length. Nothing is stored for\na refused request.",
         "parameters": [],
         "responses": {
           "204": {
@@ -22354,7 +22354,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteSignupItemAnswer"
             },
-            "description": "The answers to the Sign-up items in effect, read only when the accept sets up the account\n(ADR 0062). Every required acceptance must be answered ticked at its current version, or the\nfield `signupItems.<key>` is refused; an optional consent left out is not recorded. Each\nanswered item is recorded as accepted or declined, and each notice in effect as shown, with\nthe source Invitation. Absent with no items in effect."
+            "description": "The answers to the Sign-up items in effect, read only when the accept sets up the account\n(ADR 0062). Every required acceptance must be answered ticked at its current version: one\nanswered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),\none not answered on `signupItems`; an optional consent left out is not recorded. Each\nanswered item is recorded as accepted or declined, and each notice in effect as shown, with\nthe source Invitation. Absent or empty with no items in effect."
           }
         },
         "description": "Accept an invite. For an address with no User or an Unverified User, name + password\nare required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a\nVerified User the body is not read: the session of that same User is the proof, and consent\nfollows the User, so nothing is asked again (ADR 0062).",
@@ -28597,7 +28597,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteSignupItemAnswer"
             },
-            "description": "The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be\nanswered ticked at its current version, or the field `signupItems.<key>` is refused; an\noptional consent left out is not recorded. Each answered item is recorded as accepted or\ndeclined, and each notice in effect as shown. Absent with no items in effect."
+            "description": "The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be\nanswered ticked at its current version: one answered unticked is refused on its box\n(`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an\noptional consent left out is not recorded. Each answered item is recorded as accepted or\ndeclined, and each notice in effect as shown. Absent or empty with no items in effect."
           }
         },
         "description": "Sign up with a name, an email and a password. The User stays Unverified until the\naddress is proven (ADR 0030); the password is trusted only when the verification link\nis opened in the Sign-up browser.",
@@ -28798,7 +28798,8 @@
                 "$ref": "#/components/schemas/SignupSource"
               }
             ],
-            "description": "Where the User heard about the product"
+            "nullable": true,
+            "description": "Where the User heard about the product, `null` when the question was skipped"
           },
           "heardFromOther": {
             "type": "string",
@@ -28806,7 +28807,7 @@
             "description": "Where the User heard about the product, when `heardFrom` is `other`"
           }
         },
-        "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only\nwith its question's `other` choice.",
+        "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question's `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206).",
         "additionalProperties": false
       },
       "SiteSmsBroadcastContent": {

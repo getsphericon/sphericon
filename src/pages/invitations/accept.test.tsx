@@ -23,6 +23,7 @@ const MOUNT = routeMount(acceptInvitationRoute, { token: 'inv-1' })
 
 const invite: SiteInvitationLookupResult = { workspaceName: 'Acme', email: 'ada@example.com' }
 
+// The name goes as typed, and the server trims it (ADR 0206).
 test('a signed-out invitee supplies a name and password to accept', async () => {
   const bodies: unknown[] = []
   worker.use(
@@ -42,7 +43,7 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
   await screen.getByRole('button', { name: 'Accept invitation' }).click()
 
   await expect.element(screen.getByText('Invitation accepted')).toBeInTheDocument()
-  expect(bodies).toEqual([{ name: 'Ada', password: 's3cret' }])
+  expect(bodies).toEqual([{ name: '  Ada  ', password: 's3cret', signupItems: [] }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
   expect(router.state.location.search).toEqual({})
 })
@@ -94,7 +95,7 @@ test('an accept failure shows the API error and stays on the page', async () => 
   expect(canReturnToPreviousPage).toBe(false)
 })
 
-test('shows a refused password under it, with no toast, and focuses it', async () => {
+test('shows a refused password under it, with no toast', async () => {
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
@@ -111,7 +112,6 @@ test('shows a refused password under it, with no toast, and focuses it', async (
 
   await expect.element(screen.getByText('Use at least 8 characters.')).toBeInTheDocument()
   await expect.element(password).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(password).toHaveFocus()
   await expect.element(screen.getByText('Could not accept invitation')).not.toBeInTheDocument()
 })
 
@@ -198,7 +198,7 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
   ])
 })
 
-test('shows the refusal of a required acceptance under its box, focused, and clears it once ticked', async () => {
+test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   worker.use(
     handleSiteWorkspacesList(() => problem(401)),
     handleSitePublicInvitationsLookup({ body: invite }),
@@ -206,7 +206,7 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
     handleSitePublicInvitationsAccept(() =>
       problem(422, {
         detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems.terms': ['accept the Terms of service to sign up'] },
+        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
       }),
     ),
   )
@@ -218,7 +218,6 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
-  await expect.element(terms).toHaveFocus()
   await expect.element(screen.getByText('Could not accept invitation')).not.toBeInTheDocument()
 
   await terms.click()

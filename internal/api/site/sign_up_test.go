@@ -134,6 +134,16 @@ func TestSigningUpValidatesNameAndEmail(t *testing.T) {
 	assert.False(t, exists, "a rejected Sign-up creates no user")
 }
 
+// The form sends the name as typed (ADR 0206): the User has it without the spaces around it.
+func TestASignUpKeepsTheNameWithoutTheSpacesAround(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	signUpLink(t, env, "  Grace Hopper ", "grace@example.com")
+
+	u := userByEmail(t, env, "grace@example.com")
+	assert.Equal(t, "Grace Hopper", u.Name)
+}
+
 // An address no one can receive mail at and a password outside its length are refused per
 // field, before any User or mail exists.
 func TestSigningUpRefusesAnUnreachableAddressAndAShortPassword(t *testing.T) {

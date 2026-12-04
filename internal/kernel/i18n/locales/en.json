@@ -472,8 +472,6 @@
   "errors.sending_source_invalid": "sendingSource must be broadcasts, everything or automation:<id>",
   "errors.sending_source_automation_unknown": "sendingSource names no automation of this workspace",
   "errors.signup_survey_not_due": "the sign-up survey is not due",
-  "errors.signup_survey_other_text": "this answer goes only with the Other choice",
-  "errors.signup_survey_other_blank": "describe the Other choice, or send no text",
   "errors.member_not_found": "member not found",
   "errors.sending_domain_exists": "this domain is already added",
   "errors.sending_domain_not_found": "sending domain not found",

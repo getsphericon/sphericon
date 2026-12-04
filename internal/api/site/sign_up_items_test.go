@@ -33,8 +33,9 @@ func itemAnswer(key, label string, accepted bool) siteapi.SiteSignupItemAnswer {
 }
 
 var (
-	termsTicked  = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel, true)
-	newsUnticked = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, false)
+	termsTicked   = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel, true)
+	termsUnticked = itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsCurrentLabel, false)
+	newsUnticked  = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentLabel, false)
 )
 
 func signUpAnswering(t *testing.T, env *testhelper.TestEnv, email string, answers ...siteapi.SiteSignupItemAnswer) error {
@@ -57,11 +58,11 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing
 	env := testhelper.Setup(t)
 	withSignupItems(t, env)
 
-	err := signUpAnswering(t, env, "grace@example.com", newsUnticked)
+	err := signUpAnswering(t, env, "grace@example.com", newsUnticked, termsUnticked)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{
-		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
+		"signupItems[1].accepted": {"accept the Terms of service to sign up"},
 	}, problem.Errors.Value)
 	assert.Equal(t, "accept the Terms of service to sign up", problem.Detail.Value)
 	exists := userExists(t, env, "grace@example.com")
@@ -76,7 +77,7 @@ func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
 	err := trySignUpWithPassword(t, env, " ", "grace@example.com", formPassword)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, []string{"name", "signupItems." + fixtures.ServiceTermsKey}, slices.Sorted(maps.Keys(problem.Errors.Value)))
+	assert.Equal(t, []string{"name", "signupItems"}, slices.Sorted(maps.Keys(problem.Errors.Value)))
 	assert.Equal(t, "check the name and sign-up items", problem.Detail.Value)
 }
 
