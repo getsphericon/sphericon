@@ -1,7 +1,8 @@
 // Package contractrevision is the contract check of ADR 0119: an update of a resource that carries
 // a `revision` names the revision it was made on. It reads a generated OpenAPI document and reports
 // every PUT or PATCH whose answer is a resource with `revision` and whose body does not require it,
-// on any surface, so an update cannot be added, or a resource given a revision, without it.
+// on any surface, so an update cannot be added, or a resource given a revision, without it. A
+// `/site` update may leave it out (ADR 0205): its test reads every surface but that one.
 package contractrevision
 
 import (

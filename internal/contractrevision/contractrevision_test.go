@@ -3,6 +3,7 @@ package contractrevision_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -20,10 +21,14 @@ func check(t *testing.T, path string) contractrevision.Report {
 	return r
 }
 
-// Every update of a resource with a revision, on every surface, requires it in its body.
+// Every update of a resource with a revision requires it in its body, on every surface but /site,
+// where the console's write may leave it out and the last write wins (ADR 0205).
 func TestEveryUpdateOfAResourceWithARevisionRequiresIt(t *testing.T) {
-	docs, err := filepath.Glob("../../openapi/*.openapi.json")
+	all, err := filepath.Glob("../../openapi/*.openapi.json")
 	require.NoError(t, err)
+	docs := slices.DeleteFunc(all, func(path string) bool {
+		return filepath.Base(path) == "site.openapi.json"
+	})
 	require.NotEmpty(t, docs)
 	for _, path := range docs {
 		result := check(t, path)
