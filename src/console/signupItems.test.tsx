@@ -225,6 +225,11 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
   await expect
     .element(screen.getByRole('heading', { name: 'Using the service' }))
     .toBeInTheDocument()
+  // The saved draft is the editor's new start: it can be published.
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+  await expect
+    .element(screen.getByText('Save the draft first: publishing takes the saved text'))
+    .not.toBeInTheDocument()
 })
 
 // A new version is published at once, and the history shows it.
