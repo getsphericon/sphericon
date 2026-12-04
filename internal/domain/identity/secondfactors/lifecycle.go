@@ -68,33 +68,11 @@ func lastStep(f *ent.SecondFactor) int64 {
 // newMachine declares the entire lifecycle of the factor row before (nil for a User who never
 // enrolled). Fire c.trigger once in the transaction of storage. storage.Write is the
 // compare-and-swap of the factor row (ADR 0109); its Read is not called, since the machine reads
-// the state of before. Internal transitions call Write explicitly: stateless does not call its
-// storage mutator for them. A reset from none (a User who holds only Passkeys) still bumps the
+// the state of before. Internal transitions write through lifecycle.Loaded's action. A reset from none (a User who holds only Passkeys) still bumps the
 // session epoch, which fences the removal of the Passkeys; resetIn checks that there is something
 // to reset before it fires.
 func newMachine(before *ent.SecondFactor, c change, storage lifecycle.Storage[state]) *stateless.StateMachine {
-	current := stateOf(before)
-	persist := func(ctx context.Context, to state) (bool, error) {
-		swapped, err := storage.Write(ctx, current, to)
-		if err == nil && swapped {
-			current = to
-		}
-		return swapped, err
-	}
-	machine := lifecycle.New(lifecycle.Storage[state]{
-		Read:  func(context.Context) (state, error) { return current, nil },
-		Write: func(ctx context.Context, _, to state) (bool, error) { return persist(ctx, to) },
-	})
-	internal := func(ctx context.Context, _ ...any) error {
-		swapped, err := persist(ctx, current)
-		if err != nil {
-			return err
-		}
-		if !swapped {
-			return lifecycle.ErrInvalidTransition
-		}
-		return nil
-	}
+	machine, internal := lifecycle.Loaded(stateOf(before), storage.Write)
 	hasSecret := func(context.Context, ...any) bool { return c.sealedSecret != "" }
 	freshStep := func(context.Context, ...any) bool { return c.step > lastStep(before) }
 	verifyStep := func(context.Context, ...any) bool {
