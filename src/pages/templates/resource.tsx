@@ -1,41 +1,137 @@
+import { Button, Group, Stack } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+
+import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { LintWarnings } from '../../components/LintWarnings.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
+import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteTemplatesCreateMutation,
   siteTemplatesGetOptions,
+  siteTemplatesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteTemplatesUpdate } from '../../generated/site/sdk.gen.ts'
-import { defineResource } from '../../resources/defineResource.tsx'
-import { withRevision } from '../../resources/resourceEditor.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
-import { TemplateForm } from './TemplateForm.tsx'
-import { templateSchema } from './templateSchema.ts'
+import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
+import { blankTemplate, TemplateFields, templateUpdate } from './TemplateFields.tsx'
+import type { TemplateValues } from './TemplateFields.tsx'
 
-const templateResource = defineResource({
-  schema: templateSchema,
-  Form: TemplateForm,
-  getOptions: siteTemplatesGetOptions,
-  createMutation: siteTemplatesCreateMutation,
-  update: withRevision(siteTemplatesUpdate),
-  operations: {},
-  editRoute: templatesEditRoute,
-  idParam: 'templateId',
-  texts: (t) => ({
-    createTitle: t(($) => $.templates.createTitle),
-    editTitle: t(($) => $.templates.editTitle),
-    created: t(($) => $.notifications.templateCreated),
-    updated: t(($) => $.notifications.templateUpdated),
-    loadErrorTitle: t(($) => $.alerts.templateLoadErrorTitle),
-    saveErrorTitle: t(($) => $.alerts.templateSaveErrorTitle),
-  }),
-  editTarget: (created, { workspaceId }) => ({
-    to: templatesEditRoute.to,
-    params: { workspaceId, templateId: created.id },
-  }),
-})
-
+// The new Template's page: a success opens its edit page, where it goes on being written.
 export function TemplateCreatePage() {
-  return <templateResource.CreatePage />
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { workspaceId } = workspaceRoute.useParams()
+  const form = useAppForm({
+    defaultValues: blankTemplate,
+    validators: { onChange: templateUpdate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteTemplatesCreateMutation(),
+    successMessage: t(($) => $.notifications.templateCreated),
+    errorTitle: t(($) => $.alerts.templateSaveErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    // The Save stays pending until the edit page is open, so the leave warning lets it go.
+    onDone: async (created) =>
+      navigate({ to: templatesEditRoute.to, params: { workspaceId, templateId: created.id } }),
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: TemplateValues) {
+    mutation.mutate({ path: { workspaceId }, body: value })
+  }
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+
+  return (
+    <Stack>
+      <PageHeader title={t(($) => $.templates.createTitle)} />
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          <TemplateFields form={form} />
+          <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
+        </Stack>
+      </SaveForm>
+      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+    </Stack>
+  )
 }
 
 export function TemplateEditPage() {
-  return <templateResource.EditPage />
+  const { t } = useTranslation()
+  const { templateId } = templatesEditRoute.useParams()
+  return (
+    <QueryBoundary
+      fallback={<PageSkeleton />}
+      errorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
+    >
+      {/* Another Template's edit is a form of its own, not this one with other values. */}
+      <TemplateEdit key={templateId} />
+    </QueryBoundary>
+  )
+}
+
+// The edit of a read Template (ADR 0205): its Save blocks the form and sends the form's values, and
+// the Template the server answered is the form's new start, so the form is clean once it is saved.
+// The lint's warnings are those of what is stored, which the read gives.
+function TemplateEdit() {
+  const { t } = useTranslation()
+  const { workspaceId, templateId } = templatesEditRoute.useParams()
+  const path = { workspaceId, id: templateId }
+  const { data } = useSuspenseQuery(siteTemplatesGetOptions({ path }))
+  // The read Template is the form's values as it is; it is typed as the values its fields edit.
+  const template: TemplateValues = data
+  const form = useAppForm({
+    defaultValues: template,
+    validators: { onChange: templateUpdate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteTemplatesUpdateMutation(),
+    successMessage: t(($) => $.notifications.templateUpdated),
+    errorTitle: t(($) => $.alerts.templateSaveErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (updated) => form.reset(updated),
+  })
+  function save(value: TemplateValues) {
+    mutation.mutate({ path, body: value })
+  }
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+
+  return (
+    <Stack>
+      <PageHeader title={t(($) => $.templates.editTitle)} />
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          <TemplateFields form={form} />
+          <LintWarnings warnings={data.warnings} />
+          <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
+        </Stack>
+      </SaveForm>
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+    </Stack>
+  )
+}
+
+function TemplateButtons({ workspaceId, pending }: { workspaceId: string; pending: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <Group justify="flex-end">
+      <ButtonLink variant="default" to={templatesRoute.to} params={{ workspaceId }}>
+        {t(($) => $.actions.cancel)}
+      </ButtonLink>
+      <Button type="submit" loading={pending}>
+        {t(($) => $.actions.save)}
+      </Button>
+    </Group>
+  )
 }

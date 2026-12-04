@@ -81,23 +81,10 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
   await screen.getByLabelText('Website').fill(' https://acme.co/shop ')
   await screen.getByRole('button', { name: 'Save' }).click()
 
+  // The kit goes as read with the edits, the website as typed: the server trims it (ADR 0206).
   await expect
     .poll(() => bodies)
-    .toEqual([
-      {
-        revision: 1,
-        accentColor: hex('2563eb'),
-        textColor: hex('102030'),
-        backgroundColor: hex('f0f4f8'),
-        headingFont: 'Georgia, serif',
-        bodyFont: 'Verdana, sans-serif',
-        logoUrl: '',
-        websiteUrl: 'https://acme.co/shop',
-        buttonTextColor: hex('fefefe'),
-        buttonRadius: 12,
-        footerText: 'Acme Inc',
-      },
-    ])
+    .toEqual([{ ...UNSAVED, footerText: 'Acme Inc', websiteUrl: ' https://acme.co/shop ' }])
 })
 
 test('a saved kit is recreated into starter templates only after a confirmation', async () => {
@@ -123,22 +110,26 @@ test('a saved kit is recreated into starter templates only after a confirmation'
     .toEqual(['POST /site/workspaces/1/brand-kit/starter-templates'])
 })
 
-// A save made on a revision someone moved past (ADR 0119): the page keeps the edit and says the
-// kit changed since it was opened, offering the saved version.
-test('a save over a kit changed since it was opened is refused and said so', async () => {
+test('the recreation waits while the form holds a change, and a Save makes the form clean', async () => {
+  let current = KIT
   worker.use(
-    handleSiteBrandKitGet({ body: KIT }),
-    handleSiteBrandKitSave(() => problem(409, { title: 'Changed', code: 'revision_changed' })),
+    handleSiteBrandKitGet(() => HttpResponse.json(current)),
+    handleSiteBrandKitSave(async ({ request }) => {
+      current = { ...KIT, ...((await request.json()) as object), revision: 3 }
+      return HttpResponse.json(current)
+    }),
   )
   const { screen } = await renderPage(['brand_kit:manage'])
+  const recreate = screen.getByRole('button', { name: 'Recreate the starter templates' })
+  await expect.element(recreate).toBeEnabled()
 
   await screen.getByLabelText('Footer').fill('Mine')
+  await expect.element(recreate).toBeDisabled()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .element(screen.getByRole('button', { name: 'Load the saved version' }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('Brand kit saved')).toBeInTheDocument()
   await expect.element(screen.getByLabelText('Footer')).toHaveValue('Mine')
+  await expect.element(recreate).toBeEnabled()
 })
 
 test('without brand_kit:manage the Brand kit shows but does not change', async () => {
