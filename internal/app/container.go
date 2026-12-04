@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -1321,10 +1322,21 @@ func requireStaffLicenseForSaaS(mode config.Mode, lic *licensekey.License) error
 // trackingProbeTimeout bounds one HTTPS probe of a Tracking domain.
 const trackingProbeTimeout = 10 * time.Second
 
+// externalTools is the /mcp tool surface of the external contract, projected once per process:
+// parsing the document and building the tool schemas costs each Instance (each test's Setup) about
+// 55 ms and 11 MB, and the projection depends on the document alone.
+var externalTools = sync.OnceValues(func() (*mcpserver.Projection, error) {
+	return mcpserver.Project(sphericon.ExternalOpenAPI)
+})
+
 // mcpSurface is the /mcp surface (ADR 0016), projected from the external contract.
 func mcpSurface(i do.Injector) (http.Handler, error) {
 	cfg := do.MustInvoke[*config.Config](i)
-	return mcpserver.New(sphericon.ExternalOpenAPI, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
+	tools, err := externalTools()
+	if err != nil {
+		return nil, err
+	}
+	return mcpserver.New(tools, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
 		mcpserver.WithResourceMetadataURL(oauth.ResourceMetadataURL(cfg.MCPOrigin())))
 }
 

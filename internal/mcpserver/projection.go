@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -8,7 +9,6 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"sync"
 	"unicode"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -40,34 +40,21 @@ type operation struct {
 	effect     effect
 }
 
-// projections holds the projection of each document New was given, by its bytes: the operations
-// depend on the document alone and nothing changes them once built, so every server (an Instance,
-// a test's) shares them and binds only its own handlers. A process sees one document.
-var (
-	projectionsMu sync.Mutex
-	projections   = map[string]projection{}
-)
+// Projection is the tool surface of an OpenAPI document: one tool per non-hidden operation, in a
+// stable order. It depends on the document alone and nothing changes it once built, so the servers
+// built from one (an Instance's, a test's) share it and bind only their own handlers.
+type Projection struct{ ops []*operation }
 
-type projection struct {
-	ops []*operation
-	err error
-}
-
-// projected is project of spec, computed once per document.
-func projected(spec []byte) ([]*operation, error) {
-	projectionsMu.Lock()
-	defer projectionsMu.Unlock()
-	p, ok := projections[string(spec)]
-	if !ok {
-		p.ops, p.err = project(spec)
-		projections[string(spec)] = p
+// Project projects the OpenAPI document. Tool names come from `x-mcp.name` or, by default, the
+// operation id in snake_case (`Contacts_list` -> `contacts_list`).
+func Project(spec []byte) (*Projection, error) {
+	ops, err := project(spec)
+	if err != nil {
+		return nil, fmt.Errorf("project MCP tools: %w", err)
 	}
-	return p.ops, p.err
+	return &Projection{ops: ops}, nil
 }
 
-// project turns the OpenAPI document into one operation per non-hidden
-// operation, in a stable order. Tool names come from `x-mcp.name` or, by
-// default, the operation id in snake_case (`Contacts_list` -> `contacts_list`).
 func project(spec []byte) ([]*operation, error) {
 	doc, err := openapi3.NewLoader().LoadFromData(spec)
 	if err != nil {
@@ -114,15 +101,15 @@ func project(spec []byte) ([]*operation, error) {
 	return ops, nil
 }
 
-// componentSchemas is the JSON of each component schema by its name, the source of the `$defs` of
-// the input schemas.
-func componentSchemas(doc *openapi3.T) (map[string]any, error) {
-	schemas := map[string]any{}
+// componentSchemas is each component schema by its name, rewritten for the `$defs` of the input
+// schemas once: the tools that refer to one share it, and nothing changes it after.
+func componentSchemas(doc *openapi3.T) (map[string]map[string]any, error) {
+	schemas := map[string]map[string]any{}
 	if doc.Components == nil {
 		return schemas, nil
 	}
 	for name, ref := range doc.Components.Schemas {
-		schema, err := schemaJSON(ref)
+		schema, err := copySchema(ref)
 		if err != nil {
 			return nil, fmt.Errorf("component schema %s: %w", name, err)
 		}
@@ -149,21 +136,24 @@ func (a *arguments) add(argument string, schema map[string]any, isRequired bool)
 	return nil
 }
 
-// inputSchema is the JSON schema of the arguments, with the definitions its properties refer to.
-func (a *arguments) inputSchema(schemas map[string]any) map[string]any {
-	slices.Sort(a.required)
-	input := map[string]any{"type": "object", "properties": a.props}
+// inputSchema is the JSON schema of the arguments, with the definitions its properties refer to,
+// encoded once: tools/list sends it as is instead of encoding every tool's schema again.
+func (a *arguments) inputSchema(schemas map[string]map[string]any) (json.RawMessage, error) {
+	input := map[string]any{"type": "object", "properties": a.props, "additionalProperties": false}
 	if len(a.required) > 0 {
-		input["required"] = a.required
+		input["required"] = slices.Sorted(slices.Values(a.required))
 	}
-	input["additionalProperties"] = false
 	if defs := collectDefs(input, schemas); len(defs) > 0 {
 		input["$defs"] = defs
 	}
-	return input
+	raw, err := json.Marshal(input)
+	if err != nil {
+		return nil, fmt.Errorf("encode input schema: %w", err)
+	}
+	return raw, nil
 }
 
-func buildOperation(name, method, path string, raw *openapi3.Operation, schemas map[string]any) (*operation, error) {
+func buildOperation(name, method, path string, raw *openapi3.Operation, schemas map[string]map[string]any) (*operation, error) {
 	op := &operation{method: method, path: path, bodyFields: map[string]bool{}, response: responseSchema(raw)}
 	args := &arguments{props: map[string]any{}}
 	if err := addParameters(op, args, raw.Parameters); err != nil {
@@ -185,15 +175,15 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 	if err != nil {
 		return nil, err
 	}
-
-	desc := raw.Description
-	if desc == "" {
-		desc = raw.Summary
+	input, err := args.inputSchema(schemas)
+	if err != nil {
+		return nil, err
 	}
+
 	op.tool = &mcp.Tool{
 		Name:        name,
-		Description: desc,
-		InputSchema: args.inputSchema(schemas),
+		Description: cmp.Or(raw.Description, raw.Summary),
+		InputSchema: input,
 		Annotations: annotations,
 	}
 	return op, nil
@@ -313,12 +303,13 @@ func copySchema(ref *openapi3.SchemaRef) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return rewriteSchema(schema), nil
+	out, _ := rewrite(schema).(map[string]any)
+	return out, nil
 }
 
-func rewriteSchema(in map[string]any) map[string]any {
-	out, _ := rewrite(in).(map[string]any)
-	return out
+// localRef is a component ref as a ref to the input schema's `$defs`.
+func localRef(componentRef string) string {
+	return defsRefPrefix + strings.TrimPrefix(componentRef, schemaRefPrefix)
 }
 
 func rewrite(v any) any {
@@ -328,7 +319,7 @@ func rewrite(v any) any {
 		for k, val := range n {
 			if k == "$ref" {
 				if s, ok := val.(string); ok {
-					out[k] = defsRefPrefix + strings.TrimPrefix(s, schemaRefPrefix)
+					out[k] = localRef(s)
 					continue
 				}
 			}
@@ -369,7 +360,7 @@ func rewriteDiscriminator(v any) any {
 		local := make(map[string]any, len(mapping))
 		for name, target := range mapping {
 			if s, ok := target.(string); ok {
-				target = defsRefPrefix + strings.TrimPrefix(s, schemaRefPrefix)
+				target = localRef(s)
 			}
 			local[name] = target
 		}
@@ -379,20 +370,19 @@ func rewriteDiscriminator(v any) any {
 }
 
 // collectDefs returns the component schemas transitively referenced by the tool's
-// input schema, rewritten for `$defs`.
-func collectDefs(input, schemas map[string]any) map[string]any {
+// input schema.
+func collectDefs(input map[string]any, schemas map[string]map[string]any) map[string]any {
 	defs := map[string]any{}
 	var visit func(v any)
 	visit = func(v any) {
 		switch n := v.(type) {
 		case map[string]any:
-			if ref, ok := n["$ref"].(string); ok && strings.HasPrefix(ref, defsRefPrefix) {
-				name := strings.TrimPrefix(ref, defsRefPrefix)
-				if _, done := defs[name]; !done {
-					if src, ok := schemas[name].(map[string]any); ok {
-						rewritten := rewriteSchema(src)
-						defs[name] = rewritten
-						visit(rewritten)
+			if ref, ok := n["$ref"].(string); ok {
+				name, local := strings.CutPrefix(ref, defsRefPrefix)
+				if _, done := defs[name]; local && !done {
+					if src, ok := schemas[name]; ok {
+						defs[name] = src
+						visit(src)
 					}
 				}
 			}

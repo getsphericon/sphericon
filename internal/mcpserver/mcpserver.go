@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/untrusted"
 )
 
 const instructions = "Sphericon marketing automation. Tools mirror the Sphericon external API and act on " +
@@ -42,20 +43,17 @@ type Authenticator interface {
 var _ Authenticator = (*apiauth.ExternalSecurityHandler)(nil)
 
 // New builds the /mcp http.Handler: Streamable HTTP, stateless, one tool per
-// non-hidden operation of the OpenAPI spec. api is the external API handler
-// serving under /api; auth validates the connecting Bearer token.
+// operation of the projection. api is the external API handler serving under
+// /api; auth validates the connecting Bearer token.
 //
 // With [WithResourceMetadataURL], 401 responses carry a WWW-Authenticate challenge
 // pointing OAuth clients (claude.ai connectors) at the protected resource metadata.
-func New(spec []byte, api http.Handler, auth Authenticator, opts ...Option) (http.Handler, error) {
+func New(tools *Projection, api http.Handler, auth Authenticator, opts ...Option) (http.Handler, error) {
 	var cfg options
 	for _, o := range opts {
 		o(&cfg)
 	}
-	ops, err := projected(spec)
-	if err != nil {
-		return nil, fmt.Errorf("project MCP tools: %w", err)
-	}
+	ops := tools.ops
 	books, err := shippedPrompts()
 	if err != nil {
 		return nil, fmt.Errorf("load prompts: %w", err)
@@ -130,20 +128,17 @@ func WithResourceMetadataURL(u string) Option {
 
 // requireToken rejects requests without a valid Bearer API token (401).
 func requireToken(auth Authenticator, metadataURL string, next http.Handler) http.Handler {
-	challenge := func(w http.ResponseWriter, params string) {
-		parts := []string{}
-		if params != "" {
-			parts = append(parts, params)
-		}
+	challenge := func(w http.ResponseWriter, params ...string) {
 		if metadataURL != "" {
-			parts = append(parts, fmt.Sprintf("resource_metadata=%q", metadataURL))
+			params = append(params, fmt.Sprintf("resource_metadata=%q", metadataURL))
 		}
-		w.Header().Set("WWW-Authenticate", strings.Join(append([]string{"Bearer"}, strings.Join(parts, ", ")), " "))
+		w.Header().Set("WWW-Authenticate", "Bearer "+strings.Join(params, ", "))
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-		if !ok || token == "" {
-			challenge(w, "")
+		// The scheme is case-insensitive (RFC 9110), as the /api security handler reads it.
+		scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
+		if !strings.EqualFold(scheme, "Bearer") || token == "" {
+			challenge(w)
 			problem.WriteDetail(r.Context(), w, http.StatusUnauthorized, "missing bearer token")
 			return
 		}
@@ -169,8 +164,9 @@ func requireToken(auth Authenticator, metadataURL string, next http.Handler) htt
 type mcpRequestKey struct{}
 
 // boundToRequest ends ctx when the /mcp request that runs the call ends (a request timeout, a
-// client that hung up). The SDK runs a tool on a context that keeps the request's values but
-// not its end, so without this the /api call would run on after nobody can read its answer.
+// client that hung up). Before protocol 2026-07-28 the SDK runs a tool on a context that keeps the
+// request's values but not its end (PropagateRequestCancellation binds only the newer protocol), so
+// without this the /api call would run on after nobody can read its answer.
 func boundToRequest(ctx context.Context) (context.Context, context.CancelFunc) {
 	request, ok := ctx.Value(mcpRequestKey{}).(context.Context)
 	if !ok {
@@ -201,14 +197,13 @@ func (op *operation) handler(api http.Handler) mcp.ToolHandler {
 		}
 		rec := httptest.NewRecorder()
 		api.ServeHTTP(rec, httpReq)
-		return op.markUntrusted(result(rec.Result())), nil
+		return op.result(rec.Code, rec.Body.Bytes()), nil
 	}
 }
 
 // request builds the in-process /api request for the given tool arguments.
 func (op *operation) request(ctx context.Context, args map[string]any, extra *mcp.RequestExtra) (*http.Request, error) {
-	rest := make(map[string]any, len(args))
-	maps.Copy(rest, args)
+	rest := maps.Clone(args)
 
 	path := op.path
 	query := url.Values{}
@@ -234,31 +229,29 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 	}
 
 	var body io.Reader
-	if op.hasBody {
-		payload := map[string]any{}
-		switch {
-		case op.bodyWhole:
-			if v, ok := rest[bodyArgument]; ok {
-				delete(rest, bodyArgument)
-				raw, err := json.Marshal(v)
-				if err != nil {
-					return nil, err
-				}
-				body = bytes.NewReader(raw)
-			}
-		default:
-			for field := range op.bodyFields {
-				if v, ok := rest[field]; ok {
-					payload[field] = v
-					delete(rest, field)
-				}
-			}
-			raw, err := json.Marshal(payload)
+	switch {
+	case op.bodyWhole:
+		if v, ok := rest[bodyArgument]; ok {
+			delete(rest, bodyArgument)
+			raw, err := json.Marshal(v)
 			if err != nil {
 				return nil, err
 			}
 			body = bytes.NewReader(raw)
 		}
+	case op.hasBody:
+		payload := map[string]any{}
+		for field := range op.bodyFields {
+			if v, ok := rest[field]; ok {
+				payload[field] = v
+				delete(rest, field)
+			}
+		}
+		raw, err := json.Marshal(payload)
+		if err != nil {
+			return nil, err
+		}
+		body = bytes.NewReader(raw)
 	}
 	if len(rest) > 0 {
 		unknown := slices.Sorted(maps.Keys(rest))
@@ -307,22 +300,27 @@ func scalar(v any) string {
 	return fmt.Sprint(v)
 }
 
-// result maps the /api response to a tool result: the body on success, the body
-// (the RFC 7807 problem) as a tool error otherwise.
-func result(resp *http.Response) *mcp.CallToolResult {
-	defer func() { _ = resp.Body.Close() }()
-	raw, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return toolError(fmt.Sprintf("HTTP %d %s: the response body could not be read: %v", resp.StatusCode, http.StatusText(resp.StatusCode), err))
+// result maps the /api response to a tool result: the body on success, with every value its
+// schema marks `x-untrusted` wrapped (internal/kernel/untrusted), and the body (the RFC 7807
+// problem) as a tool error otherwise. A success body its schema says is JSON and that does not
+// parse is refused: passing it on would pass its untrusted values unmarked.
+func (op *operation) result(code int, raw []byte) *mcp.CallToolResult {
+	status := fmt.Sprintf("HTTP %d %s", code, http.StatusText(code))
+	body := bytes.TrimSpace(raw)
+	if code >= http.StatusBadRequest {
+		return toolError(status + ": " + string(body))
 	}
-	body := strings.TrimSpace(string(raw))
-	if resp.StatusCode >= http.StatusBadRequest {
-		return toolError(fmt.Sprintf("HTTP %d %s: %s", resp.StatusCode, http.StatusText(resp.StatusCode), body))
+	if len(body) == 0 {
+		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: status}}}
 	}
-	if body == "" {
-		body = fmt.Sprintf("HTTP %d %s", resp.StatusCode, http.StatusText(resp.StatusCode))
+	if op.response != nil {
+		wrapped, err := untrusted.WrapJSON(body, op.response)
+		if err != nil {
+			return toolError(status + ": the response is not the JSON its schema describes: " + err.Error())
+		}
+		body = wrapped
 	}
-	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: body}}}
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: string(body)}}}
 }
 
 func toolError(msg string) *mcp.CallToolResult {
