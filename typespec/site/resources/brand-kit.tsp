@@ -16,8 +16,6 @@ scalar FontFamily extends string;
  * its values. */
 @takesTheRead(BrandKitResource)
 model SiteSaveBrandKitInput {
-  ...SiteRevisionInput;
-
   /** Brand color of buttons and links */
   accentColor: HexColor;
 

@@ -61,7 +61,7 @@ func editAutomationTrigger(t *testing.T, env *testhelper.TestEnv, email, action 
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	_, err := env.SiteActor(t, email).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, id))), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
+		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger(action)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
@@ -73,7 +73,7 @@ func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, trigg
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
 	_, err := env.SiteActor(t, email).SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, id))), TriggerEvents: triggers,
+		TriggerEvents: triggers,
 	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
@@ -91,7 +91,7 @@ func TestTheAutomationDraftReviewListsTheConnectionAndTheUserWhoEditedAStep(t *t
 	require.NoError(t, err)
 
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, id))), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "welcomed"}),
+		Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "welcomed"}),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
@@ -130,7 +130,7 @@ func TestARenameIsNoAuthorOfTheAutomationDraft(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, id))), Name: siteapi.NewOptName("Welcome, renamed"),
+		Name: siteapi.NewOptName("Welcome, renamed"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
@@ -145,7 +145,7 @@ func TestRevertClearsTheAutomationDraftsAuthors(t *testing.T) {
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	editAutomationTrigger(t, env, fixtures.MemberMaryEmail, "signup_by_mary")
 
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsRevert(ctx, &siteapi.SiteRevisionInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, id)))},
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{},
 		siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
@@ -189,7 +189,7 @@ func TestPublishApprovesAndRevertClearsTheRuleDraftsAuthors(t *testing.T) {
 	afterPublish := ruleReview(t, env, id)
 	editRuleTriggers(t, env, fixtures.AdminAliceEmail, "rule_click", "rule_by_alice")
 	nextDraft := ruleReview(t, env, id)
-	_, err = john.SiteRulesRevert(ctx, &siteapi.SiteRevisionInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, id)))},
+	_, err = john.SiteRulesRevert(ctx, &siteapi.SiteRevertRuleInput{},
 		siteapi.SiteRulesRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 

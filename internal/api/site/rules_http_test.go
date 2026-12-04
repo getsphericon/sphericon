@@ -46,7 +46,7 @@ func TestSiteRuleHTTPActionIsMaskedOnReadAndKeptOnEdit(t *testing.T) {
 
 	// Resending only the action id keeps the stored secrets.
 	action.Body = siteapi.NewOptString(`{"text":"edited"}`)
-	updated, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, int64(res.ID)))), Actions: []siteapi.RuleActionInput{testhelper.Resend[siteapi.RuleActionInput](t, &action)}},
+	updated, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Actions: []siteapi.RuleActionInput{testhelper.Resend[siteapi.RuleActionInput](t, &action)}},
 		siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	upd := updated

@@ -81,7 +81,7 @@ model SiteContactResource {
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
   customFields: JsonObject | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
 
   /** Creation timestamp */
@@ -108,7 +108,6 @@ model SiteCreateContactInput {
  */
 @takesTheRead(SiteContactResource)
 model SiteUpdateContactInput {
-  ...SiteRevisionInput;
   ...SiteContactFieldsAsIs;
 }
 

@@ -261,7 +261,6 @@ model SiteBroadcastFieldsOf<Content> {
 /** Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
 @takesTheRead(SiteBroadcastResource)
 model SiteUpdateBroadcastInput {
-  ...SiteRevisionInput;
   ...SiteBroadcastFieldsOf<SiteBroadcastContentInput>;
 }
 
@@ -320,7 +319,7 @@ model SiteBroadcastOf<Stats> {
   /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
   archivedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it */
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */

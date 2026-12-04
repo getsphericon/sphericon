@@ -4402,7 +4402,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteRevisionInput"
+                "$ref": "#/components/schemas/SiteRevertAutomationInput"
               }
             }
           }
@@ -9430,7 +9430,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteRevisionInput"
+                "$ref": "#/components/schemas/SiteRevertRuleInput"
               }
             }
           }
@@ -9603,7 +9603,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteRevisionInput"
+                "$ref": "#/components/schemas/SiteRequireSecondFactorInput"
               }
             }
           }
@@ -23298,12 +23298,7 @@
             "description": "Entries older than this many days are pruned; null keeps them forever"
           },
           "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "A change of how long the Audit log is kept",
@@ -23386,7 +23381,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -23681,7 +23676,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -24219,7 +24214,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -24787,7 +24782,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject and introductory paragraph; the Confirm button, the line that nothing happens if the\nperson did not ask, and the postal address when there is one are fixed."
@@ -25438,7 +25433,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
           },
           "createdAt": {
             "allOf": [
@@ -25526,7 +25521,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the Control group may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the\nperiod's salt and each Contact's id, that receives no marketing message on any Channel while it\nis on. Every member reads it."
@@ -25816,7 +25811,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -25946,7 +25941,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the switch names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "Whether the Workspace admits Users by Join domain"
@@ -26131,7 +26126,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -26525,7 +26520,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it"
           },
           "createdAt": {
             "allOf": [
@@ -27811,14 +27806,6 @@
         "type": "object",
         "required": ["frequencyCaps", "sendingWindows"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "frequencyCaps": {
             "type": "array",
             "items": {
@@ -27834,6 +27821,9 @@
             },
             "maxItems": 300,
             "description": "Every Sending window, at most one per Channel and country"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Replace the Workspace's sending rules as a whole: a cap or a window left out is removed",
@@ -27853,6 +27843,97 @@
           }
         },
         "description": "The Report days a period of a report runs over, spread into each period model"
+      },
+      "SiteRequireSecondFactorInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)",
+        "additionalProperties": false
       },
       "SiteResendVerificationInput": {
         "type": "object",
@@ -27928,24 +28009,83 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them."
       },
-      "SiteRevisionInput": {
+      "SiteRevertAutomationInput": {
         "type": "object",
         "properties": {
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
           "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "The revision a console write may name (ADR 0205). Omitted, the server compares none and the last\nwrite wins; named, a write made on a revision the resource has moved past is a 409 with code\n`revision_changed`, and nothing is written (ADR 0119).",
+        "description": "An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is\nread-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
+        "additionalProperties": false
+      },
+      "SiteRevertRuleInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "activatedAt": {
+            "description": "The resource's `activatedAt` as read: taken and ignored"
+          },
+          "discardedAt": {
+            "description": "The resource's `discardedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
         "additionalProperties": false
       },
       "SiteRuleResource": {
@@ -28029,7 +28169,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -28065,14 +28205,6 @@
           "footerText"
         ],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "accentColor": {
             "allOf": [
               {
@@ -28148,6 +28280,9 @@
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values.",
@@ -28339,7 +28474,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -28433,7 +28568,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a replacement of the rules names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's\nrevision. Every member reads them."
@@ -28442,17 +28577,93 @@
         "type": "object",
         "required": ["enabled"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "enabled": {
             "type": "boolean",
             "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Turn confirmed opt-in on or off (ADR 0013)",
@@ -28462,17 +28673,12 @@
         "type": "object",
         "required": ["enabled"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "enabled": {
             "type": "boolean",
             "description": "Whether to admit Users by Join domain from now on"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Switch domain join on or off",
@@ -28482,14 +28688,6 @@
         "type": "object",
         "required": ["engagementTrackingDefault"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "engagementTrackingDefault": {
             "allOf": [
               {
@@ -28497,6 +28695,87 @@
               }
             ],
             "description": "`track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only\nonce it grants its consent. It decides every message rendered from then on, and every open or\nclick recorded from then on."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set the Engagement tracking default (ADR 0120)",
@@ -28506,14 +28785,6 @@
         "type": "object",
         "required": ["linkIdentityEnabled", "linkIdentityHosts"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "linkIdentityEnabled": {
             "type": "boolean",
             "description": "On: the click of a tracked link adds the recipient's Link identity token to an `https`\ndestination on one of `linkIdentityHosts`. It cannot be on with no host listed (422)."
@@ -28525,6 +28796,84 @@
             },
             "maxItems": 25,
             "description": "The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as\na Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a\ndomain name is refused with 422. The list replaces the one stored."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set the Link identity token settings (ADR 0160)",
@@ -29259,14 +29608,6 @@
       "SiteUpdateAutomationInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "$ref": "#/components/schemas/Name"
           },
@@ -29321,6 +29662,9 @@
           "warnings": {
             "description": "The resource's `warnings` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29328,21 +29672,13 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateBroadcastInput": {
         "type": "object",
         "required": ["name", "content", "segmentId", "integrationId"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "allOf": [
               {
@@ -29421,6 +29757,9 @@
           "archivedAt": {
             "description": "The resource's `archivedAt` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29435,14 +29774,6 @@
         "type": "object",
         "required": ["fromEmail"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "fromEmail": {
             "allOf": [
               {
@@ -29465,6 +29796,9 @@
           },
           "defaults": {
             "description": "The resource's `defaults` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set up the confirmation email",
@@ -29486,14 +29820,6 @@
           "tags"
         ],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "email": {
             "type": "string",
             "maxLength": 320,
@@ -29574,6 +29900,9 @@
           "customFields": {
             "description": "The resource's `customFields` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29587,14 +29916,6 @@
       "SiteUpdateControlGroupInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "enabled": {
             "type": "boolean",
             "description": "Turn the Control group on or off"
@@ -29613,6 +29934,9 @@
           },
           "startedAt": {
             "description": "The resource's `startedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Change the Control group; a field left out stays as it is. Turning it on starts a period, and\nturning it off, changing its share or resetting it ends the running one: each period keeps its\nown figures in the report.",
@@ -29621,14 +29945,6 @@
       "SiteUpdateCustomFieldInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "allOf": [
               {
@@ -29654,6 +29970,9 @@
           "conditionTests": {
             "description": "The resource's `conditionTests` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29661,20 +29980,12 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateIntegrationInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "$ref": "#/components/schemas/Name"
           },
@@ -29745,6 +30056,9 @@
           "discardedAt": {
             "description": "The resource's `discardedAt` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29752,7 +30066,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateMeInput": {
@@ -29845,14 +30159,6 @@
       "SiteUpdateRevenueSettingsInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "reportingCurrency": {
             "allOf": [
               {
@@ -29868,6 +30174,9 @@
               }
             ],
             "description": "The Attribution window in whole days"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Change the revenue settings; a field left out stays as it is",
@@ -29876,14 +30185,6 @@
       "SiteUpdateRuleInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "$ref": "#/components/schemas/Name"
           },
@@ -29923,6 +30224,9 @@
           "discardedAt": {
             "description": "The resource's `discardedAt` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29930,20 +30234,12 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a rule from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateSegmentInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "allOf": [
               {
@@ -29969,6 +30265,9 @@
           "authors": {
             "description": "The resource's `authors` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29976,20 +30275,12 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateTemplateInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "allOf": [
               {
@@ -30026,6 +30317,9 @@
           "warnings": {
             "description": "The resource's `warnings` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -30033,7 +30327,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a template from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateTokenInput": {
@@ -30071,14 +30365,6 @@
       "SiteUpdateWebhookInput": {
         "type": "object",
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "url": {
             "type": "string",
             "description": "Destination URL (absolute http or https)"
@@ -30109,6 +30395,9 @@
           "failure": {
             "description": "The resource's `failure` as read: taken and ignored"
           },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
           "recentAttempts": {
             "description": "The resource's `recentAttempts` as read: taken and ignored"
           },
@@ -30119,21 +30408,13 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "description": "Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateWorkspaceInput": {
         "type": "object",
         "required": ["name"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "name": {
             "allOf": [
               {
@@ -30226,6 +30507,9 @@
           },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.",
@@ -30429,7 +30713,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "recentAttempts": {
             "type": "array",
@@ -30707,7 +30991,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the Workspace this answer shows (ADR 0119): a change of its settings names it. What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it"
+            "description": "The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it"
           }
         },
         "description": "Workspace the current user belongs to"
@@ -30716,14 +31000,6 @@
         "type": "object",
         "required": ["timezone"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
-          },
           "timezone": {
             "allOf": [
               {
@@ -30731,6 +31007,87 @@
               }
             ],
             "description": "An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set the Workspace time zone",

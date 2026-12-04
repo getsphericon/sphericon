@@ -348,7 +348,7 @@ type Invoker interface {
 	// 409 when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, request *SiteRevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview invokes SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -1215,7 +1215,7 @@ type Invoker interface {
 	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, request *SiteRevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview invokes SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -1774,7 +1774,7 @@ type Invoker interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesRestore invokes SiteWorkspaces_restore operation.
 	//
 	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
@@ -7533,12 +7533,12 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 // 409 when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (c *Client) SiteAutomationsRevert(ctx context.Context, request *SiteRevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
+func (c *Client) SiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsRevert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *SiteRevisionInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
+func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25238,12 +25238,12 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 // Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (c *Client) SiteRulesRevert(ctx context.Context, request *SiteRevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesRevert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesRevert(ctx context.Context, request *SiteRevisionInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -36978,12 +36978,12 @@ func (c *Client) sendSiteWorkspacesReplaceSendingRules(ctx context.Context, requ
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
 	res, err := c.sendSiteWorkspacesRequireSecondFactor(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_requireSecondFactor"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

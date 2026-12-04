@@ -182,7 +182,7 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 			name: "in conflict with its state",
 			site: func(ctx context.Context, c *siteapi.Client) error {
 				in := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
-					in.Revision, in.Name = siteapi.NewOptRevision(siteapi.Revision(1)), "x"
+					in.Name = "x"
 				})
 				_, err := c.SiteBroadcastsUpdate(ctx, in, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: fixtures.BroadcastSentID})
 				return err
@@ -290,7 +290,7 @@ func TestABlankWorkspaceNameIsRefusedOnItsField(t *testing.T) {
 	_, err := k.site.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "   "})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	created := *k.siteAnswer
-	_, err = k.site.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.NewOptRevision(siteapi.Revision(1)), Name: "   "},
+	_, err = k.site.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "   "},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	renamed := *k.siteAnswer

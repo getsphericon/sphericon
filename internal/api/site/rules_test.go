@@ -64,7 +64,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	assert.EqualValues(t, 1, published.Number, "the draft became live")
 	assert.True(t, actRes.Draft.Null)
 
-	upd, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, int64(res.ID)))),
+	upd, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
 		Name:          siteapi.NewOptName("Tag the clickers"),
 		TriggerEvents: []string{systemevent.EmailClicked},
 	}, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
@@ -131,7 +131,7 @@ func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, blankTrigger, http.StatusUnprocessableEntity)
 
-	_, typoUpdate := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleTagClickedID)))),
+	_, typoUpdate := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
 		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)),
 	}, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: fixtures.RuleTagClickedID})
 	testhelper.SiteRefusal(t, typoUpdate, http.StatusUnprocessableEntity)

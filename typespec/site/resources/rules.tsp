@@ -5,10 +5,9 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+/** Request body for updating a rule from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
 @takesTheRead(SiteRuleResource)
 model SiteUpdateRuleInput {
-  ...SiteRevisionInput;
   ...OmitProperties<UpdateRuleInput, "revision">;
 }
 
@@ -39,7 +38,7 @@ model SiteRuleResource {
   /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
   discardedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */
@@ -48,6 +47,10 @@ model SiteRuleResource {
   /** Last update timestamp */
   updatedAt: Timestamp;
 }
+
+/** Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206) */
+@takesTheRead(SiteRuleResource)
+model SiteRevertRuleInput {}
 
 @tag("Site Rules")
 interface SiteRules
@@ -74,7 +77,7 @@ interface SiteRules
   @requiresPermissions(#[])
   revert(
     ...ResourceParameters<SiteRuleResource>,
-    @body body: SiteRevisionInput,
+    @body body: SiteRevertRuleInput,
   ): SiteRuleResource | Problem;
 
   /**

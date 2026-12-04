@@ -5,10 +5,9 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+/** Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
 @takesTheRead(SiteAutomationResource)
 model SiteUpdateAutomationInput {
-  ...SiteRevisionInput;
   ...OmitProperties<UpdateAutomationInput, "revision">;
 }
 
@@ -43,7 +42,7 @@ model SiteAutomationResource {
    */
   warnings?: AutomationStepWarnings[];
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */
@@ -116,6 +115,10 @@ model BranchUnknownPathResult {
  * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
  * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.
  */
+/** Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206) */
+@takesTheRead(SiteAutomationResource)
+model SiteRevertAutomationInput {}
+
 @tag("Site Automations")
 interface SiteAutomations
   extends WorkspaceCrudArchivable<
@@ -148,7 +151,7 @@ interface SiteAutomations
   @requiresPermissions(#[])
   revert(
     ...ResourceParameters<SiteAutomationResource>,
-    @body body: SiteRevisionInput,
+    @body body: SiteRevertAutomationInput,
   ): SiteAutomationResource | Problem;
 
   /**

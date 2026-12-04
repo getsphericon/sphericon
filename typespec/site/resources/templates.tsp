@@ -4,10 +4,9 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+/** Request body for updating a template from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
 @takesTheRead(SiteEmailTemplateResource)
 model SiteUpdateTemplateInput {
-  ...SiteRevisionInput;
   ...OmitProperties<UpdateTemplateInput, "revision">;
 }
 
@@ -44,7 +43,7 @@ model SiteEmailTemplateResource {
   /** Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response of a save, never block it */
   warnings?: LintFinding[];
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */

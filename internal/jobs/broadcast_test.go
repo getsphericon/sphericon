@@ -373,7 +373,6 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	// credentials among them.
 	sender.err = nil
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(ctx, t, fixtures.IntegrationAcmeDefaultID))),
 		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
 			OneOf: siteapi.NewSmtpConfigInputIntegrationConfigInputSum(siteapi.SmtpConfigInput{
 				Kind: siteapi.SmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",

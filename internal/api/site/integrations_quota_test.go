@@ -74,7 +74,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// A manual value takes over as the only ceiling, and the warning stays.
 	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID}
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(ctx, t, int64(upd.ID)))),
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(5),
 	}, upd)
 	require.NoError(t, err)
@@ -85,8 +85,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// The permission is granted and the Integration is saved again: the warning clears.
 	resave := &siteapi.SiteUpdateIntegrationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(ctx, t, int64(res.ID)))),
-		Config:   siteapi.NewOptIntegrationConfigInput(sesInput("eu-west-1", "AKIA1234", "")),
+		Config: siteapi.NewOptIntegrationConfigInput(sesInput("eu-west-1", "AKIA1234", "")),
 	}
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	_, err = c.SiteIntegrationsUpdate(ctx, resave, upd)
@@ -99,7 +98,6 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 
 	// A later failed lookup keeps the last known provider values and only warns.
 	env.SES.SetQuotaErr(errors.New("timeout"))
-	resave.Revision = siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(ctx, t, int64(res.ID))))
 	_, err = c.SiteIntegrationsUpdate(ctx, resave, upd)
 	require.NoError(t, err)
 	status = reread(t, env, c, res.ID)
@@ -129,7 +127,7 @@ func TestSiteIntegrationsReportTheProviderAccountStanding(t *testing.T) {
 	// New credentials may name another account: what the old ones read goes with them, so a
 	// read that then fails holds nothing.
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetAccount"))
-	_, err = c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(t.Context(), t, int64(id)))),
+	_, err = c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Config: siteapi.NewOptIntegrationConfigInput(sesInput("eu-west-1", "AKIA5678", "other")),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)

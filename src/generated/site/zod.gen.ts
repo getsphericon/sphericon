@@ -2545,7 +2545,7 @@ export const zSiteAuditRetention = z.object({
  */
 export const zSiteAuditRetentionInput = z.strictObject({
   retentionDays: zRetentionDays.nullable(),
-  revision: zRevision.exactOptional()
+  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -3227,6 +3227,40 @@ export const zSiteReportPeriod = z.object({
 });
 
 /**
+ * Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)
+ */
+export const zSiteRequireSecondFactorInput = z.strictObject({
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  postalAddress: z.unknown().exactOptional(),
+  timezone: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  engagementTrackingDefault: z.unknown().exactOptional(),
+  linkIdentityEnabled: z.unknown().exactOptional(),
+  linkIdentityHosts: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
+});
+
+/**
  * Ask for the verification link again (always accepted; no account enumeration)
  */
 export const zSiteResendVerificationInput = z.strictObject({
@@ -3263,12 +3297,36 @@ export const zSiteRevenueSettingsResource = z.object({
 });
 
 /**
- * The revision a console write may name (ADR 0205). Omitted, the server compares none and the last
- * write wins; named, a write made on a revision the resource has moved past is a 409 with code
- * `revision_changed`, and nothing is written (ADR 0119).
+ * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
+ * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
  */
-export const zSiteRevisionInput = z.strictObject({
-  revision: zRevision.exactOptional()
+export const zSiteRevertAutomationInput = z.strictObject({
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  live: z.unknown().exactOptional(),
+  draft: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  warnings: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
+});
+
+/**
+ * Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
+ */
+export const zSiteRevertRuleInput = z.strictObject({
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  live: z.unknown().exactOptional(),
+  draft: z.unknown().exactOptional(),
+  activatedAt: z.unknown().exactOptional(),
+  discardedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -3276,7 +3334,6 @@ export const zSiteRevisionInput = z.strictObject({
  * its values.
  */
 export const zSiteSaveBrandKitInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   accentColor: zHexColor,
   textColor: zHexColor,
   backgroundColor: zHexColor,
@@ -3288,7 +3345,8 @@ export const zSiteSaveBrandKitInput = z.strictObject({
   buttonRadius: z.int().gte(0).lte(32),
   footerText: z.string().max(500),
   saved: z.unknown().exactOptional(),
-  updatedAt: z.unknown().exactOptional()
+  updatedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -3385,33 +3443,111 @@ export const zSiteAnalyticsOverview = z.object({
  * Turn confirmed opt-in on or off (ADR 0013)
  */
 export const zSiteSetConfirmedOptInInput = z.strictObject({
-  revision: zRevision.exactOptional(),
-  enabled: z.boolean()
+  enabled: z.boolean(),
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  postalAddress: z.unknown().exactOptional(),
+  timezone: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  engagementTrackingDefault: z.unknown().exactOptional(),
+  linkIdentityEnabled: z.unknown().exactOptional(),
+  linkIdentityHosts: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
  * Switch domain join on or off
  */
 export const zSiteSetDomainJoinInput = z.strictObject({
-  revision: zRevision.exactOptional(),
-  enabled: z.boolean()
+  enabled: z.boolean(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
  * Set the Engagement tracking default (ADR 0120)
  */
 export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
-  revision: zRevision.exactOptional(),
-  engagementTrackingDefault: zEngagementTrackingDecision
+  engagementTrackingDefault: zEngagementTrackingDecision,
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  postalAddress: z.unknown().exactOptional(),
+  timezone: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  linkIdentityEnabled: z.unknown().exactOptional(),
+  linkIdentityHosts: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
  * Set the Link identity token settings (ADR 0160)
  */
 export const zSiteSetLinkIdentityInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   linkIdentityEnabled: z.boolean(),
-  linkIdentityHosts: z.array(zLinkIdentityHost).max(25)
+  linkIdentityHosts: z.array(zLinkIdentityHost).max(25),
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  postalAddress: z.unknown().exactOptional(),
+  timezone: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  engagementTrackingDefault: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -3605,12 +3741,12 @@ export const zSiteUndoEmailChangeInput = z.strictObject({
  * Set up the confirmation email
  */
 export const zSiteUpdateConfirmationEmailInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   fromEmail: zEmailAddress,
   fromName: z.string().exactOptional(),
   subject: z.string().exactOptional(),
   intro: z.string().exactOptional(),
-  defaults: z.unknown().exactOptional()
+  defaults: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -3619,23 +3755,23 @@ export const zSiteUpdateConfirmationEmailInput = z.strictObject({
  * own figures in the report.
  */
 export const zSiteUpdateControlGroupInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   enabled: z.boolean().exactOptional(),
   share: zControlGroupShare.exactOptional(),
   reset: z.boolean().exactOptional(),
-  startedAt: z.unknown().exactOptional()
+  startedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
- * Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateCustomFieldInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
   type: zCustomFieldType.exactOptional(),
   id: z.unknown().exactOptional(),
   key: z.unknown().exactOptional(),
   conditionTests: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
@@ -3657,16 +3793,15 @@ export const zSiteUpdateMembershipInput = z.strictObject({
  * Change the revenue settings; a field left out stays as it is
  */
 export const zSiteUpdateRevenueSettingsInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   reportingCurrency: zCurrencyCode.exactOptional(),
-  attributionWindowDays: zAttributionWindowDays.exactOptional()
+  attributionWindowDays: zAttributionWindowDays.exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
- * Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a template from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateTemplateInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
   body: z.string().exactOptional(),
@@ -3675,6 +3810,7 @@ export const zSiteUpdateTemplateInput = z.strictObject({
   editorVersion: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
@@ -3694,10 +3830,9 @@ export const zSiteUpdateTokenInput = z.strictObject({
 });
 
 /**
- * Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateWebhookInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   url: z.string().exactOptional(),
   eventTypes: z.array(z.string()).exactOptional(),
   enabled: z.boolean().exactOptional(),
@@ -3706,6 +3841,7 @@ export const zSiteUpdateWebhookInput = z.strictObject({
   disabledAt: z.unknown().exactOptional(),
   disabledReason: z.unknown().exactOptional(),
   failure: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   recentAttempts: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
@@ -3715,7 +3851,6 @@ export const zSiteUpdateWebhookInput = z.strictObject({
  * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
  */
 export const zSiteUpdateWorkspaceInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName,
   postalAddress: zPostalAddressInput.nullable().exactOptional(),
   id: z.unknown().exactOptional(),
@@ -3742,7 +3877,8 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional()
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -4458,7 +4594,6 @@ export const zSiteBroadcastContentInput = z.discriminatedUnion('channel', [
  * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
  */
 export const zSiteUpdateBroadcastInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName,
   content: zSiteBroadcastContentInput,
   segmentId: zEntityId.nullable(),
@@ -4477,6 +4612,7 @@ export const zSiteUpdateBroadcastInput = z.strictObject({
   stats: z.unknown().exactOptional(),
   progress: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
@@ -4796,7 +4932,6 @@ export const zSiteCreateContactInput = z.strictObject({
  * them. The read's other members are taken and ignored (ADR 0206).
  */
 export const zSiteUpdateContactInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   email: z.string().max(320),
   phone: z.string(),
   firstName: z.string(),
@@ -4811,6 +4946,7 @@ export const zSiteUpdateContactInput = z.strictObject({
   id: z.unknown().exactOptional(),
   subjectId: z.unknown().exactOptional(),
   customFields: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
@@ -4819,8 +4955,34 @@ export const zSiteUpdateContactInput = z.strictObject({
  * Set the Workspace time zone
  */
 export const zSiteWorkspaceTimezoneInput = z.strictObject({
-  revision: zRevision.exactOptional(),
-  timezone: zTimeZoneName
+  timezone: zTimeZoneName,
+  id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  postalAddress: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  engagementTrackingDefault: z.unknown().exactOptional(),
+  linkIdentityEnabled: z.unknown().exactOptional(),
+  linkIdentityHosts: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional()
 });
 
 export const zTimestamp = z.iso.datetime();
@@ -6308,10 +6470,9 @@ export const zCreateIntegrationInput = z.strictObject({
 });
 
 /**
- * Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateIntegrationInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
@@ -6328,6 +6489,7 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   secretsRetiring: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
   discardedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
@@ -6727,9 +6889,9 @@ export const zSendingWindowInput = z.strictObject({
  * Replace the Workspace's sending rules as a whole: a cap or a window left out is removed
  */
 export const zSiteReplaceSendingRulesInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   frequencyCaps: z.array(zFrequencyCapInput).max(300),
-  sendingWindows: z.array(zSendingWindowInput).max(300)
+  sendingWindows: z.array(zSendingWindowInput).max(300),
+  revision: z.unknown().exactOptional()
 });
 
 /**
@@ -7657,10 +7819,9 @@ export const zSiteSegmentResource = z.object({
 });
 
 /**
- * Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateAutomationInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zEventMatcherInput).exactOptional(),
@@ -7672,15 +7833,15 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   draft: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
   warnings: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
 
 /**
- * Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a rule from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateRuleInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
   triggerEvents: z.array(z.string()).min(1).exactOptional(),
   condition: zRuleConditionInput.exactOptional(),
@@ -7691,20 +7852,21 @@ export const zSiteUpdateRuleInput = z.strictObject({
   draft: z.unknown().exactOptional(),
   activatedAt: z.unknown().exactOptional(),
   discardedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
 
 /**
- * Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ * Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
 export const zSiteUpdateSegmentInput = z.strictObject({
-  revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
   condition: zSegmentConditionInput.exactOptional(),
   id: z.unknown().exactOptional(),
   archivedAt: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
 });
@@ -10285,7 +10447,7 @@ export const zSiteWorkspacesLiftSecondFactorRequirementPath = z.object({
  */
 export const zSiteWorkspacesLiftSecondFactorRequirementResponse = zSiteWorkspaceResource;
 
-export const zSiteWorkspacesRequireSecondFactorBody = zSiteRevisionInput;
+export const zSiteWorkspacesRequireSecondFactorBody = zSiteRequireSecondFactorInput;
 
 export const zSiteWorkspacesRequireSecondFactorPath = z.object({
   workspaceId: zEntityId
@@ -10840,7 +11002,7 @@ export const zSiteAutomationsPublishPath = z.object({
  */
 export const zSiteAutomationsPublishResponse = zSiteAutomationResource;
 
-export const zSiteAutomationsRevertBody = zSiteRevisionInput;
+export const zSiteAutomationsRevertBody = zSiteRevertAutomationInput;
 
 export const zSiteAutomationsRevertPath = z.object({
   workspaceId: zEntityId,
@@ -10949,7 +11111,7 @@ export const zSiteRulesPublishPath = z.object({
  */
 export const zSiteRulesPublishResponse = zSiteRuleResource;
 
-export const zSiteRulesRevertBody = zSiteRevisionInput;
+export const zSiteRulesRevertBody = zSiteRevertRuleInput;
 
 export const zSiteRulesRevertPath = z.object({
   workspaceId: zEntityId,

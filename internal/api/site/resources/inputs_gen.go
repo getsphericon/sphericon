@@ -163,7 +163,7 @@ func (c *InputsImpl) AutomationState(source site.SiteAutomationState) automation
 func (c *InputsImpl) AutomationUpdate(source *site.SiteUpdateAutomationInput) (automations.UpdateInput, error) {
 	var automationsUpdateInput automations.UpdateInput
 	if source != nil {
-		automationsUpdateInput.Revision = RevisionIn((*source).Revision)
+		automationsUpdateInput.Revision = noRevision((*source).Revision)
 		automationsUpdateInput.Name = namePtrIn((*source).Name)
 		automationsTrigger, err := automationTriggerPtrIn(c, (*source).Trigger)
 		if err != nil {
@@ -227,7 +227,7 @@ func (c *InputsImpl) BranchConditions(source []site.BranchConditionInput) ([]con
 func (c *InputsImpl) BrandKitSave(source *site.SiteSaveBrandKitInput) brandkits.Input {
 	var brandkitsInput brandkits.Input
 	if source != nil {
-		brandkitsInput.Revision = RevisionIn((*source).Revision)
+		brandkitsInput.Revision = noRevision((*source).Revision)
 		brandkitsInput.AccentColor = c.siteapiHexColorToString((*source).AccentColor)
 		brandkitsInput.TextColor = c.siteapiHexColorToString((*source).TextColor)
 		brandkitsInput.BackgroundColor = c.siteapiHexColorToString((*source).BackgroundColor)
@@ -325,7 +325,7 @@ func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastStatus) []broadcas
 func (c *InputsImpl) BroadcastUpdate(source *site.SiteUpdateBroadcastInput) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
-		broadcastsUpdateInput.Revision = RevisionIn((*source).Revision)
+		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
 		broadcastsUpdateInput.Name = nameSet((*source).Name)
 		broadcastsContentPatch, err := siteBroadcastContentPatch(c, (*source).Content)
 		if err != nil {
@@ -363,7 +363,7 @@ func (c *InputsImpl) BroadcastsOrder(source site.SiteBroadcastsOrder) broadcasts
 func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput {
 	var workspacesSetConfirmationEmailInput workspaces.SetConfirmationEmailInput
 	if source != nil {
-		workspacesSetConfirmationEmailInput.Revision = RevisionIn((*source).Revision)
+		workspacesSetConfirmationEmailInput.Revision = noRevision((*source).Revision)
 		workspacesSetConfirmationEmailInput.FromEmail = string((*source).FromEmail)
 		workspacesSetConfirmationEmailInput.FromName = stringPtrIn((*source).FromName)
 		workspacesSetConfirmationEmailInput.Subject = stringPtrIn((*source).Subject)
@@ -374,7 +374,7 @@ func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEma
 func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput {
 	var workspaceviewSetConfirmedOptInInput workspaceview.SetConfirmedOptInInput
 	if source != nil {
-		workspaceviewSetConfirmedOptInInput.Revision = RevisionIn((*source).Revision)
+		workspaceviewSetConfirmedOptInInput.Revision = noRevision((*source).Revision)
 		workspaceviewSetConfirmedOptInInput.On = (*source).Enabled
 	}
 	return workspaceviewSetConfirmedOptInInput
@@ -593,7 +593,7 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	var contactsUpdateInput contacts.UpdateInput
 	if source != nil {
 		contactsUpdateInput.Core = c.ContactCore((*source))
-		contactsUpdateInput.Revision = RevisionIn((*source).Revision)
+		contactsUpdateInput.Revision = noRevision((*source).Revision)
 		// contactsUpdateInput.SubjectID: ignore
 		contactsUpdateInput.Email = emptyClears((*source).Email)
 		contactsUpdateInput.Phone = emptyClears((*source).Phone)
@@ -605,7 +605,7 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
 	var workspacesSetControlGroupInput workspaces.SetControlGroupInput
 	if source != nil {
-		workspacesSetControlGroupInput.Revision = RevisionIn((*source).Revision)
+		workspacesSetControlGroupInput.Revision = noRevision((*source).Revision)
 		workspacesSetControlGroupInput.Enabled = boolPtrIn((*source).Enabled)
 		workspacesSetControlGroupInput.Share = controlGroupSharePtrIn((*source).Share)
 		workspacesSetControlGroupInput.Reset = boolIn((*source).Reset)
@@ -615,7 +615,7 @@ func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) w
 func (c *InputsImpl) CustomFieldUpdate(source *site.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
 	if source != nil {
-		contactsCustomFieldUpdateInput.Revision = RevisionIn((*source).Revision)
+		contactsCustomFieldUpdateInput.Revision = noRevision((*source).Revision)
 		contactsCustomFieldUpdateInput.Name = namePatch((*source).Name)
 		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
 	}
@@ -705,7 +705,7 @@ func (c *InputsImpl) EngagementTrackingDefaultIn(source site.EngagementTrackingD
 func (c *InputsImpl) EngagementTrackingDefaultSet(source *site.SiteSetEngagementTrackingDefaultInput) workspaceview.SetEngagementTrackingDefaultInput {
 	var workspaceviewSetEngagementTrackingDefaultInput workspaceview.SetEngagementTrackingDefaultInput
 	if source != nil {
-		workspaceviewSetEngagementTrackingDefaultInput.Revision = RevisionIn((*source).Revision)
+		workspaceviewSetEngagementTrackingDefaultInput.Revision = noRevision((*source).Revision)
 		workspaceviewSetEngagementTrackingDefaultInput.Default = c.EngagementTrackingDefaultIn((*source).EngagementTrackingDefault)
 	}
 	return workspaceviewSetEngagementTrackingDefaultInput
@@ -797,7 +797,7 @@ func (c *InputsImpl) IntegrationCreate(source *site.CreateIntegrationInput) (int
 func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) (integrations.UpdateInput, error) {
 	var integrationsUpdateInput integrations.UpdateInput
 	if source != nil {
-		integrationsUpdateInput.Revision = RevisionIn((*source).Revision)
+		integrationsUpdateInput.Revision = noRevision((*source).Revision)
 		integrationsUpdateInput.Name = namePatch((*source).Name)
 		integrationsUpdateInput.Enabled = boolPatch((*source).Enabled)
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
@@ -838,7 +838,7 @@ func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) in
 func (c *InputsImpl) LinkIdentitySet(source *site.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput {
 	var workspaceviewSetLinkIdentityInput workspaceview.SetLinkIdentityInput
 	if source != nil {
-		workspaceviewSetLinkIdentityInput.Revision = RevisionIn((*source).Revision)
+		workspaceviewSetLinkIdentityInput.Revision = noRevision((*source).Revision)
 		workspaceviewSetLinkIdentityInput.LinkIdentityEnabled = (*source).LinkIdentityEnabled
 		if (*source).LinkIdentityHosts != nil {
 			workspaceviewSetLinkIdentityInput.LinkIdentityHosts = make([]string, len((*source).LinkIdentityHosts))
@@ -1063,7 +1063,7 @@ func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automations
 func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput {
 	var workspacesSetRevenueSettingsInput workspaces.SetRevenueSettingsInput
 	if source != nil {
-		workspacesSetRevenueSettingsInput.Revision = RevisionIn((*source).Revision)
+		workspacesSetRevenueSettingsInput.Revision = noRevision((*source).Revision)
 		workspacesSetRevenueSettingsInput.ReportingCurrency = currencyCodePtrIn((*source).ReportingCurrency)
 		workspacesSetRevenueSettingsInput.AttributionWindowDays = attributionWindowDaysPtrIn((*source).AttributionWindowDays)
 	}
@@ -1126,7 +1126,7 @@ func (c *InputsImpl) RuleCreate(source *site.CreateRuleInput) (rules.CreateInput
 func (c *InputsImpl) RuleUpdate(source *site.SiteUpdateRuleInput) (rules.UpdateInput, error) {
 	var rulesUpdateInput rules.UpdateInput
 	if source != nil {
-		rulesUpdateInput.Revision = RevisionIn((*source).Revision)
+		rulesUpdateInput.Revision = noRevision((*source).Revision)
 		rulesUpdateInput.Name = namePtrIn((*source).Name)
 		rulesUpdateInput.TriggerEvents = listPtrIn((*source).TriggerEvents)
 		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
@@ -1155,10 +1155,10 @@ func (c *InputsImpl) SecondFactorDisable(source *site.SiteSecondFactorDisableInp
 	}
 	return secondfactorsDisableInput
 }
-func (c *InputsImpl) SecondFactorRequire(source *site.SiteRevisionInput) workspaceview.SetSecondFactorRequirementInput {
+func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput {
 	var workspaceviewSetSecondFactorRequirementInput workspaceview.SetSecondFactorRequirementInput
 	if source != nil {
-		workspaceviewSetSecondFactorRequirementInput.Revision = RevisionIn((*source).Revision)
+		workspaceviewSetSecondFactorRequirementInput.Revision = noRevision((*source).Revision)
 		// workspaceviewSetSecondFactorRequirementInput.Required: ignore
 	}
 	return workspaceviewSetSecondFactorRequirementInput
@@ -1198,7 +1198,7 @@ func (c *InputsImpl) SegmentPreview(source *site.SitePreviewSegmentInput) (segme
 func (c *InputsImpl) SegmentUpdate(source *site.SiteUpdateSegmentInput) (segments.UpdateInput, error) {
 	var segmentsUpdateInput segments.UpdateInput
 	if source != nil {
-		segmentsUpdateInput.Revision = RevisionIn((*source).Revision)
+		segmentsUpdateInput.Revision = noRevision((*source).Revision)
 		segmentsUpdateInput.Name = namePatch((*source).Name)
 		patchField, err := segmentConditionPatch((*source).Condition)
 		if err != nil {
@@ -1219,7 +1219,7 @@ func (c *InputsImpl) SendingDomainCreate(source *site.CreateSendingDomainInput) 
 func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput {
 	var workspacesReplaceSendingRulesInput workspaces.ReplaceSendingRulesInput
 	if source != nil {
-		workspacesReplaceSendingRulesInput.Revision = RevisionIn((*source).Revision)
+		workspacesReplaceSendingRulesInput.Revision = noRevision((*source).Revision)
 		if (*source).FrequencyCaps != nil {
 			workspacesReplaceSendingRulesInput.FrequencyCaps = make([]workspaces.FrequencyCap, len((*source).FrequencyCaps))
 			for i := 0; i < len((*source).FrequencyCaps); i++ {
@@ -1542,7 +1542,7 @@ func (c *InputsImpl) TemplateCreate(source *site.CreateTemplateInput) emailtempl
 func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailtemplates.UpdateInput {
 	var emailtemplatesUpdateInput emailtemplates.UpdateInput
 	if source != nil {
-		emailtemplatesUpdateInput.Revision = RevisionIn((*source).Revision)
+		emailtemplatesUpdateInput.Revision = noRevision((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
 		emailtemplatesUpdateInput.Body = stringPatch((*source).Body)
@@ -1562,7 +1562,7 @@ func (c *InputsImpl) TestAddress(source *site.TestSendBroadcastInput) outboundme
 func (c *InputsImpl) TimezoneSet(source *site.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput {
 	var workspaceviewSetTimezoneInput workspaceview.SetTimezoneInput
 	if source != nil {
-		workspaceviewSetTimezoneInput.Revision = RevisionIn((*source).Revision)
+		workspaceviewSetTimezoneInput.Revision = noRevision((*source).Revision)
 		workspaceviewSetTimezoneInput.Zone = string((*source).Timezone)
 	}
 	return workspaceviewSetTimezoneInput
@@ -1656,7 +1656,7 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhookendpoints.UpdateInput {
 	var webhookendpointsUpdateInput webhookendpoints.UpdateInput
 	if source != nil {
-		webhookendpointsUpdateInput.Revision = RevisionIn((*source).Revision)
+		webhookendpointsUpdateInput.Revision = noRevision((*source).Revision)
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = listPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
@@ -1705,7 +1705,7 @@ func (c *InputsImpl) WorkspaceRestore(source site.SiteWorkspacesRestoreParams) w
 func (c *InputsImpl) WorkspaceUpdate(source *site.SiteUpdateWorkspaceInput) workspaceview.UpdateInput {
 	var workspaceviewUpdateInput workspaceview.UpdateInput
 	if source != nil {
-		workspaceviewUpdateInput.Revision = RevisionIn((*source).Revision)
+		workspaceviewUpdateInput.Revision = noRevision((*source).Revision)
 		workspaceviewUpdateInput.Name = nameIn((*source).Name)
 		workspaceviewUpdateInput.PostalAddress = postalAddressPatch(c, (*source).PostalAddress)
 	}

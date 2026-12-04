@@ -5,10 +5,9 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+/** Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
 @takesTheRead(SiteIntegrationResource)
 model SiteUpdateIntegrationInput {
-  ...SiteRevisionInput;
   ...OmitProperties<UpdateIntegrationInput, "revision">;
 }
 
@@ -69,7 +68,7 @@ model SiteIntegrationResource {
   /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a Telegram bot's webhook is removed, so Telegram sends it none). */
   discardedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it */
   revision: Revision;
 
   /** Creation timestamp */

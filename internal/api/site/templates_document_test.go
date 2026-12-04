@@ -38,21 +38,20 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 
 	// Saving another document rebuilds the body.
 	upd, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Revision: siteapi.NewOptRevision(res.Revision),
-		Doc:      siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Second")),
+		Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Second")),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Contains(t, upd.Body, "Second")
 	assert.NotContains(t, upd.Body, "Hello")
 
 	// A subject-only write leaves the document alone.
-	sub, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(upd.Revision), Subject: siteapi.NewOptString("New subject")},
+	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("New subject")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.NotEmpty(t, env.DB.EmailTemplate.GetX(ctx, int64(res.ID)).Doc)
 
 	// A body-only write clears the document and its editor version.
-	clr, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(sub.Revision), Body: siteapi.NewOptString("<p>Plain</p>")},
+	clr, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Body: siteapi.NewOptString("<p>Plain</p>")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.True(t, clr.Doc.Null, "the response carries no document")
@@ -99,8 +98,7 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 
 	notADoc := map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(welcome.Revision)),
-		Name:     siteapi.NewOptName("Renamed"), Doc: siteapi.NewOptEditorDocument(notADoc),
+		Name: siteapi.NewOptName("Renamed"), Doc: siteapi.NewOptEditorDocument(notADoc),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	after := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)

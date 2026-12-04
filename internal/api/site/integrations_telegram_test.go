@@ -39,10 +39,6 @@ func createTelegram(t *testing.T, c *siteapi.Client, token string) (*siteapi.Sit
 
 func updateTelegram(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	// An edit names the revision it was made on (ADR 0119), so the client reads the Integration first.
-	read, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
-	require.NoError(t, err)
-	in.Revision = siteapi.NewOptRevision(read.Revision)
 	return c.SiteIntegrationsUpdate(t.Context(), in, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 }
 

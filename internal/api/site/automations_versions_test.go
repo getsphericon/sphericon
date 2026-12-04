@@ -33,7 +33,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.EqualValues(t, 1, before.Live.Value.Number)
 	assert.True(t, before.Draft.Null, "a published Automation with no edit has no draft")
 
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))),
+	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name:    siteapi.NewOptName("Hold demo, edited"),
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("hold_demo_v2")),
 		Steps:   testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
@@ -63,7 +63,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)
 	assert.Equal(t, published.Live.Value, resumed.Live.Value, "Publish without a draft resumes the live version")
 
-	_, err = c.SiteAutomationsRevert(ctx, &siteapi.SiteRevisionInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(id))))}, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{}, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})
 	unprocessable := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, "no unpublished changes to revert", unprocessable.Detail.Or(""))
 }

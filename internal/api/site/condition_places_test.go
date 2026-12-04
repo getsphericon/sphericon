@@ -56,7 +56,7 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Every leaf", Condition: segment},
 		siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	updated, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(created.Revision), Condition: siteapi.NewOptSegmentConditionInput(segment)},
+	updated, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(segment)},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
@@ -67,7 +67,7 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 		Condition: siteapi.NewOptRuleConditionInput(rule),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	updatedRule, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Revision: siteapi.NewOptRevision(ruled.Revision), Condition: siteapi.NewOptRuleConditionInput(rule)},
+	updatedRule, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Condition: siteapi.NewOptRuleConditionInput(rule)},
 		siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: ruled.ID})
 	require.NoError(t, err)
 	readRule, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: ruled.ID})

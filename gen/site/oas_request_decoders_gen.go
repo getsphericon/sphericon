@@ -1207,7 +1207,7 @@ func (s *Server) decodeSiteAutomationsPublishRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteAutomationsRevertRequest(r *http.Request) (
-	req *SiteRevisionInput,
+	req *SiteRevertAutomationInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1254,7 +1254,7 @@ func (s *Server) decodeSiteAutomationsRevertRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SiteRevisionInput
+		var request SiteRevertAutomationInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1270,14 +1270,6 @@ func (s *Server) decodeSiteAutomationsRevertRequest(r *http.Request) (
 				Err:         err,
 			}
 			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:
@@ -2490,14 +2482,6 @@ func (s *Server) decodeSiteDomainJoinSetRequest(r *http.Request) (
 				Err:         err,
 			}
 			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:
@@ -3951,7 +3935,7 @@ func (s *Server) decodeSiteRulesPublishRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteRulesRevertRequest(r *http.Request) (
-	req *SiteRevisionInput,
+	req *SiteRevertRuleInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -3998,7 +3982,7 @@ func (s *Server) decodeSiteRulesRevertRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SiteRevisionInput
+		var request SiteRevertRuleInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -4014,14 +3998,6 @@ func (s *Server) decodeSiteRulesRevertRequest(r *http.Request) (
 				Err:         err,
 			}
 			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:
@@ -6005,14 +5981,6 @@ func (s *Server) decodeSiteWebhooksUpdateRequest(r *http.Request) (
 			}
 			return req, rawBody, close, err
 		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
-		}
 		return &request, rawBody, close, nil
 	default:
 		return req, rawBody, close, validate.InvalidContentType(ct)
@@ -6249,7 +6217,7 @@ func (s *Server) decodeSiteWorkspacesReplaceSendingRulesRequest(r *http.Request)
 }
 
 func (s *Server) decodeSiteWorkspacesRequireSecondFactorRequest(r *http.Request) (
-	req *SiteRevisionInput,
+	req *SiteRequireSecondFactorInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -6296,7 +6264,7 @@ func (s *Server) decodeSiteWorkspacesRequireSecondFactorRequest(r *http.Request)
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SiteRevisionInput
+		var request SiteRequireSecondFactorInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -6312,14 +6280,6 @@ func (s *Server) decodeSiteWorkspacesRequireSecondFactorRequest(r *http.Request)
 				Err:         err,
 			}
 			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:
@@ -6391,14 +6351,6 @@ func (s *Server) decodeSiteWorkspacesSetConfirmedOptInRequest(r *http.Request) (
 				Err:         err,
 			}
 			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:
@@ -6628,14 +6580,6 @@ func (s *Server) decodeSiteWorkspacesSetTimezoneRequest(r *http.Request) (
 				Err:         err,
 			}
 			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
 	default:

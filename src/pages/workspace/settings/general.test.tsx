@@ -337,9 +337,9 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
   await expect.element(screen.getByText(/make another member an owner/)).toBeInTheDocument()
 })
 
-// The General and Time zone sections are two editors of one Workspace revision (ADR 0119): saving
-// one, then the other, is never refused and says nothing, since neither changed what the other
-// shows. A time zone changed from another window says so in the Time zone section alone.
+// The General and Time zone sections are two editors of one Workspace: saving one, then the other,
+// says nothing, since neither changed what the other shows, and /site compares no revision a save
+// carries (ADR 0205). A time zone changed from another window says so in the Time zone section alone.
 test('two sections of one Workspace save in turn, and only the one changed elsewhere says so', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   worker.use(
@@ -349,16 +349,16 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdate(async ({ request }) => {
-      const { revision, name } = await request.json()
+      const { name } = await request.json()
       return stored.write(
-        revision,
+        undefined,
         () => ({ name }),
         (current) => HttpResponse.json({ workspace: current, warnings: {} }),
       )
     }),
     handleSiteWorkspacesSetTimezone(async ({ request }) => {
-      const { revision, timezone } = await request.json()
-      return stored.write(revision, () => ({ timezone }))
+      const { timezone } = await request.json()
+      return stored.write(undefined, () => ({ timezone }))
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -371,7 +371,6 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
   await timezoneSave(screen).click()
 
   await expect.poll(() => stored.current.timezone).toBe('Europe/Berlin')
-  expect(stored.refused).toEqual([])
   const loadTheSavedVersionButton = screen
     .getByRole('button', { name: 'Load the saved version' })
     .elements()
@@ -387,7 +386,6 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
   await screen.getByLabelText(/^Workspace name/).fill('Acme Two')
   await generalSave(screen).click()
   await expect.poll(() => stored.current.name).toBe('Acme Two')
-  expect(stored.refused).toEqual([])
 })
 
 test('choosing a country shows its postal address fields in layout order, with required fields and named regions', async () => {

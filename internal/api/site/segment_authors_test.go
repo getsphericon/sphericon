@@ -48,9 +48,8 @@ func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, 
 // renameSegmentInApp renames the Acme Segment id in the app, as the User with email.
 func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) *siteapi.SiteSegmentResource {
 	t.Helper()
-	revision := segmentOf(t, env, id).Revision
 	res, err := env.SiteActor(t, email).SiteSegmentsUpdate(t.Context(),
-		&siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(revision), Name: siteapi.NewOptName(siteapi.Name(name))},
+		&siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName(siteapi.Name(name))},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return res

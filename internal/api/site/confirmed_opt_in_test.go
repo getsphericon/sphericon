@@ -32,17 +32,16 @@ func acmeRevision(t *testing.T, env *testhelper.TestEnv) siteapi.Revision {
 	return siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
 }
 
-func setUpConfirmationEmail(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
+func setUpConfirmationEmail(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
 	t.Helper()
-	in.Revision = siteapi.NewOptRevision(acmeRevision(t, env))
 	return c.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &in,
 		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 }
 
-func setConfirmedOptIn(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
+func setConfirmedOptIn(t *testing.T, c *siteapi.Client, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
-		&siteapi.SiteSetConfirmedOptInInput{Revision: siteapi.NewOptRevision(acmeRevision(t, env)), Enabled: enabled},
+		&siteapi.SiteSetConfirmedOptInInput{Enabled: enabled},
 		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -75,7 +74,7 @@ func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *t
 	env := testhelper.Setup(t)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 
-	saved, err := setUpConfirmationEmail(t, env, admin, siteapi.SiteUpdateConfirmationEmailInput{
+	saved, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
 		FromEmail: verifiedFrom, FromName: siteapi.NewOptString("  Acme news "),
 		Subject: siteapi.NewOptString("Please confirm"), Intro: siteapi.NewOptString(" "),
 	})
@@ -95,7 +94,7 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	for _, from := range []string{"hello@news.acme.com", "hello@elsewhere.example"} {
-		_, err := setUpConfirmationEmail(t, env, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: siteapi.EmailAddress(from)})
+		_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: siteapi.EmailAddress(from)})
 
 		refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		assert.Contains(t, refused.Errors.Value, "fromEmail", from)
@@ -137,7 +136,7 @@ func TestTurningConfirmedOptInOnWithoutTheConfirmationEmailIsRefused(t *testing.
 	env := testhelper.Setup(t)
 	before := grandfatheredOfAcme(t, env)
 
-	_, err := setConfirmedOptIn(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), true)
+	_, err := setConfirmedOptIn(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	after := grandfatheredOfAcme(t, env)
@@ -151,8 +150,8 @@ func TestAMemberCannotTurnConfirmedOptInOnNorSetUpItsEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, switched := setConfirmedOptIn(t, env, member, true)
-	_, saved := setUpConfirmationEmail(t, env, member, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	_, switched := setConfirmedOptIn(t, member, true)
+	_, saved := setUpConfirmationEmail(t, member, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
 
 	testhelper.SiteRefusal(t, switched, http.StatusForbidden)
 	testhelper.SiteRefusal(t, saved, http.StatusForbidden)
@@ -164,7 +163,7 @@ func TestAMemberCannotTurnConfirmedOptInOnNorSetUpItsEmail(t *testing.T) {
 func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := setUpConfirmationEmail(t, env, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
 	require.NoError(t, err)
 	before := acmeEmailAudience(t, env)
 	require.NotEmpty(t, before)
@@ -178,7 +177,7 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 	}
 	grandfatheredBefore, historyBefore := grandfatheredOfAcme(t, env), historyOf()
 
-	ws, err := setConfirmedOptIn(t, env, owner, true)
+	ws, err := setConfirmedOptIn(t, owner, true)
 	require.NoError(t, err)
 
 	after := acmeEmailAudience(t, env)
@@ -212,9 +211,9 @@ func TestTurningConfirmedOptInOnGrandfathersTheMailableListAsHistory(t *testing.
 func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := setUpConfirmationEmail(t, env, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
 	require.NoError(t, err)
-	_, err = setConfirmedOptIn(t, env, owner, true)
+	_, err = setConfirmedOptIn(t, owner, true)
 	require.NoError(t, err)
 
 	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
@@ -233,9 +232,9 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmations(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := setUpConfirmationEmail(t, env, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
 	require.NoError(t, err)
-	_, err = setConfirmedOptIn(t, env, owner, true)
+	_, err = setConfirmedOptIn(t, owner, true)
 	require.NoError(t, err)
 	confirmationIDs := func() []int64 {
 		ids, err := env.DB.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.AcmeID)).IDs(t.Context())
@@ -246,10 +245,10 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	_, err = owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
-	again, err := setConfirmedOptIn(t, env, owner, true)
+	again, err := setConfirmedOptIn(t, owner, true)
 	require.NoError(t, err)
 	afterAgain := confirmationIDs()
-	off, err := setConfirmedOptIn(t, env, owner, false)
+	off, err := setConfirmedOptIn(t, owner, false)
 	require.NoError(t, err)
 	afterOff := confirmationIDs()
 
@@ -266,18 +265,4 @@ func TestASwitchToTheStateTheWorkspaceIsInChangesNothingAndOffKeepsTheConfirmati
 	diff, err := json.Marshal(entries[2].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"require_confirmed_opt_in":{"from":true,"to":false},"confirmations_recorded":0}`, string(diff))
-}
-
-func TestTurningConfirmedOptInOnNamesTheRevisionItWasMadeOn(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := setUpConfirmationEmail(t, env, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
-	require.NoError(t, err)
-
-	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(),
-		&siteapi.SiteSetConfirmedOptInInput{Revision: siteapi.NewOptRevision(acmeRevision(t, env) - 1), Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
 }

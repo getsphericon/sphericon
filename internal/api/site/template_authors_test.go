@@ -27,9 +27,8 @@ func templateOf(t *testing.T, env *testhelper.TestEnv, email string, workspace s
 // User with email.
 func retitleTemplateInApp(t *testing.T, env *testhelper.TestEnv, email string, workspace siteapi.EntityId, id int64, subject string) *siteapi.SiteEmailTemplateResource {
 	t.Helper()
-	revision := templateOf(t, env, email, workspace, id).Revision
 	res, err := env.SiteActor(t, email).SiteTemplatesUpdate(t.Context(),
-		&siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(revision), Subject: siteapi.NewOptString(subject)},
+		&siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString(subject)},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspace, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return res

@@ -37,7 +37,7 @@ func turnOnLinkIdentity(t *testing.T, env *testhelper.TestEnv, ownerEmail string
 		listed = append(listed, siteapi.LinkIdentityHost(h))
 	}
 	_, err := env.SiteActor(t, ownerEmail).SiteWorkspacesSetLinkIdentity(t.Context(), &siteapi.SiteSetLinkIdentityInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, int64(workspace)))), LinkIdentityEnabled: true, LinkIdentityHosts: listed,
+		LinkIdentityEnabled: true, LinkIdentityHosts: listed,
 	}, siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: workspace})
 	require.NoError(t, err)
 }

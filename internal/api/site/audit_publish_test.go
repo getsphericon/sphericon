@@ -74,9 +74,9 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
-	_, err := c.SiteAutomationsRevert(ctx, &siteapi.SiteRevisionInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID))))}, params)
+	_, err := c.SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{}, params)
 	require.NoError(t, err)
-	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.SiteAutomationsUpdateParams(params).ID)))), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))},
+	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))},
 		siteapi.SiteAutomationsUpdateParams(params))
 	require.NoError(t, err)
 	draft := edited.Draft.Value
@@ -101,8 +101,7 @@ func TestSiteAutomationDraftEditIsAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
-	revision := env.AutomationRevision(ctx, t, int64(params.ID))
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(revision)), Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))}, params)
+	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))}, params)
 	require.NoError(t, err)
 
 	got := auditedVersionMoves(t, env, fixtures.AutomationWelcomeSeriesID)
