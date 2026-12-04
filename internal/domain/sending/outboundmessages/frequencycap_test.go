@@ -150,7 +150,7 @@ func capEmail(t *testing.T, env *testhelper.TestEnv, most int) {
 	_, err = m.ReplaceSendingRules(t.Context(), acme(env), workspaces.ReplaceSendingRulesInput{
 		Revision:       new(rules.Revision),
 		FrequencyCaps:  []workspaces.FrequencyCap{{Channel: channels.Email, MaxMessages: &most, PeriodMinutes: new(1440)}},
-		SendingWindows: rules.SendingWindows,
+		SendingWindows: testhelper.WindowsAsRead(rules.SendingWindows),
 	})
 	require.NoError(t, err)
 }

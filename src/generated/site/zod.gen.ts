@@ -2176,6 +2176,62 @@ export const zSendingDomainMailFrom = z.object({
 export const zSendingWindowChannel = z.enum(['sms']);
 
 /**
+ * One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * day, and the hours it opens between, in the recipient's local time. A day it does not open on
+ * reads with the hours a new window opens between, 08:00 to 20:00.
+ */
+export const zSendingWindowDay = z.object({
+  open: z.boolean(),
+  opens: zLocalTime,
+  closes: zLocalTime
+});
+
+/**
+ * A day of a Sending window as a replacement of the rules names it: the hours of a day it does
+ * not open on are not read
+ */
+export const zSendingWindowDayInput = z.strictObject({
+  open: z.boolean(),
+  opens: zLocalTime,
+  closes: zLocalTime
+});
+
+/**
+ * The days of a Sending window's week, each by its name
+ */
+export const zSendingWindowWeek = z.object({
+  monday: zSendingWindowDay,
+  tuesday: zSendingWindowDay,
+  wednesday: zSendingWindowDay,
+  thursday: zSendingWindowDay,
+  friday: zSendingWindowDay,
+  saturday: zSendingWindowDay,
+  sunday: zSendingWindowDay
+});
+
+/**
+ * The days of a Sending window's week as a replacement of the rules names them
+ */
+export const zSendingWindowWeekInput = z.strictObject({
+  monday: zSendingWindowDayInput,
+  tuesday: zSendingWindowDayInput,
+  wednesday: zSendingWindowDayInput,
+  thursday: zSendingWindowDayInput,
+  friday: zSendingWindowDayInput,
+  saturday: zSendingWindowDayInput,
+  sunday: zSendingWindowDayInput
+});
+
+/**
+ * A Sending window as a replacement of the rules names it
+ */
+export const zSendingWindowInput = z.strictObject({
+  channel: zSendingWindowChannel,
+  country: zCountryCode.nullable(),
+  days: zSendingWindowWeekInput
+});
+
+/**
  * A test of what sent the message a message's sent, delivery or engagement System event is about
  * (ADR 0153, ADR 0180): the Broadcast or the Automation named by its id, archived or not, which the
  * Event carries as its `broadcastId` or `automationId`. A filter of any other action refuses it, and
@@ -3248,6 +3304,15 @@ export const zSiteRecoveryCodesInput = z.strictObject({
 });
 
 /**
+ * Replace the Workspace's sending rules as a whole: a cap or a window left out is removed
+ */
+export const zSiteReplaceSendingRulesInput = z.strictObject({
+  frequencyCaps: z.array(zFrequencyCapInput).max(300),
+  sendingWindows: z.array(zSendingWindowInput).max(300),
+  revision: z.unknown().exactOptional()
+});
+
+/**
  * The Report days a period of a report runs over, spread into each period model
  */
 export const zSiteReportPeriod = z.object({
@@ -3466,6 +3531,26 @@ export const zSiteAnalyticsOverview = z.object({
   previous: zSiteAnalyticsPeriod,
   timeseries: z.array(zSiteAnalyticsPoint),
   deliverability: zSiteAnalyticsDeliverability
+});
+
+/**
+ * One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * of the week, open or not, with its hours
+ */
+export const zSiteSendingWindow = z.object({
+  channel: zSendingWindowChannel,
+  country: zCountryCode.nullable(),
+  days: zSendingWindowWeek
+});
+
+/**
+ * The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
+ * revision. Every member reads them.
+ */
+export const zSiteSendingRulesResource = z.object({
+  frequencyCaps: z.array(zFrequencyCap),
+  sendingWindows: z.array(zSiteSendingWindow),
+  revision: zRevision
 });
 
 /**
@@ -6896,43 +6981,6 @@ export const zSendingWindow = z.object({
 export const zSendingRules = z.object({
   frequencyCaps: z.array(zFrequencyCap),
   sendingWindows: z.array(zSendingWindow)
-});
-
-/**
- * A day's hours of a Sending window as a replacement of the rules names them
- */
-export const zSendingWindowHoursInput = z.strictObject({
-  day: zWeekday,
-  startMinute: zMinuteOfDay,
-  endMinute: zMinuteOfDay
-});
-
-/**
- * A Sending window as a replacement of the rules names it
- */
-export const zSendingWindowInput = z.strictObject({
-  channel: zSendingWindowChannel,
-  country: zCountryCode.nullable(),
-  hours: z.array(zSendingWindowHoursInput).max(7)
-});
-
-/**
- * Replace the Workspace's sending rules as a whole: a cap or a window left out is removed
- */
-export const zSiteReplaceSendingRulesInput = z.strictObject({
-  frequencyCaps: z.array(zFrequencyCapInput).max(300),
-  sendingWindows: z.array(zSendingWindowInput).max(300),
-  revision: z.unknown().exactOptional()
-});
-
-/**
- * The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
- * revision. Every member reads them.
- */
-export const zSiteSendingRulesResource = z.object({
-  frequencyCaps: z.array(zFrequencyCap),
-  sendingWindows: z.array(zSendingWindow),
-  revision: zRevision
 });
 
 /**

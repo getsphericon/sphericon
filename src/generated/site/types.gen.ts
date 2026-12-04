@@ -6919,27 +6919,48 @@ export const SendingWindowChannel = { SMS: 'sms' } as const;
 export type SendingWindowChannel = typeof SendingWindowChannel[keyof typeof SendingWindowChannel];
 
 /**
- * The hours a Sending window is open on one day of the week, in the recipient's local time
+ * One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * day, and the hours it opens between, in the recipient's local time. A day it does not open on
+ * reads with the hours a new window opens between, 08:00 to 20:00.
  */
-export type SendingWindowHours = {
+export type SendingWindowDay = {
   /**
-   * The day, in the recipient's local time
+   * Whether the window opens on the day
    */
-  day: Weekday;
+  open: boolean;
   /**
-   * The minute of the day it opens
+   * The local time it opens
    */
-  startMinute: MinuteOfDay;
+  opens: LocalTime;
   /**
-   * The minute of the day it closes, after it opens
+   * The local time it closes, after it opens; `00:00` is the end of the day
    */
-  endMinute: MinuteOfDay;
+  closes: LocalTime;
 };
 
 /**
- * A day's hours of a Sending window as a replacement of the rules names them
+ * A day of a Sending window as a replacement of the rules names it: the hours of a day it does
+ * not open on are not read
  */
-export type SendingWindowHoursInput = {
+export type SendingWindowDayInput = {
+  /**
+   * Whether the window opens on the day
+   */
+  open: boolean;
+  /**
+   * The local time it opens
+   */
+  opens: LocalTime;
+  /**
+   * The local time it closes, after it opens; `00:00` is the end of the day
+   */
+  closes: LocalTime;
+};
+
+/**
+ * The hours a Sending window is open on one day of the week, in the recipient's local time
+ */
+export type SendingWindowHours = {
   /**
    * The day, in the recipient's local time
    */
@@ -6967,9 +6988,35 @@ export type SendingWindowInput = {
    */
   country: CountryCode | null;
   /**
-   * The hours it is open, at most one entry per day; it must open at least once a week
+   * The days of the week; it must open on at least one
    */
-  hours: Array<SendingWindowHoursInput>;
+  days: SendingWindowWeekInput;
+};
+
+/**
+ * The days of a Sending window's week, each by its name
+ */
+export type SendingWindowWeek = {
+  monday: SendingWindowDay;
+  tuesday: SendingWindowDay;
+  wednesday: SendingWindowDay;
+  thursday: SendingWindowDay;
+  friday: SendingWindowDay;
+  saturday: SendingWindowDay;
+  sunday: SendingWindowDay;
+};
+
+/**
+ * The days of a Sending window's week as a replacement of the rules names them
+ */
+export type SendingWindowWeekInput = {
+  monday: SendingWindowDayInput;
+  tuesday: SendingWindowDayInput;
+  wednesday: SendingWindowDayInput;
+  thursday: SendingWindowDayInput;
+  friday: SendingWindowDayInput;
+  saturday: SendingWindowDayInput;
+  sunday: SendingWindowDayInput;
 };
 
 /**
@@ -11345,11 +11392,30 @@ export type SiteSendingRulesResource = {
   /**
    * The Sending windows
    */
-  sendingWindows: Array<SendingWindow>;
+  sendingWindows: Array<SiteSendingWindow>;
   /**
    * The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
+};
+
+/**
+ * One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * of the week, open or not, with its hours
+ */
+export type SiteSendingWindow = {
+  /**
+   * The Channel it holds
+   */
+  channel: SendingWindowChannel;
+  /**
+   * The country of the numbers it is for; null for every number on the Channel
+   */
+  country: CountryCode | null;
+  /**
+   * The days of the week; it opens on at least one
+   */
+  days: SendingWindowWeek;
 };
 
 /**

@@ -10309,7 +10309,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_replaceSendingRules",
-        "description": "Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and\nits Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a\nwindow that never opens in a week, a window on a Channel that has none, a country on a Channel\nother than a phone's, a cap with a maximum and no period or the reverse, or two caps or windows\nfor one Channel and country. A change is recorded as an Audit entry; a replacement that changes\nnothing records none.",
+        "description": "Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and\nits Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a\nwindow that never opens in a week or closes on a day no later than it opens, a window on a\nChannel that has none, a country on a Channel other than a phone's, a cap with a maximum and no\nperiod or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes\nnothing records none.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -22006,6 +22006,61 @@
         "enum": ["sms"],
         "description": "A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour"
       },
+      "SendingWindowDay": {
+        "type": "object",
+        "required": ["open", "opens", "closes"],
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the window opens on the day"
+          },
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it opens"
+          },
+          "closes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it closes, after it opens; `00:00` is the end of the day"
+          }
+        },
+        "description": "One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient's local time. A day it does not open on\nreads with the hours a new window opens between, 08:00 to 20:00."
+      },
+      "SendingWindowDayInput": {
+        "type": "object",
+        "required": ["open", "opens", "closes"],
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the window opens on the day"
+          },
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it opens"
+          },
+          "closes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it closes, after it opens; `00:00` is the end of the day"
+          }
+        },
+        "description": "A day of a Sending window as a replacement of the rules names it: the hours of a day it does\nnot open on are not read",
+        "additionalProperties": false
+      },
       "SendingWindowHours": {
         "type": "object",
         "required": ["day", "startMinute", "endMinute"],
@@ -22037,41 +22092,9 @@
         },
         "description": "The hours a Sending window is open on one day of the week, in the recipient's local time"
       },
-      "SendingWindowHoursInput": {
-        "type": "object",
-        "required": ["day", "startMinute", "endMinute"],
-        "properties": {
-          "day": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Weekday"
-              }
-            ],
-            "description": "The day, in the recipient's local time"
-          },
-          "startMinute": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MinuteOfDay"
-              }
-            ],
-            "description": "The minute of the day it opens"
-          },
-          "endMinute": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MinuteOfDay"
-              }
-            ],
-            "description": "The minute of the day it closes, after it opens"
-          }
-        },
-        "description": "A day's hours of a Sending window as a replacement of the rules names them",
-        "additionalProperties": false
-      },
       "SendingWindowInput": {
         "type": "object",
-        "required": ["channel", "country", "hours"],
+        "required": ["channel", "country", "days"],
         "properties": {
           "channel": {
             "allOf": [
@@ -22091,16 +22114,73 @@
             "nullable": true,
             "description": "The country of the numbers it is for; null for every number on the Channel"
           },
-          "hours": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SendingWindowHoursInput"
-            },
-            "maxItems": 7,
-            "description": "The hours it is open, at most one entry per day; it must open at least once a week"
+          "days": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingWindowWeekInput"
+              }
+            ],
+            "description": "The days of the week; it must open on at least one"
           }
         },
         "description": "A Sending window as a replacement of the rules names it",
+        "additionalProperties": false
+      },
+      "SendingWindowWeek": {
+        "type": "object",
+        "required": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+        "properties": {
+          "monday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "tuesday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "wednesday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "thursday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "friday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "saturday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "sunday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          }
+        },
+        "description": "The days of a Sending window's week, each by its name"
+      },
+      "SendingWindowWeekInput": {
+        "type": "object",
+        "required": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+        "properties": {
+          "monday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "tuesday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "wednesday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "thursday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "friday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "saturday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "sunday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          }
+        },
+        "description": "The days of a Sending window's week as a replacement of the rules names them",
         "additionalProperties": false
       },
       "SentByLeaf": {
@@ -28630,7 +28710,7 @@
           "sendingWindows": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SendingWindow"
+              "$ref": "#/components/schemas/SiteSendingWindow"
             },
             "description": "The Sending windows"
           },
@@ -28644,6 +28724,39 @@
           }
         },
         "description": "The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's\nrevision. Every member reads them."
+      },
+      "SiteSendingWindow": {
+        "type": "object",
+        "required": ["channel", "country", "days"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingWindowChannel"
+              }
+            ],
+            "description": "The Channel it holds"
+          },
+          "country": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              }
+            ],
+            "nullable": true,
+            "description": "The country of the numbers it is for; null for every number on the Channel"
+          },
+          "days": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingWindowWeek"
+              }
+            ],
+            "description": "The days of the week; it opens on at least one"
+          }
+        },
+        "description": "One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours"
       },
       "SiteSetConfirmedOptInInput": {
         "type": "object",

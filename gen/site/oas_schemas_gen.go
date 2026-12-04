@@ -20246,8 +20246,6 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 	}
 }
 
-type MinuteOfDay int32
-
 // Which side of `at` a moment is on: before is strictly earlier, after is at or later, so the two
 // split time at `at`.
 // Ref: #/components/schemas/MomentOperator
@@ -35569,50 +35567,6 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// One of the Workspace's Sending windows (ADR 0134): the hours of each day of the week, in the
-// recipient's local time, in which a marketing message on the Channel may go out; a day it does not
-// list stays closed. A window with a country is for the numbers of that country and outranks the
-// Channel's own. It opens at least once a week.
-// Ref: #/components/schemas/SendingWindow
-type SendingWindow struct {
-	// The Channel it holds.
-	Channel SendingWindowChannel `json:"channel"`
-	// The country of the numbers it is for; null for every number on the Channel.
-	Country NilCountryCode `json:"country"`
-	// The hours it is open, at most one entry per day.
-	Hours []SendingWindowHours `json:"hours"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SendingWindow) GetChannel() SendingWindowChannel {
-	return s.Channel
-}
-
-// GetCountry returns the value of Country.
-func (s *SendingWindow) GetCountry() NilCountryCode {
-	return s.Country
-}
-
-// GetHours returns the value of Hours.
-func (s *SendingWindow) GetHours() []SendingWindowHours {
-	return s.Hours
-}
-
-// SetChannel sets the value of Channel.
-func (s *SendingWindow) SetChannel(val SendingWindowChannel) {
-	s.Channel = val
-}
-
-// SetCountry sets the value of Country.
-func (s *SendingWindow) SetCountry(val NilCountryCode) {
-	s.Country = val
-}
-
-// SetHours sets the value of Hours.
-func (s *SendingWindow) SetHours(val []SendingWindowHours) {
-	s.Hours = val
-}
-
 // A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any hour.
 // Ref: #/components/schemas/SendingWindowChannel
 type SendingWindowChannel string
@@ -35649,86 +35603,89 @@ func (s *SendingWindowChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// The hours a Sending window is open on one day of the week, in the recipient's local time.
-// Ref: #/components/schemas/SendingWindowHours
-type SendingWindowHours struct {
-	// The day, in the recipient's local time.
-	Day Weekday `json:"day"`
-	// The minute of the day it opens.
-	StartMinute MinuteOfDay `json:"startMinute"`
-	// The minute of the day it closes, after it opens.
-	EndMinute MinuteOfDay `json:"endMinute"`
+// One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the day,
+// and the hours it opens between, in the recipient's local time. A day it does not open on reads with
+// the hours a new window opens between, 08:00 to 20:00.
+// Ref: #/components/schemas/SendingWindowDay
+type SendingWindowDay struct {
+	// Whether the window opens on the day.
+	Open bool `json:"open"`
+	// The local time it opens.
+	Opens LocalTime `json:"opens"`
+	// The local time it closes, after it opens; `00:00` is the end of the day.
+	Closes LocalTime `json:"closes"`
 }
 
-// GetDay returns the value of Day.
-func (s *SendingWindowHours) GetDay() Weekday {
-	return s.Day
+// GetOpen returns the value of Open.
+func (s *SendingWindowDay) GetOpen() bool {
+	return s.Open
 }
 
-// GetStartMinute returns the value of StartMinute.
-func (s *SendingWindowHours) GetStartMinute() MinuteOfDay {
-	return s.StartMinute
+// GetOpens returns the value of Opens.
+func (s *SendingWindowDay) GetOpens() LocalTime {
+	return s.Opens
 }
 
-// GetEndMinute returns the value of EndMinute.
-func (s *SendingWindowHours) GetEndMinute() MinuteOfDay {
-	return s.EndMinute
+// GetCloses returns the value of Closes.
+func (s *SendingWindowDay) GetCloses() LocalTime {
+	return s.Closes
 }
 
-// SetDay sets the value of Day.
-func (s *SendingWindowHours) SetDay(val Weekday) {
-	s.Day = val
+// SetOpen sets the value of Open.
+func (s *SendingWindowDay) SetOpen(val bool) {
+	s.Open = val
 }
 
-// SetStartMinute sets the value of StartMinute.
-func (s *SendingWindowHours) SetStartMinute(val MinuteOfDay) {
-	s.StartMinute = val
+// SetOpens sets the value of Opens.
+func (s *SendingWindowDay) SetOpens(val LocalTime) {
+	s.Opens = val
 }
 
-// SetEndMinute sets the value of EndMinute.
-func (s *SendingWindowHours) SetEndMinute(val MinuteOfDay) {
-	s.EndMinute = val
+// SetCloses sets the value of Closes.
+func (s *SendingWindowDay) SetCloses(val LocalTime) {
+	s.Closes = val
 }
 
-// A day's hours of a Sending window as a replacement of the rules names them.
-// Ref: #/components/schemas/SendingWindowHoursInput
-type SendingWindowHoursInput struct {
-	// The day, in the recipient's local time.
-	Day Weekday `json:"day"`
-	// The minute of the day it opens.
-	StartMinute MinuteOfDay `json:"startMinute"`
-	// The minute of the day it closes, after it opens.
-	EndMinute MinuteOfDay `json:"endMinute"`
+// A day of a Sending window as a replacement of the rules names it: the hours of a day it does not
+// open on are not read.
+// Ref: #/components/schemas/SendingWindowDayInput
+type SendingWindowDayInput struct {
+	// Whether the window opens on the day.
+	Open bool `json:"open"`
+	// The local time it opens.
+	Opens LocalTime `json:"opens"`
+	// The local time it closes, after it opens; `00:00` is the end of the day.
+	Closes LocalTime `json:"closes"`
 }
 
-// GetDay returns the value of Day.
-func (s *SendingWindowHoursInput) GetDay() Weekday {
-	return s.Day
+// GetOpen returns the value of Open.
+func (s *SendingWindowDayInput) GetOpen() bool {
+	return s.Open
 }
 
-// GetStartMinute returns the value of StartMinute.
-func (s *SendingWindowHoursInput) GetStartMinute() MinuteOfDay {
-	return s.StartMinute
+// GetOpens returns the value of Opens.
+func (s *SendingWindowDayInput) GetOpens() LocalTime {
+	return s.Opens
 }
 
-// GetEndMinute returns the value of EndMinute.
-func (s *SendingWindowHoursInput) GetEndMinute() MinuteOfDay {
-	return s.EndMinute
+// GetCloses returns the value of Closes.
+func (s *SendingWindowDayInput) GetCloses() LocalTime {
+	return s.Closes
 }
 
-// SetDay sets the value of Day.
-func (s *SendingWindowHoursInput) SetDay(val Weekday) {
-	s.Day = val
+// SetOpen sets the value of Open.
+func (s *SendingWindowDayInput) SetOpen(val bool) {
+	s.Open = val
 }
 
-// SetStartMinute sets the value of StartMinute.
-func (s *SendingWindowHoursInput) SetStartMinute(val MinuteOfDay) {
-	s.StartMinute = val
+// SetOpens sets the value of Opens.
+func (s *SendingWindowDayInput) SetOpens(val LocalTime) {
+	s.Opens = val
 }
 
-// SetEndMinute sets the value of EndMinute.
-func (s *SendingWindowHoursInput) SetEndMinute(val MinuteOfDay) {
-	s.EndMinute = val
+// SetCloses sets the value of Closes.
+func (s *SendingWindowDayInput) SetCloses(val LocalTime) {
+	s.Closes = val
 }
 
 // A Sending window as a replacement of the rules names it.
@@ -35738,8 +35695,8 @@ type SendingWindowInput struct {
 	Channel SendingWindowChannel `json:"channel"`
 	// The country of the numbers it is for; null for every number on the Channel.
 	Country NilCountryCode `json:"country"`
-	// The hours it is open, at most one entry per day; it must open at least once a week.
-	Hours []SendingWindowHoursInput `json:"hours"`
+	// The days of the week; it must open on at least one.
+	Days SendingWindowWeekInput `json:"days"`
 }
 
 // GetChannel returns the value of Channel.
@@ -35752,9 +35709,9 @@ func (s *SendingWindowInput) GetCountry() NilCountryCode {
 	return s.Country
 }
 
-// GetHours returns the value of Hours.
-func (s *SendingWindowInput) GetHours() []SendingWindowHoursInput {
-	return s.Hours
+// GetDays returns the value of Days.
+func (s *SendingWindowInput) GetDays() SendingWindowWeekInput {
+	return s.Days
 }
 
 // SetChannel sets the value of Channel.
@@ -35767,9 +35724,173 @@ func (s *SendingWindowInput) SetCountry(val NilCountryCode) {
 	s.Country = val
 }
 
-// SetHours sets the value of Hours.
-func (s *SendingWindowInput) SetHours(val []SendingWindowHoursInput) {
-	s.Hours = val
+// SetDays sets the value of Days.
+func (s *SendingWindowInput) SetDays(val SendingWindowWeekInput) {
+	s.Days = val
+}
+
+// The days of a Sending window's week, each by its name.
+// Ref: #/components/schemas/SendingWindowWeek
+type SendingWindowWeek struct {
+	Monday    SendingWindowDay `json:"monday"`
+	Tuesday   SendingWindowDay `json:"tuesday"`
+	Wednesday SendingWindowDay `json:"wednesday"`
+	Thursday  SendingWindowDay `json:"thursday"`
+	Friday    SendingWindowDay `json:"friday"`
+	Saturday  SendingWindowDay `json:"saturday"`
+	Sunday    SendingWindowDay `json:"sunday"`
+}
+
+// GetMonday returns the value of Monday.
+func (s *SendingWindowWeek) GetMonday() SendingWindowDay {
+	return s.Monday
+}
+
+// GetTuesday returns the value of Tuesday.
+func (s *SendingWindowWeek) GetTuesday() SendingWindowDay {
+	return s.Tuesday
+}
+
+// GetWednesday returns the value of Wednesday.
+func (s *SendingWindowWeek) GetWednesday() SendingWindowDay {
+	return s.Wednesday
+}
+
+// GetThursday returns the value of Thursday.
+func (s *SendingWindowWeek) GetThursday() SendingWindowDay {
+	return s.Thursday
+}
+
+// GetFriday returns the value of Friday.
+func (s *SendingWindowWeek) GetFriday() SendingWindowDay {
+	return s.Friday
+}
+
+// GetSaturday returns the value of Saturday.
+func (s *SendingWindowWeek) GetSaturday() SendingWindowDay {
+	return s.Saturday
+}
+
+// GetSunday returns the value of Sunday.
+func (s *SendingWindowWeek) GetSunday() SendingWindowDay {
+	return s.Sunday
+}
+
+// SetMonday sets the value of Monday.
+func (s *SendingWindowWeek) SetMonday(val SendingWindowDay) {
+	s.Monday = val
+}
+
+// SetTuesday sets the value of Tuesday.
+func (s *SendingWindowWeek) SetTuesday(val SendingWindowDay) {
+	s.Tuesday = val
+}
+
+// SetWednesday sets the value of Wednesday.
+func (s *SendingWindowWeek) SetWednesday(val SendingWindowDay) {
+	s.Wednesday = val
+}
+
+// SetThursday sets the value of Thursday.
+func (s *SendingWindowWeek) SetThursday(val SendingWindowDay) {
+	s.Thursday = val
+}
+
+// SetFriday sets the value of Friday.
+func (s *SendingWindowWeek) SetFriday(val SendingWindowDay) {
+	s.Friday = val
+}
+
+// SetSaturday sets the value of Saturday.
+func (s *SendingWindowWeek) SetSaturday(val SendingWindowDay) {
+	s.Saturday = val
+}
+
+// SetSunday sets the value of Sunday.
+func (s *SendingWindowWeek) SetSunday(val SendingWindowDay) {
+	s.Sunday = val
+}
+
+// The days of a Sending window's week as a replacement of the rules names them.
+// Ref: #/components/schemas/SendingWindowWeekInput
+type SendingWindowWeekInput struct {
+	Monday    SendingWindowDayInput `json:"monday"`
+	Tuesday   SendingWindowDayInput `json:"tuesday"`
+	Wednesday SendingWindowDayInput `json:"wednesday"`
+	Thursday  SendingWindowDayInput `json:"thursday"`
+	Friday    SendingWindowDayInput `json:"friday"`
+	Saturday  SendingWindowDayInput `json:"saturday"`
+	Sunday    SendingWindowDayInput `json:"sunday"`
+}
+
+// GetMonday returns the value of Monday.
+func (s *SendingWindowWeekInput) GetMonday() SendingWindowDayInput {
+	return s.Monday
+}
+
+// GetTuesday returns the value of Tuesday.
+func (s *SendingWindowWeekInput) GetTuesday() SendingWindowDayInput {
+	return s.Tuesday
+}
+
+// GetWednesday returns the value of Wednesday.
+func (s *SendingWindowWeekInput) GetWednesday() SendingWindowDayInput {
+	return s.Wednesday
+}
+
+// GetThursday returns the value of Thursday.
+func (s *SendingWindowWeekInput) GetThursday() SendingWindowDayInput {
+	return s.Thursday
+}
+
+// GetFriday returns the value of Friday.
+func (s *SendingWindowWeekInput) GetFriday() SendingWindowDayInput {
+	return s.Friday
+}
+
+// GetSaturday returns the value of Saturday.
+func (s *SendingWindowWeekInput) GetSaturday() SendingWindowDayInput {
+	return s.Saturday
+}
+
+// GetSunday returns the value of Sunday.
+func (s *SendingWindowWeekInput) GetSunday() SendingWindowDayInput {
+	return s.Sunday
+}
+
+// SetMonday sets the value of Monday.
+func (s *SendingWindowWeekInput) SetMonday(val SendingWindowDayInput) {
+	s.Monday = val
+}
+
+// SetTuesday sets the value of Tuesday.
+func (s *SendingWindowWeekInput) SetTuesday(val SendingWindowDayInput) {
+	s.Tuesday = val
+}
+
+// SetWednesday sets the value of Wednesday.
+func (s *SendingWindowWeekInput) SetWednesday(val SendingWindowDayInput) {
+	s.Wednesday = val
+}
+
+// SetThursday sets the value of Thursday.
+func (s *SendingWindowWeekInput) SetThursday(val SendingWindowDayInput) {
+	s.Thursday = val
+}
+
+// SetFriday sets the value of Friday.
+func (s *SendingWindowWeekInput) SetFriday(val SendingWindowDayInput) {
+	s.Friday = val
+}
+
+// SetSaturday sets the value of Saturday.
+func (s *SendingWindowWeekInput) SetSaturday(val SendingWindowDayInput) {
+	s.Saturday = val
+}
+
+// SetSunday sets the value of Sunday.
+func (s *SendingWindowWeekInput) SetSunday(val SendingWindowDayInput) {
+	s.Sunday = val
 }
 
 // A test of what sent the message a message's sent, delivery or engagement System event is about (ADR
@@ -49131,7 +49252,7 @@ type SiteSendingRulesResource struct {
 	// The Frequency caps.
 	FrequencyCaps []FrequencyCap `json:"frequencyCaps"`
 	// The Sending windows.
-	SendingWindows []SendingWindow `json:"sendingWindows"`
+	SendingWindows []SiteSendingWindow `json:"sendingWindows"`
 	// The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and
 	// it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -49143,7 +49264,7 @@ func (s *SiteSendingRulesResource) GetFrequencyCaps() []FrequencyCap {
 }
 
 // GetSendingWindows returns the value of SendingWindows.
-func (s *SiteSendingRulesResource) GetSendingWindows() []SendingWindow {
+func (s *SiteSendingRulesResource) GetSendingWindows() []SiteSendingWindow {
 	return s.SendingWindows
 }
 
@@ -49158,13 +49279,55 @@ func (s *SiteSendingRulesResource) SetFrequencyCaps(val []FrequencyCap) {
 }
 
 // SetSendingWindows sets the value of SendingWindows.
-func (s *SiteSendingRulesResource) SetSendingWindows(val []SendingWindow) {
+func (s *SiteSendingRulesResource) SetSendingWindows(val []SiteSendingWindow) {
 	s.SendingWindows = val
 }
 
 // SetRevision sets the value of Revision.
 func (s *SiteSendingRulesResource) SetRevision(val Revision) {
 	s.Revision = val
+}
+
+// One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day of
+// the week, open or not, with its hours.
+// Ref: #/components/schemas/SiteSendingWindow
+type SiteSendingWindow struct {
+	// The Channel it holds.
+	Channel SendingWindowChannel `json:"channel"`
+	// The country of the numbers it is for; null for every number on the Channel.
+	Country NilCountryCode `json:"country"`
+	// The days of the week; it opens on at least one.
+	Days SendingWindowWeek `json:"days"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSendingWindow) GetChannel() SendingWindowChannel {
+	return s.Channel
+}
+
+// GetCountry returns the value of Country.
+func (s *SiteSendingWindow) GetCountry() NilCountryCode {
+	return s.Country
+}
+
+// GetDays returns the value of Days.
+func (s *SiteSendingWindow) GetDays() SendingWindowWeek {
+	return s.Days
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSendingWindow) SetChannel(val SendingWindowChannel) {
+	s.Channel = val
+}
+
+// SetCountry sets the value of Country.
+func (s *SiteSendingWindow) SetCountry(val NilCountryCode) {
+	s.Country = val
+}
+
+// SetDays sets the value of Days.
+func (s *SiteSendingWindow) SetDays(val SendingWindowWeek) {
+	s.Days = val
 }
 
 // Turn confirmed opt-in on or off (ADR 0013).
