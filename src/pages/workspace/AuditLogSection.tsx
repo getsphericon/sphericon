@@ -7,6 +7,7 @@ import {
   Code,
   EmptyState,
   Group,
+  Modal,
   SimpleGrid,
   Stack,
   Table,
@@ -17,6 +18,7 @@ import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
 import { useDisclosure } from '@mantine/hooks'
 import { IconChevronDown, IconChevronRight, IconDownload, IconHistory } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import {
   hashKey,
   useMutation,
@@ -30,34 +32,46 @@ import { saveAs } from 'file-saver'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
 import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { LoadMore } from '../../components/LoadMore.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuditExportOptions,
   siteAuditFacetsOptions,
   siteAuditGetRetentionOptions,
   siteAuditListInfiniteOptions,
   siteAuditListOptions,
+  siteAuditSetRetentionMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AuditActor,
   AuditActorKind,
   AuditEntryResource,
+  SiteAuditRetention,
 } from '../../generated/site/types.gen.ts'
-import { zAuditActorKind } from '../../generated/site/zod.gen.ts'
+import {
+  zAuditActorKind,
+  zRetentionDays,
+  zSiteAuditRetentionInput,
+} from '../../generated/site/zod.gen.ts'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as auditLogRoute } from '../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { labelledActionFilter } from '../../utils/actionFilter.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -72,12 +86,13 @@ import {
   withValue,
 } from '../../utils/auditFilter.ts'
 import type { AuditChipField, AuditFilter } from '../../utils/auditFilter.ts'
+import { boundsOf } from '../../utils/bounds.ts'
 import { dayOf, daysBefore } from '../../utils/datetime.ts'
 import { displayValue } from '../../utils/displayValue.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
-import { retentionEditor } from './settings/workspaceSettingsEditors.ts'
 
 const PAGE_SIZE = 25
+const RETENTION_DAYS = boundsOf(zRetentionDays)
 // The API answers 402 without an Enterprise license and 403 to a plain member; in both
 // cases the section is simply not offered.
 const HIDDEN_STATUSES = [402, 403]
@@ -403,9 +418,80 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
   )
 }
 
+// The retention window as the form holds it: its change's input, which the read is (ADR 0206). A
+// blank input is null: no window, the log is kept forever.
+type RetentionValues = z.input<typeof zSiteAuditRetentionInput>
+
+// The form of the retention window, over the window as read. A Save the server accepts closes the
+// modal.
+function RetentionForm({
+  workspaceId,
+  retention,
+  onClose,
+}: {
+  workspaceId: string
+  retention: SiteAuditRetention
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const values: RetentionValues = retention
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onChange: zSiteAuditRetentionInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteAuditSetRetentionMutation(),
+    successMessage: t(($) => $.settings.auditLog.retentionSaved),
+    errorTitle: t(($) => $.settings.auditLog.retentionError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: onClose,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: RetentionValues) {
+    mutation.mutate({ path: { workspaceId }, body: value })
+  }
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+
+  return (
+    <>
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          <form.AppField name="retentionDays">
+            {(field) => (
+              <field.NumberField
+                data-autofocus
+                label={t(($) => $.settings.auditLog.retentionLabel)}
+                description={t(($) => $.settings.auditLog.retentionDescription)}
+                placeholder={t(($) => $.settings.auditLog.retentionPlaceholder)}
+                min={RETENTION_DAYS.min}
+                max={RETENTION_DAYS.max}
+                allowDecimal={false}
+                allowNegative={false}
+                clampBehavior="none"
+              />
+            )}
+          </form.AppField>
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose}>
+              {t(($) => $.actions.cancel)}
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              {t(($) => $.actions.save)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+    </>
+  )
+}
+
 // RetentionControl is the Enterprise advanced-retention window for the log: the window as it
-// stands, and an editor session in a modal to change it (ADR 0119). It is mounted only with audit:configure and
-// renders nothing without the license.
+// stands, and its form in a modal to change it. It is mounted only with audit:configure and renders
+// nothing without the license.
 function RetentionControl({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
@@ -425,7 +511,11 @@ function RetentionControl({ workspaceId }: { workspaceId: string }) {
       <Button variant="subtle" size="compact-sm" onClick={open}>
         {t(($) => $.settings.auditLog.retentionChange)}
       </Button>
-      <retentionEditor.EditModal id={opened ? 'retention' : null} onClose={close} />
+      <Modal opened={opened} onClose={close} title={t(($) => $.settings.auditLog.retentionTitle)}>
+        {opened && (
+          <RetentionForm workspaceId={workspaceId} retention={query.data} onClose={close} />
+        )}
+      </Modal>
     </Group>
   )
 }

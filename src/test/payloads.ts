@@ -134,7 +134,11 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     postalAddress: {
       country: 'DE',
       line1: '1 Test Street',
+      line2: '',
+      line3: '',
+      sublocality: '',
       locality: 'Berlin',
+      region: '',
       postalCode: '10115',
     },
     requireConfirmedOptIn: false,

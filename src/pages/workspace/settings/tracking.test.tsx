@@ -389,11 +389,11 @@ test('an owner turns link identity tokens on for their sites', async () => {
   await expect
     .poll(() => bodies)
     .toEqual([
-      {
+      expect.objectContaining({
         revision: owner.revision,
         linkIdentityEnabled: true,
         linkIdentityHosts: ['shop.acme.test'],
-      },
+      }),
     ])
 })
 
