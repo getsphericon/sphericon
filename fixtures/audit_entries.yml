@@ -56,6 +56,7 @@
   target_id: '9'
   ip: 10.0.0.2
   request_id: req-b
+  user_agent: Mozilla/5.0 (fixture webhook)
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
 - id: 5 # fixture: GlobexAuditIntegrationDelete
@@ -70,6 +71,7 @@
   target_id: '6'
   ip: 10.0.0.1
   request_id: req-c
+  user_agent: Mozilla/5.0 (fixture delete)
   created_at: '2026-04-01 00:00:00'
   updated_at: '2026-04-01 00:00:00'
 - id: 6 # fixture: GlobexAuditFormulaEntry

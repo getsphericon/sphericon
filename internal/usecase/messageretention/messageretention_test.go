@@ -91,9 +91,7 @@ func reports(t *testing.T, env *testhelper.TestEnv) (stats map[int64]broadcasts.
 	figures = map[int64]automationFigures{}
 	for _, a := range env.DB.Automation.Query().AllX(ctx) {
 		r, err := m.ReportOf(ctx, env.DB.Scoped(a.WorkspaceID), a.ID, automations.ReportPeriod30Days)
-		if err != nil {
-			continue // archived: no report
-		}
+		require.NoError(t, err)
 		figures[a.ID] = automationFigures{r.Delivered, r.Bounced, r.Complained, r.Captured, r.Steps, r.VersionSteps, r.RevenuePerRecipient}
 	}
 	return stats, figures
@@ -125,8 +123,8 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 	pending := pendingQuery.Clone().IDsX(ctx)
 	require.NotEmpty(t, pending, "the fixtures hold a message still pending outside a finished Broadcast")
 
-	// Batches of one and a budget of three: every loop of the prune turns, and every run stops
-	// before its Workspace's work is done and the next one continues from what is left.
+	// Batches of one and a budget of three: every loop of the prune turns, and a run its budget cuts
+	// short is continued by the next (TestARunCutShortLeavesItsBroadcastFrozenButNotPruned).
 	pruned := pruneAll(t, retentionAt(env, messagesRetention, 1, past()), 3)
 	assert.Positive(t, pruned.Broadcast)
 	assert.Positive(t, pruned.Automation)
@@ -226,6 +224,24 @@ func TestPruneMessagesLeavesRowsInsideTheWindow(t *testing.T) {
 	assert.ElementsMatch(t, messages, inside, "nothing is older than the window")
 	stillFrozen := env.DB.BroadcastFigure.Query().IDsX(ctx)
 	assert.ElementsMatch(t, frozen, stillFrozen, "no Broadcast is frozen")
+}
+
+// A run whose budget runs out inside a Broadcast says more is left and does not mark it pruned:
+// Initech's one finished Broadcast has two recipients, and a budget of one batch of one deletes
+// one of them, either.
+func TestARunCutShortLeavesItsBroadcastFrozenButNotPruned(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	pruned, err := retentionAt(env, messagesRetention, 1, past()).Prune(ctx, fixtures.InitechID, 1)
+
+	require.NoError(t, err)
+	assert.True(t, pruned.More)
+	frozen := env.DB.BroadcastFigure.Query().Where(broadcastfigure.BroadcastID(fixtures.BroadcastInitechID)).OnlyX(ctx)
+	assert.Nil(t, frozen.PrunedAt)
+	left := env.DB.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastInitechID)).IDsX(ctx)
+	oneLeft := [][]int64{{fixtures.BroadcastRecipientErasableID}, {fixtures.BroadcastRecipientBystanderID}}
+	assert.Contains(t, oneLeft, left, "the next run deletes the other")
 }
 
 // A send job of a frozen Broadcast's recipient finds its recipient gone and sends nothing.

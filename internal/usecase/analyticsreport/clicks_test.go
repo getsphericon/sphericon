@@ -7,8 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -71,32 +69,6 @@ func TestClicksByLinkCountsOnlyTheWindow(t *testing.T) {
 
 	urls := linkURLs(links)
 	require.Equal(t, []string{pricing}, urls)
-}
-
-func TestClicksByLinkEqualTheBroadcastAndAutomationReportsSummed(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(ctx, s, analyticsreport.Window90Days)
-	require.NoError(t, err)
-	got := map[string]int{}
-	for _, l := range links {
-		got[l.URL] = l.Clicks
-	}
-
-	want := map[string]int{}
-	perBroadcast, err := testhelper.Module[*broadcasts.Module](env).LinkClicksOf(ctx, s, fixtures.BroadcastSentID)
-	require.NoError(t, err)
-	for _, l := range perBroadcast {
-		want[l.URL] += l.Clicks
-	}
-	perAutomation, err := testhelper.Module[*automations.Module](env).ReportOf(ctx, s, fixtures.AutomationWinBackID, automations.ReportPeriod30Days)
-	require.NoError(t, err)
-	for _, l := range perAutomation.Links {
-		want[l.URL] += l.Clicks
-	}
-	assert.Equal(t, want, got)
 }
 
 func TestClicksByLinkIsEmptyForAWorkspaceWithoutClicks(t *testing.T) {

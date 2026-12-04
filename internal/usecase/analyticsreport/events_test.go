@@ -81,6 +81,10 @@ func TestEventsReportIsOrderedByCountThenAction(t *testing.T) {
 
 	counts := lo.Map(rows, func(r analyticsreport.EventAction, _ int) int { return r.Count })
 	assert.IsNonIncreasing(t, counts)
+	// Four human clicks (events.yml, "Clicks by link") and four report views ("Events report")
+	// tie, so the action orders them.
+	tied := actionNames(lo.Filter(rows, func(r analyticsreport.EventAction, _ int) bool { return r.Count == 4 }))
+	assert.Equal(t, []string{systemevent.EmailClicked, fixtures.EventAcmeReportViewNewestAction}, tied)
 }
 
 func TestEventsReportStaysInItsWorkspace(t *testing.T) {
