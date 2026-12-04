@@ -17,6 +17,7 @@ import {
   siteAuthSigninPendingSubmitMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SitePendingSignup } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
@@ -63,30 +64,26 @@ export function SigninPendingPage() {
     return <Gone />
   }
 
+  const loading = (
+    <AuthLayout maw={460}>
+      <Loader />
+    </AuthLayout>
+  )
   const pending = pendingQuery.data
   if (!pending) {
-    return (
-      <AuthLayout maw={460}>
-        <Loader />
-      </AuthLayout>
-    )
+    return loading
   }
 
   return (
-    <AuthLayout>
-      <PageHeader title={t(($) => $.signinPending.title)} />
-      <Text c="dimmed">
-        {t(($) => $.signinPending.body, { email: pending.email, provider: pending.provider })}
-      </Text>
-      <QueryBoundary fallback={<Loader />} errorTitle={t(($) => $.signinPending.errorTitle)}>
-        <Answers />
-      </QueryBoundary>
-    </AuthLayout>
+    <QueryBoundary fallback={loading} errorTitle={t(($) => $.signinPending.errorTitle)}>
+      <PendingSignup pending={pending} />
+    </QueryBoundary>
   )
 }
 
-// The answers to the Sign-up items in effect, unticked at first, and the two ways out.
-function Answers() {
+// Who signs up, the answers to the Sign-up items in effect, unticked at first, and the two ways
+// out. A submit that finds the sign-up gone shows that in place of the whole page.
+function PendingSignup({ pending }: { pending: SitePendingSignup }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
@@ -118,22 +115,28 @@ function Answers() {
   }
 
   return (
-    <SaveForm form={form} pending={submitMutation.isPending}>
-      <Stack mt="md">
-        <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
-        <Group justify="space-between" align="center">
-          <Button
-            variant="default"
-            loading={declineMutation.isPending}
-            onClick={() => declineMutation.mutate({ body: { token } })}
-          >
-            {t(($) => $.signinPending.declineButton)}
-          </Button>
-          <Button type="submit" loading={submitMutation.isPending}>
-            {t(($) => $.signinPending.submitButton)}
-          </Button>
-        </Group>
-      </Stack>
-    </SaveForm>
+    <AuthLayout>
+      <PageHeader title={t(($) => $.signinPending.title)} />
+      <Text c="dimmed">
+        {t(($) => $.signinPending.body, { email: pending.email, provider: pending.provider })}
+      </Text>
+      <SaveForm form={form} pending={submitMutation.isPending}>
+        <Stack mt="md">
+          <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
+          <Group justify="space-between" align="center">
+            <Button
+              variant="default"
+              loading={declineMutation.isPending}
+              onClick={() => declineMutation.mutate({ body: { token } })}
+            >
+              {t(($) => $.signinPending.declineButton)}
+            </Button>
+            <Button type="submit" loading={submitMutation.isPending}>
+              {t(($) => $.signinPending.submitButton)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+    </AuthLayout>
   )
 }

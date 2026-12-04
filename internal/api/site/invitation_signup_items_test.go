@@ -27,6 +27,19 @@ func setUpAccountAnswering(t *testing.T, env *testhelper.TestEnv, token string, 
 	})
 }
 
+// The form sends the name as typed (ADR 0206): the account has it without the spaces around it.
+func TestAnInvitationSetsUpTheAccountWithTheNameWithoutTheSpacesAround(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	err := acceptInvitation(t, env.SiteAnonymous(t), fixtures.InvitationAcmeNewcomerToken, &siteapi.SiteAcceptInvitationInput{
+		Name: siteapi.NewOptUserName("  Newcomer "), Password: siteapi.NewOptString(formPassword),
+	})
+	require.NoError(t, err)
+
+	u := userByEmail(t, env, inviteeAddress)
+	assert.Equal(t, "Newcomer", u.Name)
+}
+
 func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	token := fixtures.InvitationAcmeNewcomerToken

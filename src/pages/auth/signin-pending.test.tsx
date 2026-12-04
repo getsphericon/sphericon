@@ -142,3 +142,20 @@ test('an expired sign-up says so and offers to start again', async () => {
     .element(screen.getByRole('button', { name: 'Create account' }))
     .not.toBeInTheDocument()
 })
+
+test('a sign-up that expired before the answers came says so in place of the page', async () => {
+  pendingSignup()
+  worker.use(
+    handleSiteAuthSigninPendingSubmit(() => problem(400, { detail: 'this sign-up has expired' })),
+  )
+  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+
+  await screen.getByRole('checkbox', { name: 'Terms of service' }).click()
+  await screen.getByRole('button', { name: 'Create account' }).click()
+
+  await expect.element(screen.getByText('This sign-up has expired')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Create account' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByText(/nina@gmail\.com with Google/)).not.toBeInTheDocument()
+})

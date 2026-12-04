@@ -112,6 +112,16 @@ func TestARecoveryCodeWorksOnceAndIsAudited(t *testing.T) {
 	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, useTargets)
 }
 
+// The form sends the code as typed (ADR 0206): the spaces around a pasted Recovery code are not
+// part of it.
+func TestARecoveryCodeIsTakenWithTheSpacesAroundIt(t *testing.T) {
+	s := newTwoStepEnv(t)
+
+	rec := secondStepStatus(t, s.env, s.challenge(t), "  "+fixtures.SecondFactorSamRecoveryCode+" ")
+
+	assert.Equal(t, http.StatusOK, rec.Code)
+}
+
 func TestAnExpiredChallengeIsRejected(t *testing.T) {
 	s := newTwoStepEnv(t)
 	challenge := s.challenge(t)
