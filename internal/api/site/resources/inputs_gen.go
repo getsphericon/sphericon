@@ -1247,7 +1247,7 @@ func (c *InputsImpl) SendingRulesReplace(source *site.SiteReplaceSendingRulesInp
 			}
 		}
 		if (*source).SendingWindows != nil {
-			workspacesReplaceSendingRulesInput.SendingWindows = make([]workspaces.SendingWindow, len((*source).SendingWindows))
+			workspacesReplaceSendingRulesInput.SendingWindows = make([]workspaces.SendingWindowInput, len((*source).SendingWindows))
 			for j := 0; j < len((*source).SendingWindows); j++ {
 				workspacesReplaceSendingRulesInput.SendingWindows[j] = c.SendingWindowIn((*source).SendingWindows[j])
 			}
@@ -1265,24 +1265,12 @@ func (c *InputsImpl) SendingWindowChannelIn(source site.SendingWindowChannel) ch
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) SendingWindowHoursIn(source site.SendingWindowHoursInput) workspaces.OpenHours {
-	var workspacesOpenHours workspaces.OpenHours
-	workspacesOpenHours.Day = c.WeekdayIn(source.Day)
-	workspacesOpenHours.StartMinute = minuteOfDayIn(source.StartMinute)
-	workspacesOpenHours.EndMinute = minuteOfDayIn(source.EndMinute)
-	return workspacesOpenHours
-}
-func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) workspaces.SendingWindow {
-	var workspacesSendingWindow workspaces.SendingWindow
-	workspacesSendingWindow.Channel = c.SendingWindowChannelIn(source.Channel)
-	workspacesSendingWindow.Country = nilCountryIn(source.Country)
-	if source.Hours != nil {
-		workspacesSendingWindow.Hours = make([]workspaces.OpenHours, len(source.Hours))
-		for i := 0; i < len(source.Hours); i++ {
-			workspacesSendingWindow.Hours[i] = c.SendingWindowHoursIn(source.Hours[i])
-		}
-	}
-	return workspacesSendingWindow
+func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) workspaces.SendingWindowInput {
+	var workspacesSendingWindowInput workspaces.SendingWindowInput
+	workspacesSendingWindowInput.Channel = c.SendingWindowChannelIn(source.Channel)
+	workspacesSendingWindowInput.Country = nilCountryIn(source.Country)
+	workspacesSendingWindowInput.Days = c.siteapiSendingWindowWeekInputToWorkspacesWindowWeek(source.Days)
+	return workspacesSendingWindowInput
 }
 func (c *InputsImpl) SignUp(source *site.SiteSignUpInput) signup.SignUpInput {
 	var signupSignUpInput signup.SignUpInput
@@ -1636,7 +1624,7 @@ func (c *InputsImpl) WaitUntilDateIn(source site.WaitUntilDateInput) datetrigger
 	datetriggerDate.Field = dateFieldIn(source.Field)
 	datetriggerDate.Recurrence = c.DateRecurrence(source.Recurrence)
 	datetriggerDate.OffsetDays = dateOffsetDaysIn(source.OffsetDays)
-	datetriggerDate.LocalTime = string(source.LocalTime)
+	datetriggerDate.LocalTime = c.siteapiLocalTimeToString(source.LocalTime)
 	return datetriggerDate
 }
 func (c *InputsImpl) WaitUntilStepIn(source site.WaitUntilStepInput) (automationstep.WaitUntil, error) {
@@ -1650,7 +1638,7 @@ func (c *InputsImpl) WaitUntilStepIn(source site.WaitUntilStepInput) (automation
 }
 func (c *InputsImpl) WaitUntilTimeOfDayIn(source site.WaitUntilTimeOfDayInput) automationstep.TimeOfDay {
 	var automationstepTimeOfDay automationstep.TimeOfDay
-	automationstepTimeOfDay.LocalTime = string(source.LocalTime)
+	automationstepTimeOfDay.LocalTime = c.siteapiLocalTimeToString(source.LocalTime)
 	if source.Weekdays != nil {
 		automationstepTimeOfDay.Weekdays = make([]localcalendar.Weekday, len(source.Weekdays))
 		for i := 0; i < len(source.Weekdays); i++ {
@@ -1756,6 +1744,27 @@ func (c *InputsImpl) siteapiHttpStepInputToHttpspecCall(source site.HttpStepInpu
 	httpspecCall.Secret = signingSecretIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
+}
+func (c *InputsImpl) siteapiLocalTimeToString(source site.LocalTime) string {
+	return string(source)
+}
+func (c *InputsImpl) siteapiSendingWindowDayInputToWorkspacesWindowDay(source site.SendingWindowDayInput) workspaces.WindowDay {
+	var workspacesWindowDay workspaces.WindowDay
+	workspacesWindowDay.Open = source.Open
+	workspacesWindowDay.Opens = c.siteapiLocalTimeToString(source.Opens)
+	workspacesWindowDay.Closes = c.siteapiLocalTimeToString(source.Closes)
+	return workspacesWindowDay
+}
+func (c *InputsImpl) siteapiSendingWindowWeekInputToWorkspacesWindowWeek(source site.SendingWindowWeekInput) workspaces.WindowWeek {
+	var workspacesWindowWeek workspaces.WindowWeek
+	workspacesWindowWeek.Monday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Monday)
+	workspacesWindowWeek.Tuesday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Tuesday)
+	workspacesWindowWeek.Wednesday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Wednesday)
+	workspacesWindowWeek.Thursday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Thursday)
+	workspacesWindowWeek.Friday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Friday)
+	workspacesWindowWeek.Saturday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Saturday)
+	workspacesWindowWeek.Sunday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Sunday)
+	return workspacesWindowWeek
 }
 func (c *InputsImpl) siteapiSiteRuleActionEditToHttpspecCall(source site.SiteRuleActionEdit) httpspec.Call {
 	var httpspecCall httpspec.Call
