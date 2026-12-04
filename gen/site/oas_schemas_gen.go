@@ -18003,6 +18003,8 @@ func (s *FilterPropertyLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
+type FontFamily string
+
 // One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
 // Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
 // that country and outranks the Channel's own; one with no maximum removes the cap there. Every
@@ -18409,6 +18411,8 @@ func (s *HasOperator) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type HexColor string
 
 // Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
 // status and its remaining recipients send once it lifts, and an Automation's email steps wait.
@@ -47702,23 +47706,23 @@ type SiteSaveBrandKitInput struct {
 	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
 	// made on whatever the resource holds.
 	Revision OptRevision `json:"revision"`
-	// Brand color of buttons and links, `#rrggbb`.
-	AccentColor string `json:"accentColor"`
-	// Color of text, `#rrggbb`.
-	TextColor string `json:"textColor"`
-	// Color of the message background, `#rrggbb`.
-	BackgroundColor string `json:"backgroundColor"`
-	// Font of headings: letters, digits, spaces, commas and hyphens only.
-	HeadingFont string `json:"headingFont"`
-	// Font of body text: letters, digits, spaces, commas and hyphens only.
-	BodyFont string `json:"bodyFont"`
+	// Brand color of buttons and links.
+	AccentColor HexColor `json:"accentColor"`
+	// Color of text.
+	TextColor HexColor `json:"textColor"`
+	// Color of the message background.
+	BackgroundColor HexColor `json:"backgroundColor"`
+	// Font of headings.
+	HeadingFont FontFamily `json:"headingFont"`
+	// Font of body text.
+	BodyFont FontFamily `json:"bodyFont"`
 	// Address (http or https) of the logo image; empty for none.
 	LogoUrl string `json:"logoUrl"`
 	// Absolute https address of the business's website, where the starter Templates' buttons link; empty
 	// for none.
 	WebsiteUrl string `json:"websiteUrl"`
-	// Color of the text on a button, `#rrggbb`.
-	ButtonTextColor string `json:"buttonTextColor"`
+	// Color of the text on a button.
+	ButtonTextColor HexColor `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
 	ButtonRadius int32 `json:"buttonRadius"`
 	// Plain text printed under the starter messages, at most 500 characters; empty for none.
@@ -47731,27 +47735,27 @@ func (s *SiteSaveBrandKitInput) GetRevision() OptRevision {
 }
 
 // GetAccentColor returns the value of AccentColor.
-func (s *SiteSaveBrandKitInput) GetAccentColor() string {
+func (s *SiteSaveBrandKitInput) GetAccentColor() HexColor {
 	return s.AccentColor
 }
 
 // GetTextColor returns the value of TextColor.
-func (s *SiteSaveBrandKitInput) GetTextColor() string {
+func (s *SiteSaveBrandKitInput) GetTextColor() HexColor {
 	return s.TextColor
 }
 
 // GetBackgroundColor returns the value of BackgroundColor.
-func (s *SiteSaveBrandKitInput) GetBackgroundColor() string {
+func (s *SiteSaveBrandKitInput) GetBackgroundColor() HexColor {
 	return s.BackgroundColor
 }
 
 // GetHeadingFont returns the value of HeadingFont.
-func (s *SiteSaveBrandKitInput) GetHeadingFont() string {
+func (s *SiteSaveBrandKitInput) GetHeadingFont() FontFamily {
 	return s.HeadingFont
 }
 
 // GetBodyFont returns the value of BodyFont.
-func (s *SiteSaveBrandKitInput) GetBodyFont() string {
+func (s *SiteSaveBrandKitInput) GetBodyFont() FontFamily {
 	return s.BodyFont
 }
 
@@ -47766,7 +47770,7 @@ func (s *SiteSaveBrandKitInput) GetWebsiteUrl() string {
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
-func (s *SiteSaveBrandKitInput) GetButtonTextColor() string {
+func (s *SiteSaveBrandKitInput) GetButtonTextColor() HexColor {
 	return s.ButtonTextColor
 }
 
@@ -47786,27 +47790,27 @@ func (s *SiteSaveBrandKitInput) SetRevision(val OptRevision) {
 }
 
 // SetAccentColor sets the value of AccentColor.
-func (s *SiteSaveBrandKitInput) SetAccentColor(val string) {
+func (s *SiteSaveBrandKitInput) SetAccentColor(val HexColor) {
 	s.AccentColor = val
 }
 
 // SetTextColor sets the value of TextColor.
-func (s *SiteSaveBrandKitInput) SetTextColor(val string) {
+func (s *SiteSaveBrandKitInput) SetTextColor(val HexColor) {
 	s.TextColor = val
 }
 
 // SetBackgroundColor sets the value of BackgroundColor.
-func (s *SiteSaveBrandKitInput) SetBackgroundColor(val string) {
+func (s *SiteSaveBrandKitInput) SetBackgroundColor(val HexColor) {
 	s.BackgroundColor = val
 }
 
 // SetHeadingFont sets the value of HeadingFont.
-func (s *SiteSaveBrandKitInput) SetHeadingFont(val string) {
+func (s *SiteSaveBrandKitInput) SetHeadingFont(val FontFamily) {
 	s.HeadingFont = val
 }
 
 // SetBodyFont sets the value of BodyFont.
-func (s *SiteSaveBrandKitInput) SetBodyFont(val string) {
+func (s *SiteSaveBrandKitInput) SetBodyFont(val FontFamily) {
 	s.BodyFont = val
 }
 
@@ -47821,7 +47825,7 @@ func (s *SiteSaveBrandKitInput) SetWebsiteUrl(val string) {
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
-func (s *SiteSaveBrandKitInput) SetButtonTextColor(val string) {
+func (s *SiteSaveBrandKitInput) SetButtonTextColor(val HexColor) {
 	s.ButtonTextColor = val
 }
 

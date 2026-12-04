@@ -385,8 +385,6 @@
   "brandkit.button.subject": "A quick note",
   "brandkit.button.body": "One short message and one thing to do.",
   "brandkit.button.button": "Open",
-  "errors.brandkit_color": "{{.Field}} must be a color like #1a2b3c",
-  "errors.brandkit_font": "{{.Field}} must be a list of font families, letters, digits, spaces, commas and hyphens only",
   "errors.brandkit_logo": "the logo must be an http or https address",
   "errors.brandkit_website": "the website must be an https address",
   "errors.brandkit_footer": "the footer must be plain text without control characters or template markup",

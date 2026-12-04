@@ -247,31 +247,36 @@ func TestSiteBrandKitIsWorkspaceScoped(t *testing.T) {
 	assert.Equal(t, "#cc0000", globex.AccentColor, "saving Acme's kit leaves Globex's alone")
 }
 
+// A color or a font the contract's pattern refuses is a 400 of the decoder; a URL or a footer the
+// module refuses is a 422.
 func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	for name, mutate := range map[string]func(*siteapi.SiteSaveBrandKitInput){
-		"color is a name":      func(in *siteapi.SiteSaveBrandKitInput) { in.AccentColor = "red" },
-		"color breaks out":     func(in *siteapi.SiteSaveBrandKitInput) { in.TextColor = "#fff;background:url(x)" },
-		"font has a semicolon": func(in *siteapi.SiteSaveBrandKitInput) { in.HeadingFont = "Arial; color: red" },
-		"font imports":         func(in *siteapi.SiteSaveBrandKitInput) { in.BodyFont = "Arial, url(//evil)" },
-		"logo is javascript":   func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = "javascript:alert(1)" },
-		"logo has a quote":     func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = `https://x.test/a" onerror="b` },
-		"logo is liquid":       func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = "https://x.test/{{ a }}" },
-		"website is http":      func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "http://vandelay.industries" },
-		"website is relative":  func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "/shop" },
-		"website has no host":  func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https:shop" },
-		"website has a quote":  func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = `https://x.test/a" onclick="b` },
-		"website is liquid":    func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https://{{ host }}" },
-		"footer is liquid":     func(in *siteapi.SiteSaveBrandKitInput) { in.FooterText = "{% if %}" },
-		"footer has a newline": func(in *siteapi.SiteSaveBrandKitInput) { in.FooterText = "a\nb" },
+	for name, tc := range map[string]struct {
+		status int
+		mutate func(*siteapi.SiteSaveBrandKitInput)
+	}{
+		"color is a name":      {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.AccentColor = "red" }},
+		"color breaks out":     {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.TextColor = "#fff;background:url(x)" }},
+		"font has a semicolon": {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.HeadingFont = "Arial; color: red" }},
+		"font imports":         {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.BodyFont = "Arial, url(//evil)" }},
+		"logo is javascript":   {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = "javascript:alert(1)" }},
+		"logo has a quote":     {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = `https://x.test/a" onerror="b` }},
+		"logo is liquid":       {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = "https://x.test/{{ a }}" }},
+		"website is http":      {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "http://vandelay.industries" }},
+		"website is relative":  {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "/shop" }},
+		"website has no host":  {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https:shop" }},
+		"website has a quote":  {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = `https://x.test/a" onclick="b` }},
+		"website is liquid":    {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https://{{ host }}" }},
+		"footer is liquid":     {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.FooterText = "{% if %}" }},
+		"footer has a newline": {http.StatusUnprocessableEntity, func(in *siteapi.SiteSaveBrandKitInput) { in.FooterText = "a\nb" }},
 	} {
 		t.Run(name, func(t *testing.T) {
 			in := brandKitInput()
-			mutate(in)
+			tc.mutate(in)
 			_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.VandelayID})
-			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+			testhelper.SiteRefusal(t, err, tc.status)
 			kit := getBrandKit(t, c, fixtures.VandelayID)
 			assert.False(t, kit.Saved, "a refused save stores nothing")
 		})

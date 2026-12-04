@@ -228,14 +228,14 @@ func (c *InputsImpl) BrandKitSave(source *site.SiteSaveBrandKitInput) brandkits.
 	var brandkitsInput brandkits.Input
 	if source != nil {
 		brandkitsInput.Revision = RevisionIn((*source).Revision)
-		brandkitsInput.AccentColor = (*source).AccentColor
-		brandkitsInput.TextColor = (*source).TextColor
-		brandkitsInput.BackgroundColor = (*source).BackgroundColor
-		brandkitsInput.HeadingFont = (*source).HeadingFont
-		brandkitsInput.BodyFont = (*source).BodyFont
+		brandkitsInput.AccentColor = c.siteapiHexColorToString((*source).AccentColor)
+		brandkitsInput.TextColor = c.siteapiHexColorToString((*source).TextColor)
+		brandkitsInput.BackgroundColor = c.siteapiHexColorToString((*source).BackgroundColor)
+		brandkitsInput.HeadingFont = c.siteapiFontFamilyToString((*source).HeadingFont)
+		brandkitsInput.BodyFont = c.siteapiFontFamilyToString((*source).BodyFont)
 		brandkitsInput.LogoURL = (*source).LogoUrl
 		brandkitsInput.WebsiteURL = (*source).WebsiteUrl
-		brandkitsInput.ButtonTextColor = (*source).ButtonTextColor
+		brandkitsInput.ButtonTextColor = c.siteapiHexColorToString((*source).ButtonTextColor)
 		brandkitsInput.ButtonRadius = int32ToInt((*source).ButtonRadius)
 		brandkitsInput.FooterText = (*source).FooterText
 	}
@@ -1716,6 +1716,12 @@ func (c *InputsImpl) siteapiAutomationHttpHeaderInputToHttpspecHeader(source sit
 	httpspecHeader.Name = source.Name
 	httpspecHeader.Value = stringIn(source.Value)
 	return httpspecHeader
+}
+func (c *InputsImpl) siteapiFontFamilyToString(source site.FontFamily) string {
+	return string(source)
+}
+func (c *InputsImpl) siteapiHexColorToString(source site.HexColor) string {
+	return string(source)
 }
 func (c *InputsImpl) siteapiHttpStepInputToHttpspecCall(source site.HttpStepInput) httpspec.Call {
 	var httpspecCall httpspec.Call

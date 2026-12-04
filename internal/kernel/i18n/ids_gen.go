@@ -135,8 +135,6 @@ var (
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsBodyAndDoc                                      = ID{key: "errors.body_and_doc"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
-	ErrorsBrandkitColor                                   = ID{key: "errors.brandkit_color"}
-	ErrorsBrandkitFont                                    = ID{key: "errors.brandkit_font"}
 	ErrorsBrandkitFooter                                  = ID{key: "errors.brandkit_footer"}
 	ErrorsBrandkitLogo                                    = ID{key: "errors.brandkit_logo"}
 	ErrorsBrandkitNotSaved                                = ID{key: "errors.brandkit_not_saved"}
