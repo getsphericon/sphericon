@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -259,11 +260,16 @@ type Inputs interface {
 	// goverter:map Status Statuses
 	// goverter:ignore Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
-	BroadcastSchedule(source *siteapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
+	// Schedule's time is a local date and time, the moment it names in the Workspace time zone
+	// (ADR 0206).
+	// goverter:context zone
+	// goverter:map ScheduledAt | localMomentIn
+	BroadcastSchedule(source *siteapi.SiteScheduleBroadcastInput, zone *time.Location) (broadcasts.ScheduleInput, error)
+	// goverter:context zone
 	// goverter:map Condition | windowConditionIn
 	// goverter:map IntegrationId IntegrationID
-	// goverter:map ScheduledAt At
-	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
+	// goverter:map ScheduledAt At | windowMomentIn
+	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput, zone *time.Location) (broadcasts.WindowInput, error)
 	// goverter:enum:map SiteTransactionalEmailStatusSent StatusSent
 	// goverter:enum:map SiteTransactionalEmailStatusFailed StatusFailed
 	// goverter:enum:map SiteTransactionalEmailStatusPending StatusPending
@@ -1158,6 +1164,24 @@ func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }
 // nilEntityIDSet is a reference of a write that takes it whole: null clears it.
 func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
 	return patch.Of(int64(n.Value), true, n.Null)
+}
+
+// localMomentIn is the local date and time a console write schedules at: the moment it names in
+// the Workspace time zone (ADR 0206).
+// goverter:context zone
+func localMomentIn(v siteapi.LocalDateTime, zone *time.Location) (time.Time, error) {
+	return localcalendar.Moment(fieldname.ScheduledAt, string(v), zone)
+}
+
+// windowMomentIn is the moment a Sending window is asked about: a local date and time as Schedule
+// reads it, or none for now, which the module reads as the zero time.
+// goverter:context zone
+func windowMomentIn(o siteapi.OptLocalDateTime, zone *time.Location) (time.Time, error) {
+	v, ok := o.Get()
+	if !ok {
+		return time.Time{}, nil
+	}
+	return localMomentIn(v, zone)
 }
 
 // broadcastChannelPtrIn is the Channel a list is narrowed to: nil for every Channel.

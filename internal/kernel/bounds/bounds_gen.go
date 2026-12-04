@@ -454,6 +454,12 @@ const (
 	LocalTimePattern = `^([01]\d|2[0-3]):[0-5]\d$`
 )
 
+// LocalDateTime is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).
+// From site LocalDateTime.
+const (
+	LocalDateTimePattern = `^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$`
+)
+
 // SplitPaths are the paths of a Split (ADR 0124).
 // From site SplitStepInput.paths.
 const (
@@ -632,6 +638,7 @@ var Owners = map[string][]string{
 	"DateOffsetDaysMin":                     {"internal/kernel/localcalendar"},
 	"DateOffsetDaysMax":                     {"internal/kernel/localcalendar"},
 	"LocalTimePattern":                      {"internal/kernel/localcalendar", "SendingWindow"},
+	"LocalDateTimePattern":                  {"internal/kernel/localcalendar"},
 	"SplitPathsMinItems":                    {"AutomationVersion"},
 	"SplitPathsMaxItems":                    {"AutomationVersion"},
 	"SplitWeightMin":                        {"AutomationVersion"},

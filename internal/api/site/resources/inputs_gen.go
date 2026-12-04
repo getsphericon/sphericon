@@ -55,6 +55,7 @@ import (
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"time"
 )
 
 type InputsImpl struct{}
@@ -270,7 +271,7 @@ func (c *InputsImpl) BroadcastCreate(source *site.CreateBroadcastInput) (broadca
 	}
 	return broadcastsCreateInput, nil
 }
-func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error) {
+func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput, context *time.Location) (broadcasts.WindowInput, error) {
 	var broadcastsWindowInput broadcasts.WindowInput
 	if source != nil {
 		conditiontreeSegment, err := windowConditionIn((*source).Condition)
@@ -280,17 +281,25 @@ func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWin
 		broadcastsWindowInput.Condition = conditiontreeSegment
 		broadcastsWindowInput.Channel = c.BroadcastChannel((*source).Channel)
 		broadcastsWindowInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-		broadcastsWindowInput.At = timeIn((*source).ScheduledAt)
+		timeTime, err := windowMomentIn((*source).ScheduledAt, context)
+		if err != nil {
+			return broadcastsWindowInput, err
+		}
+		broadcastsWindowInput.At = timeTime
 	}
 	return broadcastsWindowInput, nil
 }
-func (c *InputsImpl) BroadcastSchedule(source *site.ScheduleBroadcastInput) broadcasts.ScheduleInput {
+func (c *InputsImpl) BroadcastSchedule(source *site.SiteScheduleBroadcastInput, context *time.Location) (broadcasts.ScheduleInput, error) {
 	var broadcastsScheduleInput broadcasts.ScheduleInput
 	if source != nil {
 		broadcastsScheduleInput.Revision = revisionIn((*source).Revision)
-		broadcastsScheduleInput.ScheduledAt = timeIn((*source).ScheduledAt)
+		timeTime, err := localMomentIn((*source).ScheduledAt, context)
+		if err != nil {
+			return broadcastsScheduleInput, err
+		}
+		broadcastsScheduleInput.ScheduledAt = timeTime
 	}
-	return broadcastsScheduleInput
+	return broadcastsScheduleInput, nil
 }
 func (c *InputsImpl) BroadcastStatus(source site.BroadcastStatus) broadcast.Status {
 	var broadcastStatus broadcast.Status

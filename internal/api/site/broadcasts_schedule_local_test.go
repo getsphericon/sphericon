@@ -1,0 +1,83 @@
+package site_test
+
+import (
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// The console schedules a draft at a local date and time, which the server reads on the Workspace's
+// clock (ADR 0206): the person scheduling picks 9:30 in New York, whatever their browser's zone.
+func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	_, err := john.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "America/New_York"},
+		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+
+	scheduled, err := scheduleAcmeDraftAt(t, env, john, "2027-01-15T09:30")
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 14, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
+}
+
+// A Workspace that has set no time zone keeps its clock in UTC (ADR 0057).
+func TestSiteScheduleReadsTheTimeInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	scheduled, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-01-15T09:30")
+
+	require.NoError(t, err)
+	assert.WithinDuration(t, time.Date(2027, time.January, 15, 9, 30, 0, 0, time.UTC), time.Time(scheduled.ScheduledAt.Value), 0)
+}
+
+// scheduleAcmeDraftAt schedules Acme's draft at a local date and time, on the revision it holds.
+func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, at siteapi.LocalDateTime) (*siteapi.SiteBroadcastResource, error) {
+	t.Helper()
+	ctx := t.Context()
+	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
+		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
+		ScheduledAt: at,
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+}
+
+// A date its month does not have names no moment: the Schedule is refused at its field, and the
+// draft stays a draft.
+func TestSiteScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	_, err := scheduleAcmeDraftAt(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), "2027-02-30T09:30")
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Errors.Or(nil), "scheduledAt")
+	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status)
+}
+
+// Send now asks the share outside the Sending window without a time: it is now. Lacuna's texters
+// have Boston numbers and its window closes at 20:00; at 21:00 in New York all four wait.
+func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
+	newYork, err := time.LoadLocation("America/New_York")
+	require.NoError(t, err)
+	clock := testhelper.NewClock(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
+
+	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
+		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
+		Channel:   siteapi.BroadcastChannelSMS,
+	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.LacunaID})
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(4), got.Held)
+}

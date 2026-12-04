@@ -357,6 +357,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar", "SendingWindow"},
 	},
 	{
+		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).",
+		Spec: site, Schema: "LocalDateTime", Owners: []string{"internal/kernel/localcalendar"},
+	},
+	{
 		Name: "SplitPaths", Doc: "are the paths of a Split (ADR 0124).",
 		Spec: site, Schema: "SplitStepInput", Property: "paths", Owners: []string{automationVersion},
 	},

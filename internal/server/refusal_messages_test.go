@@ -62,7 +62,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "not sendable", want: "only draft or scheduled broadcasts can be sent or scheduled",
 			site: func(c *siteapi.Client) error {
-				_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: 1, ScheduledAt: siteapi.Timestamp(at)},
+				_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: 1, ScheduledAt: testhelper.SiteLocal(at)},
 					siteapi.SiteBroadcastsScheduleParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
 				return err
 			},

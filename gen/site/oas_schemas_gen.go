@@ -19749,6 +19749,8 @@ func (s *LintFinding) SetDetail(val OptString) {
 	s.Detail = val
 }
 
+type LocalDateTime string
+
 type LocalTime string
 
 // A DNS record to publish for a custom MAIL FROM, and the result of its last lookup.
@@ -25727,6 +25729,71 @@ func NewOptJsonObjectFromPtr(v *JsonObject) OptJsonObject {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptJsonObject) Ptr() *JsonObject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptLocalDateTime returns new OptLocalDateTime with value set to v.
+func NewOptLocalDateTime(v LocalDateTime) OptLocalDateTime {
+	return OptLocalDateTime{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptLocalDateTime is optional LocalDateTime.
+type OptLocalDateTime struct {
+	Value LocalDateTime
+	Set   bool
+}
+
+// IsSet returns true if OptLocalDateTime was set.
+func (o OptLocalDateTime) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptLocalDateTime) Reset() {
+	var v LocalDateTime
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptLocalDateTime) SetTo(v LocalDateTime) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptLocalDateTime) Get() (v LocalDateTime, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptLocalDateTime) Or(d LocalDateTime) LocalDateTime {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptLocalDateTimeFromPtr returns new OptLocalDateTime with value set to *v.
+//
+// A nil v is not set.
+func NewOptLocalDateTimeFromPtr(v *LocalDateTime) OptLocalDateTime {
+	if v == nil {
+		return OptLocalDateTime{}
+	}
+	return NewOptLocalDateTime(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptLocalDateTime) Ptr() *LocalDateTime {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -34039,36 +34106,6 @@ func (s *RuleStatus) UnmarshalText(data []byte) error {
 	}
 }
 
-// Request body for scheduling a broadcast.
-// Ref: #/components/schemas/ScheduleBroadcastInput
-type ScheduleBroadcastInput struct {
-	// The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person
-	// scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled.
-	Revision Revision `json:"revision"`
-	// When the broadcast should be sent.
-	ScheduledAt Timestamp `json:"scheduledAt"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *ScheduleBroadcastInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *ScheduleBroadcastInput) GetScheduledAt() Timestamp {
-	return s.ScheduledAt
-}
-
-// SetRevision sets the value of Revision.
-func (s *ScheduleBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *ScheduleBroadcastInput) SetScheduledAt(val Timestamp) {
-	s.ScheduledAt = val
-}
-
 // A Segment's Condition: the tree of tests a Contact matches.
 // Ref: #/components/schemas/SegmentCondition
 type SegmentCondition struct {
@@ -39650,8 +39687,9 @@ type SiteBroadcastOutsideWindowInput struct {
 	Channel BroadcastChannel `json:"channel"`
 	// The Integration the broadcast routes through; null or absent is the Channel's default.
 	IntegrationId OptNilEntityId `json:"integrationId"`
-	// The moment the broadcast would be scheduled at.
-	ScheduledAt Timestamp `json:"scheduledAt"`
+	// The local date and time the broadcast would be scheduled at, read in the Workspace time zone as
+	// Schedule reads it; absent is now.
+	ScheduledAt OptLocalDateTime `json:"scheduledAt"`
 }
 
 // GetCondition returns the value of Condition.
@@ -39670,7 +39708,7 @@ func (s *SiteBroadcastOutsideWindowInput) GetIntegrationId() OptNilEntityId {
 }
 
 // GetScheduledAt returns the value of ScheduledAt.
-func (s *SiteBroadcastOutsideWindowInput) GetScheduledAt() Timestamp {
+func (s *SiteBroadcastOutsideWindowInput) GetScheduledAt() OptLocalDateTime {
 	return s.ScheduledAt
 }
 
@@ -39690,7 +39728,7 @@ func (s *SiteBroadcastOutsideWindowInput) SetIntegrationId(val OptNilEntityId) {
 }
 
 // SetScheduledAt sets the value of ScheduledAt.
-func (s *SiteBroadcastOutsideWindowInput) SetScheduledAt(val Timestamp) {
+func (s *SiteBroadcastOutsideWindowInput) SetScheduledAt(val OptLocalDateTime) {
 	s.ScheduledAt = val
 }
 
@@ -49040,6 +49078,39 @@ func (s *SiteSaveBrandKitInput) SetUpdatedAt(val jx.Raw) {
 // SetRevision sets the value of Revision.
 func (s *SiteSaveBrandKitInput) SetRevision(val jx.Raw) {
 	s.Revision = val
+}
+
+// Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it
+// (ADR 0206).
+// Ref: #/components/schemas/SiteScheduleBroadcastInput
+type SiteScheduleBroadcastInput struct {
+	// The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a
+	// broadcast changed since is a 409 revision_changed and is not scheduled.
+	Revision Revision `json:"revision"`
+	// The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is
+	// set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the
+	// first of the two.
+	ScheduledAt LocalDateTime `json:"scheduledAt"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteScheduleBroadcastInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteScheduleBroadcastInput) GetScheduledAt() LocalDateTime {
+	return s.ScheduledAt
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteScheduleBroadcastInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteScheduleBroadcastInput) SetScheduledAt(val LocalDateTime) {
+	s.ScheduledAt = val
 }
 
 // SiteSchemaApplyMigrationsNoContent is response for SiteSchemaApplyMigrations operation.

@@ -70,3 +70,21 @@ func TestSiteBroadcastsFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "New subject", testhelper.SiteEmailOf(res).Subject)
 }
+
+// The editor sends the From as typed (ADR 0206): the server trims it, and a sender name of spaces
+// only goes back to the Integration's default.
+func TestSiteBroadcastsTrimTheFromTheEditorSends(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+
+	res, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		testhelper.SiteEmailIn(in).FromEmail = "  news@" + fixtures.SendingDomainVerifiedDomain + " "
+		testhelper.SiteEmailIn(in).FromName = "   "
+	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, testhelper.SiteEmailOf(res).FromEmail)
+	assert.Empty(t, testhelper.SiteEmailOf(res).FromName)
+	assert.Nil(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).FromName)
+}

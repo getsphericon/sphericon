@@ -1433,6 +1433,13 @@ export const zLintFinding = z.object({
 });
 
 /**
+ * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * at (ADR 0206)
+ */
+export const zLocalDateTime = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$/);
+
+/**
  * A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the
  * place that holds it names (`09:00`, `18:30`)
  */
@@ -3530,6 +3537,14 @@ export const zSiteSaveBrandKitInput = z.strictObject({
   saved: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
+});
+
+/**
+ * Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)
+ */
+export const zSiteScheduleBroadcastInput = z.strictObject({
+  revision: zRevision,
+  scheduledAt: zLocalDateTime
 });
 
 /**
@@ -5635,7 +5650,7 @@ export const zRuleFiringResource = z.object({
 /**
  * Request body for scheduling a broadcast
  */
-export const zScheduleBroadcastInput = z.strictObject({
+export const zScheduleBroadcastInput = z.object({
   revision: zRevision,
   scheduledAt: zTimestamp
 });
@@ -7944,7 +7959,7 @@ export const zSiteBroadcastOutsideWindowInput = z.strictObject({
   condition: zSegmentConditionInput,
   channel: zBroadcastChannel,
   integrationId: zEntityId.nullable().exactOptional(),
-  scheduledAt: zTimestamp
+  scheduledAt: zLocalDateTime.exactOptional()
 });
 
 /**
@@ -9648,7 +9663,7 @@ export const zSiteBroadcastsReviewPath = z.object({
  */
 export const zSiteBroadcastsReviewResponse = zBroadcastReview;
 
-export const zSiteBroadcastsScheduleBody = zScheduleBroadcastInput;
+export const zSiteBroadcastsScheduleBody = zSiteScheduleBroadcastInput;
 
 export const zSiteBroadcastsSchedulePath = z.object({
   workspaceId: zEntityId,
