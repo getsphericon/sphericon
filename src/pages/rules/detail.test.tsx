@@ -255,7 +255,7 @@ test('a refused revert shows the reason', async () => {
   worker.use(
     handleSiteRulesGet({ body: EDITED }),
     handleSiteRuleFiringsList({ body: page([]) }),
-    handleSiteRulesRevert(() => problem(422, { detail: 'no unpublished changes to revert' })),
+    handleSiteRulesRevert(() => problem(409, { detail: 'no unpublished changes to revert' })),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)

@@ -435,9 +435,9 @@ func (UnimplementedHandler) SiteAutomationsList(ctx context.Context, params Site
 // SiteAutomationsPublish implements SiteAutomations_publish operation.
 //
 // Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-// default for the step's channel): a draft may name such an integration, only publishing it is
+// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+// no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (ADR 0156).
 //
@@ -448,8 +448,8 @@ func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *Rev
 
 // SiteAutomationsRevert implements SiteAutomations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-// 409 when the automation is archived.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+// or when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
 func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
@@ -1663,7 +1663,7 @@ func (UnimplementedHandler) SiteRulesList(ctx context.Context, params SiteRulesL
 // SiteRulesPublish implements SiteRules_publish operation.
 //
 // Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/publish
@@ -1673,7 +1673,7 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 
 // SiteRulesRevert implements SiteRules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
 func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {

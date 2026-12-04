@@ -63,7 +63,7 @@ interface SiteRules
       #[],
       SiteListSearch
     > {
-  /** Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with neither draft nor live version. */
+  /** Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. */
   @action("publish")
   @autoRoute
   @requiresPermissions(#[])
@@ -71,7 +71,7 @@ interface SiteRules
     | SiteRuleResource
     | Problem;
 
-  /** Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live. */
+  /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. */
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])

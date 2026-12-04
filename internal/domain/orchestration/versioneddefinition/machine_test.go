@@ -15,6 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
+var refusals = versioneddefinition.Errors{
+	NotFound:         errors.New("not found"),
+	Archived:         errors.New("archived"),
+	NothingToPublish: errors.New("nothing to publish"),
+	NothingToRevert:  errors.New("nothing to revert"),
+	RevisionChanged:  errors.New("revision changed"),
+}
+
 // Position storage lets these properties exercise the domain's transition decisions alone;
 // the generated conditional writer is tested separately against the real database.
 type positionMemory struct {
@@ -23,7 +31,7 @@ type positionMemory struct {
 
 func (m *positionMemory) machine(change versioneddefinition.Change) *stateless.StateMachine {
 	before := m.position
-	return versioneddefinition.Machine(before, change,
+	return versioneddefinition.Machine(before, change, refusals,
 		func(_ context.Context, next ent.VersionPosition) (bool, error) {
 			if m.position != before {
 				return false, nil
@@ -282,12 +290,99 @@ func TestInternalAndActivityChangesPreserveStorageErrors(t *testing.T) {
 	}{{"activation", false}, {"internal publication", true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			before := ent.VersionPosition{Active: tc.active, LiveID: 1, DraftID: 2}
-			machine := versioneddefinition.Machine(before, versioneddefinition.Change{Trigger: versioneddefinition.Publish},
+			machine := versioneddefinition.Machine(before, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, refusals,
 				func(context.Context, ent.VersionPosition) (bool, error) { return false, fault })
 
 			err := machine.FireCtx(t.Context(), versioneddefinition.Publish)
 
 			require.ErrorIs(t, err, fault)
+		})
+	}
+}
+
+func TestTheTableNamesEachRefusalInItsOrder(t *testing.T) {
+	const live, draft = 1, 2
+	discarded := ent.VersionPosition{Discarded: true, LiveID: live, DraftID: draft}
+	archived := ent.VersionPosition{Archived: true, LiveID: live, DraftID: draft}
+	cases := []struct {
+		name    string
+		before  ent.VersionPosition
+		trigger versioneddefinition.Trigger
+		stale   bool
+		want    error
+	}{
+		{"an edit of a discarded object", discarded, versioneddefinition.Edit, true, refusals.NotFound},
+		{"a publish of a discarded object", discarded, versioneddefinition.Publish, true, refusals.NotFound},
+		{"a revert of a discarded object", discarded, versioneddefinition.Revert, false, refusals.NotFound},
+		{"a deactivation of a discarded object", discarded, versioneddefinition.Deactivate, false, refusals.NotFound},
+		{"an archive of a discarded object", discarded, versioneddefinition.Archive, false, refusals.NotFound},
+		{"an unarchive of a discarded object", discarded, versioneddefinition.Unarchive, false, refusals.NotFound},
+		{"an edit of an archived object", archived, versioneddefinition.Edit, true, refusals.Archived},
+		{"a publish of an archived object", archived, versioneddefinition.Publish, true, refusals.Archived},
+		{"a revert of an archived object", archived, versioneddefinition.Revert, false, refusals.Archived},
+		{"a deactivation of an archived object", archived, versioneddefinition.Deactivate, false, refusals.Archived},
+		{"a discard of an archived object", archived, versioneddefinition.Discard, false, refusals.Archived},
+		{"a stale edit", ent.VersionPosition{LiveID: live}, versioneddefinition.Edit, true, refusals.RevisionChanged},
+		{"a stale publish of nothing", ent.VersionPosition{}, versioneddefinition.Publish, true, refusals.RevisionChanged},
+		{"a stale publish of what is live", ent.VersionPosition{Active: true, LiveID: live}, versioneddefinition.Publish, true, refusals.RevisionChanged},
+		{"a stale revert of nothing", ent.VersionPosition{DraftID: draft}, versioneddefinition.Revert, true, refusals.RevisionChanged},
+		{"a publish of nothing", ent.VersionPosition{}, versioneddefinition.Publish, false, refusals.NothingToPublish},
+		{"a revert of the only draft", ent.VersionPosition{DraftID: draft}, versioneddefinition.Revert, false, refusals.NothingToRevert},
+		{"a revert without a draft", ent.VersionPosition{Active: true, LiveID: live}, versioneddefinition.Revert, false, refusals.NothingToRevert},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			memory := positionMemory{position: tc.before}
+
+			err := memory.fire(t.Context(), versioneddefinition.Change{Trigger: tc.trigger, Stale: tc.stale})
+
+			require.ErrorIs(t, err, tc.want)
+			require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+			assert.Equal(t, tc.before, memory.position)
+		})
+	}
+}
+
+func TestAMoveWithoutANamedRefusalIsABareRefusal(t *testing.T) {
+	memory := positionMemory{position: ent.VersionPosition{}}
+
+	err := memory.fire(t.Context(), versioneddefinition.Change{Trigger: versioneddefinition.Deactivate})
+
+	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+	for _, refusal := range []error{refusals.NotFound, refusals.Archived, refusals.NothingToPublish, refusals.NothingToRevert, refusals.RevisionChanged} {
+		assert.NotErrorIs(t, err, refusal)
+	}
+}
+
+// A move the table ignores calls no write: the lifecycle decides by that whether the work before
+// the write (Merge, Publishable, Archivable) and the approval after it run at all.
+func TestOnlyAMoveTheTableTakesWrites(t *testing.T) {
+	cases := []struct {
+		name   string
+		before ent.VersionPosition
+		change versioneddefinition.Change
+		writes bool
+	}{
+		{"a publish of what is live and active", ent.VersionPosition{Active: true, LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, false},
+		{"a publish of a draft", ent.VersionPosition{Active: true, LiveID: 1, DraftID: 2}, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, true},
+		{"a publish of an inactive live version", ent.VersionPosition{LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, true},
+		{"an archive of an archived object", ent.VersionPosition{Archived: true, LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Archive}, false},
+		{"an archive of a kept object", ent.VersionPosition{LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Archive}, true},
+		{"an edit", ent.VersionPosition{LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Edit}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			wrote := false
+			machine := versioneddefinition.Machine(tc.before, tc.change, refusals,
+				func(context.Context, ent.VersionPosition) (bool, error) {
+					wrote = true
+					return true, nil
+				})
+
+			err := machine.FireCtx(t.Context(), tc.change.Trigger)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.writes, wrote)
 		})
 	}
 }

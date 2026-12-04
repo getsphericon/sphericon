@@ -62,6 +62,6 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleInactiveID),
 	})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
 }

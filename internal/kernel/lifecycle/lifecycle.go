@@ -1,12 +1,14 @@
 // Package lifecycle is the one way an entity's states are declared (ADR 0046): a thin
 // constructor over github.com/qmuntal/stateless with external storage. The transition table
 // (Configure(...).Permit(...)) stays in the module that owns the entity; this package gives it
-// the storage seam and the single error.
+// the storage seam, the error every refused move carries and the guards that name a refusal.
 //
 // A move fails with ErrInvalidTransition in two cases, and callers handle one: the trigger is
 // not permitted from the state the machine read, or the storage write reports a compare-and-swap
-// miss (the row changed after it was read). A worker treats the error as a stale event and
-// finishes the job without a retry; an API handler answers 409. It is never swallowed.
+// miss (the row changed after it was read). A table built with Refusing wraps the domain refusal
+// of the guard that stopped the move in it (ADR 0208), which a surface answers by its kind; a bare
+// one is a lost race or a move no guard names, which an API handler answers 409. A worker treats
+// either as a stale event and finishes the job without a retry. It is never swallowed.
 //
 // Exit actions carry no side effects. stateless runs them before the write and does not roll
 // them back, so an exit action that sends mail or enqueues a job would do so for a move that

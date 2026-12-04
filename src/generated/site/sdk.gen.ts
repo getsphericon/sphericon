@@ -1879,10 +1879,10 @@ export const siteAutomationsDeactivate = <ThrowOnError extends boolean = false>(
 
 /**
  * Publish an automation: the draft becomes live and the automation active, enrolling contacts;
- * with no draft, the live version is resumed. 422 with neither. 409 when any send step of the version
- * going live sends through an integration that cannot send (disabled, archived, of another
- * channel, or no default for the step's channel): a draft may name such an integration, only
- * publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
+ * with no draft, the live version is resumed. 409 with neither, and 409 when any send step of
+ * the version going live sends through an integration that cannot send (disabled, archived, of
+ * another channel, or no default for the step's channel): a draft may name such an integration,
+ * only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
  * when the version has an email send step and the Workspace has no postal address (ADR 0156).
  */
 export const siteAutomationsPublish = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsPublishData, ThrowOnError>): RequestResult<SiteAutomationsPublishResponses, SiteAutomationsPublishErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsPublishResponses, SiteAutomationsPublishErrors, ThrowOnError>({
@@ -1905,7 +1905,7 @@ export const siteAutomationsPublish = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live, 409 when the automation is archived.
+ * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.
  */
 export const siteAutomationsRevert = <ThrowOnError extends boolean = false>(options: Options<SiteAutomationsRevertData, ThrowOnError>): RequestResult<SiteAutomationsRevertResponses, SiteAutomationsRevertErrors, ThrowOnError> => (options.client ?? client).post<SiteAutomationsRevertResponses, SiteAutomationsRevertErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -4071,7 +4071,7 @@ export const siteRulesDryRun = <ThrowOnError extends boolean = false>(options: O
 });
 
 /**
- * Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with neither draft nor live version.
+ * Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.
  */
 export const siteRulesPublish = <ThrowOnError extends boolean = false>(options: Options<SiteRulesPublishData, ThrowOnError>): RequestResult<SiteRulesPublishResponses, SiteRulesPublishErrors, ThrowOnError> => (options.client ?? client).post<SiteRulesPublishResponses, SiteRulesPublishErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({
@@ -4093,7 +4093,7 @@ export const siteRulesPublish = <ThrowOnError extends boolean = false>(options: 
 });
 
 /**
- * Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+ * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
  */
 export const siteRulesRevert = <ThrowOnError extends boolean = false>(options: Options<SiteRulesRevertData, ThrowOnError>): RequestResult<SiteRulesRevertResponses, SiteRulesRevertErrors, ThrowOnError> => (options.client ?? client).post<SiteRulesRevertResponses, SiteRulesRevertErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

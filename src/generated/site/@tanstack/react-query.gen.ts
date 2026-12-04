@@ -2186,10 +2186,10 @@ export const siteAutomationsPublishMutationKey = (options?: Partial<Options<Site
 
 /**
  * Publish an automation: the draft becomes live and the automation active, enrolling contacts;
- * with no draft, the live version is resumed. 422 with neither. 409 when any send step of the version
- * going live sends through an integration that cannot send (disabled, archived, of another
- * channel, or no default for the step's channel): a draft may name such an integration, only
- * publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
+ * with no draft, the live version is resumed. 409 with neither, and 409 when any send step of
+ * the version going live sends through an integration that cannot send (disabled, archived, of
+ * another channel, or no default for the step's channel): a draft may name such an integration,
+ * only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
  * when the version has an email send step and the Workspace has no postal address (ADR 0156).
  */
 export const siteAutomationsPublishMutation = (options?: Partial<Options<SiteAutomationsPublishData>>): UseMutationOptions<SiteAutomationsPublishResponse, SiteAutomationsPublishError, Options<SiteAutomationsPublishData>> => {
@@ -2210,7 +2210,7 @@ export const siteAutomationsPublishMutation = (options?: Partial<Options<SiteAut
 export const siteAutomationsRevertMutationKey = (options?: Partial<Options<SiteAutomationsRevertData>>) => createMutationKey('siteAutomationsRevert', options, ['Site Automations']);
 
 /**
- * Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live, 409 when the automation is archived.
+ * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.
  */
 export const siteAutomationsRevertMutation = (options?: Partial<Options<SiteAutomationsRevertData>>): UseMutationOptions<SiteAutomationsRevertResponse, SiteAutomationsRevertError, Options<SiteAutomationsRevertData>> => {
   const mutationOptions: UseMutationOptions<SiteAutomationsRevertResponse, SiteAutomationsRevertError, Options<SiteAutomationsRevertData>> = {
@@ -4595,7 +4595,7 @@ export const siteRulesDryRunMutation = (options?: Partial<Options<SiteRulesDryRu
 export const siteRulesPublishMutationKey = (options?: Partial<Options<SiteRulesPublishData>>) => createMutationKey('siteRulesPublish', options, ['Site Rules']);
 
 /**
- * Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with neither draft nor live version.
+ * Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.
  */
 export const siteRulesPublishMutation = (options?: Partial<Options<SiteRulesPublishData>>): UseMutationOptions<SiteRulesPublishResponse, SiteRulesPublishError, Options<SiteRulesPublishData>> => {
   const mutationOptions: UseMutationOptions<SiteRulesPublishResponse, SiteRulesPublishError, Options<SiteRulesPublishData>> = {
@@ -4615,7 +4615,7 @@ export const siteRulesPublishMutation = (options?: Partial<Options<SiteRulesPubl
 export const siteRulesRevertMutationKey = (options?: Partial<Options<SiteRulesRevertData>>) => createMutationKey('siteRulesRevert', options, ['Site Rules']);
 
 /**
- * Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+ * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
  */
 export const siteRulesRevertMutation = (options?: Partial<Options<SiteRulesRevertData>>): UseMutationOptions<SiteRulesRevertResponse, SiteRulesRevertError, Options<SiteRulesRevertData>> => {
   const mutationOptions: UseMutationOptions<SiteRulesRevertResponse, SiteRulesRevertError, Options<SiteRulesRevertData>> = {
