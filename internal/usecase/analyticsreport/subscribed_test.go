@@ -81,19 +81,14 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeries(t *testing.T) 
 	assert.Equal(t, zeros, report.Series)
 }
 
-// The current number is read from Contact state with the dashboard's opt-out predicate, so it is
-// the dashboard's Active figure whatever the series says.
+// The current number is read from Contact state: Tyrell's seven Contacts (contacts.yml,
+// "Eligibility matrix") less the three globally opted out (TyrellMatrixSuppressed,
+// TyrellMatrixUnsubEverything, TyrellMatrixConfirmedSuppressed).
 func TestTheCurrentNumberIsTheContactsThatAreNotGloballyOptedOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.TyrellID)
 
-	overview, err := newReport(env, env.FixturesNow).Overview(ctx, s, analyticsreport.Window7Days)
-	require.NoError(t, err)
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(ctx, s, analyticsreport.Window7Days)
-	require.NoError(t, err)
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.TyrellID), analyticsreport.Window7Days)
 
-	assert.Equal(t, overview.Contacts.Active, report.Current)
-	assert.Equal(t, 3, overview.Contacts.Unsubscribed, "Tyrell holds three globally opted-out Contacts")
-	assert.Positive(t, report.Current)
+	require.NoError(t, err)
+	assert.Equal(t, 4, report.Current)
 }
