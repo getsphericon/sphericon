@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,9 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -101,29 +100,17 @@ func TestAClickBySoftwareAndAClickOfNeitherArePassedOver(t *testing.T) {
 	assert.EqualValues(t, fixtures.OutboundEmporiumSoftwareAutomationID, credit.MessageID)
 }
 
-// A click that names no Outbound message is passed over, whatever it carries, for the one before
-// it: only a click of a message sent can earn a credit.
+// Clicks: the Broadcast 2 days ago, then a day ago a click that names no Outbound message. It is
+// passed over, whatever it carries, for the one before it: only a click of a message sent can earn
+// a credit.
 func TestAClickOfNoMessageIsPassedOver(t *testing.T) {
 	env := testhelper.Setup(t)
-	click := func(ago time.Duration, messageID int64) *events.EmailEngagement {
-		return &events.EmailEngagement{
-			ObservedAt: env.FixturesNow().Add(-ago), Action: systemevent.EmailClicked, WorkspaceID: fixtures.EmporiumID,
-			BroadcastID: fixtures.BroadcastEmporiumID, ContactID: fixtures.ContactClickerNoneID,
-			Email: fixtures.ContactClickerNoneEmail, URL: "https://shop.test/", OutboundMessageID: messageID,
-		}
-	}
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		if err := pub.Publish(t.Context(), click(2*time.Hour, fixtures.OutboundEmporiumClickerNoneID)); err != nil {
-			return err
-		}
-		return pub.Publish(t.Context(), click(time.Hour, 0))
-	}))
 
-	credit := lastClick(t, env, fixtures.ContactClickerNoneID)
+	credit := lastClick(t, env, fixtures.ContactClickerNoMessageID)
 
 	require.NotNil(t, credit)
 	assert.Equal(t, emporiumSale, credit.Source)
-	assert.EqualValues(t, fixtures.OutboundEmporiumClickerNoneID, credit.MessageID, "the click before, which names its message")
+	assert.EqualValues(t, fixtures.OutboundEmporiumNoMessageClickerID, credit.MessageID, "the click before, which names its message")
 }
 
 // Clicks: the Broadcast 6 days ago and a day after the window's end.
@@ -166,17 +153,22 @@ func TestTheLastClickIsTheLastWhateverTheChannel(t *testing.T) {
 // Event log, and the earlier click of the still-tracked Automation message wins.
 func TestAClickOfAMessageWhoseTrackingWasWithdrawnIsPassedOver(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.EmporiumID)
-	withdrawn, err := testhelper.Module[*outboundmessages.Module](env).WithdrawTracking(t.Context(), s, outboundmessages.WithdrawalBatch{
-		Messages: outboundmessage.ID(fixtures.OutboundEmporiumLaterWinsID), Limit: 1,
-	})
-	require.NoError(t, err)
-	require.NotEmpty(t, withdrawn)
+	withdrawTracking(t, env, fixtures.OutboundEmporiumLaterWinsID)
 
 	credit := lastClick(t, env, fixtures.ContactClickerLaterWinsID)
 
 	require.NotNil(t, credit)
 	assert.Equal(t, clicksStep, credit.Source)
+	assert.EqualValues(t, fixtures.OutboundEmporiumLaterWinsAutomationID, credit.MessageID)
+}
+
+// withdrawTracking withdraws the tracking of the Emporium message (ADR 0120).
+func withdrawTracking(t *testing.T, env *testhelper.TestEnv, messageID int64) {
+	t.Helper()
+	taken, err := testhelper.Module[*outboundmessages.Module](env).WithdrawTracking(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
+		outboundmessages.WithdrawalBatch{Messages: outboundmessage.ID(messageID), Limit: 1})
+	require.NoError(t, err)
+	require.Equal(t, []int64{messageID}, lo.Map(taken, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }))
 }
 
 // pruneAutomationMessages deletes Emporium's Automation messages as message retention does (ADR
@@ -187,7 +179,8 @@ func pruneAutomationMessages(t *testing.T, env *testhelper.TestEnv) {
 		Kind: outboundmessage.KindAutomation, Cutoff: env.FixturesNow().Add(1000 * 24 * time.Hour), Limit: 1000,
 	})
 	require.NoError(t, err)
-	require.NotEmpty(t, gone, "the Automation messages are gone")
+	require.Contains(t, lo.Map(gone, func(m *ent.OutboundMessage, _ int) int64 { return m.ID }), int64(fixtures.OutboundEmporiumAutomationClickID),
+		"the clicked Automation message is gone")
 }
 
 // The clicked message is gone, its click is kept, and the click names its version and Step: the
@@ -207,11 +200,7 @@ func TestAClickOfAMessageThatIsGoneStillCreditsItsStep(t *testing.T) {
 // says so, and its click credits nothing.
 func TestAClickOfAMessageWithdrawnBeforeItWentCreditsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.EmporiumID)
-	_, err := testhelper.Module[*outboundmessages.Module](env).WithdrawTracking(t.Context(), s, outboundmessages.WithdrawalBatch{
-		Messages: outboundmessage.ID(fixtures.OutboundEmporiumAutomationClickID), Limit: 1,
-	})
-	require.NoError(t, err)
+	withdrawTracking(t, env, fixtures.OutboundEmporiumAutomationClickID)
 	pruneAutomationMessages(t, env)
 
 	credit := lastClick(t, env, fixtures.ContactClickerAutomationID)

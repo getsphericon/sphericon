@@ -6602,6 +6602,27 @@
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# Clicked the Broadcast 2 days ago, then a day ago a click that names no message.
+- id: 7236
+  contact_id: 7225
+  email: no-message@emporium.test
+  action: email.clicked
+  properties: '{"outboundMessageId":7256,"broadcastId":7201,"url":"https://shop.test/"}'
+  broadcast_id: 7201
+  url: 'https://shop.test/'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7237
+  contact_id: 7225
+  email: no-message@emporium.test
+  action: email.clicked
+  properties: '{"broadcastId":7201,"url":"https://shop.test/"}'
+  broadcast_id: 7201
+  url: 'https://shop.test/'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
 
 # Umbrella's tracking mix Broadcast (broadcasts.yml): a privacy proxy opened its tracked message and,
 # before its tracking was withdrawn, the withdrawn one. Its machine count is over the tracked one

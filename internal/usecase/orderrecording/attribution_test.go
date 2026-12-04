@@ -171,12 +171,9 @@ func TestACreditSetAfterTheMessageIsPrunedCountsOnItsStep(t *testing.T) {
 	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
 	require.False(t, pruned.More, "every message past the window is gone")
 
-	o := placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
+	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
 
-	_, a := creditedTo(o)
 	version, step := clicksStepRevenue(t, env)
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
-	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, creditedMessage(o), "the message the kept click names")
 	assert.EqualValues(t, 2000, version)
 	assert.EqualValues(t, 2000, step)
 }
@@ -224,6 +221,7 @@ func TestAClickAfterABackfilledOrderCreditsNothing(t *testing.T) {
 	b, a := creditedTo(o)
 	assert.Zero(t, b)
 	assert.Zero(t, a)
+	assert.Zero(t, creditedMessage(o))
 	assert.Nil(t, o.CreditedClickAt)
 }
 

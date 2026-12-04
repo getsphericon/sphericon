@@ -1821,6 +1821,14 @@
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Clicked the Broadcast 2 days ago, then a day ago a click that names no message.
+- id: 7225 # fixture: ContactClickerNoMessage
+  source: manual
+  revision: 1
+  email: no-message@emporium.test
+  workspace_id: 76
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 
 # Duff (workspace 94): the Contacts its site lists filter. Three by Tag and country (the filter test
 # narrows to @filter.test).

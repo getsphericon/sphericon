@@ -1419,6 +1419,10 @@ const (
 	ContactClickerLaterWinsEmail = "later@emporium.test"
 	// ContactClickerLaterWinsID is from fixtures/contacts.
 	ContactClickerLaterWinsID = 7212
+	// ContactClickerNoMessageEmail is from fixtures/contacts.
+	ContactClickerNoMessageEmail = "no-message@emporium.test"
+	// ContactClickerNoMessageID is from fixtures/contacts.
+	ContactClickerNoMessageID = 7225
 	// ContactClickerNoneEmail is from fixtures/contacts.
 	ContactClickerNoneEmail = "none@emporium.test"
 	// ContactClickerNoneID is from fixtures/contacts.
@@ -3391,10 +3395,18 @@ const (
 	OutboundEmporiumEmailBeforeTelegramMachineDestination = "tg-machine@emporium.test"
 	// OutboundEmporiumEmailBeforeTelegramMachineID is from fixtures/outbound_messages.
 	OutboundEmporiumEmailBeforeTelegramMachineID = 7221
+	// OutboundEmporiumLaterWinsAutomationDestination is from fixtures/outbound_messages.
+	OutboundEmporiumLaterWinsAutomationDestination = "later@emporium.test"
+	// OutboundEmporiumLaterWinsAutomationID is from fixtures/outbound_messages.
+	OutboundEmporiumLaterWinsAutomationID = 7242
 	// OutboundEmporiumLaterWinsDestination is from fixtures/outbound_messages.
 	OutboundEmporiumLaterWinsDestination = "later@emporium.test"
 	// OutboundEmporiumLaterWinsID is from fixtures/outbound_messages.
 	OutboundEmporiumLaterWinsID = 7212
+	// OutboundEmporiumNoMessageClickerDestination is from fixtures/outbound_messages.
+	OutboundEmporiumNoMessageClickerDestination = "no-message@emporium.test"
+	// OutboundEmporiumNoMessageClickerID is from fixtures/outbound_messages.
+	OutboundEmporiumNoMessageClickerID = 7256
 	// OutboundEmporiumPrunedDestination is from fixtures/outbound_messages.
 	OutboundEmporiumPrunedDestination = "pruned@emporium.test"
 	// OutboundEmporiumPrunedID is from fixtures/outbound_messages.
