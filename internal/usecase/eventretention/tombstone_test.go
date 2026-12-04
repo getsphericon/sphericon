@@ -8,15 +8,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -55,16 +54,16 @@ func orderOfLaterWins(t *testing.T, env *testhelper.TestEnv, id string, at time.
 
 func TestAWithdrawnMessagesTombstoneOutlivesItAndEndsWithEventRetention(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
-	env := setupRetaining(t, day, testhelper.WithClock(clock.Now))
+	// Messages are kept a day too: Emporium's are two days old and more in the fixtures.
+	env := setupRetaining(t, day, testhelper.WithClock(clock.Now),
+		testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = day }))
 	s := env.DB.Scoped(fixtures.EmporiumID)
 	// The default withdraws the later Broadcast email, whose click is the Contact's latest.
 	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), s, trackingwithdrawal.Ungranted{
 		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
 	})
 	require.NoError(t, err)
-	messages := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), day,
-		drain.Size, func() time.Time { return time.Now().Add(1000 * day) })
-	gone, err := messages.Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
+	gone, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
 	require.NoError(t, err)
 	require.NotZero(t, gone.Broadcast, "the withdrawn email is gone")
 	before := emporiumClicksRevenue(t, env)

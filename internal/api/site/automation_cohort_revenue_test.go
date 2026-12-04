@@ -143,7 +143,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testi
 // (ADR 0191): Dot's 30.00 over Cyd's and Dot's two texts, Bea's credit leaving with her text, while
 // the week's revenue keeps her Order.
 func TestACreditLeavesItsPeriodWithTheTextRetentionDeletes(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetainingAnHour(t)
 	env.LacunaTwilio(t)
 	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
@@ -152,8 +152,8 @@ func TestACreditLeavesItsPeriodWithTheTextRetentionDeletes(t *testing.T) {
 	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaDotPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "Order Completed", shopOrder("D-1", "30.00", "USD"))
-	later := time.Now().Add(500 * 24 * time.Hour)
-	pruned := pruneLacuna(t, env, later, later.Sub(between))
+	clock.Set(between.Add(time.Hour))
+	pruned := pruneLacuna(t, env).Automation
 
 	got := lacunaCartWeeks(t, env)
 

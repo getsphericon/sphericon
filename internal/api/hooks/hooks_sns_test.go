@@ -17,15 +17,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
@@ -361,22 +360,30 @@ func TestErasureForgetsATestSendReceiptEvenWithoutAContact(t *testing.T) {
 }
 
 func TestMessageRetentionExpiresTestSendReceipts(t *testing.T) {
-	env, _ := setupPreviewHooks(t)
-	sendSESPreview(t, env, "preview@example.com")
 	const window = 400 * 24 * time.Hour
+	env, clock := setupPreviewHooks(t, testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = window }))
+	sendSESPreview(t, env, "preview@example.com")
+	ctx := t.Context()
 	ref := outboundmessages.EmailCallbackReference{IntegrationID: fixtures.IntegrationAcmeSesID, Address: "preview@example.com", MessageID: "<test-1@sphericon.test>"}
-	for _, tc := range []struct {
-		age  time.Duration
-		want outboundmessages.TestSendMatch
-	}{{window - time.Hour, outboundmessages.ConfirmedTestSend}, {window + time.Hour, outboundmessages.NoTestSend}} {
-		now := env.FixturesNow().Add(tc.age)
-		u := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), window, drain.Size, func() time.Time { return now })
-		_, err := u.Prune(t.Context(), fixtures.AcmeID, messageretention.Budget)
-		require.NoError(t, err)
-		match, err := testhelper.Module[*outboundmessages.Module](env).MatchTestSend(t.Context(), env.DB.Scoped(fixtures.AcmeID), ref)
-		require.NoError(t, err)
-		assert.Equal(t, tc.want, match)
-	}
+	retention := testhelper.Module[*messageretention.UseCase](env)
+	outbound := testhelper.Module[*outboundmessages.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+
+	clock.Advance(window - time.Hour)
+	inside, err := retention.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
+	require.NoError(t, err)
+	insideMatch, err := outbound.MatchTestSend(ctx, s, ref)
+	require.NoError(t, err)
+	clock.Advance(2 * time.Hour)
+	past, err := retention.Prune(ctx, fixtures.AcmeID, messageretention.Budget)
+	require.NoError(t, err)
+	pastMatch, err := outbound.MatchTestSend(ctx, s, ref)
+	require.NoError(t, err)
+
+	assert.Equal(t, 1, inside.TestReceipts, "Acme's fixture receipt, a day older, is past the window first")
+	assert.Equal(t, outboundmessages.ConfirmedTestSend, insideMatch)
+	assert.Equal(t, 1, past.TestReceipts, "the receipt is deleted past the window")
+	assert.Equal(t, outboundmessages.NoTestSend, pastMatch)
 }
 
 func TestSESReceiptsPreserveLinkedDeliveriesAndImmediateSuppressions(t *testing.T) {
