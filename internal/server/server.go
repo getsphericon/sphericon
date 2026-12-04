@@ -155,12 +155,14 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// Order (ADR 0025): recoverer, requestID, access log, CORS, client address, rate limit,
 	// timeout. The access log sees the status every inner layer produced, including the
 	// timeout's; CORS precedes the limiter so a 429 still reaches the browser; guard
-	// sits inside CORS so preflights are answered before the check.
+	// sits inside CORS so preflights are answered before the check. The instrumentation
+	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
 	outer := chi.Middlewares{recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{problem.DevDebug}, outer...)
 	}
+	outer = append(chi.Middlewares{instrument(cfg.AppURL, true)}, outer...)
 	if cfg.MigratesFromThePage() && !cfg.AutoMigrate {
 		// Development only (ADR 0033): a database that is behind, because the process started on
 		// it or because it was reset under the running process, is named, with the error page's
@@ -260,8 +262,8 @@ type ServiceSurface interface {
 
 // NewInternal builds the handler of the internal listener (ADR 0026): the service
 // endpoints under /service and nothing else, behind the middleware the public server
-// uses where it applies (recoverer, request id, client address, rate limit, timeout,
-// body limit). The edge's on-demand TLS question (paths.TLSAsk, ADR 0038) is core and
+// uses where it applies (instrumentation, recoverer, request id, client address, rate limit,
+// timeout, body limit). The edge's on-demand TLS question (paths.TLSAsk, ADR 0038) is core and
 // always served (tlsAsk, internal/api/tlsask); the service endpoints exist only with a surface, so
 // a nil one (no `staff` license) leaves /service unrouted (404). limiter is the one the public
 // server uses.
@@ -275,7 +277,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		}
 		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
 	}
-	return chi.Chain(recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits), noNUL).Handler(mux), nil
+	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits), noNUL).Handler(mux), nil
 }
 
 // --- cross-cutting net/http middleware ---

@@ -11,8 +11,9 @@
 // at boot, so every already-instrumented subsystem picks them up without being
 // threaded a provider. In particular the ogen-generated HTTP servers fall back
 // to otel.GetTracerProvider()/GetMeterProvider() (see gen/*/oas_cfg_gen.go), so
-// all three API surfaces (site/external/collect) get request spans + HTTP
-// metrics from the globals alone.
+// every API surface gets a span and ogen.server.* metrics per operation from the
+// globals alone, and the listeners' outermost layer (internal/server, instrument)
+// a span and http.server.request.duration for every request, an API's or not.
 //
 // Metrics are also exposed as a Prometheus /metrics endpoint (pull), served only
 // by the opt-in listener on SPHERICON_METRICS_ADDR (see MetricsServer, ADR 0018), never on
