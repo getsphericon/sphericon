@@ -15,6 +15,8 @@ import {
   handleSiteContactsUpdate,
   handleSiteTagsList,
 } from '../../generated/site/msw.gen.ts'
+import type { SiteContactResource, SiteUpdateContactInput } from '../../generated/site/types.gen.ts'
+import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -22,6 +24,7 @@ import { page, TIMESTAMPS, testId, NO_CONTACT_FIELDS } from '../../test/payloads
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactCreateModal, ContactEditPage } from './resource.tsx'
@@ -171,7 +174,7 @@ test('a refused email address shows under its field and the modal stays open', a
 const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: '101', contactId: testId(7) })
 const DETAIL_REQUEST = `GET /site/workspaces/101/contacts/${testId(7)}`
 
-const LOADED_CONTACT = {
+const LOADED_CONTACT: SiteContactResource = {
   ...NO_CONTACT_FIELDS,
   ...TIMESTAMPS,
   id: testId(7),
@@ -188,19 +191,56 @@ function DetailProbe() {
   return null
 }
 
+// The Contact the mocked server keeps: a read serves what the last update stored, and an update
+// records its body in `bodies` and stores `saved` of it, which it answers with. Both are resolvers.
+function contactServer(
+  bodies: unknown[],
+  saved: (body: SiteUpdateContactInput) => SiteContactResource = (body) => ({
+    ...LOADED_CONTACT,
+    ...body,
+  }),
+) {
+  const stored = { current: LOADED_CONTACT }
+  return {
+    get: () => HttpResponse.json(stored.current),
+    update: async ({ request }: { request: Request }) => {
+      const body = zSiteUpdateContactInput.parse(await request.json())
+      bodies.push(body)
+      stored.current = saved(body)
+      return HttpResponse.json(stored.current)
+    },
+  }
+}
+
+// The edit form's values of LOADED_CONTACT: its body when nothing is changed, with no revision.
+const LOADED_BODY = {
+  email: 'ada@example.com',
+  phone: '',
+  firstName: 'Ada',
+  lastName: '',
+  timeZone: null,
+  country: null,
+  locale: '',
+  birthday: null,
+  city: '',
+  avatar: '',
+  tags: ['vip'],
+}
+
 test('editing shows the loaded values; a cleared field is sent as an empty text', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []
   const detailRequests: string[] = []
+  const server = contactServer(bodies)
   worker.use(
-    handleSiteContactsUpdate(recording(bodies, { ...LOADED_CONTACT, firstName: '', revision: 2 })),
+    handleSiteContactsUpdate(server.update),
     handleSiteContactsList(({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
     handleSiteContactsGet(({ request }) => {
       detailRequests.push(requestTarget(request))
-      return HttpResponse.json(LOADED_CONTACT)
+      return server.get()
     }),
   )
 
@@ -218,39 +258,40 @@ test('editing shows the loaded values; a cleared field is sent as an empty text'
   await expect.element(screen.getByLabelText('Phone')).toHaveValue('')
 
   await screen.getByLabelText('First name').fill('')
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ ...LOADED_BODY, firstName: '' }])
+  await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
+  await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
+  await expect.element(screen.getByLabelText('First name')).toHaveValue('')
+})
+
+test('a second Save sends the saved values with the new change, and neither names a revision', async () => {
+  const bodies: unknown[] = []
+  const server = contactServer(bodies, (body) => ({ ...LOADED_CONTACT, ...body, revision: 2 }))
+  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+
+  await screen.getByLabelText('First name').fill('Grace')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
+  await screen.getByLabelText('City').fill('London')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
     .toEqual([
-      {
-        revision: 1,
-        email: 'ada@example.com',
-        phone: '',
-        firstName: '',
-        lastName: '',
-        timeZone: null,
-        country: null,
-        locale: '',
-        birthday: null,
-        city: '',
-        avatar: '',
-        tags: ['vip'],
-      },
+      { ...LOADED_BODY, firstName: 'Grace' },
+      { ...LOADED_BODY, firstName: 'Grace', city: 'London' },
     ])
-  await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
-  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
-  await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 test('clearing the last Tag submits an empty collection and shows the normalized saved contact', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    handleSiteContactsGet({ body: LOADED_CONTACT }),
-    handleSiteContactsUpdate(
-      recording(bodies, { ...LOADED_CONTACT, firstName: 'Grace', tags: [] }),
-    ),
-  )
+  const server = contactServer(bodies, () => ({ ...LOADED_CONTACT, firstName: 'Grace', tags: [] }))
+  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('First name')).toHaveValue('Ada')
   await screen.getByRole('combobox', { name: 'Tags' }).click()
@@ -261,6 +302,79 @@ test('clearing the last Tag submits an empty collection and shows the normalized
   // The text goes as typed; the server trims it.
   await expect.poll(() => bodies).toMatchObject([{ firstName: ' grace ', tags: [] }])
   await expect.element(screen.getByLabelText('First name')).toHaveValue('Grace')
+})
+
+test('a refused field shows under it, and a second Save sends the same values again', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteContactsGet({ body: LOADED_CONTACT }),
+    handleSiteContactsUpdate(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(422, { title: 'Unprocessable', errors: { email: ['Address taken'] } })
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Email').fill('grace@example.com')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(screen.getByText('Address taken')).toBeVisible()
+  await expect.element(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(screen.getByText('Failed to save contact')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  const sent = { ...LOADED_BODY, email: 'grace@example.com' }
+  await expect.poll(() => bodies).toEqual([sent, sent])
+})
+
+test('the form is disabled while its Save is pending', async () => {
+  const gate = requestGate()
+  const bodies: unknown[] = []
+  const server = contactServer(bodies)
+  worker.use(
+    handleSiteContactsGet(server.get),
+    handleSiteContactsUpdate(async (info) => {
+      await gate.hold()
+      return server.update(info)
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('First name').fill('Grace')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await gate.received
+
+  await expect.element(screen.getByLabelText('First name')).toBeDisabled()
+  await expect.element(screen.getByRole('combobox', { name: 'Tags' })).toBeDisabled()
+  gate.release()
+
+  await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
+  await expect.element(screen.getByLabelText('First name')).toBeEnabled()
+})
+
+test('leaving with changes asks, and not once they are typed back', async () => {
+  worker.use(handleSiteContactsGet({ body: LOADED_CONTACT }))
+  const { screen, router } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('First name').fill('Grace')
+  await screen.getByRole('link', { name: 'Cancel' }).click()
+
+  await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Keep editing' }).click()
+  await screen.getByLabelText('First name').fill('Ada')
+  await screen.getByRole('link', { name: 'Cancel' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts')
+})
+
+test('after a Save, leaving asks nothing', async () => {
+  const server = contactServer([])
+  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  const { screen, router } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('First name').fill('Grace')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.element(screen.getByText('Contact updated')).toBeInTheDocument()
+
+  await screen.getByRole('link', { name: 'Cancel' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts')
 })
 
 test('editing shows no form while the contact loads, then the loaded values', async () => {

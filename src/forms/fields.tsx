@@ -1,0 +1,135 @@
+import { Checkbox, NumberInput, Select, Switch, TagsInput, TextInput } from '@mantine/core'
+import type {
+  CheckboxProps,
+  NumberInputProps,
+  SelectProps,
+  SwitchProps,
+  TagsInputProps,
+  TextInputProps,
+} from '@mantine/core'
+import { DateInput } from '@mantine/dates'
+import type { DateInputProps } from '@mantine/dates'
+import { useSelector } from '@tanstack/react-form'
+
+import { numberOrNull, shownError } from './fieldState.ts'
+import { useFieldContext } from './formContext.ts'
+
+// The Mantine inputs bound to a field of a TanStack form (ADR 0205), so that a page names a field
+// and its label and wires nothing else. Each takes its value, its change, its blur and its error
+// from the field of the `form.AppField` it is rendered in, and every other prop as Mantine has it.
+// None takes a pending state: a form blocked by its Save is a `<fieldset disabled>` (Mantine
+// `Fieldset`) around it, which disables every input inside.
+type Bound<TProps> = Omit<
+  TProps,
+  'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'error' | 'name'
+>
+
+// The field of the enclosing `form.AppField` and the error it shows (fieldState.ts). The field is
+// read as the library's examples read it (`field.state`), which re-renders on each of its changes;
+// whether a submit was tried is the form's, read from its store by a selector, since a component
+// that reads `form.state` alone is not re-rendered by it.
+function useBoundField<TValue>() {
+  const field = useFieldContext<TValue>()
+  const submitted = useSelector(field.form.store, (state) => state.submissionAttempts > 0)
+  return { field, error: shownError(field.state.meta, submitted) }
+}
+
+export function TextField(props: Bound<TextInputProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <TextInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+export function SelectField(props: Bound<SelectProps>) {
+  const { field, error } = useBoundField<string | null>()
+  return (
+    <Select
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+export function TagsField(props: Bound<TagsInputProps>) {
+  const { field, error } = useBoundField<string[]>()
+  return (
+    <TagsInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// A calendar date as the contract writes it (`YYYY-MM-DD`), or null while none is picked.
+export function DateField(props: Bound<DateInputProps>) {
+  const { field, error } = useBoundField<string | null>()
+  return (
+    <DateInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// A number, or null while the input is blank (numberOrNull); Mantine shows null as ''.
+export function NumberField(props: Bound<NumberInputProps>) {
+  const { field, error } = useBoundField<number | null>()
+  return (
+    <NumberInput
+      {...props}
+      name={field.name}
+      value={field.state.value ?? ''}
+      onChange={(value) => field.handleChange(numberOrNull(value))}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+export function SwitchField(props: Bound<Omit<SwitchProps, 'checked'>>) {
+  const { field, error } = useBoundField<boolean>()
+  return (
+    <Switch
+      {...props}
+      name={field.name}
+      checked={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.checked)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+export function CheckboxField(props: Bound<Omit<CheckboxProps, 'checked'>>) {
+  const { field, error } = useBoundField<boolean>()
+  return (
+    <Checkbox
+      {...props}
+      name={field.name}
+      checked={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.checked)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
