@@ -27,10 +27,10 @@ func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testi
 
 	first, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{Before: now, Limit: 1, Batches: 1})
 	require.NoError(t, err)
-	usage, captured := trackedOf(t, s, fixtures.OutboundMessageGlobexUsageID), trackedOf(t, s, fixtures.OutboundMessageGlobexAutomationCapturedID)
+	usage, captured := stillTracked(t, s, fixtures.OutboundMessageGlobexUsageID), stillTracked(t, s, fixtures.OutboundMessageGlobexAutomationCapturedID)
 	rest, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{Before: now, After: first.Last, Limit: 1, Batches: 100})
 	require.NoError(t, err)
-	capturedAfterRest := trackedOf(t, s, fixtures.OutboundMessageGlobexAutomationCapturedID)
+	capturedAfterRest := stillTracked(t, s, fixtures.OutboundMessageGlobexAutomationCapturedID)
 
 	assert.Equal(t, trackingwithdrawal.Progress{Last: fixtures.OutboundMessageGlobexUsageID, More: true}, first,
 		"one batch of one message stops at the usage message and says more are left")
@@ -40,10 +40,30 @@ func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testi
 	assert.False(t, capturedAfterRest, "the next run withdrew the rest")
 }
 
-// trackedOf is whether the Outbound message is still tracked.
-func trackedOf(t *testing.T, s *ent.Scoped, id int64) bool {
+// stillTracked is whether the Outbound message is still tracked.
+func stillTracked(t *testing.T, s *ent.Scoped, id int64) bool {
 	t.Helper()
 	msg, err := s.OutboundMessage().Get(t.Context(), id)
 	require.NoError(t, err)
 	return outboundmessages.IsTracked(msg)
+}
+
+// A run starts after the cursor it is given: Globex's usage message, the lower id, is left tracked
+// when the run starts after it, and the captured send after it is withdrawn.
+func TestTheWithdrawalByTheDefaultStartsAfterItsCursor(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	u := testhelper.Module[*trackingwithdrawal.UseCase](env)
+	s := env.DB.Scoped(fixtures.GlobexID)
+
+	progress, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{
+		Before: time.Now(), After: fixtures.OutboundMessageGlobexUsageID, Limit: 10, Batches: 1,
+	})
+	require.NoError(t, err)
+	usage := stillTracked(t, s, fixtures.OutboundMessageGlobexUsageID)
+	captured := stillTracked(t, s, fixtures.OutboundMessageGlobexAutomationCapturedID)
+
+	assert.Equal(t, trackingwithdrawal.Progress{Last: fixtures.OutboundMessageGlobexAutomationCapturedID, More: false}, progress)
+	assert.True(t, usage, "the message before the cursor is not reached")
+	assert.False(t, captured, "the message after the cursor is withdrawn")
 }

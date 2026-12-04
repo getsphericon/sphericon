@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -119,7 +118,7 @@ func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 	var sole *users.DeletionRefusedError
 	require.ErrorAs(t, errs["owen"], &sole)
 	assert.Equal(t, fixtures.InitechName, sole.Workspaces[0].Name)
-	left, err := initech.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Only(ctx)
+	left, err := initech.Membership().Query().Where(memberships.OwnerRole()).Only(ctx)
 	require.NoError(t, err, "one owner is left")
 	assert.Equal(t, int64(fixtures.InitechCoOwnerOwenID), left.UserID, "the owner whose deletion was refused")
 }

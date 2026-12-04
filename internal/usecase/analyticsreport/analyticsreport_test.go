@@ -196,7 +196,7 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 
 // A Contact counts as unsubscribed when its address is suppressed or opted out of everything
 // (eligibility.GloballyOptedOut): Initech's Erin is suppressed after a bounce, while Globex's Pat
-// opted out of Broadcasts only and is still active.
+// opted out of Broadcasts only, and its Suppression is of another address, so Pat is still active.
 func TestContactsSplitByTheGlobalOptOutPredicate(t *testing.T) {
 	env := testhelper.Setup(t)
 	initech := overviewIn(t, env, fixtures.InitechID, analyticsreport.Window30Days)
