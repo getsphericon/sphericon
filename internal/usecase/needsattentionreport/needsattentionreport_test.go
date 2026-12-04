@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
+	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -200,6 +201,55 @@ func TestABroadcastThatFailedLongAgoIsNoItemAfterAnEdit(t *testing.T) {
 
 	_, failed := itemAbout(items, needsattentionreport.KindBroadcastFailed, fixtures.BroadcastFailedID)
 	assert.False(t, failed, "a rename does not bring back a failure of eight days ago")
+}
+
+// Within a severity the older problem comes first, whichever reader found it, and one with no start
+// last.
+// Fixtures: Acme's Webhook endpoint WebhookCodebasicsDisabled disabled itself three days ago and
+// WebhookCodebasicsGone five hours ago; its failed Broadcast is set to have failed a day ago, after
+// the first and before the second, and its verified Sending domain to have lost its DMARC record,
+// a notice with no start.
+func TestNoticesComeOldestFirstAndOneWithNoStartLast(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	require.NoError(t, acme.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).
+		SetFailedAt(env.FixturesNow().AddDate(0, 0, -1)).Exec(t.Context()))
+	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
+
+	items := itemsOf(t, env, fixtures.AcmeID)
+
+	type about struct {
+		Kind needsattentionreport.Kind
+		ID   int64
+	}
+	notices := lo.FilterMap(items, func(i needsattentionreport.Item, _ int) (about, bool) {
+		return about{i.Kind, lo.FromPtr(i.Subject).ID}, i.Severity == needsattentionreport.SeverityNotice
+	})
+	assert.Equal(t, []about{
+		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsDisabledID},
+		{needsattentionreport.KindBroadcastFailed, fixtures.BroadcastFailedID},
+		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsGoneID},
+		{needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID},
+	}, notices)
+}
+
+// A blocked problem with a start comes before one with none, though its reader yields it later.
+// Fixtures: Meridian's default Integration is set to be stopped by its provider, which records no
+// start, and its relay, read after it, to have had its credentials refused an hour ago.
+func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianDefaultID)).
+		SetProviderEnforcement(providers.EnforcementShutdown).Exec(ctx))
+	require.NoError(t, env.DB.IntegrationProviderState.Update().Where(integrationproviderstate.IntegrationID(fixtures.IntegrationMeridianRelayID)).
+		SetProviderRefusedAt(env.FixturesNow().Add(-time.Hour)).Exec(ctx))
+
+	items := itemsOf(t, env, fixtures.MeridianID)
+
+	first, ok := lo.Find(items, func(i needsattentionreport.Item) bool { return i.Severity == needsattentionreport.SeverityBlocked })
+	require.True(t, ok)
+	assert.Equal(t, needsattentionreport.KindIntegrationProviderRefused, first.Kind)
+	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationMeridianRelayID, Name: fixtures.IntegrationMeridianRelayName}, first.Subject)
 }
 
 // A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012): a

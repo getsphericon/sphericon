@@ -1881,6 +1881,10 @@ const (
 	EmporiumID = 76
 	// EmporiumName is from fixtures/workspaces.
 	EmporiumName = "Emporium"
+	// EventAcmeReportViewNewestAction is from fixtures/events.
+	EventAcmeReportViewNewestAction = "report_view"
+	// EventAcmeReportViewNewestID is from fixtures/events.
+	EventAcmeReportViewNewestID = 5602
 	// EventAnonymousFirstAction is from fixtures/events.
 	EventAnonymousFirstAction = "page_view"
 	// EventAnonymousFirstID is from fixtures/events.

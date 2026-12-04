@@ -5891,7 +5891,7 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
-- id: 5602
+- id: 5602 # fixture: EventAcmeReportViewNewest
   contact_id: 100
   action: report_view
   workspace_id: 1
