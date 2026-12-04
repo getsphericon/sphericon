@@ -1,16 +1,22 @@
 package sendingdomains_test
 
 import (
+	"errors"
+	"net"
 	"testing"
 	"time"
 
+	"github.com/foxcpp/go-mockdns"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -50,4 +56,63 @@ func TestOnlyALookedUpVerifiedKeptDomainIsJudgedBulkReady(t *testing.T) {
 	judged := notBulkReady(t, env, fixtures.MeridianID)
 
 	assert.Empty(t, judged)
+}
+
+// Globex has one SES Integration, one SMTP relay and a Test inbox. Only the SES Integration's
+// envelope can be broken: by SES's failure of its custom MAIL FROM, or by a confirmed absence of its
+// MX or SPF record, until its next healthy check. A record whose lookup failed, SES's own MAIL FROM
+// and an identity SES does not let be read break nothing.
+func TestRecheckTracksBrokenEnvelopes(t *testing.T) {
+	const host = "bounce.mail.globex.test"
+	mx := []net.MX{{Pref: 10, Host: "feedback-smtp.eu-west-1.amazonses.com."}}
+	spf := []string{"v=spf1 include:amazonses.com ~all"}
+	healthy := mockdns.Zone{MX: mx, TXT: spf}
+	dns := mockdns.Resolver{Zones: map[string]mockdns.Zone{}}
+	env := testhelper.Setup(t, testhelper.WithTXTLookup(dns.LookupTXT), testhelper.WithMXLookup(dns.LookupMX))
+	s := env.DB.Scoped(fixtures.GlobexID)
+	domains := testhelper.Module[*sendingdomains.Module](env)
+	recheck := func(t *testing.T) []sendingdomains.BrokenEnvelope {
+		t.Helper()
+		require.NoError(t, domains.Recheck(t.Context(), s, fixtures.SendingDomainGlobexID))
+		broken, err := domains.BrokenEnvelopes(t.Context(), s)
+		require.NoError(t, err)
+		return broken
+	}
+	envelope := env.DB.SendingDomainEnvelope.Query().
+		Where(sendingdomainenvelope.SendingDomainID(fixtures.SendingDomainGlobexID), sendingdomainenvelope.IntegrationID(fixtures.IntegrationGlobexSesNoTopicID)).
+		OnlyX(t.Context())
+	for _, tc := range []struct {
+		name     string
+		status   providers.MailFromStatus
+		behavior providers.MXFailureBehavior
+		records  mockdns.Zone
+	}{
+		{"missing MX", providers.MailFromSuccess, providers.MXFailureFallBack, mockdns.Zone{TXT: spf}},
+		{"missing SPF", providers.MailFromSuccess, providers.MXFailureFallBack, mockdns.Zone{MX: mx}},
+		{"SES failed", providers.MailFromFailed, providers.MXFailureReject, healthy},
+		{"SES temporary failure", providers.MailFromTemporaryFailure, providers.MXFailureFallBack, healthy},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dns.Zones[host+"."] = tc.records
+			env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: tc.status, OnMXFailure: tc.behavior})
+			broken := recheck(t)
+			assert.Equal(t, []sendingdomains.BrokenEnvelope{{
+				ID: envelope.ID, MailFromDomain: host, IntegrationName: fixtures.IntegrationGlobexSesNoTopicName, OnMXFailure: tc.behavior,
+			}}, broken, "the envelope of the Globex SES Integration")
+			dns.Zones[host+"."] = healthy
+			env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: providers.MailFromSuccess, OnMXFailure: tc.behavior})
+			healed := recheck(t)
+			assert.Empty(t, healed)
+		})
+	}
+	dns.Zones[host+"."] = mockdns.Zone{Err: errors.New("DNS unavailable")}
+	env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{Domain: host, Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureReject})
+	unavailable := recheck(t)
+	assert.Empty(t, unavailable, "a DNS failure leaves record presence unknown")
+	env.SES.SetMailFrom(fixtures.SendingDomainGlobexDomain, messaging.MailFrom{})
+	providerDefault := recheck(t)
+	assert.Empty(t, providerDefault, "the provider default is not broken")
+	env.SES.SetMailFromErr(errors.New("access denied"))
+	unreadable := recheck(t)
+	assert.Empty(t, unreadable, "an unreadable identity is not broken")
 }

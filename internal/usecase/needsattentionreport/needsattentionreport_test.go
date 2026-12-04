@@ -252,25 +252,21 @@ func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 	assert.Equal(t, &needsattentionreport.Subject{Type: needsattentionreport.ObjectIntegration, ID: fixtures.IntegrationMeridianRelayID, Name: fixtures.IntegrationMeridianRelayName}, first.Subject)
 }
 
-// A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012): a
-// notice that names it, until a lookup finds the record. Fixtures: mail.acme.com is verified and its
-// last lookup found a record.
-func TestAVerifiedDomainWithoutADMARCRecordIsANoticeUntilOneIsFound(t *testing.T) {
+// A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012), which
+// the sendingdomains module tests (NotBulkReady): a notice that names it. Fixtures: mail.acme.com is
+// verified and its last lookup found a record.
+func TestAVerifiedDomainWithoutADMARCRecordIsANotice(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
-	missing := itemsOf(t, env, fixtures.AcmeID)
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).SetDmarcFoundAt(time.Now()).Exec(t.Context()))
 
-	found := itemsOf(t, env, fixtures.AcmeID)
+	items := itemsOf(t, env, fixtures.AcmeID)
 
-	notice, ok := itemAbout(missing, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
+	notice, ok := itemAbout(items, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
 	require.True(t, ok)
 	assert.Equal(t, needsattentionreport.SeverityNotice, notice.Severity)
 	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, notice.Subject.Name)
 	assert.Nil(t, notice.Since)
-	_, still := itemAbout(found, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
-	assert.False(t, still)
 }
 
 // Acme has email Integrations: while its postal address is empty its marketing email cannot be
