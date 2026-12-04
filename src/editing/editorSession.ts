@@ -85,14 +85,23 @@ export interface EditorHandle<TContent> {
 }
 
 // What the page does on an operation's outcome, run once the write is acknowledged or refused.
-// Invalidation starts after the acknowledgement and is never part of the pending operation. The
-// cache's two, `store` and `invalidate`, belong to the write and run even after the editor closed;
+// Invalidation starts after the acknowledgement or the refusal, as after any write of the app
+// (src/queryClient.ts), and is never part of the pending operation. The cache's two, `store` and `invalidate`, belong to the write and run even after the editor closed;
 // the others only while it is open.
 export interface EditorEffects<TResource, TOperation extends string> {
   store: (resource: TResource) => void
   accepted: (operation: TOperation | 'SAVE') => void
   failed: (operation: TOperation | 'SAVE', error: unknown) => void
   invalidate: () => void
+}
+
+// refused passes a refused write on, once the queries are read again: the next attempt is made on
+// what is stored.
+function refused(effects: { invalidate: () => void } | undefined) {
+  return (error: unknown): never => {
+    effects?.invalidate()
+    throw error
+  }
 }
 
 // ADR 0065 for a resource with a draft above a live version (Automation, Rule).
@@ -211,7 +220,9 @@ export function defineEditorSession<
             effects: EditorEffects<TResource, TOperation> | undefined
           }
         }) => {
-          const resource = await adapter.save({ subject, submission, revision })
+          const resource = await adapter
+            .save({ subject, submission, revision })
+            .catch(refused(effects))
           effects?.store(resource)
           effects?.invalidate()
           return adapter.acknowledge(submission, resource)
@@ -229,11 +240,9 @@ export function defineEditorSession<
             effects: EditorEffects<TResource, TOperation> | undefined
           }
         }) => {
-          const resource = await adapter.operations[operation].request({
-            subject,
-            input,
-            revision,
-          })
+          const resource = await adapter.operations[operation]
+            .request({ subject, input, revision })
+            .catch(refused(effects))
           effects?.store(resource)
           effects?.invalidate()
           return resource

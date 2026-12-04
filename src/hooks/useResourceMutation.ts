@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -7,8 +7,9 @@ import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 
 // Options layered on top of a generated mutation: the toasts every CRUD mutation of this app shows
-// on success and on failure collapse into declarative fields. What a success changed is read
-// again by the QueryClient (src/queryClient.ts), which invalidates every query.
+// on success and on failure collapse into declarative fields. What a write changed, or what a
+// refused one found stored, is read again by the QueryClient (src/queryClient.ts), which invalidates
+// every query either way.
 export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // The generated react-query mutation, e.g. siteTemplatesCreateMutation().
   mutation: UseMutationOptions<TData, TError, TVars, TCtx>
@@ -23,10 +24,6 @@ export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // Message shown instead of the API detail when the API answers 403 (the action
   // is role-gated and the caller lacks the role) — localized, unlike the detail.
   forbiddenMessage?: string
-  // A refused write still reads its data again: the queries a success refreshes are refreshed on a
-  // failure too, before the toast, so the next attempt is made on what is stored (a switch made on
-  // a revision the server no longer holds, ADR 0119).
-  rereadOnError?: boolean
   // Takes over a failure before the toast: true when it dealt with the error itself (no toast).
   handleError?: (error: TError) => boolean | Promise<boolean>
   // Extra success work — navigation, form reset — run once the queries on screen have read the
@@ -46,12 +43,10 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
   successMessage,
   errorTitle,
   forbiddenMessage,
-  rereadOnError = false,
   handleError,
   onDone,
 }: ResourceMutationOptions<TData, TError, TVars, TCtx>) {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const apiErrorMessage = useApiErrorMessage()
   const notify = useNotify()
 
@@ -69,9 +64,6 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       await onDone?.(data, variables)
     },
     onError: async (error) => {
-      if (rereadOnError) {
-        await queryClient.invalidateQueries()
-      }
       if (await handleError?.(error)) {
         return
       }

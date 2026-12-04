@@ -25,7 +25,6 @@ function Credentials() {
   }
   return (
     <CredentialsModal
-      workspaceId={workspaceId}
       integration={integration}
       onClose={() =>
         void navigate({

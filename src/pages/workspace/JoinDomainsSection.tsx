@@ -153,13 +153,13 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
   const form = useForm<DomainFormValues>({ initialValues: { domain: '' } })
 
-  // The switch is made on the revision it shows (ADR 0119): a refusal says why and reads it again.
+  // The switch is made on the revision it shows (ADR 0119): a refusal says why, and the QueryClient
+  // reads it again.
   const joinMutation = useResourceMutation({
     mutation: siteDomainJoinSetMutation(),
     successMessage: t(($) => $.joinDomains.switchSaved),
     errorTitle: t(($) => $.joinDomains.switchError),
     forbiddenMessage: t(($) => $.joinDomains.forbidden),
-    rereadOnError: true,
   })
   const addMutation = useResourceMutation({
     mutation: siteJoinDomainsAddMutation(),

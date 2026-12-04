@@ -25,13 +25,11 @@ function Harness({
   invalidate,
   onDone,
   refused = false,
-  rereadOnError,
 }: {
   fetches: Fetches
   invalidate?: false
   onDone?: () => void
   refused?: boolean
-  rereadOnError?: boolean
 }) {
   const segments = useQuery({ queryKey: segmentsKey, queryFn: fetches.segments })
   const tags = useQuery({ queryKey: tagsKey, queryFn: fetches.tags })
@@ -42,7 +40,6 @@ function Harness({
         refused ? Promise.reject(new Error('refused')) : Promise.resolve('saved'),
     },
     ...(invalidate === undefined ? {} : { invalidate }),
-    ...(rereadOnError === undefined ? {} : { rereadOnError }),
     errorTitle: 'Error',
     ...(onDone ? { onDone } : {}),
   })
@@ -113,20 +110,9 @@ test('invalidate false refreshes nothing', async () => {
   await expect.element(screen.getByText('original tags')).toBeVisible()
 })
 
-test('a refused mutation refreshes nothing', async () => {
+test('a refused mutation refreshes every query too, and still says why', async () => {
   const { data, fetches } = resources()
   const screen = await renderWithProviders(<Harness fetches={fetches} refused />)
-  await changeStored(screen, data)
-
-  await screen.getByRole('button', { name: SAVE }).click()
-
-  await expect.element(screen.getByText('Error')).toBeVisible()
-  await expect.element(screen.getByText('original segments')).toBeVisible()
-})
-
-test('rereadOnError refreshes every query on a refusal, and still says why', async () => {
-  const { data, fetches } = resources()
-  const screen = await renderWithProviders(<Harness fetches={fetches} refused rereadOnError />)
   await changeStored(screen, data)
 
   await screen.getByRole('button', { name: SAVE }).click()

@@ -126,7 +126,6 @@ function ControlGroupSettings({
     successMessage: t(($) => $.settings.controlGroup.saved),
     errorTitle: t(($) => $.settings.controlGroup.errorTitle),
     forbiddenMessage: t(($) => $.settings.controlGroup.forbidden),
-    rereadOnError: true,
     onDone: close,
   })
   const change = (body: Omit<SiteUpdateControlGroupInput, 'revision'>) =>

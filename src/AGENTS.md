@@ -31,7 +31,8 @@
   `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
   record with `preload` (`src/utils/preload.ts`).
 - Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) invalidates every
-  query after each successful mutation, before the mutation's own `onSuccess`, and a read stays
+  query after each mutation, done or refused, before the mutation's own `onSuccess` or `onError`,
+  so a refusal needs no reread of its own (the next attempt is made on what is stored), and a read stays
   fresh for 30 seconds otherwise, guards included. A mutation never lists keys to invalidate and
   sets no cache by hand; one that stores nothing (a dry run, a preview, an
   export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`). A

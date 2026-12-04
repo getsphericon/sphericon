@@ -5,7 +5,6 @@ import { useIntegrationGone } from './integrationGone.ts'
 import { providerLimitEditor } from './providerLimitEditor.ts'
 
 interface ProviderLimitModalProps {
-  workspaceId: string
   integration: SiteIntegrationResource | null
   onClose: () => void
 }
@@ -13,9 +12,9 @@ interface ProviderLimitModalProps {
 // Edits an Integration's two manual Provider limit values in an editor session (ADR 0119). Only the
 // limits are sent, so the stored credentials are untouched; a blank input clears that value, except
 // on an SES-compatible service, which keeps both.
-export function ProviderLimitModal({ workspaceId, integration, onClose }: ProviderLimitModalProps) {
+export function ProviderLimitModal({ integration, onClose }: ProviderLimitModalProps) {
   const { t } = useTranslation()
-  const gone = useIntegrationGone(workspaceId, onClose)
+  const gone = useIntegrationGone(onClose)
   const errorTitle = t(($) => $.settings.integrations.providerLimit.saveError)
   return (
     <providerLimitEditor.EditModal

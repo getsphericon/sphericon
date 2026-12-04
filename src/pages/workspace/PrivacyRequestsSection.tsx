@@ -1,12 +1,11 @@
 import { Alert, Box, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
   siteContactsEraseMutation,
   siteContactsLookupOptions,
-  siteContactsLookupQueryKey,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactHoldings } from '../../generated/site/types.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
@@ -34,7 +33,7 @@ function holdsNothing(held: SiteContactHoldings): boolean {
 }
 
 // EraseAction is offered while canErase holds. A not-found answer means someone erased
-// it meanwhile: say so and refresh the lookup.
+// it meanwhile: say so; the QueryClient reads the lookup again, as after any write.
 function EraseAction({
   workspaceId,
   email,
@@ -46,13 +45,8 @@ function EraseAction({
 }) {
   const { t } = useTranslation()
   const notify = useNotify()
-  const queryClient = useQueryClient()
   const confirm = useConfirmation()
   const apiErrorMessage = useApiErrorMessage()
-  const refreshLookup = async () =>
-    queryClient.invalidateQueries({
-      queryKey: siteContactsLookupQueryKey({ path: { workspaceId }, query: { email } }),
-    })
   const erase = useMutation({
     ...siteContactsEraseMutation(),
     onSuccess: () => {
@@ -62,10 +56,9 @@ function EraseAction({
         message: t(($) => $.settings.privacy.erased),
       })
     },
-    onError: async (error) => {
+    onError: (error) => {
       if (hasErrorStatus(error, [404])) {
         notify({ message: t(($) => $.settings.privacy.nothingFound) })
-        await refreshLookup()
         return
       }
       notify({

@@ -362,9 +362,6 @@ export function WebhooksSection({
   const updateMutation = useResourceMutation({
     mutation: siteWebhooksUpdateMutation(),
     errorTitle: t(($) => $.settings.webhooks.saveError),
-    // A refused toggle (the row changed since the list read it) still says why, and reads the list
-    // again so the next one is made on what is stored.
-    rereadOnError: true,
   })
 
   const deleteEndpoint = useDeleteResource({
