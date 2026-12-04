@@ -1,0 +1,292 @@
+package orders_test
+
+import (
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// What an order Event moves (ADR 0064). Souk has no Order and no Reporting currency yet, so its
+// first Order Completed sets the currency; each Event of its buyer is handed over as the orders
+// consumer hands it over, Prepare then Record, dated at noon UTC some Report days back, and the
+// revenue of its last 7 Report days tells what the Events moved on each day.
+
+// soukShop sends Souk's order Events and keeps them, so a test can deliver them again. Its days
+// count back from the noon UTC of the day it opened.
+type soukShop struct {
+	t    *testing.T
+	env  *testhelper.TestEnv
+	noon time.Time
+	sent []events.OrderEvent
+}
+
+func newSoukShop(t *testing.T) *soukShop {
+	t.Helper()
+	now := time.Now().UTC()
+	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, time.UTC)
+	return &soukShop{t: t, env: testhelper.Setup(t), noon: noon}
+}
+
+// at is noon UTC, n Report days back: well inside a day, and inside the 7-day report.
+func (s *soukShop) at(n int) time.Time { return s.noon.AddDate(0, 0, -n) }
+
+// day is the Report day n days back, as the report labels it.
+func (s *soukShop) day(n int) string { return s.at(n).Format("2006-01-02") }
+
+// send records an order Event of Souk's buyer dated n Report days back, under an id of its own.
+func (s *soukShop) send(n int, action string, props map[string]any) {
+	s.t.Helper()
+	in := events.OrderEvent{
+		Action: action, Properties: props, ContactID: fixtures.ContactSoukBuyerID,
+		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
+	}
+	s.sent = append(s.sent, in)
+	s.record(in, nil)
+}
+
+// redeliver hands every Event sent so far over again, as a retried orders job does.
+func (s *soukShop) redeliver() {
+	s.t.Helper()
+	for _, in := range s.sent {
+		s.record(in, nil)
+	}
+}
+
+// record hands an order Event over as the orders consumer does, with the credit found for it.
+func (s *soukShop) record(in events.OrderEvent, credit *orders.Credit) {
+	s.t.Helper()
+	m := testhelper.Module[*orders.Module](s.env)
+	scoped := s.env.DB.Scoped(fixtures.SoukID)
+	require.NoError(s.t, m.Prepare(s.t.Context(), scoped, in))
+	require.NoError(s.t, m.Record(s.t.Context(), scoped, in, credit))
+}
+
+// week is Souk's revenue over its last 7 Report days.
+func (s *soukShop) week() *orders.WorkspaceRevenue {
+	s.t.Helper()
+	got, err := testhelper.Module[*orders.Revenues](s.env).WorkspaceRevenueOver(s.t.Context(),
+		s.env.DB.Scoped(fixtures.SoukID), reportday.Trailing(s.noon, time.UTC, 7))
+	require.NoError(s.t, err)
+	return got
+}
+
+// byDay is the week's total and the amount of each Report day that moved.
+func (s *soukShop) byDay() (total int64, days map[string]int64) {
+	s.t.Helper()
+	got := s.week()
+	days = map[string]int64{}
+	for _, d := range got.Series {
+		if d.Amount != 0 {
+			days[d.Date] = d.Amount
+		}
+	}
+	return got.Current.Total, days
+}
+
+// usd is an order Event's properties in USD.
+func usd(orderID string, total float64) map[string]any {
+	return map[string]any{"order_id": orderID, "total": total, "currency": "USD"}
+}
+
+// refundOf is an Order Refunded's properties in USD, with its refund_id.
+func refundOf(orderID string, total float64, refundID string) map[string]any {
+	return map[string]any{"order_id": orderID, "total": total, "currency": "USD", "refund_id": refundID}
+}
+
+func TestARefundSubtractsItsTotalOnItsOwnDayAndADeliveryAgainMovesNothing(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(3, orders.ActionCompleted, usd("A-1", 100))
+	s.send(2, orders.ActionRefunded, usd("A-1", 10))
+	s.send(1, orders.ActionRefunded, usd("A-1", 10))
+	s.redeliver()
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 8000, total)
+	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -1000, s.day(1): -1000}, days)
+}
+
+func TestARefundIdRefundsOnceAndEachRefundWithoutOneCounts(t *testing.T) {
+	s := newSoukShop(t)
+	s.send(2, orders.ActionCompleted, usd("A-1", 100))
+
+	s.send(1, orders.ActionRefunded, refundOf("A-1", 10, "R-1"))
+	s.send(1, orders.ActionRefunded, refundOf("A-1", 10, "R-1"))
+	s.send(1, orders.ActionRefunded, refundOf("A-1", 10, "R-2"))
+	s.send(1, orders.ActionRefunded, usd("A-1", 5))
+	s.send(1, orders.ActionRefunded, usd("A-1", 5))
+
+	total, _ := s.byDay()
+	assert.EqualValues(t, 7000, total, "100.00 less R-1's 10.00, R-2's 10.00 and two refunds of 5.00")
+}
+
+func TestTheSameRefundIdOnAnotherOrderIsAnotherRefund(t *testing.T) {
+	s := newSoukShop(t)
+	s.send(2, orders.ActionCompleted, usd("A-1", 100))
+	s.send(2, orders.ActionCompleted, usd("A-2", 100))
+
+	s.send(1, orders.ActionRefunded, refundOf("A-1", 10, "R-1"))
+	s.send(1, orders.ActionRefunded, refundOf("A-2", 10, "R-1"))
+
+	total, _ := s.byDay()
+	assert.EqualValues(t, 18000, total)
+}
+
+func TestARefundLargerThanWhatIsLeftIsAppliedOnlyUpToIt(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(3, orders.ActionCompleted, usd("A-1", 30))
+	s.send(2, orders.ActionRefunded, usd("A-1", 25))
+	s.send(1, orders.ActionRefunded, usd("A-1", 25))
+	s.send(1, orders.ActionRefunded, usd("A-1", 25))
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 0, total, "net revenue of an Order is never below zero")
+	assert.Equal(t, map[string]int64{s.day(3): 3000, s.day(2): -2500, s.day(1): -500}, days)
+}
+
+func TestAnUpdateAddsTheDifferenceToTheNetTotalUpAndDown(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(4, orders.ActionCompleted, usd("A-1", 100))
+	s.send(3, orders.ActionRefunded, usd("A-1", 20))
+	s.send(2, orders.ActionUpdated, usd("A-1", 130)) // net was 80: +50
+	s.send(1, orders.ActionUpdated, usd("A-1", 90))  // net was 130: -40
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 9000, total)
+	assert.Equal(t, map[string]int64{s.day(4): 10000, s.day(3): -2000, s.day(2): 5000, s.day(1): -4000}, days)
+}
+
+func TestACancellationTakesBackWhatIsLeftOnItsDayAndLaterEventsAddNothingBelowZero(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(3, orders.ActionCompleted, usd("A-1", 100))
+	s.send(2, orders.ActionRefunded, usd("A-1", 40))
+	s.send(1, orders.ActionCancelled, map[string]any{"order_id": "A-1", "cancel_reason": "changed mind"})
+	s.send(1, orders.ActionRefunded, usd("A-1", 10))
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 0, total)
+	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -4000, s.day(1): -6000}, days)
+}
+
+func TestAnOrderEventBeforeItsCompletionIsHeldAndAppliedInTimeOrderOnArrival(t *testing.T) {
+	s := newSoukShop(t)
+
+	// Sent out of order: the update and the refund first, each delivered twice, the completion last.
+	s.send(1, orders.ActionUpdated, usd("A-1", 80))
+	s.send(2, orders.ActionRefunded, usd("A-1", 30))
+	s.redeliver()
+	s.send(3, orders.ActionCompleted, usd("A-1", 100))
+
+	total, days := s.byDay()
+	// By time: 100, refund 30 -> 70, update to 80 -> +10. Applied in arrival order it would be 50.
+	assert.EqualValues(t, 8000, total)
+	assert.Equal(t, map[string]int64{s.day(3): 10000, s.day(2): -3000, s.day(1): 1000}, days)
+}
+
+func TestAnOrderEventForAnOrderThatNeverCompletesCountsNothing(t *testing.T) {
+	s := newSoukShop(t)
+	s.send(2, orders.ActionCompleted, usd("A-1", 100))
+
+	s.send(1, orders.ActionRefunded, usd("GHOST", 30))
+	s.send(1, orders.ActionCancelled, map[string]any{"order_id": "GHOST"})
+
+	got := s.week()
+	total, days := s.byDay()
+	assert.EqualValues(t, 10000, total)
+	assert.Equal(t, map[string]int64{s.day(2): 10000}, days)
+	assert.Equal(t, 1, got.Current.Orders, "GHOST is no Order")
+}
+
+// An Event that names no currency is in its Order's, held or not.
+func TestAnEventWithoutACurrencyIsInItsOrdersHeldOrNot(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(3, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 10.0})
+	s.send(2, orders.ActionCompleted, usd("A-1", 100))
+	s.send(1, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 20.0})
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 7000, total)
+	assert.Equal(t, map[string]int64{s.day(3): -1000, s.day(2): 10000, s.day(1): -2000}, days)
+}
+
+// Souk's first Order is in JPY, which has no minor unit: an Event without a currency whose total
+// has places it cannot carry is not read, held or not, and moves nothing.
+func TestAnEventWithoutACurrencyThatItsOrdersCannotCarryMovesNothing(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(3, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 1.5})
+	s.send(2, orders.ActionCompleted, map[string]any{"order_id": "A-1", "total": 500.0, "currency": "JPY"})
+	s.send(1, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 2.5})
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 500, total)
+	assert.Equal(t, map[string]int64{s.day(2): 500}, days)
+}
+
+// Delivery is asynchronous: the Contact of an Order may be gone when it is recorded. The Order is
+// kept, unlinked, and takes no credit.
+func TestAnOrderOfAContactGoneIsKeptWithoutItsCredit(t *testing.T) {
+	s := newSoukShop(t)
+	in := events.OrderEvent{
+		Action: orders.ActionCompleted, Properties: usd("A-1", 100), ContactID: 999999,
+		OccurredAt: s.at(1), EventID: "souk-gone",
+	}
+
+	s.record(in, &orders.Credit{
+		Source: orders.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID}, MessageID: fixtures.OutboundSoukClickID, At: s.at(2),
+	})
+
+	got := s.week()
+	assert.EqualValues(t, 10000, got.Current.Total)
+	assert.Zero(t, got.Current.Credited)
+}
+
+func TestAnEventInAnotherCurrencyThanItsOrderMovesNothing(t *testing.T) {
+	s := newSoukShop(t)
+	s.send(2, orders.ActionCompleted, usd("A-1", 100))
+
+	s.send(1, orders.ActionRefunded, map[string]any{"order_id": "A-1", "total": 10.0, "currency": "EUR"})
+
+	total, days := s.byDay()
+	assert.EqualValues(t, 10000, total)
+	assert.Equal(t, map[string]int64{s.day(2): 10000}, days)
+}
+
+// Prepare: the first Order Completed's currency becomes the Reporting currency, once; an Event of
+// another kind sets none, though it names one.
+func TestTheFirstOrderCompletedSetsTheReportingCurrencyOnce(t *testing.T) {
+	s := newSoukShop(t)
+
+	s.send(3, orders.ActionUpdated, map[string]any{"order_id": "A-1", "total": 500.0, "currency": "JPY"})
+	s.send(2, orders.ActionCompleted, map[string]any{"order_id": "A-2", "total": 10.0, "currency": "EUR"})
+	s.send(1, orders.ActionCompleted, usd("A-3", 20))
+
+	got := s.week()
+	require.NotNil(t, got.Currency)
+	assert.Equal(t, "EUR", *got.Currency)
+	assert.EqualValues(t, 1000, got.Current.Total)
+}
+
+// Souk's Attribution window is 7 days (fixtures/workspaces.yml).
+func TestTheAttributionWindowStartsItsDaysBeforeTheOrder(t *testing.T) {
+	env := testhelper.Setup(t)
+	orderedAt := time.Date(2026, 3, 10, 15, 30, 0, 0, time.UTC)
+
+	got, err := testhelper.Module[*orders.Module](env).WindowStart(t.Context(), env.DB.Scoped(fixtures.SoukID), orderedAt)
+
+	require.NoError(t, err)
+	assert.Equal(t, time.Date(2026, 3, 3, 15, 30, 0, 0, time.UTC), got)
+}
