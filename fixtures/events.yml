@@ -6423,7 +6423,7 @@
   contact_id: 7214
   email: software@emporium.test
   action: email.clicked
-  properties: '{"url":"https://shop.test/"}'
+  properties: '{"outboundMessageId":7255,"url":"https://shop.test/"}'
   url: 'https://shop.test/'
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'

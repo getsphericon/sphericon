@@ -5695,6 +5695,21 @@
   workspace_id: 76
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# A Transactional send to the software clicker: its click names the message, but neither a
+# Broadcast nor an Automation, so it credits no Order (outboundmessages.LastClick).
+- id: 7255 # fixture: OutboundEmporiumSoftwareTransactional
+  kind: transactional
+  idempotency_key: 'transactional:revenue:7255'
+  channel: email
+  destination: 'software@emporium.test'
+  contact_id: 7214
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  workspace_id: 76
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 # The messages whose clicks earned the credited Orders of orders.yml, and Souk's click.
 - id: 7270 # fixture: OutboundBazaar
   kind: broadcast

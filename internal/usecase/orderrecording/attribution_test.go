@@ -27,9 +27,12 @@ import (
 )
 
 // Attribution (ADR 0064): an Order is credited, once, to the Broadcast or Automation whose email
-// its Contact last clicked inside the Attribution window. The clicks are fixture Events of
-// Emporium (fixtures/events.yml), one Contact per click history; the Orders Completed are handed
-// to the module as the orders consumer hands them over.
+// its Contact last clicked inside the Attribution window. The choice of that click is the Outbound
+// message module's rule, tested there (outboundmessages.LastClick); these tests hold what the
+// recording does with it: the window it asks over, the Order it stores the credit on, and what the
+// reports make of the credit. The clicks are fixture Events of Emporium (fixtures/events.yml), one
+// Contact per click history; the Orders Completed are handed to the module as the orders consumer
+// hands them over.
 
 const day = 24 * time.Hour
 
@@ -95,17 +98,6 @@ func TestAnOrderIsCreditedToTheBroadcastTheContactClicked(t *testing.T) {
 	assert.EqualValues(t, fixtures.OutboundEmporiumBroadcastClickID, creditedMessage(o), "the email that was clicked")
 	require.NotNil(t, o.CreditedClickAt)
 	assert.WithinDuration(t, click.OccurredAt, *o.CreditedClickAt, 0, "the time of the click")
-}
-
-func TestAnOrderIsCreditedToTheAutomationTheContactClicked(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	o := placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
-
-	b, a := creditedTo(o)
-	assert.Zero(t, b)
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
-	assert.EqualValues(t, fixtures.OutboundEmporiumAutomationClickID, creditedMessage(o))
 }
 
 // emporiumClicksStep is the Step of the Emporium clicks version that sent the clicked Automation
@@ -209,83 +201,6 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	assert.Zero(t, step)
 }
 
-// The first batch of the default change withdraws the later Broadcast message. Its click
-// stays in the Event log, but the earlier click of the still-tracked Automation now wins.
-func TestAnOrderSkipsAClickWithdrawnByTheDefault(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.EmporiumID)
-	withdrawal := testhelper.Module[*trackingwithdrawal.UseCase](env)
-	progress, err := withdrawal.WithdrawUngranted(t.Context(), s, trackingwithdrawal.Ungranted{
-		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
-	})
-	require.NoError(t, err)
-	require.EqualValues(t, fixtures.OutboundEmporiumLaterWinsID, progress.Last)
-
-	o := placeOrder(t, env, fixtures.ContactClickerLaterWinsID, "withdrawn-by-default")
-
-	b, a := creditedTo(o)
-	assert.Zero(t, b)
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
-}
-
-// Clicks: the Automation 3 and 4 days ago, the Broadcast 2 days ago.
-func TestTheLaterOfTwoClicksWinsWhateverCarriedIt(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	o := placeOrder(t, env, fixtures.ContactClickerLaterWinsID, "C-1")
-
-	b, a := creditedTo(o)
-	assert.EqualValues(t, fixtures.BroadcastEmporiumID, b)
-	assert.Zero(t, a)
-	assert.EqualValues(t, fixtures.OutboundEmporiumLaterWinsID, creditedMessage(o))
-}
-
-// Clicks: the Broadcast, then the Automation, stored in that order at one time a day ago.
-func TestOfTwoClicksAtTheSameTimeTheOneStoredLastWins(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	o := placeOrder(t, env, fixtures.ContactClickerSameTimeID, "C-1")
-
-	b, a := creditedTo(o)
-	assert.Zero(t, b)
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a)
-	assert.EqualValues(t, fixtures.OutboundEmporiumSameTimeID, creditedMessage(o))
-}
-
-// Clicks: the Automation 3 days ago, the Broadcast by software 2 days ago, a Transactional send
-// (neither) a day ago.
-func TestAClickBySoftwareAndAClickOfNeitherCreditNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	o := placeOrder(t, env, fixtures.ContactClickerSoftwareID, "C-1")
-
-	b, a := creditedTo(o)
-	assert.Zero(t, b, "the scanner's click is passed over")
-	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a, "so is the click of no Broadcast or Automation")
-	assert.EqualValues(t, fixtures.OutboundEmporiumSoftwareAutomationID, creditedMessage(o))
-}
-
-// A click that names no Outbound message credits nothing, whatever it carries: only a click of a
-// message sent can earn a credit.
-func TestAClickOfNoMessageCreditsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	require.NoError(t, env.Bus.WithinTx(t.Context(), func(_ *ent.Client, pub events.Publisher) error {
-		return pub.Publish(t.Context(), &events.EmailEngagement{
-			ObservedAt: ago(time.Hour), Action: systemevent.EmailClicked, WorkspaceID: fixtures.EmporiumID,
-			BroadcastID: fixtures.BroadcastEmporiumID, ContactID: fixtures.ContactClickerNoneID,
-			Email: fixtures.ContactClickerNoneEmail, URL: "https://shop.test/",
-		})
-	}))
-
-	o := placeOrder(t, env, fixtures.ContactClickerNoneID, "C-1")
-
-	b, a := creditedTo(o)
-	assert.Zero(t, b)
-	assert.Zero(t, a)
-	assert.Zero(t, creditedMessage(o))
-	assert.Nil(t, o.CreditedClickAt)
-}
-
 // Clicks: the Broadcast 6 days ago and a day ahead.
 func TestAClickBeforeTheWindowOrAfterTheOrderCreditsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -296,6 +211,19 @@ func TestAClickBeforeTheWindowOrAfterTheOrderCreditsNothing(t *testing.T) {
 	assert.Zero(t, b, "a click six days old is outside the 5 days; one after the order is no cause of it")
 	assert.Zero(t, a)
 	assert.Zero(t, creditedMessage(o), "nor any message")
+	assert.Nil(t, o.CreditedClickAt)
+}
+
+// A Backfilled Order of two days ago is looked for a click up to its own time: the Contact's
+// Broadcast click a day ago came after it and is no cause of it.
+func TestAClickAfterABackfilledOrderCreditsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	o := record(t, env, completed("B-1", fixtures.ContactClickerBroadcastID, ago(2*day)))
+
+	b, a := creditedTo(o)
+	assert.Zero(t, b)
+	assert.Zero(t, a)
 	assert.Nil(t, o.CreditedClickAt)
 }
 
@@ -389,34 +317,4 @@ func TestABackfilledOrderWhoseClickWasPrunedIsUnattributed(t *testing.T) {
 	assert.Zero(t, a)
 	assert.Zero(t, creditedMessage(second))
 	assert.Nil(t, second.CreditedClickAt)
-}
-
-// Each case is a Contact whose last two clicks, 3 days and a day ago, came by two Channels.
-func TestAnOrderIsCreditedToTheSourceOfTheLastClickWhateverTheChannel(t *testing.T) {
-	for _, tc := range []struct {
-		name       string
-		contactID  int64
-		broadcast  int64
-		automation int64
-		message    int64
-		why        string
-	}{
-		{"a Telegram click after an email click", fixtures.ContactClickerTelegramAfterEmailID, 0, fixtures.AutomationEmporiumClicksID, fixtures.OutboundEmporiumTelegramClickID, "the Telegram message's source"},
-		{"an email click after a Telegram click", fixtures.ContactClickerEmailAfterTelegramID, fixtures.BroadcastEmporiumID, 0, fixtures.OutboundEmporiumEmailAfterTelegramID, "the email's source"},
-		{"a Telegram click by software credits nothing", fixtures.ContactClickerTelegramMachineID, fixtures.BroadcastEmporiumID, 0, fixtures.OutboundEmporiumEmailBeforeTelegramMachineID, "the preview fetcher's click is passed over"},
-		{"an Order after an SMS click is credited to the SMS", fixtures.ContactClickerSmsAfterEmailID, 0, fixtures.AutomationEmporiumClicksID, fixtures.OutboundEmporiumSmsClickID, "the SMS's source"},
-		{"a later email click takes the credit from an SMS click", fixtures.ContactClickerEmailAfterSmsID, fixtures.BroadcastEmporiumID, 0, fixtures.OutboundEmporiumEmailAfterSmsID, "the email's source"},
-		{"an SMS link preview fetch credits nothing", fixtures.ContactClickerSmsMachineID, fixtures.BroadcastEmporiumID, 0, fixtures.OutboundEmporiumEmailBeforeSmsMachineID, "the preview fetch is passed over"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-
-			o := placeOrder(t, env, tc.contactID, "C-1")
-
-			b, a := creditedTo(o)
-			assert.Equal(t, tc.broadcast, b, tc.why)
-			assert.Equal(t, tc.automation, a, tc.why)
-			assert.Equal(t, tc.message, creditedMessage(o), "the message whose click it was")
-		})
-	}
 }

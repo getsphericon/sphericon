@@ -3413,6 +3413,10 @@ const (
 	OutboundEmporiumSoftwareAutomationDestination = "software@emporium.test"
 	// OutboundEmporiumSoftwareAutomationID is from fixtures/outbound_messages.
 	OutboundEmporiumSoftwareAutomationID = 7244
+	// OutboundEmporiumSoftwareTransactionalDestination is from fixtures/outbound_messages.
+	OutboundEmporiumSoftwareTransactionalDestination = "software@emporium.test"
+	// OutboundEmporiumSoftwareTransactionalID is from fixtures/outbound_messages.
+	OutboundEmporiumSoftwareTransactionalID = 7255
 	// OutboundEmporiumTelegramClickDestination is from fixtures/outbound_messages.
 	OutboundEmporiumTelegramClickDestination = "9007219"
 	// OutboundEmporiumTelegramClickID is from fixtures/outbound_messages.
