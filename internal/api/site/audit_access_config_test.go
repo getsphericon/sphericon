@@ -79,7 +79,7 @@ func TestWorkspaceSettingsChangeIsAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteWorkspacesUpdate(t.Context(),
-		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))), Name: "Acme Renamed", PostalAddress: siteapi.NewOptNilPostalAddressInput(siteapi.PostalAddressInput{Country: siteapi.NewOptString("IS"), Line1: siteapi.NewOptString("1 Main St")})},
+		&siteapi.SiteUpdateWorkspaceInput{Name: "Acme Renamed", PostalAddress: siteapi.NewOptNilPostalAddressInput(siteapi.PostalAddressInput{Country: siteapi.NewOptString("IS"), Line1: siteapi.NewOptString("1 Main St")})},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 

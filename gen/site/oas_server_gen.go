@@ -327,7 +327,7 @@ type Handler interface {
 	// 409 when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, req *SiteRevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview implements SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -1194,7 +1194,7 @@ type Handler interface {
 	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, req *SiteRevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview implements SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -1753,7 +1753,7 @@ type Handler interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesRestore implements SiteWorkspaces_restore operation.
 	//
 	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion

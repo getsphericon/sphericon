@@ -27654,71 +27654,6 @@ func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
 	return &v
 }
 
-// NewOptRevision returns new OptRevision with value set to v.
-func NewOptRevision(v Revision) OptRevision {
-	return OptRevision{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptRevision is optional Revision.
-type OptRevision struct {
-	Value Revision
-	Set   bool
-}
-
-// IsSet returns true if OptRevision was set.
-func (o OptRevision) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptRevision) Reset() {
-	var v Revision
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptRevision) SetTo(v Revision) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptRevision) Get() (v Revision, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptRevision) Or(d Revision) Revision {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptRevisionFromPtr returns new OptRevision with value set to *v.
-//
-// A nil v is not set.
-func NewOptRevisionFromPtr(v *Revision) OptRevision {
-	if v == nil {
-		return OptRevision{}
-	}
-	return NewOptRevision(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptRevision) Ptr() *Revision {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -38466,9 +38401,8 @@ func (s *SiteAuditRetention) SetRevision(val Revision) {
 type SiteAuditRetentionInput struct {
 	// Entries older than this many days are pruned; null keeps them forever.
 	RetentionDays NilRetentionDays `json:"retentionDays"`
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetRetentionDays returns the value of RetentionDays.
@@ -38477,7 +38411,7 @@ func (s *SiteAuditRetentionInput) GetRetentionDays() NilRetentionDays {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteAuditRetentionInput) GetRevision() OptRevision {
+func (s *SiteAuditRetentionInput) GetRevision() jx.Raw {
 	return s.Revision
 }
 
@@ -38487,7 +38421,7 @@ func (s *SiteAuditRetentionInput) SetRetentionDays(val NilRetentionDays) {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteAuditRetentionInput) SetRevision(val OptRevision) {
+func (s *SiteAuditRetentionInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
@@ -38696,7 +38630,8 @@ type SiteAutomationResource struct {
 	// that have any, in no particular order. Set on the single read and on the response of a save; they
 	// never block a save or Publish.
 	Warnings []AutomationStepWarnings `json:"warnings"`
-	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it.
+	// The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may
+	// carry it, and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -39305,7 +39240,8 @@ type SiteBroadcastDetail struct {
 	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
 	// is unarchived.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it.
+	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
+	// carry it, and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -40150,7 +40086,8 @@ type SiteBroadcastResource struct {
 	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
 	// is unarchived.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it.
+	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
+	// carry it, and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -41291,7 +41228,8 @@ type SiteConfirmationEmailResource struct {
 	Intro NilString `json:"intro"`
 	// What a null name, subject or intro goes out as.
 	Defaults SiteConfirmationEmailDefaults `json:"defaults"`
-	// The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email names it.
+	// The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry
+	// it, and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 }
 
@@ -42030,8 +41968,9 @@ type SiteContactResource struct {
 	Tags []string `json:"tags"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
 	CustomFields NilJsonObject `json:"customFields"`
-	// The revision of the state this answer shows (ADR 0119): an update names it. Every write of the
-	// contact moves it: an update, an Identify or import that changes it, a tag applied or removed.
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
+	// tag applied or removed.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -42397,7 +42336,8 @@ type SiteControlGroupResource struct {
 	Share ControlGroupShare `json:"share"`
 	// When the running period began; null while the group is off.
 	StartedAt NilTimestamp `json:"startedAt"`
-	// The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it.
+	// The Workspace's revision this answer shows (ADR 0119): a change of the Control group may carry it,
+	// and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 }
 
@@ -42832,7 +42772,8 @@ type SiteCustomFieldResource struct {
 	Type CustomFieldType `json:"type"`
 	// The tests a Condition takes on this field, by its type, each with its operators.
 	ConditionTests CustomFieldConditionTests `json:"conditionTests"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -43146,7 +43087,8 @@ type SiteDomainJoinResource struct {
 	// On: a User who proves an address on one of the Workspace's verified Join domains becomes a member.
 	// Off by default.
 	Enabled bool `json:"enabled"`
-	// The Workspace's revision this answer shows (ADR 0119): a change of the switch names it.
+	// The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it
+	// is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 }
 
@@ -43458,7 +43400,8 @@ type SiteEmailTemplateResource struct {
 	// Warnings of the lint over the stored content (ADR 0040); set on the single read and on the response
 	// of a save, never block it.
 	Warnings []LintFinding `json:"warnings"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -44151,8 +44094,9 @@ type SiteIntegrationResource struct {
 	// names it; it is never the default, takes no new work, and its hook still reads the provider's
 	// callbacks (a Telegram bot's webhook is removed, so Telegram sends it none).
 	DiscardedAt NilTimestamp `json:"discardedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of
-	// the integration (its quota, standing and refusal) does not move it.
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move
+	// it.
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -47374,18 +47318,12 @@ func (s *SiteRecoveryCodesInput) SetCurrentPassword(val OptString) {
 // Replace the Workspace's sending rules as a whole: a cap or a window left out is removed.
 // Ref: #/components/schemas/SiteReplaceSendingRulesInput
 type SiteReplaceSendingRulesInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Every Frequency cap, at most one per Channel and country.
 	FrequencyCaps []FrequencyCapInput `json:"frequencyCaps"`
 	// Every Sending window, at most one per Channel and country.
 	SendingWindows []SendingWindowInput `json:"sendingWindows"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteReplaceSendingRulesInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetFrequencyCaps returns the value of FrequencyCaps.
@@ -47398,9 +47336,9 @@ func (s *SiteReplaceSendingRulesInput) GetSendingWindows() []SendingWindowInput 
 	return s.SendingWindows
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteReplaceSendingRulesInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetRevision returns the value of Revision.
+func (s *SiteReplaceSendingRulesInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetFrequencyCaps sets the value of FrequencyCaps.
@@ -47411,6 +47349,353 @@ func (s *SiteReplaceSendingRulesInput) SetFrequencyCaps(val []FrequencyCapInput)
 // SetSendingWindows sets the value of SendingWindows.
 func (s *SiteReplaceSendingRulesInput) SetSendingWindows(val []SendingWindowInput) {
 	s.SendingWindows = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteReplaceSendingRulesInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is
+// read (ADR 0206).
+// Ref: #/components/schemas/SiteRequireSecondFactorInput
+type SiteRequireSecondFactorInput struct {
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `postalAddress` as read: taken and ignored.
+	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `timezone` as read: taken and ignored.
+	Timezone jx.Raw `json:"timezone"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `engagementTrackingDefault` as read: taken and ignored.
+	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `linkIdentityEnabled` as read: taken and ignored.
+	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
+	// The resource's `linkIdentityHosts` as read: taken and ignored.
+	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteRequireSecondFactorInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteRequireSecondFactorInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteRequireSecondFactorInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetPostalAddress returns the value of PostalAddress.
+func (s *SiteRequireSecondFactorInput) GetPostalAddress() jx.Raw {
+	return s.PostalAddress
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *SiteRequireSecondFactorInput) GetTimezone() jx.Raw {
+	return s.Timezone
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteRequireSecondFactorInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteRequireSecondFactorInput) GetEngagementTrackingDefault() jx.Raw {
+	return s.EngagementTrackingDefault
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteRequireSecondFactorInput) GetLinkIdentityEnabled() jx.Raw {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteRequireSecondFactorInput) GetLinkIdentityHosts() jx.Raw {
+	return s.LinkIdentityHosts
+}
+
+// GetRole returns the value of Role.
+func (s *SiteRequireSecondFactorInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteRequireSecondFactorInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteRequireSecondFactorInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteRequireSecondFactorInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteRequireSecondFactorInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteRequireSecondFactorInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteRequireSecondFactorInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteRequireSecondFactorInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteRequireSecondFactorInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteRequireSecondFactorInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteRequireSecondFactorInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteRequireSecondFactorInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteRequireSecondFactorInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteRequireSecondFactorInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteRequireSecondFactorInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteRequireSecondFactorInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteRequireSecondFactorInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteRequireSecondFactorInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteRequireSecondFactorInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetID sets the value of ID.
+func (s *SiteRequireSecondFactorInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteRequireSecondFactorInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteRequireSecondFactorInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetPostalAddress sets the value of PostalAddress.
+func (s *SiteRequireSecondFactorInput) SetPostalAddress(val jx.Raw) {
+	s.PostalAddress = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *SiteRequireSecondFactorInput) SetTimezone(val jx.Raw) {
+	s.Timezone = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteRequireSecondFactorInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteRequireSecondFactorInput) SetEngagementTrackingDefault(val jx.Raw) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteRequireSecondFactorInput) SetLinkIdentityEnabled(val jx.Raw) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteRequireSecondFactorInput) SetLinkIdentityHosts(val jx.Raw) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteRequireSecondFactorInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteRequireSecondFactorInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteRequireSecondFactorInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteRequireSecondFactorInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteRequireSecondFactorInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteRequireSecondFactorInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteRequireSecondFactorInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteRequireSecondFactorInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteRequireSecondFactorInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteRequireSecondFactorInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteRequireSecondFactorInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteRequireSecondFactorInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteRequireSecondFactorInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteRequireSecondFactorInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteRequireSecondFactorInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteRequireSecondFactorInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteRequireSecondFactorInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteRequireSecondFactorInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteRequireSecondFactorInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // Ask for the verification link again (always accepted; no account enumeration).
@@ -47510,7 +47795,8 @@ type SiteRevenueSettingsResource struct {
 	// The Attribution window in whole days: 5 until set. A change affects only Orders that arrive
 	// afterwards.
 	AttributionWindowDays AttributionWindowDays `json:"attributionWindowDays"`
-	// The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings names it.
+	// The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry
+	// it, and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 }
 
@@ -47544,24 +47830,256 @@ func (s *SiteRevenueSettingsResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// The revision a console write may name (ADR 0205). Omitted, the server compares none and the last
-// write wins; named, a write made on a revision the resource has moved past is a 409 with code
-// `revision_changed`, and nothing is written (ADR 0119).
-// Ref: #/components/schemas/SiteRevisionInput
-type SiteRevisionInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
+// An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
+// read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an
+// automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206).
+// Ref: #/components/schemas/SiteRevertAutomationInput
+type SiteRevertAutomationInput struct {
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `live` as read: taken and ignored.
+	Live jx.Raw `json:"live"`
+	// The resource's `draft` as read: taken and ignored.
+	Draft jx.Raw `json:"draft"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `warnings` as read: taken and ignored.
+	Warnings jx.Raw `json:"warnings"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteRevertAutomationInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteRevertAutomationInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteRevertAutomationInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetLive returns the value of Live.
+func (s *SiteRevertAutomationInput) GetLive() jx.Raw {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *SiteRevertAutomationInput) GetDraft() jx.Raw {
+	return s.Draft
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteRevertAutomationInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteRevertAutomationInput) GetWarnings() jx.Raw {
+	return s.Warnings
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteRevisionInput) GetRevision() OptRevision {
+func (s *SiteRevertAutomationInput) GetRevision() jx.Raw {
 	return s.Revision
 }
 
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteRevertAutomationInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteRevertAutomationInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteRevertAutomationInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteRevertAutomationInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteRevertAutomationInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetLive sets the value of Live.
+func (s *SiteRevertAutomationInput) SetLive(val jx.Raw) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *SiteRevertAutomationInput) SetDraft(val jx.Raw) {
+	s.Draft = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteRevertAutomationInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteRevertAutomationInput) SetWarnings(val jx.Raw) {
+	s.Warnings = val
+}
+
 // SetRevision sets the value of Revision.
-func (s *SiteRevisionInput) SetRevision(val OptRevision) {
+func (s *SiteRevertAutomationInput) SetRevision(val jx.Raw) {
 	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteRevertAutomationInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteRevertAutomationInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206).
+// Ref: #/components/schemas/SiteRevertRuleInput
+type SiteRevertRuleInput struct {
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `live` as read: taken and ignored.
+	Live jx.Raw `json:"live"`
+	// The resource's `draft` as read: taken and ignored.
+	Draft jx.Raw `json:"draft"`
+	// The resource's `activatedAt` as read: taken and ignored.
+	ActivatedAt jx.Raw `json:"activatedAt"`
+	// The resource's `discardedAt` as read: taken and ignored.
+	DiscardedAt jx.Raw `json:"discardedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteRevertRuleInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteRevertRuleInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteRevertRuleInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetLive returns the value of Live.
+func (s *SiteRevertRuleInput) GetLive() jx.Raw {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *SiteRevertRuleInput) GetDraft() jx.Raw {
+	return s.Draft
+}
+
+// GetActivatedAt returns the value of ActivatedAt.
+func (s *SiteRevertRuleInput) GetActivatedAt() jx.Raw {
+	return s.ActivatedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *SiteRevertRuleInput) GetDiscardedAt() jx.Raw {
+	return s.DiscardedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteRevertRuleInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteRevertRuleInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteRevertRuleInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteRevertRuleInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteRevertRuleInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteRevertRuleInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetLive sets the value of Live.
+func (s *SiteRevertRuleInput) SetLive(val jx.Raw) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *SiteRevertRuleInput) SetDraft(val jx.Raw) {
+	s.Draft = val
+}
+
+// SetActivatedAt sets the value of ActivatedAt.
+func (s *SiteRevertRuleInput) SetActivatedAt(val jx.Raw) {
+	s.ActivatedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *SiteRevertRuleInput) SetDiscardedAt(val jx.Raw) {
+	s.DiscardedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteRevertRuleInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteRevertRuleInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteRevertRuleInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
 }
 
 // Paginated response.
@@ -47647,7 +48165,8 @@ type SiteRuleResource struct {
 	// When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and
 	// changes no more. Null while it is kept.
 	DiscardedAt NilTimestamp `json:"discardedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it.
+	// The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may
+	// carry it, and it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -47826,9 +48345,6 @@ func (s *SiteRulesListOK) SetTotalPages(val int32) {
 // values.
 // Ref: #/components/schemas/SiteSaveBrandKitInput
 type SiteSaveBrandKitInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Brand color of buttons and links.
 	AccentColor HexColor `json:"accentColor"`
 	// Color of text.
@@ -47850,11 +48366,12 @@ type SiteSaveBrandKitInput struct {
 	ButtonRadius int32 `json:"buttonRadius"`
 	// Plain text printed under the starter messages, at most 500 characters; empty for none.
 	FooterText string `json:"footerText"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSaveBrandKitInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `saved` as read: taken and ignored.
+	Saved jx.Raw `json:"saved"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetAccentColor returns the value of AccentColor.
@@ -47907,9 +48424,19 @@ func (s *SiteSaveBrandKitInput) GetFooterText() string {
 	return s.FooterText
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteSaveBrandKitInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetSaved returns the value of Saved.
+func (s *SiteSaveBrandKitInput) GetSaved() jx.Raw {
+	return s.Saved
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteSaveBrandKitInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSaveBrandKitInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetAccentColor sets the value of AccentColor.
@@ -47960,6 +48487,21 @@ func (s *SiteSaveBrandKitInput) SetButtonRadius(val int32) {
 // SetFooterText sets the value of FooterText.
 func (s *SiteSaveBrandKitInput) SetFooterText(val string) {
 	s.FooterText = val
+}
+
+// SetSaved sets the value of Saved.
+func (s *SiteSaveBrandKitInput) SetSaved(val jx.Raw) {
+	s.Saved = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteSaveBrandKitInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSaveBrandKitInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // SiteSchemaApplyMigrationsNoContent is response for SiteSchemaApplyMigrations operation.
@@ -48238,7 +48780,8 @@ type SiteSegmentResource struct {
 	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
 	// 0132): a segment is never approved.
 	Authors []Author `json:"authors"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205).
 	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -48532,7 +49075,8 @@ type SiteSendingRulesResource struct {
 	FrequencyCaps []FrequencyCap `json:"frequencyCaps"`
 	// The Sending windows.
 	SendingWindows []SendingWindow `json:"sendingWindows"`
-	// The Workspace's revision this answer shows (ADR 0119): a replacement of the rules names it.
+	// The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and
+	// it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 }
 
@@ -48569,18 +49113,66 @@ func (s *SiteSendingRulesResource) SetRevision(val Revision) {
 // Turn confirmed opt-in on or off (ADR 0013).
 // Ref: #/components/schemas/SiteSetConfirmedOptInInput
 type SiteSetConfirmedOptInInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// On: email reaches an address only once it holds a Confirmation. Turning it on affirms that the
 	// Workspace's current mailable list consented, and records a `grandfathered` Confirmation for every
 	// address mailable now; off keeps every Confirmation.
 	Enabled bool `json:"enabled"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSetConfirmedOptInInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `postalAddress` as read: taken and ignored.
+	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `timezone` as read: taken and ignored.
+	Timezone jx.Raw `json:"timezone"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `engagementTrackingDefault` as read: taken and ignored.
+	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `linkIdentityEnabled` as read: taken and ignored.
+	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
+	// The resource's `linkIdentityHosts` as read: taken and ignored.
+	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetEnabled returns the value of Enabled.
@@ -48588,9 +49180,144 @@ func (s *SiteSetConfirmedOptInInput) GetEnabled() bool {
 	return s.Enabled
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteSetConfirmedOptInInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteSetConfirmedOptInInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteSetConfirmedOptInInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteSetConfirmedOptInInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetPostalAddress returns the value of PostalAddress.
+func (s *SiteSetConfirmedOptInInput) GetPostalAddress() jx.Raw {
+	return s.PostalAddress
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *SiteSetConfirmedOptInInput) GetTimezone() jx.Raw {
+	return s.Timezone
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteSetConfirmedOptInInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteSetConfirmedOptInInput) GetEngagementTrackingDefault() jx.Raw {
+	return s.EngagementTrackingDefault
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteSetConfirmedOptInInput) GetLinkIdentityEnabled() jx.Raw {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteSetConfirmedOptInInput) GetLinkIdentityHosts() jx.Raw {
+	return s.LinkIdentityHosts
+}
+
+// GetRole returns the value of Role.
+func (s *SiteSetConfirmedOptInInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteSetConfirmedOptInInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteSetConfirmedOptInInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteSetConfirmedOptInInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteSetConfirmedOptInInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteSetConfirmedOptInInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteSetConfirmedOptInInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteSetConfirmedOptInInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteSetConfirmedOptInInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteSetConfirmedOptInInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteSetConfirmedOptInInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteSetConfirmedOptInInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteSetConfirmedOptInInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteSetConfirmedOptInInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetConfirmedOptInInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteSetConfirmedOptInInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteSetConfirmedOptInInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSetConfirmedOptInInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetConfirmedOptInInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetEnabled sets the value of Enabled.
@@ -48598,19 +49325,153 @@ func (s *SiteSetConfirmedOptInInput) SetEnabled(val bool) {
 	s.Enabled = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteSetConfirmedOptInInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSetConfirmedOptInInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteSetConfirmedOptInInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetPostalAddress sets the value of PostalAddress.
+func (s *SiteSetConfirmedOptInInput) SetPostalAddress(val jx.Raw) {
+	s.PostalAddress = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *SiteSetConfirmedOptInInput) SetTimezone(val jx.Raw) {
+	s.Timezone = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteSetConfirmedOptInInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteSetConfirmedOptInInput) SetEngagementTrackingDefault(val jx.Raw) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteSetConfirmedOptInInput) SetLinkIdentityEnabled(val jx.Raw) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteSetConfirmedOptInInput) SetLinkIdentityHosts(val jx.Raw) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteSetConfirmedOptInInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteSetConfirmedOptInInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteSetConfirmedOptInInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteSetConfirmedOptInInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteSetConfirmedOptInInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteSetConfirmedOptInInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteSetConfirmedOptInInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteSetConfirmedOptInInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteSetConfirmedOptInInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteSetConfirmedOptInInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteSetConfirmedOptInInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteSetConfirmedOptInInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteSetConfirmedOptInInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteSetConfirmedOptInInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetConfirmedOptInInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteSetConfirmedOptInInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteSetConfirmedOptInInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSetConfirmedOptInInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetConfirmedOptInInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
 // Switch domain join on or off.
 // Ref: #/components/schemas/SiteSetDomainJoinInput
 type SiteSetDomainJoinInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Whether to admit Users by Join domain from now on.
 	Enabled bool `json:"enabled"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSetDomainJoinInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetEnabled returns the value of Enabled.
@@ -48618,9 +49479,9 @@ func (s *SiteSetDomainJoinInput) GetEnabled() bool {
 	return s.Enabled
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteSetDomainJoinInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetRevision returns the value of Revision.
+func (s *SiteSetDomainJoinInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetEnabled sets the value of Enabled.
@@ -48628,21 +49489,72 @@ func (s *SiteSetDomainJoinInput) SetEnabled(val bool) {
 	s.Enabled = val
 }
 
+// SetRevision sets the value of Revision.
+func (s *SiteSetDomainJoinInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
 // Set the Engagement tracking default (ADR 0120).
 // Ref: #/components/schemas/SiteSetEngagementTrackingDefaultInput
 type SiteSetEngagementTrackingDefaultInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only once it
 	// grants its consent. It decides every message rendered from then on, and every open or click recorded
 	// from then on.
 	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSetEngagementTrackingDefaultInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `postalAddress` as read: taken and ignored.
+	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `timezone` as read: taken and ignored.
+	Timezone jx.Raw `json:"timezone"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `linkIdentityEnabled` as read: taken and ignored.
+	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
+	// The resource's `linkIdentityHosts` as read: taken and ignored.
+	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
@@ -48650,9 +49562,139 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetEngagementTrackingDefault() E
 	return s.EngagementTrackingDefault
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteSetEngagementTrackingDefaultInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteSetEngagementTrackingDefaultInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteSetEngagementTrackingDefaultInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteSetEngagementTrackingDefaultInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetPostalAddress returns the value of PostalAddress.
+func (s *SiteSetEngagementTrackingDefaultInput) GetPostalAddress() jx.Raw {
+	return s.PostalAddress
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *SiteSetEngagementTrackingDefaultInput) GetTimezone() jx.Raw {
+	return s.Timezone
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteSetEngagementTrackingDefaultInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteSetEngagementTrackingDefaultInput) GetLinkIdentityEnabled() jx.Raw {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteSetEngagementTrackingDefaultInput) GetLinkIdentityHosts() jx.Raw {
+	return s.LinkIdentityHosts
+}
+
+// GetRole returns the value of Role.
+func (s *SiteSetEngagementTrackingDefaultInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteSetEngagementTrackingDefaultInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteSetEngagementTrackingDefaultInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteSetEngagementTrackingDefaultInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteSetEngagementTrackingDefaultInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteSetEngagementTrackingDefaultInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteSetEngagementTrackingDefaultInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteSetEngagementTrackingDefaultInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteSetEngagementTrackingDefaultInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSetEngagementTrackingDefaultInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetEngagementTrackingDefaultInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
@@ -48660,12 +49702,144 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetEngagementTrackingDefault(val
 	s.EngagementTrackingDefault = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteSetEngagementTrackingDefaultInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSetEngagementTrackingDefaultInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteSetEngagementTrackingDefaultInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetPostalAddress sets the value of PostalAddress.
+func (s *SiteSetEngagementTrackingDefaultInput) SetPostalAddress(val jx.Raw) {
+	s.PostalAddress = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *SiteSetEngagementTrackingDefaultInput) SetTimezone(val jx.Raw) {
+	s.Timezone = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteSetEngagementTrackingDefaultInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteSetEngagementTrackingDefaultInput) SetLinkIdentityEnabled(val jx.Raw) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteSetEngagementTrackingDefaultInput) SetLinkIdentityHosts(val jx.Raw) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteSetEngagementTrackingDefaultInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteSetEngagementTrackingDefaultInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteSetEngagementTrackingDefaultInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteSetEngagementTrackingDefaultInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteSetEngagementTrackingDefaultInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteSetEngagementTrackingDefaultInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteSetEngagementTrackingDefaultInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteSetEngagementTrackingDefaultInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteSetEngagementTrackingDefaultInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSetEngagementTrackingDefaultInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetEngagementTrackingDefaultInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
 // Set the Link identity token settings (ADR 0160).
 // Ref: #/components/schemas/SiteSetLinkIdentityInput
 type SiteSetLinkIdentityInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// On: the click of a tracked link adds the recipient's Link identity token to an `https` destination
 	// on one of `linkIdentityHosts`. It cannot be on with no host listed (422).
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
@@ -48673,11 +49847,58 @@ type SiteSetLinkIdentityInput struct {
 	// Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a domain name
 	// is refused with 422. The list replaces the one stored.
 	LinkIdentityHosts []LinkIdentityHost `json:"linkIdentityHosts"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSetLinkIdentityInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `postalAddress` as read: taken and ignored.
+	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `timezone` as read: taken and ignored.
+	Timezone jx.Raw `json:"timezone"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `engagementTrackingDefault` as read: taken and ignored.
+	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
@@ -48690,9 +49911,134 @@ func (s *SiteSetLinkIdentityInput) GetLinkIdentityHosts() []LinkIdentityHost {
 	return s.LinkIdentityHosts
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteSetLinkIdentityInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteSetLinkIdentityInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteSetLinkIdentityInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteSetLinkIdentityInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetPostalAddress returns the value of PostalAddress.
+func (s *SiteSetLinkIdentityInput) GetPostalAddress() jx.Raw {
+	return s.PostalAddress
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *SiteSetLinkIdentityInput) GetTimezone() jx.Raw {
+	return s.Timezone
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteSetLinkIdentityInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteSetLinkIdentityInput) GetEngagementTrackingDefault() jx.Raw {
+	return s.EngagementTrackingDefault
+}
+
+// GetRole returns the value of Role.
+func (s *SiteSetLinkIdentityInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteSetLinkIdentityInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteSetLinkIdentityInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteSetLinkIdentityInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteSetLinkIdentityInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteSetLinkIdentityInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteSetLinkIdentityInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteSetLinkIdentityInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteSetLinkIdentityInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteSetLinkIdentityInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteSetLinkIdentityInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteSetLinkIdentityInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteSetLinkIdentityInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteSetLinkIdentityInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetLinkIdentityInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteSetLinkIdentityInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteSetLinkIdentityInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSetLinkIdentityInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetLinkIdentityInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
@@ -48703,6 +50049,136 @@ func (s *SiteSetLinkIdentityInput) SetLinkIdentityEnabled(val bool) {
 // SetLinkIdentityHosts sets the value of LinkIdentityHosts.
 func (s *SiteSetLinkIdentityInput) SetLinkIdentityHosts(val []LinkIdentityHost) {
 	s.LinkIdentityHosts = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteSetLinkIdentityInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSetLinkIdentityInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteSetLinkIdentityInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetPostalAddress sets the value of PostalAddress.
+func (s *SiteSetLinkIdentityInput) SetPostalAddress(val jx.Raw) {
+	s.PostalAddress = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *SiteSetLinkIdentityInput) SetTimezone(val jx.Raw) {
+	s.Timezone = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteSetLinkIdentityInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteSetLinkIdentityInput) SetEngagementTrackingDefault(val jx.Raw) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteSetLinkIdentityInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteSetLinkIdentityInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteSetLinkIdentityInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteSetLinkIdentityInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteSetLinkIdentityInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteSetLinkIdentityInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteSetLinkIdentityInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteSetLinkIdentityInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteSetLinkIdentityInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteSetLinkIdentityInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteSetLinkIdentityInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteSetLinkIdentityInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteSetLinkIdentityInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteSetLinkIdentityInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteSetLinkIdentityInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteSetLinkIdentityInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteSetLinkIdentityInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSetLinkIdentityInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetLinkIdentityInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // The Workspace's Setup checklist: its steps are read now, never ticked by hand, and the read that
@@ -50653,14 +52129,11 @@ func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
 }
 
-// Request body for updating a automation from the console: the /api body, whose `revision` it may omit
-// (ADR 0205).
+// Request body for updating a automation from the console: the /api body without its `revision`, which
+// a console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateAutomationInput
 type SiteUpdateAutomationInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
-	Name     OptName     `json:"name"`
+	Name OptName `json:"name"`
 	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
 	// with it, and omitted keeps it.
 	Trigger OptAutomationTriggerInput `json:"trigger"`
@@ -50670,11 +52143,24 @@ type SiteUpdateAutomationInput struct {
 	GoalEvent OptNilEventMatcherInput `json:"goalEvent"`
 	// The version's Steps: its root path.
 	Steps OptAutomationPathInput `json:"steps"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateAutomationInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `live` as read: taken and ignored.
+	Live jx.Raw `json:"live"`
+	// The resource's `draft` as read: taken and ignored.
+	Draft jx.Raw `json:"draft"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `warnings` as read: taken and ignored.
+	Warnings jx.Raw `json:"warnings"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -50702,9 +52188,49 @@ func (s *SiteUpdateAutomationInput) GetSteps() OptAutomationPathInput {
 	return s.Steps
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateAutomationInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateAutomationInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteUpdateAutomationInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetLive returns the value of Live.
+func (s *SiteUpdateAutomationInput) GetLive() jx.Raw {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *SiteUpdateAutomationInput) GetDraft() jx.Raw {
+	return s.Draft
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateAutomationInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteUpdateAutomationInput) GetWarnings() jx.Raw {
+	return s.Warnings
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateAutomationInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateAutomationInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateAutomationInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -50732,13 +52258,55 @@ func (s *SiteUpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateAutomationInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteUpdateAutomationInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetLive sets the value of Live.
+func (s *SiteUpdateAutomationInput) SetLive(val jx.Raw) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *SiteUpdateAutomationInput) SetDraft(val jx.Raw) {
+	s.Draft = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateAutomationInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteUpdateAutomationInput) SetWarnings(val jx.Raw) {
+	s.Warnings = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateAutomationInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateAutomationInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateAutomationInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
 // Request body for updating a draft broadcast: every field its editor writes, as the editor holds them
 // (ADR 0203).
 // Ref: #/components/schemas/SiteUpdateBroadcastInput
 type SiteUpdateBroadcastInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// What the broadcast says, in the shape of its Channel.
@@ -50752,11 +52320,40 @@ type SiteUpdateBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateBroadcastInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `channel` as read: taken and ignored.
+	Channel jx.Raw `json:"channel"`
+	// The resource's `editorVersion` as read: taken and ignored.
+	EditorVersion jx.Raw `json:"editorVersion"`
+	// The resource's `warnings` as read: taken and ignored.
+	Warnings jx.Raw `json:"warnings"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `holdReason` as read: taken and ignored.
+	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `scheduledAt` as read: taken and ignored.
+	ScheduledAt jx.Raw `json:"scheduledAt"`
+	// The resource's `recipients` as read: taken and ignored.
+	Recipients jx.Raw `json:"recipients"`
+	// The resource's `unsent` as read: taken and ignored.
+	Unsent jx.Raw `json:"unsent"`
+	// The resource's `sentAt` as read: taken and ignored.
+	SentAt jx.Raw `json:"sentAt"`
+	// The resource's `failedAt` as read: taken and ignored.
+	FailedAt jx.Raw `json:"failedAt"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
+	// The resource's `progress` as read: taken and ignored.
+	Progress jx.Raw `json:"progress"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -50779,9 +52376,89 @@ func (s *SiteUpdateBroadcastInput) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateBroadcastInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateBroadcastInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteUpdateBroadcastInput) GetChannel() jx.Raw {
+	return s.Channel
+}
+
+// GetEditorVersion returns the value of EditorVersion.
+func (s *SiteUpdateBroadcastInput) GetEditorVersion() jx.Raw {
+	return s.EditorVersion
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteUpdateBroadcastInput) GetWarnings() jx.Raw {
+	return s.Warnings
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteUpdateBroadcastInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteUpdateBroadcastInput) GetHoldReason() jx.Raw {
+	return s.HoldReason
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteUpdateBroadcastInput) GetScheduledAt() jx.Raw {
+	return s.ScheduledAt
+}
+
+// GetRecipients returns the value of Recipients.
+func (s *SiteUpdateBroadcastInput) GetRecipients() jx.Raw {
+	return s.Recipients
+}
+
+// GetUnsent returns the value of Unsent.
+func (s *SiteUpdateBroadcastInput) GetUnsent() jx.Raw {
+	return s.Unsent
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteUpdateBroadcastInput) GetSentAt() jx.Raw {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteUpdateBroadcastInput) GetFailedAt() jx.Raw {
+	return s.FailedAt
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteUpdateBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteUpdateBroadcastInput) GetProgress() jx.Raw {
+	return s.Progress
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateBroadcastInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateBroadcastInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateBroadcastInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateBroadcastInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -50804,12 +52481,94 @@ func (s *SiteUpdateBroadcastInput) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateBroadcastInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteUpdateBroadcastInput) SetChannel(val jx.Raw) {
+	s.Channel = val
+}
+
+// SetEditorVersion sets the value of EditorVersion.
+func (s *SiteUpdateBroadcastInput) SetEditorVersion(val jx.Raw) {
+	s.EditorVersion = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteUpdateBroadcastInput) SetWarnings(val jx.Raw) {
+	s.Warnings = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteUpdateBroadcastInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteUpdateBroadcastInput) SetHoldReason(val jx.Raw) {
+	s.HoldReason = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteUpdateBroadcastInput) SetScheduledAt(val jx.Raw) {
+	s.ScheduledAt = val
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *SiteUpdateBroadcastInput) SetRecipients(val jx.Raw) {
+	s.Recipients = val
+}
+
+// SetUnsent sets the value of Unsent.
+func (s *SiteUpdateBroadcastInput) SetUnsent(val jx.Raw) {
+	s.Unsent = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteUpdateBroadcastInput) SetSentAt(val jx.Raw) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteUpdateBroadcastInput) SetFailedAt(val jx.Raw) {
+	s.FailedAt = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteUpdateBroadcastInput) SetProgress(val jx.Raw) {
+	s.Progress = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateBroadcastInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateBroadcastInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateBroadcastInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateBroadcastInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
 // Set up the confirmation email.
 // Ref: #/components/schemas/SiteUpdateConfirmationEmailInput
 type SiteUpdateConfirmationEmailInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// The From address: 422 unless its domain is a verified Sending domain of the Workspace.
 	FromEmail EmailAddress `json:"fromEmail"`
 	// The From name, trimmed; omitted or blank, the default.
@@ -50818,11 +52577,10 @@ type SiteUpdateConfirmationEmailInput struct {
 	Subject OptString `json:"subject"`
 	// The introductory paragraph, trimmed; omitted or blank, the default.
 	Intro OptString `json:"intro"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateConfirmationEmailInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `defaults` as read: taken and ignored.
+	Defaults jx.Raw `json:"defaults"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetFromEmail returns the value of FromEmail.
@@ -50845,9 +52603,14 @@ func (s *SiteUpdateConfirmationEmailInput) GetIntro() OptString {
 	return s.Intro
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateConfirmationEmailInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetDefaults returns the value of Defaults.
+func (s *SiteUpdateConfirmationEmailInput) GetDefaults() jx.Raw {
+	return s.Defaults
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateConfirmationEmailInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetFromEmail sets the value of FromEmail.
@@ -50870,15 +52633,22 @@ func (s *SiteUpdateConfirmationEmailInput) SetIntro(val OptString) {
 	s.Intro = val
 }
 
+// SetDefaults sets the value of Defaults.
+func (s *SiteUpdateConfirmationEmailInput) SetDefaults(val jx.Raw) {
+	s.Defaults = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateConfirmationEmailInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
 // `”` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
 // complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
-// them.
+// them. The read's other members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateContactInput
 type SiteUpdateContactInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Email address, an alias key.
 	Email string `json:"email"`
 	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
@@ -50903,11 +52673,18 @@ type SiteUpdateContactInput struct {
 	// The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on
 	// first use.
 	Tags []string `json:"tags"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateContactInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `subjectId` as read: taken and ignored.
+	SubjectId jx.Raw `json:"subjectId"`
+	// The resource's `customFields` as read: taken and ignored.
+	CustomFields jx.Raw `json:"customFields"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetEmail returns the value of Email.
@@ -50965,9 +52742,34 @@ func (s *SiteUpdateContactInput) GetTags() []string {
 	return s.Tags
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateContactInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateContactInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetSubjectId returns the value of SubjectId.
+func (s *SiteUpdateContactInput) GetSubjectId() jx.Raw {
+	return s.SubjectId
+}
+
+// GetCustomFields returns the value of CustomFields.
+func (s *SiteUpdateContactInput) GetCustomFields() jx.Raw {
+	return s.CustomFields
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateContactInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateContactInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateContactInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetEmail sets the value of Email.
@@ -51025,14 +52827,41 @@ func (s *SiteUpdateContactInput) SetTags(val []string) {
 	s.Tags = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateContactInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetSubjectId sets the value of SubjectId.
+func (s *SiteUpdateContactInput) SetSubjectId(val jx.Raw) {
+	s.SubjectId = val
+}
+
+// SetCustomFields sets the value of CustomFields.
+func (s *SiteUpdateContactInput) SetCustomFields(val jx.Raw) {
+	s.CustomFields = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateContactInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateContactInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateContactInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
 // Change the Control group; a field left out stays as it is. Turning it on starts a period, and
 // turning it off, changing its share or resetting it ends the running one: each period keeps its own
 // figures in the report.
 // Ref: #/components/schemas/SiteUpdateControlGroupInput
 type SiteUpdateControlGroupInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Turn the Control group on or off.
 	Enabled OptBool `json:"enabled"`
 	// The percentage of the Contacts it holds back: the share to turn the group on with, or a new share of
@@ -51040,11 +52869,10 @@ type SiteUpdateControlGroupInput struct {
 	Share OptControlGroupShare `json:"share"`
 	// Draw a new group and start a new period, the share staying as it is; only while the group is on.
 	Reset OptBool `json:"reset"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateControlGroupInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `startedAt` as read: taken and ignored.
+	StartedAt jx.Raw `json:"startedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetEnabled returns the value of Enabled.
@@ -51062,9 +52890,14 @@ func (s *SiteUpdateControlGroupInput) GetReset() OptBool {
 	return s.Reset
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateControlGroupInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetStartedAt returns the value of StartedAt.
+func (s *SiteUpdateControlGroupInput) GetStartedAt() jx.Raw {
+	return s.StartedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateControlGroupInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetEnabled sets the value of Enabled.
@@ -51082,22 +52915,36 @@ func (s *SiteUpdateControlGroupInput) SetReset(val OptBool) {
 	s.Reset = val
 }
 
-// Request body for updating a custom field from the console: the /api body, whose `revision` it may
-// omit (ADR 0205).
+// SetStartedAt sets the value of StartedAt.
+func (s *SiteUpdateControlGroupInput) SetStartedAt(val jx.Raw) {
+	s.StartedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateControlGroupInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// Request body for updating a custom field from the console: the /api body without its `revision`,
+// which a console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateCustomFieldInput
 type SiteUpdateCustomFieldInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Display name.
 	Name OptName `json:"name"`
 	// Value type. Stored values are not rewritten: the leaves of the new type read them as they are.
 	Type OptCustomFieldType `json:"type"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateCustomFieldInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `key` as read: taken and ignored.
+	Key jx.Raw `json:"key"`
+	// The resource's `conditionTests` as read: taken and ignored.
+	ConditionTests jx.Raw `json:"conditionTests"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -51110,9 +52957,34 @@ func (s *SiteUpdateCustomFieldInput) GetType() OptCustomFieldType {
 	return s.Type
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateCustomFieldInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateCustomFieldInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetKey returns the value of Key.
+func (s *SiteUpdateCustomFieldInput) GetKey() jx.Raw {
+	return s.Key
+}
+
+// GetConditionTests returns the value of ConditionTests.
+func (s *SiteUpdateCustomFieldInput) GetConditionTests() jx.Raw {
+	return s.ConditionTests
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateCustomFieldInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateCustomFieldInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateCustomFieldInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -51125,16 +52997,43 @@ func (s *SiteUpdateCustomFieldInput) SetType(val OptCustomFieldType) {
 	s.Type = val
 }
 
-// Request body for updating a integration from the console: the /api body, whose `revision` it may
-// omit (ADR 0205).
+// SetID sets the value of ID.
+func (s *SiteUpdateCustomFieldInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetKey sets the value of Key.
+func (s *SiteUpdateCustomFieldInput) SetKey(val jx.Raw) {
+	s.Key = val
+}
+
+// SetConditionTests sets the value of ConditionTests.
+func (s *SiteUpdateCustomFieldInput) SetConditionTests(val jx.Raw) {
+	s.ConditionTests = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateCustomFieldInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateCustomFieldInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateCustomFieldInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// Request body for updating a integration from the console: the /api body without its `revision`,
+// which a console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateIntegrationInput
 type SiteUpdateIntegrationInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision  OptRevision `json:"revision"`
-	Name      OptName     `json:"name"`
-	Enabled   OptBool     `json:"enabled"`
-	IsDefault OptBool     `json:"isDefault"`
+	Name      OptName `json:"name"`
+	Enabled   OptBool `json:"enabled"`
+	IsDefault OptBool `json:"isDefault"`
 	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES
 	// Integration with an `endpoint` cannot be left without it.
 	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
@@ -51152,11 +53051,26 @@ type SiteUpdateIntegrationInput struct {
 	Params OptJsonObject `json:"params"`
 	// Stop accepting the retiring value of every rotating secret.
 	RetireSecrets OptBool `json:"retireSecrets"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateIntegrationInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `channel` as read: taken and ignored.
+	Channel jx.Raw `json:"channel"`
+	// The resource's `provider` as read: taken and ignored.
+	Provider jx.Raw `json:"provider"`
+	// The resource's `providerLimit` as read: taken and ignored.
+	ProviderLimit jx.Raw `json:"providerLimit"`
+	// The resource's `secretsRetiring` as read: taken and ignored.
+	SecretsRetiring jx.Raw `json:"secretsRetiring"`
+	// The resource's `hookUrl` as read: taken and ignored.
+	HookUrl jx.Raw `json:"hookUrl"`
+	// The resource's `discardedAt` as read: taken and ignored.
+	DiscardedAt jx.Raw `json:"discardedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -51204,9 +53118,54 @@ func (s *SiteUpdateIntegrationInput) GetRetireSecrets() OptBool {
 	return s.RetireSecrets
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateIntegrationInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateIntegrationInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteUpdateIntegrationInput) GetChannel() jx.Raw {
+	return s.Channel
+}
+
+// GetProvider returns the value of Provider.
+func (s *SiteUpdateIntegrationInput) GetProvider() jx.Raw {
+	return s.Provider
+}
+
+// GetProviderLimit returns the value of ProviderLimit.
+func (s *SiteUpdateIntegrationInput) GetProviderLimit() jx.Raw {
+	return s.ProviderLimit
+}
+
+// GetSecretsRetiring returns the value of SecretsRetiring.
+func (s *SiteUpdateIntegrationInput) GetSecretsRetiring() jx.Raw {
+	return s.SecretsRetiring
+}
+
+// GetHookUrl returns the value of HookUrl.
+func (s *SiteUpdateIntegrationInput) GetHookUrl() jx.Raw {
+	return s.HookUrl
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *SiteUpdateIntegrationInput) GetDiscardedAt() jx.Raw {
+	return s.DiscardedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateIntegrationInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateIntegrationInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateIntegrationInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -51254,6 +53213,56 @@ func (s *SiteUpdateIntegrationInput) SetRetireSecrets(val OptBool) {
 	s.RetireSecrets = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateIntegrationInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteUpdateIntegrationInput) SetChannel(val jx.Raw) {
+	s.Channel = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *SiteUpdateIntegrationInput) SetProvider(val jx.Raw) {
+	s.Provider = val
+}
+
+// SetProviderLimit sets the value of ProviderLimit.
+func (s *SiteUpdateIntegrationInput) SetProviderLimit(val jx.Raw) {
+	s.ProviderLimit = val
+}
+
+// SetSecretsRetiring sets the value of SecretsRetiring.
+func (s *SiteUpdateIntegrationInput) SetSecretsRetiring(val jx.Raw) {
+	s.SecretsRetiring = val
+}
+
+// SetHookUrl sets the value of HookUrl.
+func (s *SiteUpdateIntegrationInput) SetHookUrl(val jx.Raw) {
+	s.HookUrl = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *SiteUpdateIntegrationInput) SetDiscardedAt(val jx.Raw) {
+	s.DiscardedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateIntegrationInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateIntegrationInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateIntegrationInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
 // Update the authenticated user's profile. To change the password, provide both currentPassword and
 // newPassword.
 // Ref: #/components/schemas/SiteUpdateMeInput
@@ -51270,6 +53279,16 @@ type SiteUpdateMeInput struct {
 	CurrentPassword OptString `json:"currentPassword"`
 	// New password.
 	NewPassword OptString `json:"newPassword"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `email` as read: taken and ignored.
+	Email jx.Raw `json:"email"`
+	// The resource's `emailVerified` as read: taken and ignored.
+	EmailVerified jx.Raw `json:"emailVerified"`
+	// The resource's `signupSurveyDue` as read: taken and ignored.
+	SignupSurveyDue jx.Raw `json:"signupSurveyDue"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
 }
 
 // GetName returns the value of Name.
@@ -51297,6 +53316,31 @@ func (s *SiteUpdateMeInput) GetNewPassword() OptString {
 	return s.NewPassword
 }
 
+// GetID returns the value of ID.
+func (s *SiteUpdateMeInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteUpdateMeInput) GetEmail() jx.Raw {
+	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *SiteUpdateMeInput) GetEmailVerified() jx.Raw {
+	return s.EmailVerified
+}
+
+// GetSignupSurveyDue returns the value of SignupSurveyDue.
+func (s *SiteUpdateMeInput) GetSignupSurveyDue() jx.Raw {
+	return s.SignupSurveyDue
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateMeInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateMeInput) SetName(val OptUserName) {
 	s.Name = val
@@ -51322,10 +53366,47 @@ func (s *SiteUpdateMeInput) SetNewPassword(val OptString) {
 	s.NewPassword = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateMeInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteUpdateMeInput) SetEmail(val jx.Raw) {
+	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *SiteUpdateMeInput) SetEmailVerified(val jx.Raw) {
+	s.EmailVerified = val
+}
+
+// SetSignupSurveyDue sets the value of SignupSurveyDue.
+func (s *SiteUpdateMeInput) SetSignupSurveyDue(val jx.Raw) {
+	s.SignupSurveyDue = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateMeInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
 // Change a member's role. Only an owner may grant/transfer the owner role.
 // Ref: #/components/schemas/SiteUpdateMembershipInput
 type SiteUpdateMembershipInput struct {
 	Role SiteMembershipRole `json:"role"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `userId` as read: taken and ignored.
+	UserId jx.Raw `json:"userId"`
+	// The resource's `email` as read: taken and ignored.
+	Email jx.Raw `json:"email"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `source` as read: taken and ignored.
+	Source jx.Raw `json:"source"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
 }
 
 // GetRole returns the value of Role.
@@ -51333,26 +53414,80 @@ func (s *SiteUpdateMembershipInput) GetRole() SiteMembershipRole {
 	return s.Role
 }
 
+// GetID returns the value of ID.
+func (s *SiteUpdateMembershipInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetUserId returns the value of UserId.
+func (s *SiteUpdateMembershipInput) GetUserId() jx.Raw {
+	return s.UserId
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteUpdateMembershipInput) GetEmail() jx.Raw {
+	return s.Email
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateMembershipInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetSource returns the value of Source.
+func (s *SiteUpdateMembershipInput) GetSource() jx.Raw {
+	return s.Source
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateMembershipInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
 // SetRole sets the value of Role.
 func (s *SiteUpdateMembershipInput) SetRole(val SiteMembershipRole) {
 	s.Role = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateMembershipInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetUserId sets the value of UserId.
+func (s *SiteUpdateMembershipInput) SetUserId(val jx.Raw) {
+	s.UserId = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteUpdateMembershipInput) SetEmail(val jx.Raw) {
+	s.Email = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateMembershipInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetSource sets the value of Source.
+func (s *SiteUpdateMembershipInput) SetSource(val jx.Raw) {
+	s.Source = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateMembershipInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
 // Change the revenue settings; a field left out stays as it is.
 // Ref: #/components/schemas/SiteUpdateRevenueSettingsInput
 type SiteUpdateRevenueSettingsInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// The Reporting currency, an ISO 4217 code.
 	ReportingCurrency OptCurrencyCode `json:"reportingCurrency"`
 	// The Attribution window in whole days.
 	AttributionWindowDays OptAttributionWindowDays `json:"attributionWindowDays"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateRevenueSettingsInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetReportingCurrency returns the value of ReportingCurrency.
@@ -51365,9 +53500,9 @@ func (s *SiteUpdateRevenueSettingsInput) GetAttributionWindowDays() OptAttributi
 	return s.AttributionWindowDays
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateRevenueSettingsInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateRevenueSettingsInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetReportingCurrency sets the value of ReportingCurrency.
@@ -51380,24 +53515,39 @@ func (s *SiteUpdateRevenueSettingsInput) SetAttributionWindowDays(val OptAttribu
 	s.AttributionWindowDays = val
 }
 
-// Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR
-// 0205).
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateRevenueSettingsInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// Request body for updating a rule from the console: the /api body without its `revision`, which a
+// console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateRuleInput
 type SiteUpdateRuleInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
-	Name     OptName     `json:"name"`
+	Name OptName `json:"name"`
 	// The Event actions that make the Rule fire; at least one.
 	TriggerEvents []string              `json:"triggerEvents"`
 	Condition     OptRuleConditionInput `json:"condition"`
 	// The Actions to run, in order.
 	Actions []RuleActionInput `json:"actions"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateRuleInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `live` as read: taken and ignored.
+	Live jx.Raw `json:"live"`
+	// The resource's `draft` as read: taken and ignored.
+	Draft jx.Raw `json:"draft"`
+	// The resource's `activatedAt` as read: taken and ignored.
+	ActivatedAt jx.Raw `json:"activatedAt"`
+	// The resource's `discardedAt` as read: taken and ignored.
+	DiscardedAt jx.Raw `json:"discardedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -51420,9 +53570,49 @@ func (s *SiteUpdateRuleInput) GetActions() []RuleActionInput {
 	return s.Actions
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateRuleInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateRuleInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteUpdateRuleInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetLive returns the value of Live.
+func (s *SiteUpdateRuleInput) GetLive() jx.Raw {
+	return s.Live
+}
+
+// GetDraft returns the value of Draft.
+func (s *SiteUpdateRuleInput) GetDraft() jx.Raw {
+	return s.Draft
+}
+
+// GetActivatedAt returns the value of ActivatedAt.
+func (s *SiteUpdateRuleInput) GetActivatedAt() jx.Raw {
+	return s.ActivatedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *SiteUpdateRuleInput) GetDiscardedAt() jx.Raw {
+	return s.DiscardedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateRuleInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateRuleInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateRuleInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -51445,22 +53635,71 @@ func (s *SiteUpdateRuleInput) SetActions(val []RuleActionInput) {
 	s.Actions = val
 }
 
-// Request body for updating a segment from the console: the /api body, whose `revision` it may omit
-// (ADR 0205).
+// SetID sets the value of ID.
+func (s *SiteUpdateRuleInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteUpdateRuleInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetLive sets the value of Live.
+func (s *SiteUpdateRuleInput) SetLive(val jx.Raw) {
+	s.Live = val
+}
+
+// SetDraft sets the value of Draft.
+func (s *SiteUpdateRuleInput) SetDraft(val jx.Raw) {
+	s.Draft = val
+}
+
+// SetActivatedAt sets the value of ActivatedAt.
+func (s *SiteUpdateRuleInput) SetActivatedAt(val jx.Raw) {
+	s.ActivatedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *SiteUpdateRuleInput) SetDiscardedAt(val jx.Raw) {
+	s.DiscardedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateRuleInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateRuleInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateRuleInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// Request body for updating a segment from the console: the /api body without its `revision`, which a
+// console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateSegmentInput
 type SiteUpdateSegmentInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Segment name.
 	Name OptName `json:"name"`
 	// Segment condition: the tree of tests; an empty group matches all contacts.
 	Condition OptSegmentConditionInput `json:"condition"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateSegmentInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `authors` as read: taken and ignored.
+	Authors jx.Raw `json:"authors"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -51473,9 +53712,34 @@ func (s *SiteUpdateSegmentInput) GetCondition() OptSegmentConditionInput {
 	return s.Condition
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateSegmentInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateSegmentInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateSegmentInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteUpdateSegmentInput) GetAuthors() jx.Raw {
+	return s.Authors
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateSegmentInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateSegmentInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateSegmentInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -51488,13 +53752,40 @@ func (s *SiteUpdateSegmentInput) SetCondition(val OptSegmentConditionInput) {
 	s.Condition = val
 }
 
-// Request body for updating a template from the console: the /api body, whose `revision` it may omit
-// (ADR 0205).
+// SetID sets the value of ID.
+func (s *SiteUpdateSegmentInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateSegmentInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteUpdateSegmentInput) SetAuthors(val jx.Raw) {
+	s.Authors = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateSegmentInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateSegmentInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateSegmentInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// Request body for updating a template from the console: the /api body without its `revision`, which a
+// console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateTemplateInput
 type SiteUpdateTemplateInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Template name.
 	Name OptName `json:"name"`
 	// Default subject line.
@@ -51505,11 +53796,20 @@ type SiteUpdateTemplateInput struct {
 	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
 	// a 422 with the reason and nothing is stored.
 	Doc OptEditorDocument `json:"doc"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateTemplateInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `editorVersion` as read: taken and ignored.
+	EditorVersion jx.Raw `json:"editorVersion"`
+	// The resource's `authors` as read: taken and ignored.
+	Authors jx.Raw `json:"authors"`
+	// The resource's `warnings` as read: taken and ignored.
+	Warnings jx.Raw `json:"warnings"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetName returns the value of Name.
@@ -51532,9 +53832,39 @@ func (s *SiteUpdateTemplateInput) GetDoc() OptEditorDocument {
 	return s.Doc
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateTemplateInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateTemplateInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetEditorVersion returns the value of EditorVersion.
+func (s *SiteUpdateTemplateInput) GetEditorVersion() jx.Raw {
+	return s.EditorVersion
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SiteUpdateTemplateInput) GetAuthors() jx.Raw {
+	return s.Authors
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteUpdateTemplateInput) GetWarnings() jx.Raw {
+	return s.Warnings
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateTemplateInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateTemplateInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateTemplateInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetName sets the value of Name.
@@ -51557,10 +53887,59 @@ func (s *SiteUpdateTemplateInput) SetDoc(val OptEditorDocument) {
 	s.Doc = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateTemplateInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetEditorVersion sets the value of EditorVersion.
+func (s *SiteUpdateTemplateInput) SetEditorVersion(val jx.Raw) {
+	s.EditorVersion = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SiteUpdateTemplateInput) SetAuthors(val jx.Raw) {
+	s.Authors = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteUpdateTemplateInput) SetWarnings(val jx.Raw) {
+	s.Warnings = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateTemplateInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateTemplateInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateTemplateInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
 // Rename an API token.
 // Ref: #/components/schemas/SiteUpdateTokenInput
 type SiteUpdateTokenInput struct {
 	Name Name `json:"name"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `prefix` as read: taken and ignored.
+	Prefix jx.Raw `json:"prefix"`
+	// The resource's `scopes` as read: taken and ignored.
+	Scopes jx.Raw `json:"scopes"`
+	// The resource's `lastUsedAt` as read: taken and ignored.
+	LastUsedAt jx.Raw `json:"lastUsedAt"`
+	// The resource's `expiresAt` as read: taken and ignored.
+	ExpiresAt jx.Raw `json:"expiresAt"`
+	// The resource's `revokedAt` as read: taken and ignored.
+	RevokedAt jx.Raw `json:"revokedAt"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
 }
 
 // GetName returns the value of Name.
@@ -51568,18 +53947,85 @@ func (s *SiteUpdateTokenInput) GetName() Name {
 	return s.Name
 }
 
+// GetID returns the value of ID.
+func (s *SiteUpdateTokenInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetPrefix returns the value of Prefix.
+func (s *SiteUpdateTokenInput) GetPrefix() jx.Raw {
+	return s.Prefix
+}
+
+// GetScopes returns the value of Scopes.
+func (s *SiteUpdateTokenInput) GetScopes() jx.Raw {
+	return s.Scopes
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *SiteUpdateTokenInput) GetLastUsedAt() jx.Raw {
+	return s.LastUsedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteUpdateTokenInput) GetExpiresAt() jx.Raw {
+	return s.ExpiresAt
+}
+
+// GetRevokedAt returns the value of RevokedAt.
+func (s *SiteUpdateTokenInput) GetRevokedAt() jx.Raw {
+	return s.RevokedAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateTokenInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateTokenInput) SetName(val Name) {
 	s.Name = val
 }
 
-// Request body for updating a webhook from the console: the /api body, whose `revision` it may omit
-// (ADR 0205).
+// SetID sets the value of ID.
+func (s *SiteUpdateTokenInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetPrefix sets the value of Prefix.
+func (s *SiteUpdateTokenInput) SetPrefix(val jx.Raw) {
+	s.Prefix = val
+}
+
+// SetScopes sets the value of Scopes.
+func (s *SiteUpdateTokenInput) SetScopes(val jx.Raw) {
+	s.Scopes = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *SiteUpdateTokenInput) SetLastUsedAt(val jx.Raw) {
+	s.LastUsedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteUpdateTokenInput) SetExpiresAt(val jx.Raw) {
+	s.ExpiresAt = val
+}
+
+// SetRevokedAt sets the value of RevokedAt.
+func (s *SiteUpdateTokenInput) SetRevokedAt(val jx.Raw) {
+	s.RevokedAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateTokenInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// Request body for updating a webhook from the console: the /api body without its `revision`, which a
+// console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateWebhookInput
 type SiteUpdateWebhookInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// Destination URL (absolute http or https).
 	URL OptString `json:"url"`
 	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
@@ -51587,11 +54033,24 @@ type SiteUpdateWebhookInput struct {
 	EventTypes []string `json:"eventTypes"`
 	// Whether the endpoint receives deliveries.
 	Enabled OptBool `json:"enabled"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateWebhookInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `secret` as read: taken and ignored.
+	Secret jx.Raw `json:"secret"`
+	// The resource's `disabledAt` as read: taken and ignored.
+	DisabledAt jx.Raw `json:"disabledAt"`
+	// The resource's `disabledReason` as read: taken and ignored.
+	DisabledReason jx.Raw `json:"disabledReason"`
+	// The resource's `failure` as read: taken and ignored.
+	Failure jx.Raw `json:"failure"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `recentAttempts` as read: taken and ignored.
+	RecentAttempts jx.Raw `json:"recentAttempts"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
 }
 
 // GetURL returns the value of URL.
@@ -51609,9 +54068,49 @@ func (s *SiteUpdateWebhookInput) GetEnabled() OptBool {
 	return s.Enabled
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateWebhookInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateWebhookInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteUpdateWebhookInput) GetSecret() jx.Raw {
+	return s.Secret
+}
+
+// GetDisabledAt returns the value of DisabledAt.
+func (s *SiteUpdateWebhookInput) GetDisabledAt() jx.Raw {
+	return s.DisabledAt
+}
+
+// GetDisabledReason returns the value of DisabledReason.
+func (s *SiteUpdateWebhookInput) GetDisabledReason() jx.Raw {
+	return s.DisabledReason
+}
+
+// GetFailure returns the value of Failure.
+func (s *SiteUpdateWebhookInput) GetFailure() jx.Raw {
+	return s.Failure
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateWebhookInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetRecentAttempts returns the value of RecentAttempts.
+func (s *SiteUpdateWebhookInput) GetRecentAttempts() jx.Raw {
+	return s.RecentAttempts
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateWebhookInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateWebhookInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
 }
 
 // SetURL sets the value of URL.
@@ -51629,23 +54128,112 @@ func (s *SiteUpdateWebhookInput) SetEnabled(val OptBool) {
 	s.Enabled = val
 }
 
+// SetID sets the value of ID.
+func (s *SiteUpdateWebhookInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteUpdateWebhookInput) SetSecret(val jx.Raw) {
+	s.Secret = val
+}
+
+// SetDisabledAt sets the value of DisabledAt.
+func (s *SiteUpdateWebhookInput) SetDisabledAt(val jx.Raw) {
+	s.DisabledAt = val
+}
+
+// SetDisabledReason sets the value of DisabledReason.
+func (s *SiteUpdateWebhookInput) SetDisabledReason(val jx.Raw) {
+	s.DisabledReason = val
+}
+
+// SetFailure sets the value of Failure.
+func (s *SiteUpdateWebhookInput) SetFailure(val jx.Raw) {
+	s.Failure = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateWebhookInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetRecentAttempts sets the value of RecentAttempts.
+func (s *SiteUpdateWebhookInput) SetRecentAttempts(val jx.Raw) {
+	s.RecentAttempts = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateWebhookInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateWebhookInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
 // Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM
 // postal address can change.
 // Ref: #/components/schemas/SiteUpdateWorkspaceInput
 type SiteUpdateWorkspaceInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// New display name.
 	Name Name `json:"name"`
 	// Omit to keep the address, send null to clear it, or replace its fields. Clearing an address while
 	// marketing email is armed is refused (ADR 0156).
 	PostalAddress OptNilPostalAddressInput `json:"postalAddress"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateWorkspaceInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `timezone` as read: taken and ignored.
+	Timezone jx.Raw `json:"timezone"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `engagementTrackingDefault` as read: taken and ignored.
+	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `linkIdentityEnabled` as read: taken and ignored.
+	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
+	// The resource's `linkIdentityHosts` as read: taken and ignored.
+	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetName returns the value of Name.
@@ -51658,9 +54246,134 @@ func (s *SiteUpdateWorkspaceInput) GetPostalAddress() OptNilPostalAddressInput {
 	return s.PostalAddress
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateWorkspaceInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteUpdateWorkspaceInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteUpdateWorkspaceInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetTimezone returns the value of Timezone.
+func (s *SiteUpdateWorkspaceInput) GetTimezone() jx.Raw {
+	return s.Timezone
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteUpdateWorkspaceInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteUpdateWorkspaceInput) GetEngagementTrackingDefault() jx.Raw {
+	return s.EngagementTrackingDefault
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteUpdateWorkspaceInput) GetLinkIdentityEnabled() jx.Raw {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteUpdateWorkspaceInput) GetLinkIdentityHosts() jx.Raw {
+	return s.LinkIdentityHosts
+}
+
+// GetRole returns the value of Role.
+func (s *SiteUpdateWorkspaceInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteUpdateWorkspaceInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteUpdateWorkspaceInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteUpdateWorkspaceInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteUpdateWorkspaceInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteUpdateWorkspaceInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteUpdateWorkspaceInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteUpdateWorkspaceInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteUpdateWorkspaceInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteUpdateWorkspaceInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteUpdateWorkspaceInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteUpdateWorkspaceInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteUpdateWorkspaceInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteUpdateWorkspaceInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteUpdateWorkspaceInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteUpdateWorkspaceInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteUpdateWorkspaceInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateWorkspaceInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateWorkspaceInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetName sets the value of Name.
@@ -51671,6 +54384,136 @@ func (s *SiteUpdateWorkspaceInput) SetName(val Name) {
 // SetPostalAddress sets the value of PostalAddress.
 func (s *SiteUpdateWorkspaceInput) SetPostalAddress(val OptNilPostalAddressInput) {
 	s.PostalAddress = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateWorkspaceInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteUpdateWorkspaceInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetTimezone sets the value of Timezone.
+func (s *SiteUpdateWorkspaceInput) SetTimezone(val jx.Raw) {
+	s.Timezone = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteUpdateWorkspaceInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteUpdateWorkspaceInput) SetEngagementTrackingDefault(val jx.Raw) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteUpdateWorkspaceInput) SetLinkIdentityEnabled(val jx.Raw) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteUpdateWorkspaceInput) SetLinkIdentityHosts(val jx.Raw) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteUpdateWorkspaceInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteUpdateWorkspaceInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteUpdateWorkspaceInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteUpdateWorkspaceInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteUpdateWorkspaceInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteUpdateWorkspaceInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteUpdateWorkspaceInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteUpdateWorkspaceInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteUpdateWorkspaceInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteUpdateWorkspaceInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteUpdateWorkspaceInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteUpdateWorkspaceInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteUpdateWorkspaceInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteUpdateWorkspaceInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteUpdateWorkspaceInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteUpdateWorkspaceInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteUpdateWorkspaceInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateWorkspaceInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateWorkspaceInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // SiteUserDeleteUserLinkAccepted is response for SiteUserDeleteUserLink operation.
@@ -52007,7 +54850,8 @@ type SiteWebhookEndpointResource struct {
 	DisabledReason OptWebhookDisabledReason `json:"disabledReason"`
 	// Present while deliveries are failing; cleared by the next 2xx.
 	Failure OptWebhookFailure `json:"failure"`
-	// The revision of the state this answer shows (ADR 0119): an update names it.
+	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
+	// (ADR 0205).
 	Revision Revision `json:"revision"`
 	// The latest 100 requests, newest first. Only included by the detail operation.
 	RecentAttempts []SiteWebhookAttempt `json:"recentAttempts"`
@@ -52359,9 +55203,10 @@ type SiteWorkspaceResource struct {
 	AccountLinkAvailable bool `json:"accountLinkAvailable"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
-	// The revision of the Workspace this answer shows (ADR 0119): a change of its settings names it. What
-	// the service keeps about it for itself (the service feed's position, the abuse detector's notices,
-	// the Setup checklist's completion) lives beside it (ADR 0168) and does not move it.
+	// The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it,
+	// and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's
+	// position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168)
+	// and does not move it.
 	Revision Revision `json:"revision"`
 }
 
@@ -52648,16 +55493,62 @@ func (s *SiteWorkspaceResource) SetRevision(val Revision) {
 // Set the Workspace time zone.
 // Ref: #/components/schemas/SiteWorkspaceTimezoneInput
 type SiteWorkspaceTimezoneInput struct {
-	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
-	// made on whatever the resource holds.
-	Revision OptRevision `json:"revision"`
 	// An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid.
 	Timezone TimeZoneName `json:"timezone"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteWorkspaceTimezoneInput) GetRevision() OptRevision {
-	return s.Revision
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `name` as read: taken and ignored.
+	Name jx.Raw `json:"name"`
+	// The resource's `collectKey` as read: taken and ignored.
+	CollectKey jx.Raw `json:"collectKey"`
+	// The resource's `postalAddress` as read: taken and ignored.
+	PostalAddress jx.Raw `json:"postalAddress"`
+	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
+	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `engagementTrackingDefault` as read: taken and ignored.
+	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
+	// The resource's `linkIdentityEnabled` as read: taken and ignored.
+	LinkIdentityEnabled jx.Raw `json:"linkIdentityEnabled"`
+	// The resource's `linkIdentityHosts` as read: taken and ignored.
+	LinkIdentityHosts jx.Raw `json:"linkIdentityHosts"`
+	// The resource's `role` as read: taken and ignored.
+	Role jx.Raw `json:"role"`
+	// The resource's `permissions` as read: taken and ignored.
+	Permissions jx.Raw `json:"permissions"`
+	// The resource's `suspendedAt` as read: taken and ignored.
+	SuspendedAt jx.Raw `json:"suspendedAt"`
+	// The resource's `suspensionReason` as read: taken and ignored.
+	SuspensionReason jx.Raw `json:"suspensionReason"`
+	// The resource's `supportEmail` as read: taken and ignored.
+	SupportEmail jx.Raw `json:"supportEmail"`
+	// The resource's `mcpUrl` as read: taken and ignored.
+	McpUrl jx.Raw `json:"mcpUrl"`
+	// The resource's `trackerUrl` as read: taken and ignored.
+	TrackerUrl jx.Raw `json:"trackerUrl"`
+	// The resource's `trackingTarget` as read: taken and ignored.
+	TrackingTarget jx.Raw `json:"trackingTarget"`
+	// The resource's `shortLinkLength` as read: taken and ignored.
+	ShortLinkLength jx.Raw `json:"shortLinkLength"`
+	// The resource's `smsMaxLength` as read: taken and ignored.
+	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	// The resource's `holds` as read: taken and ignored.
+	Holds jx.Raw `json:"holds"`
+	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
+	SecondFactorRequiredAt jx.Raw `json:"secondFactorRequiredAt"`
+	// The resource's `secondFactorGraceEndsAt` as read: taken and ignored.
+	SecondFactorGraceEndsAt jx.Raw `json:"secondFactorGraceEndsAt"`
+	// The resource's `secondFactorWithheld` as read: taken and ignored.
+	SecondFactorWithheld jx.Raw `json:"secondFactorWithheld"`
+	// The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored.
+	SecondFactorRequirementGraceEndsAt jx.Raw `json:"secondFactorRequirementGraceEndsAt"`
+	// The resource's `sendCap` as read: taken and ignored.
+	SendCap jx.Raw `json:"sendCap"`
+	// The resource's `accountLinkAvailable` as read: taken and ignored.
+	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetTimezone returns the value of Timezone.
@@ -52665,14 +55556,279 @@ func (s *SiteWorkspaceTimezoneInput) GetTimezone() TimeZoneName {
 	return s.Timezone
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteWorkspaceTimezoneInput) SetRevision(val OptRevision) {
-	s.Revision = val
+// GetID returns the value of ID.
+func (s *SiteWorkspaceTimezoneInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteWorkspaceTimezoneInput) GetName() jx.Raw {
+	return s.Name
+}
+
+// GetCollectKey returns the value of CollectKey.
+func (s *SiteWorkspaceTimezoneInput) GetCollectKey() jx.Raw {
+	return s.CollectKey
+}
+
+// GetPostalAddress returns the value of PostalAddress.
+func (s *SiteWorkspaceTimezoneInput) GetPostalAddress() jx.Raw {
+	return s.PostalAddress
+}
+
+// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
+func (s *SiteWorkspaceTimezoneInput) GetRequireConfirmedOptIn() jx.Raw {
+	return s.RequireConfirmedOptIn
+}
+
+// GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
+func (s *SiteWorkspaceTimezoneInput) GetEngagementTrackingDefault() jx.Raw {
+	return s.EngagementTrackingDefault
+}
+
+// GetLinkIdentityEnabled returns the value of LinkIdentityEnabled.
+func (s *SiteWorkspaceTimezoneInput) GetLinkIdentityEnabled() jx.Raw {
+	return s.LinkIdentityEnabled
+}
+
+// GetLinkIdentityHosts returns the value of LinkIdentityHosts.
+func (s *SiteWorkspaceTimezoneInput) GetLinkIdentityHosts() jx.Raw {
+	return s.LinkIdentityHosts
+}
+
+// GetRole returns the value of Role.
+func (s *SiteWorkspaceTimezoneInput) GetRole() jx.Raw {
+	return s.Role
+}
+
+// GetPermissions returns the value of Permissions.
+func (s *SiteWorkspaceTimezoneInput) GetPermissions() jx.Raw {
+	return s.Permissions
+}
+
+// GetSuspendedAt returns the value of SuspendedAt.
+func (s *SiteWorkspaceTimezoneInput) GetSuspendedAt() jx.Raw {
+	return s.SuspendedAt
+}
+
+// GetSuspensionReason returns the value of SuspensionReason.
+func (s *SiteWorkspaceTimezoneInput) GetSuspensionReason() jx.Raw {
+	return s.SuspensionReason
+}
+
+// GetSupportEmail returns the value of SupportEmail.
+func (s *SiteWorkspaceTimezoneInput) GetSupportEmail() jx.Raw {
+	return s.SupportEmail
+}
+
+// GetMcpUrl returns the value of McpUrl.
+func (s *SiteWorkspaceTimezoneInput) GetMcpUrl() jx.Raw {
+	return s.McpUrl
+}
+
+// GetTrackerUrl returns the value of TrackerUrl.
+func (s *SiteWorkspaceTimezoneInput) GetTrackerUrl() jx.Raw {
+	return s.TrackerUrl
+}
+
+// GetTrackingTarget returns the value of TrackingTarget.
+func (s *SiteWorkspaceTimezoneInput) GetTrackingTarget() jx.Raw {
+	return s.TrackingTarget
+}
+
+// GetShortLinkLength returns the value of ShortLinkLength.
+func (s *SiteWorkspaceTimezoneInput) GetShortLinkLength() jx.Raw {
+	return s.ShortLinkLength
+}
+
+// GetSmsMaxLength returns the value of SmsMaxLength.
+func (s *SiteWorkspaceTimezoneInput) GetSmsMaxLength() jx.Raw {
+	return s.SmsMaxLength
+}
+
+// GetHolds returns the value of Holds.
+func (s *SiteWorkspaceTimezoneInput) GetHolds() jx.Raw {
+	return s.Holds
+}
+
+// GetSecondFactorRequiredAt returns the value of SecondFactorRequiredAt.
+func (s *SiteWorkspaceTimezoneInput) GetSecondFactorRequiredAt() jx.Raw {
+	return s.SecondFactorRequiredAt
+}
+
+// GetSecondFactorGraceEndsAt returns the value of SecondFactorGraceEndsAt.
+func (s *SiteWorkspaceTimezoneInput) GetSecondFactorGraceEndsAt() jx.Raw {
+	return s.SecondFactorGraceEndsAt
+}
+
+// GetSecondFactorWithheld returns the value of SecondFactorWithheld.
+func (s *SiteWorkspaceTimezoneInput) GetSecondFactorWithheld() jx.Raw {
+	return s.SecondFactorWithheld
+}
+
+// GetSecondFactorRequirementGraceEndsAt returns the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteWorkspaceTimezoneInput) GetSecondFactorRequirementGraceEndsAt() jx.Raw {
+	return s.SecondFactorRequirementGraceEndsAt
+}
+
+// GetSendCap returns the value of SendCap.
+func (s *SiteWorkspaceTimezoneInput) GetSendCap() jx.Raw {
+	return s.SendCap
+}
+
+// GetAccountLinkAvailable returns the value of AccountLinkAvailable.
+func (s *SiteWorkspaceTimezoneInput) GetAccountLinkAvailable() jx.Raw {
+	return s.AccountLinkAvailable
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteWorkspaceTimezoneInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteWorkspaceTimezoneInput) GetRevision() jx.Raw {
+	return s.Revision
 }
 
 // SetTimezone sets the value of Timezone.
 func (s *SiteWorkspaceTimezoneInput) SetTimezone(val TimeZoneName) {
 	s.Timezone = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteWorkspaceTimezoneInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteWorkspaceTimezoneInput) SetName(val jx.Raw) {
+	s.Name = val
+}
+
+// SetCollectKey sets the value of CollectKey.
+func (s *SiteWorkspaceTimezoneInput) SetCollectKey(val jx.Raw) {
+	s.CollectKey = val
+}
+
+// SetPostalAddress sets the value of PostalAddress.
+func (s *SiteWorkspaceTimezoneInput) SetPostalAddress(val jx.Raw) {
+	s.PostalAddress = val
+}
+
+// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
+func (s *SiteWorkspaceTimezoneInput) SetRequireConfirmedOptIn(val jx.Raw) {
+	s.RequireConfirmedOptIn = val
+}
+
+// SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
+func (s *SiteWorkspaceTimezoneInput) SetEngagementTrackingDefault(val jx.Raw) {
+	s.EngagementTrackingDefault = val
+}
+
+// SetLinkIdentityEnabled sets the value of LinkIdentityEnabled.
+func (s *SiteWorkspaceTimezoneInput) SetLinkIdentityEnabled(val jx.Raw) {
+	s.LinkIdentityEnabled = val
+}
+
+// SetLinkIdentityHosts sets the value of LinkIdentityHosts.
+func (s *SiteWorkspaceTimezoneInput) SetLinkIdentityHosts(val jx.Raw) {
+	s.LinkIdentityHosts = val
+}
+
+// SetRole sets the value of Role.
+func (s *SiteWorkspaceTimezoneInput) SetRole(val jx.Raw) {
+	s.Role = val
+}
+
+// SetPermissions sets the value of Permissions.
+func (s *SiteWorkspaceTimezoneInput) SetPermissions(val jx.Raw) {
+	s.Permissions = val
+}
+
+// SetSuspendedAt sets the value of SuspendedAt.
+func (s *SiteWorkspaceTimezoneInput) SetSuspendedAt(val jx.Raw) {
+	s.SuspendedAt = val
+}
+
+// SetSuspensionReason sets the value of SuspensionReason.
+func (s *SiteWorkspaceTimezoneInput) SetSuspensionReason(val jx.Raw) {
+	s.SuspensionReason = val
+}
+
+// SetSupportEmail sets the value of SupportEmail.
+func (s *SiteWorkspaceTimezoneInput) SetSupportEmail(val jx.Raw) {
+	s.SupportEmail = val
+}
+
+// SetMcpUrl sets the value of McpUrl.
+func (s *SiteWorkspaceTimezoneInput) SetMcpUrl(val jx.Raw) {
+	s.McpUrl = val
+}
+
+// SetTrackerUrl sets the value of TrackerUrl.
+func (s *SiteWorkspaceTimezoneInput) SetTrackerUrl(val jx.Raw) {
+	s.TrackerUrl = val
+}
+
+// SetTrackingTarget sets the value of TrackingTarget.
+func (s *SiteWorkspaceTimezoneInput) SetTrackingTarget(val jx.Raw) {
+	s.TrackingTarget = val
+}
+
+// SetShortLinkLength sets the value of ShortLinkLength.
+func (s *SiteWorkspaceTimezoneInput) SetShortLinkLength(val jx.Raw) {
+	s.ShortLinkLength = val
+}
+
+// SetSmsMaxLength sets the value of SmsMaxLength.
+func (s *SiteWorkspaceTimezoneInput) SetSmsMaxLength(val jx.Raw) {
+	s.SmsMaxLength = val
+}
+
+// SetHolds sets the value of Holds.
+func (s *SiteWorkspaceTimezoneInput) SetHolds(val jx.Raw) {
+	s.Holds = val
+}
+
+// SetSecondFactorRequiredAt sets the value of SecondFactorRequiredAt.
+func (s *SiteWorkspaceTimezoneInput) SetSecondFactorRequiredAt(val jx.Raw) {
+	s.SecondFactorRequiredAt = val
+}
+
+// SetSecondFactorGraceEndsAt sets the value of SecondFactorGraceEndsAt.
+func (s *SiteWorkspaceTimezoneInput) SetSecondFactorGraceEndsAt(val jx.Raw) {
+	s.SecondFactorGraceEndsAt = val
+}
+
+// SetSecondFactorWithheld sets the value of SecondFactorWithheld.
+func (s *SiteWorkspaceTimezoneInput) SetSecondFactorWithheld(val jx.Raw) {
+	s.SecondFactorWithheld = val
+}
+
+// SetSecondFactorRequirementGraceEndsAt sets the value of SecondFactorRequirementGraceEndsAt.
+func (s *SiteWorkspaceTimezoneInput) SetSecondFactorRequirementGraceEndsAt(val jx.Raw) {
+	s.SecondFactorRequirementGraceEndsAt = val
+}
+
+// SetSendCap sets the value of SendCap.
+func (s *SiteWorkspaceTimezoneInput) SetSendCap(val jx.Raw) {
+	s.SendCap = val
+}
+
+// SetAccountLinkAvailable sets the value of AccountLinkAvailable.
+func (s *SiteWorkspaceTimezoneInput) SetAccountLinkAvailable(val jx.Raw) {
+	s.AccountLinkAvailable = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteWorkspaceTimezoneInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteWorkspaceTimezoneInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // The saved Workspace and any advice about the submitted settings.

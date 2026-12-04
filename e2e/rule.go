@@ -53,14 +53,11 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 }
 
 // EditRuleCondition is a person changing a published Rule's Condition in the console: the edit
-// is a draft, on the revision they read, and they publish it.
+// is a draft, and they publish it.
 func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, ID: p.ID})
-	current := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
 	res, err := w.site.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Revision:      siteapi.NewOptRevision(current.Revision),
 		TriggerEvents: []string{p.Rule.TriggerEvent},
 		Condition:     w.ruleCondition(condition),
 		Actions:       ruleActions(p.Rule),

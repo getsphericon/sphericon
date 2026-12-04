@@ -23,7 +23,7 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { ContactFields } from './ContactFields.tsx'
-import { blankContact, contactUpdate, contactValues } from './contactSchema.ts'
+import { blankContact, contactUpdate } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
 
 // The create form in a modal over the list: a success closes it, and the list reads the new
@@ -94,8 +94,10 @@ function ContactEdit() {
   const { workspaceId, contactId } = contactsEditRoute.useParams()
   const path = { workspaceId, id: contactId }
   const { data } = useSuspenseQuery(siteContactsGetOptions({ path }))
+  // The read Contact is the form's values as it is; it is typed as the values its fields edit.
+  const contact: ContactValues = data
   const form = useAppForm({
-    defaultValues: contactValues(data),
+    defaultValues: contact,
     validators: { onChange: contactUpdate },
     onSubmit: ({ value }) => save(value),
   })
@@ -104,7 +106,7 @@ function ContactEdit() {
     successMessage: t(($) => $.notifications.contactUpdated),
     errorTitle: t(($) => $.alerts.saveErrorTitle),
     form: { showFieldErrors: (error) => showFieldErrors(form, error) },
-    onDone: (updated) => form.reset(contactValues(updated)),
+    onDone: (updated) => form.reset(updated),
   })
   function save(value: ContactValues) {
     mutation.mutate({ path, body: value })

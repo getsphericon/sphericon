@@ -106,49 +106,20 @@ func ExternalSMSOf(b *externalapi.BroadcastResource) externalapi.SmsBroadcastCon
 }
 
 // SiteEdit is the update body of a site API Broadcast as its editor writes it (ADR 0203): the
-// Broadcast as the API reads it, at the revision read, changed by edit. A test changes only the
-// fields it is about; SiteEmailIn, SiteTelegramIn and SiteSMSIn reach the content of a Channel.
+// Broadcast as the API reads it, changed by edit. The update takes the read whole and ignores what
+// it cannot write, the revision among it (ADR 0205, ADR 0206); a test changes only the fields it is
+// about, and SiteEmailIn, SiteTelegramIn and SiteSMSIn reach the content of a Channel.
 func SiteEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) *siteapi.SiteUpdateBroadcastInput {
 	tb.Helper()
 	b, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
 	if err != nil {
 		tb.Fatalf("read broadcast %d: %v", id, err)
 	}
-	in := &siteapi.SiteUpdateBroadcastInput{
-		Revision: siteapi.NewOptRevision(b.Revision), Name: b.Name, Content: siteContentIn(b.Content),
-		SegmentId: b.SegmentId, IntegrationId: b.IntegrationId,
-	}
+	in := Resend[siteapi.SiteUpdateBroadcastInput](tb, b)
 	if edit != nil {
-		edit(in)
+		edit(&in)
 	}
-	return in
-}
-
-// siteContentIn is a Broadcast's content as read, as an update writes it.
-func siteContentIn(c siteapi.SiteBroadcastContent) siteapi.SiteBroadcastContentInput {
-	switch c.OneOf.Type {
-	case siteapi.SiteEmailBroadcastContentSiteBroadcastContentSum:
-		e := c.OneOf.SiteEmailBroadcastContent
-		return siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteEmailBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteEmailBroadcastContentInput{
-			Channel: siteapi.SiteEmailBroadcastContentInputChannelEmail, Subject: e.Subject, FromName: e.FromName,
-			FromEmail: e.FromEmail, Body: e.Body, Doc: e.Doc,
-		})}
-	case siteapi.SiteTelegramBroadcastContentSiteBroadcastContentSum:
-		g := c.OneOf.SiteTelegramBroadcastContent
-		buttons := make([]siteapi.TelegramButtonInput, len(g.Buttons))
-		for i, b := range g.Buttons {
-			buttons[i] = siteapi.TelegramButtonInput(b)
-		}
-		return siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteTelegramBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteTelegramBroadcastContentInput{
-			Channel: siteapi.SiteTelegramBroadcastContentInputChannelTelegram, Text: g.Text, ImageUrl: g.ImageUrl,
-			Buttons: buttons, LinkPreview: g.LinkPreview, UnsubscribeButton: g.UnsubscribeButton,
-		})}
-	default:
-		m := c.OneOf.SiteSmsBroadcastContent
-		return siteapi.SiteBroadcastContentInput{OneOf: siteapi.NewSiteSmsBroadcastContentInputSiteBroadcastContentInputSum(siteapi.SiteSmsBroadcastContentInput{
-			Channel: siteapi.SiteSmsBroadcastContentInputChannelSMS, Text: m.Text, LinkTracking: m.LinkTracking,
-		})}
-	}
+	return &in
 }
 
 // SiteEmailIn is the email content of a site API update body, for an edit to change.

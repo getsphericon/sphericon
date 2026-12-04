@@ -452,7 +452,7 @@ func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *Rev
 // 409 when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *SiteRevisionInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
+func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1676,7 +1676,7 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 // Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *SiteRevisionInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2472,7 +2472,7 @@ func (UnimplementedHandler) SiteWorkspacesReplaceSendingRules(ctx context.Contex
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (r *SiteWorkspaceResource, _ error) {
+func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

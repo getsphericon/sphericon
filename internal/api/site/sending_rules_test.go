@@ -22,10 +22,9 @@ func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) *siteapi
 	return got
 }
 
-// replaceSendingRules replaces Acme's sending rules on the revision the Workspace is at.
-func replaceSendingRules(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
+// replaceSendingRules replaces Acme's sending rules.
+func replaceSendingRules(t *testing.T, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
 	t.Helper()
-	in.Revision = siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)))
 	return c.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 }
@@ -114,7 +113,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	}
 	windows := []siteapi.SendingWindow{windowOf("US", hoursOf(540, 1080, workdays...)), smsDefaultWindow}
 
-	replaced, err := replaceSendingRules(t, env, owner, asInput(caps, windows))
+	replaced, err := replaceSendingRules(t, owner, asInput(caps, windows))
 	require.NoError(t, err)
 
 	wantCaps := []siteapi.FrequencyCap{caps[0], caps[1], caps[3], caps[2]}
@@ -171,7 +170,7 @@ func TestAnAuditEntryNamesOnlyTheListThatChanged(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := replaceSendingRules(t, env, owner, asInput([]siteapi.FrequencyCap{smsDefaultCap},
+	_, err := replaceSendingRules(t, owner, asInput([]siteapi.FrequencyCap{smsDefaultCap},
 		[]siteapi.SendingWindow{windowOf("", hoursOf(480, 1260, everyDay...))}))
 	require.NoError(t, err)
 
@@ -187,7 +186,7 @@ func TestAReplacementThatChangesNothingIsNotAudited(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	before := sendingRules(t, owner, fixtures.AcmeID)
 
-	after, err := replaceSendingRules(t, env, owner, asInput(before.FrequencyCaps, before.SendingWindows))
+	after, err := replaceSendingRules(t, owner, asInput(before.FrequencyCaps, before.SendingWindows))
 	require.NoError(t, err)
 
 	assert.Equal(t, before, after)
@@ -195,20 +194,22 @@ func TestAReplacementThatChangesNothingIsNotAudited(t *testing.T) {
 	assert.Empty(t, audited)
 }
 
-// A form read before another change is refused rather than saved over it (ADR 0119).
-func TestAReplacementOnAStaleRevisionIsRefused(t *testing.T) {
+// A form read before another change saves over it: the revision it carries is not compared, and
+// the last write wins (ADR 0205).
+func TestAReplacementOnAnOldRevisionIsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	in := asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 2, 1440)}, []siteapi.SendingWindow{smsDefaultWindow})
+	want := capOf(siteapi.FrequencyCapChannelSMS, "", 2, 1440)
+	in := asInput([]siteapi.FrequencyCap{want}, []siteapi.SendingWindow{smsDefaultWindow})
 	// A revision other than the Workspace's: the one a form read before a change since.
-	in.Revision = siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) + 1))
+	in.Revision = asRead(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) - 1)
 
 	_, err := owner.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	require.NoError(t, err)
 	stored := sendingRules(t, owner, fixtures.AcmeID)
-	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, stored.FrequencyCaps)
+	assert.Equal(t, []siteapi.FrequencyCap{want}, stored.FrequencyCaps)
 }
 
 // A window that never opens in a week would hold its messages for ever (ADR 0134), a country's as
@@ -218,8 +219,8 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	caps := []siteapi.FrequencyCap{smsDefaultCap}
 
-	_, channelErr := replaceSendingRules(t, env, owner, asInput(caps, []siteapi.SendingWindow{windowOf("", nil)}))
-	_, countryErr := replaceSendingRules(t, env, owner, asInput(caps, []siteapi.SendingWindow{smsDefaultWindow, windowOf("FR", nil)}))
+	_, channelErr := replaceSendingRules(t, owner, asInput(caps, []siteapi.SendingWindow{windowOf("", nil)}))
+	_, countryErr := replaceSendingRules(t, owner, asInput(caps, []siteapi.SendingWindow{smsDefaultWindow, windowOf("FR", nil)}))
 
 	channel := testhelper.SiteRefusal(t, channelErr, http.StatusUnprocessableEntity)
 	assert.Contains(t, channel.Errors.Value["sendingWindows[0].hours"][0], "never opens")
@@ -236,8 +237,8 @@ func TestACapPeriodOutsideOneMinuteToSevenDaysIsRefused(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	windows := []siteapi.SendingWindow{smsDefaultWindow}
 
-	_, zero := replaceSendingRules(t, env, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 0)}, windows))
-	_, overAWeek := replaceSendingRules(t, env, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 10081)}, windows))
+	_, zero := replaceSendingRules(t, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 0)}, windows))
+	_, overAWeek := replaceSendingRules(t, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 10081)}, windows))
 
 	testhelper.SiteRefusal(t, zero, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, overAWeek, http.StatusBadRequest)
@@ -278,7 +279,7 @@ func TestARuleTheChannelOrItsShapeCannotHoldIsRefused(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			_, err := replaceSendingRules(t, env, owner, c.in)
+			_, err := replaceSendingRules(t, owner, c.in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Contains(t, refused.Errors.Value[c.field][0], c.message)
@@ -292,8 +293,8 @@ func TestAMemberCannotChangeTheSendingRules(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := asInput(nil, []siteapi.SendingWindow{smsDefaultWindow})
 
-	_, member := replaceSendingRules(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), in)
-	_, outsider := replaceSendingRules(t, env, env.SiteActor(t, fixtures.OutsiderOscarEmail), in)
+	_, member := replaceSendingRules(t, env.SiteActor(t, fixtures.MemberMaryEmail), in)
+	_, outsider := replaceSendingRules(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), in)
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)

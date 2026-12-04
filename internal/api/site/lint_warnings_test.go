@@ -231,7 +231,7 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 
 	// A rename lints what the draft holds, and so does a read.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(created.ID)))), Name: siteapi.NewOptName("Renamed"),
+		Name: siteapi.NewOptName("Renamed"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
 	afterRename := stepFindings(updated.Warnings)

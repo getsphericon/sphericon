@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteJoinDomainsList lists the Workspace's Join domains. Permission join_domains:manage.
@@ -69,7 +68,7 @@ func (h *Handlers) SiteDomainJoinGet(ctx context.Context, _ siteapi.SiteDomainJo
 func (h *Handlers) SiteDomainJoinSet(ctx context.Context, req *siteapi.SiteSetDomainJoinInput, _ siteapi.SiteDomainJoinSetParams) (*siteapi.SiteDomainJoinResource, error) {
 	s := workspaceScope(ctx)
 
-	w, err := h.workspaces.SetDomainJoin(ctx, s, resources.RevisionIn(req.Revision), req.Enabled)
+	w, err := h.workspaces.SetDomainJoin(ctx, s, nil, req.Enabled)
 	if err != nil {
 		return nil, err
 	}

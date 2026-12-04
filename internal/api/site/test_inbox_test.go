@@ -43,10 +43,7 @@ func createInbox(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId) (*
 // makeDefault picks an Integration as its Workspace's default, the way any Integration is chosen.
 func makeDefault(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, id int64) {
 	t.Helper()
-	// The choice names the revision it was made on (ADR 0119), so the client reads the Integration first.
-	read, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, ID: idStr(id)})
-	require.NoError(t, err)
-	_, err = c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(read.Revision),
+	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		IsDefault: siteapi.NewOptBool(true),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, ID: idStr(id)})
 	require.NoError(t, err)
@@ -304,7 +301,7 @@ func TestDisablingTheTestInboxStopsCapturingAndKeepsWhatWasCaptured(t *testing.T
 	require.NoError(t, err)
 	kept := env.DB.CapturedMessage.Query().Where(capturedmessage.OutboundMessageID(int64(sent.ID))).OnlyX(t.Context())
 
-	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(t.Context(), t, int64(idStr(fixtures.IntegrationGlobexInboxID))))),
+	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Enabled: siteapi.NewOptBool(false),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)

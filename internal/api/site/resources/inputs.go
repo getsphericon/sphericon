@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/go-faster/jx"
+
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
@@ -76,7 +78,7 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend stringPatch
 // goverter:extend revisionIn
-// goverter:extend RevisionIn
+// goverter:extend noRevision
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
@@ -194,7 +196,7 @@ type Inputs interface {
 	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
 	// Switching the requirement on: the caller sets Required.
 	// goverter:ignore Required
-	SecondFactorRequire(source *siteapi.SiteRevisionInput) workspaceview.SetSecondFactorRequirementInput
+	SecondFactorRequire(source *siteapi.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput
 	// The Sign-up browser is the request's cookie, a parameter the handler assigns.
 	// goverter:ignore Browser
 	VerifyEmailLink(source *siteapi.SiteVerifyEmailInput) signup.VerifyEmailLinkInput
@@ -1166,15 +1168,11 @@ func revisionIn(v siteapi.Revision) int64 {
 	return int64(v)
 }
 
-// RevisionIn is the revision a console write names (ADR 0119), as the module takes it: nil when it
-// names none, and the write is the last one to win (ADR 0205).
-func RevisionIn(o siteapi.OptRevision) *int64 {
-	r, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	v := int64(r)
-	return &v
+// noRevision is the revision of a console write, as the module takes it: none. A /site write
+// names no revision and the server compares none, so the last write wins (ADR 0205); a body that
+// is the resource as read carries its revision, which is ignored (ADR 0206).
+func noRevision(jx.Raw) *int64 {
+	return nil
 }
 
 // limitIn is a page's size, 0 when the request names none.

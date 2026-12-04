@@ -44,7 +44,7 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	ctx := t.Context()
 	id := int64(fixtures.AutomationNotifySlackID)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, id))), Steps: testhelper.SitePathEdit(steps...),
+		Steps: testhelper.SitePathEdit(steps...),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
@@ -94,7 +94,7 @@ func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ..
 	t.Helper()
 	ctx := t.Context()
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, id))), Actions: actions,
+		Actions: actions,
 	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
@@ -127,7 +127,7 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
-		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, id))), Steps: testhelper.SitePathEdit(steps...),
+		Steps: testhelper.SitePathEdit(steps...),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }

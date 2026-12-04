@@ -84,14 +84,13 @@ model SiteDomainJoinResource {
    * becomes a member. Off by default. */
   enabled: boolean;
 
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the switch names it */
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
 
 /** Switch domain join on or off */
+@takesTheRead(SiteDomainJoinResource)
 model SiteSetDomainJoinInput {
-  ...SiteRevisionInput;
-
   /** Whether to admit Users by Join domain from now on */
   enabled: boolean;
 }

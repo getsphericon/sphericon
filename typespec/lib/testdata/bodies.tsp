@@ -101,3 +101,25 @@ model WithShared {
 @route("/shared")
 @post
 op shared(@body body: WithShared): Shared[];
+
+/** Only a response reaches it */
+model Detail {
+  note: string;
+}
+
+/** A resource as read */
+model Thing {
+  id: string;
+  name: string;
+  detail: Detail;
+}
+
+/** Its update takes it as read: `id` and `detail` are taken and ignored, `name` is edited */
+@takesTheRead(Thing)
+model UpdateThing {
+  name: string;
+}
+
+@route("/things")
+@put
+op updateThing(@body body: UpdateThing): Thing;

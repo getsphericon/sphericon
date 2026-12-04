@@ -26,7 +26,7 @@ func setTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, 
 func trySetTimezone(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, name string) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetTimezone(t.Context(),
-		&siteapi.SiteWorkspaceTimezoneInput{Revision: siteapi.NewOptRevision(testhelper.SiteWorkspaceRevision(t.Context(), c, workspaceID)), Timezone: siteapi.TimeZoneName(name)},
+		&siteapi.SiteWorkspaceTimezoneInput{Timezone: siteapi.TimeZoneName(name)},
 		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: workspaceID})
 }
 

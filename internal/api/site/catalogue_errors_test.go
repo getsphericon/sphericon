@@ -53,16 +53,16 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("update", func(t *testing.T) {
-		rename := &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(1)), Name: siteapi.NewOptName("Renamed")}
+		rename := &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")}
 		_, err := c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceId: foreign, ID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, ID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(known)))), Steps: testhelper.SitePathEdit(siteapi.RemoveTagStepInput{Tag: "  "})}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, ID: known})
+		_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: testhelper.SitePathEdit(siteapi.RemoveTagStepInput{Tag: "  "})}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, ID: known})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
 		// Valid step edit round-trips.
-		r5, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(known)))),
+		r5, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 			Name:  siteapi.NewOptName("Renamed"),
 			Steps: testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
 		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, ID: known})
@@ -118,12 +118,12 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	got := g4
 	assert.Equal(t, fixtures.SegmentProPlanName, got.Name)
 
-	rename := &siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(g4.Revision), Name: siteapi.NewOptName("Renamed")}
+	rename := &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")}
 	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: foreign, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(g4.Revision), Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: known})
+	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)
@@ -172,7 +172,7 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	got := g4
 	assert.Equal(t, fixtures.TemplateWelcomeName, got.Name)
 
-	rename := &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(got.Revision), Name: siteapi.NewOptName("Renamed")}
+	rename := &siteapi.SiteUpdateTemplateInput{Name: siteapi.NewOptName("Renamed")}
 	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: foreign, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme, ID: missing})
@@ -230,14 +230,14 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	got := g4
 	assert.Equal(t, fixtures.WebhookCodebasicsURL, got.URL)
 
-	off := &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(g4.Revision), Enabled: siteapi.NewOptBool(false)}
+	off := &siteapi.SiteUpdateWebhookInput{Enabled: siteapi.NewOptBool(false)}
 	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceId: foreign, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.WebhookRevision(ctx, t, int64(known)))), URL: siteapi.NewOptString("nope")}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: known})
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("nope")}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: known})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.WebhookRevision(ctx, t, int64(known)))),
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		URL: siteapi.NewOptString("https://new.test/h"), Enabled: siteapi.NewOptBool(false), EventTypes: events,
 	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, ID: known})
 	require.NoError(t, err)

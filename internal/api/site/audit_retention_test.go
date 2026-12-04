@@ -16,12 +16,7 @@ import (
 
 func setRetention(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, days siteapi.NilRetentionDays) error {
 	t.Helper()
-	// A change names the revision it was made on (ADR 0119), so the client reads the Workspace first.
-	read, err := c.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: workspaceID})
-	if err != nil {
-		return err
-	}
-	_, err = c.SiteAuditSetRetention(t.Context(), &siteapi.SiteAuditRetentionInput{Revision: siteapi.NewOptRevision(read.Revision), RetentionDays: days},
+	_, err := c.SiteAuditSetRetention(t.Context(), &siteapi.SiteAuditRetentionInput{RetentionDays: days},
 		siteapi.SiteAuditSetRetentionParams{WorkspaceId: workspaceID})
 	return err
 }

@@ -142,13 +142,12 @@ func (w *Workspace) SetPostalAddress(address siteapi.PostalAddressInput) {
 	w.t.Helper()
 	read := w.readWorkspace()
 	_, err := w.site.SiteWorkspacesUpdate(w.t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: siteapi.NewOptRevision(read.Revision), Name: siteapi.Name(read.Name), PostalAddress: siteapi.NewOptNilPostalAddressInput(address),
+		Name: siteapi.Name(read.Name), PostalAddress: siteapi.NewOptNilPostalAddressInput(address),
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "set the postal address")
 }
 
-// readWorkspace reads the Workspace as its settings show it; a write names the revision it read
-// (ADR 0119).
+// readWorkspace reads the Workspace as its settings show it.
 func (w *Workspace) readWorkspace() *siteapi.SiteWorkspaceResource {
 	w.t.Helper()
 	read, err := w.site.SiteWorkspacesGet(w.t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: w.workspaceID})

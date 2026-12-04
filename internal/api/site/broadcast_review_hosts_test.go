@@ -197,7 +197,7 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	ctx := t.Context()
 	body := `<p><a href="https://news.shopfront.io/">read</a></p>`
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTemplatesUpdate(ctx,
-		&siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(siteapi.Revision(1)), Body: siteapi.NewOptString(body)},
+		&siteapi.SiteUpdateTemplateInput{Body: siteapi.NewOptString(body)},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.TemplateWithVariablesID)})
 	require.NoError(t, err)
 	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{

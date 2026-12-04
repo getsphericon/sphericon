@@ -195,10 +195,8 @@ func TestAMembersTemplateEditReadsBackAsWrittenOutsideMCP(t *testing.T) {
 	id := siteapi.EntityId(fixtures.TemplateWelcomeID)
 	const subject = "Spring is here, {{ first_name }}"
 	const body = "<p>Our <b>spring</b> courses are open.</p>"
-	read, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, ID: id})
-	require.NoError(t, err)
-	_, err = site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Revision: siteapi.NewOptRevision(read.Revision), Subject: siteapi.NewOptString(subject), Body: siteapi.NewOptString(body),
+	_, err := site.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Subject: siteapi.NewOptString(subject), Body: siteapi.NewOptString(body),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 

@@ -235,7 +235,7 @@ func encodeSiteAutomationsPublishRequest(
 }
 
 func encodeSiteAutomationsRevertRequest(
-	req *SiteRevisionInput,
+	req *SiteRevertAutomationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -735,7 +735,7 @@ func encodeSiteRulesPublishRequest(
 }
 
 func encodeSiteRulesRevertRequest(
-	req *SiteRevisionInput,
+	req *SiteRevertRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1155,7 +1155,7 @@ func encodeSiteWorkspacesReplaceSendingRulesRequest(
 }
 
 func encodeSiteWorkspacesRequireSecondFactorRequest(
-	req *SiteRevisionInput,
+	req *SiteRequireSecondFactorInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

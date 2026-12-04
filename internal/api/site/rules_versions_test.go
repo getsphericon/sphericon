@@ -39,7 +39,7 @@ func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	updated, err := c.SiteRulesUpdate(t.Context(), &siteapi.SiteUpdateRuleInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(t.Context(), t, int64(siteapi.EntityId(fixtures.RuleMultiTriggerID))))),
+	updated, err := c.SiteRulesUpdate(t.Context(), &siteapi.SiteUpdateRuleInput{
 		Name:          siteapi.NewOptName("Either of two events"),
 		TriggerEvents: []string{"rule_multi_a", "rule_multi_b"},
 		Condition:     siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
@@ -58,7 +58,7 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteRulesRevert(t.Context(), &siteapi.SiteRevisionInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(t.Context(), t, int64(siteapi.EntityId(fixtures.RuleInactiveID)))))}, siteapi.SiteRulesRevertParams{
+	_, err := c.SiteRulesRevert(t.Context(), &siteapi.SiteRevertRuleInput{}, siteapi.SiteRulesRevertParams{
 		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleInactiveID),
 	})
 

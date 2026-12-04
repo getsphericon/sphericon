@@ -7,9 +7,9 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+/** Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+@takesTheRead(SiteSegmentResource)
 model SiteUpdateSegmentInput {
-  ...SiteRevisionInput;
   ...OmitProperties<UpdateSegmentInput, "revision">;
 }
 
@@ -34,7 +34,7 @@ model SiteSegmentResource {
   /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
   authors: Author[];
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */

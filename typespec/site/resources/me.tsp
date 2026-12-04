@@ -54,6 +54,7 @@ model SiteEmailChangeInput {
 
 /** Update the authenticated user's profile. To change the password, provide
  * both currentPassword and newPassword. */
+@takesTheRead(SiteUserResource)
 model SiteUpdateMeInput {
   /** New display name */
   name?: UserName;

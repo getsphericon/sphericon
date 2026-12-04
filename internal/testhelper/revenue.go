@@ -127,7 +127,6 @@ func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, work
 	t.Helper()
 	owner := env.SiteActor(t, ownerEmail)
 	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision:                  siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, workspaceID))),
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: siteapi.EntityId(workspaceID)})
 	require.NoError(t, err)

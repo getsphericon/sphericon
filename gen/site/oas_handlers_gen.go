@@ -7972,7 +7972,7 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 		}
 
 		type (
-			Request  = *SiteRevisionInput
+			Request  = *SiteRevertAutomationInput
 			Params   = SiteAutomationsRevertParams
 			Response = *SiteAutomationResource
 		)
@@ -32879,7 +32879,7 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *SiteRevisionInput
+			Request  = *SiteRevertRuleInput
 			Params   = SiteRulesRevertParams
 			Response = *SiteRuleResource
 		)
@@ -49585,7 +49585,7 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 		}
 
 		type (
-			Request  = *SiteRevisionInput
+			Request  = *SiteRequireSecondFactorInput
 			Params   = SiteWorkspacesRequireSecondFactorParams
 			Response = *SiteWorkspaceResource
 		)

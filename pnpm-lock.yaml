@@ -11,6 +11,7 @@ overrides:
   happy-dom: '>=21.0.4'
 
 patchedDependencies:
+  '@hey-api/shared@0.0.0-next-20260930190945': 67343a23cb2c759d5fe54ccf59ac08aa4fa42e655d0ddd264a50e21b85113c45
   '@react-email/editor@1.8.14': 7fec15741b7a722990e71974a854bb1a73b3f91de58a71623eadb7fbc683b907
 
 importers:
@@ -6082,7 +6083,7 @@ snapshots:
       '@hey-api/codegen-cli': 0.0.0-next-20260930190945
       '@hey-api/codegen-core': 0.0.0-next-20260930190945(magicast@0.5.5)
       '@hey-api/json-schema-ref-parser': 0.0.0-next-20260930190945
-      '@hey-api/shared': 0.0.0-next-20260930190945(magicast@0.5.5)
+      '@hey-api/shared': 0.0.0-next-20260930190945(patch_hash=67343a23cb2c759d5fe54ccf59ac08aa4fa42e655d0ddd264a50e21b85113c45)(magicast@0.5.5)
       '@hey-api/spec-types': 0.0.0-next-20260930190945
       '@hey-api/types': 0.1.4
       '@lukeed/ms': 2.0.2
@@ -6090,7 +6091,7 @@ snapshots:
     transitivePeerDependencies:
       - magicast
 
-  '@hey-api/shared@0.0.0-next-20260930190945(magicast@0.5.5)':
+  '@hey-api/shared@0.0.0-next-20260930190945(patch_hash=67343a23cb2c759d5fe54ccf59ac08aa4fa42e655d0ddd264a50e21b85113c45)(magicast@0.5.5)':
     dependencies:
       '@hey-api/codegen-core': 0.0.0-next-20260930190945(magicast@0.5.5)
       '@hey-api/json-schema-ref-parser': 0.0.0-next-20260930190945

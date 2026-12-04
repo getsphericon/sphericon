@@ -25,12 +25,9 @@ func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupReso
 	return got
 }
 
-// updateControlGroup changes the Control group on the revision it reads first (ADR 0119).
+// updateControlGroup changes Acme's Control group.
 func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateControlGroupInput) (*siteapi.SiteControlGroupResource, error) {
 	t.Helper()
-	read, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmeID})
-	require.NoError(t, err, "every member reads the group")
-	in.Revision = siteapi.NewOptRevision(read.Revision)
 	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -137,7 +134,6 @@ func TestTurningOnAGroupThatIsOnChangesNothing(t *testing.T) {
 func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := controlGroup(t, owner)
 
 	_, resetOff := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Reset: siteapi.NewOptBool(true)})
 	_, shareOff := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Share: siteapi.NewOptControlGroupShare(10)})
@@ -145,15 +141,12 @@ func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {
 	_, err := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true)})
 	require.NoError(t, err)
 	_, offAndReset := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(false), Reset: siteapi.NewOptBool(true)})
-	_, stale := owner.SiteWorkspacesUpdateControlGroup(t.Context(), &siteapi.SiteUpdateControlGroupInput{Revision: siteapi.NewOptRevision(read.Revision), Enabled: siteapi.NewOptBool(false)},
-		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, resetOff, http.StatusConflict)
 	testhelper.SiteRefusal(t, shareOff, http.StatusConflict)
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, offAndReset, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, stale, http.StatusConflict)
 	after := controlGroup(t, owner)
-	assert.True(t, after.Enabled, "neither the contradicting nor the stale change turned it off")
+	assert.True(t, after.Enabled, "the contradicting change did not turn it off")
 	assert.Equal(t, siteapi.ControlGroupShare(5), after.Share, "the refused share was not taken")
 }
