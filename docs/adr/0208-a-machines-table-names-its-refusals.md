@@ -1,0 +1,84 @@
+---
+status: accepted
+build: none
+---
+
+# A machine's table names its refusals
+
+> Amends the "One error" decision of
+> [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]], and applies the 409 of
+> review rule 15 in [[0109-a-state-is-a-machine-or-a-latch-declared-in-the-schema]] to every state
+> refusal.
+
+## Context
+
+ADR 0046 made the transition table the answer to "which moves are legal" and gave every refused
+move one error, `ErrInvalidTransition`. That error says a move was refused, never why. A user who
+publishes an archived Automation, reverts a Rule with no draft or confirms a stale second-factor
+enrollment needs the reason. So the modules worked it out themselves, in four ways:
+
+- **Checking first:** a module tested the state before firing, repeating the table's guards in
+  its own words (`versioneddefinition`, `secondfactors`, the sending, tracking and join domains,
+  staff enrolment). The table and the check could drift apart, and the table's answer was never
+  heard.
+- **Translating after:** a module fired, then read the row again to guess which reason the bare
+  error stood for (a Broadcast's arm, Unschedule and Cancel; a Workspace's restore).
+- **Asking `CanFireCtx`:** a module asked the machine first and named the refusal itself (a
+  Broadcast's plan, an Automation's `isActive`).
+- **Nothing:** the user got a bare 409 (a Contact import's mapping and run once it has started,
+  a second-factor confirmation with a stale enrollment).
+
+The statuses drifted the same way. Rule 15 makes a state refusal a 409 and an input refusal a 422,
+yet "nothing to publish" and "nothing to revert" answered 422.
+
+A table that decides a move should also say why it refuses one. That was 0046's own intent: the
+table is the only map of the lifecycle.
+
+## Decisions
+
+- **A refusal is written as a guard, beside its condition.** `lifecycle.Refusing(m)` gives the
+  machine guards of the form `Unless(refused, refusal)`. A trigger that no move of the state takes
+  fails with the refusal of the first `Unless` guard that failed, in the order the table declares
+  them.
+- **The refusal is wrapped with `ErrInvalidTransition`.** A surface answers the module's refusal by
+  its kind (rule 15), and a worker that matches `ErrInvalidTransition` still sees a stale event.
+- **Plain guards pick a branch; they refuse nothing.** A guard that only chooses between moves of
+  one trigger (an `Ignore` of an object already where the move would take it) stays a plain guard.
+  A trigger refused on plain guards alone, and a compare-and-swap miss, stay a bare
+  `ErrInvalidTransition`, which means a lost race.
+- **A module checks nothing the table decides.** Some work has to run between the decision and
+  the write: a lock-held check of the definition, or a merge. A module that runs such work fires
+  the table first over a write that stores nothing. That dry run names the refusal, or reports
+  that the move writes nothing. `CanFireCtx` cannot tell an `Ignore` from a move.
+- **An editor's stale revision is a refusal of the table.** The compare-and-swap fences the
+  revision anyway; the guard names that refusal (ADR 0119) before the write is tried.
+- **A state refusal is a 409** (`validation.Conflict`), per rule 15. A refusal of the input alone
+  stays a 422.
+
+## Considered Options
+
+- **Keep one error and let each module name the refusal.** This is what produced the four
+  patterns above, and the conditions repeated outside the table.
+- **Guard descriptions.** stateless passes the unmet guards to `OnUnhandledTrigger` as
+  descriptions taken from function names. A closure's name cannot carry an error.
+- **Effects in guards** (a definition's lock-held check as a guard). Guards run on every
+  evaluation, all of them, including those of moves that are not taken. A database fault in a
+  guard would read as a refusal. Guards stay pure conditions over the loaded state.
+
+## Consequences
+
+- The pilot is `versioneddefinition`:
+  - Its table names NotFound, Archived, RevisionChanged, NothingToPublish and NothingToRevert, in
+    that order.
+  - Publish and Archive decide by a dry run before `Publishable` and `Archivable`.
+  - The pre-checks of each move are gone.
+  - Nothing to publish and nothing to revert answer 409.
+  - A stale editor whose object has nothing to publish or revert now hears `revision_changed`
+    first.
+- The other machines follow, one module at a time:
+  - Contact imports and second factors first, since they answer a bare 409 today.
+  - Then Broadcasts.
+  - Then the sending, tracking and join domains, the Workspace restore and staff enrolment.
+  - A machine that only workers fire needs nothing: a worker skips any refusal.
+- A machine built with `Refusing` is fired once. A guard that fails while a sibling move takes the
+  trigger still records its refusal, and the record is read only for a trigger no move takes.

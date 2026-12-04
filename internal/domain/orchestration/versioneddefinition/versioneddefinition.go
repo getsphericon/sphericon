@@ -25,7 +25,6 @@ package versioneddefinition
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/samber/lo"
@@ -57,8 +56,9 @@ type Definition[O, V, E, B any] interface {
 	Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *V) error
 }
 
-// Errors are the refusals of one kind of definition, in its own words. Every one is required: New
-// refuses a kind that leaves one nil.
+// Errors are the refusals of one kind of definition, in its own words, which the lifecycle table
+// names beside the guards they stand for (ADR 0208). Every one is required: New refuses a kind
+// that leaves one nil.
 type Errors struct {
 	// NotFound: no such object in the Workspace, or a discarded one where only a kept one acts.
 	NotFound error
@@ -121,10 +121,6 @@ func New[O, V, E, B any](bus *events.Bus, def Definition[O, V, E, B], approval *
 	return &Lifecycle[O, V, E, B]{bus: bus, def: def, approval: approval, errs: errs, now: now}
 }
 
-// errNoVersion: an object with neither a draft nor a live version to edit, which Create never
-// leaves.
-var errNoVersion = errors.New("versioneddefinition: the object has no version to edit")
-
 // Owner is the row of a Versioned definition, as ent generates it.
 type Owner[O, V any] interface {
 	VersionState() ent.VersionState[O, V]
@@ -185,7 +181,7 @@ func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner
 		if err != nil {
 			return err
 		}
-		return l.move(ctx, store, st, Draft, versionID, "")
+		return l.move(ctx, store, st, Change{Trigger: Draft, DraftID: versionID}, "")
 	})
 	if err != nil {
 		return nil, err
@@ -217,16 +213,12 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 		if err != nil {
 			return err
 		}
-		if err := l.acting(st); err != nil {
+		stale := in.Revision != nil && st.Revision != *in.Revision
+		if _, err := l.decide(ctx, st.VersionPosition, Change{Trigger: Edit, Stale: stale}); err != nil {
 			return err
 		}
-		if in.Revision != nil && st.Revision != *in.Revision {
-			return l.errs.RevisionChanged
-		}
+		// The table takes no edit of an object without a version, so base is one.
 		base := lo.CoalesceOrEmpty(st.Draft, st.Live)
-		if base == nil {
-			return errNoVersion
-		}
 		body, err := l.def.Merge(ctx, wl, base, in.Edit)
 		if err != nil {
 			return err
@@ -250,13 +242,13 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 				return err
 			}
 		}
-		event := Edit
+		change := Change{Trigger: Edit}
 		if !unchanged {
-			event = Draft
+			change = Change{Trigger: Draft, DraftID: draftID}
 		}
 		// Fence the owner before rewriting an existing draft. A concurrent move cannot
 		// publish or remove that version between this write and the body's write.
-		if err := l.move(ctx, store, st, event, draftID, rename); err != nil {
+		if err := l.move(ctx, store, st, change, rename); err != nil {
 			return err
 		}
 		if !unchanged && st.Draft != nil {
@@ -288,28 +280,16 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 		if err != nil {
 			return err
 		}
-		if err := l.acting(st); err != nil {
+		writes, err := l.decide(ctx, st.VersionPosition, Change{Trigger: Publish, Stale: st.Revision != revision})
+		if err != nil || !writes {
+			return err // refused, or live and active already
+		}
+		// The draft goes live, else the inactive live version is made active again.
+		version := lo.CoalesceOrEmpty(st.Draft, st.Live)
+		if err := l.def.Publishable(ctx, wl, version); err != nil {
 			return err
 		}
-		if st.Revision != revision {
-			return l.errs.RevisionChanged
-		}
-		switch {
-		case st.Draft != nil:
-			if err := l.def.Publishable(ctx, wl, st.Draft); err != nil {
-				return err
-			}
-			return l.publish(ctx, wl, st, st.Draft)
-		case st.Live == nil:
-			return l.errs.NothingToPublish
-		case st.Active:
-			return nil // live and active already
-		default:
-			if err := l.def.Publishable(ctx, wl, st.Live); err != nil {
-				return err
-			}
-			return l.publish(ctx, wl, st, st.Live)
-		}
+		return l.publish(ctx, wl, st, version)
 	})
 	if err != nil {
 		return nil, err
@@ -322,7 +302,7 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 // Live use (ADR 0099), so it takes the Workspace lock (ADR 0108). version is the one going live,
 // which an Activating kind is told of once it is.
 func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLocked, st ent.VersionState[O, V], version *V) error {
-	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Publish, 0, ""); err != nil {
+	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Change{Trigger: Publish}, ""); err != nil {
 		return err
 	}
 	if err := l.approval.approve(ctx, wl.Scope(), st, version); err != nil {
@@ -347,18 +327,10 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 		if err != nil {
 			return err
 		}
-		if err := l.acting(st); err != nil {
-			return err
-		}
-		if revision != nil && st.Revision != *revision {
-			return l.errs.RevisionChanged
-		}
-		if st.LiveID == 0 || st.DraftID == 0 {
-			return l.errs.NothingToRevert
-		}
 		// The pointer is cleared through the audited write first, so the Audit log records the
 		// Revert; the key's SET NULL would leave no trace.
-		if err := l.move(ctx, store, st, Revert, 0, ""); err != nil {
+		stale := revision != nil && st.Revision != *revision
+		if err := l.move(ctx, store, st, Change{Trigger: Revert, Stale: stale}, ""); err != nil {
 			return err
 		}
 		if err := store.DeleteVersion(ctx, id, st.DraftID); err != nil {
@@ -377,7 +349,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 // discarded object is as good as absent here (NotFound); an archived one takes no owner write
 // (Archived).
 func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	if err := l.step(ctx, s, id, Deactivate, l.acting); err != nil {
+	if err := l.step(ctx, s, id, Deactivate); err != nil {
 		return nil, err
 	}
 	return l.get(ctx, s, id)
@@ -399,13 +371,14 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 		if err != nil {
 			return err
 		}
-		if st.Archived {
-			return nil
+		writes, err := l.decide(ctx, st.VersionPosition, Change{Trigger: Archive})
+		if err != nil || !writes {
+			return err // refused, or archived already
 		}
 		if err := def.Archivable(ctx, wl, st.Row); err != nil {
 			return err
 		}
-		return l.move(ctx, store, st, Archive, 0, "")
+		return l.move(ctx, store, st, Change{Trigger: Archive}, "")
 	})
 	if err != nil {
 		return nil, err
@@ -420,7 +393,7 @@ func (l *Lifecycle[O, V, E, B]) Unarchive(ctx context.Context, s *ent.Scoped, id
 	if _, ok := l.def.(Archiving[O, V, E, B]); !ok {
 		return nil, ent.ErrNotArchivable
 	}
-	if err := l.step(ctx, s, id, Unarchive, nil); err != nil {
+	if err := l.step(ctx, s, id, Unarchive); err != nil {
 		return nil, err
 	}
 	return l.get(ctx, s, id)
@@ -435,37 +408,20 @@ func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id i
 	if _, ok := l.def.(Archiving[O, V, E, B]); ok {
 		return ent.ErrNotDiscardable
 	}
-	return l.step(ctx, s, id, Discard, nil)
+	return l.step(ctx, s, id, Discard)
 }
 
-// step runs a move that asks the definition nothing, after check (nil for none): the machine
-// ignores the move of an object already where it would take it, and writes nothing.
-func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger, check func(ent.VersionState[O, V]) error) error {
+// step runs a move that asks the definition nothing: the machine ignores the move of an object
+// already where it would take it, and writes nothing.
+func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger) error {
 	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		store := l.def.Store(ts)
 		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
-		if check != nil {
-			if err := check(st); err != nil {
-				return err
-			}
-		}
-		return l.move(ctx, store, st, event, 0, "")
+		return l.move(ctx, store, st, Change{Trigger: event}, "")
 	})
-}
-
-// acting refuses a move of an object that no longer acts: a discarded one is as good as absent
-// (NotFound), an archived one is unarchived first (Archived).
-func (l *Lifecycle[O, V, E, B]) acting(st ent.VersionState[O, V]) error {
-	switch {
-	case st.Discarded:
-		return l.errs.NotFound
-	case st.Archived:
-		return l.errs.Archived
-	}
-	return nil
 }
 
 // read loads the position the conditional write will compare, archived or not, with the live
