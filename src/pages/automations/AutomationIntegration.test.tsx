@@ -31,16 +31,16 @@ async function editing(steps: AutomationStep[]) {
   )
 }
 
-// Opens the email step at index (0 is the first) and returns its Integration picker.
-async function integrationPickerOf(screen: Screen, index: number) {
-  await nodeButton(screen, 'Send email', index).click()
+// Opens the email step of the subject and returns its Integration picker.
+async function integrationPickerOf(screen: Screen, subject: string) {
+  await nodeButton(screen, 'Send email', subject).click()
   return screen.getByRole('combobox', { name: 'Integration' })
 }
 
 test('each email step picks its own Integration among the email ones, and saves it with the step', async () => {
   const { screen, saved } = await editing([FIRST, SECOND])
 
-  const picker = await integrationPickerOf(screen, 0)
+  const picker = await integrationPickerOf(screen, 'Hi')
   await expect.element(picker).toHaveValue('Workspace default')
   await expectAccessible()
   await picker.click()
@@ -54,8 +54,8 @@ test('each email step picks its own Integration among the email ones, and saves 
 test('a step loaded with its Integration shows it, and saving sends it back on that step only', async () => {
   const { screen, saved } = await editing([{ ...FIRST, integrationId: testId(21) }, SECOND])
 
-  await expect.element(await integrationPickerOf(screen, 0)).toHaveValue('Mailgun relay')
-  await expect.element(await integrationPickerOf(screen, 1)).toHaveValue('Workspace default')
+  await expect.element(await integrationPickerOf(screen, 'Hi')).toHaveValue('Mailgun relay')
+  await expect.element(await integrationPickerOf(screen, 'Bye')).toHaveValue('Workspace default')
   await save(screen)
 
   await expect.poll(saved).toEqual([[{ ...FIRST, integrationId: testId(21) }, SECOND]])
@@ -64,7 +64,7 @@ test('a step loaded with its Integration shows it, and saving sends it back on t
 test('choosing the default again saves the step without an Integration', async () => {
   const { screen, saved } = await editing([{ ...FIRST, integrationId: testId(21) }])
 
-  const picker = await integrationPickerOf(screen, 0)
+  const picker = await integrationPickerOf(screen, 'Hi')
   await picker.click()
   await screen.getByRole('option', { name: 'Workspace default' }).click()
   await save(screen)

@@ -63,7 +63,7 @@ async function editing(steps: AutomationStep[]) {
 test('the merge tag picker offers awaited.purchase after the Wait for event purchase, and not before it', async () => {
   const { screen } = await editing([sms(10, 'Hi'), purchase([sms(30, 'Thanks')])])
 
-  await nodeButton(screen, 'Send SMS', 0).click()
+  await nodeButton(screen, 'Send SMS', 'Hi').click()
   await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
   await expect.element(screen.getByRole('menuitem', { name: 'event.action' })).toBeVisible()
   await expectAccessible()
@@ -72,7 +72,7 @@ test('the merge tag picker offers awaited.purchase after the Wait for event purc
     .not.toBeInTheDocument()
   await userEvent.keyboard('{Escape}')
 
-  await nodeButton(screen, 'Send SMS', 1).click()
+  await nodeButton(screen, 'Send SMS', 'Thanks').click()
   await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'awaited.purchase.action' }))
@@ -129,7 +129,7 @@ test('a Step using awaited.purchase after the wait on every path is not warned o
     sms(50, 'Your {{ awaited.purchase.properties.product }}'),
   ])
 
-  await nodeButton(screen, 'Send SMS', 1).click()
+  await nodeButton(screen, 'Send SMS', 'Your').click()
   await expect.element(panelOf(screen, 'Send SMS')).toBeVisible()
   await expect.element(screen.getByText('Not every path', { exact: false })).not.toBeInTheDocument()
 })

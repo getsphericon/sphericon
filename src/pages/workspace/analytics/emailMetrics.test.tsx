@@ -79,9 +79,14 @@ test('shows the contacts count', async () => {
 
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
-  // The figures of the period are low confidence; each carries a badge that reads alike, in stat
-  // cards with no role or name to tell them apart, so the first stands for them.
-  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  // The figures of the period are low confidence; each card carries a badge that reads alike.
+  await expect
+    .element(
+      screen
+        .getByRole('article', { name: 'Open rate', exact: true })
+        .getByText('Low confidence', { exact: true }),
+    )
+    .toBeVisible()
   await expect.element(screen.getByText('42', { exact: true })).toBeInTheDocument()
 })
 
@@ -91,9 +96,14 @@ test('shows the untracked messages beside the tracked ones', async () => {
 
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
-  // The stat card's label comes before the chart legend's, and the card carries no role to scope to.
-  await expect.element(screen.getByText('Untracked', { exact: true }).first()).toBeInTheDocument()
-  await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
+  // The chart's legend repeats the card's label, so the card is found by its name.
+  await expect
+    .element(
+      screen
+        .getByRole('article', { name: 'Untracked', exact: true })
+        .getByText('7', { exact: true }),
+    )
+    .toBeInTheDocument()
 })
 
 test('reads the section window from the URL', async () => {

@@ -1,6 +1,7 @@
 import { Badge, Box, Button, Card, Code, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
@@ -181,6 +182,7 @@ function HostForm({
 function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
+  const replacementTitleId = useId()
   const [changeOpened, { open: openChange, close: closeChange }] = useDisclosure(false)
   const domains = useSuspenseQuery(siteTrackingDomainsListOptions({ path: { workspaceId } })).data
   const current = domains.find((domain) => domain.role === 'current')
@@ -240,7 +242,14 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   return (
     <Stack gap="md">
       {current ? (
-        <Card withBorder padding="sm">
+        // The current host and its replacement are sections named for their part, so their DNS
+        // records, which point at the same edge, are told apart.
+        <Card
+          component="section"
+          withBorder
+          padding="sm"
+          aria-label={t(($) => $.settings.trackingDomain.currentTitle)}
+        >
           <Stack gap="xs">
             <Group justify="space-between">
               <TrackingState domain={current} />
@@ -274,9 +283,9 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       ) : null}
 
       {replacement ? (
-        <Card withBorder padding="sm">
+        <Card component="section" withBorder padding="sm" aria-labelledby={replacementTitleId}>
           <Stack gap="xs">
-            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+            <Text id={replacementTitleId} size="xs" c="dimmed" tt="uppercase" fw={600}>
               {t(($) => $.settings.trackingDomain.replacementTitle)}
             </Text>
             <Group justify="space-between">

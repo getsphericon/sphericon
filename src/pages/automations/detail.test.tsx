@@ -677,16 +677,16 @@ test('shows what the enrollments did in the period against the period before', a
   await expect.element(screen.getByText('Previous 30 days: 16h (+47.66%)')).toBeInTheDocument()
   await expect.element(screen.getByText('$35.00')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: $25.00 (+40%)')).toBeInTheDocument()
+  // Both periods are still accruing: the current one, and the one before under it.
   await expect
-    .element(screen.getByText('Revenue per recipient by messages sent in the period'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('$5.00', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('$4.00', { exact: true })).toBeInTheDocument()
-  // Both periods are still accruing: the current one and the one before, under it. The two notes
-  // read alike and no named container holds either, so they are told apart by their order.
-  const accruing = screen.getByText(/^Still accruing until .*2999$/)
-  await expect.element(accruing.nth(0)).toBeInTheDocument()
-  await expect.element(accruing.nth(1)).toBeInTheDocument()
+    .element(
+      screen.getByRole('article', {
+        name: 'Revenue per recipient by messages sent in the period',
+      }),
+    )
+    .toMatchTextContent(
+      /\$5\.00Still accruing until .*2999Previous 30 days: \$4\.00Still accruing until .*2999/,
+    )
   await expect.element(screen.getByText('Contacts', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 2 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Skipped: a cycle')).toBeInTheDocument()
