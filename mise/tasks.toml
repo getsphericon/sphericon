@@ -863,7 +863,7 @@ run = "go tool govulncheck ./..."
 
 ["check:ast"]
 description = "Project-specific syntax rules (sgconfig.yml, ast-grep/): tests, then scan"
-run = ["ast-grep test", "ast-grep scan"]
+run = ["ast-grep test", "ast-grep scan --error=unused-suppression"]
 
 ["check:copies"]
 description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"

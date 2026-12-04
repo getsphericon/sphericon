@@ -46,8 +46,6 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   value)**, keyed by the ent field constant (`membership.FieldRole`), or by a named constant when no
   column holds the value (`workspaces.DiffDeleted`), never a literal (ast-grep
   `audit-diff-key-is-a-constant`).
-- **A linter is off only when it is harmful here, and the reason is in `.golangci.yml`.** An
-  exclusion there is scoped to the files it concerns and says why; there is no `//nolint`.
 
 ## Project checks
 
@@ -66,6 +64,22 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`tools/analyzers/rule`), never by hand.
 - **A check is on at once.** Run it over the repository and fix every finding in the same change; there
   is no baseline of known violations and no ignore list.
+- **A finding is fixed, not silenced, whatever the linter.** Fix the code; configure a rule's own
+  options when it has them. A linter's config turns a rule off only where it cannot apply, scoped
+  to the paths it concerns, with the reason beside it: the exclusions of `.golangci.yml`, an
+  ast-grep rule's `ignores`, `oxlint.config.ts` (`react/react-in-jsx-scope` under the automatic JSX
+  runtime), `_typos.toml`, `lychee.toml`, `.betterleaks.toml`, `knip.ts`. Where a rule is wrong for
+  one line (an index key on a list only read, in the server's order, where two items may be alike),
+  that line alone opts out with the linter's own comment and says why; never a whole file. Where
+  the linter can tell, an opt-out that silences nothing fails the check.
+
+  | Linter        | One line opts out                                                 | A stale opt-out fails                      |
+  | ------------- | ----------------------------------------------------------------- | ------------------------------------------ |
+  | oxlint        | `// oxlint-disable-next-line <rule> -- <why>`                     | `reportUnusedDisableDirectives`            |
+  | golangci-lint | `//nolint:<linter> // <why>`                                      | `nolintlint` (it also requires both parts) |
+  | ast-grep      | `// ast-grep-ignore: <rule>`, under a comment that says why       | `--error=unused-suppression` (`check:ast`) |
+  | Squawk        | `-- squawk-ignore <rule>` on the line before, under a comment why | not checked (`ent/schema/AGENTS.md`)       |
+
 - **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` package
   must map through a goverter converter (it calls a `...Converter`/`...ConverterImpl` method, directly or
   through a package function that does) or be registered in the converter (`goverter:extend`, or named in
@@ -422,14 +436,6 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 
 ## Frontend
 
-- **A lint rule is fixed, not turned off.** Fix the code; configure a rule's own options when it
-  has them. `oxlint.config.ts` turns a rule off only where it cannot apply, with the reason beside
-  it (`react/react-in-jsx-scope` under the automatic JSX runtime, a restricted import in the one
-  file that wraps it). Where a rule is wrong for one line (an index key on a list only read, in
-  the server's order, where two items may be alike), that line alone opts out, saying why:
-  `// oxlint-disable-next-line <rule> -- <why the rule is wrong here>`. Never a file-wide
-  `oxlint-disable`; an opt-out that no longer silences anything fails the lint
-  (`reportUnusedDisableDirectives`).
 - **No custom CSS, but for a third-party component Mantine cannot style.** Style the frontend
   through Mantine — components, style props (`p`, `c`, `w`, responsive object syntax), the color
   system, the theme, and the configured breakpoints. Do not add `.css` files, inline
