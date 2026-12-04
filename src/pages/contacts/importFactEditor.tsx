@@ -114,6 +114,7 @@ export function FactColumnEditor({
       <Stack gap="xs">
         {channelSelect}
         {fact.refusals.map((v, at) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a row holds only controlled fields, and the values carry no id
           <Group key={at} align="end" wrap="nowrap">
             <TextInput
               flex={1}

@@ -71,6 +71,7 @@ export function RuleDryRun({ workspaceId, ruleId }: { workspaceId: string; ruleI
           {dryRun.data.actions.length > 0 ? (
             <List size="sm">
               {dryRun.data.actions.map((action, index) => (
+                // oxlint-disable-next-line react/no-array-index-key -- the actions are only read, in the server's order, and two may be alike
                 <List.Item key={index}>{action.summary}</List.Item>
               ))}
             </List>

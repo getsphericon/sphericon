@@ -1925,6 +1925,25 @@ export const siteAutomationsDryRunHttpStepMutation = (options?: Partial<Options<
   return mutationOptions;
 };
 
+export const siteAutomationsUnknownPathQueryKey = (options: Options<SiteAutomationsUnknownPathData>) => createQueryKey('siteAutomationsUnknownPath', options, false, ['Site Automations']);
+
+/**
+ * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
+ * asks it of the version being edited
+ */
+export const siteAutomationsUnknownPathOptions = (options: Options<SiteAutomationsUnknownPathData>) => queryOptions<SiteAutomationsUnknownPathResponse, SiteAutomationsUnknownPathError, SiteAutomationsUnknownPathResponse, ReturnType<typeof siteAutomationsUnknownPathQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await siteAutomationsUnknownPath({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: siteAutomationsUnknownPathQueryKey(options)
+});
+
 export const siteAutomationsUnknownPathMutationKey = (options?: Partial<Options<SiteAutomationsUnknownPathData>>) => createMutationKey('siteAutomationsUnknownPath', options, ['Site Automations']);
 
 /**

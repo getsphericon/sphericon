@@ -65,6 +65,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
       </Stack>
       <Text c="dimmed" ta="center" maw={520}>
         {splitInlineCode(message).map((span, index) =>
+          // oxlint-disable-next-line react/no-array-index-key -- the spans of one message, only read, in its order; two may be alike
           span.code ? <CopyCommand key={index} command={span.text} /> : span.text,
         )}
       </Text>

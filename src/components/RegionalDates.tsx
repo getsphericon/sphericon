@@ -1,9 +1,21 @@
 import { DatesProvider } from '@mantine/dates'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { useRegionalFormat } from '../hooks/useFormat.ts'
 import { dayjsLocaleName, firstDayOfWeek, loadDayjsLocale } from '../utils/dayjsLocale.ts'
+
+// The locale data of dayjs for a Regional format, loaded once: it answers the locale's name.
+function dayjsLocaleOptions(name: string) {
+  return queryOptions({
+    queryKey: ['dayjs-locale', name],
+    queryFn: async () => {
+      await loadDayjsLocale(name)
+      return name
+    },
+    staleTime: Infinity,
+  })
+}
 
 // RegionalDates makes the date inputs below it (the pickers) read and write dates in the User's
 // Regional format (#1010): their month names, the order of the parts a typed date is read in and
@@ -14,12 +26,7 @@ export function RegionalDates({ children }: { children: ReactNode }) {
   const regionalFormat = useRegionalFormat()
   const name = dayjsLocaleName(regionalFormat)
   const { data: loaded = 'en' } = useQuery({
-    queryKey: ['dayjs-locale', name],
-    queryFn: async () => {
-      await loadDayjsLocale(name)
-      return name
-    },
-    staleTime: Infinity,
+    ...dayjsLocaleOptions(name),
     placeholderData: keepPreviousData,
   })
 

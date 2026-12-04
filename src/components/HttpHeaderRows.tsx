@@ -33,6 +33,7 @@ export function HttpHeaderRows({ headers, saved, onChange, inputProps }: HttpHea
   return (
     <Stack gap="xs">
       {headers.map((header, index) => (
+        // oxlint-disable-next-line react/no-array-index-key -- a row holds only controlled fields, and the contract's headers carry no id
         <Group key={index} align="flex-end" wrap="nowrap">
           <TextInput
             label={t(($) => $.httpHeaders.nameLabel)}

@@ -130,6 +130,20 @@ test('a name used before its Wait for event, or by none, is warned of; plain tex
   )
 })
 
+test('a merge tag still being typed is not read, and the Liquid around it still is', () => {
+  const root = rootOf([
+    email(10, '{% if awaited.nobody %}yes{% endif %} {{ awaited.typing'),
+    email(11, '{% awaited.unclosed {{{ awaited.braced }}'),
+  ])
+
+  expect(keptWarnings(root)).toEqual(
+    new Map([
+      [stepId(10), ['awaited.nobody']],
+      [stepId(11), ['awaited.braced']],
+    ]),
+  )
+})
+
 test('a path that ends before the rest does not count among the paths before a Step', () => {
   const root = rootOf([
     branch(10, [waitFor(20, 'purchase')], { otherwise: [{ id: stepId(25), type: 'end' }] }),

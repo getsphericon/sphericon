@@ -55,6 +55,7 @@ function RuleVersionSummary({ version }: { version: RuleVersion }) {
           {t(($) => $.rules.actionsLabel)}
         </Text>
         {version.actions.map((action, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a version's actions are only read, in their order, and two may be alike
           <Badge key={index} variant="light">
             {action.tag
               ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
@@ -169,6 +170,7 @@ function RuleDetail() {
             render: (record) => (
               <Stack gap={4}>
                 {record.results.map((result, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- a firing's results are only read, in their order, and two may be alike
                   <Group key={index} gap="xs">
                     <Text size="sm">{t(($) => $.rules.actionType[result.type])}</Text>
                     <DetailsBadge
