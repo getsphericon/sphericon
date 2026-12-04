@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,7 +29,7 @@ func TestPublishIsRefusedWhileAnyStepsIntegrationCannotSend(t *testing.T) {
 		Steps: steps(emailVia(nil), automationstep.Wait{Seconds: 60}, emailVia(&ses)),
 	})
 	require.NoError(t, err, "a draft may name a disabled Integration")
-	_, draft := automations.LiveAndDraft(edited)
+	_, draft := versioneddefinition.LiveAndDraft(edited)
 	require.NotNil(t, draft)
 
 	_, err = m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
@@ -36,7 +37,7 @@ func TestPublishIsRefusedWhileAnyStepsIntegrationCannotSend(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrRouteHeld)
 	after, err := m.Get(ctx, s, fixtures.AutomationHoldDemoID)
 	require.NoError(t, err)
-	live, kept := automations.LiveAndDraft(after)
+	live, kept := versioneddefinition.LiveAndDraft(after)
 	assert.Equal(t, int64(fixtures.AutomationHoldDemoVersionID), live.ID, "the live version is untouched")
 	assert.Equal(t, draft.ID, kept.ID, "the draft stays to be fixed")
 }
@@ -79,6 +80,6 @@ func TestPublishWithoutASendStepDoesNotAskTheRoute(t *testing.T) {
 	published, err := m.Publish(ctx, s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationHoldDemoID))
 
 	require.NoError(t, err)
-	_, draft := automations.LiveAndDraft(published)
+	_, draft := versioneddefinition.LiveAndDraft(published)
 	assert.Nil(t, draft, "the draft went live")
 }

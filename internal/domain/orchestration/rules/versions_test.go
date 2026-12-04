@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -38,7 +39,7 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	live, draft := rules.LiveAndDraft(r)
+	live, draft := versioneddefinition.LiveAndDraft(r)
 	assert.Nil(t, live, "a Rule never published has no live version")
 	require.NotNil(t, draft)
 	assert.Equal(t, 1, draft.Version)
@@ -61,7 +62,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	r, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleVipOnlyID)), TriggerEvents: &triggers, Condition: new(testhelper.RuleCondition(t, cond)), Actions: &actions})
 
 	require.NoError(t, err)
-	live, draft := rules.LiveAndDraft(r)
+	live, draft := versioneddefinition.LiveAndDraft(r)
 	require.NotNil(t, draft)
 	assert.Equal(t, 2, draft.Version, "the draft is the version above the newest")
 	assert.Equal(t, triggers, rules.Triggers(draft))
@@ -102,7 +103,7 @@ func TestARewrittenDraftKeepsTheFieldsAnEditLeavesOut(t *testing.T) {
 	r, err := m.Update(ctx, acme(env), fixtures.RuleTagClickedID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleTagClickedID)), Actions: &actions})
 
 	require.NoError(t, err)
-	_, draft := rules.LiveAndDraft(r)
+	_, draft := versioneddefinition.LiveAndDraft(r)
 	assert.EqualValues(t, fixtures.RuleTagClickedDraftVersionID, draft.ID)
 	tags := appliedTags(t, draft)
 	assert.Equal(t, []string{"rule-clicked-v3"}, tags)
@@ -122,7 +123,7 @@ func TestAnUnchangedDefinitionMakesNoDraft(t *testing.T) {
 	r, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleVipOnlyID)), Name: &name, TriggerEvents: &triggers, Condition: new(testhelper.RuleCondition(t, cond)), Actions: &actions})
 
 	require.NoError(t, err)
-	_, draft := rules.LiveAndDraft(r)
+	_, draft := versioneddefinition.LiveAndDraft(r)
 	assert.Nil(t, draft)
 	assert.Equal(t, "Renamed", r.Name)
 }
@@ -138,7 +139,7 @@ func TestSavingTheEmptyConditionAgainMakesNoDraft(t *testing.T) {
 	r, err := m.Update(ctx, acme(env), fixtures.RuleMultiTriggerID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleMultiTriggerID)), TriggerEvents: &triggers, Condition: new(testhelper.RuleCondition(t, empty))})
 
 	require.NoError(t, err)
-	_, draft := rules.LiveAndDraft(r)
+	_, draft := versioneddefinition.LiveAndDraft(r)
 	assert.Nil(t, draft)
 }
 
@@ -155,7 +156,7 @@ func TestPublishRefusesADraftWithNoActions(t *testing.T) {
 	require.ErrorIs(t, err, rules.ErrInvalid)
 	r, err := m.Get(ctx, acme(env), fixtures.RuleTagClickedID)
 	require.NoError(t, err)
-	live, _ := rules.LiveAndDraft(r)
+	live, _ := versioneddefinition.LiveAndDraft(r)
 	assert.EqualValues(t, fixtures.RuleTagClickedLiveVersionID, live.ID)
 }
 

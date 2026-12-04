@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -354,7 +355,7 @@ func TestCreateKeepsExitAndGoalEventsInTheDraft(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, draft := automations.LiveAndDraft(created)
+	_, draft := versioneddefinition.LiveAndDraft(created)
 	require.NotNil(t, draft)
 	want, err := json.Marshal([]eventmatcher.Matcher{{Action: "account_closed"}, {Action: "account_closed", Filter: paid}, {Action: systemevent.EmailUnsubscribed}})
 	require.NoError(t, err)
@@ -444,7 +445,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	live, draft := automations.LiveAndDraft(updated)
+	live, draft := versioneddefinition.LiveAndDraft(updated)
 	require.NotNil(t, draft)
 	assert.Empty(t, draft.Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: "invoice_paid"}, draft.Goal)
@@ -453,7 +454,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 
 	cleared, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)), GoalEvent: patch.Clear[eventmatcher.Matcher]()})
 	require.NoError(t, err)
-	_, draft = automations.LiveAndDraft(cleared)
+	_, draft = versioneddefinition.LiveAndDraft(cleared)
 	assert.Nil(t, draft.Goal)
 }
 
@@ -477,7 +478,7 @@ func TestSavingUnchangedExitAndGoalEventsStoresNothing(t *testing.T) {
 		ExitEvents: &exits, GoalEvent: goal})
 	require.NoError(t, err)
 
-	_, draft := automations.LiveAndDraft(resaved)
+	_, draft := versioneddefinition.LiveAndDraft(resaved)
 	assert.Nil(t, draft)
 	versions := versionsOf(t, env, fixtures.AutomationPaymentRecoveryID)
 	assert.Equal(t, published, versions)

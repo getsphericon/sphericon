@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -71,6 +72,6 @@ func TestAPublishOnARevisionAlreadyMovedPastPublishesNothing(t *testing.T) {
 	require.ErrorIs(t, err, automations.ErrRevisionChanged)
 	stored, err := m.Get(ctx, s, fixtures.AutomationWinBackID)
 	require.NoError(t, err)
-	live, _ := automations.LiveAndDraft(stored)
+	live, _ := versioneddefinition.LiveAndDraft(stored)
 	assert.Nil(t, live, "nothing went live")
 }

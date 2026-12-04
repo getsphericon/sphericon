@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
@@ -62,7 +63,7 @@ func TestAnHTTPActionIsStoredSealed(t *testing.T) {
 // draftOf is the Rule's draft, which a test that just wrote it expects.
 func draftOf(t *testing.T, r *ent.Rule) *ent.RuleVersion {
 	t.Helper()
-	_, draft := rules.LiveAndDraft(r)
+	_, draft := versioneddefinition.LiveAndDraft(r)
 	require.NotNil(t, draft)
 	return draft
 }

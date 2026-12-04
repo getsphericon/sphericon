@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -135,7 +136,7 @@ func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.Automation
 	m := testhelper.Module[*automations.Module](f.env)
 	live, err := m.Get(ctx, s, f.automationID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	st := version.Steps.Steps[i]
 	record, err := f.env.DB.AutomationStepRecord.Query().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(st.ID)).

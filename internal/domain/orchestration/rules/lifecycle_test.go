@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -123,7 +124,7 @@ func TestDeleteKeepsARuleThatNeverFired(t *testing.T) {
 	got, err := m.Get(ctx, acme(env), fixtures.RuleInactiveID)
 	require.NoError(t, err, "a deleted Rule that never fired is still read by id")
 	assert.NotNil(t, got.DiscardedAt)
-	live, draft := rules.LiveAndDraft(got)
+	live, draft := versioneddefinition.LiveAndDraft(got)
 	assert.True(t, live != nil || draft != nil, "its versions are kept with it")
 }
 

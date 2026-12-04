@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -174,7 +175,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 		assert.NotContains(t, document, secret)
 	}
 
-	_, draft := automations.LiveAndDraft(created)
+	_, draft := versioneddefinition.LiveAndDraft(created)
 	id := pathOf(t, draft).Steps[1].ID
 	stored := draftSteps(t, created)[1].(automationstep.HTTP)
 	require.NotEmpty(t, id, "a new HTTP step gets an id")

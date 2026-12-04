@@ -341,19 +341,12 @@ func withVersions(q *ent.RuleQuery) *ent.RuleQuery {
 
 func withTriggers(q *ent.RuleVersionQuery) { q.WithTriggers(byAction) }
 
-// LiveAndDraft returns the Rule's live version (what it does; nil until first published) and its
-// draft (the unpublished changes above live; nil when there are none), as Get and List load them.
-func LiveAndDraft(r *ent.Rule) (live, draft *ent.RuleVersion) {
-	return versioneddefinition.LiveAndDraft(r)
-}
-
 // Delete discards a Rule, whether or not it has fired (ADR 0098, ADR 0100), through
 // internal/domain/content/versioneddefinition: its conditional write deactivates it and discards it, so it
 // never fires again, and it leaves the lists for good with its versions and Firings kept; Get still
 // reads it. Deleting a deleted Rule changes nothing.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	_, err := m.life.Discard(ctx, s, id)
-	return err
+	return m.life.Discard(ctx, s, id)
 }
 
 // Publish makes the Rule's draft its live version and the Rule active (ADR 0065); with no draft,

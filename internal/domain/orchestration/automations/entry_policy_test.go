@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -248,7 +249,7 @@ func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing
 		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownSeconds: new(1800)},
 	})
 
-	_, draft := automations.LiveAndDraft(plain)
+	_, draft := versioneddefinition.LiveAndDraft(plain)
 	require.NotNil(t, draft)
 	assert.Equal(t, automationversion.EntryPolicyOnce, draft.EntryPolicy)
 	assert.Equal(t, 3600, draft.CooldownSeconds)
@@ -273,7 +274,7 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	live, draft := automations.LiveAndDraft(edited)
+	live, draft := versioneddefinition.LiveAndDraft(edited)
 	require.NotNil(t, draft)
 	assert.Equal(t, 3600, live.CooldownSeconds)
 	assert.Equal(t, 7200, draft.CooldownSeconds)

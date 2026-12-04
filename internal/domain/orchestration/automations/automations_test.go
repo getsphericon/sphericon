@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep/steptest"
 
 	"github.com/samber/lo"
@@ -70,7 +71,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID)
 	createdSteps := draftSteps(t, a)
 	assert.Equal(t, []automationstep.Payload{automationstep.ApplyTag{Tag: "new"}, automationstep.Wait{Seconds: 5}}, createdSteps)
-	live, draft := automations.LiveAndDraft(a)
+	live, draft := versioneddefinition.LiveAndDraft(a)
 	assert.Nil(t, live, "nothing is live until it is published")
 	assert.Equal(t, "signup", draft.TriggerAction)
 
@@ -154,7 +155,7 @@ func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {
 	renamed, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID)), Name: new("Renamed"), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "new.trigger"}}})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", renamed.Name)
-	_, draft := automations.LiveAndDraft(renamed)
+	_, draft := versioneddefinition.LiveAndDraft(renamed)
 	assert.Equal(t, "new.trigger", draft.TriggerAction)
 	stepsBefore := draftSteps(t, before)
 	stepsAfter := draftSteps(t, renamed)
@@ -350,7 +351,7 @@ func stepIntegrations(v *ent.AutomationVersion) []*int64 {
 // draftIntegrations is the Integration each step of the Automation's draft names, nil for none.
 func draftIntegrations(t *testing.T, a *ent.Automation) []*int64 {
 	t.Helper()
-	_, draft := automations.LiveAndDraft(a)
+	_, draft := versioneddefinition.LiveAndDraft(a)
 	require.NotNil(t, draft)
 	return stepIntegrations(draft)
 }

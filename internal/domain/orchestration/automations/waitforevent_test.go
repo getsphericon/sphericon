@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -81,7 +82,7 @@ func awaitingWith(t *testing.T, trigger string, awaited automationstep.AwaitedEv
 	require.NoError(t, err)
 	live, err := m.Get(ctx, s, a.ID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	stored := version.Steps.Steps[0]
 	held := stored.Payload.(automationstep.WaitForEvent)
 	return waiting{env: env, clock: clock, automationID: a.ID, wait: stored.ID, arrived: held.Arrived.Steps[0].ID, timedOut: held.TimedOut.Steps[0].ID}
@@ -155,7 +156,7 @@ func (w waiting) pathOf(t *testing.T, first automationstep.ID) automationstep.ID
 	t.Helper()
 	live, err := testhelper.Module[*automations.Module](w.env).Get(t.Context(), w.env.DB.Scoped(fixtures.AcmeID), w.automationID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	held := version.Steps.Steps[0].Payload.(automationstep.WaitForEvent)
 	return lo.Ternary(held.Arrived.Steps[0].ID == first, held.Arrived.ID, held.TimedOut.ID)
 }
