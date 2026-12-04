@@ -48,6 +48,7 @@ export function DetailsBadge({
       <Popover.Dropdown>
         <Stack gap={4}>
           {lines.map((line, index) => (
+            // oxlint-disable-next-line react/no-array-index-key -- the lines are only read, in their order, and two may be alike
             <Text key={index} size="sm">
               {line}
             </Text>

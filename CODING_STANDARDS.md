@@ -422,8 +422,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 
 ## Frontend
 
-- **Never disable a lint rule** (no `off`, no `oxlint-disable`/ignore comments): fix the code;
-  configure a rule's own options only when it has them.
+- **A lint rule is fixed, not turned off.** Fix the code; configure a rule's own options when it
+  has them. `oxlint.config.ts` turns a rule off only where it cannot apply, with the reason beside
+  it (`react/react-in-jsx-scope` under the automatic JSX runtime, a restricted import in the one
+  file that wraps it). Where a rule is wrong for one line (an index key on a list only read, in
+  the server's order, where two items may be alike), that line alone opts out, saying why:
+  `// oxlint-disable-next-line <rule> -- <why the rule is wrong here>`. Never a file-wide
+  `oxlint-disable`; an opt-out that no longer silences anything fails the lint
+  (`reportUnusedDisableDirectives`).
 - **No custom CSS, but for a third-party component Mantine cannot style.** Style the frontend
   through Mantine — components, style props (`p`, `c`, `w`, responsive object syntax), the color
   system, the theme, and the configured breakpoints. Do not add `.css` files, inline

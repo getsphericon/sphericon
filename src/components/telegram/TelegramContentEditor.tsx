@@ -85,6 +85,7 @@ export function TelegramContentEditor({ value, onChange, bound = NOTHING_BOUND }
           {t(($) => $.telegramEditor.buttonsLabel)}
         </Text>
         {value.buttons.map((button, i) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a button holds only controlled fields, and the content's buttons carry no id
           <Group key={i} gap="xs" align="flex-end" wrap="nowrap">
             <TextInput
               aria-label={t(($) => $.telegramEditor.buttonLabel, { n: i + 1 })}

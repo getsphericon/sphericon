@@ -91,6 +91,7 @@ function CapturedMessage() {
           <Table withTableBorder>
             <Table.Tbody>
               {message.headers.map((header, index) => (
+                // oxlint-disable-next-line react/no-array-index-key -- a message may repeat a header (Received); its headers are only read, in its order
                 <Table.Tr key={`${header.name}-${index}`}>
                   <Table.Td fw={600}>{header.name}</Table.Td>
                   <Table.Td>{header.value}</Table.Td>
@@ -106,6 +107,7 @@ function CapturedMessage() {
             ) : null}
             {message.links.map((link, index) => (
               <Anchor
+                // oxlint-disable-next-line react/no-array-index-key -- a message may link one URL twice; its links are only read, in its order
                 key={`${link}-${index}`}
                 href={link}
                 target="_blank"

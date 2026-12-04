@@ -105,6 +105,7 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
       {[...buttons.map((b) => b.label), content.unsubscribeButton]
         .filter((label) => label !== '')
         .map((label, i) => (
+          // oxlint-disable-next-line react/no-array-index-key -- the labels are only read, in their order, and two may be alike
           <Paper key={i} withBorder radius="sm" py={4} px="sm" ta="center">
             <Text size="sm" c="blue">
               {label}

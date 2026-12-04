@@ -32,6 +32,8 @@ export default defineConfig({
   },
   options: {
     typeAware: true,
+    // A line that opts out of a rule (CODING_STANDARDS.md) and no longer needs to fails.
+    reportUnusedDisableDirectives: 'error',
   },
   env: {
     browser: true,
@@ -167,6 +169,7 @@ export default defineConfig({
     '@tanstack/router/route-param-names': 'error',
     'regexp/no-super-linear-backtracking': 'error',
     'regexp/no-super-linear-move': 'error',
+    'react/no-array-index-key': 'error',
     'eslint/no-restricted-imports': [
       'error',
       {

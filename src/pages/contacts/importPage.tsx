@@ -291,6 +291,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
               const choice = values.columns[at] ?? { target: ignore, dateFormat: null }
               const fact = factTargets.includes(choice.target) ? choice.fact : undefined
               return (
+                // oxlint-disable-next-line react/no-array-index-key -- a column is its place in the CSV, whose headers may repeat or be empty
                 <Fragment key={at}>
                   <Table.Tr>
                     <Table.Td>{header === '' ? '-' : header}</Table.Td>
@@ -523,6 +524,7 @@ function PreviewView({ header, preview }: { header: string[]; preview: SiteConta
             <Table.Tr>
               <Table.Th>{t(($) => $.contactImports.row)}</Table.Th>
               {header.map((name, at) => (
+                // oxlint-disable-next-line react/no-array-index-key -- a column is its place in the CSV, whose headers may repeat or be empty
                 <Table.Th key={at}>{name}</Table.Th>
               ))}
               <Table.Th>{t(($) => $.contactImports.issues)}</Table.Th>
@@ -533,6 +535,7 @@ function PreviewView({ header, preview }: { header: string[]; preview: SiteConta
               <Table.Tr key={row.row}>
                 <Table.Td>{row.row}</Table.Td>
                 {header.map((_, at) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- a cell is its column's place in the row
                   <Table.Td key={at}>{row.cells[at] ?? ''}</Table.Td>
                 ))}
                 <Table.Td>
