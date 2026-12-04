@@ -142,7 +142,7 @@ func TestPruneMessagesKeepsEveryReportsFigures(t *testing.T) {
 	assert.Empty(t, unmarked, "every frozen Broadcast is marked pruned once its rows are gone")
 	finishedMessages := env.DB.OutboundMessage.Query().
 		Where(
-			outboundmessage.KindIn(outboundmessage.KindAutomation, outboundmessage.KindTransactional),
+			outboundmessage.KindIn(outboundmessage.KindAutomation, outboundmessage.KindTransactional, outboundmessage.KindConfirmation),
 			outboundmessage.StatusNEQ(outboundmessage.StatusPending),
 		).
 		IDsX(ctx)
@@ -375,4 +375,18 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 	assert.Nil(t, past, "past the horizon while the message rows still exist")
 	assert.Equal(t, new(1), frozen, "pruning keeps the withdrawn message outside the count")
 	assert.Nil(t, frozenPast, "the frozen Broadcast keeps its horizon")
+}
+
+// A confirmation email past the window is pruned by its kind: Lumon has only one
+// (OutboundMessageLumonConfirmation), and nothing else past the window.
+func TestAConfirmationEmailPastTheWindowIsPruned(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	pruned, err := retentionAt(env, messagesRetention, drain.Size, past()).Prune(ctx, fixtures.LumonID, messageretention.Budget)
+
+	require.NoError(t, err)
+	assert.Equal(t, messageretention.Pruned{Confirmation: 1}, pruned)
+	left := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(fixtures.OutboundMessageLumonConfirmationID)).IDsX(ctx)
+	assert.Empty(t, left)
 }

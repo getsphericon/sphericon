@@ -5892,3 +5892,22 @@
   workspace_id: 61
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 20}}'
+
+# Lumon's confirmation email (ADR 0013) to its confirmed Contact, delivered: a kind of its own that
+# no surface of the Workspace sends, for the reports and the message retention. It sits in Lumon,
+# the Workspace with the confirmation gate on and this Contact's Confirmation, whose reports and
+# retention no other suite reads.
+- id: 5530 # fixture: OutboundMessageLumonConfirmation
+  kind: confirmation
+  idempotency_key: 'confirmation:fixture-lumon-5530'
+  channel: email
+  destination: confirmed@lumon.test
+  contact_id: 5525
+  status: sent
+  tracked: false
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  delivered_at: '{{daysAgo 2}}'
+  workspace_id: 55
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

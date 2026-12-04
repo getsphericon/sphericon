@@ -375,3 +375,16 @@ func TestEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *testing
 	assert.Equal(t, 2, untracked, "the series reconciles with the cards")
 	assert.Equal(t, 1, sent)
 }
+
+// A confirmation email is no surface of the Workspace's own: Lumon's one, delivered two days ago
+// (OutboundMessageLumonConfirmation), counts only in what became of its messages and is in no send
+// cohort.
+func TestAConfirmationEmailCountsOnlyInWhatBecameOfIt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	lumon := overviewIn(t, env, fixtures.LumonID, analyticsreport.Window7Days)
+
+	assert.Equal(t, analyticsreport.Sending{Delivered: 1}, lumon.Current.Sending)
+	assert.Zero(t, lumon.Current.Email.Sent)
+	assert.Zero(t, lumon.Current.Email.Untracked, "untracked, and still no marketing message")
+}
