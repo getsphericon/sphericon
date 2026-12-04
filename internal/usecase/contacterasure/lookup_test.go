@@ -1,0 +1,43 @@
+package contacterasure_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+)
+
+// A Privacy request address is read as a stored address is (validation.Email, whose tests hold the
+// rule): a padded address in another case finds what the address itself finds.
+func TestLookupReadsAPaddedAddressInAnotherCaseAsTheAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	erasure := testhelper.Module[*contacterasure.UseCase](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	want, err := erasure.Lookup(t.Context(), acme, fixtures.ContactAliceEmail)
+	require.NoError(t, err)
+
+	got, err := erasure.Lookup(t.Context(), acme, " \t"+strings.ToUpper(fixtures.ContactAliceEmail)+" ")
+
+	require.NoError(t, err)
+	assert.True(t, got.ContactHeld)
+	assert.Equal(t, want, got)
+}
+
+// Whatever the address rule refuses, a blank address or one that is no plain address, a lookup
+// refuses as ErrInvalidEmail.
+func TestLookupRefusesWhatTheAddressRuleRefusesAsAnInvalidEmail(t *testing.T) {
+	env := testhelper.Setup(t)
+	erasure := testhelper.Module[*contacterasure.UseCase](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+
+	_, blank := erasure.Lookup(t.Context(), acme, "  ")
+	_, named := erasure.Lookup(t.Context(), acme, "Alice <"+fixtures.ContactAliceEmail+">")
+
+	require.ErrorIs(t, blank, contacterasure.ErrInvalidEmail)
+	require.ErrorIs(t, named, contacterasure.ErrInvalidEmail)
+}
