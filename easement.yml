@@ -307,10 +307,10 @@ components:
   web-pages:
     in: src/pages/*
     isolated: true
-    because: a page feature never imports another feature's page; what two features share lives in src/components, src/editing, src/hooks or src/utils
+    because: a page feature never imports another feature's page; what two features share lives in src/components, src/editing, src/forms, src/hooks or src/utils
   web-console: { in: src/console }
   web-shared:
-    in: [src/components, src/editing, src/hooks, src/layouts, src/resources, src/utils]
+    in: [src/components, src/editing, src/forms, src/hooks, src/layouts, src/resources, src/utils]
   # The one place dayjs is imported, carved out of web-shared (each file is a longer pattern than
   # src/utils): the dates (datetime.ts) and the dayjs locale data of the date inputs (dayjsLocale.ts
   # and its loaders). The rest of the frontend reaches dayjs only through them.

@@ -22,8 +22,10 @@ export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   errorTitle: string
   // Takes over a failure before the toast: true when it dealt with the error itself (no toast).
   handleError?: (error: TError) => boolean | Promise<boolean>
-  // The form that sent the request (useSchemaForm): a refusal shows under the fields it names, and
-  // only what no field shows is the toast (docs/standards/ui.md, Forms and validation).
+  // The form that sent the request: a refusal shows under the fields it names, and only what no
+  // field shows is the toast (docs/standards/ui.md, Forms and validation). A TanStack form is
+  // `{ showFieldErrors: (error) => showFieldErrors(form, error) }` (src/forms); a useSchemaForm form
+  // is passed as it is, until the last one moves (ADR 0205).
   form?: { showFieldErrors: (error: unknown) => object | undefined }
   // Extra success work — navigation, form reset — run once the queries on screen have read the
   // change again (the QueryClient's invalidation is awaited first), so a navigation from here

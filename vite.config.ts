@@ -106,6 +106,7 @@ export default defineConfig({
       '@sphericon/analytics > ky',
       '@sphericon/analytics > uuid',
       '@sphericon/analytics > xstate',
+      '@tanstack/react-form',
       '@tiptap/react',
       '@xyflow/react',
       'ahooks',

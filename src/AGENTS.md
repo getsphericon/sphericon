@@ -13,8 +13,8 @@
   rebuild the tree by hand. Route guards read the workspaces list through `requireWorkspaces`
   (`src/guards.ts`, the shared query cache) and redirect to `/login` on 401. Tests mount a page with
   `renderWithRouter(ui, routeMount(Route, params))`, which mirrors the route's ancestry.
-- Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `editing`, `hooks`,
-  `layouts`, `resources` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
+- Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `editing`, `forms`,
+  `hooks`, `layouts`, `resources` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
   only `*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports
   another feature's (what two features share, such as the Condition builder, lives in
   `src/components`); `src/generated` imports nothing of ours. Something a route's search schema
@@ -23,6 +23,10 @@
 - How a screen behaves (delete confirmations, form validation, tables, empty states, loading,
   error messages, wording) is `docs/standards/ui.md`, after Cloudscape (ADR 0091); read it before
   you add or change a screen, and look a component up through the Mantine MCP before you write one.
+- A form is `@tanstack/react-form` through `src/forms` (`useAppForm`, the bound Mantine fields,
+  `SaveForm`, `showFieldErrors`; ADR 0205), written in the open on its page as `docs/standards/ui.md`
+  ("Forms and validation") says. The forms on `@mantine/form` (`useSchemaForm`, `defineResource`) are
+  being moved; a new form is never one of them.
 - A library comes before a hand-written helper: `@mantine/hooks` and `ahooks` for hooks, `es-toolkit`
   for utilities, `@mantine/charts` for charts, dates through `src/utils/datetime.ts` (dayjs, which
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).

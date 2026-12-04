@@ -118,12 +118,17 @@ export function getSoleOwnedWorkspaces(error: unknown) {
 
 // Every message a problem lists, by field (its `errors` member); undefined when it lists none. A
 // 422 lists the inputs a rule refused, a 409 the field whose value the subject's state refuses (a
-// taken key, ADR 0106). The server writes an index in brackets (`entries[1].name`, ADR 0206), and
-// every reader here names a field as `@mantine/form` does (`entries.1.name`), so the keys are read
-// in its dotted form. This goes when the forms move to TanStack Form (ADR 0205), whose field names
-// are the server's.
+// taken key, ADR 0106). The keys are the paths as the server writes them, an index in brackets
+// (`entries[1].name`, ADR 0206): a TanStack form names its fields the same way (ADR 0205).
+export function getProblemFieldErrors(error: unknown) {
+  return asProblem(error)?.errors
+}
+
+// getProblemFieldErrors with the keys in the dotted form `@mantine/form` names a field by
+// (`entries.1.name`), for the forms not moved to TanStack Form yet. It goes with the last of them
+// (ADR 0205).
 export function getFieldErrors(error: unknown) {
-  const errors = asProblem(error)?.errors
+  const errors = getProblemFieldErrors(error)
   return (
     errors &&
     Object.fromEntries(
