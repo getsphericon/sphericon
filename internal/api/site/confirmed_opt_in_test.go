@@ -63,8 +63,8 @@ func TestTheConfirmationEmailReadsAsTheDefaultsNamingTheWorkspaceUntilSetUp(t *t
 		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
-	assert.True(t, got.FromEmail.Null, "not set up")
-	assert.True(t, got.FromName.Null)
+	assert.Empty(t, got.FromEmail, "not set up")
+	assert.Empty(t, got.FromName)
 	assert.Equal(t, fixtures.AcmeName, got.Defaults.FromName)
 	assert.Contains(t, got.Defaults.Subject, fixtures.AcmeName)
 	assert.Contains(t, got.Defaults.Intro, fixtures.AcmeName)
@@ -80,10 +80,10 @@ func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *t
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.EmailAddress(verifiedFrom), saved.FromEmail.Value)
-	assert.Equal(t, "Acme news", saved.FromName.Value)
-	assert.Equal(t, "Please confirm", saved.Subject.Value)
-	assert.True(t, saved.Intro.Null, "a blank intro is the default")
+	assert.Equal(t, verifiedFrom, saved.FromEmail)
+	assert.Equal(t, "Acme news", saved.FromName)
+	assert.Equal(t, "Please confirm", saved.Subject)
+	assert.Empty(t, saved.Intro, "a blank intro is the default")
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	entryActions := auditActions(entries)
 	assert.Equal(t, []string{events.ActionWorkspaceUpdate}, entryActions)
@@ -102,7 +102,7 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 	got, err := owner.SiteWorkspacesGetConfirmationEmail(t.Context(),
 		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	assert.True(t, got.FromEmail.Null)
+	assert.Empty(t, got.FromEmail)
 }
 
 // grandfatheredOfAcme are the addresses of Acme's grandfathered Confirmations.

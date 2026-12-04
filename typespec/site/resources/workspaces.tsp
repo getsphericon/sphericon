@@ -51,7 +51,7 @@ model SiteWorkspaceResource {
   /** Physical postal address printed in the marketing email footer (CAN-SPAM
    * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
    * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156). */
-  postalAddress: PostalAddress | null;
+  postalAddress: SitePostalAddress | null;
 
   /** The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it. */
@@ -173,8 +173,38 @@ model SiteAccountLinkResource {
   expiresAt: Timestamp;
 }
 
-/** A replacement postal address. Its country determines the required fields. */
-model PostalAddressInput is OptionalProperties<PostalAddress>;
+/** The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * the layout, a field its country does not use or the Workspace left blank read as `''`. */
+model SitePostalAddress {
+  /** ISO 3166-1 alpha-2 country code */
+  country: string;
+
+  /** First address line */
+  line1: string;
+
+  /** Second address line */
+  line2: string;
+
+  /** Third address line */
+  line3: string;
+
+  /** District or neighborhood */
+  sublocality: string;
+
+  /** City or town */
+  locality: string;
+
+  /** Region code where the country lists regions, otherwise its name */
+  region: string;
+
+  /** Postal code */
+  postalCode: string;
+}
+
+/** A replacement postal address. Its country determines the required fields; a blank field is
+ * none. An address equal to the one stored is kept as it is and not checked again, so a rename
+ * saves an address its country's layout now asks more of. */
+model PostalAddressInput is OptionalProperties<SitePostalAddress>;
 
 /** Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change. */
 @takesTheRead(SiteWorkspaceResource)
@@ -182,8 +212,8 @@ model SiteUpdateWorkspaceInput {
   /** New display name */
   name: Name;
 
-  /** Omit to keep the address, send null to clear it, or replace its fields. Clearing an address
-   * while marketing email is armed is refused (ADR 0156). */
+  /** Omit or send the address as read to keep it, send null to clear it, or replace its fields.
+   * Clearing an address while marketing email is armed is refused (ADR 0156). */
   postalAddress?: PostalAddressInput | null;
 }
 
@@ -242,20 +272,20 @@ model SiteConfirmationEmailDefaults {
  * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
  * person did not ask, and the postal address when there is one are fixed. */
 model SiteConfirmationEmailResource {
-  /** The From address, on a verified Sending domain when it was saved; null until the email is
+  /** The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before */
-  fromEmail: EmailAddress | null;
+  fromEmail: string;
 
-  /** The From name; null while it is the default */
-  fromName: string | null;
+  /** The From name; `''` while it is the default */
+  fromName: string;
 
-  /** The subject; null while it is the default */
-  subject: string | null;
+  /** The subject; `''` while it is the default */
+  subject: string;
 
-  /** The introductory paragraph; null while it is the default */
-  intro: string | null;
+  /** The introductory paragraph; `''` while it is the default */
+  intro: string;
 
-  /** What a null name, subject or intro goes out as */
+  /** What a blank name, subject or intro goes out as */
   defaults: SiteConfirmationEmailDefaults;
 
   /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205) */
@@ -340,8 +370,9 @@ model SiteRevenueSettingsResource {
 /** Change the revenue settings; a field left out stays as it is */
 @takesTheRead(SiteRevenueSettingsResource)
 model SiteUpdateRevenueSettingsInput {
-  /** The Reporting currency, an ISO 4217 code */
-  reportingCurrency?: CurrencyCode;
+  /** The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,
+   * keeps it as it is */
+  reportingCurrency?: CurrencyCode | null;
 
   /** The Attribution window in whole days */
   attributionWindowDays?: AttributionWindowDays;

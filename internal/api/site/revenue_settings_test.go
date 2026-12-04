@@ -45,7 +45,7 @@ func TestAnAdminChoosesTheCurrencyAndTheWindowAndEveryMemberReadsThem(t *testing
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 
 	updated, err := updateRevenueSettings(t, admin, siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency:     siteapi.NewOptCurrencyCode("EUR"),
+		ReportingCurrency:     siteapi.NewOptNilCurrencyCode("EUR"),
 		AttributionWindowDays: siteapi.NewOptAttributionWindowDays(14),
 	})
 	require.NoError(t, err)
@@ -60,7 +60,7 @@ func TestAnAdminChoosesTheCurrencyAndTheWindowAndEveryMemberReadsThem(t *testing
 func TestAFieldLeftOutOfTheUpdateStaysAsItWas(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptCurrencyCode("JPY")})
+	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("JPY")})
 	require.NoError(t, err)
 
 	_, err = updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(7)})
@@ -75,9 +75,9 @@ func TestAMemberCannotChangeTheRevenueSettings(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, member := updateRevenueSettings(t, env.SiteActor(t, fixtures.MemberMaryEmail),
-		siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptCurrencyCode("USD")})
+		siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("USD")})
 	_, outsider := updateRevenueSettings(t, env.SiteActor(t, fixtures.OutsiderOscarEmail),
-		siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptCurrencyCode("USD")})
+		siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("USD")})
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
@@ -91,7 +91,7 @@ func TestAnUnknownCurrencyCodeIsRefusedWithAReasonAndNothingChanges(t *testing.T
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptCurrencyCode("QQQ")})
+	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("QQQ")})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Value["reportingCurrency"][0], "unknown currency")
@@ -125,12 +125,12 @@ func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 
 	_, err := updateRevenueSettings(t, admin, siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency:     siteapi.NewOptCurrencyCode("EUR"),
+		ReportingCurrency:     siteapi.NewOptNilCurrencyCode("EUR"),
 		AttributionWindowDays: siteapi.NewOptAttributionWindowDays(10),
 	})
 	require.NoError(t, err)
 	_, err = updateRevenueSettings(t, admin, siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency:     siteapi.NewOptCurrencyCode("EUR"),
+		ReportingCurrency:     siteapi.NewOptNilCurrencyCode("EUR"),
 		AttributionWindowDays: siteapi.NewOptAttributionWindowDays(10),
 	})
 	require.NoError(t, err)

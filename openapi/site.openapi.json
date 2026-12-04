@@ -20362,7 +20362,7 @@
             "description": "Postal code"
           }
         },
-        "description": "A replacement postal address. Its country determines the required fields.",
+        "description": "A replacement postal address. Its country determines the required fields; a blank field is\nnone. An address equal to the one stored is kept as it is and not checked again, so a rename\nsaves an address its country's layout now asks more of.",
         "additionalProperties": false
       },
       "PostalAddressRegion": {
@@ -24744,28 +24744,19 @@
         "properties": {
           "fromEmail": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              }
-            ],
-            "nullable": true,
-            "description": "The From address, on a verified Sending domain when it was saved; null until the email is\nset up, and confirmed opt-in cannot be turned on before"
+            "description": "The From address, on a verified Sending domain when it was saved; `''` until the email is\nset up, and confirmed opt-in cannot be turned on before"
           },
           "fromName": {
             "type": "string",
-            "nullable": true,
-            "description": "The From name; null while it is the default"
+            "description": "The From name; `''` while it is the default"
           },
           "subject": {
             "type": "string",
-            "nullable": true,
-            "description": "The subject; null while it is the default"
+            "description": "The subject; `''` while it is the default"
           },
           "intro": {
             "type": "string",
-            "nullable": true,
-            "description": "The introductory paragraph; null while it is the default"
+            "description": "The introductory paragraph; `''` while it is the default"
           },
           "defaults": {
             "allOf": [
@@ -24773,7 +24764,7 @@
                 "$ref": "#/components/schemas/SiteConfirmationEmailDefaults"
               }
             ],
-            "description": "What a null name, subject or intro goes out as"
+            "description": "What a blank name, subject or intro goes out as"
           },
           "revision": {
             "allOf": [
@@ -27643,6 +27634,54 @@
         },
         "description": "A Personal token: a User's own bearer credential for the external API in this Workspace, for\nthe scripts and tools they run (ADR 0061: a Connection without the application). It belongs to\nthat User's Membership, can do no more than the User's current Role allows and ends with the\nMembership. Its secret is shown only once, at creation. Personal tokens are neither the\nWorkspace's API tokens nor Connections and are listed with neither."
       },
+      "SitePostalAddress": {
+        "type": "object",
+        "required": [
+          "country",
+          "line1",
+          "line2",
+          "line3",
+          "sublocality",
+          "locality",
+          "region",
+          "postalCode"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 country code"
+          },
+          "line1": {
+            "type": "string",
+            "description": "First address line"
+          },
+          "line2": {
+            "type": "string",
+            "description": "Second address line"
+          },
+          "line3": {
+            "type": "string",
+            "description": "Third address line"
+          },
+          "sublocality": {
+            "type": "string",
+            "description": "District or neighborhood"
+          },
+          "locality": {
+            "type": "string",
+            "description": "City or town"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region code where the country lists regions, otherwise its name"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code"
+          }
+        },
+        "description": "The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
+      },
       "SitePreviewSegmentInput": {
         "type": "object",
         "properties": {
@@ -30193,12 +30232,14 @@
         "type": "object",
         "properties": {
           "reportingCurrency": {
+            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CurrencyCode"
               }
             ],
-            "description": "The Reporting currency, an ISO 4217 code"
+            "nullable": true,
+            "description": "The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,\nkeeps it as it is"
           },
           "attributionWindowDays": {
             "allOf": [
@@ -30466,7 +30507,7 @@
               }
             ],
             "nullable": true,
-            "description": "Omit to keep the address, send null to clear it, or replace its fields. Clearing an address\nwhile marketing email is armed is refused (ADR 0156)."
+            "description": "Omit or send the address as read to keep it, send null to clear it, or replace its fields.\nClearing an address while marketing email is armed is refused (ADR 0156)."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -30860,7 +30901,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PostalAddress"
+                "$ref": "#/components/schemas/SitePostalAddress"
               }
             ],
             "nullable": true,

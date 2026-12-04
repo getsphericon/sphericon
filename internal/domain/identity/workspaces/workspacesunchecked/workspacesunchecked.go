@@ -60,25 +60,31 @@ type EditInput struct {
 }
 
 // EditIn opens the edit under the Workspace lock l: in.Name is held to the name rule
-// (validation.Name), and a supplied address is checked against its country.
+// (validation.Name), and a supplied address is checked against its country. An address equal to
+// the one stored is the form's read sent back (ADR 0206): it is kept as it is and not checked
+// again, so a rename saves an address a newer layout of its country would refuse.
 func (m *Module) EditIn(ctx context.Context, l *ent.WorkspaceLocked, in EditInput) (*Edit, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
+	stored, err := l.Scope().Workspace(ctx)
+	if err != nil {
+		return nil, err
+	}
 	e := &Edit{revision: in.Revision, name: name, postalAddress: in.PostalAddress}
 	if a, ok := in.PostalAddress.Get(); ok {
-		normalized, err := postaladdress.Normalize(a)
-		if err != nil {
-			return nil, err
+		if current := workspaces.PostalAddress(stored); current != nil && *current == a {
+			e.postalAddress = patch.Keep[postaladdress.Address]()
+		} else {
+			normalized, err := postaladdress.Normalize(a)
+			if err != nil {
+				return nil, err
+			}
+			e.postalAddress = patch.Set(normalized)
 		}
-		e.postalAddress = patch.Set(normalized)
 	}
 	if in.PostalAddress.IsClear() {
-		stored, err := l.Scope().Workspace(ctx)
-		if err != nil {
-			return nil, err
-		}
 		e.clears = workspaces.HasPostalAddress(stored)
 	}
 	return e, nil
