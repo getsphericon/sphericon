@@ -21,6 +21,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// The site's revenue overview: how a shop's order Events reach it, who reads it and the shape it
+// reads in. What the read sums, its currencies, first Order and periods, is the Orders module's,
+// tested in internal/domain/contacts/orders.
+
 // shop is the Workspace's shop: it sends order Events through the external API.
 type shop struct {
 	t   *testing.T
@@ -119,22 +123,6 @@ func TestYenAreWholeUnitsAndTheRangeCanBeSevenDays(t *testing.T) {
 	assert.Equal(t, testhelper.TrailingDays(today, 7), dates)
 }
 
-func TestARepeatOfTheSameOrderIdChangesNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
-	s := newShop(t, env)
-
-	s.completed("A-1", "10.00", "USD")
-	s.completed("A-1", "99.00", "USD")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	env.RetryJobs(t, jobs.OrderEventArgs{}) // river retries a job: every orders job again
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
-	assert.EqualValues(t, 1000, got.Current.Total)
-	assert.EqualValues(t, 1, got.Current.Orders)
-}
-
 func TestRevenueIsUnsetUntilTheFirstOrderThenCountsInItsCurrency(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
@@ -155,37 +143,6 @@ func TestRevenueIsUnsetUntilTheFirstOrderThenCountsInItsCurrency(t *testing.T) {
 	assert.Equal(t, []siteapi.SiteOrdersInCurrency{{Currency: "JPY", Orders: 1}}, after.Current.OtherCurrencyOrders)
 }
 
-func TestAnOrderInAnotherCurrencyIsStoredAndCountedInNoSum(t *testing.T) {
-	env := testhelper.Setup(t)
-	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
-	s := newShop(t, env)
-
-	s.completed("A-1", "10.00", "USD")
-	s.completed("A-2", "500", "JPY")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
-	assert.EqualValues(t, 1000, got.Current.Total)
-	assert.EqualValues(t, 1, got.Current.Orders)
-	assert.Equal(t, []siteapi.SiteOrdersInCurrency{{Currency: "JPY", Orders: 1}}, got.Current.OtherCurrencyOrders)
-	kept := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("A-2")).OnlyX(t.Context())
-	assert.Equal(t, "JPY", kept.Currency)
-}
-
-func TestAChosenCurrencyIsKeptWhateverTheFirstOrderIsIn(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	chooseCurrency(t, owner, "EUR")
-
-	newShop(t, env).completed("A-1", "10.50", "USD")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	got := revenue(t, owner, siteapi.OptSiteAnalyticsRevenueRange{})
-	assert.Equal(t, siteapi.CurrencyCode("EUR"), got.ReportingCurrency.Value)
-	assert.EqualValues(t, 0, got.Current.Total)
-	assert.Equal(t, []siteapi.SiteOrdersInCurrency{{Currency: "USD", Orders: 1}}, got.Current.OtherCurrencyOrders)
-}
-
 func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	env := testhelper.Setup(t)
 	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
@@ -198,20 +155,6 @@ func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CurrencyCode("EUR"), got.ReportingCurrency.Value)
 	assert.True(t, got.FirstOrderAt.Null, "a chosen currency is not an Order")
-}
-
-func TestFirstOrderAtIsTheFirstOrderEverEvenOutsideTheRange(t *testing.T) {
-	env := testhelper.Setup(t)
-	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
-
-	newShop(t, env).completed("A-1", "10.00", "EUR")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange90d))
-	first := time.Time(got.FirstOrderAt.Value)
-	rangeStart := time.Now().AddDate(0, 0, -90)
-	assert.True(t, first.Before(rangeStart), "the fixture Order of 200 days ago, in any currency, got %s", first)
-	assert.EqualValues(t, 0, got.Current.Total)
 }
 
 func TestAnOrderOfAnUnknownContactCountsAndCreatesNoContact(t *testing.T) {
@@ -272,28 +215,13 @@ func TestABackfilledHistoryBuildsOrdersOnTheDaysTheyHappened(t *testing.T) {
 	thirty := revenue(t, member, siteapi.OptSiteAnalyticsRevenueRange{})
 	ninety := revenue(t, member, siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange90d))
 	assert.EqualValues(t, 0, thirty.Current.Total)
+	assert.EqualValues(t, 3000, thirty.Previous.Total, "40 days back is in the 30 days before the range")
+	assert.EqualValues(t, 1, thirty.Previous.Orders)
+	assert.False(t, thirty.FirstOrderAt.Null, "Acme's fixture Order of 200 days ago")
 	assert.EqualValues(t, 3000, ninety.Current.Total)
 	day, found := lo.Find(ninety.Series, func(p siteapi.SiteRevenuePoint) bool { return p.Amount != 0 })
 	require.True(t, found)
 	assert.Equal(t, time.Time(old).UTC().Format("2006-01-02"), day.Date, "UTC Workspace: the Report day is the UTC date")
-}
-
-// The previous period of 30 days is the 30 Report days before them: days 30 to 59 ago. That of 7
-// days ends 7 days ago, so an Order of 40 days ago is in neither period of 7 days.
-func TestAnOrderOfFortyDaysAgoIsInThePreviousPeriodOfThirtyDaysOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	chooseCurrency(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "USD")
-	backfillCompleted(t, env, externalapi.Timestamp(time.Now().AddDate(0, 0, -40)))
-
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	thirty := revenue(t, member, siteapi.OptSiteAnalyticsRevenueRange{})
-	seven := revenue(t, member, siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
-
-	assert.EqualValues(t, 0, thirty.Current.Total)
-	assert.EqualValues(t, 3000, thirty.Previous.Total)
-	assert.EqualValues(t, 1, thirty.Previous.Orders)
-	assert.EqualValues(t, 0, seven.Current.Total)
-	assert.EqualValues(t, 0, seven.Previous.Total)
 }
 
 func TestAResentBackfillLoadChangesNothing(t *testing.T) {
@@ -344,44 +272,4 @@ func TestOnlyAMemberOfTheWorkspaceReadsItsRevenue(t *testing.T) {
 		siteapi.SiteAnalyticsRevenueParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
-func TestAChangeWithoutACurrencyThatArrivesFirstIsReadInTheCurrencyOfItsOrder(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := newShop(t, env)
-	s.send(orderInput("alice", "Order Refunded", orderProps2("A-1", "5")))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	s.completed("A-1", "20", "JPY")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	got := revenue(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.OptSiteAnalyticsRevenueRange{})
-	assert.Equal(t, siteapi.CurrencyCode("JPY"), got.ReportingCurrency.Value)
-	assert.EqualValues(t, 20-5, got.Current.Total, "the refund is read in the yen of its Order")
-}
-
-func TestAnOrderWithoutACurrencyIsReadInTheCurrencyOfTheOrderItChanges(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	chooseCurrency(t, owner, "EUR")
-	s := newShop(t, env)
-	s.completed("A-1", "100.00", "EUR")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	chooseCurrency(t, owner, "JPY") // the Workspace changes its mind; the Order stays in euro
-
-	s.send(orderInput("alice", "Order Refunded", orderProps2("A-1", "10")))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-
-	chooseCurrency(t, owner, "EUR")
-	got := revenue(t, owner, siteapi.OptSiteAnalyticsRevenueRange{})
-	assert.EqualValues(t, 9000, got.Current.Total, "the refund is in the Order's euro, not in the yen of the day")
-}
-
-// orderProps2 is the properties of an order Event that names no currency.
-func orderProps2(id, total string, extra ...string) map[string]string {
-	props := map[string]string{"order_id": `"` + id + `"`, "total": total}
-	for i := 0; i+1 < len(extra); i += 2 {
-		props[extra[i]] = extra[i+1]
-	}
-	return props
 }
