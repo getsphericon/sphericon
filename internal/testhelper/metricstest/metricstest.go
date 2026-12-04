@@ -44,8 +44,8 @@ func ScrapeMetrics(t *testing.T) Scrape {
 	return Scrape(body)
 }
 
-// Value returns the sample value of the counter, gauge or untyped metric name whose labels include
-// every key/value of labels (other labels, such as the OTel scope ones, are ignored); the test
+// Value returns the sample value of the counter, gauge or untyped metric name, or the sample count
+// of the histogram, whose labels include every key/value of labels (other labels, such as the OTel scope ones, are ignored); the test
 // fails when there is none.
 func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float64 {
 	t.Helper()
@@ -63,6 +63,8 @@ func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float
 				return metric.GetCounter().GetValue()
 			case metric.GetGauge() != nil:
 				return metric.GetGauge().GetValue()
+			case metric.GetHistogram() != nil:
+				return float64(metric.GetHistogram().GetSampleCount())
 			default:
 				return metric.GetUntyped().GetValue()
 			}
