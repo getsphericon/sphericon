@@ -32,11 +32,11 @@ func TestAnInvitationForANewAccountWithoutARequiredAcceptanceIsRefusedWithAField
 	token := fixtures.InvitationAcmeNewcomerToken
 	withSignupItems(t, env)
 
-	err := setUpAccountAnswering(t, env, token, newsUnticked)
+	err := setUpAccountAnswering(t, env, token, newsUnticked, termsUnticked)
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, siteapi.ProblemDetailsErrors{
-		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
+		"signupItems[1].accepted": {"accept the Terms of service to sign up"},
 	}, problem.Errors.Value)
 	exists := userExists(t, env, inviteeAddress)
 	assert.False(t, exists)

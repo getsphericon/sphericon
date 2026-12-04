@@ -61,14 +61,25 @@ func TestAnOptionalConsentLeftOutIsNotRecorded(t *testing.T) {
 	assert.Equal(t, []int64{terms.VersionID, privacy.VersionID, notice.VersionID}, recorded)
 }
 
-func TestEveryRequiredAcceptanceLeftUntickedIsNamed(t *testing.T) {
+func TestARequiredAcceptanceAnsweredUntickedIsRefusedOnTheBoxOfItsAnswer(t *testing.T) {
 	_, err := consentrecords.Decide(items, []consentrecords.Answer{
+		{Key: "news", Version: "v1", Accepted: true},
 		{Key: "terms", Version: "v2", Accepted: false},
+		{Key: "privacy", Version: "v1", Accepted: false},
+	})
+
+	fields := refused(t, err)
+	assert.Equal(t, []string{"signupItems[1].accepted", "signupItems[2].accepted"}, fields)
+}
+
+func TestARequiredAcceptanceNotAnsweredIsRefusedOnTheAnswers(t *testing.T) {
+	_, err := consentrecords.Decide(items, []consentrecords.Answer{
+		{Key: "terms", Version: "v2", Accepted: true},
 		{Key: "news", Version: "v1", Accepted: true},
 	})
 
 	fields := refused(t, err)
-	assert.Equal(t, []string{"signupItems.privacy", "signupItems.terms"}, fields)
+	assert.Equal(t, []string{"signupItems"}, fields)
 }
 
 func TestAnUnknownItemAStaleVersionOrATwiceNamedItemRefusesTheForm(t *testing.T) {

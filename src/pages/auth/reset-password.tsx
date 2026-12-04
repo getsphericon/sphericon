@@ -19,9 +19,16 @@ export function ResetPasswordPage() {
   const navigate = useNavigate()
   const { token = '' } = resetPasswordRoute.useSearch()
 
-  // The confirmation is the form's own: the request takes the password once.
+  // The confirmation is the form's own: the request takes the password once. It is checked with
+  // the form, so a change of the password checks it again and leaves the password's own error.
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
+    validators: {
+      onChange: ({ value }) =>
+        value.confirm === value.password
+          ? undefined
+          : { fields: { confirm: t(($) => $.resetPassword.mismatch) } },
+    },
     onSubmit: ({ value }) => save(value.password),
   })
 
@@ -64,16 +71,7 @@ export function ResetPasswordPage() {
               <field.PasswordField label={t(($) => $.resetPassword.newPasswordLabel)} required />
             )}
           </form.AppField>
-          <form.AppField
-            name="confirm"
-            validators={{
-              onChangeListenTo: ['password'],
-              onChange: ({ value, fieldApi }) =>
-                value === fieldApi.form.getFieldValue('password')
-                  ? undefined
-                  : t(($) => $.resetPassword.mismatch),
-            }}
-          >
+          <form.AppField name="confirm">
             {(field) => (
               <field.PasswordField
                 label={t(($) => $.resetPassword.confirmPasswordLabel)}

@@ -429,8 +429,6 @@ var (
 	ErrorsSignupItemTitleBlank                            = ID{key: "errors.signup_item_title_blank"}
 	ErrorsSignupItemsStale                                = ID{key: "errors.signup_items_stale"}
 	ErrorsSignupSurveyNotDue                              = ID{key: "errors.signup_survey_not_due"}
-	ErrorsSignupSurveyOtherBlank                          = ID{key: "errors.signup_survey_other_blank"}
-	ErrorsSignupSurveyOtherText                           = ID{key: "errors.signup_survey_other_text"}
 	ErrorsSignupSurveyResponseNotFound                    = ID{key: "errors.signup_survey_response_not_found"}
 	ErrorsStaffNotFound                                   = ID{key: "errors.staff_not_found"}
 	ErrorsStaffNotLicensed                                = ID{key: "errors.staff_not_licensed"}

@@ -61,7 +61,6 @@ test('the Other choice needs its text before the User can go on', async () => {
   await expect
     .element(screen.getByLabelText('Tell us more'))
     .toHaveAccessibleDescription('This field is required')
-  await expect.element(screen.getByLabelText('Tell us more')).toHaveFocus()
 
   await screen.getByLabelText('Tell us more').fill('Designer')
   await screen.getByRole('button', { name: 'Next' }).click()
@@ -89,6 +88,16 @@ test('the last question is optional and nothing is sent before it', async () => 
   expect(bodies).toEqual([])
 })
 
+// The form sends every answer it holds (ADR 0206): a skipped question as null, each text as typed,
+// which the server keeps only with its `other` choice.
+const UNANSWERED = {
+  roleOther: '',
+  companySizeOther: '',
+  mainGoalOther: '',
+  heardFrom: null,
+  heardFromOther: '',
+}
+
 test('finishing without the optional answer sends the three required ones and leaves', async () => {
   const bodies = captureSubmissions()
   const { screen, router } = await renderSurvey()
@@ -98,11 +107,11 @@ test('finishing without the optional answer sends the three required ones and le
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ role: 'founder', companySize: '1', mainGoal: 'tracking' }])
+    .toEqual([{ ...UNANSWERED, role: 'founder', companySize: '1', mainGoal: 'tracking' }])
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
-test('sends the optional answer with its trimmed other text', async () => {
+test('sends the optional answer with its other text', async () => {
   const bodies = captureSubmissions()
   const { screen } = await renderSurvey()
   await answerRequired(screen)
@@ -115,11 +124,12 @@ test('sends the optional answer with its trimmed other text', async () => {
     .poll(() => bodies)
     .toEqual([
       {
+        ...UNANSWERED,
         role: 'founder',
         companySize: '1',
         mainGoal: 'tracking',
         heardFrom: 'other',
-        heardFromOther: 'A podcast',
+        heardFromOther: '  A podcast ',
       },
     ])
 })

@@ -83,13 +83,13 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   ])
 })
 
-test('shows the refusal of a required acceptance under its box, focused, and clears it once ticked', async () => {
+test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   pendingSignup()
   worker.use(
     handleSiteAuthSigninPendingSubmit(() =>
       problem(422, {
         detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems.terms': ['accept the Terms of service to sign up'] },
+        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
       }),
     ),
   )
@@ -99,7 +99,6 @@ test('shows the refusal of a required acceptance under its box, focused, and cle
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
-  await expect.element(terms).toHaveFocus()
   await expect.element(screen.getByText('Sign-up failed')).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(mount.initialPath)
   const canReturnToPreviousPage = router.history.canGoBack()

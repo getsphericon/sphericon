@@ -221,10 +221,10 @@ type Handler interface {
 	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-	// A required acceptance not ticked answers 422 under `signupItems.<key>` and keeps the pending
-	// sign-up; an item not in effect or a stale version answers 422 under `signupItems`. An expired,
-	// completed, declined or forged token answers 400, and so does one whose address or provider account
-	// was taken meanwhile.
+	// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
+	// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+	// address or provider account was taken meanwhile.
 	//
 	// POST /auth/signin-pending
 	SiteAuthSigninPendingSubmit(ctx context.Context, req *SiteSigninPendingSubmitInput) (*SiteAuthSigninPendingSubmitNoContent, error)
@@ -1357,9 +1357,8 @@ type Handler interface {
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 	// survey: it was answered already, or the User was never asked (the Instance has it off, or the User
-	// joined by an Invitation). 422 for a missing required answer, a value outside the lists, an
-	// `…Other` text over its length or without its `other` choice. Nothing is stored for a refused
-	// request.
+	// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
+	// `…Other` text over its length. Nothing is stored for a refused request.
 	//
 	// POST /me/signup-survey
 	SiteSignupSurveySubmit(ctx context.Context, req *SiteSignupSurveyInput) error

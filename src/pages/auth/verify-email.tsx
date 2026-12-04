@@ -75,9 +75,16 @@ function PasswordForm({ token }: { token: string }) {
   const notify = useNotify()
   const navigate = useNavigate()
 
-  // The confirmation is the form's own: the request takes the password once.
+  // The confirmation is the form's own: the request takes the password once. It is checked with
+  // the form, so a change of the password checks it again and leaves the password's own error.
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
+    validators: {
+      onChange: ({ value }) =>
+        value.confirm === value.password
+          ? undefined
+          : { fields: { confirm: t(($) => $.verifyEmail.mismatch) } },
+    },
     onSubmit: ({ value }) => save(value.password),
   })
 
@@ -131,16 +138,7 @@ function PasswordForm({ token }: { token: string }) {
               />
             )}
           </form.AppField>
-          <form.AppField
-            name="confirm"
-            validators={{
-              onChangeListenTo: ['password'],
-              onChange: ({ value, fieldApi }) =>
-                value === fieldApi.form.getFieldValue('password')
-                  ? undefined
-                  : t(($) => $.verifyEmail.mismatch),
-            }}
-          >
+          <form.AppField name="confirm">
             {(field) => (
               <field.PasswordField
                 label={t(($) => $.verifyEmail.confirmPasswordLabel)}

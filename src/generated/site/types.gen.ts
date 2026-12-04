@@ -7195,10 +7195,11 @@ export type SiteAcceptInvitationInput = {
   password?: string;
   /**
    * The answers to the Sign-up items in effect, read only when the accept sets up the account
-   * (ADR 0062). Every required acceptance must be answered ticked at its current version, or the
-   * field `signupItems.<key>` is refused; an optional consent left out is not recorded. Each
+   * (ADR 0062). Every required acceptance must be answered ticked at its current version: one
+   * answered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),
+   * one not answered on `signupItems`; an optional consent left out is not recorded. Each
    * answered item is recorded as accepted or declined, and each notice in effect as shown, with
-   * the source Invitation. Absent with no items in effect.
+   * the source Invitation. Absent or empty with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
 };
@@ -11196,9 +11197,10 @@ export type SiteSignUpInput = {
   password?: string;
   /**
    * The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be
-   * answered ticked at its current version, or the field `signupItems.<key>` is refused; an
+   * answered ticked at its current version: one answered unticked is refused on its box
+   * (`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an
    * optional consent left out is not recorded. Each answered item is recorded as accepted or
-   * declined, and each notice in effect as shown. Absent with no items in effect.
+   * declined, and each notice in effect as shown. Absent or empty with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
 };
@@ -11322,8 +11324,9 @@ export type SiteSignupItemList = {
 
 /**
  * The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
- * and `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only
- * with its question's `other` choice.
+ * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
+ * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
+ * trimmed, and a blank one is none (ADR 0206).
  */
 export type SiteSignupSurveyInput = {
   /**
@@ -11351,9 +11354,9 @@ export type SiteSignupSurveyInput = {
    */
   mainGoalOther?: string;
   /**
-   * Where the User heard about the product
+   * Where the User heard about the product, `null` when the question was skipped
    */
-  heardFrom?: SignupSource;
+  heardFrom?: SignupSource | null;
   /**
    * Where the User heard about the product, when `heardFrom` is `other`
    */

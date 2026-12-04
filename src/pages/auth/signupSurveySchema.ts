@@ -1,4 +1,4 @@
-import * as z from 'zod'
+import type * as z from 'zod'
 
 import type {
   SignupCompanySize,
@@ -7,14 +7,7 @@ import type {
   SignupSource,
   SiteSignupSurveyInput,
 } from '../../generated/site/types.gen.ts'
-import {
-  zSignupCompanySize,
-  zSignupGoal,
-  zSignupRole,
-  zSignupSource,
-  zSiteSignupSurveyInput,
-} from '../../generated/site/zod.gen.ts'
-import { trimmed } from '../../resources/schemaForm.ts'
+import { zSiteSignupSurveyInput } from '../../generated/site/zod.gen.ts'
 
 // A question is a field of the input that is not an `…Other` text.
 export type Question = Exclude<keyof SiteSignupSurveyInput, `${string}Other`>
@@ -24,71 +17,39 @@ const QUESTIONS = ['role', 'companySize', 'mainGoal', 'heardFrom'] as const sati
 // The `other` choice every question offers, which asks for a text of its own.
 export const OTHER: SignupRole & SignupCompanySize & SignupGoal & SignupSource = 'other'
 
-// The survey as the form holds it: each question's choice, blank until one is picked, and the
-// text of its `other` choice.
-export type SurveyValues = Record<Question | `${Question}Other`, string>
+// The survey's schema: the contract's input, and an `other` choice needs its text. The text is
+// sent as typed and the server trims it, so one of spaces only is no text here either. Every
+// `…Other` text is sent whatever its question's choice: the server keeps it only with `other`
+// (ADR 0206).
+export const signupSurveySchema = zSiteSignupSurveyInput.superRefine(
+  (values, ctx) => {
+    for (const question of QUESTIONS) {
+      const text = values[`${question}Other`] ?? ''
+      if (values[question] === OTHER && text.trim() === '') {
+        // The blank text is the issue's input, so it is worded as any missing value is.
+        ctx.addIssue({ code: 'custom', path: [`${question}Other`], input: '' })
+      }
+    }
+  },
+  // A screen is checked while the later ones are still unanswered.
+  { when: () => true },
+)
+
+// The survey as the form holds it: the contract's input, each required question null until one of
+// its choices is picked (the schema refuses it then).
+type SurveyInput = z.input<typeof signupSurveySchema>
+type Required = 'role' | 'companySize' | 'mainGoal'
+export type SurveyValues = Omit<SurveyInput, Required> & {
+  [Q in Required]: SurveyInput[Q] | null
+}
 
 export const blankSurvey: SurveyValues = {
-  role: '',
+  role: null,
   roleOther: '',
-  companySize: '',
+  companySize: null,
   companySizeOther: '',
-  mainGoal: '',
+  mainGoal: null,
   mainGoalOther: '',
-  heardFrom: '',
+  heardFrom: null,
   heardFromOther: '',
 }
-
-// The text of a question's `other` choice, within the contract's limit.
-function otherText(question: Question) {
-  return trimmed(zSiteSignupSurveyInput.shape[`${question}Other`].unwrap())
-}
-
-// The survey's form schema, the contract's fields read from the form: the first three questions
-// need a choice, the last may stay blank, and an `other` choice needs its text. What it hands over
-// is the contract's input: an `…Other` text only with its `other` choice, an unanswered optional
-// question left out.
-export const signupSurveySchema = z
-  .object({
-    role: z.string().pipe(zSignupRole),
-    roleOther: otherText('role'),
-    companySize: z.string().pipe(zSignupCompanySize),
-    companySizeOther: otherText('companySize'),
-    mainGoal: z.string().pipe(zSignupGoal),
-    mainGoalOther: otherText('mainGoal'),
-    heardFrom: z.string().pipe(z.union([z.literal(''), zSignupSource])),
-    heardFromOther: otherText('heardFrom'),
-  })
-  .superRefine(
-    (values, ctx) => {
-      for (const question of QUESTIONS) {
-        if (values[question] === OTHER && values[`${question}Other`] === '') {
-          // The blank text is the issue's input, so it is worded as any missing value is.
-          ctx.addIssue({ code: 'custom', path: [`${question}Other`], input: '' })
-        }
-      }
-    },
-    // A screen is checked while the later ones are still blank.
-    { when: () => true },
-  )
-  .transform(
-    ({
-      role,
-      roleOther,
-      companySize,
-      companySizeOther,
-      mainGoal,
-      mainGoalOther,
-      heardFrom,
-      heardFromOther,
-    }): SiteSignupSurveyInput => ({
-      role,
-      ...(role === OTHER && { roleOther }),
-      companySize,
-      ...(companySize === OTHER && { companySizeOther }),
-      mainGoal,
-      ...(mainGoal === OTHER && { mainGoalOther }),
-      ...(heardFrom !== '' && { heardFrom }),
-      ...(heardFrom === OTHER && { heardFromOther }),
-    }),
-  )
