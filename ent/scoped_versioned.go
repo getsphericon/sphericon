@@ -103,7 +103,7 @@ func (_m *Automation) VersionState() VersionState[Automation, AutomationVersion]
 const RoleOf_Automation_VersionState = RoleNone
 
 // AutomationPointers are the operations on the live and draft pointers and the state of the
-// Workspace's Automation rows, a Versioned definition. internal/domain/content/versioneddefinition is their one caller.
+// Workspace's Automation rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
 type AutomationPointers struct {
 	t    *AutomationScoped
 	with []func(*AutomationVersionQuery)
@@ -268,7 +268,7 @@ func (_m *Rule) VersionState() VersionState[Rule, RuleVersion] {
 const RoleOf_Rule_VersionState = RoleNone
 
 // RulePointers are the operations on the live and draft pointers and the state of the
-// Workspace's Rule rows, a Versioned definition. internal/domain/content/versioneddefinition is their one caller.
+// Workspace's Rule rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
 type RulePointers struct {
 	t    *RuleScoped
 	with []func(*RuleVersionQuery)

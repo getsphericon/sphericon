@@ -399,8 +399,7 @@ components:
   # contacts module cannot import them.
   domain-contacts: { in: 'internal/domain/contacts/**' }
 
-  # Content, above contacts: the email Templates, the Brand kit and the lifecycle every Versioned
-  # definition shares (versioneddefinition).
+  # Content, above contacts: the email Templates and the Brand kit.
   domain-content: { in: 'internal/domain/content/**' }
 
   # Sending, above content: the Outbound send with its Holds and send limits (providerlimit), the
@@ -412,9 +411,10 @@ components:
   domain-sending: { in: 'internal/domain/sending/**' }
 
   # Orchestration, above sending: what targets Contacts and sends through the contexts below, the
-  # Broadcasts, the Automations, the Rules and the
-  # Webhook endpoints, with the one shape of a refused removal (liveuse), a leaf below the modules
-  # that return it, and the Removal check at its top (removalcheck, a component of its own).
+  # Broadcasts, the Automations, the Rules and the Webhook endpoints, the lifecycle every Versioned
+  # definition shares with the approval of its Publish (versioneddefinition, ADR 0207), with the one
+  # shape of a refused removal (liveuse), a leaf below the modules that return it, and the Removal
+  # check at its top (removalcheck, a component of its own).
   # The Removal check (GLOSSARY "Removal check"): the one importer of the readers of what may hold
   # a row (`domain-*-removalcheck-readers`). It is called by the use cases that remove a checked row.
   domain-orchestration-removalcheck:

@@ -35,9 +35,9 @@ import (
 // shared are the interfaces of the core that several modules implement, each with its reason. A new
 // one is added here only by a decision, with its reason (ADR 0195).
 var shared = map[string]string{
-	tier.Module + "internal/domain/content/versioneddefinition.Definition": "the lifecycle every Versioned definition shares: the Automations and the Rules plug into it",
-	tier.Module + "internal/domain/content/versioneddefinition.Activating": "Definition with activation, one shared lifecycle with it: the Automations plug into it, the Rules into the Definition it extends",
-	tier.Module + "internal/domain/identity/login.Store":                   "the sign-in both the User and the Staff member sign-ins implement",
+	tier.Module + "internal/domain/orchestration/versioneddefinition.Definition": "the lifecycle every Versioned definition shares: the Automations and the Rules plug into it",
+	tier.Module + "internal/domain/orchestration/versioneddefinition.Activating": "Definition with activation, one shared lifecycle with it: the Automations plug into it, the Rules into the Definition it extends",
+	tier.Module + "internal/domain/identity/login.Store":                         "the sign-in both the User and the Staff member sign-ins implement",
 }
 
 // Analyzer reports a type of the core converted to a port of another module of the core.

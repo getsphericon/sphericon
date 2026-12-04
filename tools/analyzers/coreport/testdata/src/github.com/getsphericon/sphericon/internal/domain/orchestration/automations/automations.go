@@ -1,6 +1,6 @@
 package automations
 
-import "github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
+import "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 
 type Automation struct{}
 

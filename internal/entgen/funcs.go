@@ -27,7 +27,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		// scoped wrapper gets Archive, Unarchive and Purge instead of Delete.
 		"archivable": func(n *gen.Type) bool { k := s.kind(n); return k.WorkspaceOwned && k.Archivable },
 		// versioned reports whether n is a Versioned definition (ADR 0065): its scoped wrapper gets
-		// the pointer operations (<N>Pointers) that internal/domain/content/versioneddefinition runs the lifecycle on.
+		// the pointer operations (<N>Pointers) that internal/domain/orchestration/versioneddefinition runs the lifecycle on.
 		"versioned": func(n *gen.Type) bool { return s.kind(n).Versioned },
 		// unchangedNodes lists the types with a revision whose update that changes nothing writes
 		// nothing (ADR 0119): all but the Versioned definitions, whose compare-and-swap names the

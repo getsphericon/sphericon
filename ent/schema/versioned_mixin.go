@@ -13,7 +13,7 @@ import (
 // VersionedMixin makes an entity a Versioned definition (ADR 0065, GLOSSARY: Versioned definition):
 // its definition lives in versions of its own type (Version, which embeds VersionMixin), and the
 // owner row keeps the two pointers into them and the state Publish moves. The live version is
-// what the object does, the draft the unpublished one above it; only internal/domain/content/versioneddefinition writes the
+// what the object does, the draft the unpublished one above it; only internal/domain/orchestration/versioneddefinition writes the
 // pointers, through the operations ent/template/scoped_versioned.tmpl generates for every entity of
 // the Versioned kind (the scoped client's <Owner>Pointers).
 type VersionedMixin struct {

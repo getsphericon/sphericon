@@ -16,7 +16,7 @@
 // with a type whose kind builds a write (`stepOf[*ent.TagScopedDelete]`) writes that type's entity
 // where it is instantiated. The moves of `ent.VersionedStore` carry on a write already started: the
 // store is the owner's Pointers, bound by the owner (counted there) and handed to the lifecycle in
-// internal/domain/content/versioneddefinition.
+// internal/domain/orchestration/versioneddefinition.
 // Generated code (ent/) and test code are not read: test files, the test harness
 // (internal/testhelper, which only tests import) and the end-to-end suite (e2e/, behind its build
 // tag).

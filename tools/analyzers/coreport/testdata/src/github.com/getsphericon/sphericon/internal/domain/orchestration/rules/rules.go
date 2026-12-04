@@ -3,8 +3,8 @@ package rules
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 )
 
 type Rule struct{}

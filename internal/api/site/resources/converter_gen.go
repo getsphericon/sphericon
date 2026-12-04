@@ -45,10 +45,10 @@ import (
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	approval "github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -467,7 +467,7 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Aut
 	}
 	return siteapiAuthorList
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source approval.Review) site.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
 	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -3278,7 +3278,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 	}
 	return siteapiRuleActionType
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source approval.Review) site.RuleDraftReview {
+func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) site.RuleDraftReview {
 	var siteapiRuleDraftReview site.RuleDraftReview
 	siteapiRuleDraftReview.Revision = revision(source.Revision)
 	siteapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
