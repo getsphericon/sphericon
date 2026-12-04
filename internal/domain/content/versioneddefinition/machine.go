@@ -33,14 +33,14 @@ type Change struct {
 // change.Trigger once, inside the transaction that loaded before and owns the remaining effects.
 // Versions and deletion markers are guards and transition data, not additional machine states.
 // Both a status transition and an internal action use the same conditional position writer.
-func Machine(before ent.VersionPosition, change Change, write func(context.Context, ent.VersionPosition, ent.VersionPosition) (bool, error)) *stateless.StateMachine {
+func Machine(before ent.VersionPosition, change Change, write func(ctx context.Context, after ent.VersionPosition) (bool, error)) *stateless.StateMachine {
 	const inactive, active = false, true
 	current := before.Active
 	after := before
 	persist := func(ctx context.Context, to bool) (bool, error) {
 		next := after
 		next.Active = to
-		swapped, err := write(ctx, before, next)
+		swapped, err := write(ctx, next)
 		if err == nil && swapped {
 			current = to
 		}
@@ -69,19 +69,20 @@ func Machine(before ent.VersionPosition, change Change, write func(context.Conte
 	kept := when(!before.Archived && !before.Discarded)
 	hasDefinition := when(before.LiveID != 0 || before.DraftID != 0)
 	off, on := m.Configure(inactive), m.Configure(active)
+	both := []*stateless.StateConfiguration{off, on}
 	switch change.Trigger {
 	case Draft:
 		after.DraftID = change.DraftID
-		for _, cfg := range []*stateless.StateConfiguration{off, on} {
+		for _, cfg := range both {
 			cfg.InternalTransition(Draft, internal, kept, when(change.DraftID > 0))
 		}
 	case Edit:
-		for _, cfg := range []*stateless.StateConfiguration{off, on} {
+		for _, cfg := range both {
 			cfg.InternalTransition(Edit, internal, kept, hasDefinition)
 		}
 	case Revert:
 		after.DraftID = 0
-		for _, cfg := range []*stateless.StateConfiguration{off, on} {
+		for _, cfg := range both {
 			cfg.InternalTransition(Revert, internal, kept, when(before.LiveID != 0 && before.DraftID != 0))
 		}
 	case Publish:
@@ -103,7 +104,7 @@ func Machine(before ent.VersionPosition, change Change, write func(context.Conte
 	case Unarchive:
 		after.Archived = false
 		off.InternalTransition(Unarchive, internal, when(before.Archived && !before.Discarded), hasDefinition)
-		for _, cfg := range []*stateless.StateConfiguration{off, on} {
+		for _, cfg := range both {
 			cfg.Ignore(Unarchive, kept, hasDefinition)
 		}
 	case Discard:
@@ -120,7 +121,7 @@ func Machine(before ent.VersionPosition, change Change, write func(context.Conte
 // writes rename (empty keeps the name) with the position.
 func (l *Lifecycle[O, V, E, B]) move(ctx context.Context, store ent.VersionedStore[O, V], before ent.VersionState[O, V], event Trigger, draftID int64, rename string) error {
 	m := Machine(before.VersionPosition, Change{Trigger: event, DraftID: draftID},
-		func(ctx context.Context, _, after ent.VersionPosition) (bool, error) {
+		func(ctx context.Context, after ent.VersionPosition) (bool, error) {
 			after.Rename = rename
 			return store.CompareAndSwap(ctx, before, after, l.now())
 		})

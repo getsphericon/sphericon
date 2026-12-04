@@ -3,6 +3,7 @@ package brandkits
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
@@ -24,35 +25,34 @@ type node = map[string]any
 // read again, and editing it later never changes these. Names and copy are in the instance
 // locale.
 func Starters(k Kit) []Starter {
-	b := brand{k}
 	return []Starter{
-		b.starter(i18n.BrandkitWelcomeName, i18n.BrandkitWelcomeSubject,
-			b.logo(),
-			b.heading(1, i18n.T(i18n.BrandkitWelcomeHeading, mergeTags)),
-			b.paragraph(i18n.T(i18n.BrandkitWelcomeBody, nil)),
-			b.button(i18n.T(i18n.BrandkitWelcomeButton, nil)),
+		k.starter(i18n.BrandkitWelcomeName, i18n.BrandkitWelcomeSubject,
+			k.logo(),
+			k.heading(1, i18n.T(i18n.BrandkitWelcomeHeading, mergeTags)),
+			k.paragraph(i18n.T(i18n.BrandkitWelcomeBody, nil)),
+			k.button(i18n.T(i18n.BrandkitWelcomeButton, nil)),
 		),
-		b.starter(i18n.BrandkitReceiptName, i18n.BrandkitReceiptSubject,
-			b.logo(),
-			b.heading(1, i18n.T(i18n.BrandkitReceiptHeading, nil)),
-			b.paragraph(i18n.T(i18n.BrandkitReceiptBody, nil)),
-			b.paragraph(i18n.T(i18n.BrandkitReceiptOrder, mergeTags)),
-			b.paragraph(i18n.T(i18n.BrandkitReceiptTotal, mergeTags)),
+		k.starter(i18n.BrandkitReceiptName, i18n.BrandkitReceiptSubject,
+			k.logo(),
+			k.heading(1, i18n.T(i18n.BrandkitReceiptHeading, nil)),
+			k.paragraph(i18n.T(i18n.BrandkitReceiptBody, nil)),
+			k.paragraph(i18n.T(i18n.BrandkitReceiptOrder, mergeTags)),
+			k.paragraph(i18n.T(i18n.BrandkitReceiptTotal, mergeTags)),
 		),
-		b.starter(i18n.BrandkitDigestName, i18n.BrandkitDigestSubject,
-			b.logo(),
-			b.heading(1, i18n.T(i18n.BrandkitDigestHeading, nil)),
-			b.paragraph(i18n.T(i18n.BrandkitDigestIntro, nil)),
-			b.heading(2, i18n.T(i18n.BrandkitDigestFirstTitle, nil)),
-			b.paragraph(i18n.T(i18n.BrandkitDigestFirstBody, nil)),
-			b.rule(),
-			b.heading(2, i18n.T(i18n.BrandkitDigestSecondTitle, nil)),
-			b.paragraph(i18n.T(i18n.BrandkitDigestSecondBody, nil)),
+		k.starter(i18n.BrandkitDigestName, i18n.BrandkitDigestSubject,
+			k.logo(),
+			k.heading(1, i18n.T(i18n.BrandkitDigestHeading, nil)),
+			k.paragraph(i18n.T(i18n.BrandkitDigestIntro, nil)),
+			k.heading(2, i18n.T(i18n.BrandkitDigestFirstTitle, nil)),
+			k.paragraph(i18n.T(i18n.BrandkitDigestFirstBody, nil)),
+			rule(),
+			k.heading(2, i18n.T(i18n.BrandkitDigestSecondTitle, nil)),
+			k.paragraph(i18n.T(i18n.BrandkitDigestSecondBody, nil)),
 		),
-		b.starter(i18n.BrandkitButtonName, i18n.BrandkitButtonSubject,
-			b.logo(),
-			b.paragraph(i18n.T(i18n.BrandkitButtonBody, nil)),
-			b.button(i18n.T(i18n.BrandkitButtonButton, nil)),
+		k.starter(i18n.BrandkitButtonName, i18n.BrandkitButtonSubject,
+			k.logo(),
+			k.paragraph(i18n.T(i18n.BrandkitButtonBody, nil)),
+			k.button(i18n.T(i18n.BrandkitButtonButton, nil)),
 		),
 	}
 }
@@ -65,20 +65,12 @@ var mergeTags = map[string]any{
 	"Total":       "{{ total }}",
 }
 
-// brand turns the kit into document nodes.
-type brand struct{ kit Kit }
-
-func (b brand) starter(name, subject i18n.ID, nodes ...node) Starter {
-	content := make([]node, 0, len(nodes)+2)
-	for _, n := range nodes {
-		if n != nil {
-			content = append(content, n)
-		}
+func (k Kit) starter(name, subject i18n.ID, nodes ...node) Starter {
+	content := slices.DeleteFunc(nodes, func(n node) bool { return n == nil })
+	if k.FooterText != "" {
+		content = append(content, rule(), k.footer())
 	}
-	if b.kit.FooterText != "" {
-		content = append(content, b.rule(), b.footer())
-	}
-	section := element("section", styled("background-color:"+b.kit.BackgroundColor), content...)
+	section := element("section", styled("background-color:"+k.BackgroundColor), content...)
 	doc := element("doc", nil, section)
 	raw, err := json.Marshal(doc)
 	if err != nil {
@@ -113,21 +105,21 @@ func text(s string) node {
 	return node{"type": "text", "text": s}
 }
 
-func (b brand) heading(level int, s string) node {
+func (k Kit) heading(level int, s string) node {
 	attrs := node{
 		"level": level,
-		"style": fmt.Sprintf("color:%s;font-family:%s", b.kit.TextColor, b.kit.HeadingFont),
+		"style": fmt.Sprintf("color:%s;font-family:%s", k.TextColor, k.HeadingFont),
 	}
 	return element("heading", attrs, text(s))
 }
 
-func (b brand) paragraph(s string) node {
-	return element("paragraph", styled(fmt.Sprintf("color:%s;font-family:%s", b.kit.TextColor, b.kit.BodyFont)), text(s))
+func (k Kit) paragraph(s string) node {
+	return element("paragraph", styled(fmt.Sprintf("color:%s;font-family:%s", k.TextColor, k.BodyFont)), text(s))
 }
 
-func (b brand) footer() node {
-	style := fmt.Sprintf("color:%s;font-family:%s;font-size:12px", b.kit.TextColor, b.kit.BodyFont)
-	return element("paragraph", styled(style), text(b.kit.FooterText))
+func (k Kit) footer() node {
+	style := fmt.Sprintf("color:%s;font-family:%s;font-size:12px", k.TextColor, k.BodyFont)
+	return element("paragraph", styled(style), text(k.FooterText))
 }
 
 // placeholderLink is where a button links when the Brand kit has no website: a name reserved for
@@ -136,32 +128,32 @@ func (b brand) footer() node {
 const placeholderLink = "https://example.com"
 
 // link is where the starters' buttons go: the kit's website, else placeholderLink.
-func (b brand) link() string {
-	if b.kit.WebsiteURL == "" {
+func (k Kit) link() string {
+	if k.WebsiteURL == "" {
 		return placeholderLink
 	}
-	return b.kit.WebsiteURL
+	return k.WebsiteURL
 }
 
-func (b brand) button(label string) node {
+func (k Kit) button(label string) node {
 	attrs := node{
-		"href":      b.link(),
+		"href":      k.link(),
 		"alignment": "left",
 		"style": fmt.Sprintf("background-color:%s;color:%s;border-radius:%dpx;font-family:%s",
-			b.kit.AccentColor, b.kit.ButtonTextColor, b.kit.ButtonRadius, b.kit.BodyFont),
+			k.AccentColor, k.ButtonTextColor, k.ButtonRadius, k.BodyFont),
 	}
 	return element("button", attrs, text(label))
 }
 
-func (b brand) rule() node {
+func rule() node {
 	return element("horizontalRule", nil)
 }
 
 // logo is the kit's logo as an image, or nil when it has none.
-func (b brand) logo() node {
-	if b.kit.LogoURL == "" {
+func (k Kit) logo() node {
+	if k.LogoURL == "" {
 		return nil
 	}
-	attrs := node{"src": b.kit.LogoURL, "alt": i18n.T(i18n.BrandkitLogoAlt, nil), "alignment": "left", "width": "120", "height": "auto"}
+	attrs := node{"src": k.LogoURL, "alt": i18n.T(i18n.BrandkitLogoAlt, nil), "alignment": "left", "width": "120", "height": "auto"}
 	return element("image", attrs)
 }

@@ -17,18 +17,20 @@ func TestNewRefusesAKindThatNamesNotEveryRefusal(t *testing.T) {
 	refusal := errors.New("refused")
 	every := versioneddefinition.Errors{NotFound: refusal, Archived: refusal, NothingToPublish: refusal, NothingToRevert: refusal, RevisionChanged: refusal}
 	for _, missing := range []struct {
-		name string
-		errs versioneddefinition.Errors
+		name  string
+		clear func(*versioneddefinition.Errors)
 	}{
-		{"NotFound", versioneddefinition.Errors{Archived: refusal, NothingToPublish: refusal, NothingToRevert: refusal, RevisionChanged: refusal}},
-		{"Archived", versioneddefinition.Errors{NotFound: refusal, NothingToPublish: refusal, NothingToRevert: refusal, RevisionChanged: refusal}},
-		{"NothingToPublish", versioneddefinition.Errors{NotFound: refusal, Archived: refusal, NothingToRevert: refusal, RevisionChanged: refusal}},
-		{"NothingToRevert", versioneddefinition.Errors{NotFound: refusal, Archived: refusal, NothingToPublish: refusal, RevisionChanged: refusal}},
-		{"RevisionChanged", versioneddefinition.Errors{NotFound: refusal, Archived: refusal, NothingToPublish: refusal, NothingToRevert: refusal}},
+		{"NotFound", func(e *versioneddefinition.Errors) { e.NotFound = nil }},
+		{"Archived", func(e *versioneddefinition.Errors) { e.Archived = nil }},
+		{"NothingToPublish", func(e *versioneddefinition.Errors) { e.NothingToPublish = nil }},
+		{"NothingToRevert", func(e *versioneddefinition.Errors) { e.NothingToRevert = nil }},
+		{"RevisionChanged", func(e *versioneddefinition.Errors) { e.RevisionChanged = nil }},
 	} {
 		t.Run(missing.name, func(t *testing.T) {
+			errs := every
+			missing.clear(&errs)
 			assert.Panics(t, func() {
-				versioneddefinition.New[ent.Automation, ent.AutomationVersion, any, any](nil, nil, missing.errs, time.Now)
+				versioneddefinition.New[ent.Automation, ent.AutomationVersion, any, any](nil, nil, errs, time.Now)
 			})
 		})
 	}

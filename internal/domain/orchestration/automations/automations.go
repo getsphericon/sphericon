@@ -1451,10 +1451,6 @@ func (m *Module) activeSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Autom
 	return senders, nil
 }
 
-// Editable never refuses: the lifecycle itself refuses an archived Automation (ErrArchived), and
-// an Automation is never discarded.
-func (versioned) Editable(*ent.Automation) error { return nil }
-
 // Archivable refuses to archive an Automation while it is Live use (ADR 0099): an active Rule
 // enrolls Contacts in it through its live version, or it has active Enrollments. The *liveuse.Error
 // names them. A Rule that is not active does not hold it: its Publish refuses an archived

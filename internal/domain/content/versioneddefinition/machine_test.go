@@ -22,8 +22,9 @@ type positionMemory struct {
 }
 
 func (m *positionMemory) machine(change versioneddefinition.Change) *stateless.StateMachine {
-	return versioneddefinition.Machine(m.position, change,
-		func(_ context.Context, before, next ent.VersionPosition) (bool, error) {
+	before := m.position
+	return versioneddefinition.Machine(before, change,
+		func(_ context.Context, next ent.VersionPosition) (bool, error) {
 			if m.position != before {
 				return false, nil
 			}
@@ -275,11 +276,14 @@ func TestBothInternalAndActivityChangesRefuseAStaleSnapshot(t *testing.T) {
 
 func TestInternalAndActivityChangesPreserveStorageErrors(t *testing.T) {
 	fault := errors.New("storage unavailable")
-	for _, active := range []bool{false, true} {
-		t.Run(map[bool]string{false: "activation", true: "internal publication"}[active], func(t *testing.T) {
-			before := ent.VersionPosition{Active: active, LiveID: 1, DraftID: 2}
+	for _, tc := range []struct {
+		name   string
+		active bool
+	}{{"activation", false}, {"internal publication", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			before := ent.VersionPosition{Active: tc.active, LiveID: 1, DraftID: 2}
 			machine := versioneddefinition.Machine(before, versioneddefinition.Change{Trigger: versioneddefinition.Publish},
-				func(context.Context, ent.VersionPosition, ent.VersionPosition) (bool, error) { return false, fault })
+				func(context.Context, ent.VersionPosition) (bool, error) { return false, fault })
 
 			err := machine.FireCtx(t.Context(), versioneddefinition.Publish)
 
