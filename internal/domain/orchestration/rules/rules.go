@@ -31,9 +31,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -124,8 +123,6 @@ type Module struct {
 	client webhook.Doer
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
-	// approval is how a Publish approves what it makes live (ADR 0132).
-	approval *approval.Approval[ent.Rule, ent.RuleVersion]
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -133,14 +130,13 @@ type Module struct {
 
 // New builds the Rules module. The cipher seals an http Action's secrets; the bus runs a Firing
 // and the job that executes it in one transaction, and each move of a Rule's definition
-// (internal/domain/content/versioneddefinition); tags is the Contacts module a tag Action changes a
+// (internal/domain/orchestration/versioneddefinition); tags is the Contacts module a tag Action changes a
 // Contact's Tags through; client is the protected HTTP client an http Action calls through (ADR
 // 0039). now is the Instance clock.
 func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, client webhook.Doer, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
-	m.approval = approvalOf(m)
-	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
+	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound: ErrNotFound,
 		// A Rule is discarded, never archived (ADR 0100): the lifecycle never finds one archived.
 		Archived:         ErrNotFound,
@@ -209,7 +205,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 }
 
 // Update changes a Rule's name, and writes its Trigger events, Condition and Actions to the draft
-// (ADR 0065, internal/domain/content/versioneddefinition), validated as Create validates: the live version is
+// (ADR 0065, internal/domain/orchestration/versioneddefinition), validated as Create validates: the live version is
 // never rewritten, so an edit changes what the Rule does only once it is published. The draft is
 // rewritten in place; a Rule with none gets one, the version above the newest. A definition equal
 // to the one it starts from stores nothing. The status is untouched.
@@ -342,7 +338,7 @@ func withVersions(q *ent.RuleQuery) *ent.RuleQuery {
 func withTriggers(q *ent.RuleVersionQuery) { q.WithTriggers(byAction) }
 
 // Delete discards a Rule, whether or not it has fired (ADR 0098, ADR 0100), through
-// internal/domain/content/versioneddefinition: its conditional write deactivates it and discards it, so it
+// internal/domain/orchestration/versioneddefinition: its conditional write deactivates it and discards it, so it
 // never fires again, and it leaves the lists for good with its versions and Firings kept; Get still
 // reads it. Deleting a deleted Rule changes nothing.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {

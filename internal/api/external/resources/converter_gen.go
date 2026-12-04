@@ -33,10 +33,10 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
-	approval "github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	linkclick "github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -312,7 +312,7 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []external
 	}
 	return externalapiAuthorList
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source approval.Review) external.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) external.AutomationDraftReview {
 	var externalapiAutomationDraftReview external.AutomationDraftReview
 	externalapiAutomationDraftReview.Revision = revision(source.Revision)
 	externalapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -2058,7 +2058,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) externa
 	}
 	return externalapiRuleActionType
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source approval.Review) external.RuleDraftReview {
+func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) external.RuleDraftReview {
 	var externalapiRuleDraftReview external.RuleDraftReview
 	externalapiRuleDraftReview.Revision = revision(source.Revision)
 	externalapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)

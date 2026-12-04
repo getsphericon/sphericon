@@ -2,7 +2,7 @@
 The storage half of a Versioned definition (ADR 0065, GLOSSARY: Versioned definition). Every
 entity of the Versioned kind (VersionedMixin's marker, internal/entgen) gets
 <N>Pointers on its scoped wrapper: the operations on its live and draft pointers and on its
-state, written through the scoped, audited builders. internal/domain/content/versioneddefinition, the lifecycle shared by
+state, written through the scoped, audited builders. internal/domain/orchestration/versioneddefinition, the lifecycle shared by
 every Versioned definition, is written against VersionedStore and is their one caller; nothing
 is hand-written per entity.
 */}}
@@ -124,7 +124,7 @@ func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.N
 const RoleOf_{{ $N }}_VersionState = RoleNone
 
 // {{ $N }}Pointers are the operations on the live and draft pointers and the state of the
-// Workspace's {{ $N }} rows, a Versioned definition. internal/domain/content/versioneddefinition is their one caller.
+// Workspace's {{ $N }} rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
 type {{ $N }}Pointers struct {
 	t    *{{ $N }}Scoped
 	with []func(*{{ $V.Name }}Query)

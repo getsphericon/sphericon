@@ -30,7 +30,7 @@ wrappers have no `SetRevision` or `AddRevision`: only `entclient.Revision` moves
 update. A Versioned definition
 (`VersionedMixin` on the object, `VersionMixin` on its versions: the Automation and the Rule, ADR 0065)
 also gets `<N>Pointers` (`ent/template/scoped_versioned.tmpl`, `ent.VersionedStore`), the moves of its
-live and draft pointers and its status. `internal/domain/content/versioneddefinition` declares their
+live and draft pointers and its status. `internal/domain/orchestration/versioneddefinition` declares their
 activity transitions with `lifecycle`: active and inactive. Versions and deletion markers are
 guards and transition data. Edit, Revert and Publish of an already active object use stateless
 `InternalTransition`, so they run no activity exit or entry callbacks. These actions explicitly call

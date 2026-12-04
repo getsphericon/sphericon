@@ -12,9 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -28,7 +28,7 @@ func appliedTags(t *testing.T, v *ent.RuleVersion) []string {
 }
 
 // The lifecycle the Rule shares with the Automation (edit, Publish, Revert, Archive) is tested once,
-// for both, in internal/domain/content/versioneddefinition. These are what only a Rule has: Trigger events, the
+// for both, in internal/domain/orchestration/versioneddefinition. These are what only a Rule has: Trigger events, the
 // Condition, the Actions and the Firings.
 
 func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {

@@ -189,7 +189,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   whose kind builds a write writes that type's entity where it is instantiated. The one writer besides the owner is the
   Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110), which may delete or purge a
   Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `ent.VersionedStore` are not
-  read as writes: the store is the owner's `Pointers`, which counts in the owner, handed to `internal/domain/content/versioneddefinition`. Not
+  read as writes: the store is the owner's `Pointers`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. Not
   read: `ent/`, test files, `internal/testhelper` and `e2e/` (test code). The fix of a finding is a
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
   `tools/analyzers/tier`) does not write through ent at all: there every write is a finding worded for the

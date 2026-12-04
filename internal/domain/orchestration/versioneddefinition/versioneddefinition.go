@@ -10,7 +10,9 @@
 // The package owns the moves and their order; each kind of definition supplies its body through
 // Definition (merge and validate an edit, compare, write, the check before Publish and before
 // Archive), and the generated storage half (ent.VersionedStore, the scoped client's <N>Pointers)
-// moves the pointers and the state. Every persisted move runs through the lifecycle table and one
+// moves the pointers and the state. The lifecycle approves what each Publish makes live and
+// disowns the draft's Authors on each Revert, through the Approval a kind builds from its Authors
+// store and the hosts its versions reach (ADR 0132, ADR 0207). Every persisted move runs through the lifecycle table and one
 // conditional write; operations that keep activity use internal transitions, without exit or entry
 // callbacks. Each write of the row is audited. Create, Edit, Publish and Archive take the Workspace's lock
 // first (ADR 0099): a definition names Tags, Segments, Integrations and Automations whose removal
@@ -56,15 +58,6 @@ type Definition[O, V, E, B any] interface {
 	// Archivable refuses to archive the object while live work still needs it, read under the
 	// Workspace lock (ADR 0108).
 	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
-	// Approve approves what a Publish made live and active (ADR 0132), in its transaction, after the
-	// move: it stamps the unapproved Authors of the object st read approved, so the review of its
-	// next draft lists only who writes after it, and confirms the hosts version reaches against
-	// st.Live, the version that was live before the move (nil for a first Publish; version itself
-	// when the Publish resumed it), as the review lists them.
-	Approve(ctx context.Context, ts *ent.Scoped, st ent.VersionState[O, V], version *V) error
-	// Disown deletes the object's unapproved Authors (ADR 0132), in the transaction of a Revert,
-	// after its draft went: the live version is again the latest, and it shows no one.
-	Disown(ctx context.Context, ts *ent.Scoped, id int64) error
 }
 
 // Errors are the refusals of one kind of definition, in its own words. Every one is required: New
@@ -96,20 +89,25 @@ type Activating[O, V, E, B any] interface {
 
 // Lifecycle runs the moves of one kind of Versioned definition.
 type Lifecycle[O, V, E, B any] struct {
-	bus  *events.Bus
-	def  Definition[O, V, E, B]
-	errs Errors
-	now  func() time.Time
+	bus      *events.Bus
+	def      Definition[O, V, E, B]
+	approval *Approval[O, V]
+	errs     Errors
+	now      func() time.Time
 }
 
 // New builds the lifecycle of a kind of definition. The bus opens the transaction of each move;
-// now is the Instance clock an activation is dated by. A def that is Activating is told of each
-// version a Publish makes live and active.
-func New[O, V, E, B any](bus *events.Bus, def Definition[O, V, E, B], errs Errors, now func() time.Time) *Lifecycle[O, V, E, B] {
+// approval approves what each Publish makes live (ADR 0132); now is the Instance clock an
+// activation is dated by. A def that is Activating is told of each version a Publish makes live
+// and active.
+func New[O, V, E, B any](bus *events.Bus, def Definition[O, V, E, B], approval *Approval[O, V], errs Errors, now func() time.Time) *Lifecycle[O, V, E, B] {
 	if errs.NotFound == nil || errs.Archived == nil || errs.NothingToPublish == nil || errs.NothingToRevert == nil || errs.RevisionChanged == nil {
 		panic("versioneddefinition: a kind names every refusal of Errors")
 	}
-	return &Lifecycle[O, V, E, B]{bus: bus, def: def, errs: errs, now: now}
+	if approval == nil {
+		panic("versioneddefinition: a kind approves its Publish")
+	}
+	return &Lifecycle[O, V, E, B]{bus: bus, def: def, approval: approval, errs: errs, now: now}
 }
 
 // errNoVersion: an object with neither a draft nor a live version to edit, which Create never
@@ -146,6 +144,11 @@ func Base[O, V any](o Owner[O, V]) *V {
 func (l *Lifecycle[O, V, E, B]) get(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
 	row, err := l.def.Store(s).Load(ctx, id)
 	return row, db.NotFoundAs(err, l.errs.NotFound)
+}
+
+// Review reads what a Publish of row's draft would approve (ADR 0132).
+func (l *Lifecycle[O, V, E, B]) Review(ctx context.Context, s *ent.Scoped, row Owner[O, V]) (Review, error) {
+	return l.approval.review(ctx, s, row)
 }
 
 // Create stores a new, inactive object whose definition is its draft, version 1: nothing is live
@@ -311,7 +314,7 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 	if err := l.move(ctx, l.def.Store(wl.Scope()), st, Publish, 0, ""); err != nil {
 		return err
 	}
-	if err := l.def.Approve(ctx, wl.Scope(), st, version); err != nil {
+	if err := l.approval.approve(ctx, wl.Scope(), st, version); err != nil {
 		return err
 	}
 	if a, ok := l.def.(Activating[O, V, E, B]); ok {
@@ -350,7 +353,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 		if err := store.DeleteVersion(ctx, id, st.DraftID); err != nil {
 			return err
 		}
-		return l.def.Disown(ctx, ts, id)
+		return l.approval.disown(ctx, ts, id)
 	})
 	if err != nil {
 		return nil, err

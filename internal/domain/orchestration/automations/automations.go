@@ -27,11 +27,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -496,9 +495,7 @@ type Module struct {
 	senders *messagesenders.Module
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
-	// approval is how a Publish approves what it makes live (ADR 0132).
-	approval *approval.Approval[ent.Automation, ent.AutomationVersion]
-	life     *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
+	life  *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
 	// now is the Instance clock a report's period ends by, an activation is dated by and an
 	// Enrollment's exit is.
 	now func() time.Time
@@ -508,7 +505,7 @@ type Module struct {
 
 // New builds the automations module. It holds no client: every call takes the
 // Workspace's scoped client (ADR 0017). The cipher seals an HTTP step's secrets; the bus
-// opens the transaction of each move of the definition (internal/domain/content/versioneddefinition)
+// opens the transaction of each move of the definition (internal/domain/orchestration/versioneddefinition)
 // and records an Enrollment's exit in the transaction Exit is given; the renderer builds an email
 // step's body from its document; out is Outbound send, whose Send route Publish asks whether the
 // Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
@@ -518,8 +515,7 @@ func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, o
 	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now, eventsRetention: eventsRetention,
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
-	m.approval = approvalOf(m)
-	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
+	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,
 		NothingToPublish: ErrNothingToPublish,
@@ -1024,7 +1020,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 }
 
 // Update renames the Automation and writes its definition to the draft (ADR 0065,
-// internal/domain/content/versioneddefinition): the fields left out keep the draft's, or the live version's when
+// internal/domain/orchestration/versioneddefinition): the fields left out keep the draft's, or the live version's when
 // there is no draft. The live version is never rewritten: the first edit above it creates the
 // draft, the next ones rewrite the draft in place. A definition equal to the draft's (or, with no
 // draft, the live version's) stores nothing. An edit of the Trigger, exit or goal events checks
@@ -1527,7 +1523,7 @@ func (m *Module) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmat
 	return nil
 }
 
-// Archive puts an Automation aside (ADR 0100, internal/domain/content/versioneddefinition): it leaves the lists
+// Archive puts an Automation aside (ADR 0100, internal/domain/orchestration/versioneddefinition): it leaves the lists
 // and enrolls nobody, and its Enrollments stay. An Automation is archived, never deleted, a
 // never-published one too. Archive also makes the Automation inactive, so Unarchive never re-arms
 // it without a Publish. An Automation with active Enrollments, or one an active Rule enrolls
@@ -1543,7 +1539,7 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 	return m.life.Unarchive(ctx, s, id)
 }
 
-// Publish makes the draft live and the Automation active (internal/domain/content/versioneddefinition): new
+// Publish makes the draft live and the Automation active (internal/domain/orchestration/versioneddefinition): new
 // Enrollments begin on the draft's definition, and the old live version stays as history; the
 // Enrollments already on it finish there. With no draft it makes an inactive live version active
 // again and leaves an active one as it is; with neither it is refused. The Trigger, exit and goal

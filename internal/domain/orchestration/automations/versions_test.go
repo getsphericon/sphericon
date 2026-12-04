@@ -10,8 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
@@ -89,7 +89,7 @@ func versionOfRun(t *testing.T, env *testhelper.TestEnv, runID int64) int {
 }
 
 // The lifecycle the Automation shares with the Rule (edit, Publish, Revert, Archive) is tested once,
-// for both, in internal/domain/content/versioneddefinition. These are what only an Automation has: Enrollments
+// for both, in internal/domain/orchestration/versioneddefinition. These are what only an Automation has: Enrollments
 // on a version, steps, and the Integration.
 
 // Editing a live Automation writes a draft above the live version and never rewrites the live
