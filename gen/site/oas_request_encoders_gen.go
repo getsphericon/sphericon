@@ -693,7 +693,7 @@ func encodeSitePublicInvitationsAcceptRequest(
 }
 
 func encodeSiteRulesCreateRequest(
-	req *CreateRuleInput,
+	req *SiteCreateRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

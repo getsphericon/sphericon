@@ -114,7 +114,6 @@ import (
 // goverter:extend integrationConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend int32ToInt
-// goverter:extend listPtrIn
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
 // goverter:extend automationStepsIn
@@ -388,12 +387,20 @@ type Inputs interface {
 	// goverter:map GoalEvent | automationGoalPatch
 	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
-	RuleActions(source []siteapi.RuleActionInput) []ruleaction.Action
+	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
+	RuleActions(source []siteapi.SiteRuleActionInput) []ruleaction.Action
 	// goverter:map . Call
-	RuleAction(source siteapi.RuleActionInput) ruleaction.Action
+	// goverter:map AutomationId AutomationID | ruleAutomationIn
+	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
+	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
+	// goverter:map . Call
+	// goverter:map AutomationId AutomationID | ruleAutomationEditIn
+	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
-	RuleCreate(source *siteapi.CreateRuleInput) (rules.CreateInput, error)
-	// goverter:map Condition | ruleConditionIn
+	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
+	// An update replaces the name and the draft's definition (ADR 0203).
+	// goverter:map TriggerEvents | ruleTriggersSetIn
+	// goverter:map Condition | ruleConditionSetIn
 	RuleUpdate(source *siteapi.SiteUpdateRuleInput) (rules.UpdateInput, error)
 
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
@@ -549,14 +556,6 @@ func personalTokenLifetimeDaysPtrIn(o siteapi.OptNilPersonalTokenLifetimeDays) *
 	return intPtr(o)
 }
 func int32ToInt(v int32) int { return int(v) }
-
-// listPtrIn is a list an update replaces: an omitted list (nil) keeps the stored one.
-func listPtrIn(list []string) *[]string {
-	if list == nil {
-		return nil
-	}
-	return &list
-}
 
 // buttonsPtrIn is the link buttons a Telegram Broadcast's update replaces: an omitted list (nil)
 // keeps the stored ones, an empty list removes them.
@@ -799,14 +798,24 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 	return automationstep.AwaitedEvent{Matchers: matchers, Condition: cond}, nil
 }
 
-// ruleActionsPtrIn is the Actions an update replaces: omitted (nil) keeps the stored ones.
-func ruleActionsPtrIn(c Inputs, actions []siteapi.RuleActionInput) *[]ruleaction.Action {
-	if actions == nil {
-		return nil
+// ruleActionsPtrIn is the Actions an update replaces, all of them: none removes every one.
+func ruleActionsPtrIn(c Inputs, actions []siteapi.SiteRuleActionEdit) *[]ruleaction.Action {
+	out := c.RuleEditActions(actions)
+	if out == nil {
+		out = []ruleaction.Action{}
 	}
-	out := c.RuleActions(actions)
 	return &out
 }
+
+// ruleTriggersSetIn is the Trigger events an update replaces.
+func ruleTriggersSetIn(triggers []string) *[]string { return new(triggers) }
+
+// ruleAutomationIn is the Automation an enroll Action names; 0, none, while the request names
+// none, which the rules module refuses for an enroll Action and ignores for another kind.
+func ruleAutomationIn(o siteapi.OptNilStringInt64) int64 { return o.Or(0) }
+
+// ruleAutomationEditIn is the Automation an updated enroll Action names; 0, none, while it is null.
+func ruleAutomationEditIn(o siteapi.NilEntityId) int64 { return int64(o.Or(0)) }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.
 // branchConditionIn is a Branch path's Condition as the place's typed tree.
@@ -961,6 +970,15 @@ func automationTriggerPtrIn(c Inputs, o siteapi.OptAutomationTriggerInput) (auto
 // ruleConditionIn is a Rule's Condition the request may leave out; nil when it is absent.
 func ruleConditionIn(o siteapi.OptRuleConditionInput) (*conditiontree.Rule, error) {
 	return condition.FromOptionalDTO[conditiontree.Rule](o)
+}
+
+// ruleConditionSetIn is the Condition an update replaces.
+func ruleConditionSetIn(in siteapi.RuleConditionInput) (*conditiontree.Rule, error) {
+	cond, err := condition.FromDTO[conditiontree.Rule](&in)
+	if err != nil {
+		return nil, err
+	}
+	return &cond, nil
 }
 
 // documentIn is the editor document of a write as the JSON the modules render; nil when the

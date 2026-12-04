@@ -86,7 +86,7 @@ const (
 )
 
 // HTTPCallHeaders are the headers of an http Action or step.
-// From site RuleActionInput.headers, site HttpStepInput.headers.
+// From site SiteRuleActionInput.headers, site SiteRuleActionEdit.headers, external RuleActionInput.headers, site HttpStepInput.headers.
 const (
 	HTTPCallHeadersMaxItems = 5
 )
@@ -417,7 +417,7 @@ const (
 )
 
 // RuleTriggerEvents are the Event actions that fire a Rule.
-// From site CreateRuleInput.triggerEvents, external UpdateRuleInput.triggerEvents, site SiteUpdateRuleInput.triggerEvents.
+// From site SiteCreateRuleInput.triggerEvents, external CreateRuleInput.triggerEvents, external UpdateRuleInput.triggerEvents, site SiteUpdateRuleInput.triggerEvents.
 const (
 	RuleTriggerEventsMinItems = 1
 )

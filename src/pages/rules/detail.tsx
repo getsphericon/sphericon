@@ -18,7 +18,7 @@ import {
   siteRulesGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
-import type { RuleVersion } from '../../generated/site/types.gen.ts'
+import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -37,7 +37,7 @@ const resultColor = {
 }
 
 // What the live version does: its number, its Trigger events and its Actions in order.
-function RuleVersionSummary({ version }: { version: RuleVersion }) {
+function RuleVersionSummary({ version }: { version: SiteRuleVersion }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">

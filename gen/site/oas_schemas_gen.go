@@ -13240,57 +13240,6 @@ func (s *CreateIntegrationInput) SetParams(val OptJsonObject) {
 	s.Params = val
 }
 
-// Request body for creating a Rule: it is created inactive, with its definition as the draft.
-// Ref: #/components/schemas/CreateRuleInput
-type CreateRuleInput struct {
-	Name Name `json:"name"`
-	// The Event actions that make the Rule fire; at least one.
-	TriggerEvents []string              `json:"triggerEvents"`
-	Condition     OptRuleConditionInput `json:"condition"`
-	// The Actions to run, in order.
-	Actions []RuleActionInput `json:"actions"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateRuleInput) GetName() Name {
-	return s.Name
-}
-
-// GetTriggerEvents returns the value of TriggerEvents.
-func (s *CreateRuleInput) GetTriggerEvents() []string {
-	return s.TriggerEvents
-}
-
-// GetCondition returns the value of Condition.
-func (s *CreateRuleInput) GetCondition() OptRuleConditionInput {
-	return s.Condition
-}
-
-// GetActions returns the value of Actions.
-func (s *CreateRuleInput) GetActions() []RuleActionInput {
-	return s.Actions
-}
-
-// SetName sets the value of Name.
-func (s *CreateRuleInput) SetName(val Name) {
-	s.Name = val
-}
-
-// SetTriggerEvents sets the value of TriggerEvents.
-func (s *CreateRuleInput) SetTriggerEvents(val []string) {
-	s.TriggerEvents = val
-}
-
-// SetCondition sets the value of Condition.
-func (s *CreateRuleInput) SetCondition(val OptRuleConditionInput) {
-	s.Condition = val
-}
-
-// SetActions sets the value of Actions.
-func (s *CreateRuleInput) SetActions(val []RuleActionInput) {
-	s.Actions = val
-}
-
 // Request body for creating a segment.
 // Ref: #/components/schemas/CreateSegmentInput
 type CreateSegmentInput struct {
@@ -22467,72 +22416,6 @@ func (o NilRetentionDays) Ptr() *RetentionDays {
 	return &v
 }
 
-// NewNilRuleVersion returns new NilRuleVersion with value set to v.
-func NewNilRuleVersion(v RuleVersion) NilRuleVersion {
-	return NilRuleVersion{
-		Value: v,
-	}
-}
-
-// NilRuleVersion is nullable RuleVersion.
-type NilRuleVersion struct {
-	Value RuleVersion
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilRuleVersion) SetTo(v RuleVersion) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilRuleVersion) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilRuleVersion) SetToNull() {
-	o.Null = true
-	var v RuleVersion
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilRuleVersion) Get() (v RuleVersion, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilRuleVersion) Or(d RuleVersion) RuleVersion {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilRuleVersionFromPtr returns new NilRuleVersion with value set to *v.
-//
-// A nil v is null.
-func NewNilRuleVersionFromPtr(v *RuleVersion) NilRuleVersion {
-	if v == nil {
-		return NilRuleVersion{
-			Null: true,
-		}
-	}
-	return NewNilRuleVersion(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilRuleVersion) Ptr() *RuleVersion {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilSendCap returns new NilSendCap with value set to v.
 func NewNilSendCap(v SendCap) NilSendCap {
 	return NilSendCap{
@@ -23054,6 +22937,72 @@ func NewNilSitePostalAddressFromPtr(v *SitePostalAddress) NilSitePostalAddress {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSitePostalAddress) Ptr() *SitePostalAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteRuleVersion returns new NilSiteRuleVersion with value set to v.
+func NewNilSiteRuleVersion(v SiteRuleVersion) NilSiteRuleVersion {
+	return NilSiteRuleVersion{
+		Value: v,
+	}
+}
+
+// NilSiteRuleVersion is nullable SiteRuleVersion.
+type NilSiteRuleVersion struct {
+	Value SiteRuleVersion
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteRuleVersion) SetTo(v SiteRuleVersion) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteRuleVersion) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteRuleVersion) SetToNull() {
+	o.Null = true
+	var v SiteRuleVersion
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteRuleVersion) Get() (v SiteRuleVersion, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteRuleVersion) Or(d SiteRuleVersion) SiteRuleVersion {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteRuleVersionFromPtr returns new NilSiteRuleVersion with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteRuleVersionFromPtr(v *SiteRuleVersion) NilSiteRuleVersion {
+	if v == nil {
+		return NilSiteRuleVersion{
+			Null: true,
+		}
+	}
+	return NewNilSiteRuleVersion(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteRuleVersion) Ptr() *SiteRuleVersion {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -27117,6 +27066,97 @@ func NewOptNilStringFromPtr(v *string) OptNilString {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilStringInt64 returns new OptNilStringInt64 with value set to v.
+func NewOptNilStringInt64(v int64) OptNilStringInt64 {
+	return OptNilStringInt64{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilStringInt64 is optional nullable int64.
+type OptNilStringInt64 struct {
+	Value int64
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilStringInt64 was set.
+func (o OptNilStringInt64) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilStringInt64) Reset() {
+	var v int64
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilStringInt64) SetTo(v int64) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilStringInt64) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilStringInt64) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v int64
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilStringInt64) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilStringInt64) Get() (v int64, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilStringInt64) Or(d int64) int64 {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilStringInt64FromPtr returns new OptNilStringInt64 with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilStringInt64 for a value omitted from the payload.
+func NewOptNilStringInt64FromPtr(v *int64) OptNilStringInt64 {
+	if v == nil {
+		return OptNilStringInt64{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilStringInt64(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilStringInt64) Ptr() *int64 {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -32453,264 +32493,6 @@ func (s *RevisionInput) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag
-// name, http actions the call.
-// Ref: #/components/schemas/RuleAction
-type RuleAction struct {
-	// Action kind.
-	Type RuleActionType `json:"type"`
-	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
-	Tag OptString `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation).
-	AutomationId OptEntityId `json:"automationId"`
-	// Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-	ID OptString `json:"id"`
-	// URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored
-	// URL. Up to 2 KiB, http or https.
-	URL OptString `json:"url"`
-	// Up to 5 request headers (http actions). On read, only the names are returned.
-	Headers []AutomationHttpHeader `json:"headers"`
-	// Liquid JSON request body (http actions): Contact bindings plus `event.action` and
-	// `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON.
-	Body OptString `json:"body"`
-	// Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never
-	// returned. Omit it when editing to keep the stored secret.
-	Secret OptSigningSecret `json:"secret"`
-	// Remove the signing secret on save (http actions).
-	ClearSecret OptBool `json:"clearSecret"`
-	// Whether a signing secret is stored (http actions, read only).
-	HasSecret OptBool `json:"hasSecret"`
-}
-
-// GetType returns the value of Type.
-func (s *RuleAction) GetType() RuleActionType {
-	return s.Type
-}
-
-// GetTag returns the value of Tag.
-func (s *RuleAction) GetTag() OptString {
-	return s.Tag
-}
-
-// GetAutomationId returns the value of AutomationId.
-func (s *RuleAction) GetAutomationId() OptEntityId {
-	return s.AutomationId
-}
-
-// GetID returns the value of ID.
-func (s *RuleAction) GetID() OptString {
-	return s.ID
-}
-
-// GetURL returns the value of URL.
-func (s *RuleAction) GetURL() OptString {
-	return s.URL
-}
-
-// GetHeaders returns the value of Headers.
-func (s *RuleAction) GetHeaders() []AutomationHttpHeader {
-	return s.Headers
-}
-
-// GetBody returns the value of Body.
-func (s *RuleAction) GetBody() OptString {
-	return s.Body
-}
-
-// GetSecret returns the value of Secret.
-func (s *RuleAction) GetSecret() OptSigningSecret {
-	return s.Secret
-}
-
-// GetClearSecret returns the value of ClearSecret.
-func (s *RuleAction) GetClearSecret() OptBool {
-	return s.ClearSecret
-}
-
-// GetHasSecret returns the value of HasSecret.
-func (s *RuleAction) GetHasSecret() OptBool {
-	return s.HasSecret
-}
-
-// SetType sets the value of Type.
-func (s *RuleAction) SetType(val RuleActionType) {
-	s.Type = val
-}
-
-// SetTag sets the value of Tag.
-func (s *RuleAction) SetTag(val OptString) {
-	s.Tag = val
-}
-
-// SetAutomationId sets the value of AutomationId.
-func (s *RuleAction) SetAutomationId(val OptEntityId) {
-	s.AutomationId = val
-}
-
-// SetID sets the value of ID.
-func (s *RuleAction) SetID(val OptString) {
-	s.ID = val
-}
-
-// SetURL sets the value of URL.
-func (s *RuleAction) SetURL(val OptString) {
-	s.URL = val
-}
-
-// SetHeaders sets the value of Headers.
-func (s *RuleAction) SetHeaders(val []AutomationHttpHeader) {
-	s.Headers = val
-}
-
-// SetBody sets the value of Body.
-func (s *RuleAction) SetBody(val OptString) {
-	s.Body = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *RuleAction) SetSecret(val OptSigningSecret) {
-	s.Secret = val
-}
-
-// SetClearSecret sets the value of ClearSecret.
-func (s *RuleAction) SetClearSecret(val OptBool) {
-	s.ClearSecret = val
-}
-
-// SetHasSecret sets the value of HasSecret.
-func (s *RuleAction) SetHasSecret(val OptBool) {
-	s.HasSecret = val
-}
-
-// One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag
-// name, http actions the call.
-// Ref: #/components/schemas/RuleActionInput
-type RuleActionInput struct {
-	// Action kind.
-	Type RuleActionType `json:"type"`
-	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
-	Tag OptString `json:"tag"`
-	// Automation to enroll the Contact in, once ever (enroll_automation).
-	AutomationId OptEntityId `json:"automationId"`
-	// Action id (http actions). Assigned on save; send it back on edit so the action keeps its secrets.
-	ID OptString `json:"id"`
-	// URL to POST to (http actions). A secret: never returned. Omit it when editing to keep the stored
-	// URL. Up to 2 KiB, http or https.
-	URL OptString `json:"url"`
-	// Up to 5 request headers (http actions). On read, only the names are returned.
-	Headers []AutomationHttpHeaderInput `json:"headers"`
-	// Liquid JSON request body (http actions): Contact bindings plus `event.action` and
-	// `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON.
-	Body OptString `json:"body"`
-	// Signing secret (http actions): when set, the request is signed with Standard Webhooks. Never
-	// returned. Omit it when editing to keep the stored secret.
-	Secret OptSigningSecret `json:"secret"`
-	// Remove the signing secret on save (http actions).
-	ClearSecret OptBool `json:"clearSecret"`
-	// Whether a signing secret is stored (http actions, read only).
-	HasSecret OptBool `json:"hasSecret"`
-}
-
-// GetType returns the value of Type.
-func (s *RuleActionInput) GetType() RuleActionType {
-	return s.Type
-}
-
-// GetTag returns the value of Tag.
-func (s *RuleActionInput) GetTag() OptString {
-	return s.Tag
-}
-
-// GetAutomationId returns the value of AutomationId.
-func (s *RuleActionInput) GetAutomationId() OptEntityId {
-	return s.AutomationId
-}
-
-// GetID returns the value of ID.
-func (s *RuleActionInput) GetID() OptString {
-	return s.ID
-}
-
-// GetURL returns the value of URL.
-func (s *RuleActionInput) GetURL() OptString {
-	return s.URL
-}
-
-// GetHeaders returns the value of Headers.
-func (s *RuleActionInput) GetHeaders() []AutomationHttpHeaderInput {
-	return s.Headers
-}
-
-// GetBody returns the value of Body.
-func (s *RuleActionInput) GetBody() OptString {
-	return s.Body
-}
-
-// GetSecret returns the value of Secret.
-func (s *RuleActionInput) GetSecret() OptSigningSecret {
-	return s.Secret
-}
-
-// GetClearSecret returns the value of ClearSecret.
-func (s *RuleActionInput) GetClearSecret() OptBool {
-	return s.ClearSecret
-}
-
-// GetHasSecret returns the value of HasSecret.
-func (s *RuleActionInput) GetHasSecret() OptBool {
-	return s.HasSecret
-}
-
-// SetType sets the value of Type.
-func (s *RuleActionInput) SetType(val RuleActionType) {
-	s.Type = val
-}
-
-// SetTag sets the value of Tag.
-func (s *RuleActionInput) SetTag(val OptString) {
-	s.Tag = val
-}
-
-// SetAutomationId sets the value of AutomationId.
-func (s *RuleActionInput) SetAutomationId(val OptEntityId) {
-	s.AutomationId = val
-}
-
-// SetID sets the value of ID.
-func (s *RuleActionInput) SetID(val OptString) {
-	s.ID = val
-}
-
-// SetURL sets the value of URL.
-func (s *RuleActionInput) SetURL(val OptString) {
-	s.URL = val
-}
-
-// SetHeaders sets the value of Headers.
-func (s *RuleActionInput) SetHeaders(val []AutomationHttpHeaderInput) {
-	s.Headers = val
-}
-
-// SetBody sets the value of Body.
-func (s *RuleActionInput) SetBody(val OptString) {
-	s.Body = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *RuleActionInput) SetSecret(val OptSigningSecret) {
-	s.Secret = val
-}
-
-// SetClearSecret sets the value of ClearSecret.
-func (s *RuleActionInput) SetClearSecret(val OptBool) {
-	s.ClearSecret = val
-}
-
-// SetHasSecret sets the value of HasSecret.
-func (s *RuleActionInput) SetHasSecret(val OptBool) {
-	s.HasSecret = val
-}
-
 // What one Action did when a Rule fired.
 // Ref: #/components/schemas/RuleActionResult
 type RuleActionResult struct {
@@ -34255,59 +34037,6 @@ func (s *RuleStatus) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions.
-// Ref: #/components/schemas/RuleVersion
-type RuleVersion struct {
-	// 1 for the first version, plus one per version after it.
-	Number int32 `json:"number"`
-	// The Event actions that make the Rule fire; any one of them does.
-	TriggerEvents []string `json:"triggerEvents"`
-	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact.
-	Condition RuleCondition `json:"condition"`
-	// The Rule's ordered Actions.
-	Actions []RuleAction `json:"actions"`
-}
-
-// GetNumber returns the value of Number.
-func (s *RuleVersion) GetNumber() int32 {
-	return s.Number
-}
-
-// GetTriggerEvents returns the value of TriggerEvents.
-func (s *RuleVersion) GetTriggerEvents() []string {
-	return s.TriggerEvents
-}
-
-// GetCondition returns the value of Condition.
-func (s *RuleVersion) GetCondition() RuleCondition {
-	return s.Condition
-}
-
-// GetActions returns the value of Actions.
-func (s *RuleVersion) GetActions() []RuleAction {
-	return s.Actions
-}
-
-// SetNumber sets the value of Number.
-func (s *RuleVersion) SetNumber(val int32) {
-	s.Number = val
-}
-
-// SetTriggerEvents sets the value of TriggerEvents.
-func (s *RuleVersion) SetTriggerEvents(val []string) {
-	s.TriggerEvents = val
-}
-
-// SetCondition sets the value of Condition.
-func (s *RuleVersion) SetCondition(val RuleCondition) {
-	s.Condition = val
-}
-
-// SetActions sets the value of Actions.
-func (s *RuleVersion) SetActions(val []RuleAction) {
-	s.Actions = val
 }
 
 // Request body for scheduling a broadcast.
@@ -42664,6 +42393,62 @@ func (s *SiteCreatePersonalTokenResponse) SetResource(val SitePersonalTokenResou
 	s.Resource = val
 }
 
+// Request body for creating a rule from the console: the fields it edits, each from its default. It is
+// created inactive, with its definition as the draft.
+// Ref: #/components/schemas/SiteCreateRuleInput
+type SiteCreateRuleInput struct {
+	// Rule name.
+	Name OptString `json:"name"`
+	// The Event actions that make the Rule fire; at least one.
+	TriggerEvents []string `json:"triggerEvents"`
+	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact,
+	// and a new Rule's left out is one. It has no declared default: the server's generator implements none
+	// for an object.
+	Condition OptRuleConditionInput `json:"condition"`
+	// The Actions to run, in order.
+	Actions []SiteRuleActionInput `json:"actions"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateRuleInput) GetName() OptString {
+	return s.Name
+}
+
+// GetTriggerEvents returns the value of TriggerEvents.
+func (s *SiteCreateRuleInput) GetTriggerEvents() []string {
+	return s.TriggerEvents
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteCreateRuleInput) GetCondition() OptRuleConditionInput {
+	return s.Condition
+}
+
+// GetActions returns the value of Actions.
+func (s *SiteCreateRuleInput) GetActions() []SiteRuleActionInput {
+	return s.Actions
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateRuleInput) SetName(val OptString) {
+	s.Name = val
+}
+
+// SetTriggerEvents sets the value of TriggerEvents.
+func (s *SiteCreateRuleInput) SetTriggerEvents(val []string) {
+	s.TriggerEvents = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteCreateRuleInput) SetCondition(val OptRuleConditionInput) {
+	s.Condition = val
+}
+
+// SetActions sets the value of Actions.
+func (s *SiteCreateRuleInput) SetActions(val []SiteRuleActionInput) {
+	s.Actions = val
+}
+
 // Site request body for manually suppressing a destination.
 // Ref: #/components/schemas/SiteCreateSuppressionInput
 type SiteCreateSuppressionInput struct {
@@ -48142,6 +47927,12 @@ type SiteRevertRuleInput struct {
 	ID jx.Raw `json:"id"`
 	// The resource's `name` as read: taken and ignored.
 	Name jx.Raw `json:"name"`
+	// The resource's `triggerEvents` as read: taken and ignored.
+	TriggerEvents jx.Raw `json:"triggerEvents"`
+	// The resource's `condition` as read: taken and ignored.
+	Condition jx.Raw `json:"condition"`
+	// The resource's `actions` as read: taken and ignored.
+	Actions jx.Raw `json:"actions"`
 	// The resource's `status` as read: taken and ignored.
 	Status jx.Raw `json:"status"`
 	// The resource's `live` as read: taken and ignored.
@@ -48168,6 +47959,21 @@ func (s *SiteRevertRuleInput) GetID() jx.Raw {
 // GetName returns the value of Name.
 func (s *SiteRevertRuleInput) GetName() jx.Raw {
 	return s.Name
+}
+
+// GetTriggerEvents returns the value of TriggerEvents.
+func (s *SiteRevertRuleInput) GetTriggerEvents() jx.Raw {
+	return s.TriggerEvents
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteRevertRuleInput) GetCondition() jx.Raw {
+	return s.Condition
+}
+
+// GetActions returns the value of Actions.
+func (s *SiteRevertRuleInput) GetActions() jx.Raw {
+	return s.Actions
 }
 
 // GetStatus returns the value of Status.
@@ -48220,6 +48026,21 @@ func (s *SiteRevertRuleInput) SetName(val jx.Raw) {
 	s.Name = val
 }
 
+// SetTriggerEvents sets the value of TriggerEvents.
+func (s *SiteRevertRuleInput) SetTriggerEvents(val jx.Raw) {
+	s.TriggerEvents = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteRevertRuleInput) SetCondition(val jx.Raw) {
+	s.Condition = val
+}
+
+// SetActions sets the value of Actions.
+func (s *SiteRevertRuleInput) SetActions(val jx.Raw) {
+	s.Actions = val
+}
+
 // SetStatus sets the value of Status.
 func (s *SiteRevertRuleInput) SetStatus(val jx.Raw) {
 	s.Status = val
@@ -48258,6 +48079,394 @@ func (s *SiteRevertRuleInput) SetCreatedAt(val jx.Raw) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteRevertRuleInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
+}
+
+// One Action of a Rule as the console reads it: every field given.
+// Ref: #/components/schemas/SiteRuleAction
+type SiteRuleAction struct {
+	// Action kind.
+	Type RuleActionType `json:"type"`
+	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
+	Tag string `json:"tag"`
+	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
+	AutomationId NilEntityId `json:"automationId"`
+	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
+	// with keeps the secrets it leaves blank.
+	ID string `json:"id"`
+	// URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored
+	// URL.
+	URL string `json:"url"`
+	// Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`,
+	// strings JSON-escaped, up to 64 KiB, must render to valid JSON.
+	Body string `json:"body"`
+	// Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key,
+	// optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+	Secret string `json:"secret"`
+	// Remove the signing secret on save (http); false on a read.
+	ClearSecret bool `json:"clearSecret"`
+	// Whether a signing secret is stored (http); taken and ignored on a write.
+	HasSecret bool `json:"hasSecret"`
+	// Up to 5 request headers (http), each with its value blank.
+	Headers []SiteRuleHttpHeader `json:"headers"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteRuleAction) GetType() RuleActionType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *SiteRuleAction) GetTag() string {
+	return s.Tag
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SiteRuleAction) GetAutomationId() NilEntityId {
+	return s.AutomationId
+}
+
+// GetID returns the value of ID.
+func (s *SiteRuleAction) GetID() string {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *SiteRuleAction) GetURL() string {
+	return s.URL
+}
+
+// GetBody returns the value of Body.
+func (s *SiteRuleAction) GetBody() string {
+	return s.Body
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteRuleAction) GetSecret() string {
+	return s.Secret
+}
+
+// GetClearSecret returns the value of ClearSecret.
+func (s *SiteRuleAction) GetClearSecret() bool {
+	return s.ClearSecret
+}
+
+// GetHasSecret returns the value of HasSecret.
+func (s *SiteRuleAction) GetHasSecret() bool {
+	return s.HasSecret
+}
+
+// GetHeaders returns the value of Headers.
+func (s *SiteRuleAction) GetHeaders() []SiteRuleHttpHeader {
+	return s.Headers
+}
+
+// SetType sets the value of Type.
+func (s *SiteRuleAction) SetType(val RuleActionType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SiteRuleAction) SetTag(val string) {
+	s.Tag = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SiteRuleAction) SetAutomationId(val NilEntityId) {
+	s.AutomationId = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteRuleAction) SetID(val string) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteRuleAction) SetURL(val string) {
+	s.URL = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteRuleAction) SetBody(val string) {
+	s.Body = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteRuleAction) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetClearSecret sets the value of ClearSecret.
+func (s *SiteRuleAction) SetClearSecret(val bool) {
+	s.ClearSecret = val
+}
+
+// SetHasSecret sets the value of HasSecret.
+func (s *SiteRuleAction) SetHasSecret(val bool) {
+	s.HasSecret = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *SiteRuleAction) SetHeaders(val []SiteRuleHttpHeader) {
+	s.Headers = val
+}
+
+// One Action of a Rule's update: every field given, as a read gives them.
+// Ref: #/components/schemas/SiteRuleActionEdit
+type SiteRuleActionEdit struct {
+	// Action kind.
+	Type RuleActionType `json:"type"`
+	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
+	Tag string `json:"tag"`
+	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
+	AutomationId NilEntityId `json:"automationId"`
+	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
+	// with keeps the secrets it leaves blank.
+	ID string `json:"id"`
+	// URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored
+	// URL.
+	URL string `json:"url"`
+	// Up to 5 request headers (http).
+	Headers []SiteRuleHttpHeaderInput `json:"headers"`
+	// Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`,
+	// strings JSON-escaped, up to 64 KiB, must render to valid JSON.
+	Body string `json:"body"`
+	// Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key,
+	// optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+	Secret string `json:"secret"`
+	// Remove the signing secret on save (http); false on a read.
+	ClearSecret bool `json:"clearSecret"`
+	// Whether a signing secret is stored (http); taken and ignored on a write.
+	HasSecret bool `json:"hasSecret"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteRuleActionEdit) GetType() RuleActionType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *SiteRuleActionEdit) GetTag() string {
+	return s.Tag
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SiteRuleActionEdit) GetAutomationId() NilEntityId {
+	return s.AutomationId
+}
+
+// GetID returns the value of ID.
+func (s *SiteRuleActionEdit) GetID() string {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *SiteRuleActionEdit) GetURL() string {
+	return s.URL
+}
+
+// GetHeaders returns the value of Headers.
+func (s *SiteRuleActionEdit) GetHeaders() []SiteRuleHttpHeaderInput {
+	return s.Headers
+}
+
+// GetBody returns the value of Body.
+func (s *SiteRuleActionEdit) GetBody() string {
+	return s.Body
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteRuleActionEdit) GetSecret() string {
+	return s.Secret
+}
+
+// GetClearSecret returns the value of ClearSecret.
+func (s *SiteRuleActionEdit) GetClearSecret() bool {
+	return s.ClearSecret
+}
+
+// GetHasSecret returns the value of HasSecret.
+func (s *SiteRuleActionEdit) GetHasSecret() bool {
+	return s.HasSecret
+}
+
+// SetType sets the value of Type.
+func (s *SiteRuleActionEdit) SetType(val RuleActionType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SiteRuleActionEdit) SetTag(val string) {
+	s.Tag = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SiteRuleActionEdit) SetAutomationId(val NilEntityId) {
+	s.AutomationId = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteRuleActionEdit) SetID(val string) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteRuleActionEdit) SetURL(val string) {
+	s.URL = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *SiteRuleActionEdit) SetHeaders(val []SiteRuleHttpHeaderInput) {
+	s.Headers = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteRuleActionEdit) SetBody(val string) {
+	s.Body = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteRuleActionEdit) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetClearSecret sets the value of ClearSecret.
+func (s *SiteRuleActionEdit) SetClearSecret(val bool) {
+	s.ClearSecret = val
+}
+
+// SetHasSecret sets the value of HasSecret.
+func (s *SiteRuleActionEdit) SetHasSecret(val bool) {
+	s.HasSecret = val
+}
+
+// One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking
+// its default.
+// Ref: #/components/schemas/SiteRuleActionInput
+type SiteRuleActionInput struct {
+	// Action kind.
+	Type RuleActionType `json:"type"`
+	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
+	Tag OptString `json:"tag"`
+	// Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen.
+	AutomationId OptNilStringInt64 `json:"automationId"`
+	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
+	// with keeps the secrets it leaves blank.
+	ID OptString `json:"id"`
+	// URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored
+	// URL.
+	URL OptString `json:"url"`
+	// Up to 5 request headers (http).
+	Headers []SiteRuleHttpHeaderInput `json:"headers"`
+	// Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`,
+	// strings JSON-escaped, up to 64 KiB, must render to valid JSON.
+	Body OptString `json:"body"`
+	// Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key,
+	// optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+	Secret OptString `json:"secret"`
+	// Remove the signing secret on save (http); false on a read.
+	ClearSecret OptBool `json:"clearSecret"`
+	// Whether a signing secret is stored (http); taken and ignored on a write.
+	HasSecret OptBool `json:"hasSecret"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteRuleActionInput) GetType() RuleActionType {
+	return s.Type
+}
+
+// GetTag returns the value of Tag.
+func (s *SiteRuleActionInput) GetTag() OptString {
+	return s.Tag
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SiteRuleActionInput) GetAutomationId() OptNilStringInt64 {
+	return s.AutomationId
+}
+
+// GetID returns the value of ID.
+func (s *SiteRuleActionInput) GetID() OptString {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *SiteRuleActionInput) GetURL() OptString {
+	return s.URL
+}
+
+// GetHeaders returns the value of Headers.
+func (s *SiteRuleActionInput) GetHeaders() []SiteRuleHttpHeaderInput {
+	return s.Headers
+}
+
+// GetBody returns the value of Body.
+func (s *SiteRuleActionInput) GetBody() OptString {
+	return s.Body
+}
+
+// GetSecret returns the value of Secret.
+func (s *SiteRuleActionInput) GetSecret() OptString {
+	return s.Secret
+}
+
+// GetClearSecret returns the value of ClearSecret.
+func (s *SiteRuleActionInput) GetClearSecret() OptBool {
+	return s.ClearSecret
+}
+
+// GetHasSecret returns the value of HasSecret.
+func (s *SiteRuleActionInput) GetHasSecret() OptBool {
+	return s.HasSecret
+}
+
+// SetType sets the value of Type.
+func (s *SiteRuleActionInput) SetType(val RuleActionType) {
+	s.Type = val
+}
+
+// SetTag sets the value of Tag.
+func (s *SiteRuleActionInput) SetTag(val OptString) {
+	s.Tag = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SiteRuleActionInput) SetAutomationId(val OptNilStringInt64) {
+	s.AutomationId = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteRuleActionInput) SetID(val OptString) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteRuleActionInput) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *SiteRuleActionInput) SetHeaders(val []SiteRuleHttpHeaderInput) {
+	s.Headers = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteRuleActionInput) SetBody(val OptString) {
+	s.Body = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *SiteRuleActionInput) SetSecret(val OptString) {
+	s.Secret = val
+}
+
+// SetClearSecret sets the value of ClearSecret.
+func (s *SiteRuleActionInput) SetClearSecret(val OptBool) {
+	s.ClearSecret = val
+}
+
+// SetHasSecret sets the value of HasSecret.
+func (s *SiteRuleActionInput) SetHasSecret(val OptBool) {
+	s.HasSecret = val
 }
 
 // Paginated response.
@@ -48324,20 +48533,88 @@ func (s *SiteRuleFiringsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// A request header of an http Action as the console reads it. Its value is a secret and is never read
+// back: it reads blank, which a write takes as the stored value of the header of this name.
+// Ref: #/components/schemas/SiteRuleHttpHeader
+type SiteRuleHttpHeader struct {
+	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
+	Name string `json:"name"`
+	// Header value: blank on a read, and a blank value written keeps the stored value of the header with
+	// this name.
+	Value string `json:"value"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteRuleHttpHeader) GetName() string {
+	return s.Name
+}
+
+// GetValue returns the value of Value.
+func (s *SiteRuleHttpHeader) GetValue() string {
+	return s.Value
+}
+
+// SetName sets the value of Name.
+func (s *SiteRuleHttpHeader) SetName(val string) {
+	s.Name = val
+}
+
+// SetValue sets the value of Value.
+func (s *SiteRuleHttpHeader) SetValue(val string) {
+	s.Value = val
+}
+
+// A request header of an http Action as the console writes it.
+// Ref: #/components/schemas/SiteRuleHttpHeaderInput
+type SiteRuleHttpHeaderInput struct {
+	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
+	Name string `json:"name"`
+	// Header value; blank keeps the stored value of the header with this name.
+	Value string `json:"value"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteRuleHttpHeaderInput) GetName() string {
+	return s.Name
+}
+
+// GetValue returns the value of Value.
+func (s *SiteRuleHttpHeaderInput) GetValue() string {
+	return s.Value
+}
+
+// SetName sets the value of Name.
+func (s *SiteRuleHttpHeaderInput) SetName(val string) {
+	s.Name = val
+}
+
+// SetValue sets the value of Value.
+func (s *SiteRuleHttpHeaderInput) SetValue(val string) {
+	s.Value = val
+}
+
 // Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned
-// (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive.
+// (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its
+// Trigger events, condition and Actions are the version an edit starts from: the draft's, else the
+// live version's.
 // Ref: #/components/schemas/SiteRuleResource
 type SiteRuleResource struct {
 	// Unique identifier.
 	ID EntityId `json:"id"`
 	// Rule name.
-	Name string `json:"name"`
+	Name Name `json:"name"`
+	// The Event actions that make the Rule fire; any one of them does.
+	TriggerEvents []string `json:"triggerEvents"`
+	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact.
+	Condition RuleCondition `json:"condition"`
+	// The Actions to run, in order.
+	Actions []SiteRuleAction `json:"actions"`
 	// Lifecycle status.
 	Status RuleStatus `json:"status"`
 	// What the Rule does now; null until it is first published.
-	Live NilRuleVersion `json:"live"`
+	Live NilSiteRuleVersion `json:"live"`
 	// Unpublished changes, the one version above live; null when there are none.
-	Draft NilRuleVersion `json:"draft"`
+	Draft NilSiteRuleVersion `json:"draft"`
 	// When the Rule last became active by Publish. It acts only on Events recorded after it.
 	ActivatedAt NilTimestamp `json:"activatedAt"`
 	// When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and
@@ -48358,8 +48635,23 @@ func (s *SiteRuleResource) GetID() EntityId {
 }
 
 // GetName returns the value of Name.
-func (s *SiteRuleResource) GetName() string {
+func (s *SiteRuleResource) GetName() Name {
 	return s.Name
+}
+
+// GetTriggerEvents returns the value of TriggerEvents.
+func (s *SiteRuleResource) GetTriggerEvents() []string {
+	return s.TriggerEvents
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteRuleResource) GetCondition() RuleCondition {
+	return s.Condition
+}
+
+// GetActions returns the value of Actions.
+func (s *SiteRuleResource) GetActions() []SiteRuleAction {
+	return s.Actions
 }
 
 // GetStatus returns the value of Status.
@@ -48368,12 +48660,12 @@ func (s *SiteRuleResource) GetStatus() RuleStatus {
 }
 
 // GetLive returns the value of Live.
-func (s *SiteRuleResource) GetLive() NilRuleVersion {
+func (s *SiteRuleResource) GetLive() NilSiteRuleVersion {
 	return s.Live
 }
 
 // GetDraft returns the value of Draft.
-func (s *SiteRuleResource) GetDraft() NilRuleVersion {
+func (s *SiteRuleResource) GetDraft() NilSiteRuleVersion {
 	return s.Draft
 }
 
@@ -48408,8 +48700,23 @@ func (s *SiteRuleResource) SetID(val EntityId) {
 }
 
 // SetName sets the value of Name.
-func (s *SiteRuleResource) SetName(val string) {
+func (s *SiteRuleResource) SetName(val Name) {
 	s.Name = val
+}
+
+// SetTriggerEvents sets the value of TriggerEvents.
+func (s *SiteRuleResource) SetTriggerEvents(val []string) {
+	s.TriggerEvents = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteRuleResource) SetCondition(val RuleCondition) {
+	s.Condition = val
+}
+
+// SetActions sets the value of Actions.
+func (s *SiteRuleResource) SetActions(val []SiteRuleAction) {
+	s.Actions = val
 }
 
 // SetStatus sets the value of Status.
@@ -48418,12 +48725,12 @@ func (s *SiteRuleResource) SetStatus(val RuleStatus) {
 }
 
 // SetLive sets the value of Live.
-func (s *SiteRuleResource) SetLive(val NilRuleVersion) {
+func (s *SiteRuleResource) SetLive(val NilSiteRuleVersion) {
 	s.Live = val
 }
 
 // SetDraft sets the value of Draft.
-func (s *SiteRuleResource) SetDraft(val NilRuleVersion) {
+func (s *SiteRuleResource) SetDraft(val NilSiteRuleVersion) {
 	s.Draft = val
 }
 
@@ -48450,6 +48757,59 @@ func (s *SiteRuleResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteRuleResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// One version of a Rule's definition as the console reads it (ADR 0065).
+// Ref: #/components/schemas/SiteRuleVersion
+type SiteRuleVersion struct {
+	// 1 for the first version, plus one per version after it.
+	Number int32 `json:"number"`
+	// The Event actions that make the Rule fire; any one of them does.
+	TriggerEvents []string `json:"triggerEvents"`
+	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact.
+	Condition RuleCondition `json:"condition"`
+	// The Rule's ordered Actions.
+	Actions []SiteRuleAction `json:"actions"`
+}
+
+// GetNumber returns the value of Number.
+func (s *SiteRuleVersion) GetNumber() int32 {
+	return s.Number
+}
+
+// GetTriggerEvents returns the value of TriggerEvents.
+func (s *SiteRuleVersion) GetTriggerEvents() []string {
+	return s.TriggerEvents
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteRuleVersion) GetCondition() RuleCondition {
+	return s.Condition
+}
+
+// GetActions returns the value of Actions.
+func (s *SiteRuleVersion) GetActions() []SiteRuleAction {
+	return s.Actions
+}
+
+// SetNumber sets the value of Number.
+func (s *SiteRuleVersion) SetNumber(val int32) {
+	s.Number = val
+}
+
+// SetTriggerEvents sets the value of TriggerEvents.
+func (s *SiteRuleVersion) SetTriggerEvents(val []string) {
+	s.TriggerEvents = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteRuleVersion) SetCondition(val RuleCondition) {
+	s.Condition = val
+}
+
+// SetActions sets the value of Actions.
+func (s *SiteRuleVersion) SetActions(val []SiteRuleAction) {
+	s.Actions = val
 }
 
 // SiteRulesDeleteNoContent is response for SiteRulesDelete operation.
@@ -53741,16 +54101,21 @@ func (s *SiteUpdateRevenueSettingsInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// Request body for updating a rule from the console: the /api body without its `revision`, which a
-// console write never names (ADR 0205).
+// Request body for updating a rule from the console: every field it edits, written whole (ADR 0203).
+// The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's
+// other members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateRuleInput
 type SiteUpdateRuleInput struct {
-	Name OptName `json:"name"`
+	// Rule name.
+	Name Name `json:"name"`
 	// The Event actions that make the Rule fire; at least one.
-	TriggerEvents []string              `json:"triggerEvents"`
-	Condition     OptRuleConditionInput `json:"condition"`
+	TriggerEvents []string `json:"triggerEvents"`
+	// The Contact must match this condition for the Rule to fire; an empty group matches every Contact,
+	// and a new Rule's left out is one. It has no declared default: the server's generator implements none
+	// for an object.
+	Condition RuleConditionInput `json:"condition"`
 	// The Actions to run, in order.
-	Actions []RuleActionInput `json:"actions"`
+	Actions []SiteRuleActionEdit `json:"actions"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `status` as read: taken and ignored.
@@ -53772,7 +54137,7 @@ type SiteUpdateRuleInput struct {
 }
 
 // GetName returns the value of Name.
-func (s *SiteUpdateRuleInput) GetName() OptName {
+func (s *SiteUpdateRuleInput) GetName() Name {
 	return s.Name
 }
 
@@ -53782,12 +54147,12 @@ func (s *SiteUpdateRuleInput) GetTriggerEvents() []string {
 }
 
 // GetCondition returns the value of Condition.
-func (s *SiteUpdateRuleInput) GetCondition() OptRuleConditionInput {
+func (s *SiteUpdateRuleInput) GetCondition() RuleConditionInput {
 	return s.Condition
 }
 
 // GetActions returns the value of Actions.
-func (s *SiteUpdateRuleInput) GetActions() []RuleActionInput {
+func (s *SiteUpdateRuleInput) GetActions() []SiteRuleActionEdit {
 	return s.Actions
 }
 
@@ -53837,7 +54202,7 @@ func (s *SiteUpdateRuleInput) GetUpdatedAt() jx.Raw {
 }
 
 // SetName sets the value of Name.
-func (s *SiteUpdateRuleInput) SetName(val OptName) {
+func (s *SiteUpdateRuleInput) SetName(val Name) {
 	s.Name = val
 }
 
@@ -53847,12 +54212,12 @@ func (s *SiteUpdateRuleInput) SetTriggerEvents(val []string) {
 }
 
 // SetCondition sets the value of Condition.
-func (s *SiteUpdateRuleInput) SetCondition(val OptRuleConditionInput) {
+func (s *SiteUpdateRuleInput) SetCondition(val RuleConditionInput) {
 	s.Condition = val
 }
 
 // SetActions sets the value of Actions.
-func (s *SiteUpdateRuleInput) SetActions(val []RuleActionInput) {
+func (s *SiteUpdateRuleInput) SetActions(val []SiteRuleActionEdit) {
 	s.Actions = val
 }
 

@@ -767,9 +767,14 @@ type Converter interface {
 	// goverter:map Email | pendingEmail
 	InvitationToLookupResult(source *ent.Invitation) *siteapi.SiteInvitationLookupResult
 
-	// The live version and the draft are the edges the rules module loads (ADR 0065).
+	// The live version and the draft are the edges the rules module loads (ADR 0065). The Trigger
+	// events, Condition and Actions are the version an edit starts from: the draft, else the live
+	// version.
 	// goverter:map Edges.LiveVersion Live | ruleVersionOrNull
 	// goverter:map Edges.DraftVersion Draft | ruleVersionOrNull
+	// goverter:map . TriggerEvents | ruleEditedTriggerEvents
+	// goverter:map . Condition | ruleEditedCondition
+	// goverter:map . Actions | ruleEditedActions
 	RuleToResource(source *ent.Rule) (siteapi.SiteRuleResource, error)
 	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]siteapi.SiteRuleResource, error)
@@ -778,7 +783,7 @@ type Converter interface {
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
 	// goverter:map Version Number
 	// goverter:map . TriggerEvents | ruleTriggerEvents
-	RuleVersionToResource(source *ent.RuleVersion) (siteapi.RuleVersion, error)
+	RuleVersionToResource(source *ent.RuleVersion) (siteapi.SiteRuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceId
@@ -1965,15 +1970,37 @@ func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
 func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
-func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilRuleVersion, error) {
+func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilSiteRuleVersion, error) {
 	if v == nil {
-		return siteapi.NilRuleVersion{Null: true}, nil
+		return siteapi.NilSiteRuleVersion{Null: true}, nil
 	}
 	version, err := c.RuleVersionToResource(v)
 	if err != nil {
-		return siteapi.NilRuleVersion{}, err
+		return siteapi.NilSiteRuleVersion{}, err
 	}
-	return siteapi.NewNilRuleVersion(version), nil
+	return siteapi.NewNilSiteRuleVersion(version), nil
+}
+
+// ruleEdited is the version an edit of the Rule starts from: its draft, else its live version. A
+// Rule always has one of them (its draft from its creation on).
+func ruleEdited(r *ent.Rule) *ent.RuleVersion {
+	if r.Edges.DraftVersion != nil {
+		return r.Edges.DraftVersion
+	}
+	return r.Edges.LiveVersion
+}
+
+// ruleEditedTriggerEvents are the Trigger events of the version an edit of the Rule starts from.
+func ruleEditedTriggerEvents(r *ent.Rule) []string { return rules.Triggers(ruleEdited(r)) }
+
+// ruleEditedCondition is the Condition of the version an edit of the Rule starts from.
+func ruleEditedCondition(r *ent.Rule) (siteapi.RuleCondition, error) {
+	return ruleCondition(ruleEdited(r).Condition)
+}
+
+// ruleEditedActions are the Actions of the version an edit of the Rule starts from.
+func ruleEditedActions(c Converter, r *ent.Rule) []siteapi.SiteRuleAction {
+	return ruleActions(c, ruleEdited(r).Actions)
 }
 
 // optNonEmpty is a text that is absent when empty.
@@ -1981,20 +2008,24 @@ func optNonEmpty(s string) siteapi.OptString {
 	return convert.OptNonZero[siteapi.OptString](s)
 }
 
-// ruleActions maps a Rule's Actions into the typed DTO, an http Action's secrets masked.
-func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.RuleAction {
-	return lo.Map(actions, func(a ruleaction.Action, _ int) siteapi.RuleAction {
-		out := siteapi.RuleAction{Type: c.RuleActionTypeToResource(a.Type), Tag: optNonEmpty(a.Tag)}
+// ruleActions maps a Rule's Actions into the typed DTO, each with the fields of every kind (ADR
+// 0206): those its kind does not use are blank, and so are an http Action's URL, header values and
+// signing secret, which never leave the server.
+func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAction {
+	return lo.Map(actions, func(a ruleaction.Action, _ int) siteapi.SiteRuleAction {
+		out := siteapi.SiteRuleAction{
+			Type:         c.RuleActionTypeToResource(a.Type),
+			Tag:          a.Tag,
+			AutomationId: siteapi.NilEntityId{Null: true},
+			Headers:      []siteapi.SiteRuleHttpHeader{},
+		}
 		if a.Type == ruleaction.Enroll {
-			out.AutomationId = siteapi.NewOptEntityId(siteapi.EntityId(a.AutomationID))
+			out.AutomationId = siteapi.NewNilEntityId(siteapi.EntityId(a.AutomationID))
 		}
 		if a.Type == ruleaction.HTTP {
-			// Masked: the URL, header values and signing secret never leave the server.
-			out.ID = optNonEmpty(a.ID)
-			out.Body = optNonEmpty(a.Body)
-			out.HasSecret = siteapi.NewOptBool(a.Secret != "")
-			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) siteapi.AutomationHttpHeader {
-				return siteapi.AutomationHttpHeader{Name: h.Name}
+			out.ID, out.Body, out.HasSecret = a.ID, a.Body, a.Secret != ""
+			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) siteapi.SiteRuleHttpHeader {
+				return siteapi.SiteRuleHttpHeader{Name: h.Name}
 			})
 		}
 		return out

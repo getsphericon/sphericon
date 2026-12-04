@@ -10,15 +10,24 @@ import {
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  EMPTY_CONDITION,
+  eventActions,
+  page,
+  ruleAction,
+  ruleRead,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleEditPage } from './resource.tsx'
 
-// The server masks an http Action: no URL, header names only, and whether a secret is stored.
-const STORED: SiteRuleResource = {
+// The server masks an http Action: its URL, its header values and its secret read blank, and it
+// says whether a secret is stored.
+const STORED: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
   id: testId(7),
@@ -30,22 +39,23 @@ const STORED: SiteRuleResource = {
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
     actions: [
-      {
+      ruleAction({
         type: 'http',
         id: '01J00000000000000000000001',
         body: '{"text":"hi"}',
-        headers: [{ name: 'Authorization' }],
+        headers: [{ name: 'Authorization', value: '' }],
         hasSecret: true,
-      },
+      }),
     ],
   },
   revision: 1,
   ...TIMESTAMPS,
-}
+})
 
 const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
-test('editing an http action keeps its id and sends no URL or header value it was not given', async () => {
+// The blank URL, header value and secret are sent as read: the server keeps the stored ones.
+test('editing an http action sends it with its id, and its URL, header value and secret blank', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteEventsActions({
@@ -62,22 +72,13 @@ test('editing an http action keeps its id and sends no URL or header value it wa
   await expect.element(screen.getByLabelText('Request body')).toHaveValue('{"text":"hi"}')
   await expectAccessible()
   await expect.element(screen.getByLabelText('URL', { exact: true })).toHaveValue('')
+  await expect
+    .element(screen.getByLabelText('URL', { exact: true }))
+    .toHaveAccessibleDescription('Stored. Leave empty to keep it.')
   await screen.getByLabelText('Request body').fill('{"text":"edited"}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([
-      {
-        actions: [
-          {
-            type: 'http',
-            id: '01J00000000000000000000001',
-            body: '{"text":"edited"}',
-            headers: [{ name: 'Authorization' }],
-          },
-        ],
-      },
-    ])
-  expect(JSON.stringify(bodies[0])).not.toMatch(/"(url|secret)":"[^"]/)
+    .toEqual([{ ...STORED, actions: [{ ...STORED.actions[0], body: '{"text":"edited"}' }] }])
 })

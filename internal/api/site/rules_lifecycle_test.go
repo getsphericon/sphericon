@@ -37,8 +37,9 @@ func TestSiteRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 
 		again := c.SiteRulesDelete(ctx, siteapi.SiteRulesDeleteParams{WorkspaceId: ws, ID: id})
 		require.NoError(t, again)
-		_, renamed := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Name: siteapi.NewOptName("renamed")},
-			siteapi.SiteRulesUpdateParams{WorkspaceId: ws, ID: id})
+		rename := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, res)
+		rename.Name = "renamed"
+		_, renamed := c.SiteRulesUpdate(ctx, &rename, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, ID: id})
 		testhelper.SiteRefusal(t, renamed, http.StatusNotFound, "a deleted Rule changes no more")
 		_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(id)))}, siteapi.SiteRulesPublishParams{WorkspaceId: ws, ID: id})
 		testhelper.SiteRefusal(t, published, http.StatusNotFound, "a deleted Rule is never published again")
@@ -59,12 +60,12 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	ws := siteapi.EntityId(fixtures.AcmeID)
-	actions := make([]siteapi.RuleActionInput, rules.MaxActions+1)
+	actions := make([]siteapi.SiteRuleActionInput, rules.MaxActions+1)
 	for i := range actions {
 		actions[i] = tagAction(siteapi.RuleActionTypeApplyTag, "t"+strconv.Itoa(i))
 	}
 
-	_, tooMany := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{Name: "big", TriggerEvents: []string{"a"}, Actions: actions},
+	_, tooMany := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptString("big"), TriggerEvents: []string{"a"}, Actions: actions},
 		siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 	refused := testhelper.SiteRefusal(t, tooMany, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "at most 20 Actions")
@@ -76,8 +77,8 @@ func TestSiteRulesRefuseTooManyActionsAndAnOversizedCondition(t *testing.T) {
 		body.WriteString(leaf + ",")
 	}
 	body.WriteString(leaf + `]}`)
-	_, bigCondition := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name: "wide", TriggerEvents: []string{"a"},
+	_, bigCondition := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptString("wide"), TriggerEvents: []string{"a"},
 		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, body.String())),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 	refusedCondition := testhelper.SiteRefusal(t, bigCondition, http.StatusUnprocessableEntity)

@@ -191,10 +191,10 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	ctx := t.Context()
 	rule := func(leaf string) error {
-		_, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-			Name: "Clickers", TriggerEvents: []string{"signed_up"},
+		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+			Name: siteapi.NewOptString("Clickers"), TriggerEvents: []string{"signed_up"},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
-			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
+			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.DunderID})
 		return err
 	}

@@ -17,12 +17,39 @@ import (
 const vipCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`
 
 // ruleActionTypes are the Types of a version's Actions, in their order.
-func ruleActionTypes(actions []siteapi.RuleAction) []siteapi.RuleActionType {
-	return lo.Map(actions, func(a siteapi.RuleAction, _ int) siteapi.RuleActionType { return a.Type })
+func ruleActionTypes(actions []siteapi.SiteRuleAction) []siteapi.RuleActionType {
+	return lo.Map(actions, func(a siteapi.SiteRuleAction, _ int) siteapi.RuleActionType { return a.Type })
 }
 
-func tagAction(kind siteapi.RuleActionType, name string) siteapi.RuleActionInput {
-	return siteapi.RuleActionInput{Type: kind, Tag: siteapi.NewOptString(name)}
+func tagAction(kind siteapi.RuleActionType, name string) siteapi.SiteRuleActionInput {
+	return siteapi.SiteRuleActionInput{Type: kind, Tag: siteapi.NewOptString(name)}
+}
+
+// actionEdit is the Action in as a Rule's update sends it: every field, each one in leaves out at
+// its default.
+func actionEdit(in siteapi.SiteRuleActionInput) siteapi.SiteRuleActionEdit {
+	automation := siteapi.NilEntityId{Null: true}
+	if id, ok := in.AutomationId.Get(); ok {
+		automation = siteapi.NewNilEntityId(siteapi.EntityId(id))
+	}
+	headers := in.Headers
+	if headers == nil {
+		headers = []siteapi.SiteRuleHttpHeaderInput{}
+	}
+	return siteapi.SiteRuleActionEdit{
+		Type: in.Type, Tag: in.Tag.Or(""), AutomationId: automation, ID: in.ID.Or(""), URL: in.URL.Or(""),
+		Headers: headers, Body: in.Body.Or(""), Secret: in.Secret.Or(""),
+		ClearSecret: in.ClearSecret.Or(false), HasSecret: in.HasSecret.Or(false),
+	}
+}
+
+// ruleEdit is a Rule's update as the console sends it (ADR 0206): the Acme Rule as read, whose name
+// and definition a test changes before it sends it.
+func ruleEdit(t *testing.T, c *siteapi.Client, id siteapi.EntityId) siteapi.SiteUpdateRuleInput {
+	t.Helper()
+	read, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	require.NoError(t, err)
+	return testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
 }
 
 func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
@@ -31,11 +58,11 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	created, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name:          "Tag the vips who clicked",
+	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name:          siteapi.NewOptString("Tag the vips who clicked"),
 		TriggerEvents: []string{systemevent.EmailClicked, "link_followed", systemevent.EmailClicked},
 		Condition:     siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, vipCondition)),
-		Actions:       []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker"), tagAction(siteapi.RuleActionTypeRemoveTag, "cold")},
+		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker"), tagAction(siteapi.RuleActionTypeRemoveTag, "cold")},
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	res := created
@@ -47,7 +74,7 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, draft.TriggerEvents, "a repeated Trigger event is kept once")
 	draftActions := ruleActionTypes(draft.Actions)
 	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, draftActions)
-	assert.Equal(t, "clicker", draft.Actions[0].Tag.Or(""))
+	assert.Equal(t, "clicker", draft.Actions[0].Tag)
 	condition := testhelper.JSONOf(t, &draft.Condition)
 	assert.JSONEq(t, vipCondition, condition)
 	_, activated := res.ActivatedAt.Get()
@@ -64,20 +91,19 @@ func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
 	assert.EqualValues(t, 1, published.Number, "the draft became live")
 	assert.True(t, actRes.Draft.Null)
 
-	upd, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Name:          siteapi.NewOptName("Tag the clickers"),
-		TriggerEvents: []string{systemevent.EmailClicked},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
+	edit := ruleEdit(t, c, res.ID)
+	edit.Name, edit.TriggerEvents = "Tag the clickers", []string{systemevent.EmailClicked}
+	upd, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	updRes := upd
-	assert.Equal(t, "Tag the clickers", updRes.Name)
+	assert.EqualValues(t, "Tag the clickers", updRes.Name)
 	edited, drafted := updRes.Draft.Get()
 	require.True(t, drafted, "an edit of a live Rule is a draft")
 	assert.EqualValues(t, 2, edited.Number)
 	assert.Equal(t, []string{systemevent.EmailClicked}, edited.TriggerEvents)
 	editedActions := ruleActionTypes(edited.Actions)
 	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, editedActions,
-		"an update that leaves the actions out keeps them")
+		"an update that resends the actions as read keeps them")
 	stillLive, _ := updRes.Live.Get()
 	assert.Equal(t, []string{systemevent.EmailClicked, "link_followed"}, stillLive.TriggerEvents, "the live version is untouched")
 	assert.Equal(t, siteapi.RuleStatusActive, updRes.Status)
@@ -112,28 +138,28 @@ func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	unknownField := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`
-	apply := []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")}
+	apply := []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")}
 
-	_, unknown := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name: "Typo", TriggerEvents: []string{"a"}, Actions: apply,
+	_, unknown := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptString("Typo"), TriggerEvents: []string{"a"}, Actions: apply,
 		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, unknown, http.StatusUnprocessableEntity, "a custom field the Workspace does not have is refused on save")
 
-	_, noTag := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name: "No tag", TriggerEvents: []string{"a"},
-		Actions: []siteapi.RuleActionInput{{Type: siteapi.RuleActionTypeApplyTag}},
+	_, noTag := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptString("No tag"), TriggerEvents: []string{"a"},
+		Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag}},
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, noTag, http.StatusUnprocessableEntity)
 
-	_, blankTrigger := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name: "Blank trigger", TriggerEvents: []string{"  "}, Actions: apply,
+	_, blankTrigger := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptString("Blank trigger"), TriggerEvents: []string{"  "}, Actions: apply,
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: workspaceID})
 	testhelper.SiteRefusal(t, blankTrigger, http.StatusUnprocessableEntity)
 
-	_, typoUpdate := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)),
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: fixtures.RuleTagClickedID})
+	typo := ruleEdit(t, c, fixtures.RuleTagClickedID)
+	typo.Condition = testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)
+	_, typoUpdate := c.SiteRulesUpdate(ctx, &typo, siteapi.SiteRulesUpdateParams{WorkspaceId: workspaceID, ID: fixtures.RuleTagClickedID})
 	testhelper.SiteRefusal(t, typoUpdate, http.StatusUnprocessableEntity)
 }
 
@@ -145,9 +171,9 @@ func TestSiteRuleConditionComparesATriggerNumber(t *testing.T) {
 	create := func(leaf string) error {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
-		_, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-			Name: "Promoters", TriggerEvents: []string{"nps_submitted"},
-			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "promoter")},
+		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+			Name: siteapi.NewOptString("Promoters"), TriggerEvents: []string{"nps_submitted"},
+			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "promoter")},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err
@@ -166,9 +192,9 @@ func TestSiteRuleConditionCountsEvents(t *testing.T) {
 	create := func(leaf string) error {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
-		_, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-			Name: "Pricing twice", TriggerEvents: []string{"pricing_viewed"},
-			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "keen")},
+		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+			Name: siteapi.NewOptString("Pricing twice"), TriggerEvents: []string{"pricing_viewed"},
+			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "keen")},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 		return err

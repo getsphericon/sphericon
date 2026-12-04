@@ -456,12 +456,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		case ruleaction.ApplyTag, ruleaction.RemoveTag:
 			tag := strings.TrimSpace(a.Tag)
 			if tag == "" {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: a tag action needs a tag", i+1))
+				return nil, ErrInvalid.On(actionField(i, "tag")).With(fmt.Sprintf("action %d: a tag action needs a tag", i+1))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, Tag: tag})
 		case ruleaction.Enroll:
 			if a.AutomationID <= 0 {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: an enroll action needs an automation", i+1))
+				return nil, ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: an enroll action needs an automation", i+1))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, AutomationID: a.AutomationID})
 		case ruleaction.HTTP:
@@ -470,7 +470,7 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			}
 			sealed, err := m.sealHTTP(*a, prev)
 			if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: %s", i+1, bad))
+				return nil, ErrInvalid.On(actionField(i, bad.Field)).With(fmt.Sprintf("action %d: %s", i+1, bad))
 			}
 			if err != nil {
 				return nil, err
@@ -485,6 +485,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// actionField is the request field of the Action at index i that a refusal is about: field is the
+// Action's own (`tag`, `secret`, `headers[0].name`), as every surface's write names it.
+func actionField(i int, field string) string {
+	return fmt.Sprintf("actions[%d].%s", i, field)
 }
 
 // sealHTTP turns an http Action being saved into its stored form. An Action that names a stored
@@ -843,10 +849,10 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 		}
 		target, ok := kept[a.AutomationID]
 		if !ok {
-			return ErrInvalid.With(fmt.Sprintf("action %d: automation %d not found", i+1, a.AutomationID))
+			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %d not found", i+1, a.AutomationID))
 		}
 		if live := target.Edges.LiveVersion; live != nil && live.TriggerDate != nil {
-			return ErrInvalid.With(fmt.Sprintf("action %d: automation %q starts on a date, and a rule cannot enroll into it", i+1, target.Name))
+			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %q starts on a date, and a rule cannot enroll into it", i+1, target.Name))
 		}
 	}
 	return nil

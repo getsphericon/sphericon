@@ -1069,12 +1069,12 @@ func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsIn
 	}
 	return workspacesSetRevenueSettingsInput
 }
-func (c *InputsImpl) RuleAction(source site.RuleActionInput) ruleaction.Action {
+func (c *InputsImpl) RuleAction(source site.SiteRuleActionInput) ruleaction.Action {
 	var ruleactionAction ruleaction.Action
-	ruleactionAction.Call = c.siteapiRuleActionInputToHttpspecCall(source)
+	ruleactionAction.Call = c.siteapiSiteRuleActionInputToHttpspecCall(source)
 	ruleactionAction.Type = c.RuleActionType(source.Type)
 	ruleactionAction.Tag = stringIn(source.Tag)
-	ruleactionAction.AutomationID = entityIDIn(source.AutomationId)
+	ruleactionAction.AutomationID = ruleAutomationIn(source.AutomationId)
 	ruleactionAction.ID = stringIn(source.ID)
 	return ruleactionAction
 }
@@ -1094,7 +1094,7 @@ func (c *InputsImpl) RuleActionType(source site.RuleActionType) ruleaction.Type 
 	}
 	return ruleactionType
 }
-func (c *InputsImpl) RuleActions(source []site.RuleActionInput) []ruleaction.Action {
+func (c *InputsImpl) RuleActions(source []site.SiteRuleActionInput) []ruleaction.Action {
 	var ruleactionActionList []ruleaction.Action
 	if source != nil {
 		ruleactionActionList = make([]ruleaction.Action, len(source))
@@ -1104,10 +1104,10 @@ func (c *InputsImpl) RuleActions(source []site.RuleActionInput) []ruleaction.Act
 	}
 	return ruleactionActionList
 }
-func (c *InputsImpl) RuleCreate(source *site.CreateRuleInput) (rules.CreateInput, error) {
+func (c *InputsImpl) RuleCreate(source *site.SiteCreateRuleInput) (rules.CreateInput, error) {
 	var rulesCreateInput rules.CreateInput
 	if source != nil {
-		rulesCreateInput.Name = nameIn((*source).Name)
+		rulesCreateInput.Name = stringIn((*source).Name)
 		if (*source).TriggerEvents != nil {
 			rulesCreateInput.TriggerEvents = make([]string, len((*source).TriggerEvents))
 			for i := 0; i < len((*source).TriggerEvents); i++ {
@@ -1123,13 +1123,33 @@ func (c *InputsImpl) RuleCreate(source *site.CreateRuleInput) (rules.CreateInput
 	}
 	return rulesCreateInput, nil
 }
+func (c *InputsImpl) RuleEditAction(source site.SiteRuleActionEdit) ruleaction.Action {
+	var ruleactionAction ruleaction.Action
+	ruleactionAction.Call = c.siteapiSiteRuleActionEditToHttpspecCall(source)
+	ruleactionAction.Type = c.RuleActionType(source.Type)
+	ruleactionAction.Tag = source.Tag
+	ruleactionAction.AutomationID = ruleAutomationEditIn(source.AutomationId)
+	ruleactionAction.ID = source.ID
+	return ruleactionAction
+}
+func (c *InputsImpl) RuleEditActions(source []site.SiteRuleActionEdit) []ruleaction.Action {
+	var ruleactionActionList []ruleaction.Action
+	if source != nil {
+		ruleactionActionList = make([]ruleaction.Action, len(source))
+		for i := 0; i < len(source); i++ {
+			ruleactionActionList[i] = c.RuleEditAction(source[i])
+		}
+	}
+	return ruleactionActionList
+}
 func (c *InputsImpl) RuleUpdate(source *site.SiteUpdateRuleInput) (rules.UpdateInput, error) {
 	var rulesUpdateInput rules.UpdateInput
 	if source != nil {
 		rulesUpdateInput.Revision = noRevision((*source).Revision)
-		rulesUpdateInput.Name = namePtrIn((*source).Name)
-		rulesUpdateInput.TriggerEvents = listPtrIn((*source).TriggerEvents)
-		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
+		pString := nameIn((*source).Name)
+		rulesUpdateInput.Name = &pString
+		rulesUpdateInput.TriggerEvents = ruleTriggersSetIn((*source).TriggerEvents)
+		pConditiontreeRule, err := ruleConditionSetIn((*source).Condition)
 		if err != nil {
 			return rulesUpdateInput, err
 		}
@@ -1728,20 +1748,6 @@ func (c *InputsImpl) siteapiHttpStepInputToHttpspecCall(source site.HttpStepInpu
 func (c *InputsImpl) siteapiLocalTimeToString(source site.LocalTime) string {
 	return string(source)
 }
-func (c *InputsImpl) siteapiRuleActionInputToHttpspecCall(source site.RuleActionInput) httpspec.Call {
-	var httpspecCall httpspec.Call
-	httpspecCall.URL = stringIn(source.URL)
-	if source.Headers != nil {
-		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
-		for i := 0; i < len(source.Headers); i++ {
-			httpspecCall.Headers[i] = c.siteapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
-		}
-	}
-	httpspecCall.Body = stringIn(source.Body)
-	httpspecCall.Secret = signingSecretIn(source.Secret)
-	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
-	return httpspecCall
-}
 func (c *InputsImpl) siteapiSendingWindowDayInputToWorkspacesWindowDay(source site.SendingWindowDayInput) workspaces.WindowDay {
 	var workspacesWindowDay workspaces.WindowDay
 	workspacesWindowDay.Open = source.Open
@@ -1759,6 +1765,40 @@ func (c *InputsImpl) siteapiSendingWindowWeekInputToWorkspacesWindowWeek(source 
 	workspacesWindowWeek.Saturday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Saturday)
 	workspacesWindowWeek.Sunday = c.siteapiSendingWindowDayInputToWorkspacesWindowDay(source.Sunday)
 	return workspacesWindowWeek
+}
+func (c *InputsImpl) siteapiSiteRuleActionEditToHttpspecCall(source site.SiteRuleActionEdit) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = source.URL
+	if source.Headers != nil {
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
+		for i := 0; i < len(source.Headers); i++ {
+			httpspecCall.Headers[i] = c.siteapiSiteRuleHttpHeaderInputToHttpspecHeader(source.Headers[i])
+		}
+	}
+	httpspecCall.Body = source.Body
+	httpspecCall.Secret = source.Secret
+	httpspecCall.ClearSecret = source.ClearSecret
+	return httpspecCall
+}
+func (c *InputsImpl) siteapiSiteRuleActionInputToHttpspecCall(source site.SiteRuleActionInput) httpspec.Call {
+	var httpspecCall httpspec.Call
+	httpspecCall.URL = stringIn(source.URL)
+	if source.Headers != nil {
+		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
+		for i := 0; i < len(source.Headers); i++ {
+			httpspecCall.Headers[i] = c.siteapiSiteRuleHttpHeaderInputToHttpspecHeader(source.Headers[i])
+		}
+	}
+	httpspecCall.Body = stringIn(source.Body)
+	httpspecCall.Secret = stringIn(source.Secret)
+	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
+	return httpspecCall
+}
+func (c *InputsImpl) siteapiSiteRuleHttpHeaderInputToHttpspecHeader(source site.SiteRuleHttpHeaderInput) httpspec.Header {
+	var httpspecHeader httpspec.Header
+	httpspecHeader.Name = source.Name
+	httpspecHeader.Value = source.Value
+	return httpspecHeader
 }
 func (c *InputsImpl) siteapiSiteSignupItemAnswerToConsentrecordsAnswer(source site.SiteSignupItemAnswer) consentrecords.Answer {
 	var consentrecordsAnswer consentrecords.Answer

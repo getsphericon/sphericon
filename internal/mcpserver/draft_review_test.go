@@ -87,12 +87,15 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.RuleHTTPExecutionID)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Actions: []siteapi.RuleActionInput{{
-			Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"),
-			URL: siteapi.NewOptString("https://crm.shopfront.io/hooks/contacts?token=s3cret"),
-		}},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	read, err := owner.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
+	edit.Actions = []siteapi.SiteRuleActionEdit{{
+		Type: siteapi.RuleActionTypeHTTP, AutomationId: siteapi.NilEntityId{Null: true}, Body: "{}",
+		URL: "https://crm.shopfront.io/hooks/contacts?token=s3cret", Headers: []siteapi.SiteRuleHttpHeaderInput{},
+	}}
+	_, err = owner.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	s := env.MCPClient(t, env.ConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
 

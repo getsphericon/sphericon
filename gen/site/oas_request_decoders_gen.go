@@ -3706,7 +3706,7 @@ func (s *Server) decodeSitePublicInvitationsAcceptRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteRulesCreateRequest(r *http.Request) (
-	req *CreateRuleInput,
+	req *SiteCreateRuleInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -3753,7 +3753,7 @@ func (s *Server) decodeSiteRulesCreateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CreateRuleInput
+		var request SiteCreateRuleInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

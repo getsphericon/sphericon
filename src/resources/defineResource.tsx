@@ -7,7 +7,7 @@ import type {
   UseMutationOptions,
   UseSuspenseQueryOptions,
 } from '@tanstack/react-query'
-import { Navigate, useNavigate } from '@tanstack/react-router'
+import { Navigate } from '@tanstack/react-router'
 import type { NavigateOptions } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
@@ -25,7 +25,6 @@ import { useEditorEffects } from '../editing/useEditorEffects.ts'
 import type { EditorOutcomeTexts } from '../editing/useEditorEffects.ts'
 import { useEditorSession } from '../editing/useEditorSession.ts'
 import type { EditorOutcome } from '../editing/useEditorSession.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { resourceEditorAdapter } from './resourceEditor.ts'
@@ -166,104 +165,7 @@ export interface ResourceEditPageProps<TResource, TOperation extends string, TVa
   header?: ComponentType<{ resource: TResource }>
 }
 
-export function defineResource<
-  TPayload,
-  TValues extends object,
-  TResource extends ResourceValues<TPayload>,
-  TCreated extends { id: string },
-  TError extends ApiErrorLike,
-  TGetKey extends QueryKey,
-  TIdParam extends string,
-  TOperation extends string,
->(
-  resource: ResourceDescription<
-    TPayload,
-    TValues,
-    TResource,
-    TCreated,
-    TError,
-    TGetKey,
-    TIdParam,
-    TOperation
-  >,
-) {
-  const EditPage = defineEditPage(resource)
-
-  function CreatePage() {
-    const { t } = useTranslation()
-    const navigate = useNavigate()
-    const { workspaceId } = workspaceRoute.useParams()
-    const texts = resource.texts(t)
-
-    const form = useSchemaForm(resource.schema.create, resource.schema.blank)
-
-    const mutation = useResourceMutation({
-      mutation: resource.createMutation(),
-      successMessage: texts.created,
-      errorTitle: texts.saveErrorTitle,
-      // A refusal shows under the fields it names; only what no field shows is the toast (ADR 0203).
-      form,
-      onDone: async (created) => navigate(resource.editTarget(created, { workspaceId })),
-    })
-
-    return (
-      <Stack>
-        <PageHeader title={texts.createTitle} />
-        <resource.Form
-          form={form}
-          isPending={mutation.isPending}
-          onSubmit={(body) => mutation.mutate({ path: { workspaceId }, body })}
-        />
-        {/* A save in flight is not blocked: it leaves for the created resource on success. */}
-        <LeaveDialog
-          dirty={form.isDirty() && !mutation.isPending}
-          message={t(($) => $.leave.message)}
-        />
-      </Stack>
-    )
-  }
-
-  // The create form in a modal over the list: a success closes it and refreshes the list, the
-  // person stays where they were. The body mounts with the modal, so every opening starts blank.
-  function CreateModalBody({ onClose }: { onClose: () => void }) {
-    const { t } = useTranslation()
-    const { workspaceId } = workspaceRoute.useParams()
-    const texts = resource.texts(t)
-
-    const form = useSchemaForm(resource.schema.create, resource.schema.blank)
-
-    const mutation = useResourceMutation({
-      mutation: resource.createMutation(),
-      successMessage: texts.created,
-      errorTitle: texts.saveErrorTitle,
-      form,
-      onDone: onClose,
-    })
-
-    return (
-      <resource.Form
-        form={form}
-        isPending={mutation.isPending}
-        onSubmit={(body) => mutation.mutate({ path: { workspaceId }, body })}
-        onCancel={onClose}
-      />
-    )
-  }
-
-  function CreateModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
-    const { t } = useTranslation()
-    return (
-      <Modal opened={opened} onClose={onClose} title={resource.texts(t).createTitle}>
-        <CreateModalBody onClose={onClose} />
-      </Modal>
-    )
-  }
-
-  return { CreatePage, CreateModal, EditPage }
-}
-
-// The edit page of a resource (defineResource's, and that of a resource created by a form of its
-// own): it loads the resource and edits it in an editor session, or opens the page a resource that
+// The edit page of a resource created by a form of its own: it loads the resource and edits it in an editor session, or opens the page a resource that
 // takes no edit has instead.
 export function defineEditPage<
   TPayload,

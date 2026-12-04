@@ -22,7 +22,7 @@ import type {
   RuleCondition,
   SiteRuleResource,
 } from '../../generated/site/types.gen.ts'
-import { zUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -32,6 +32,8 @@ import {
   inAppAuthor,
   NO_DRAFT_REVIEW,
   page,
+  ruleAction,
+  ruleRead,
   stepId,
   testId,
   TIMESTAMPS,
@@ -58,7 +60,7 @@ const CONDITION: RuleCondition = {
   ],
 }
 
-const STORED: SiteRuleResource = {
+const STORED: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
   id: testId(7),
@@ -69,29 +71,29 @@ const STORED: SiteRuleResource = {
     number: 1,
     triggerEvents: ['signed_up'],
     condition: CONDITION,
-    actions: [{ type: 'apply_tag', tag: 'new' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
   ...TIMESTAMPS,
-}
+})
 
 // Published as version 1, with a draft above it that applies another Tag.
-const EDITED: SiteRuleResource = {
+const EDITED: SiteRuleResource = ruleRead({
   ...STORED,
   status: 'active',
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
-    actions: [{ type: 'apply_tag', tag: 'live' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'live' })],
   },
   draft: {
     number: 2,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
-    actions: [{ type: 'apply_tag', tag: 'drafted' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'drafted' })],
   },
-}
+})
 
 const CREATE_ROUTE = routeMount(rulesCreateRoute, { workspaceId: '101' })
 const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
@@ -146,7 +148,7 @@ test('creating a rule sends its name, trigger events, empty condition and action
         name: 'Tag signups',
         triggerEvents: ['signed_up'],
         condition: EMPTY_CONDITION,
-        actions: [{ type: 'apply_tag', tag: 'new' }],
+        actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
       },
     ])
   await expect.element(screen.getByText('Rule created')).toBeInTheDocument()
@@ -176,11 +178,14 @@ test('editing shows the stored rule and saves a change, a removed action include
   worker.use(
     handleSiteRulesGet({ body: STORED }),
     handleSiteRulesUpdate(
-      recording(bodies, {
-        ...STORED,
-        name: 'Renamed',
-        draft: { number: 1, triggerEvents: ['signed_up'], condition: CONDITION, actions: [] },
-      }),
+      recording(
+        bodies,
+        ruleRead({
+          ...STORED,
+          name: 'Renamed',
+          draft: { number: 1, triggerEvents: ['signed_up'], condition: CONDITION, actions: [] },
+        }),
+      ),
     ),
   )
 
@@ -193,17 +198,7 @@ test('editing shows the stored rule and saves a change, a removed action include
   await screen.getByRole('button', { name: 'Remove action' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        revision: 1,
-        name: 'Renamed',
-        triggerEvents: ['signed_up'],
-        condition: CONDITION,
-        actions: [],
-      },
-    ])
+  await expect.poll(() => bodies).toEqual([{ ...STORED, name: 'Renamed', actions: [] }])
   await expect.element(screen.getByText('Rule updated')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
@@ -217,7 +212,9 @@ test('Publish from the editor confirms with the draft review', async () => {
     handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, authors: [inAppAuthor('Ada Lovelace')] } }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json({ ...STORED, status: 'active', live: STORED.draft, draft: null })
+      return HttpResponse.json(
+        ruleRead({ ...STORED, status: 'active', live: STORED.draft, draft: null }),
+      )
     }),
   )
 
@@ -257,6 +254,16 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
   ...TIMESTAMPS,
 })
 
+const ENROLLING = ruleRead({
+  ...STORED,
+  draft: {
+    number: 1,
+    triggerEvents: ['signed_up'],
+    condition: CONDITION,
+    actions: [ruleAction({ type: 'enroll_automation', automationId: testId(5) })],
+  },
+})
+
 test('an enroll action picks one of the automations and saves it', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
@@ -264,17 +271,7 @@ test('an enroll action picks one of the automations and saves it', async () => {
     handleSiteAutomationsList({
       body: page([automation(testId(5), 'Welcome flow'), automation(testId(6), 'Nurture flow')]),
     }),
-    handleSiteRulesGet({
-      body: {
-        ...STORED,
-        draft: {
-          number: 1,
-          triggerEvents: ['signed_up'],
-          condition: CONDITION,
-          actions: [{ type: 'enroll_automation', automationId: testId(5) }],
-        },
-      },
-    }),
+    handleSiteRulesGet({ body: ENROLLING }),
     handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
@@ -291,11 +288,8 @@ test('an enroll action picks one of the automations and saves it', async () => {
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
-        name: 'Tag signups',
-        triggerEvents: ['signed_up'],
-        condition: CONDITION,
-        actions: [{ type: 'enroll_automation', automationId: testId(6) }],
+        ...ENROLLING,
+        actions: [ruleAction({ type: 'enroll_automation', automationId: testId(6) })],
       },
     ])
 })
@@ -357,7 +351,7 @@ test('the editor edits the draft of a live rule, and Publish waits for unsaved c
 
 test('after a revert the editor shows the live version', async () => {
   const reverted: string[] = []
-  const afterRevert = { ...EDITED, draft: null }
+  const afterRevert = ruleRead({ ...EDITED, draft: null })
   let stored = EDITED
   serveCatalogue()
   worker.use(
@@ -391,7 +385,7 @@ test('a background refetch preserves unfinished structured edits and their dirty
   )
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
   await screen.getByLabelText('Tag').fill('unfinished')
-  latest = { ...STORED, name: 'Refetched name' }
+  latest = ruleRead({ ...STORED, name: 'Refetched name' })
   await screen.getByRole('button', { name: REFRESH_RULE }).click()
 
   await expect.element(screen.getByText('Refetched name')).toBeInTheDocument()
@@ -401,25 +395,28 @@ test('a background refetch preserves unfinished structured edits and their dirty
 })
 
 // A server whose first write waits at the gate until released; it then holds what it was sent as
-// the draft above the live version, which a refetch reads.
+// the draft above the live version.
 function gatedRuleServer(initial: SiteRuleResource) {
   const gate = requestGate()
   let server = initial
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(server)),
     handleSiteRulesUpdate(async ({ request }) => {
-      const { name, ...definition } = zUpdateRuleInput.parse(await request.json())
+      const { name, triggerEvents, condition, actions } = zSiteUpdateRuleInput.parse(
+        await request.json(),
+      )
       await gate.hold()
-      server = {
+      const number = server.draft?.number ?? (server.live?.number ?? 0) + 1
+      server = ruleRead({
         ...server,
-        name: name ?? server.name,
+        name,
         draft: {
-          number: server.draft?.number ?? (server.live?.number ?? 0) + 1,
-          condition: definition.condition ?? EMPTY_CONDITION,
-          triggerEvents: definition.triggerEvents ?? [],
-          actions: definition.actions ?? [],
+          number,
+          triggerEvents,
+          condition,
+          actions: actions.map((action) => ruleAction(action)),
         },
-      }
+      })
       return HttpResponse.json(server)
     }),
   )
@@ -427,10 +424,10 @@ function gatedRuleServer(initial: SiteRuleResource) {
 }
 
 test.each([
-  ['a live rule without a draft', { ...EDITED, draft: null }, 'live'],
+  ['a live rule without a draft', ruleRead({ ...EDITED, draft: null }), 'live'],
   ['a rule with a draft', EDITED, 'drafted'],
 ])(
-  'on %s, an edit made while Save is pending stays, unsaved, after the acknowledgement',
+  'on %s, Save blocks the form until it is acknowledged, then the saved rule is clean',
   async (_case, rule, tag) => {
     serveCatalogue()
     const gate = gatedRuleServer(rule)
@@ -440,16 +437,17 @@ test.each([
     await screen.getByLabelText('Tag').fill('saved')
     await screen.getByRole('button', { name: 'Save' }).click()
     await gate.received
-    await screen.getByLabelText('Name', { exact: false }).fill('Renamed meanwhile')
+
+    await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
+    await expect.element(screen.getByLabelText('Tag')).toBeDisabled()
+    await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
     gate.release()
 
     await expect.element(screen.getByText('Rule updated')).toBeInTheDocument()
     await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-    await expect
-      .element(screen.getByLabelText('Name', { exact: false }))
-      .toHaveValue('Renamed meanwhile')
+    await expect.element(screen.getByLabelText('Tag')).toBeEnabled()
     await expect.element(screen.getByLabelText('Tag')).toHaveValue('saved')
-    await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+    await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
   },
 )
 
@@ -469,58 +467,21 @@ test('Publish and Revert wait while Save is pending', async () => {
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
-test('Revert clears the field errors of the content it replaces', async () => {
+// Publish and Revert act on the stored draft: while the form holds changes, they wait for Save,
+// and once the changes are typed back they act again.
+test('Publish and Revert wait while the form holds unsaved changes', async () => {
   serveCatalogue()
-  worker.use(
-    handleSiteRulesGet({ body: EDITED }),
-    handleSiteRulesRevert(() => HttpResponse.json({ ...EDITED, draft: null })),
-  )
+  worker.use(handleSiteRulesGet({ body: EDITED }))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByLabelText('Name', { exact: false }).fill('')
-  await screen.getByLabelText('Tag').click()
-  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Revert' }).click()
-  await expect.element(screen.getByRole('dialog', { name: 'Revert without saving?' })).toBeVisible()
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Revert without saving?' })
-    .getByRole('button', { name: 'Revert' })
-    .click()
-
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('live')
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
-  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
-})
-
-test('Revert over unsaved edits asks first, and keeps them when the person stays', async () => {
-  const reverted: string[] = []
-  serveCatalogue()
-  worker.use(
-    handleSiteRulesGet({ body: EDITED }),
-    handleSiteRulesRevert(({ params }) => {
-      reverted.push(params.id)
-      return HttpResponse.json({ ...EDITED, draft: null })
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeEnabled()
   await screen.getByLabelText('Tag').fill('edited')
-  await screen.getByRole('button', { name: 'Revert' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Revert without saving?' })
-  await expect.element(dialog.getByText('Your changes are not saved')).toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Keep editing' }).click()
 
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('edited')
-  expect(reverted).toEqual([])
-
-  await screen.getByRole('button', { name: 'Revert' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Revert without saving?' })
-    .getByRole('button', { name: 'Revert' })
-    .click()
-  await expect.poll(() => reverted).toEqual([testId(7)])
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('live')
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
+  await screen.getByLabelText('Tag').fill('drafted')
+  await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
 // Every kind of leaf a Rule's Condition admits besides a Segment's own, as the server stores it.
@@ -558,14 +519,13 @@ const WITH_PROPERTY: RuleCondition = {
 
 test("a Rule's Condition edited in the builder is saved in the typed shape it was read in", async () => {
   const bodies: unknown[] = []
+  const withProperty = ruleRead({
+    ...STORED,
+    draft: { number: 1, triggerEvents: ['signed_up'], condition: WITH_PROPERTY, actions: [] },
+  })
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({
-      body: {
-        ...STORED,
-        draft: { number: 1, triggerEvents: ['signed_up'], condition: WITH_PROPERTY, actions: [] },
-      },
-    }),
+    handleSiteRulesGet({ body: withProperty }),
     handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
@@ -582,9 +542,7 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
-        name: 'Tag signups',
-        triggerEvents: ['signed_up'],
+        ...withProperty,
         condition: {
           ...WITH_PROPERTY,
           entries: [
@@ -597,7 +555,6 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
             WITH_PROPERTY.entries[1],
           ],
         },
-        actions: [],
       },
     ])
 })
@@ -618,14 +575,13 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
       },
     ],
   }
+  const keyedRule = ruleRead({
+    ...STORED,
+    draft: { number: 1, triggerEvents: ['signed_up'], condition: keyed, actions: [] },
+  })
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({
-      body: {
-        ...STORED,
-        draft: { number: 1, triggerEvents: ['signed_up'], condition: keyed, actions: [] },
-      },
-    }),
+    handleSiteRulesGet({ body: keyedRule }),
     handleSiteRulesUpdate(recording(bodies, STORED)),
   )
 
@@ -643,9 +599,7 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
-        name: 'Tag signups',
-        triggerEvents: ['signed_up'],
+        ...keyedRule,
         condition: {
           kind: 'group',
           combinator: 'and',
@@ -658,7 +612,6 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
             },
           ],
         },
-        actions: [],
       },
     ])
 })
@@ -675,10 +628,10 @@ test.each([
     ...EMPTY_CONDITION,
     entries: [{ kind: 'event', action, operator: 'atLeast', times: 1 }],
   }
-  const stored = {
+  const stored = ruleRead({
     ...STORED,
     draft: { number: 1, triggerEvents: ['signed_up'], condition, actions: [] },
-  }
+  })
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(

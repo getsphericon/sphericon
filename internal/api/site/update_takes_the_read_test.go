@@ -88,7 +88,7 @@ func TestSiteRuleUpdateTakesTheRuleAsRead(t *testing.T) {
 	read, err := c.SiteRulesGet(ctx, get)
 	require.NoError(t, err)
 	body := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
-	body.Name = siteapi.NewOptName("Renamed")
+	body.Name = "Renamed"
 
 	_, err = c.SiteRulesUpdate(ctx, &body, siteapi.SiteRulesUpdateParams(get))
 	require.NoError(t, err)

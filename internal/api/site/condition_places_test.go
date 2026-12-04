@@ -61,13 +61,15 @@ func TestSiteConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	require.NoError(t, err)
 	readSegment, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
-	ruled, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name: "Every leaf", TriggerEvents: []string{"checkout"},
-		Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
+	ruled, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name: siteapi.NewOptString("Every leaf"), TriggerEvents: []string{"checkout"},
+		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 		Condition: siteapi.NewOptRuleConditionInput(rule),
 	}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	updatedRule, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Condition: siteapi.NewOptRuleConditionInput(rule)},
+	ruleUpdate := ruleEdit(t, c, ruled.ID)
+	ruleUpdate.Condition = rule
+	updatedRule, err := c.SiteRulesUpdate(ctx, &ruleUpdate,
 		siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: ruled.ID})
 	require.NoError(t, err)
 	readRule, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: fixtures.AcmeID, ID: ruled.ID})
@@ -183,9 +185,9 @@ func TestSiteRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *testing.
 				body["condition"] = testhelper.NestedCondition(t, tc.leaf)
 			}))
 
-			_, err := edited.SiteRulesCreate(t.Context(), &siteapi.CreateRuleInput{
-				Name: "Misplaced", TriggerEvents: []string{"checkout"},
-				Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
+			_, err := edited.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
+				Name: siteapi.NewOptString("Misplaced"), TriggerEvents: []string{"checkout"},
+				Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
 				Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
 			}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.AcmeID})
 
