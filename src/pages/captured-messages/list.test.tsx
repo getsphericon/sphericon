@@ -45,7 +45,7 @@ test('lists captured messages with recipient, subject, surface and time', async 
 
   const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('Captured messages').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Captured messages')).toBeInTheDocument()
   await expectAccessible()
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('March news')).toBeInTheDocument()

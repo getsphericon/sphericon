@@ -1,5 +1,7 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { page } from 'vitest/browser'
+import type { Locator } from 'vitest/browser'
 
 import {
   handleSitePostalAddressFormatsGet,
@@ -26,12 +28,23 @@ import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { readAgain } from '../../../test/queryClients.ts'
 import { recording } from '../../../test/recording.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { revisioned } from '../../../test/revisioned.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { GeneralPage } from './general.tsx'
 
 const GENERAL_ROUTE = routeMount(generalRoute, { workspaceId: '101' })
+
+// The Save of the General or the Time zone section. Their forms carry no name, so each section is
+// the group (its fieldset) holding its field. The field is found inside each group, so its locator
+// starts from the page, not from the screen's container.
+const saveOf = (screen: Screen, field: Locator) =>
+  screen.getByRole('group').filter({ has: field }).getByRole('button', { name: 'Save' })
+const generalSave = (screen: Screen) => saveOf(screen, page.getByLabelText(/^Workspace name/))
+const timezoneSave = (screen: Screen) =>
+  saveOf(screen, page.getByRole('combobox', { name: 'Time zone' }))
 
 const countries = handleSitePostalAddressFormatsListCountries({
   body: {
@@ -140,8 +153,7 @@ test('renames the workspace', async () => {
   await expect.element(nameInput).toHaveValue('Acme')
   await expectAccessible()
   await nameInput.fill('Acme Inc')
-  // The General section's Save comes first; the Brand kit has its own.
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
 
   await expect
     .poll(() => puts.map((body) => JSON.parse(body)))
@@ -182,7 +194,7 @@ test('workspace:timezone sets the time zone', async () => {
   await expect.element(zone).toHaveValue('UTC')
   await zone.fill('Europe/Berlin')
   await screen.getByRole('option', { name: 'Europe/Berlin' }).click()
-  await screen.getByRole('button', { name: 'Save' }).nth(1).click()
+  await timezoneSave(screen).click()
 
   await expect
     .poll(() => bodies.map((body) => JSON.parse(body)))
@@ -324,75 +336,57 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
   await expect.element(screen.getByText(/make another member an owner/)).toBeInTheDocument()
 })
 
-// The revision a request's body names.
-async function revisionOf(request: Request) {
-  const body: unknown = await request.json()
-  return typeof body === 'object' && body !== null && 'revision' in body ? body.revision : null
-}
-
 // The General and Time zone sections are two editors of one Workspace revision (ADR 0119): saving
 // one, then the other, is never refused and says nothing, since neither changed what the other
 // shows. A time zone changed from another window says so in the Time zone section alone.
 test('two sections of one Workspace save in turn, and only the one changed elsewhere says so', async () => {
-  let stored: SiteWorkspaceResource = { ...workspace, revision: 1 }
-  const refused: unknown[] = []
+  const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   worker.use(
     revenueSettings,
     sendingRules,
     ...controlGroup,
-    handleSiteWorkspacesList(() => HttpResponse.json([stored])),
-    handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
+    handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
+    handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdate(async ({ request }) => {
-      const revision = await revisionOf(request.clone())
-      const { name } = (await request.json()) as { name: string }
-      if (revision !== stored.revision) {
-        refused.push(revision)
-        return problem(409, { title: 'Changed', code: 'revision_changed' })
-      }
-      stored = { ...stored, name, revision: stored.revision + 1 }
-      return HttpResponse.json({ workspace: stored, warnings: {} })
+      const { revision, name } = (await request.json()) as { revision: number; name: string }
+      return stored.write(
+        revision,
+        () => ({ name }),
+        (current) => HttpResponse.json({ workspace: current, warnings: {} }),
+      )
     }),
     handleSiteWorkspacesSetTimezone(async ({ request }) => {
-      const revision = await revisionOf(request.clone())
-      const { timezone } = (await request.json()) as { timezone: string }
-      if (revision !== stored.revision) {
-        refused.push(revision)
-        return problem(409, { title: 'Changed', code: 'revision_changed' })
-      }
-      stored = { ...stored, timezone, revision: stored.revision + 1 }
-      return HttpResponse.json(stored)
+      const { revision, timezone } = await request.json()
+      return stored.write(revision, () => ({ timezone }))
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
   await screen.getByLabelText(/^Workspace name/).fill('Acme Inc')
-  await screen.getByRole('button', { name: 'Save' }).first().click()
-  await expect.poll(() => stored.revision).toBe(2)
+  await generalSave(screen).click()
+  await expect.poll(() => stored.current.revision).toBe(2)
   await screen.getByRole('combobox', { name: 'Time zone' }).click()
   await screen.getByRole('option', { name: 'Europe/Berlin' }).click()
-  await screen.getByRole('button', { name: 'Save' }).nth(1).click()
+  await timezoneSave(screen).click()
 
-  await expect.poll(() => stored.timezone).toBe('Europe/Berlin')
-  expect(refused).toEqual([])
+  await expect.poll(() => stored.current.timezone).toBe('Europe/Berlin')
+  expect(stored.refused).toEqual([])
   const loadTheSavedVersionButton = screen
     .getByRole('button', { name: 'Load the saved version' })
     .elements()
   expect(loadTheSavedVersionButton).toEqual([])
 
   // Another window changes the time zone; the page reads the Workspace again when it is back.
-  stored = { ...stored, timezone: 'Asia/Tokyo', revision: stored.revision + 1 }
+  stored.changeElsewhere({ timezone: 'Asia/Tokyo' })
   await readAgain()
 
   await expect
     .element(screen.getByRole('button', { name: 'Load the saved version' }))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Load the saved version' }))
-    .toBeInTheDocument()
   await screen.getByLabelText(/^Workspace name/).fill('Acme Two')
-  await screen.getByRole('button', { name: 'Save' }).first().click()
-  await expect.poll(() => stored.name).toBe('Acme Two')
-  expect(refused).toEqual([])
+  await generalSave(screen).click()
+  await expect.poll(() => stored.current.name).toBe('Acme Two')
+  expect(stored.refused).toEqual([])
 })
 
 test('choosing a country shows its postal address fields in layout order, with required fields and named regions', async () => {
@@ -470,7 +464,7 @@ test('validates changed address fields on blur, while correcting them and on sub
   await expect.element(code).not.toHaveAccessibleDescription('This field is required')
   await screen.getByRole('combobox', { name: /^Country/ }).click()
   await screen.getByRole('option', { name: 'Germany' }).click()
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
   await expect.element(street).toHaveAccessibleDescription('This field is required')
   await expect.element(street).toHaveFocus()
   await expect.element(code).toHaveAccessibleDescription('This field is required')
@@ -491,7 +485,7 @@ test('renames a workspace without resubmitting an address its country now requir
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByLabelText(/^Workspace name/).fill('Renamed')
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
   await expect.poll(() => writes).toEqual([{ revision: stored.revision, name: 'Renamed' }])
 })
 
@@ -522,7 +516,7 @@ test('changing country saves only fields used by the new country', async () => {
   const region = screen.getByRole('combobox', { name: /^State or region/ })
   await region.click()
   await screen.getByRole('option', { name: 'Kowloon' }).click()
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
   await expect
     .poll(() => writes[0]?.postalAddress)
     .toMatchObject({
@@ -546,7 +540,7 @@ test('clearing the country saves a null postal address', async () => {
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByRole('button', { name: 'Clear postal address' }).click()
   await expect.element(screen.getByLabelText(/^Address line 1/)).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
   await expect.poll(() => writes[0]?.postalAddress).toBeNull()
 })
 
@@ -567,12 +561,16 @@ test('shows a nested postal address refusal on its field', async () => {
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const street = screen.getByLabelText(/^Address line 1/)
   await street.fill('Oakland')
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
   await expect.element(street).toHaveAccessibleDescription(/Enter a street address or PO box/)
 })
 
 test('shows a successful save warning on the postal code until it changes', async () => {
   const warning = 'This postal code does not match the usual format for the selected country.'
+  // The save warnings by the postal code a save submits: only 123 is off the country's format.
+  const warningsFor = new Map<string | undefined, Record<string, string>>([
+    ['123', { 'postalAddress.postalCode': warning }],
+  ])
   let stored = california
   worker.use(
     revenueSettings,
@@ -591,15 +589,14 @@ test('shows a successful save warning on the postal code until it changes', asyn
       }
       return HttpResponse.json({
         workspace: stored,
-        warnings:
-          postalAddress && postalCode === '123' ? { 'postalAddress.postalCode': warning } : {},
+        warnings: warningsFor.get(postalAddress?.postalCode) ?? {},
       })
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const code = screen.getByLabelText(/^Postal code/)
   await code.fill('123')
-  const save = screen.getByRole('button', { name: 'Save' }).first()
+  const save = generalSave(screen)
   await save.click()
   await expect.element(screen.getByText('Workspace updated')).toBeInTheDocument()
   await expect.element(code).toHaveAccessibleDescription(warning)
@@ -637,7 +634,7 @@ test('a late save warning leaves a postal code edited during the request alone',
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const code = screen.getByLabelText(/^Postal code/)
   await code.fill('123')
-  await screen.getByRole('button', { name: 'Save' }).first().click()
+  await generalSave(screen).click()
   await submitted.promise
   await code.fill('94612')
   answer.resolve(undefined)

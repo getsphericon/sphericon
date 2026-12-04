@@ -45,14 +45,16 @@ test('sends the token alone, once under StrictMode too, and opens the workspace 
 
 test('asks for a password when the link is not in the Sign-up browser and resends with it', async () => {
   const bodies: unknown[] = []
+  // The answer by whether the request carries a password: without one, it is asked for.
+  const answers = new Map([
+    [false, () => problem(428, { detail: 'set a password' })],
+    [true, () => HttpResponse.json({ landingWorkspaceId: LANDING })],
+  ])
   worker.use(
     handleSiteAuthVerifyEmail(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
-      if ((body as { password?: string }).password === undefined) {
-        return problem(428, { detail: 'set a password' })
-      }
-      return HttpResponse.json({ landingWorkspaceId: LANDING })
+      return answers.get((body as { password?: string }).password !== undefined)?.()
     }),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -113,13 +115,15 @@ test('offers no form when the address carries no token', async () => {
 
 test('offers a retry that sends the token again after a server failure', async () => {
   const bodies: unknown[] = []
+  // The answers to the requests in turn: the first fails, the retry is accepted.
+  const answers = [
+    () => problem(500, { detail: 'boom' }),
+    () => HttpResponse.json({ landingWorkspaceId: LANDING }),
+  ]
   worker.use(
     handleSiteAuthVerifyEmail(async ({ request }) => {
-      const retried = bodies.length > 0
       bodies.push(await request.json())
-      return retried
-        ? HttpResponse.json({ landingWorkspaceId: LANDING })
-        : problem(500, { detail: 'boom' })
+      return answers.shift()?.()
     }),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)

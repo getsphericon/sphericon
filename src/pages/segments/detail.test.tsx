@@ -92,16 +92,17 @@ test("asks for a member's photo only after its click, which leaves the row close
 
 test('loading more reads the next page by its cursor, below the first', async () => {
   const cursors: (string | null)[] = []
+  // The answer to each cursor: the first page has none.
+  const pages = new Map([
+    ['', () => HttpResponse.json({ items: [contact(7, 'vip@example.com')], nextCursor: 'c7' })],
+    ['c7', () => HttpResponse.json({ items: [contact(8, 'second@example.com')] })],
+  ])
   worker.use(
     SEGMENT,
     handleSiteSegmentContactsList(({ request }) => {
       const cursor = new URL(request.url).searchParams.get('cursor')
       cursors.push(cursor)
-      return HttpResponse.json(
-        cursor
-          ? { items: [contact(8, 'second@example.com')] }
-          : { items: [contact(7, 'vip@example.com')], nextCursor: 'c7' },
-      )
+      return pages.get(cursor ?? '')?.()
     }),
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)

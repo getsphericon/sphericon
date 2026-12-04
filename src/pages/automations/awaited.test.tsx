@@ -85,7 +85,7 @@ test("a property of the awaited Event is inserted by the Wait for event's name a
   await nodeButton(screen, 'Send SMS').click()
   const panel = panelOf(screen, 'Send SMS')
   await panel.getByRole('button', { name: 'Insert event property' }).click()
-  await screen.getByLabelText('Event', { exact: true }).first().click()
+  await screen.getByRole('combobox', { name: 'Event', exact: true }).click()
   await screen.getByRole('option', { name: 'awaited.purchase' }).click()
   await screen.getByRole('textbox', { name: 'Property name' }).fill('product')
   await screen.getByRole('button', { name: 'Insert', exact: true }).click()
@@ -139,10 +139,12 @@ test("the Branch's builder offers a test of the awaited Event by the Wait for ev
 
   await nodeButton(screen, 'Branch').click()
   const panel = panelOf(screen, 'Branch')
-  await panel.getByRole('button', { name: /Rule/ }).first().click()
+  await panel.getByRole('button', { name: /Rule/ }).click()
+  // A rule of the builder has no name of its own: the one just added is the last.
   await panel.getByRole('combobox', { name: 'Field' }).last().click()
   await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
-  await panel.getByLabelText('Event property name').last().fill('plan')
+  await panel.getByLabelText('Event property name').fill('plan')
+  // A rule of the builder has no name of its own: the one just added is the last.
   await panel.getByRole('textbox', { name: 'Value' }).last().fill('gold')
   await save(screen)
 

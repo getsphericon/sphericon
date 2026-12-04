@@ -358,11 +358,13 @@ test('the editor edits the draft of a live rule, and Publish waits for unsaved c
 test('after a revert the editor shows the live version', async () => {
   const reverted: string[] = []
   const afterRevert = { ...EDITED, draft: null }
+  let stored = EDITED
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet(() => HttpResponse.json(reverted.length > 0 ? afterRevert : EDITED)),
+    handleSiteRulesGet(() => HttpResponse.json(stored)),
     handleSiteRulesRevert(({ params }) => {
       reverted.push(params.id)
+      stored = afterRevert
       return HttpResponse.json(afterRevert)
     }),
   )
@@ -568,6 +570,7 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  // The builder's rules carry no role or name: the first property is the top-level one, url.
   const key = screen.getByLabelText('Event property name').first()
   await expect.element(key).toHaveValue('url')
   await key.fill('path')

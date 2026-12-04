@@ -100,7 +100,7 @@ test('the refresh button fetches the current page again and the rows stay on scr
   const answers = list.answers
   expect(answers).toEqual(['row-1', 'row-2'])
   // The time moves on after a success, where a failure leaves it (the test below).
-  expect(screen.getByRole('time').element().getAttribute('datetime')).not.toBe(before)
+  await expect.element(screen.getByRole('time')).not.toHaveAttribute('datetime', before)
 })
 
 test('the time of the last refresh sits in a polite live region', async () => {
@@ -118,7 +118,7 @@ test('a failed first load shows the alert with the load error title', async () =
   list.fail(true)
   const screen = await renderTable(list)
 
-  await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
   await expect.element(screen.getByText('row-1')).not.toBeInTheDocument()
 })
 
@@ -130,9 +130,9 @@ test('a failed refresh leaves the previous time in place', async () => {
 
   list.fail(true)
   await screen.getByRole('button', { name: 'Refresh' }).click()
-  await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
 
-  expect(screen.getByRole('time').element().getAttribute('datetime')).toBe(before)
+  await expect.element(screen.getByRole('time')).toHaveAttribute('datetime', before)
 })
 
 test('an empty list shows its heading, the description and the one action', async () => {

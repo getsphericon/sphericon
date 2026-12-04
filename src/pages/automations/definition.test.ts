@@ -17,10 +17,13 @@ import {
   stepsBefore,
   withoutHalfTypedFilter,
 } from './definition.ts'
-import type { Flow, TriggerDraft } from './definition.ts'
+import type { Flow, FlowStep, TriggerDraft } from './definition.ts'
 import { automationSnapshot } from './editorSession.ts'
 
 const ROOT = stepId(1)
+
+// The draft a step opens with, or null for a step that has none.
+const draftOf = (step: FlowStep) => ('draft' in step ? step.draft : null)
 
 const STEPS: AutomationStep[] = [
   { id: stepId(11), type: 'email', subject: 'Hello', body: '<p></p>' },
@@ -69,7 +72,7 @@ test('a stored step opens with what it leaves out filled in, and saves without i
     ]),
   )
 
-  expect(flow.path.steps.map((step) => ('draft' in step ? step.draft : null))).toEqual([
+  expect(flow.path.steps.map(draftOf)).toEqual([
     {
       integrationId: '',
       text: 'Hi',

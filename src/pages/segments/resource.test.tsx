@@ -422,8 +422,10 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('vip')
-  await screen.getByRole('textbox', { name: 'Value' }).first().fill('churned')
+  // The builder's rules carry no role or name: the first Value is the first entry's, the tag vip.
+  const tag = screen.getByRole('textbox', { name: 'Value' }).first()
+  await expect.element(tag).toHaveValue('vip')
+  await tag.fill('churned')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect

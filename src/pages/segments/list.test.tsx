@@ -55,13 +55,15 @@ test('lists the workspace segments', async () => {
 test('archiving a segment calls archive and refreshes the list', async () => {
   const archived: string[] = []
   const listRequests: string[] = []
+  let listed = [VIPS, TRIAL]
   worker.use(
     handleSiteSegmentsList(({ request }) => {
       listRequests.push(requestTarget(request))
-      return HttpResponse.json(page(archived.length > 0 ? [TRIAL] : [VIPS, TRIAL], 2))
+      return HttpResponse.json(page(listed, 2))
     }),
     handleSiteSegmentsArchive(({ params }) => {
       archived.push(params.id)
+      listed = [TRIAL]
       return HttpResponse.json({ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' })
     }),
   )
@@ -69,7 +71,10 @@ test('archiving a segment calls archive and refreshes the list', async () => {
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen
+    .getByRole('row', { name: /VIP customers/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
   await expect.poll(() => archived).toEqual([testId(1)])
@@ -93,7 +98,7 @@ test('an archive the server refuses names what uses the segment and keeps it', a
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
   await expect.element(screen.getByText('Failed to archive segment')).toBeInTheDocument()
@@ -130,7 +135,7 @@ test('the archived view lists archived segments and restores one', async () => {
   const { screen } = await renderWithRouter(<SegmentsListPage />, ARCHIVED_ROUTE)
   await expect.poll(() => flags).toEqual(['true'])
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Restore' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Edit' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()

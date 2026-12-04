@@ -70,16 +70,15 @@ test('says a message sent through a Test inbox was captured, not delivered', asy
 })
 
 test('filters the collection by recipient and outcome and clears both from the URL', async () => {
+  // The answer to each filter, by its recipient and outcome: no filter answers the sent email.
+  const answers = new Map([
+    ['bob failed', () => HttpResponse.json(page([FAILED]))],
+    [' ', () => HttpResponse.json(page([SENT]))],
+  ])
   worker.use(
     handleSiteTransactionalEmailsList(({ request }) => {
       const query = new URL(request.url).searchParams
-      return HttpResponse.json(
-        page(
-          query.get('destination') === 'bob' && query.get('status') === 'failed'
-            ? [FAILED]
-            : [SENT],
-        ),
-      )
+      return answers.get(`${query.get('destination') ?? ''} ${query.get('status') ?? ''}`)?.()
     }),
   )
   const { screen, router } = await renderWithRouter(

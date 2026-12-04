@@ -13,12 +13,17 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SuppressionsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(suppressionsRoute, { workspaceId: '101' })
+
+// The header's Add suppression, first of the two an empty list shows: its state repeats it.
+const addSuppression = (screen: Screen) =>
+  screen.getByRole('button', { name: 'Add suppression' }).first()
 
 // The signed-in User holds suppressions:manage, so adding and lifting are offered.
 beforeEach(() => {
@@ -105,7 +110,7 @@ test('adds a suppression', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
+  await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email address/).fill('blocked@example.com')
   await expectAccessible()
@@ -126,7 +131,7 @@ test('adds a Telegram suppression by the user id', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
+  await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Channel').selectOptions('telegram')
   await expectAccessible()
@@ -146,7 +151,7 @@ test('adds an SMS suppression by the phone number', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
+  await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Channel').selectOptions('sms')
   await dialog.getByLabelText(/^Phone number/).fill('+14155550132')
@@ -177,14 +182,16 @@ test('lifts a suppression after confirmation', async () => {
 
 test('shows the lifted suppressions on request, without a lift action', async () => {
   const lifted: (string | null)[] = []
+  // The suppressions listed by the request's lifted flag.
+  const listed = new Map<string | null, SiteSuppressionResource[]>([
+    ['false', [suppression()]],
+    ['true', [suppression({ destination: 'old@example.com', liftedAt: '2026-02-01T00:00:00Z' })]],
+  ])
   worker.use(
     handleSiteSuppressionsList(({ request }) => {
       const flag = new URL(request.url).searchParams.get('lifted')
       lifted.push(flag)
-      const items =
-        flag === 'true'
-          ? [suppression({ destination: 'old@example.com', liftedAt: '2026-02-01T00:00:00Z' })]
-          : [suppression()]
+      const items = listed.get(flag) ?? []
       return HttpResponse.json({ items, page: 1, pageSize: 20, totalItems: 1, totalPages: 1 })
     }),
   )
@@ -203,7 +210,7 @@ test('shows an error alert when the list fails to load', async () => {
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
   await expect
-    .element(screen.getByText('Failed to load suppression list').first())
+    .element(screen.getByRole('alert').getByText('Failed to load suppression list'))
     .toBeInTheDocument()
 })
 
@@ -236,7 +243,7 @@ test('reports a create failure', async () => {
   )
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
-  await screen.getByRole('button', { name: 'Add suppression' }).first().click()
+  await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email address/).fill('x@example.com')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
@@ -252,7 +259,8 @@ test('an empty list shows its heading, the count and the one action', async () =
     .element(screen.getByRole('heading', { name: 'Suppression list' }))
     .toBeInTheDocument()
   await expect.element(screen.getByText('No suppressed addresses')).toBeInTheDocument()
-  // The empty state's action has the label of the header's add control.
+  // The empty state's action has the label of the header's add control and follows it; no named
+  // container holds either, so the second of the two is the empty state's.
   await expect
     .element(screen.getByRole('button', { name: 'Add suppression' }).nth(1))
     .toBeInTheDocument()

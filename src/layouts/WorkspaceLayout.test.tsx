@@ -229,11 +229,11 @@ test('after the grace the workspace is replaced by the screen that leads to enro
 })
 
 test('a 403 second_factor_required reads the workspace list again, whose word shows the blocked screen', async () => {
-  let refused = false
+  let listed = workspace({})
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([workspace(refused ? GRACE_OVER : {})])),
+    handleSiteWorkspacesList(() => HttpResponse.json([listed])),
     handleSiteTagsList(() => {
-      refused = true
+      listed = workspace(GRACE_OVER)
       return SECOND_FACTOR_REFUSED()
     }),
   )
@@ -252,16 +252,17 @@ test('a 403 second_factor_required reads the workspace list again, whose word sh
 test('a withheld second_factor:manage holder can turn the requirement off from the blocked screen', async () => {
   const lifted: string[] = []
   let current = workspace({ role: 'owner', permissions: ['second_factor:manage'], ...GRACE_OVER })
+  // The Tags list is refused until the requirement is lifted.
+  let tags: () => Response = SECOND_FACTOR_REFUSED
   worker.use(
     handleSiteWorkspacesList(() => HttpResponse.json([current])),
     handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
       lifted.push(params.workspaceId)
       current = workspace({ role: 'owner', permissions: ['second_factor:manage'] })
+      tags = () => HttpResponse.json(page([]))
       return HttpResponse.json(current)
     }),
-    handleSiteTagsList(() =>
-      lifted.length > 0 ? HttpResponse.json(page([])) : SECOND_FACTOR_REFUSED(),
-    ),
+    handleSiteTagsList(() => tags()),
   )
   const { screen } = await renderWithRouter(
     <>

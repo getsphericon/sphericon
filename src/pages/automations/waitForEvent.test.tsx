@@ -61,6 +61,7 @@ async function editing(steps: AutomationStep[]) {
 test('a Wait for event inserted on the canvas, its Event, timeout and Condition set, saves the Step', async () => {
   const { screen, saved } = await editing([TAG])
 
+  // The insertion points have no name of their own: the first is before the Step.
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
   const panel = panelOf(screen, 'Wait for event')
@@ -69,11 +70,12 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   await panel.getByRole('combobox', { name: 'Event' }).fill('email.opened')
   await expect.element(panel.getByText(/clicks are a stronger signal/i)).toBeVisible()
   await expectAccessible()
+  // The awaited Event's filter and the Condition have no name of their own: the Condition is the last.
   await panel.getByRole('button', { name: /Rule/ }).last().click()
-  await panel.getByRole('combobox', { name: 'Field' }).last().click()
+  await panel.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
-  await panel.getByLabelText('Event property name').last().fill('plan')
-  await panel.getByRole('textbox', { name: 'Value' }).last().fill('pro')
+  await panel.getByLabelText('Event property name').fill('plan')
+  await panel.getByRole('textbox', { name: 'Value' }).fill('pro')
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -95,7 +97,7 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
 test('the name is locked once the Wait for event is first saved, with the reason', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
+  await screen.getByRole('button', { name: 'Add a step here' }).click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
   const panel = panelOf(screen, 'Wait for event')
   await expect.element(panel.getByRole('textbox', { name: 'Name' })).toBeEnabled()
@@ -124,7 +126,7 @@ test('a name changed while the first save is pending stays editable until it is 
   const { screen, holdSaves } = await editing([])
   const gate = holdSaves()
 
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
+  await screen.getByRole('button', { name: 'Add a step here' }).click()
   await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
   const panel = panelOf(screen, 'Wait for event')
   const name = panel.getByRole('textbox', { name: 'Name' })
@@ -144,6 +146,7 @@ test('a name changed while the first save is pending stays editable until it is 
 test('removing a Wait for event whose paths hold Steps asks first, naming how many go with it', async () => {
   const { screen, saved } = await editing([purchase([WAIT, { ...TAG, id: stepId(14) }]), TAG])
 
+  // A node's buttons sit in no named container: the first Remove step is the Wait for event's.
   await screen.getByRole('button', { name: 'Remove step' }).first().click()
   await expect
     .element(screen.getByText('Removing this Wait for event also removes the 2 steps it holds'))
@@ -186,7 +189,7 @@ test('switching to an open or click adds the unknown path and picks a send Step 
   const panel = panelOf(screen, 'Wait for event')
   await panel.getByText('An open or click').click()
   await expect.element(screen.getByRole('button', { name: /^Unknown/ })).toBeVisible()
-  await panel.getByLabelText('Message', { exact: true }).first().click()
+  await panel.getByRole('combobox', { name: 'Message', exact: true }).click()
   await expect.element(screen.getByRole('option', { name: '1. Send email: Welcome' })).toBeVisible()
   await expect.element(screen.getByRole('option', { name: /SMS/ })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('option', { name: /Later/ })).not.toBeInTheDocument()

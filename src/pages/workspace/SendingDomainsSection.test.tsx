@@ -222,20 +222,19 @@ test.each([
 })
 
 test('shows the records of a domain right after it is added', async () => {
-  let created = false
+  let items: SendingDomainResource[] = []
   worker.use(
-    handleSiteSendingDomainsList(() => {
-      const items = created ? [domain()] : []
-      return HttpResponse.json({
+    handleSiteSendingDomainsList(() =>
+      HttpResponse.json({
         items,
         page: 1,
         pageSize: 20,
         totalItems: items.length,
         totalPages: 1,
-      })
-    }),
+      }),
+    ),
     handleSiteSendingDomainsCreate(() => {
-      created = true
+      items = [domain()]
       return HttpResponse.json(domain(), { status: 201 })
     }),
   )

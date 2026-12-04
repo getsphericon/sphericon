@@ -455,6 +455,11 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
   `test:frontend:merge`). `mise run test:frontend` runs both locally, and
   `mise run test:frontend:logic` only the Node ones, in about a second.
+- **A test has no branching (rule 14, `no-branching-in-ts-tests`).** No `if`, `switch` or `?:`
+  anywhere inside a `test(...)` or `it(...)` call, the MSW handlers it installs included. A fake
+  that answers after a change reads a variable the change's handler sets; one that answers by a
+  request's parameter looks the answer up in a `Map`; a fake with rules of its own (a revision
+  check) is a named helper in `src/test/`. A table whose rows need different steps is split.
 - **A page or modal test checks accessibility (rule 17).** The test of each page and each modal calls
   `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
   "Project checks".

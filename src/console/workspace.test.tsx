@@ -76,33 +76,44 @@ beforeEach(() => {
 })
 
 test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
+  // The answer to each cursor: the first page has none.
+  const pages = new Map([
+    [
+      '',
+      () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: testId(2),
+              occurredAt: '2026-02-01T00:00:00Z',
+              actor: { kind: 'staff', name: 'Sphericon staff' },
+              action: 'workspace.suspend',
+              target: { type: 'workspace', id: testId(5), name: 'Hooli' },
+            },
+          ],
+          nextCursor: '2',
+        }),
+    ],
+    [
+      '2',
+      () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: testId(1),
+              occurredAt: '2026-01-01T00:00:00Z',
+              actor: { kind: 'user', id: testId(9), name: 'Peter' },
+              action: 'tag.create',
+              target: { type: 'tag', id: testId(12), name: 'vip' },
+            },
+          ],
+        }),
+    ],
+  ])
   worker.use(
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspaceAuditList(({ request }) =>
-      new URL(request.url).searchParams.get('cursor')
-        ? HttpResponse.json({
-            items: [
-              {
-                id: testId(1),
-                occurredAt: '2026-01-01T00:00:00Z',
-                actor: { kind: 'user', id: testId(9), name: 'Peter' },
-                action: 'tag.create',
-                target: { type: 'tag', id: testId(12), name: 'vip' },
-              },
-            ],
-          })
-        : HttpResponse.json({
-            items: [
-              {
-                id: testId(2),
-                occurredAt: '2026-02-01T00:00:00Z',
-                actor: { kind: 'staff', name: 'Sphericon staff' },
-                action: 'workspace.suspend',
-                target: { type: 'workspace', id: testId(5), name: 'Hooli' },
-              },
-            ],
-            nextCursor: '2',
-          }),
+      pages.get(new URL(request.url).searchParams.get('cursor') ?? '')?.(),
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)

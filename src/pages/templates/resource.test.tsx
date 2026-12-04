@@ -147,18 +147,16 @@ const missingAlt = {
 }
 
 test('a save shows the warnings it answers, each with its message and element', async () => {
-  let saved = false
   const stored = { id: testId(7), name: 'Welcome', subject: 'Hi', body: '<p>x</p>' }
+  const before = { ...stored, revision: 1 }
+  const after = { ...stored, revision: 2, warnings: [missingAlt] }
+  let current: typeof before | typeof after = before
   worker.use(
     handleSiteTemplatesUpdate(() => {
-      saved = true
-      return HttpResponse.json({ ...stored, revision: 2, warnings: [missingAlt] })
+      current = after
+      return HttpResponse.json(after)
     }),
-    handleSiteTemplatesGet(() =>
-      HttpResponse.json(
-        saved ? { ...stored, revision: 2, warnings: [missingAlt] } : { ...stored, revision: 1 },
-      ),
-    ),
+    handleSiteTemplatesGet(() => HttpResponse.json(current)),
   )
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)

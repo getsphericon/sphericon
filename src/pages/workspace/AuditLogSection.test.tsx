@@ -192,7 +192,14 @@ test('an actor known by neither name nor id is named by its kind', async () => {
   )
 
   await expect.element(screen.getByText('API token #', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText("Changed a member's role").nth(1)).toBeInTheDocument()
+  await expect
+    .element(
+      screen
+        .getByRole('row')
+        .filter({ hasText: "Changed a member's role" })
+        .filter({ hasNotText: 'API token #' }),
+    )
+    .toBeInTheDocument()
 })
 
 test('an applied actor the log no longer holds stays selectable', async () => {
@@ -408,16 +415,16 @@ test('shows the empty state', async () => {
 })
 
 test('loading more appends the next page below the first', async () => {
+  const pages = new Map([
+    ['', { items: [entry()], nextCursor: '2' }],
+    ['2', { items: [entry({ id: testId(3), action: 'membership.delete' })] }],
+  ])
   const cursors: (string | null)[] = []
   worker.use(
     handleSiteAuditList(({ request }) => {
       const cursor = new URL(request.url).searchParams.get('cursor')
       cursors.push(cursor)
-      return HttpResponse.json(
-        cursor
-          ? { items: [entry({ id: testId(3), action: 'membership.delete' })] }
-          : { items: [entry()], nextCursor: '2' },
-      )
+      return HttpResponse.json(pages.get(cursor ?? ''))
     }),
   )
   const { screen } = await renderWithRouter(

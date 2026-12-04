@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteRulesPublish,
@@ -22,8 +23,10 @@ import {
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { idle } from '../../test/queryClients.ts'
 import { requestTarget } from '../../test/recording.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RulesListPage } from './list.tsx'
@@ -63,27 +66,29 @@ test('lists the workspace rules with their trigger events and status', async () 
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
+  const welcome = screen.getByRole('row', { name: /Tag signups/ })
+  const live = screen.getByRole('row', { name: /Untag churned/ })
+  await expect.element(welcome).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('Untag churned')).toBeInTheDocument()
-  await expect.element(screen.getByText('signed_up, trial_started').first()).toBeInTheDocument()
-  await expect.element(screen.getByText('Inactive')).toBeInTheDocument()
-  await expect.element(screen.getByText('Active')).toBeInTheDocument()
+  await expect.element(welcome.getByText('signed_up, trial_started')).toBeInTheDocument()
+  await expect.element(welcome.getByText('Inactive')).toBeInTheDocument()
+  await expect.element(live.getByText('signed_up, trial_started')).toBeInTheDocument()
+  await expect.element(live.getByText('Active')).toBeInTheDocument()
 })
 
 test('publishing an inactive rule calls publish and refreshes the list', async () => {
   const published: string[] = []
   const listRequests: string[] = []
+  let listed = [WELCOME]
   worker.use(
     handleSiteRulesList(({ request }) => {
       listRequests.push(requestTarget(request))
-      return HttpResponse.json(
-        page(published.length > 0 ? [{ ...WELCOME, status: 'active' }] : [WELCOME]),
-      )
+      return HttpResponse.json(page(listed))
     }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
+      listed = [{ ...WELCOME, status: 'active' }]
       return HttpResponse.json({ ...WELCOME, status: 'active' })
     }),
   )
@@ -91,7 +96,7 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Inactive')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -122,7 +127,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   )
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
@@ -140,7 +145,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   await expect.element(dialog).not.toBeInTheDocument()
   expect(published).toEqual([])
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -163,7 +168,7 @@ test('deactivating an active rule calls deactivate', async () => {
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Untag churned')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(2)])
@@ -180,7 +185,7 @@ test('a failed publish shows the problem', async () => {
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -200,7 +205,7 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
 
   const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
@@ -210,4 +215,55 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
 
   await expect.poll(() => deleted).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule deleted')).toBeInTheDocument()
+})
+
+// The whole app, as a person opens the list: the route's loader reads the list the page shows, so
+// the page finds it in the cache and asks for nothing more.
+test('opening the list at a page loads that page once, before the page shows', async () => {
+  const requests: string[] = []
+  worker.use(
+    ...appShell(),
+    handleSiteRulesList(({ request }) => {
+      requests.push(requestTarget(request))
+      return HttpResponse.json({ ...page([WELCOME], 11), page: 2, pageSize: 10, totalPages: 2 })
+    }),
+  )
+
+  await renderApp('/workspaces/101/rules?page=2')
+
+  await expect.element(browserPage.getByRole('row', { name: /Tag signups/ })).toBeVisible()
+  await idle()
+  expect(requests).toEqual(['GET /site/workspaces/101/rules?page=2&pageSize=10'])
+})
+
+test('the next page keeps the rows on screen until its list is in', async () => {
+  const gate = requestGate()
+  // The list of each page; the second is held until the test lets it go.
+  const pages = new Map([
+    ['1', { ...page([WELCOME], 11), pageSize: 10, totalPages: 2 }],
+    ['2', { ...page([LIVE], 11), page: 2, pageSize: 10, totalPages: 2 }],
+  ])
+  const held = new Map([['2', gate.hold]])
+  worker.use(
+    ...appShell(),
+    handleSiteRulesList(async ({ request }) => {
+      const at = new URL(request.url).searchParams.get('page') ?? ''
+      await held.get(at)?.()
+      return HttpResponse.json(pages.get(at))
+    }),
+  )
+  await renderApp('/workspaces/101/rules')
+  const first = browserPage.getByRole('row', { name: /Tag signups/ })
+  await expect.element(first).toBeVisible()
+
+  await browserPage.getByRole('button', { name: '2', exact: true }).click()
+  await gate.received
+  try {
+    await expect.element(first).toBeVisible()
+  } finally {
+    gate.release()
+  }
+
+  await expect.element(browserPage.getByRole('row', { name: /Untag churned/ })).toBeVisible()
+  await expect.element(first).not.toBeInTheDocument()
 })
