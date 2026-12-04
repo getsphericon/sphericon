@@ -84,7 +84,10 @@ table is the only map of the lifecycle.
       started.
     - A factor's table names a confirmation with no pending enrollment, of a stale one, or with a
       factor already active, the steps that need an active factor, and a reset with nothing to
-      clear. That last one stays a 422 on the member field.
+      clear. That last one moves from 422 to 409, still listed under the member field.
+    - An import checks its mapping and the Member's rights before the table, and the table
+      refuses a started import after them. Rule 15 makes a refusal of the input a 422 whatever
+      the subject's state, so a started import with a bad mapping hears the 422 first.
     - Confirm, Verify and Disable decide by a dry run before they match a code against the
       factor's secret.
     - The TOTP step is no longer a guard. The code is matched past the last accepted step, and the

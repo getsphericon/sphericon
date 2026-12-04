@@ -119,7 +119,7 @@ func TestSecondFactorResetRefusesOneselfAndAMemberWithoutAFactor(t *testing.T) {
 	none := resetSecondFactor(t, env, fixtures.ResetOwnerOlgaEmail, fixtures.OllivandersID, fixtures.OllivandersAbeMembershipID)
 
 	testhelper.SiteRefusal(t, self, http.StatusUnprocessableEntity)
-	testhelper.SiteRefusal(t, none, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, none, http.StatusConflict)
 }
 
 func passkeysOf(t *testing.T, env *testhelper.TestEnv, userID int64) []int64 {

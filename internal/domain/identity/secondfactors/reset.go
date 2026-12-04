@@ -15,8 +15,9 @@ import (
 )
 
 // ErrNothingToReset refuses a reset of a member who has neither an active or pending Second factor
-// nor a Passkey, so it has nothing to clear. It refuses the `member` the reset names.
-var ErrNothingToReset = validation.RefuseField(memberships.FieldMember, "secondfactor: the member has no second factor or passkey", i18n.ErrorsSecondFactorResetNothing)
+// nor a Passkey, so it has nothing to clear: a refusal of the member's state (409), listed under the
+// `member` the reset names.
+var ErrNothingToReset = validation.ConflictField(memberships.FieldMember, "secondfactor: the member has no second factor or passkey", i18n.ErrorsSecondFactorResetNothing)
 
 // Caller is the member of the Workspace who resets another's Second factor: their User, their Role
 // there and the actor the reset is recorded by.

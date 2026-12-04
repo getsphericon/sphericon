@@ -75,21 +75,20 @@ func newMachine(before *ent.SecondFactor, c change, storage lifecycle.Storage[st
 	machine, internal := lifecycle.Loaded(stateOf(before), storage.Write)
 	refuse := lifecycle.Refusing(machine)
 	hasSecret := func(context.Context, ...any) bool { return c.sealedSecret != "" }
-	notActive := refuse.Refuse(ErrNotActive)
 	machine.Configure(factorNone).
 		Permit(factorStart, factorPending, hasSecret).
 		InternalTransition(factorReset, internal, refuse.Unless(!c.held, ErrNothingToReset)).
-		Ignore(factorConfirm, refuse.Refuse(ErrNoPending)).
-		Ignore(factorVerify, notActive).
-		Ignore(factorRegenerate, notActive).
-		Ignore(factorDisable, notActive)
+		Ignore(factorConfirm, refuse.Refuse(ErrNoPending))
 	machine.Configure(factorPending).
 		InternalTransition(factorStart, internal, hasSecret).
 		Permit(factorConfirm, factorActive, refuse.Unless(c.stale, ErrEnrollmentChanged)).
-		Permit(factorReset, factorNone).
-		Ignore(factorVerify, notActive).
-		Ignore(factorRegenerate, notActive).
-		Ignore(factorDisable, notActive)
+		Permit(factorReset, factorNone)
+	for _, inactive := range []state{factorNone, factorPending} {
+		machine.Configure(inactive).
+			Ignore(factorVerify, refuse.Refuse(ErrNotActive)).
+			Ignore(factorRegenerate, refuse.Refuse(ErrNotActive)).
+			Ignore(factorDisable, refuse.Refuse(ErrNotActive))
+	}
 	machine.Configure(factorActive).
 		InternalTransition(factorVerify, internal).
 		InternalTransition(factorRegenerate, internal).

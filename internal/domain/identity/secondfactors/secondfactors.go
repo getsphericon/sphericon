@@ -303,7 +303,7 @@ func (m *Module) Disable(ctx context.Context, u *ent.User, in DisableInput) (*en
 		if err != nil {
 			return err
 		}
-		if err := decide(ctx, before.Factor, change{trigger: factorVerify}); err != nil {
+		if err := decide(ctx, before.Factor, change{trigger: factorDisable}); err != nil {
 			return err
 		}
 		_, verified, err := m.verify(ctx, tx, before, in.Code)
