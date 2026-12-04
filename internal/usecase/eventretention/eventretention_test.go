@@ -1,16 +1,21 @@
 package eventretention_test
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -157,6 +162,47 @@ func TestPruneEventsDeletesReceiptsPastTheWindow(t *testing.T) {
 				Where(eventreceipt.IDIn(fixtures.EventReceiptOldID, fixtures.EventReceiptRecentID)).
 				Order(eventreceipt.ByID()).IDsX(t.Context())
 			assert.Equal(t, tc.left, left)
+		})
+	}
+}
+
+// tombstoneWorkspaces is the Workspace of every withdrawal tombstone still stored, in id order.
+func tombstoneWorkspaces(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	tombstones := env.DB.WithdrawalTombstone.Query().Order(withdrawaltombstone.ByID()).AllX(t.Context())
+	return lo.Map(tombstones, func(w *ent.WithdrawalTombstone, _ int) int64 { return w.WorkspaceID })
+}
+
+// A run whose Event delete fails stops there, so a withdrawal tombstone never goes before the
+// Events of its age (ADR 0120): while the Event delete fails, the fixtures' two-day-old tombstones stay
+// though a one-day window has them due, and the next run, which succeeds, deletes them.
+func TestARunWhoseEventPruneFailsKeepsTheTombstones(t *testing.T) {
+	env := setupRetaining(t, 24*time.Hour)
+	down := errors.New("events down")
+	failing := true
+	env.DB.Event.Use(failingDeletes(down, &failing))
+	retention := testhelper.Module[*eventretention.UseCase](env)
+
+	_, err := retention.Prune(t.Context())
+	require.ErrorIs(t, err, down)
+	kept := tombstoneWorkspaces(t, env)
+	assert.Equal(t, []int64{fixtures.AcmeID, fixtures.GlobexID}, kept)
+
+	failing = false
+	_, err = retention.Prune(t.Context())
+	require.NoError(t, err)
+	left := tombstoneWorkspaces(t, env)
+	assert.Empty(t, left)
+}
+
+// failingDeletes is an ent hook that fails every delete with err while *failing is true.
+func failingDeletes(err error, failing *bool) ent.Hook {
+	return func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if *failing && m.Op().Is(ent.OpDelete|ent.OpDeleteOne) {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
 		})
 	}
 }

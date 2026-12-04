@@ -3,10 +3,12 @@ package brandkitsaving_test
 import (
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -23,27 +25,20 @@ var kit = brandkits.Input{
 
 // A first save that a concurrent first save beat to the row finds the Brand kit there when its
 // insert goes ahead (ON CONFLICT DO NOTHING), saved since the revision it was made on (ADR 0119): it
-// is refused rather than replacing the first save's values, and makes no starter Templates, which
-// the save that created the Brand kit made.
+// is refused rather than replacing the first save's values, and its starter Templates go with it.
 func TestAFirstSaveThatLosesTheRaceIsRefusedAndMakesNoStarters(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	scope := env.DB.Scoped(fixtures.UmbrellaID)
 	ctx := t.Context()
-	templates := func() int {
-		n, err := scope.EmailTemplate().Query().Count(ctx)
-		require.NoError(t, err)
-		return n
-	}
-	before := templates()
+	first := kit
+	first.AccentColor = "#000000"
+	winner, err := brandkits.PrepareSave(first)
+	require.NoError(t, err)
 
+	// The concurrent first save's Brand kit, held uncommitted while the other runs.
 	release := env.HoldOpen(t, events.Ingest(scope), func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: the Brand kit of the concurrent first save, held uncommitted while the other runs.
-		return ts.BrandKit().Create().
-			SetAccentColor("#000000").SetTextColor(kit.TextColor).SetBackgroundColor(kit.BackgroundColor).
-			SetHeadingFont(kit.HeadingFont).SetBodyFont(kit.BodyFont).SetLogoURL(kit.LogoURL).
-			SetButtonTextColor(kit.ButtonTextColor).SetButtonRadius(kit.ButtonRadius).SetFooterText(kit.FooterText).
-			SetRevision(2).
-			Exec(ctx)
+		_, err := brandkits.New().SaveIn(ctx, ts, winner)
+		return err
 	})
 
 	saving := testhelper.Module[*brandkitsaving.UseCase](env)
@@ -57,6 +52,7 @@ func TestAFirstSaveThatLosesTheRaceIsRefusedAndMakesNoStarters(t *testing.T) {
 	stored, err := scope.BrandKit().Query().Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "#000000", stored.AccentColor, "the first save's values stay")
-	after := templates()
-	assert.Equal(t, before, after, "the losing save makes no starter Templates")
+	names := lo.Map(brandkits.Starters(winner.Kit()), func(s brandkits.Starter, _ int) string { return s.Name })
+	starters := scope.EmailTemplate().Query().Where(emailtemplate.NameIn(names...)).IDsX(ctx)
+	assert.Empty(t, starters, "the losing save makes no starter Templates")
 }

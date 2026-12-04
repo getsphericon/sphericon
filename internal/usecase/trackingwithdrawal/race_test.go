@@ -33,7 +33,7 @@ import (
 const (
 	message     = fixtures.OutboundEmporiumBroadcastClickID
 	clicker     = fixtures.ContactClickerBroadcastID
-	destination = "broadcast@emporium.test"
+	destination = fixtures.OutboundEmporiumBroadcastClickDestination
 	personUA    = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 	personAddr  = "192.0.2.10" // outside every listed range
 )
