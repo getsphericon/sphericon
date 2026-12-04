@@ -41,7 +41,7 @@ func (a *blockingAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // hangs up ends the request, the /api call it started is cancelled instead of running on.
 func TestAToolCallEndsWithItsRequest(t *testing.T) {
 	api := newBlockingAPI()
-	h, err := mcpserver.New([]byte(specDoc), api, fakeAuth{})
+	h, err := mcpserver.New(specTools(t), api, fakeAuth{})
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(t.Context())
 	body := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"things_get","arguments":{"id":"1"}}}`

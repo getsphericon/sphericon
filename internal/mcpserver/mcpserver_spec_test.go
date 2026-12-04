@@ -122,9 +122,17 @@ func (t headerTripper) RoundTrip(r *http.Request) (*http.Response, error) {
 	return rec.Result(), nil
 }
 
+// specTools is the projection of specDoc.
+func specTools(t *testing.T) *mcpserver.Projection {
+	t.Helper()
+	tools, err := mcpserver.Project([]byte(specDoc))
+	require.NoError(t, err)
+	return tools
+}
+
 func specSession(t *testing.T, api *stubAPI) *mcp.ClientSession {
 	t.Helper()
-	h, err := mcpserver.New([]byte(specDoc), api, fakeAuth{})
+	h, err := mcpserver.New(specTools(t), api, fakeAuth{})
 	require.NoError(t, err)
 	transport := &mcp.StreamableClientTransport{
 		Endpoint:             "http://local/mcp",
@@ -231,9 +239,14 @@ func TestSpecResultsPassThroughWhenNotMarkable(t *testing.T) {
 	s := specSession(t, api)
 
 	api.reply = func(*http.Request) (int, string) { return http.StatusOK, "plain text, not json" }
-	res := call(t, s, "things_get", map[string]any{"id": "1"})
+	res := call(t, s, "custom_name", map[string]any{})
 	require.False(t, res.IsError)
-	assert.Equal(t, "plain text, not json", res.Text)
+	assert.Equal(t, "plain text, not json", res.Text, "a response with no schema passes as is")
+
+	res = call(t, s, "things_get", map[string]any{"id": "1"})
+	require.True(t, res.IsError, "a body its schema says is JSON and that does not parse is refused")
+	assert.Contains(t, res.Text, "HTTP 200 OK")
+	assert.NotContains(t, res.Text, "plain text", "its untrusted values never pass unmarked")
 
 	api.reply = func(*http.Request) (int, string) { return http.StatusOK, "" }
 	res = call(t, s, "things_get", map[string]any{"id": "1"})
@@ -246,8 +259,7 @@ func TestSpecResultsPassThroughWhenNotMarkable(t *testing.T) {
 	assert.Contains(t, res.Text, `"nope"`, "the problem is not rewritten as untrusted data")
 }
 
-func TestNewRefusesInvalidSpecs(t *testing.T) {
-	api := &stubAPI{reply: okJSON(`{}`)}
+func TestProjectRefusesInvalidSpecs(t *testing.T) {
 	op := func(paths string) []byte {
 		return []byte(`{"components":{"parameters":{}},"paths":` + paths + `}`)
 	}
@@ -263,13 +275,13 @@ func TestNewRefusesInvalidSpecs(t *testing.T) {
 		"parameter and body clash": op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","parameters":[{"name":"name","in":"query","schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string"}}}}}}}}}`),
 		"duplicate parameter":      op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"name":"p","in":"query"},{"name":"p","in":"query"}]}}}`),
 	} {
-		_, err := mcpserver.New(spec, api, fakeAuth{})
+		_, err := mcpserver.Project(spec)
 		assert.Error(t, err, name)
 	}
 }
 
 func TestGatewayAnswersAuthFailuresAndOutages(t *testing.T) {
-	h, err := mcpserver.New([]byte(specDoc), &stubAPI{reply: okJSON(`{}`)}, fakeAuth{}, mcpserver.WithResourceMetadataURL("https://app.test/.well-known/oauth-protected-resource/mcp"))
+	h, err := mcpserver.New(specTools(t), &stubAPI{reply: okJSON(`{}`)}, fakeAuth{}, mcpserver.WithResourceMetadataURL("https://app.test/.well-known/oauth-protected-resource/mcp"))
 	require.NoError(t, err)
 	do := func(auth string) *httptest.ResponseRecorder {
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/mcp", strings.NewReader(`{}`))
@@ -288,6 +300,10 @@ func TestGatewayAnswersAuthFailuresAndOutages(t *testing.T) {
 	rec = do("Bearer bad")
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 	assert.Contains(t, rec.Header().Get("WWW-Authenticate"), `error="invalid_token"`)
+
+	rec = do("bearer bad")
+	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+	assert.Contains(t, rec.Header().Get("WWW-Authenticate"), `error="invalid_token"`, "the scheme is read whatever its case")
 
 	rec = do("Bearer boom")
 	assert.Equal(t, http.StatusInternalServerError, rec.Code, "an outage is a 500, not a 401")
