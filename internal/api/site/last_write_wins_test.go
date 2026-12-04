@@ -170,12 +170,14 @@ func TestSiteRuleEditAndRevertOnAnOldRevisionWriteOverANewerOne(t *testing.T) {
 	id := int64(fixtures.RuleTagClickedID)
 	params := siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
 	read := env.RuleRevision(ctx, t, id)
-	_, err := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{Name: siteapi.NewOptName("First")}, params)
+	first := ruleEdit(t, c, siteapi.EntityId(id))
+	second := first
+	first.Name = "First"
+	_, err := c.SiteRulesUpdate(ctx, &first, params)
 	require.NoError(t, err)
 
-	_, edited := c.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		Revision: asRead(read), Name: siteapi.NewOptName("Second"), TriggerEvents: []string{"rule_click", "rule_tap"},
-	}, params)
+	second.Revision, second.Name, second.TriggerEvents = asRead(read), "Second", []string{"rule_click", "rule_tap"}
+	_, edited := c.SiteRulesUpdate(ctx, &second, params)
 	drafted := env.DB.Rule.GetX(ctx, id)
 	_, reverted := c.SiteRulesRevert(ctx, &siteapi.SiteRevertRuleInput{Revision: asRead(read)}, siteapi.SiteRulesRevertParams(params))
 

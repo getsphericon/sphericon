@@ -3372,18 +3372,25 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 	var siteapiSiteRuleResource site.SiteRuleResource
 	if source != nil {
 		siteapiSiteRuleResource.ID = site.EntityId((*source).ID)
-		siteapiSiteRuleResource.Name = (*source).Name
+		siteapiSiteRuleResource.Name = site.Name((*source).Name)
+		siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source)
+		siteapiRuleCondition, err := ruleEditedCondition(source)
+		if err != nil {
+			return siteapiSiteRuleResource, err
+		}
+		siteapiSiteRuleResource.Condition = siteapiRuleCondition
+		siteapiSiteRuleResource.Actions = ruleEditedActions(c, source)
 		siteapiSiteRuleResource.Status = c.RuleStatusToResource((*source).Status)
-		siteapiNilRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
+		siteapiNilSiteRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
 		if err != nil {
 			return siteapiSiteRuleResource, err
 		}
-		siteapiSiteRuleResource.Live = siteapiNilRuleVersion
-		siteapiNilRuleVersion2, err := ruleVersionOrNull(c, (*source).Edges.DraftVersion)
+		siteapiSiteRuleResource.Live = siteapiNilSiteRuleVersion
+		siteapiNilSiteRuleVersion2, err := ruleVersionOrNull(c, (*source).Edges.DraftVersion)
 		if err != nil {
 			return siteapiSiteRuleResource, err
 		}
-		siteapiSiteRuleResource.Draft = siteapiNilRuleVersion2
+		siteapiSiteRuleResource.Draft = siteapiNilSiteRuleVersion2
 		siteapiSiteRuleResource.ActivatedAt = nilTimestamp((*source).ActivatedAt)
 		siteapiSiteRuleResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
 		siteapiSiteRuleResource.Revision = revision((*source).Revision)
@@ -3392,19 +3399,19 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 	}
 	return siteapiSiteRuleResource, nil
 }
-func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.RuleVersion, error) {
-	var siteapiRuleVersion site.RuleVersion
+func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.SiteRuleVersion, error) {
+	var siteapiSiteRuleVersion site.SiteRuleVersion
 	if source != nil {
-		siteapiRuleVersion.Number = count((*source).Version)
-		siteapiRuleVersion.TriggerEvents = ruleTriggerEvents(source)
+		siteapiSiteRuleVersion.Number = count((*source).Version)
+		siteapiSiteRuleVersion.TriggerEvents = ruleTriggerEvents(source)
 		siteapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
-			return siteapiRuleVersion, err
+			return siteapiSiteRuleVersion, err
 		}
-		siteapiRuleVersion.Condition = siteapiRuleCondition
-		siteapiRuleVersion.Actions = ruleActions(c, (*source).Actions)
+		siteapiSiteRuleVersion.Condition = siteapiRuleCondition
+		siteapiSiteRuleVersion.Actions = ruleActions(c, (*source).Actions)
 	}
-	return siteapiRuleVersion, nil
+	return siteapiSiteRuleVersion, nil
 }
 func (c *ConverterImpl) RulesListPage(source pagination.Page[*ent.Rule]) (*site.SiteRulesListOK, error) {
 	var siteapiSiteRulesListOK site.SiteRulesListOK

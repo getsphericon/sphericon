@@ -19,6 +19,8 @@ import {
   EMPTY_CONDITION,
   NO_DRAFT_REVIEW,
   page,
+  ruleAction,
+  ruleRead,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
@@ -37,7 +39,7 @@ const LIST_REQUEST = 'GET /site/workspaces/101/rules?page=1&pageSize=10'
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
-const WELCOME: SiteRuleResource = {
+const WELCOME: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
   id: testId(1),
@@ -48,19 +50,19 @@ const WELCOME: SiteRuleResource = {
     number: 1,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up', 'trial_started'],
-    actions: [{ type: 'apply_tag', tag: 'new' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
   ...TIMESTAMPS,
-}
-const LIVE: SiteRuleResource = {
+})
+const LIVE: SiteRuleResource = ruleRead({
   ...WELCOME,
   id: testId(2),
   name: 'Untag churned',
   status: 'active',
   live: WELCOME.draft,
   draft: null,
-}
+})
 
 test('lists the workspace rules with their trigger events and status', async () => {
   worker.use(handleSiteRulesList({ body: page([WELCOME, LIVE]) }))

@@ -18,7 +18,7 @@ func (h *Handlers) SiteRulesList(ctx context.Context, params siteapi.SiteRulesLi
 }
 
 // SiteRulesCreate always stores a draft.
-func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.CreateRuleInput, _ siteapi.SiteRulesCreateParams) (*siteapi.SiteRuleResource, error) {
+func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.SiteCreateRuleInput, _ siteapi.SiteRulesCreateParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
 	in, err := inputs.RuleCreate(req)

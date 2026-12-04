@@ -1,54 +1,113 @@
-import { Stack, Textarea, TextInput } from '@mantine/core'
-import type { GetInputPropsReturnType } from '@mantine/form'
+import { ActionIcon, Button, Fieldset, Group, Stack } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { HttpHeaderRows } from '../../components/HttpHeaderRows.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
-import type { RuleAction } from '../../generated/site/types.gen.ts'
+import { withForm } from '../../forms/useAppForm.ts'
+import { zSiteRuleActionFields } from '../../generated/site/zod.gen.ts'
+import { maxItemsOf } from '../../utils/bounds.ts'
+import { blankRule, ruleUpdate } from './ruleValues.ts'
 
-interface HttpActionFieldsProps {
-  action: RuleAction
-  // The form's props of a field of the Action (`url`, `headers.0.name`): its value, its change,
-  // its error and its path.
-  inputProps: (field: string) => GetInputPropsReturnType
-}
+// The most request headers an http Action carries, as the contract declares it.
+const HEADERS_LIMIT = maxItemsOf(zSiteRuleActionFields.shape.headers.unwrap())
 
-// The fields of an http Action. The server never returns the URL, the header values or the
-// signing secret: an Action that already has an id leaves them blank to keep what is stored.
-export function HttpActionFields({ action, inputProps }: HttpActionFieldsProps) {
-  const { t } = useTranslation()
-  const saved = Boolean(action.id)
-  const headers = inputProps('headers')
-  return (
-    <Stack gap="xs">
-      <TextInput
-        label={t(($) => $.rules.http.urlLabel)}
-        description={saved ? t(($) => $.rules.http.keepHint) : undefined}
-        {...inputProps('url')}
-        value={action.url ?? ''}
-      />
-      <HttpHeaderRows
-        headers={action.headers ?? []}
-        saved={saved}
-        onChange={headers.onChange}
-        inputProps={(field) => inputProps(`headers.${field}`)}
-      />
-      <PasswordField
-        label={t(($) => $.rules.http.secretLabel)}
-        description={
-          action.hasSecret ? t(($) => $.rules.http.keepHint) : t(($) => $.rules.http.secretHint)
-        }
-        {...inputProps('secret')}
-        value={action.secret ?? ''}
-      />
-      <Textarea
-        label={t(($) => $.rules.http.bodyLabel)}
-        description={t(($) => $.rules.http.bodyHint)}
-        autosize
-        minRows={3}
-        {...inputProps('body')}
-        value={action.body ?? ''}
-      />
-    </Stack>
-  )
-}
+// The Action of the form these fields are for, by its place in the form's Actions.
+const firstAction: { index: number } = { index: 0 }
+
+// The fields of an http Action. The server never reads back the URL, a header's value or the
+// signing secret: they read blank, and an Action that already has an id keeps the stored one of each
+// it leaves blank. A header's value is a secret (an API key, a bearer token), so it is masked.
+export const HttpActionFields = withForm({
+  defaultValues: blankRule,
+  validators: { onChange: ruleUpdate },
+  props: firstAction,
+  render: function Render({ form, index }) {
+    const { t } = useTranslation()
+    const saved = useSelector(form.store, (state) => state.values.actions[index]?.id !== '')
+    const hasSecret = useSelector(form.store, (state) => state.values.actions[index]?.hasSecret)
+    return (
+      <Stack gap="xs">
+        <form.AppField name={`actions[${index}].url`}>
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.rules.http.urlLabel)}
+              description={saved ? t(($) => $.rules.http.keepHint) : undefined}
+            />
+          )}
+        </form.AppField>
+        <form.Field name={`actions[${index}].headers`} mode="array">
+          {(headers) => (
+            <Stack gap="xs">
+              {headers.state.value.map(({ value }, row) => (
+                // A row is a fieldset named by its place, so its fields and its Remove are told
+                // apart from the other rows'.
+                <Fieldset
+                  // oxlint-disable-next-line react/no-array-index-key -- a header's fields are named by its place in the form (`headers[0].name`), and the contract's headers carry no id
+                  key={row}
+                  variant="unstyled"
+                  m={0}
+                  aria-label={t(($) => $.httpHeaders.rowNumbered, { number: row + 1 })}
+                >
+                  <Group align="flex-end" wrap="nowrap">
+                    <form.AppField name={`actions[${index}].headers[${row}].name`}>
+                      {(field) => <field.TextField label={t(($) => $.httpHeaders.nameLabel)} />}
+                    </form.AppField>
+                    <form.AppField name={`actions[${index}].headers[${row}].value`}>
+                      {(field) => (
+                        <field.PasswordField
+                          label={t(($) => $.httpHeaders.valueLabel)}
+                          description={
+                            saved && value === '' ? t(($) => $.httpHeaders.keepHint) : undefined
+                          }
+                        />
+                      )}
+                    </form.AppField>
+                    <ActionIcon
+                      variant="subtle"
+                      color="red"
+                      aria-label={t(($) => $.httpHeaders.remove)}
+                      onClick={() => headers.removeValue(row)}
+                    >
+                      <IconTrash size={16} />
+                    </ActionIcon>
+                  </Group>
+                </Fieldset>
+              ))}
+              {headers.state.value.length < HEADERS_LIMIT ? (
+                <Group>
+                  <Button
+                    variant="light"
+                    size="compact-sm"
+                    onClick={() => headers.pushValue({ name: '', value: '' })}
+                  >
+                    {t(($) => $.httpHeaders.add)}
+                  </Button>
+                </Group>
+              ) : null}
+            </Stack>
+          )}
+        </form.Field>
+        <form.AppField name={`actions[${index}].secret`}>
+          {(field) => (
+            <field.PasswordField
+              label={t(($) => $.rules.http.secretLabel)}
+              description={
+                hasSecret ? t(($) => $.rules.http.keepHint) : t(($) => $.rules.http.secretHint)
+              }
+            />
+          )}
+        </form.AppField>
+        <form.AppField name={`actions[${index}].body`}>
+          {(field) => (
+            <field.TextareaField
+              label={t(($) => $.rules.http.bodyLabel)}
+              description={t(($) => $.rules.http.bodyHint)}
+              autosize
+              minRows={3}
+            />
+          )}
+        </form.AppField>
+      </Stack>
+    )
+  },
+})

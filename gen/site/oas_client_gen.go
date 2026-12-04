@@ -1170,7 +1170,7 @@ type Invoker interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/rules
-	SiteRulesCreate(ctx context.Context, request *CreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
+	SiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
 	// SiteRulesDeactivate invokes SiteRules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing.
@@ -24118,12 +24118,12 @@ func (c *Client) sendSiteRuleFiringsList(ctx context.Context, params SiteRuleFir
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/rules
-func (c *Client) SiteRulesCreate(ctx context.Context, request *CreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesCreate(ctx context.Context, request *CreateRuleInput, params SiteRulesCreateParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

@@ -66,15 +66,16 @@ func editAutomationTrigger(t *testing.T, env *testhelper.TestEnv, email, action 
 	require.NoError(t, err)
 }
 
-// editRuleTriggers writes only the Trigger events of the clicked Rule's draft in the app, as the
-// User with email.
+// editRuleTriggers writes the Trigger events of the clicked Rule's draft in the app, the rest as
+// read, as the User with email.
 func editRuleTriggers(t *testing.T, env *testhelper.TestEnv, email string, triggers ...string) {
 	t.Helper()
 	ctx := t.Context()
 	id := int64(fixtures.RuleTagClickedID)
-	_, err := env.SiteActor(t, email).SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
-		TriggerEvents: triggers,
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	c := env.SiteActor(t, email)
+	edit := ruleEdit(t, c, siteapi.EntityId(id))
+	edit.TriggerEvents = triggers
+	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 

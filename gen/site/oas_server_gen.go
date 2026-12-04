@@ -1149,7 +1149,7 @@ type Handler interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/rules
-	SiteRulesCreate(ctx context.Context, req *CreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
+	SiteRulesCreate(ctx context.Context, req *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
 	// SiteRulesDeactivate implements SiteRules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing.

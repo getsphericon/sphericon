@@ -58,3 +58,58 @@ func (s *SiteCreateContactInput) setDefaults() {
 		s.Tags = defaultVal0
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *SiteCreateRuleInput) setDefaults() {
+	{
+		val := string("")
+		s.Name.SetTo(val)
+	}
+	{
+		var defaultVal0 []string
+		s.TriggerEvents = defaultVal0
+	}
+	{
+		var defaultVal0 []SiteRuleActionInput
+		s.Actions = defaultVal0
+	}
+}
+
+// setDefaults set default value of fields.
+func (s *SiteRuleActionInput) setDefaults() {
+	{
+		val := string("")
+		s.Tag.SetTo(val)
+	}
+	{
+		s.AutomationId.Null = true
+	}
+	{
+		val := string("")
+		s.ID.SetTo(val)
+	}
+	{
+		val := string("")
+		s.URL.SetTo(val)
+	}
+	{
+		var defaultVal0 []SiteRuleHttpHeaderInput
+		s.Headers = defaultVal0
+	}
+	{
+		val := string("")
+		s.Body.SetTo(val)
+	}
+	{
+		val := string("")
+		s.Secret.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.ClearSecret.SetTo(val)
+	}
+	{
+		val := bool(false)
+		s.HasSecret.SetTo(val)
+	}
+}

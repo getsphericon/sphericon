@@ -9135,7 +9135,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateRuleInput"
+                "$ref": "#/components/schemas/SiteCreateRuleInput"
               }
             }
           }
@@ -17331,8 +17331,7 @@
             "description": "The Actions to run, in order"
           }
         },
-        "description": "Request body for creating a Rule: it is created inactive, with its definition as the draft",
-        "additionalProperties": false
+        "description": "Request body for creating a Rule: it is created inactive, with its definition as the draft"
       },
       "CreateSegmentInput": {
         "type": "object",
@@ -20985,8 +20984,7 @@
             "description": "Whether a signing secret is stored (http actions, read only)"
           }
         },
-        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.",
-        "additionalProperties": false
+        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call."
       },
       "RuleActionResult": {
         "type": "object",
@@ -25755,6 +25753,47 @@
         },
         "description": "Personal token creation result: `token` is the full secret, shown only once"
       },
+      "SiteCreateRuleInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name",
+            "default": ""
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "The Event actions that make the Rule fire; at least one",
+            "default": []
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleConditionInput"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object."
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleActionInput"
+            },
+            "description": "The Actions to run, in order",
+            "default": []
+          }
+        },
+        "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
+        "additionalProperties": false
+      },
       "SiteCreateSuppressionInput": {
         "type": "object",
         "required": ["destination"],
@@ -28212,6 +28251,15 @@
           "name": {
             "description": "The resource's `name` as read: taken and ignored"
           },
+          "triggerEvents": {
+            "description": "The resource's `triggerEvents` as read: taken and ignored"
+          },
+          "condition": {
+            "description": "The resource's `condition` as read: taken and ignored"
+          },
+          "actions": {
+            "description": "The resource's `actions` as read: taken and ignored"
+          },
           "status": {
             "description": "The resource's `status` as read: taken and ignored"
           },
@@ -28240,11 +28288,419 @@
         "description": "Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
         "additionalProperties": false
       },
+      "SiteRuleAction": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "automationId",
+          "id",
+          "url",
+          "body",
+          "secret",
+          "clearSecret",
+          "hasSecret",
+          "headers"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen"
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL."
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret."
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read"
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeader"
+            },
+            "description": "Up to 5 request headers (http), each with its value blank"
+          }
+        },
+        "description": "One Action of a Rule as the console reads it: every field given"
+      },
+      "SiteRuleActionEdit": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "automationId",
+          "id",
+          "url",
+          "headers",
+          "body",
+          "secret",
+          "clearSecret",
+          "hasSecret"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen"
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL."
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers (http)"
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret."
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read"
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write"
+          }
+        },
+        "description": "One Action of a Rule's update: every field given, as a read gives them",
+        "additionalProperties": false
+      },
+      "SiteRuleActionFields": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "automationId",
+          "id",
+          "url",
+          "headers",
+          "body",
+          "secret",
+          "clearSecret",
+          "hasSecret"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)",
+            "default": ""
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen",
+            "default": null
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.",
+            "default": ""
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers (http)",
+            "default": []
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON",
+            "default": ""
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.",
+            "default": ""
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read",
+            "default": false
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write",
+            "default": false
+          }
+        },
+        "description": "One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`. Besides its kind, they are a\nnew Action's defaults."
+      },
+      "SiteRuleActionInput": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)",
+            "default": ""
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen",
+            "default": null
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.",
+            "default": ""
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers (http)",
+            "default": []
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON",
+            "default": ""
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.",
+            "default": ""
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read",
+            "default": false
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write",
+            "default": false
+          }
+        },
+        "description": "One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default",
+        "additionalProperties": false
+      },
+      "SiteRuleFields": {
+        "type": "object",
+        "required": ["name", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name",
+            "default": ""
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "The Event actions that make the Rule fire; at least one",
+            "default": []
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleConditionInput"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object."
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleActionInput"
+            },
+            "description": "The Actions to run, in order",
+            "default": []
+          }
+        },
+        "description": "The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to\nits draft, with a new Rule's defaults."
+      },
+      "SiteRuleFieldsAsIs": {
+        "type": "object",
+        "required": ["name", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The Event actions that make the Rule fire; any one of them does"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleAction"
+            },
+            "description": "The Actions to run, in order"
+          }
+        },
+        "description": "The fields of a Rule as the console reads them: its draft's definition, else its live version's"
+      },
+      "SiteRuleHttpHeader": {
+        "type": "object",
+        "required": ["name", "value"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon."
+          },
+          "value": {
+            "type": "string",
+            "description": "Header value: blank on a read, and a blank value written keeps the stored value of the header with this name"
+          }
+        },
+        "description": "A request header of an http Action as the console reads it. Its value is a secret and is never\nread back: it reads blank, which a write takes as the stored value of the header of this name."
+      },
+      "SiteRuleHttpHeaderInput": {
+        "type": "object",
+        "required": ["name", "value"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon."
+          },
+          "value": {
+            "type": "string",
+            "description": "Header value; blank keeps the stored value of the header with this name"
+          }
+        },
+        "description": "A request header of an http Action as the console writes it",
+        "additionalProperties": false
+      },
       "SiteRuleResource": {
         "type": "object",
         "required": [
           "id",
           "name",
+          "triggerEvents",
+          "condition",
+          "actions",
           "status",
           "live",
           "draft",
@@ -28264,8 +28720,34 @@
             "description": "Unique identifier"
           },
           "name": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
             "description": "Rule name"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The Event actions that make the Rule fire; any one of them does"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleAction"
+            },
+            "description": "The Actions to run, in order"
           },
           "status": {
             "allOf": [
@@ -28279,7 +28761,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/RuleVersion"
+                "$ref": "#/components/schemas/SiteRuleVersion"
               }
             ],
             "nullable": true,
@@ -28289,7 +28771,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/RuleVersion"
+                "$ref": "#/components/schemas/SiteRuleVersion"
               }
             ],
             "nullable": true,
@@ -28340,7 +28822,41 @@
             "description": "Last update timestamp"
           }
         },
-        "description": "Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive."
+        "description": "Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's."
+      },
+      "SiteRuleVersion": {
+        "type": "object",
+        "required": ["number", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 for the first version, plus one per version after it"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The Event actions that make the Rule fire; any one of them does"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleAction"
+            },
+            "description": "The Rule's ordered Actions"
+          }
+        },
+        "description": "One version of a Rule's definition as the console reads it (ADR 0065)"
       },
       "SiteSaveBrandKitInput": {
         "type": "object",
@@ -30371,9 +30887,15 @@
       },
       "SiteUpdateRuleInput": {
         "type": "object",
+        "required": ["name", "triggerEvents", "condition", "actions"],
         "properties": {
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name"
           },
           "triggerEvents": {
             "type": "array",
@@ -30384,12 +30906,17 @@
             "description": "The Event actions that make the Rule fire; at least one"
           },
           "condition": {
-            "$ref": "#/components/schemas/RuleConditionInput"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleConditionInput"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object."
           },
           "actions": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RuleActionInput"
+              "$ref": "#/components/schemas/SiteRuleActionEdit"
             },
             "description": "The Actions to run, in order"
           },
@@ -30421,7 +30948,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a rule from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "description": "Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateSegmentInput": {

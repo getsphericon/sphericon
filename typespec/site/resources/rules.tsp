@@ -5,13 +5,154 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a rule from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
-@takesTheRead(SiteRuleResource)
-model SiteUpdateRuleInput {
-  ...OmitProperties<UpdateRuleInput, "revision">;
+/**
+ * A request header of an http Action as the console reads it. Its value is a secret and is never
+ * read back: it reads blank, which a write takes as the stored value of the header of this name.
+ */
+model SiteRuleHttpHeader {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+
+  /** Header value: blank on a read, and a blank value written keeps the stored value of the header with this name */
+  value: string;
 }
 
-/** Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. */
+/** A request header of an http Action as the console writes it */
+model SiteRuleHttpHeaderInput {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+
+  /** Header value; blank keeps the stored value of the header with this name */
+  value: string;
+}
+
+/**
+ * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
+ * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
+ * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
+ * header values and the signing secret are secrets: never read back, they read blank, and a blank
+ * one written keeps the stored one of the Action with the same `id`. Besides its kind, they are a
+ * new Action's defaults.
+ */
+model SiteRuleActionFields {
+  /** Action kind */
+  type: RuleActionType;
+
+  /** Tag name to apply to or remove from the Contact (apply_tag and remove_tag) */
+  tag: string = "";
+
+  /** Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen */
+  automationId: EntityId | null = null;
+
+  /** Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank. */
+  id: string = "";
+
+  /** URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL. */
+  url: string = "";
+
+  /** Up to 5 request headers (http) */
+  @maxItems(5)
+  headers: SiteRuleHttpHeaderInput[] = #[];
+
+  /** Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON */
+  body: string = "";
+
+  /** Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret. */
+  secret: string = "";
+
+  /** Remove the signing secret on save (http); false on a read */
+  clearSecret: boolean = false;
+
+  /** Whether a signing secret is stored (http); taken and ignored on a write */
+  hasSecret: boolean = false;
+}
+
+/** One Action of a Rule as the console reads it: every field given */
+@withoutDefaultValues
+model SiteRuleAction {
+  ...OmitProperties<SiteRuleActionFields, "headers">;
+
+  /** Up to 5 request headers (http), each with its value blank */
+  headers: SiteRuleHttpHeader[];
+}
+
+/** One Action of a Rule's update: every field given, as a read gives them */
+@withoutDefaultValues
+model SiteRuleActionEdit {
+  ...SiteRuleActionFields;
+}
+
+/** One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default */
+model SiteRuleActionInput {
+  ...PickProperties<SiteRuleActionFields, "type">;
+  ...OptionalProperties<OmitProperties<SiteRuleActionFields, "type">>;
+}
+
+/**
+ * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
+ * its draft, with a new Rule's defaults.
+ */
+model SiteRuleFields {
+  /** Rule name */
+  name: Name = "";
+
+  /** The Event actions that make the Rule fire; at least one */
+  @minItems(1)
+  triggerEvents: string[] = #[];
+
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object. */
+  condition: RuleConditionInput;
+
+  /** The Actions to run, in order */
+  actions: SiteRuleActionInput[] = #[];
+}
+
+/** One version of a Rule's definition as the console reads it (ADR 0065) */
+model SiteRuleVersion {
+  /** 1 for the first version, plus one per version after it */
+  number: int32;
+
+  /** The Event actions that make the Rule fire; any one of them does */
+  triggerEvents: string[];
+
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
+  condition: RuleCondition;
+
+  /** The Rule's ordered Actions */
+  actions: SiteRuleAction[];
+}
+
+/** Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft. */
+model SiteCreateRuleInput {
+  ...OptionalProperties<SiteRuleFields>;
+}
+
+/** Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206). */
+@takesTheRead(SiteRuleResource)
+@withoutDefaultValues
+model SiteUpdateRuleInput {
+  ...OmitProperties<SiteRuleFields, "actions">;
+
+  /** The Actions to run, in order */
+  actions: SiteRuleActionEdit[];
+}
+
+/** The fields of a Rule as the console reads them: its draft's definition, else its live version's */
+@withoutDefaultValues
+model SiteRuleFieldsAsIs {
+  ...OmitProperties<SiteRuleFields, "triggerEvents" | "condition" | "actions">;
+
+  /** The Event actions that make the Rule fire; any one of them does */
+  triggerEvents: string[];
+
+  /** The Contact must match this condition for the Rule to fire; an empty group matches every Contact */
+  condition: RuleCondition;
+
+  /** The Actions to run, in order */
+  actions: SiteRuleAction[];
+}
+
+/** Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's. */
 @resource("rules")
 @segment("rules")
 @parentResource(SiteWorkspaceResource)
@@ -20,17 +161,16 @@ model SiteRuleResource {
   @key
   id: EntityId;
 
-  /** Rule name */
-  name: string;
+  ...SiteRuleFieldsAsIs;
 
   /** Lifecycle status */
   status: RuleStatus;
 
   /** What the Rule does now; null until it is first published */
-  live: RuleVersion | null;
+  live: SiteRuleVersion | null;
 
   /** Unpublished changes, the one version above live; null when there are none */
-  draft: RuleVersion | null;
+  draft: SiteRuleVersion | null;
 
   /** When the Rule last became active by Publish. It acts only on Events recorded after it. */
   activatedAt: Timestamp | null;
@@ -56,7 +196,7 @@ model SiteRevertRuleInput {}
 interface SiteRules
   extends WorkspaceCrud<
       SiteRuleResource,
-      CreateRuleInput,
+      SiteCreateRuleInput,
       SiteUpdateRuleInput,
       #[],
       #[],

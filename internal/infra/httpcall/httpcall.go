@@ -39,10 +39,16 @@ const KindInvalidBody = "invalid_body"
 // ErrInvalidBody means the body did not render to valid JSON within the size limit.
 var ErrInvalidBody = errors.New("automations: body does not render to valid JSON")
 
-// InvalidError is a call that does not fit the rules of a call. Its text is safe to show to the author.
-type InvalidError string
+// InvalidError is a call that does not fit the rules of a call. Its text is safe to show to the
+// author. Field is the field of the call it is about, as a request names it (`url`, `body`,
+// `headers[0].name`, `secret`), so a caller that knows where the call stands in its request can
+// name the refused field.
+type InvalidError struct {
+	Field  string
+	Reason string
+}
 
-func (e InvalidError) Error() string { return string(e) }
+func (e InvalidError) Error() string { return e.Reason }
 
 // Opened is a call's secrets in the clear, for the executor.
 type Opened struct {
@@ -155,41 +161,43 @@ func ValidURL(raw string) bool {
 // copied, as stored ciphertext, from prev, the stored call it replaces (the zero Call for a new
 // one). what names the call in the errors ("http step", "http action"); a refusal is an InvalidError.
 func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call, error) {
-	invalid := func(format string, a ...any) error { return InvalidError(what + " " + fmt.Sprintf(format, a...)) }
+	invalid := func(field, format string, a ...any) error {
+		return InvalidError{Field: field, Reason: what + " " + fmt.Sprintf(format, a...)}
+	}
 	out := httpspec.Call{Body: in.Body, URL: prev.URL, Secret: prev.Secret}
 	var err error
 	if in.URL != "" {
 		if len(in.URL) > MaxURLBytes {
-			return out, invalid("url is over %d bytes", MaxURLBytes)
+			return out, invalid("url", "url is over %d bytes", MaxURLBytes)
 		}
 		if !ValidURL(in.URL) {
-			return out, invalid("url must be an http(s) url")
+			return out, invalid("url", "url must be an http(s) url")
 		}
 		if out.URL, err = seal(c, in.URL); err != nil {
 			return out, err
 		}
 	}
 	if out.URL == "" {
-		return out, invalid("needs a url")
+		return out, invalid("url", "needs a url")
 	}
 	if len(in.Body) > MaxBodyBytes {
-		return out, invalid("body is over %d bytes", MaxBodyBytes)
+		return out, invalid("body", "body is over %d bytes", MaxBodyBytes)
 	}
 	if _, err := RenderBody(in.Body, nil); err != nil {
-		return out, invalid("body: %s", BodyDetail(err))
+		return out, invalid("body", "body: %s", BodyDetail(err))
 	}
 	if len(in.Headers) > bounds.HTTPCallHeadersMaxItems {
-		return out, invalid("has at most %d headers", bounds.HTTPCallHeadersMaxItems)
+		return out, invalid("headers", "has at most %d headers", bounds.HTTPCallHeadersMaxItems)
 	}
 	kept := map[string]string{}
 	for _, h := range prev.Headers {
 		kept[strings.ToLower(h.Name)] = h.Value
 	}
 	names := map[string]bool{}
-	for _, h := range in.Headers {
+	for i, h := range in.Headers {
 		key := strings.ToLower(h.Name)
 		if !httpguts.ValidHeaderFieldName(h.Name) || reservedHeaders[key] || names[key] {
-			return out, invalid("header %q is not allowed", h.Name)
+			return out, invalid(fmt.Sprintf("headers[%d].name", i), "header %q is not allowed", h.Name)
 		}
 		names[key] = true
 		value := kept[key]
@@ -199,7 +207,7 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 			}
 		}
 		if value == "" {
-			return out, invalid("header %q needs a value", h.Name)
+			return out, invalid(fmt.Sprintf("headers[%d].value", i), "header %q needs a value", h.Name)
 		}
 		out.Headers = append(out.Headers, httpspec.Header{Name: h.Name, Value: value})
 	}
@@ -210,7 +218,7 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		// The secret signs every call (internal/infra/webhook): one the library cannot sign with is
 		// refused here rather than at each send.
 		if !signingSecret.MatchString(in.Secret) {
-			return out, invalid("secret must be a non-empty base64 key, optionally prefixed whsec_")
+			return out, invalid("secret", "secret must be a non-empty base64 key, optionally prefixed whsec_")
 		}
 		if out.Secret, err = seal(c, in.Secret); err != nil {
 			return out, err

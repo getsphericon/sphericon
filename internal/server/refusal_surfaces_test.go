@@ -155,8 +155,15 @@ func newKindSurfaces(t *testing.T) kindSurfaces {
 func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 	const missing = 99999
 	ws := siteapi.EntityId(fixtures.AcmeID)
-	untagged := []siteapi.RuleActionInput{{Type: siteapi.RuleActionTypeApplyTag}}
-	untaggedExt := []externalapi.RuleActionInput{{Type: externalapi.RuleActionTypeApplyTag}}
+	// One http Action more than a Rule runs: a refusal of the Rule, not of one of its fields.
+	hook := siteapi.SiteRuleActionInput{
+		Type: siteapi.RuleActionTypeHTTP, URL: siteapi.NewOptString("https://hooks.example.com/x"), Body: siteapi.NewOptString("{}"),
+	}
+	hookExt := externalapi.RuleActionInput{
+		Type: externalapi.RuleActionTypeHTTP, URL: externalapi.NewOptString("https://hooks.example.com/x"), Body: externalapi.NewOptString("{}"),
+	}
+	hooks := []siteapi.SiteRuleActionInput{hook, hook, hook, hook, hook, hook}
+	hooksExt := []externalapi.RuleActionInput{hookExt, hookExt, hookExt, hookExt, hookExt, hookExt}
 
 	cases := []struct {
 		name   string
@@ -198,16 +205,16 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 		{
 			name: "refused with a detail",
 			site: func(ctx context.Context, c *siteapi.Client) error {
-				_, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: untagged},
+				_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{Name: siteapi.NewOptString("x"), TriggerEvents: []string{"a"}, Actions: hooks},
 					siteapi.SiteRulesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
-				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: untaggedExt})
+				_, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{Name: "x", TriggerEvents: []string{"a"}, Actions: hooksExt})
 				return err
 			},
 			status: http.StatusUnprocessableEntity,
-			want:   `{"status":422,"title":"Unprocessable Entity","detail":"invalid rule: action 1: a tag action needs a tag"}`,
+			want:   `{"status":422,"title":"Unprocessable Entity","detail":"invalid rule: a Rule has at most 5 http Actions"}`,
 		},
 		{
 			name: "refused on a field",

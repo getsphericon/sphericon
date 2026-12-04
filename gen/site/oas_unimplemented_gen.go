@@ -1610,7 +1610,7 @@ func (UnimplementedHandler) SiteRuleFiringsList(ctx context.Context, params Site
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/rules
-func (UnimplementedHandler) SiteRulesCreate(ctx context.Context, req *CreateRuleInput, params SiteRulesCreateParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesCreate(ctx context.Context, req *SiteCreateRuleInput, params SiteRulesCreateParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -86,8 +86,10 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "HTTPCallHeaders", Doc: "are the headers of an http Action or step.",
-		Spec: site, Schema: "RuleActionInput", Property: "headers", Owners: []string{httpcallOwner},
+		Spec: site, Schema: "SiteRuleActionInput", Property: "headers", Owners: []string{httpcallOwner},
 	},
+	{Name: "HTTPCallHeaders", Spec: site, Schema: "SiteRuleActionEdit", Property: "headers"},
+	{Name: "HTTPCallHeaders", Spec: external, Schema: "RuleActionInput", Property: "headers"},
 	{Name: "HTTPCallHeaders", Spec: site, Schema: "HttpStepInput", Property: "headers"},
 	{
 		Name: contactCity, Doc: "is a Contact's city.",
@@ -328,8 +330,9 @@ var Bounds = []Bound{
 	{Name: consentDest, Spec: external, Schema: "CreateUnsubscribeInput", Property: destination},
 	{
 		Name: "RuleTriggerEvents", Doc: "are the Event actions that fire a Rule.",
-		Spec: site, Schema: "CreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
+		Spec: site, Schema: "SiteCreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
 	},
+	{Name: "RuleTriggerEvents", Spec: external, Schema: "CreateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
 	{

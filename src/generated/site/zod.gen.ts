@@ -2335,7 +2335,7 @@ export const zRuleAction = z.object({
 /**
  * One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.
  */
-export const zRuleActionInput = z.strictObject({
+export const zRuleActionInput = z.object({
   type: zRuleActionType,
   tag: z.string().exactOptional(),
   automationId: zEntityId.exactOptional(),
@@ -3413,6 +3413,9 @@ export const zSiteRevertAutomationInput = z.strictObject({
 export const zSiteRevertRuleInput = z.strictObject({
   id: z.unknown().exactOptional(),
   name: z.unknown().exactOptional(),
+  triggerEvents: z.unknown().exactOptional(),
+  condition: z.unknown().exactOptional(),
+  actions: z.unknown().exactOptional(),
   status: z.unknown().exactOptional(),
   live: z.unknown().exactOptional(),
   draft: z.unknown().exactOptional(),
@@ -3421,6 +3424,92 @@ export const zSiteRevertRuleInput = z.strictObject({
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
+});
+
+/**
+ * A request header of an http Action as the console reads it. Its value is a secret and is never
+ * read back: it reads blank, which a write takes as the stored value of the header of this name.
+ */
+export const zSiteRuleHttpHeader = z.object({
+  name: z.string(),
+  value: z.string()
+});
+
+/**
+ * One Action of a Rule as the console reads it: every field given
+ */
+export const zSiteRuleAction = z.object({
+  type: zRuleActionType,
+  tag: z.string(),
+  automationId: zEntityId.nullable(),
+  id: z.string(),
+  url: z.string(),
+  body: z.string(),
+  secret: z.string(),
+  clearSecret: z.boolean(),
+  hasSecret: z.boolean(),
+  headers: z.array(zSiteRuleHttpHeader)
+});
+
+/**
+ * A request header of an http Action as the console writes it
+ */
+export const zSiteRuleHttpHeaderInput = z.strictObject({
+  name: z.string(),
+  value: z.string()
+});
+
+/**
+ * One Action of a Rule's update: every field given, as a read gives them
+ */
+export const zSiteRuleActionEdit = z.strictObject({
+  type: zRuleActionType,
+  tag: z.string(),
+  automationId: zEntityId.nullable(),
+  id: z.string(),
+  url: z.string(),
+  headers: z.array(zSiteRuleHttpHeaderInput).max(5),
+  body: z.string(),
+  secret: z.string(),
+  clearSecret: z.boolean(),
+  hasSecret: z.boolean()
+});
+
+/**
+ * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
+ * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
+ * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
+ * header values and the signing secret are secrets: never read back, they read blank, and a blank
+ * one written keeps the stored one of the Action with the same `id`. Besides its kind, they are a
+ * new Action's defaults.
+ */
+export const zSiteRuleActionFields = z.object({
+  type: zRuleActionType,
+  tag: z.string().default(''),
+  automationId: zEntityId.nullable().default(null),
+  id: z.string().default(''),
+  url: z.string().default(''),
+  headers: z.array(zSiteRuleHttpHeaderInput).max(5).default([]),
+  body: z.string().default(''),
+  secret: z.string().default(''),
+  clearSecret: z.boolean().default(false),
+  hasSecret: z.boolean().default(false)
+});
+
+/**
+ * One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default
+ */
+export const zSiteRuleActionInput = z.strictObject({
+  type: zRuleActionType,
+  tag: z.string().optional().default(''),
+  automationId: zEntityId.nullish().default(null),
+  id: z.string().optional().default(''),
+  url: z.string().optional().default(''),
+  headers: z.array(zSiteRuleHttpHeaderInput).max(5).optional().default([]),
+  body: z.string().optional().default(''),
+  secret: z.string().optional().default(''),
+  clearSecret: z.boolean().optional().default(false),
+  hasSecret: z.boolean().optional().default(false)
 });
 
 /**
@@ -7496,7 +7585,7 @@ export const zCreateAutomationInput = z.strictObject({
 /**
  * Request body for creating a Rule: it is created inactive, with its definition as the draft
  */
-export const zCreateRuleInput = z.strictObject({
+export const zCreateRuleInput = z.object({
   name: zName,
   triggerEvents: z.array(z.string()).min(1),
   condition: z.lazy((): any => zRuleConditionInput).exactOptional(),
@@ -7859,6 +7948,16 @@ export const zSiteBroadcastOutsideWindowInput = z.strictObject({
 });
 
 /**
+ * Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
+ */
+export const zSiteCreateRuleInput = z.strictObject({
+  name: zName.optional().default(''),
+  triggerEvents: z.array(z.string()).min(1).optional().default([]),
+  condition: zRuleConditionInput.exactOptional(),
+  actions: z.array(zSiteRuleActionInput).optional().default([])
+});
+
+/**
  * Request body for previewing a condition's segment
  */
 export const zSitePreviewSegmentInput = z.strictObject({
@@ -7868,19 +7967,53 @@ export const zSitePreviewSegmentInput = z.strictObject({
 });
 
 /**
- * Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive.
+ * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
+ * its draft, with a new Rule's defaults.
+ */
+export const zSiteRuleFields = z.object({
+  name: zName.default(''),
+  triggerEvents: z.array(z.string()).min(1).default([]),
+  condition: zRuleConditionInput,
+  actions: z.array(zSiteRuleActionInput).default([])
+});
+
+/**
+ * The fields of a Rule as the console reads them: its draft's definition, else its live version's
+ */
+export const zSiteRuleFieldsAsIs = z.object({
+  name: zName,
+  triggerEvents: z.array(z.string()),
+  condition: zRuleCondition,
+  actions: z.array(zSiteRuleAction)
+});
+
+/**
+ * Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's.
  */
 export const zSiteRuleResource = z.object({
   id: zEntityId,
-  name: z.string(),
+  name: zName,
+  triggerEvents: z.array(z.string()),
+  condition: zRuleCondition,
+  actions: z.array(zSiteRuleAction),
   status: zRuleStatus,
-  live: zRuleVersion.nullable(),
-  draft: zRuleVersion.nullable(),
+  live: z.lazy((): any => zSiteRuleVersion).nullable(),
+  draft: z.lazy((): any => zSiteRuleVersion).nullable(),
   activatedAt: zTimestamp.nullable(),
   discardedAt: zTimestamp.nullable(),
   revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
+});
+
+/**
+ * One version of a Rule's definition as the console reads it (ADR 0065)
+ */
+export const zSiteRuleVersion = z.object({
+  number: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  triggerEvents: z.array(z.string()),
+  condition: zRuleCondition,
+  actions: z.array(zSiteRuleAction)
 });
 
 /**
@@ -7918,13 +8051,13 @@ export const zSiteUpdateAutomationInput = z.strictObject({
 });
 
 /**
- * Request body for updating a rule from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).
  */
 export const zSiteUpdateRuleInput = z.strictObject({
-  name: zName.exactOptional(),
-  triggerEvents: z.array(z.string()).min(1).exactOptional(),
-  condition: zRuleConditionInput.exactOptional(),
-  actions: z.array(zRuleActionInput).exactOptional(),
+  name: zName,
+  triggerEvents: z.array(z.string()).min(1),
+  condition: zRuleConditionInput,
+  actions: z.array(zSiteRuleActionEdit),
   id: z.unknown().exactOptional(),
   status: z.unknown().exactOptional(),
   live: z.unknown().exactOptional(),
@@ -11135,7 +11268,7 @@ export const zSiteRulesListResponse = z.object({
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
-export const zSiteRulesCreateBody = zCreateRuleInput;
+export const zSiteRulesCreateBody = zSiteCreateRuleInput;
 
 export const zSiteRulesCreatePath = z.object({
   workspaceId: zEntityId

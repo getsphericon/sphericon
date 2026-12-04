@@ -31357,7 +31357,7 @@ func (s *Server) handleSiteRulesCreateRequest(args [1]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *CreateRuleInput
+			Request  = *SiteCreateRuleInput
 			Params   = SiteRulesCreateParams
 			Response = *SiteRuleResource
 		)
