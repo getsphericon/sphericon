@@ -570,8 +570,10 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  // The builder's rules carry no role or name: the first property is the top-level one, url.
-  const key = screen.getByLabelText('Event property name').first()
+  // The first rule is the top-level property, url.
+  const key = screen
+    .getByRole('group', { name: 'Rule 1', exact: true })
+    .getByLabelText('Event property name')
   await expect.element(key).toHaveValue('url')
   await key.fill('path')
   await screen.getByRole('button', { name: 'Save' }).click()

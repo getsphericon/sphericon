@@ -192,8 +192,10 @@ test('saving sends a goal event added on the canvas, an Event matcher with its f
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Add goal event' }).click()
   await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
-  // The filters have no name of their own: the goal event's is the last, after the Trigger's.
-  await screen.getByRole('button', { name: /Rule/ }).last().click()
+  await screen
+    .getByRole('group', { name: 'Goal event' })
+    .getByRole('button', { name: /Rule/ })
+    .click()
   await screen.getByLabelText('Event property name').fill('status')
   await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await save(screen)
@@ -268,8 +270,13 @@ test('a version holding forks and an End opens editable', async () => {
   await expect.element(nodeButton(screen, 'Split')).toBeInTheDocument()
   await expect.element(nodeButton(screen, 'End')).toBeInTheDocument()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeEnabled()
-  // A node's buttons sit in no named container: the first Remove step stands for them all.
-  await expect.element(screen.getByRole('button', { name: 'Remove step' }).first()).toBeEnabled()
+  await expect
+    .element(
+      screen
+        .getByRole('group', { name: 'Branch', exact: true })
+        .getByRole('button', { name: 'Remove step' }),
+    )
+    .toBeEnabled()
 })
 
 // A Step of a kind newer than this editor is kept as stored: the version opens read-only, with
@@ -294,9 +301,7 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
   await expect.element(screen.getByRole('button', { name: 'Remove step' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Add a step here' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: /^Add a step/ })).not.toBeInTheDocument()
   await nodeButton(screen, 'Wait').click()
   await expect.element(screen.getByRole('textbox', { name: 'Wait (seconds)' })).toBeDisabled()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
@@ -422,10 +427,15 @@ test('saving sends the exit events added on the canvas, less the one removed', a
   await screen.getByRole('button', { name: 'Add exit event' }).click()
   await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.cancelled')
   await screen.getByRole('button', { name: 'Add exit event' }).click()
-  // An exit event has no name of its own: the one just added is the last.
-  await screen.getByRole('combobox', { name: 'Event', exact: true }).last().fill('order.refunded')
-  // This removes the first exit event, order.cancelled.
-  await screen.getByRole('button', { name: 'Remove', exact: true }).first().click()
+  await screen
+    .getByRole('group', { name: 'Exit event 2' })
+    .getByRole('combobox', { name: 'Event', exact: true })
+    .fill('order.refunded')
+  // The first exit event is order.cancelled.
+  await screen
+    .getByRole('group', { name: 'Exit event 1' })
+    .getByRole('button', { name: 'Remove', exact: true })
+    .click()
   await save(screen)
 
   await expect.poll(() => bodies).toMatchObject([{ exitEvents: [{ action: 'order.refunded' }] }])

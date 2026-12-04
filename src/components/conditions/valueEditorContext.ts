@@ -9,6 +9,8 @@ export type PropertyValues = Partial<Record<string, readonly string[]>>
 // the action, which ConditionBuilder hands its value editors, since they sit below it.
 export interface EventFilterEditorProps {
   workspaceId: string
+  // The builder's name to assistive technology (ConditionBuilder's label).
+  label: string
   action: string
   initialValue: AnyCondition
   onChange: (filter: ConditionDraft) => void

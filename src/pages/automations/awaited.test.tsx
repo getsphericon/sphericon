@@ -140,12 +140,12 @@ test("the Branch's builder offers a test of the awaited Event by the Wait for ev
   await nodeButton(screen, 'Branch').click()
   const panel = panelOf(screen, 'Branch')
   await panel.getByRole('button', { name: /Rule/ }).click()
-  // A rule of the builder has no name of its own: the one just added is the last.
-  await panel.getByRole('combobox', { name: 'Field' }).last().click()
+  // The rule just added follows the stored one.
+  const added = panel.getByRole('group', { name: 'Rule 2', exact: true })
+  await added.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
-  await panel.getByLabelText('Event property name').fill('plan')
-  // A rule of the builder has no name of its own: the one just added is the last.
-  await panel.getByRole('textbox', { name: 'Value' }).last().fill('gold')
+  await added.getByLabelText('Event property name').fill('plan')
+  await added.getByRole('textbox', { name: 'Value' }).fill('gold')
   await save(screen)
 
   const tested: BranchCondition = {

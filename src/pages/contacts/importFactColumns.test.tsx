@@ -78,11 +78,16 @@ test('maps a consent with its evidence, its time and a tracking column', async (
   await choose('Channel of Consent', 'SMS')
   await screen.getByRole('combobox', { name: 'Values that mean consent' }).fill('yes')
   await userEvent.keyboard('{Enter}')
-  // The wording, source and brand each have an identically named column picker, in that order.
-  await screen.getByRole('combobox', { name: 'Or read from column' }).nth(0).click()
+  await screen
+    .getByRole('group', { name: 'Wording' })
+    .getByRole('combobox', { name: 'Or read from column' })
+    .click()
   await screen.getByRole('option', { name: 'Form', exact: true }).click()
   await screen.getByRole('textbox', { name: 'Source' }).fill('Signup form')
-  await screen.getByRole('combobox', { name: 'Or read from column' }).nth(2).click()
+  await screen
+    .getByRole('group', { name: 'Brand' })
+    .getByRole('combobox', { name: 'Or read from column' })
+    .click()
   await screen.getByRole('option', { name: '#6', exact: true }).click()
   await choose('What When imports as', 'Time of a consent or refusal')
   await choose('The column When times', 'Consent')
@@ -128,8 +133,7 @@ test('adds and removes the values of a refusal column', async () => {
   await screen.getByRole('textbox', { name: 'Value 2 of Consent' }).fill('bounced')
   await screen.getByRole('combobox', { name: 'What value 2 of Consent records' }).click()
   await screen.getByRole('option', { name: 'A suppression (bounced, complained)' }).click()
-  // The value rows carry no name of their own: the first row's button removes the first value.
-  await screen.getByRole('button', { name: 'Remove the value' }).first().click()
+  await screen.getByRole('button', { name: 'Remove value 1 of Consent' }).click()
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
   await expect

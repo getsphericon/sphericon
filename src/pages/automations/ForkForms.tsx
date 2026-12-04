@@ -1,4 +1,4 @@
-import { ActionIcon, Box, Button, Group, NumberInput, Stack, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, Fieldset, Group, NumberInput, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -152,44 +152,50 @@ export function BranchForm({
       {step.paths.map((path, i) => {
         const field = `paths.${i}.conditionText`
         const error = form.errors[field]
+        const name = t(($) => $.automations.pathNumbered, { number: i + 1 })
         return (
-          <Stack key={path.id} gap="xs">
-            <Group justify="space-between" wrap="nowrap">
-              <Text fw={500}>{t(($) => $.automations.pathNumbered, { number: i + 1 })}</Text>
-              <PathActions
-                canRemove={canRemovePath(step)}
-                onRemove={() => onRemovePath(path.id)}
-                move={{
-                  onMove: (by) => onMovePath(path.id, by),
-                  first: i === 0,
-                  last: i === step.paths.length - 1,
-                }}
-              />
-            </Group>
-            {/* The Condition is checked once focus leaves its builder, not on each of its
+          // A path is a fieldset named as it heads it, so its buttons and its builder are told
+          // apart from the other paths'.
+          <Fieldset key={path.id} variant="unstyled" m={0} aria-label={name}>
+            <Stack gap="xs">
+              <Group justify="space-between" wrap="nowrap">
+                <Text fw={500}>{name}</Text>
+                <PathActions
+                  canRemove={canRemovePath(step)}
+                  onRemove={() => onRemovePath(path.id)}
+                  move={{
+                    onMove: (by) => onMovePath(path.id, by),
+                    first: i === 0,
+                    last: i === step.paths.length - 1,
+                  }}
+                />
+              </Group>
+              {/* The Condition is checked once focus leaves its builder, not on each of its
                 inputs: a test is built over several of them. */}
-            <Box
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
-                  form.validateFields([field])
-                  onChecked()
-                }
-              }}
-            >
-              <ConditionBuilder
-                workspaceId={workspaceId}
-                place="branch"
-                extraFields={extraFields}
-                initialValue={branchConditionOf(path.conditionText) ?? emptyGroup}
-                onChange={(draft) => form.setFieldValue(field, filterText(draft))}
-              />
-            </Box>
-            {error && (
-              <Text size="sm" c="red">
-                {error}
-              </Text>
-            )}
-          </Stack>
+              <Box
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    form.validateFields([field])
+                    onChecked()
+                  }
+                }}
+              >
+                <ConditionBuilder
+                  workspaceId={workspaceId}
+                  label={t(($) => $.automations.pathConditionLabel)}
+                  place="branch"
+                  extraFields={extraFields}
+                  initialValue={branchConditionOf(path.conditionText) ?? emptyGroup}
+                  onChange={(draft) => form.setFieldValue(field, filterText(draft))}
+                />
+              </Box>
+              {error && (
+                <Text size="sm" c="red">
+                  {error}
+                </Text>
+              )}
+            </Stack>
+          </Fieldset>
         )
       })}
       <AddPathButton step={step} onAddPath={onAddPath} />
@@ -231,18 +237,25 @@ export function SplitForm({
   return (
     <Stack onBlur={onChecked}>
       {step.paths.map((path, i) => (
-        <Group key={path.id} align="flex-end" wrap="nowrap">
-          <NumberInput
-            flex={1}
-            label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
-            suffix="%"
-            min={WEIGHT.min}
-            allowDecimal={false}
-            allowNegative={false}
-            {...form.getInputProps(`paths.${i}.weight`)}
-          />
-          <PathActions canRemove={canRemovePath(step)} onRemove={() => onRemovePath(path.id)} />
-        </Group>
+        <Fieldset
+          key={path.id}
+          variant="unstyled"
+          m={0}
+          aria-label={t(($) => $.automations.pathNumbered, { number: i + 1 })}
+        >
+          <Group align="flex-end" wrap="nowrap">
+            <NumberInput
+              flex={1}
+              label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
+              suffix="%"
+              min={WEIGHT.min}
+              allowDecimal={false}
+              allowNegative={false}
+              {...form.getInputProps(`paths.${i}.weight`)}
+            />
+            <PathActions canRemove={canRemovePath(step)} onRemove={() => onRemovePath(path.id)} />
+          </Group>
+        </Fieldset>
       ))}
       <Text size="sm" {...(error?.kind === 'sum' && { c: 'red' })}>
         {t(($) => $.automations.weightSum, { sum })}

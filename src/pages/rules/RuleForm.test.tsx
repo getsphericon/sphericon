@@ -134,9 +134,9 @@ test('switching an action to a URL call shows its fields and saves the headers k
   await screen.getByLabelText('Header name').fill('X-One')
   await screen.getByLabelText('Header value').fill('1')
   await screen.getByRole('button', { name: 'Add header' }).click()
-  // The header rows are identical and unnamed: the second is the one just added.
-  await screen.getByLabelText('Header name').nth(1).fill('X-Two')
-  await screen.getByRole('button', { name: 'Remove header' }).nth(1).click()
+  const added = screen.getByRole('group', { name: 'Header 2' })
+  await added.getByLabelText('Header name').fill('X-Two')
+  await added.getByRole('button', { name: 'Remove header' }).click()
   await screen.getByLabelText('Request body').fill('{"a":1}')
   await screen.getByRole('button', { name: 'Save' }).click()
 

@@ -100,6 +100,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           <Stack>
             <filterEditing.Editor
               workspaceId={filterEditing.workspaceId}
+              label={t(($) => $.segments.eventFilterTitle)}
               action={action}
               initialValue={toCondition(count.filter ?? emptyGroup, 'eventFilter') ?? emptyGroup}
               onChange={(filter) => change(count.times, count.withinDays, filter)}
