@@ -4,19 +4,10 @@ import (
 	"errors"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -26,7 +17,7 @@ import (
 // address finds what the address itself finds.
 func TestLookupIgnoresPaddingAndCase(t *testing.T) {
 	env := testhelper.Setup(t)
-	erasure := contacterasure.New(env.Bus, testhelper.Module[*broadcasts.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*unsubscribes.Module](env), testhelper.Module[*bindings.Chats](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*orders.Module](env), testhelper.Module[*automations.Module](env), time.Now)
+	erasure := testhelper.Module[*contacterasure.UseCase](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	want, err := erasure.Lookup(t.Context(), acme, fixtures.ContactAliceEmail)
 	require.NoError(t, err)
@@ -46,7 +37,7 @@ func TestLookupIgnoresPaddingAndCase(t *testing.T) {
 // Whatever comes in, a lookup either reads the address or refuses it as ErrInvalidEmail.
 func TestLookupReadsAnAddressOrRefusesIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	erasure := contacterasure.New(env.Bus, testhelper.Module[*broadcasts.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*unsubscribes.Module](env), testhelper.Module[*bindings.Chats](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*orders.Module](env), testhelper.Module[*automations.Module](env), time.Now)
+	erasure := testhelper.Module[*contacterasure.UseCase](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	rapid.Check(t, func(rt *rapid.T) {
