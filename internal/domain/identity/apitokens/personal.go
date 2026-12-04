@@ -26,9 +26,10 @@ var ErrPersonalTokenNotFound = validation.NotFound("apitokens: personal token no
 // token-only scope such as tokens:write, which would let the token outlive its User, is none, and
 // a request that names one is not decoded.
 type PersonalInput struct {
-	Name      string
-	Scopes    []tokenscope.PersonalScope
-	ExpiresAt *time.Time
+	Name   string
+	Scopes []tokenscope.PersonalScope
+	// LifetimeDays is how many days the token lasts from its minting; nil, it never expires.
+	LifetimeDays *int
 }
 
 // GrantableScopes is the scopes a User whose Role is role may give a Personal token, in the
@@ -52,7 +53,11 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 	if err := memberships.MayGrant(caller.Role, scopes); err != nil {
 		return Minted{}, err
 	}
-	minted, err := mint(ctx, s, name, scopes, in.ExpiresAt, &caller.ID)
+	var expiresAt *time.Time
+	if in.LifetimeDays != nil {
+		expiresAt = new(m.now().AddDate(0, 0, *in.LifetimeDays))
+	}
+	minted, err := mint(ctx, s, name, scopes, expiresAt, &caller.ID)
 	if err != nil {
 		return Minted{}, err
 	}

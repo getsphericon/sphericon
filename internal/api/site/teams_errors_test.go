@@ -75,7 +75,7 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	ctx := t.Context()
 	acme, foreign := siteapi.EntityId(fixtures.AcmeID), siteapi.EntityId(fixtures.GlobexID)
 	in := func(email string) *siteapi.SiteCreateInvitationInput {
-		return &siteapi.SiteCreateInvitationInput{Email: siteapi.EmailAddress(email), Role: siteapi.SiteInvitableRoleMember}
+		return &siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleMember}
 	}
 
 	// List: scoped and authenticated; any member may read it.

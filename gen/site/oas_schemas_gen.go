@@ -26584,6 +26584,97 @@ func (o OptNilMaxPerSecond) Ptr() *MaxPerSecond {
 	return &v
 }
 
+// NewOptNilPersonalTokenLifetimeDays returns new OptNilPersonalTokenLifetimeDays with value set to v.
+func NewOptNilPersonalTokenLifetimeDays(v PersonalTokenLifetimeDays) OptNilPersonalTokenLifetimeDays {
+	return OptNilPersonalTokenLifetimeDays{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilPersonalTokenLifetimeDays is optional nullable PersonalTokenLifetimeDays.
+type OptNilPersonalTokenLifetimeDays struct {
+	Value PersonalTokenLifetimeDays
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilPersonalTokenLifetimeDays was set.
+func (o OptNilPersonalTokenLifetimeDays) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilPersonalTokenLifetimeDays) Reset() {
+	var v PersonalTokenLifetimeDays
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilPersonalTokenLifetimeDays) SetTo(v PersonalTokenLifetimeDays) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilPersonalTokenLifetimeDays) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilPersonalTokenLifetimeDays) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v PersonalTokenLifetimeDays
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilPersonalTokenLifetimeDays) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilPersonalTokenLifetimeDays) Get() (v PersonalTokenLifetimeDays, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilPersonalTokenLifetimeDays) Or(d PersonalTokenLifetimeDays) PersonalTokenLifetimeDays {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilPersonalTokenLifetimeDaysFromPtr returns new OptNilPersonalTokenLifetimeDays with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilPersonalTokenLifetimeDays for a value omitted from the payload.
+func NewOptNilPersonalTokenLifetimeDaysFromPtr(v *PersonalTokenLifetimeDays) OptNilPersonalTokenLifetimeDays {
+	if v == nil {
+		return OptNilPersonalTokenLifetimeDays{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilPersonalTokenLifetimeDays(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilPersonalTokenLifetimeDays) Ptr() *PersonalTokenLifetimeDays {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilPostalAddressInput returns new OptNilPostalAddressInput with value set to v.
 func NewOptNilPostalAddressInput(v PostalAddressInput) OptNilPostalAddressInput {
 	return OptNilPostalAddressInput{
@@ -30799,6 +30890,8 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+type PersonalTokenLifetimeDays int32
 
 // A Workspace’s physical mailing address in the layout of its country (ADR 0183).
 // Ref: #/components/schemas/PostalAddress
@@ -42492,12 +42585,14 @@ func (s *SiteCreateContactInput) SetTags(val []string) {
 // Invite an email address to the workspace.
 // Ref: #/components/schemas/SiteCreateInvitationInput
 type SiteCreateInvitationInput struct {
-	Email EmailAddress      `json:"email"`
+	// The address to invite, as typed. The schema checks no format: the server trims and lowercases it,
+	// and refuses it (422) unless it is a single plain address.
+	Email string            `json:"email"`
 	Role  SiteInvitableRole `json:"role"`
 }
 
 // GetEmail returns the value of Email.
-func (s *SiteCreateInvitationInput) GetEmail() EmailAddress {
+func (s *SiteCreateInvitationInput) GetEmail() string {
 	return s.Email
 }
 
@@ -42507,7 +42602,7 @@ func (s *SiteCreateInvitationInput) GetRole() SiteInvitableRole {
 }
 
 // SetEmail sets the value of Email.
-func (s *SiteCreateInvitationInput) SetEmail(val EmailAddress) {
+func (s *SiteCreateInvitationInput) SetEmail(val string) {
 	s.Email = val
 }
 
@@ -42549,8 +42644,9 @@ func (s *SiteCreateInvitationResponse) SetResource(val SiteInvitationResource) {
 type SiteCreatePersonalTokenInput struct {
 	Name Name `json:"name"`
 	// Each one a scope the caller's Role may grant (`grantableScopes`).
-	Scopes    []PersonalScope `json:"scopes"`
-	ExpiresAt OptNilTimestamp `json:"expiresAt"`
+	Scopes []PersonalScope `json:"scopes"`
+	// How many days the token lasts from now, its expiry the server sets; null or absent, it never expires.
+	LifetimeDays OptNilPersonalTokenLifetimeDays `json:"lifetimeDays"`
 }
 
 // GetName returns the value of Name.
@@ -42563,9 +42659,9 @@ func (s *SiteCreatePersonalTokenInput) GetScopes() []PersonalScope {
 	return s.Scopes
 }
 
-// GetExpiresAt returns the value of ExpiresAt.
-func (s *SiteCreatePersonalTokenInput) GetExpiresAt() OptNilTimestamp {
-	return s.ExpiresAt
+// GetLifetimeDays returns the value of LifetimeDays.
+func (s *SiteCreatePersonalTokenInput) GetLifetimeDays() OptNilPersonalTokenLifetimeDays {
+	return s.LifetimeDays
 }
 
 // SetName sets the value of Name.
@@ -42578,9 +42674,9 @@ func (s *SiteCreatePersonalTokenInput) SetScopes(val []PersonalScope) {
 	s.Scopes = val
 }
 
-// SetExpiresAt sets the value of ExpiresAt.
-func (s *SiteCreatePersonalTokenInput) SetExpiresAt(val OptNilTimestamp) {
-	s.ExpiresAt = val
+// SetLifetimeDays sets the value of LifetimeDays.
+func (s *SiteCreatePersonalTokenInput) SetLifetimeDays(val OptNilPersonalTokenLifetimeDays) {
+	s.LifetimeDays = val
 }
 
 // Personal token creation result: `token` is the full secret, shown only once.

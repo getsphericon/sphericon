@@ -116,12 +116,6 @@ export function daysBefore(day: string, count: number): string {
   return dayjs.utc(day).subtract(count, 'day').format('YYYY-MM-DD')
 }
 
-// The instant count days from now, as an ISO timestamp: the same time of day count calendar days
-// on, in the browser's zone.
-export function daysFromNow(count: number): string {
-  return dayjs().add(count, 'day').toISOString()
-}
-
 // The instant count seconds from now, as an ISO timestamp.
 export function secondsFromNow(count: number): string {
   return dayjs().add(count, 'second').toISOString()

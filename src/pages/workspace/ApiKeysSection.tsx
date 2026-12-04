@@ -1,5 +1,4 @@
-import { Box, EmptyState, Badge, Button, Group, Menu, Modal, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Box, EmptyState, Badge, Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -13,14 +12,21 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteTokensCreateMutation,
   siteTokensDeleteMutation,
   siteTokensListOptions,
   siteTokensUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCreateTokenInput } from '../../generated/site/types.gen.ts'
-import { zApiTokenScope } from '../../generated/site/zod.gen.ts'
+import type { SiteCreateTokenInput, SiteUpdateTokenInput } from '../../generated/site/types.gen.ts'
+import {
+  zApiTokenScope,
+  zSiteCreateTokenInput,
+  zSiteUpdateTokenInput,
+} from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -112,6 +118,113 @@ function ApiKeysTable({
   )
 }
 
+// TokenRename renames one token in its modal, starting from the name it has; the server trims the
+// name typed (ADR 0206).
+function TokenRename({
+  workspaceId,
+  token,
+  onDone,
+}: {
+  workspaceId: string
+  token: { id: string; name: string }
+  onDone: () => void
+}) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: { name: token.name },
+    validators: { onChange: zSiteUpdateTokenInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteTokensUpdateMutation(),
+    errorTitle: t(($) => $.settings.tokens.renameError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SiteUpdateTokenInput) {
+    mutation.mutate({ path: { workspaceId, id: token.id }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.settings.tokens.nameLabel)}
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.actions.save)}
+        </Button>
+      </Stack>
+    </SaveForm>
+  )
+}
+
+// The console mints a token without an expiry.
+const tokenCreate = zSiteCreateTokenInput.pick({ name: true, scopes: true })
+type TokenValues = Pick<SiteCreateTokenInput, 'name' | 'scopes'>
+const blankToken: TokenValues = { name: '', scopes: [] }
+
+// TokenCreate mints a token with the scopes chosen and hands its secret on, shown once.
+function TokenCreate({
+  workspaceId,
+  onCreated,
+}: {
+  workspaceId: string
+  onCreated: (secret: string) => void
+}) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: blankToken,
+    validators: { onChange: tokenCreate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteTokensCreateMutation(),
+    errorTitle: t(($) => $.settings.tokens.createError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (data) => onCreated(data.token),
+  })
+  function save(body: TokenValues) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.settings.tokens.nameLabel)}
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <form.Field name="scopes">
+          {(field) => (
+            <ScopePicker
+              label={t(($) => $.settings.tokens.scopesLabel)}
+              options={SCOPE_OPTIONS}
+              value={field.state.value}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.settings.tokens.create)}
+        </Button>
+      </Stack>
+    </SaveForm>
+  )
+}
+
 // ApiKeysSection lists the API tokens to every member; creating, renaming and revoking one is
 // offered only with `canManage` (tokens:manage), as the API refuses everyone else.
 export function ApiKeysSection({
@@ -129,31 +242,6 @@ export function ApiKeysSection({
     close()
     setNewSecret(null)
   }
-
-  const renameForm = useForm({ initialValues: { name: '' } })
-  const openRename = (record: { id: string; name: string }) => {
-    renameForm.setValues({ name: record.name })
-    setRenaming(record)
-  }
-
-  const form = useForm<Pick<SiteCreateTokenInput, 'name' | 'scopes'>>({
-    initialValues: { name: '', scopes: [] },
-  })
-
-  const createMutation = useResourceMutation({
-    mutation: siteTokensCreateMutation(),
-    errorTitle: t(($) => $.settings.tokens.createError),
-    onDone: (data) => {
-      setNewSecret(data.token)
-      form.reset()
-    },
-  })
-
-  const renameMutation = useResourceMutation({
-    mutation: siteTokensUpdateMutation(),
-    errorTitle: t(($) => $.settings.tokens.renameError),
-    onDone: () => setRenaming(null),
-  })
 
   const revoke = useDeleteResource({
     mutation: siteTokensDeleteMutation(),
@@ -181,7 +269,7 @@ export function ApiKeysSection({
           <ApiKeysTable
             workspaceId={workspaceId}
             canManage={canManage}
-            onRename={openRename}
+            onRename={setRenaming}
             onRevoke={onRevoke}
           />
         </QueryBoundary>
@@ -192,59 +280,20 @@ export function ApiKeysSection({
         onClose={() => setRenaming(null)}
         title={t(($) => $.settings.tokens.rename)}
       >
-        <form
-          onSubmit={renameForm.onSubmit((values) => {
-            if (renaming) {
-              renameMutation.mutate({
-                path: { workspaceId, id: renaming.id },
-                body: { name: values.name.trim() },
-              })
-            }
-          })}
-        >
-          <Stack>
-            <TextInput
-              label={t(($) => $.settings.tokens.nameLabel)}
-              required
-              data-autofocus
-              {...renameForm.getInputProps('name')}
-            />
-            <Button type="submit" loading={renameMutation.isPending}>
-              {t(($) => $.actions.save)}
-            </Button>
-          </Stack>
-        </form>
+        {renaming ? (
+          <TokenRename
+            key={renaming.id}
+            workspaceId={workspaceId}
+            token={renaming}
+            onDone={() => setRenaming(null)}
+          />
+        ) : null}
       </Modal>
       <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.settings.tokens.create)}>
         {newSecret ? (
           <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={newSecret} />
         ) : (
-          <form
-            onSubmit={form.onSubmit((values) =>
-              createMutation.mutate({
-                path: { workspaceId },
-                body: { name: values.name.trim(), scopes: values.scopes },
-              }),
-            )}
-          >
-            <Stack>
-              <TextInput
-                label={t(($) => $.settings.tokens.nameLabel)}
-                required
-                data-autofocus
-                {...form.getInputProps('name')}
-              />
-              <ScopePicker
-                label={t(($) => $.settings.tokens.scopesLabel)}
-                options={SCOPE_OPTIONS}
-                value={form.values.scopes}
-                onChange={(scopes) => form.setFieldValue('scopes', scopes)}
-              />
-              <Button type="submit" loading={createMutation.isPending}>
-                {t(($) => $.settings.tokens.create)}
-              </Button>
-            </Stack>
-          </form>
+          <TokenCreate workspaceId={workspaceId} onCreated={setNewSecret} />
         )}
       </Modal>
     </Box>

@@ -41056,6 +41056,58 @@ func (s *OptNilMaxPerSecond) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes PersonalTokenLifetimeDays as json.
+func (o OptNilPersonalTokenLifetimeDays) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes PersonalTokenLifetimeDays from json.
+func (o *OptNilPersonalTokenLifetimeDays) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilPersonalTokenLifetimeDays to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v PersonalTokenLifetimeDays
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilPersonalTokenLifetimeDays) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilPersonalTokenLifetimeDays) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes PostalAddressInput as json.
 func (o OptNilPostalAddressInput) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -43708,6 +43760,46 @@ func (s PersonalScope) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *PersonalScope) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes PersonalTokenLifetimeDays as json.
+func (s PersonalTokenLifetimeDays) Encode(e *jx.Encoder) {
+	unwrapped := int32(s)
+
+	e.Int32(unwrapped)
+}
+
+// Decode decodes PersonalTokenLifetimeDays from json.
+func (s *PersonalTokenLifetimeDays) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode PersonalTokenLifetimeDays to nil")
+	}
+	var unwrapped int32
+	if err := func() error {
+		v, err := d.Int32()
+		unwrapped = int32(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = PersonalTokenLifetimeDays(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s PersonalTokenLifetimeDays) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *PersonalTokenLifetimeDays) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -66407,7 +66499,7 @@ func (s *SiteCreateInvitationInput) Encode(e *jx.Encoder) {
 func (s *SiteCreateInvitationInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("email")
-		s.Email.Encode(e)
+		e.Str(s.Email)
 	}
 	{
 		e.FieldStart("role")
@@ -66432,7 +66524,9 @@ func (s *SiteCreateInvitationInput) Decode(d *jx.Decoder) error {
 		case "email":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Email.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Email = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -66638,9 +66732,9 @@ func (s *SiteCreatePersonalTokenInput) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		if s.ExpiresAt.Set {
-			e.FieldStart("expiresAt")
-			s.ExpiresAt.Encode(e)
+		if s.LifetimeDays.Set {
+			e.FieldStart("lifetimeDays")
+			s.LifetimeDays.Encode(e)
 		}
 	}
 }
@@ -66648,7 +66742,7 @@ func (s *SiteCreatePersonalTokenInput) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfSiteCreatePersonalTokenInput = [3]string{
 	0: "name",
 	1: "scopes",
-	2: "expiresAt",
+	2: "lifetimeDays",
 }
 
 // Decode decodes SiteCreatePersonalTokenInput from json.
@@ -66688,15 +66782,15 @@ func (s *SiteCreatePersonalTokenInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"scopes\"")
 			}
-		case "expiresAt":
+		case "lifetimeDays":
 			if err := func() error {
-				s.ExpiresAt.Reset()
-				if err := s.ExpiresAt.Decode(d); err != nil {
+				s.LifetimeDays.Reset()
+				if err := s.LifetimeDays.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"expiresAt\"")
+				return errors.Wrap(err, "decode field \"lifetimeDays\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

@@ -126,6 +126,7 @@ const (
 	Kind                      = "kind"
 	Label                     = "label"
 	LastName                  = "lastName"
+	LifetimeDays              = "lifetimeDays"
 	Limit                     = "limit"
 	Line1                     = "line1"
 	Line2                     = "line2"

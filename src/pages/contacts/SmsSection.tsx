@@ -1,23 +1,28 @@
-import { Button, Group, Modal, Stack, Text, Textarea, TextInput } from '@mantine/core'
+import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
 
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSmsConsentsConfirmMutation,
   siteSmsConsentsGetOptions,
   siteSmsConsentsOptOutMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConfirmationProvenance, OptOutVia } from '../../generated/site/types.gen.ts'
+import type {
+  ConfirmationProvenance,
+  ConsentEvidence,
+  OptOutVia,
+} from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
 import { AttributeTable } from './AttributeTable.tsx'
 
 interface Props {
@@ -25,12 +30,7 @@ interface Props {
   contactId: string
 }
 
-// The evidence a member records, each part trimmed and judged by the contract's rules.
-const evidenceSchema = z.object({
-  wording: trimmed(zConsentEvidence.shape.wording),
-  source: trimmed(zConsentEvidence.shape.source),
-  brand: trimmed(zConsentEvidence.shape.brand),
-})
+const blankEvidence: ConsentEvidence = { wording: '', source: '', brand: '' }
 
 // Whether the contact's phone may be texted (ADR 0077): a text goes only to a number with an SMS
 // Confirmation and no SMS opt-out. The card shows both, keyed by the number, with how the person
@@ -44,7 +44,6 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const [consentOpened, { open: openConsent, close: closeConsent }] = useDisclosure(false)
   const path = { workspaceId, contactId }
   const consent = useQuery(siteSmsConsentsGetOptions({ path }))
-  const form = useSchemaForm(evidenceSchema, { wording: '', source: '', brand: '' })
 
   const optOutVias: Record<OptOutVia, string> = {
     keyword: t(($) => $.contacts.smsOptOutViaKeyword),
@@ -63,15 +62,6 @@ export function SmsSection({ workspaceId, contactId }: Props) {
     grandfathered: t(($) => $.contacts.smsProvenanceGrandfathered),
   }
 
-  const confirm = useResourceMutation({
-    mutation: siteSmsConsentsConfirmMutation(),
-    successMessage: t(($) => $.contacts.smsConsentRecorded),
-    errorTitle: t(($) => $.contacts.smsConsentError),
-    onDone: () => {
-      form.reset()
-      closeConsent()
-    },
-  })
   const optOut = useResourceMutation({
     mutation: siteSmsConsentsOptOutMutation(),
     successMessage: t(($) => $.contacts.smsOptOutRecorded),
@@ -153,43 +143,78 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         onClose={closeConsent}
         title={t(($) => $.contacts.smsRecordConsent)}
       >
-        <form onSubmit={form.onSubmit((body) => confirm.mutate({ path, body }))}>
-          <Stack>
-            <Text size="sm" c="dimmed">
-              {t(($) => $.contacts.smsConsentHint)}
-            </Text>
-            <Textarea
+        <ConsentForm path={path} onDone={closeConsent} />
+      </Modal>
+    </Stack>
+  )
+}
+
+// ConsentForm records the evidence of a consent collected elsewhere, each part as typed: the server
+// trims it and refuses a part left blank (ADR 0206).
+function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: blankEvidence,
+    validators: { onChange: zConsentEvidence },
+    onSubmit: ({ value }) => save(value),
+  })
+  const confirm = useResourceMutation({
+    mutation: siteSmsConsentsConfirmMutation(),
+    successMessage: t(($) => $.contacts.smsConsentRecorded),
+    errorTitle: t(($) => $.contacts.smsConsentError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: ConsentEvidence) {
+    confirm.mutate({ path, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={confirm.isPending}>
+      <Stack>
+        <Text size="sm" c="dimmed">
+          {t(($) => $.contacts.smsConsentHint)}
+        </Text>
+        <form.AppField name="wording">
+          {(field) => (
+            <field.TextareaField
               label={t(($) => $.contacts.smsWording)}
               description={t(($) => $.contacts.smsWordingHint)}
               withAsterisk
               autosize
               minRows={2}
               data-autofocus
-              {...form.getInputProps('wording')}
             />
-            <TextInput
+          )}
+        </form.AppField>
+        <form.AppField name="source">
+          {(field) => (
+            <field.TextField
               label={t(($) => $.contacts.smsSource)}
               description={t(($) => $.contacts.smsSourceHint)}
               withAsterisk
-              {...form.getInputProps('source')}
             />
-            <TextInput
+          )}
+        </form.AppField>
+        <form.AppField name="brand">
+          {(field) => (
+            <field.TextField
               label={t(($) => $.contacts.smsBrand)}
               description={t(($) => $.contacts.smsBrandHint)}
               withAsterisk
-              {...form.getInputProps('brand')}
             />
-            <Group justify="flex-end">
-              <Button variant="default" onClick={closeConsent}>
-                {t(($) => $.actions.cancel)}
-              </Button>
-              <Button type="submit" loading={confirm.isPending}>
-                {t(($) => $.contacts.smsRecordConsent)}
-              </Button>
-            </Group>
-          </Stack>
-        </form>
-      </Modal>
-    </Stack>
+          )}
+        </form.AppField>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onDone}>
+            {t(($) => $.actions.cancel)}
+          </Button>
+          <Button type="submit" loading={confirm.isPending}>
+            {t(($) => $.contacts.smsRecordConsent)}
+          </Button>
+        </Group>
+      </Stack>
+    </SaveForm>
   )
 }

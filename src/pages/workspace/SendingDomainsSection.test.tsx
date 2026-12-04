@@ -100,7 +100,8 @@ test('adds a domain', async () => {
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Add domain' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ domain: 'mail.acme.com' }])
+  // The domain goes as typed: the server trims it.
+  await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ' }])
 })
 
 test('waits for the check, then says the domain is verified', async () => {

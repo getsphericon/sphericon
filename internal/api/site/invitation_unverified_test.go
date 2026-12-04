@@ -18,7 +18,7 @@ import (
 func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: siteapi.EmailAddress(email), Role: siteapi.SiteInvitableRoleMember},
+		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleMember},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]

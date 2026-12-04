@@ -127,12 +127,6 @@ function focusFirstInvalid(
     ?.focus()
 }
 
-// trimmed reads a contract string field from a text input: the spaces around what was typed are
-// not part of the value, so a blank input is an empty value the field's own rules judge.
-export function trimmed<TOutput>(field: z.ZodType<TOutput, string>) {
-  return z.string().trim().pipe(field)
-}
-
 // localDateTime reads a contract Timestamp from a `datetime-local` input, whose time is the
 // browser's own: a blank input is an empty value the field's own rules judge.
 export function localDateTime<TOutput>(field: z.ZodType<TOutput, string>) {

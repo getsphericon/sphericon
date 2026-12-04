@@ -89,6 +89,16 @@ func TestSiteTrackingDomainsSetTakesAHostAtTheDNSLimitAsTyped(t *testing.T) {
 	assert.Equal(t, host, got.Host)
 }
 
+// Spaces alone are no host: the console sends the host as typed, and the server refuses it as
+// blank on its field, the console's place for the message (ADR 0206).
+func TestSiteTrackingDomainsSetRefusesSpacesAloneOnTheHost(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := setTrackingDomain(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, "   ")
+	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, problem.Errors.Value, "host")
+}
+
 func TestSiteTrackingDomainsSetRefusesAnApexHost(t *testing.T) {
 	env := testhelper.Setup(t)
 

@@ -38,7 +38,13 @@ model SiteInvitationResource {
 
 /** Invite an email address to the workspace */
 model SiteCreateInvitationInput {
-  email: EmailAddress;
+  /**
+   * The address to invite, as typed. The schema checks no format: the server trims and lowercases
+   * it, and refuses it (422) unless it is a single plain address.
+   */
+  @maxLength(320)
+  email: string;
+
   role: SiteInvitableRole;
 }
 

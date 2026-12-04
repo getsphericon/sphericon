@@ -1827,6 +1827,11 @@ export const zPersonalScope = z.enum([
 ]);
 
 /**
+ * How many days a Personal token lasts from its minting: 1 to 3650
+ */
+export const zPersonalTokenLifetimeDays = z.int().gte(1).lte(3650);
+
+/**
  * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
  */
 export const zPostalAddress = z.object({
@@ -2668,6 +2673,15 @@ export const zSiteContactTimeline = z.object({
 });
 
 /**
+ * Mint a Personal token of the caller's own
+ */
+export const zSiteCreatePersonalTokenInput = z.strictObject({
+  name: zName,
+  scopes: z.array(zPersonalScope),
+  lifetimeDays: zPersonalTokenLifetimeDays.nullable().exactOptional()
+});
+
+/**
  * Create a Workspace (ADR 0043)
  */
 export const zSiteCreateWorkspaceInput = z.strictObject({
@@ -2816,7 +2830,7 @@ export const zSiteInvitableRole = z.enum(['admin', 'member']);
  * Invite an email address to the workspace
  */
 export const zSiteCreateInvitationInput = z.strictObject({
-  email: zEmailAddress,
+  email: z.string().max(320),
   role: zSiteInvitableRole
 });
 
@@ -5547,15 +5561,6 @@ export const zSiteControlGroupResource = z.object({
   share: zControlGroupShare,
   startedAt: zTimestamp.nullable(),
   revision: zRevision
-});
-
-/**
- * Mint a Personal token of the caller's own
- */
-export const zSiteCreatePersonalTokenInput = z.strictObject({
-  name: zName,
-  scopes: z.array(zPersonalScope),
-  expiresAt: zTimestamp.nullable().exactOptional()
 });
 
 /**
