@@ -8,6 +8,7 @@ import {
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
   handleSiteSendingDomainsList,
+  handleSiteTemplatesGet,
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
@@ -143,6 +144,10 @@ function serve(
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
     handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
+    // A Template is copied as it is stored when it is picked (ADR 0003).
+    handleSiteTemplatesGet(({ params }) =>
+      HttpResponse.json(templates.find((tpl) => tpl.id === params.id)),
+    ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
   )

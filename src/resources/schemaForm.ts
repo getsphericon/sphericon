@@ -126,12 +126,3 @@ function focusFirstInvalid(
     .at(0)
     ?.focus()
 }
-
-// localDateTime reads a contract Timestamp from a `datetime-local` input, whose time is the
-// browser's own: a blank input is an empty value the field's own rules judge.
-export function localDateTime<TOutput>(field: z.ZodType<TOutput, string>) {
-  return z
-    .string()
-    .transform((value) => (value === '' ? value : new Date(value).toISOString()))
-    .pipe(field)
-}
