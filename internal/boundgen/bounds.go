@@ -25,6 +25,7 @@ const (
 	workspaceOwner     = "Workspace"
 	contactImportOwner = "ContactImport"
 	emailAddress       = "EmailAddress"
+	email              = "email"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -44,8 +45,9 @@ var Bounds = []Bound{
 		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/validation"},
 	},
 	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
-	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: "email"},
-	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: "email"},
+	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: email},
+	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: email},
+	{Name: emailAddress, Spec: site, Schema: "SiteCreateInvitationInput", Property: email},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
 		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},
@@ -418,8 +420,12 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
 	{Spec: site, Operation: "SiteAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: site, Operation: "SiteSegmentContacts_list", Parameter: limit, Doc: "is the size of a page of a Segment's Contacts a read returns."},
-	{Spec: site, Operation: "SiteContacts_lookup", Parameter: "email", Doc: "is the address a read looks a Contact up by."},
-	{Spec: site, Operation: "SiteContacts_erase", Parameter: "email", Doc: "is the address an erasure finds its Contact by; it writes no address."},
+	{
+		Spec: site, Schema: "PersonalTokenLifetimeDays",
+		Doc: "is how many days a Personal token lasts, a number the module turns into its expiry and never stores.",
+	},
+	{Spec: site, Operation: "SiteContacts_lookup", Parameter: email, Doc: "is the address a read looks a Contact up by."},
+	{Spec: site, Operation: "SiteContacts_erase", Parameter: email, Doc: "is the address an erasure finds its Contact by; it writes no address."},
 	{Spec: service, Parameter: "UsagePeriodQuery", Doc: "is the period a read of the usage covers."},
 	{Spec: service, Operation: "ServiceTrackingHostFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
 	{Spec: service, Operation: "ServiceUserFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},

@@ -1,5 +1,7 @@
 import {
   Checkbox,
+  MultiSelect,
+  NativeSelect,
   NumberInput,
   Radio,
   Select,
@@ -10,6 +12,8 @@ import {
 } from '@mantine/core'
 import type {
   CheckboxProps,
+  MultiSelectProps,
+  NativeSelectProps,
   NumberInputProps,
   PasswordInputProps,
   RadioGroupProps,
@@ -111,6 +115,35 @@ export function SelectField(props: Bound<SelectProps>) {
   const { field, error } = useBoundField<string | null>()
   return (
     <Select
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// A native select's value is one of its options, which the page gives as the field's own values.
+export function NativeSelectField(props: Bound<NativeSelectProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <NativeSelect
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+export function MultiSelectField(props: Bound<MultiSelectProps>) {
+  const { field, error } = useBoundField<string[]>()
+  return (
+    <MultiSelect
       {...props}
       name={field.name}
       value={field.state.value}

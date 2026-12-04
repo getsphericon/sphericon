@@ -5642,6 +5642,11 @@ export const PersonalScope = {
 export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
 
 /**
+ * How many days a Personal token lasts from its minting: 1 to 3650
+ */
+export type PersonalTokenLifetimeDays = number;
+
+/**
  * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
  */
 export type PostalAddress = {
@@ -9199,7 +9204,11 @@ export type SiteCreateContactInput = {
  * Invite an email address to the workspace
  */
 export type SiteCreateInvitationInput = {
-  email: EmailAddress;
+  /**
+   * The address to invite, as typed. The schema checks no format: the server trims and lowercases
+   * it, and refuses it (422) unless it is a single plain address.
+   */
+  email: string;
   role: SiteInvitableRole;
 };
 
@@ -9221,7 +9230,11 @@ export type SiteCreatePersonalTokenInput = {
    * Each one a scope the caller's Role may grant (`grantableScopes`)
    */
   scopes: Array<PersonalScope>;
-  expiresAt?: Timestamp | null;
+  /**
+   * How many days the token lasts from now, its expiry the server sets; null or absent, it never
+   * expires
+   */
+  lifetimeDays?: PersonalTokenLifetimeDays | null;
 };
 
 /**

@@ -651,7 +651,8 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
   await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
-  expect(consents).toEqual([{ wording: 'Text me offers', source: 'phone call', brand: 'Acme' }])
+  // The evidence goes as typed: the server trims it.
+  expect(consents).toEqual([{ wording: '  Text me offers  ', source: 'phone call', brand: 'Acme' }])
   expect(optOutRequests).toEqual([`POST /site/workspaces/101/contacts/${testId(9)}/sms-opt-outs`])
 })
 

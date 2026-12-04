@@ -24,7 +24,7 @@ import (
 func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	t.Helper()
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Email: siteapi.EmailAddress(email), Role: siteapi.SiteInvitableRoleAdmin},
+		&siteapi.SiteCreateInvitationInput{Email: email, Role: siteapi.SiteInvitableRoleAdmin},
 		siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	created := res

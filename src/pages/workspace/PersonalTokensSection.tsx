@@ -1,5 +1,4 @@
-import { Box, Button, EmptyState, Modal, Select, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Box, Button, EmptyState, Modal, Select, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -11,6 +10,9 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   sitePersonalTokensCreateMutation,
   sitePersonalTokensDeleteMutation,
@@ -21,22 +23,16 @@ import type {
   SiteCreatePersonalTokenInput,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { zSiteCreatePersonalTokenInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { daysFromNow } from '../../utils/datetime.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePicker } from './ScopePicker.tsx'
 
-// The lifetimes the mint form offers, in days; 'never' mints a token without an expiry.
-const LIFETIMES = ['never', '30', '90', '365'] as const
-type Lifetime = (typeof LIFETIMES)[number]
-
-// expiryOf is the expiry a lifetime gives a token minted now, or null for none.
-function expiryOf(lifetime: Lifetime): string | null {
-  return lifetime === 'never' ? null : daysFromNow(Number(lifetime))
-}
+// The lifetimes the mint form offers, in days; null mints a token that never expires.
+const LIFETIMES = [null, 30, 90, 365] as const
 
 // PersonalTokensTable lists the tokens; the section's boundary shows the load and its failure.
 function PersonalTokensTable({
@@ -106,9 +102,94 @@ function PersonalTokensTable({
   )
 }
 
+const blankPersonalToken: SiteCreatePersonalTokenInput = {
+  name: '',
+  scopes: [],
+  lifetimeDays: null,
+}
+
+// PersonalTokenCreate mints a token of the caller's own with the values as chosen: the server
+// trims the name and sets the expiry the lifetime gives (ADR 0206). It offers only the scopes the
+// server says the caller's Role may grant.
+function PersonalTokenCreate({
+  workspaceId,
+  onCreated,
+}: {
+  workspaceId: string
+  onCreated: (secret: string) => void
+}) {
+  const { t } = useTranslation()
+  const grantable = useQuery(sitePersonalTokensGrantableScopesOptions({ path: { workspaceId } }))
+  const form = useAppForm({
+    defaultValues: blankPersonalToken,
+    validators: { onChange: zSiteCreatePersonalTokenInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: sitePersonalTokensCreateMutation(),
+    errorTitle: t(($) => $.settings.personalTokens.createError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (data) => onCreated(data.token),
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SiteCreatePersonalTokenInput) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.settings.personalTokens.nameLabel)}
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <form.Field name="lifetimeDays">
+          {(field) => (
+            // Mantine's Select holds strings: an option's value is its lifetime written out, and
+            // 'never' is the null the contract takes for a token without an expiry.
+            <Select
+              label={t(($) => $.settings.personalTokens.expires)}
+              allowDeselect={false}
+              data={LIFETIMES.map((days) => ({
+                value: String(days ?? 'never'),
+                label:
+                  days === null
+                    ? t(($) => $.settings.personalTokens.never)
+                    : t(($) => $.settings.personalTokens.inDays, { count: days }),
+              }))}
+              value={String(field.state.value ?? 'never')}
+              onChange={(value) =>
+                field.handleChange(LIFETIMES.find((days) => String(days) === value) ?? null)
+              }
+            />
+          )}
+        </form.Field>
+        {grantable.isLoading ? <TableSkeleton /> : null}
+        <form.Field name="scopes">
+          {(field) => (
+            <ScopePicker
+              label={t(($) => $.settings.personalTokens.scopes)}
+              options={grantable.data ?? []}
+              value={field.state.value}
+              onChange={field.handleChange}
+            />
+          )}
+        </form.Field>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.settings.personalTokens.create)}
+        </Button>
+      </Stack>
+    </SaveForm>
+  )
+}
+
 // PersonalTokensSection lists the Personal tokens the caller may see (their own, or everyone's with
-// members:manage, which the server decides) and mints one of the caller's own (ADR 0061). The mint
-// form offers only the scopes the server says the caller's Role may grant.
+// members:manage, which the server decides) and mints one of the caller's own (ADR 0061).
 export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
@@ -118,26 +199,6 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
     close()
     setNewSecret(null)
   }
-
-  const grantable = useQuery({
-    ...sitePersonalTokensGrantableScopesOptions({ path: { workspaceId } }),
-    enabled: createOpened,
-  })
-
-  const form = useForm<
-    Pick<SiteCreatePersonalTokenInput, 'name' | 'scopes'> & { lifetime: Lifetime }
-  >({
-    initialValues: { name: '', scopes: [], lifetime: 'never' },
-  })
-
-  const createMutation = useResourceMutation({
-    mutation: sitePersonalTokensCreateMutation(),
-    errorTitle: t(($) => $.settings.personalTokens.createError),
-    onDone: (data) => {
-      setNewSecret(data.token)
-      form.reset()
-    },
-  })
 
   const revoke = useDeleteResource({
     mutation: sitePersonalTokensDeleteMutation(),
@@ -176,55 +237,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
             value={newSecret}
           />
         ) : (
-          <form
-            onSubmit={form.onSubmit((values) =>
-              createMutation.mutate({
-                path: { workspaceId },
-                body: {
-                  name: values.name.trim(),
-                  scopes: values.scopes,
-                  expiresAt: expiryOf(values.lifetime),
-                },
-              }),
-            )}
-          >
-            <Stack>
-              <TextInput
-                label={t(($) => $.settings.personalTokens.nameLabel)}
-                required
-                data-autofocus
-                {...form.getInputProps('name')}
-              />
-              <Select
-                label={t(($) => $.settings.personalTokens.expires)}
-                allowDeselect={false}
-                data={LIFETIMES.map((lifetime) => ({
-                  value: lifetime,
-                  label:
-                    lifetime === 'never'
-                      ? t(($) => $.settings.personalTokens.never)
-                      : t(($) => $.settings.personalTokens.inDays, { count: Number(lifetime) }),
-                }))}
-                value={form.values.lifetime}
-                onChange={(value) =>
-                  form.setFieldValue(
-                    'lifetime',
-                    LIFETIMES.find((lifetime) => lifetime === value) ?? 'never',
-                  )
-                }
-              />
-              {grantable.isLoading ? <TableSkeleton /> : null}
-              <ScopePicker
-                label={t(($) => $.settings.personalTokens.scopes)}
-                options={grantable.data ?? []}
-                value={form.values.scopes}
-                onChange={(scopes) => form.setFieldValue('scopes', scopes)}
-              />
-              <Button type="submit" loading={createMutation.isPending}>
-                {t(($) => $.settings.personalTokens.create)}
-              </Button>
-            </Stack>
-          </form>
+          <PersonalTokenCreate workspaceId={workspaceId} onCreated={setNewSecret} />
         )}
       </Modal>
     </Box>

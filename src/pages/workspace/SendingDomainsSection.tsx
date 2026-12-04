@@ -1,5 +1,4 @@
-import { Box, EmptyState, Button, Group, Menu, Modal, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Box, EmptyState, Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconListDetails, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -12,22 +11,25 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSendingDomainsCreateMutation,
   siteSendingDomainsDeleteMutation,
   siteSendingDomainsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SendingDomainResource } from '../../generated/site/types.gen.ts'
+import type {
+  CreateSendingDomainInput,
+  SendingDomainResource,
+} from '../../generated/site/types.gen.ts'
+import { zCreateSendingDomainInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
-
-interface DomainFormValues {
-  domain: string
-}
 
 // SendingDomainsTable lists the domains with the records of the one opened; the section's boundary
 // shows the load and its failure. A deleted domain is not listed.
@@ -132,19 +134,6 @@ export function SendingDomainsSection({
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
   const [recordsId, setRecordsId] = useState<string | null>(null)
 
-  const form = useForm<DomainFormValues>({ initialValues: { domain: '' } })
-
-  const createMutation = useResourceMutation({
-    mutation: siteSendingDomainsCreateMutation(),
-    successMessage: t(($) => $.settings.sendingDomains.saved),
-    errorTitle: t(($) => $.settings.sendingDomains.createError),
-    onDone: (created) => {
-      form.reset()
-      closeAdd()
-      setRecordsId(created.id)
-    },
-  })
-
   const verifyMutation = useVerifySendingDomain()
 
   // A deleted domain is never restored: the person types the domain to confirm.
@@ -190,28 +179,62 @@ export function SendingDomainsSection({
         onClose={closeAdd}
         title={t(($) => $.settings.sendingDomains.create)}
       >
-        <form
-          onSubmit={form.onSubmit((values) =>
-            createMutation.mutate({
-              path: { workspaceId },
-              body: { domain: values.domain.trim() },
-            }),
-          )}
-        >
-          <Stack>
-            <TextInput
-              label={t(($) => $.settings.sendingDomains.domainLabel)}
-              placeholder="mail.example.com"
-              required
-              data-autofocus
-              {...form.getInputProps('domain')}
-            />
-            <Button type="submit" loading={createMutation.isPending}>
-              {t(($) => $.settings.sendingDomains.create)}
-            </Button>
-          </Stack>
-        </form>
+        <SendingDomainAdd
+          workspaceId={workspaceId}
+          onCreated={(created) => {
+            closeAdd()
+            setRecordsId(created.id)
+          }}
+        />
       </Modal>
     </Box>
+  )
+}
+
+// SendingDomainAdd adds a domain, sent as typed: the server trims and canonicalizes it (ADR 0206).
+// The records to publish open once it is added.
+function SendingDomainAdd({
+  workspaceId,
+  onCreated,
+}: {
+  workspaceId: string
+  onCreated: (created: SendingDomainResource) => void
+}) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: { domain: '' },
+    validators: { onChange: zCreateSendingDomainInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteSendingDomainsCreateMutation(),
+    successMessage: t(($) => $.settings.sendingDomains.saved),
+    errorTitle: t(($) => $.settings.sendingDomains.createError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: onCreated,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: CreateSendingDomainInput) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="domain">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.settings.sendingDomains.domainLabel)}
+              placeholder="mail.example.com"
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.settings.sendingDomains.create)}
+        </Button>
+      </Stack>
+    </SaveForm>
   )
 }

@@ -1,5 +1,4 @@
-import { EmptyState, Button, Group, Menu, Modal, Select, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { EmptyState, Button, Group, Menu, Modal, Stack } from '@mantine/core'
 import { IconBan } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -10,6 +9,9 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteInvitationsCreateMutation,
   siteInvitationsDeleteMutation,
@@ -19,7 +21,7 @@ import type {
   SiteCreateInvitationInput,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
-import { zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
+import { zSiteCreateInvitationInput, zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -28,6 +30,8 @@ import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 
 const INVITABLE_ROLES = zSiteInvitableRole.options
+
+const blankInvitation: SiteCreateInvitationInput = { email: '', role: 'member' }
 
 export function InviteMemberModal({
   workspaceId,
@@ -38,18 +42,6 @@ export function InviteMemberModal({
 }) {
   const { t } = useTranslation()
   const [inviteUrl, setInviteUrl] = useState<string | null>(null)
-  const form = useForm<SiteCreateInvitationInput>({
-    initialValues: { email: '', role: 'member' },
-  })
-
-  const inviteMutation = useResourceMutation({
-    mutation: siteInvitationsCreateMutation(),
-    errorTitle: t(($) => $.settings.members.inviteError),
-    onDone: (data) => {
-      setInviteUrl(data.inviteUrl)
-      form.reset()
-    },
-  })
 
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.members.invite)}>
@@ -60,35 +52,64 @@ export function InviteMemberModal({
           copySize="compact-sm"
         />
       ) : (
-        <form
-          onSubmit={form.onSubmit((values) =>
-            inviteMutation.mutate({
-              path: { workspaceId },
-              body: { email: values.email.trim(), role: values.role },
-            }),
-          )}
-        >
-          <Stack>
-            <TextInput
+        <InviteForm workspaceId={workspaceId} onInvited={setInviteUrl} />
+      )}
+    </Modal>
+  )
+}
+
+// InviteForm sends the address as typed: the server trims it and judges it (ADR 0206).
+function InviteForm({
+  workspaceId,
+  onInvited,
+}: {
+  workspaceId: string
+  onInvited: (inviteUrl: string) => void
+}) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: blankInvitation,
+    validators: { onChange: zSiteCreateInvitationInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteInvitationsCreateMutation(),
+    errorTitle: t(($) => $.settings.members.inviteError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (data) => onInvited(data.inviteUrl),
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SiteCreateInvitationInput) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
               label={t(($) => $.settings.members.emailLabel)}
               type="email"
-              required
+              withAsterisk
               data-autofocus
-              {...form.getInputProps('email')}
             />
-            <Select
+          )}
+        </form.AppField>
+        <form.AppField name="role">
+          {(field) => (
+            <field.SelectField
               label={t(($) => $.settings.members.roleLabel)}
               allowDeselect={false}
               data={INVITABLE_ROLES}
-              {...form.getInputProps('role')}
             />
-            <Button type="submit" loading={inviteMutation.isPending}>
-              {t(($) => $.settings.members.invite)}
-            </Button>
-          </Stack>
-        </form>
-      )}
-    </Modal>
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.settings.members.invite)}
+        </Button>
+      </Stack>
+    </SaveForm>
   )
 }
 

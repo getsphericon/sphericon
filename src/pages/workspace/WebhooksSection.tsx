@@ -6,13 +6,10 @@ import {
   Group,
   Menu,
   Modal,
-  MultiSelect,
   Select,
   Stack,
   Text,
-  TextInput,
 } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -28,6 +25,9 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteWebhooksCreateMutation,
   siteWebhooksDeleteMutation,
@@ -44,6 +44,7 @@ import type {
   WebhookFailure,
   WebhookTestResult,
 } from '../../generated/site/types.gen.ts'
+import { zCreateWebhookInput } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -342,22 +343,8 @@ export function WebhooksSection({
   closeCreate: () => void
 }) {
   const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
   const [testingId, setTestingId] = useState<string | null>(null)
   const confirm = useConfirmation()
-
-  const form = useForm<Required<Pick<CreateWebhookInput, 'url' | 'eventTypes'>>>({
-    initialValues: { url: '', eventTypes: [] },
-  })
-
-  const createMutation = useResourceMutation({
-    mutation: siteWebhooksCreateMutation(),
-    errorTitle: t(($) => $.settings.webhooks.createError),
-    onDone: () => {
-      form.reset()
-      closeCreate()
-    },
-  })
 
   const updateMutation = useResourceMutation({
     mutation: siteWebhooksUpdateMutation(),
@@ -418,36 +405,65 @@ export function WebhooksSection({
         onClose={closeCreate}
         title={t(($) => $.settings.webhooks.create)}
       >
-        <form
-          onSubmit={form.onSubmit((values) =>
-            createMutation.mutate({
-              path: { workspaceId },
-              body: { url: values.url.trim(), eventTypes: values.eventTypes },
-            }),
-          )}
-        >
-          <Stack>
-            <TextInput
+        <WebhookCreate workspaceId={workspaceId} onDone={closeCreate} />
+      </Modal>
+      <TestEventModal workspaceId={workspaceId} id={testingId} onClose={() => setTestingId(null)} />
+    </Stack>
+  )
+}
+
+// The form always names its events (none is every customer event); a new endpoint starts enabled.
+const webhookCreate = zCreateWebhookInput.pick({ url: true, eventTypes: true }).required()
+type WebhookValues = Required<Pick<CreateWebhookInput, 'url' | 'eventTypes'>>
+const blankWebhook: WebhookValues = { url: '', eventTypes: [] }
+
+// WebhookCreate adds an endpoint, its URL sent as typed: the server trims it (ADR 0206).
+function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
+  const { t } = useTranslation()
+  const labelOf = useEventActionLabel()
+  const form = useAppForm({
+    defaultValues: blankWebhook,
+    validators: { onChange: webhookCreate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteWebhooksCreateMutation(),
+    errorTitle: t(($) => $.settings.webhooks.createError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: WebhookValues) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="url">
+          {(field) => (
+            <field.TextField
               label={t(($) => $.settings.webhooks.urlLabel)}
               placeholder="https://example.com/hook"
-              required
+              withAsterisk
               data-autofocus
-              {...form.getInputProps('url')}
             />
-            <MultiSelect
+          )}
+        </form.AppField>
+        <form.AppField name="eventTypes">
+          {(field) => (
+            <field.MultiSelectField
               label={t(($) => $.settings.webhooks.eventsLabel)}
               description={t(($) => $.settings.webhooks.eventsHint)}
               data={EVENT_OPTIONS.map((name) => ({ value: name, label: labelOf(name) }))}
               renderOption={({ option }) => <EventActionOption action={option.value} />}
-              {...form.getInputProps('eventTypes')}
             />
-            <Button type="submit" loading={createMutation.isPending}>
-              {t(($) => $.settings.webhooks.create)}
-            </Button>
-          </Stack>
-        </form>
-      </Modal>
-      <TestEventModal workspaceId={workspaceId} id={testingId} onClose={() => setTestingId(null)} />
-    </Stack>
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.settings.webhooks.create)}
+        </Button>
+      </Stack>
+    </SaveForm>
   )
 }

@@ -20218,6 +20218,13 @@
         ],
         "description": "The scopes a User may give a credential of their own: a Connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,\nso it is declared here and not with the external vocabulary."
       },
+      "PersonalTokenLifetimeDays": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 3650,
+        "description": "How many days a Personal token lasts from its minting: 1 to 3650"
+      },
       "PostalAddress": {
         "type": "object",
         "required": ["country", "line1"],
@@ -25618,7 +25625,9 @@
         "required": ["email", "role"],
         "properties": {
           "email": {
-            "$ref": "#/components/schemas/EmailAddress"
+            "type": "string",
+            "maxLength": 320,
+            "description": "The address to invite, as typed. The schema checks no format: the server trims and lowercases\nit, and refuses it (422) unless it is a single plain address."
           },
           "role": {
             "$ref": "#/components/schemas/SiteInvitableRole"
@@ -25654,14 +25663,15 @@
             },
             "description": "Each one a scope the caller's Role may grant (`grantableScopes`)"
           },
-          "expiresAt": {
-            "type": "string",
+          "lifetimeDays": {
+            "type": "integer",
             "allOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/PersonalTokenLifetimeDays"
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "description": "How many days the token lasts from now, its expiry the server sets; null or absent, it never\nexpires"
           }
         },
         "description": "Mint a Personal token of the caller's own",

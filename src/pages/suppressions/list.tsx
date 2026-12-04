@@ -1,19 +1,7 @@
-import {
-  EmptyState,
-  Badge,
-  Button,
-  Group,
-  Menu,
-  Modal,
-  NativeSelect,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-} from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { EmptyState, Badge, Button, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLockOpen } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useDeferredValue } from 'react'
@@ -29,6 +17,9 @@ import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSuppressionsCreateMutation,
   siteSuppressionsDeleteMutation,
@@ -39,6 +30,7 @@ import type {
   SuppressionChannel,
   SuppressionReason,
 } from '../../generated/site/types.gen.ts'
+import { zSiteCreateSuppressionInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -273,20 +265,6 @@ export function SuppressionsListPage() {
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'suppressions:manage')
 
-  const form = useForm<Required<Pick<SiteCreateSuppressionInput, 'channel' | 'destination'>>>({
-    initialValues: { channel: 'email', destination: '' },
-  })
-
-  const createMutation = useResourceMutation({
-    mutation: siteSuppressionsCreateMutation(),
-    errorTitle: t(($) => $.suppressions.createError),
-    onDone: () => {
-      form.reset()
-      closeCreate()
-      setPage(1) // newest is first (id desc), so jump to page 1 to show it
-    },
-  })
-
   const onLift = useDeleteResource({
     mutation: siteSuppressionsDeleteMutation(),
     workspaceId,
@@ -295,13 +273,6 @@ export function SuppressionsListPage() {
     consequence: t(($) => $.suppressions.liftConfirmDescription),
     confirmLabel: t(($) => $.suppressions.lift),
   })
-
-  // One option per Channel, in the order a person reads them.
-  const channelLabels: Record<SuppressionChannel, string> = {
-    email: t(($) => $.suppressions.channelEmail),
-    telegram: t(($) => $.suppressions.channelTelegram),
-    sms: t(($) => $.suppressions.channelSms),
-  }
 
   return (
     <Stack flex={1}>
@@ -358,35 +329,79 @@ export function SuppressionsListPage() {
         />
       </QueryBoundary>
       <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.suppressions.create)}>
-        <form
-          onSubmit={form.onSubmit((values) =>
-            createMutation.mutate({
-              path: { workspaceId },
-              body: { channel: values.channel, destination: values.destination.trim() },
-            }),
-          )}
-        >
-          <Stack>
-            <NativeSelect
-              label={t(($) => $.suppressions.channelLabel)}
-              data={Object.entries(channelLabels).map(([value, label]) => ({ value, label }))}
-              {...form.getInputProps('channel')}
-            />
-            <TextInput
-              label={destinationField[form.values.channel].label(t)}
-              description={destinationField[form.values.channel].hint(t)}
-              placeholder={destinationField[form.values.channel].placeholder}
-              type={destinationField[form.values.channel].type}
-              required
-              data-autofocus
-              {...form.getInputProps('destination')}
-            />
-            <Button type="submit" loading={createMutation.isPending}>
-              {t(($) => $.suppressions.create)}
-            </Button>
-          </Stack>
-        </form>
+        <SuppressionCreate
+          workspaceId={workspaceId}
+          onDone={() => {
+            closeCreate()
+            setPage(1) // newest is first (id desc), so jump to page 1 to show it
+          }}
+        />
       </Modal>
     </Stack>
+  )
+}
+
+// The form always names its Channel, which the contract defaults to email when left out.
+const suppressionCreate = zSiteCreateSuppressionInput.required({ channel: true })
+type SuppressionValues = Required<SiteCreateSuppressionInput>
+const blankSuppression: SuppressionValues = { channel: 'email', destination: '' }
+
+// SuppressionCreate suppresses a destination on a Channel, sent as typed: the server trims it,
+// and validates an address or normalizes a phone number (ADR 0206).
+function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: blankSuppression,
+    validators: { onChange: suppressionCreate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteSuppressionsCreateMutation(),
+    errorTitle: t(($) => $.suppressions.createError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SuppressionValues) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+  const channel = useSelector(form.store, (state) => state.values.channel)
+  const destination = destinationField[channel]
+
+  // One option per Channel, in the order a person reads them.
+  const channelLabels: Record<SuppressionChannel, string> = {
+    email: t(($) => $.suppressions.channelEmail),
+    telegram: t(($) => $.suppressions.channelTelegram),
+    sms: t(($) => $.suppressions.channelSms),
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="channel">
+          {(field) => (
+            <field.NativeSelectField
+              label={t(($) => $.suppressions.channelLabel)}
+              data={Object.entries(channelLabels).map(([value, label]) => ({ value, label }))}
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="destination">
+          {(field) => (
+            <field.TextField
+              label={destination.label(t)}
+              description={destination.hint(t)}
+              placeholder={destination.placeholder}
+              type={destination.type}
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.suppressions.create)}
+        </Button>
+      </Stack>
+    </SaveForm>
   )
 }

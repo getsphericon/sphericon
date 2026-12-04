@@ -65,7 +65,8 @@ test('adds a domain', async () => {
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Add domain' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ domain: 'acme.com' }])
+  // The domain goes as typed: the server trims it.
+  await expect.poll(() => bodies).toEqual([{ domain: ' acme.com ' }])
 })
 
 test('verifies a pending domain', async () => {

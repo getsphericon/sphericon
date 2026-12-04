@@ -40,7 +40,8 @@ test('a User with no workspace creates one by name and lands in it', async () =>
   await screen.getByLabelText(/^Workspace name/).fill('  Brand  ')
   await screen.getByRole('button', { name: 'Create workspace' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Brand' }])
+  // The name goes as typed: the server trims it.
+  await expect.poll(() => bodies).toEqual([{ name: '  Brand  ' }])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(overviewRoute, { workspaceId: 'NewWs001' }).initialPath)

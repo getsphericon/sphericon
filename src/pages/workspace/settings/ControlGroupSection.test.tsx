@@ -80,7 +80,7 @@ test('revenue:configure turns the control group on at the share it chooses', asy
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click()
 
-  await expect.poll(() => sent).toEqual([{ revision: 4, enabled: true, share: 10 }])
+  await expect.poll(() => sent).toEqual([{ enabled: true, share: 10 }])
 })
 
 test('every member reads the report of each period, and a member changes nothing', async () => {

@@ -3,6 +3,8 @@ import { createFormHook } from '@tanstack/react-form'
 import {
   CheckboxField,
   DateField,
+  MultiSelectField,
+  NativeSelectField,
   NumberField,
   OneTimeCodeField,
   PasswordField,
@@ -29,6 +31,8 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     OneTimeCodeField,
     RadioGroupField,
     SelectField,
+    NativeSelectField,
+    MultiSelectField,
     TagsField,
     DateField,
     NumberField,

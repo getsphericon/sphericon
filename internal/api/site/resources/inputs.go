@@ -105,6 +105,7 @@ import (
 // goverter:extend currencyCodePtrIn
 // goverter:extend attributionWindowDaysPtrIn
 // goverter:extend controlGroupSharePtrIn
+// goverter:extend personalTokenLifetimeDaysPtrIn
 // goverter:extend nilCountryIn
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
@@ -536,7 +537,10 @@ func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int                      { retur
 func currencyCodePtrIn(o siteapi.OptCurrencyCode) *string                { return (*string)(o.Ptr()) }
 func attributionWindowDaysPtrIn(o siteapi.OptAttributionWindowDays) *int { return intPtr(o) }
 func controlGroupSharePtrIn(o siteapi.OptControlGroupShare) *int         { return intPtr(o) }
-func int32ToInt(v int32) int                                             { return int(v) }
+func personalTokenLifetimeDaysPtrIn(o siteapi.OptNilPersonalTokenLifetimeDays) *int {
+	return intPtr(o)
+}
+func int32ToInt(v int32) int { return int(v) }
 
 // listPtrIn is a list an update replaces: an omitted list (nil) keeps the stored one.
 func listPtrIn(list []string) *[]string {

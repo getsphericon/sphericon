@@ -15,7 +15,7 @@ const (
 )
 
 // EmailAddress is a stored email address.
-// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email.
+// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email, site SiteCreateInvitationInput.email.
 const (
 	EmailAddressMaxLength = 320
 )

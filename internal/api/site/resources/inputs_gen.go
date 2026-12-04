@@ -829,7 +829,7 @@ func (c *InputsImpl) InvitableRole(source site.SiteInvitableRole) invitation.Rol
 func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) invitations.InviteInput {
 	var invitationsInviteInput invitations.InviteInput
 	if source != nil {
-		invitationsInviteInput.Email = string((*source).Email)
+		invitationsInviteInput.Email = (*source).Email
 		invitationsInviteInput.Role = c.InvitableRole((*source).Role)
 		// invitationsInviteInput.InvitedBy: ignore
 	}
@@ -1039,7 +1039,7 @@ func (c *InputsImpl) PersonalTokenCreate(source *site.SiteCreatePersonalTokenInp
 				apitokensPersonalInput.Scopes[i] = c.PersonalScope((*source).Scopes[i])
 			}
 		}
-		apitokensPersonalInput.ExpiresAt = timestampPtrIn((*source).ExpiresAt)
+		apitokensPersonalInput.LifetimeDays = personalTokenLifetimeDaysPtrIn((*source).LifetimeDays)
 	}
 	return apitokensPersonalInput
 }
