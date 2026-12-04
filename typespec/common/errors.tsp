@@ -79,7 +79,7 @@ model ProblemDetails {
   /** A URI reference that identifies the specific occurrence */
   instance?: string;
 
-  /** Validation errors grouped by field */
+  /** Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`) */
   errors?: ValidationErrors;
 
   /** Form-level validation error */

@@ -85,7 +85,7 @@ test('a refusal of a window day shows under that day', async () => {
     handleSiteWorkspacesReplaceSendingRules(() =>
       problem(422, {
         title: 'Unprocessable',
-        errors: { 'sendingWindows.0.hours.0.endMinute': ['Close after it opens.'] },
+        errors: { 'sendingWindows[0].hours[0].endMinute': ['Close after it opens.'] },
       }),
     ),
   )

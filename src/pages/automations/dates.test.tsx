@@ -302,7 +302,7 @@ test('a refusal of two nodes shows each its own error, on its node and in its pr
         detail: 'The request is not valid.',
         errors: {
           'trigger.localTime': [triggerError],
-          'steps.steps.1.until.offsetDays': [waitError],
+          'steps.steps[1].until.offsetDays': [waitError],
         },
       }),
     ),

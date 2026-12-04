@@ -3,6 +3,7 @@ package validation
 import (
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -131,11 +132,18 @@ func cmpLabel(own, fallback i18n.ID) i18n.ID {
 // parent's label.
 func Nested(parent, key string) string { return parent + "." + key }
 
+// Index is the name a refusal of the i-th item of the list field parent is reported under, the
+// index in brackets ("sendingWindows[0]", ADR 0206): the answer lists it as a field of its own, and
+// a person is shown the parent's label.
+func Index(parent string, i int) string { return parent + "[" + strconv.Itoa(i) + "]" }
+
 // parentOf is the request field a refusal reported under name belongs to: name itself, or the
-// parent of a Nested name.
+// parent of a Nested or an Index name.
 func parentOf(name string) string {
-	parent, _, _ := strings.Cut(name, ".")
-	return parent
+	if end := strings.IndexAny(name, ".["); end >= 0 {
+		return name[:end]
+	}
+	return name
 }
 
 // joinWords lists words the English way, "a, b and c" (English is the only locale).

@@ -87,9 +87,9 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 		edit func(until map[string]any)
 		path string
 	}{
-		{"an unknown field", func(until map[string]any) { until["offsetDays"] = 3 }, "steps.steps.0.until.offsetDays"},
-		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "9:00" }, "steps.steps.0.until.localTime"},
-		{"a day that is no weekday", func(until map[string]any) { until["weekdays"] = []any{"funday"} }, "steps.steps.0.until.weekdays.0"},
+		{"an unknown field", func(until map[string]any) { until["offsetDays"] = 3 }, "steps.steps[0].until.offsetDays"},
+		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "9:00" }, "steps.steps[0].until.localTime"},
+		{"a day that is no weekday", func(until map[string]any) { until["weekdays"] = []any{"funday"} }, "steps.steps[0].until.weekdays[0]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)

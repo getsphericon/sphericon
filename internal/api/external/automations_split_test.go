@@ -103,10 +103,10 @@ func TestExternalAutomationRefusesASplitsWeights(t *testing.T) {
 // them the request is refused (400), naming the property.
 func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) {
 	cases := map[string]struct{ paths, property string }{
-		"a weight of 0":    {splitPath(100) + "," + splitPath(0), "steps.steps.0.paths.1.weight"},
-		"a negative share": {splitPath(101) + "," + splitPath(-1), "steps.steps.0.paths.1.weight"},
-		"a single path":    {splitPath(100), "steps.steps.0.paths"},
-		"eleven paths":     {strings.Repeat(splitPath(9)+",", 10) + splitPath(10), "steps.steps.0.paths"},
+		"a weight of 0":    {splitPath(100) + "," + splitPath(0), "steps.steps[0].paths[1].weight"},
+		"a negative share": {splitPath(101) + "," + splitPath(-1), "steps.steps[0].paths[1].weight"},
+		"a single path":    {splitPath(100), "steps.steps[0].paths"},
+		"eleven paths":     {strings.Repeat(splitPath(9)+",", 10) + splitPath(10), "steps.steps[0].paths"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -66,10 +66,10 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 	}{
 		{"in an exit", func(body, filter map[string]any) {
 			body["exitEvents"] = []any{map[string]any{"action": "order.closed", "filter": filter}}
-		}, "exitEvents.0.filter.entries.1.entries.0"},
+		}, "exitEvents[0].filter.entries[1].entries[0]"},
 		{"in the goal", func(body, filter map[string]any) {
 			body["goalEvent"] = map[string]any{"action": "order.closed", "filter": filter}
-		}, "goalEvent.filter.entries.1.entries.0"},
+		}, "goalEvent.filter.entries[1].entries[0]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -113,5 +113,5 @@ func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{unknownProperty}, refused.Errors.Or(nil)["exitEvents.0.kind"])
+	assert.Equal(t, []string{unknownProperty}, refused.Errors.Or(nil)["exitEvents[0].kind"])
 }

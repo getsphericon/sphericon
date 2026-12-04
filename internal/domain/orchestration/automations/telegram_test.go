@@ -165,13 +165,13 @@ func TestATelegramStepRefusesItsBoundsAtTheirFields(t *testing.T) {
 			func(st *automationstep.Telegram) {
 				st.Buttons = make([]telegramrender.Button, bounds.TelegramButtonsMaxItems+1)
 			},
-			validation.ErrTooMany, "steps.steps.0.buttons",
+			validation.ErrTooMany, "steps.steps[0].buttons",
 		},
 		"a long unsubscribe label": {
 			func(st *automationstep.Telegram) {
 				st.UnsubscribeButton = strings.Repeat("x", bounds.TelegramUnsubscribeButtonMaxLength+1)
 			},
-			validation.ErrTooLong, "steps.steps.0.unsubscribeButton",
+			validation.ErrTooLong, "steps.steps[0].unsubscribeButton",
 		},
 	}
 	for name, c := range cases {

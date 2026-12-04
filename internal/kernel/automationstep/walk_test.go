@@ -251,14 +251,14 @@ func TestLocationsNameEachStepByItsPlaceInTheDocument(t *testing.T) {
 	locations := automationstep.Locations(steps)
 
 	assert.Equal(t, map[automationstep.ID]string{
-		steptest.ID("first"):  "steps.0",
-		steptest.ID("branch"): "steps.1",
-		steptest.ID("a"):      "steps.1.paths.0.steps.0",
-		steptest.ID("b"):      "steps.1.paths.1.steps.0",
-		steptest.ID("c"):      "steps.1.paths.1.steps.1",
-		steptest.ID("d"):      "steps.1.otherwise.steps.0",
-		steptest.ID("e"):      "steps.1.unknown.steps.0",
-		steptest.ID("split"):  "steps.2",
-		steptest.ID("f"):      "steps.2.paths.1.steps.0",
+		steptest.ID("first"):  "steps[0]",
+		steptest.ID("branch"): "steps[1]",
+		steptest.ID("a"):      "steps[1].paths[0].steps[0]",
+		steptest.ID("b"):      "steps[1].paths[1].steps[0]",
+		steptest.ID("c"):      "steps[1].paths[1].steps[1]",
+		steptest.ID("d"):      "steps[1].otherwise.steps[0]",
+		steptest.ID("e"):      "steps[1].unknown.steps[0]",
+		steptest.ID("split"):  "steps[2]",
+		steptest.ID("f"):      "steps[2].paths[1].steps[0]",
 	}, locations)
 }

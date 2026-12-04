@@ -67,7 +67,7 @@ function placed(error: unknown) {
 }
 
 test('a refusal of a Step lands on the Step at its location', () => {
-  expect(placed(refusal({ 'steps.steps.1': ['heading level 9 is not allowed'] }))).toEqual([
+  expect(placed(refusal({ 'steps.steps[1]': ['heading level 9 is not allowed'] }))).toEqual([
     [stepId(12), 'heading level 9 is not allowed'],
   ])
 })
@@ -82,10 +82,10 @@ test("a refusal of the Trigger or of one of its fields lands on the Trigger's no
 })
 
 test('a refusal of a field inside a Step lands on that Step, and one inside a fork on the deepest Step', () => {
-  expect(placed(refusal({ 'steps.steps.2.until.offsetDays': ['must be at most 365'] }))).toEqual([
+  expect(placed(refusal({ 'steps.steps[2].until.offsetDays': ['must be at most 365'] }))).toEqual([
     [stepId(22), 'must be at most 365'],
   ])
-  expect(placed(refusal({ 'steps.steps.3.paths.0.steps.0.tag': ['too long'] }))).toEqual([
+  expect(placed(refusal({ 'steps.steps[3].paths[0].steps[0].tag': ['too long'] }))).toEqual([
     [stepId(32), 'too long'],
   ])
 })
@@ -95,7 +95,7 @@ test('a refusal of two nodes places each its own first message, in the order lis
     placed(
       refusal({
         'trigger.localTime': ['must match HH:MM', 'a second message'],
-        'steps.steps.2.until.offsetDays': ['must be at most 365'],
+        'steps.steps[2].until.offsetDays': ['must be at most 365'],
       }),
     ),
   ).toEqual([
@@ -109,5 +109,5 @@ test('a refusal that lists no field, or one no node holds, is placed on none', (
   expect(placed({ status: 422, detail: 'Refused' })).toBeNull()
   expect(placed(refusal({}))).toBeNull()
   expect(placed(refusal({ name: ['too long'] }))).toBeNull()
-  expect(placed(refusal({ 'steps.steps.1': ['refused'], name: ['too long'] }))).toBeNull()
+  expect(placed(refusal({ 'steps.steps[1]': ['refused'], name: ['too long'] }))).toBeNull()
 })
