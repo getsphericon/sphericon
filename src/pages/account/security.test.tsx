@@ -319,7 +319,7 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
   const { screen } = await renderPage()
 
   await expect
-    .element(screen.getByRole('button', { name: 'Verify with a passkey' }).first())
+    .element(screen.getByRole('button', { name: 'Verify with a passkey' }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Set up authenticator app' }))

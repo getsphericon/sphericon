@@ -71,9 +71,9 @@ async function editing(trigger: AutomationTrigger, steps: AutomationStep[]) {
   return { screen, saved: () => bodies }
 }
 
-// The input of the Select labelled `label` in the panel: its listbox has the label too.
+// The input of the Select labelled `label` in the panel, by its role: its listbox has the label too.
 function select(screen: Screen, region: string, label: string) {
-  return panelOf(screen, region).getByLabelText(label, { exact: true }).first()
+  return panelOf(screen, region).getByRole('combobox', { name: label, exact: true })
 }
 
 // Picks the option of the Select, once it is listed: a Custom field's, once the catalogue is read.
@@ -166,6 +166,7 @@ test('a birthday only repeats every year', async () => {
 test('a Wait until inserted on an edge stops the Save until its time is set, then is saved', async () => {
   const { screen, saved } = await editing(EVENT, [TAG])
 
+  // The insertion points have no name of their own: the first is before the Step.
   await screen.getByRole('button', { name: 'Add a step here' }).first().click()
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
   await save(screen)
@@ -204,7 +205,7 @@ test('a Wait until inserted on an edge stops the Save until its time is set, the
 test("a Wait until on a date is edited in the date Trigger's form", async () => {
   const { screen, saved } = await editing(EVENT, [])
 
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
+  await screen.getByRole('button', { name: 'Add a step here' }).click()
   await screen.getByRole('menuitem', { name: 'Wait until' }).click()
   const waitUntil = panelOf(screen, 'Wait until')
   await waitUntil.getByText('A date').click()
@@ -274,10 +275,7 @@ test('a version holding a date Trigger and Wait until Steps opens editable and s
   await expect
     .element(panelOf(screen, 'Wait until').getByLabelText('Local time'))
     .toHaveValue('09:00')
-  await screen
-    .getByRole('button', { name: /^Wait until/ })
-    .nth(1)
-    .click()
+  await screen.getByRole('button', { name: /^Wait until 08:00/ }).click()
   await expect
     .element(panelOf(screen, 'Wait until').getByLabelText('Local time'))
     .toHaveValue('08:00')

@@ -15,7 +15,8 @@ const status = (over: Partial<ProviderLimitStatusValue>): ProviderLimitStatusVal
 test('an unlimited window says so and shows no usage bar', async () => {
   const { screen } = await renderWithRouter(<ProviderLimitStatus status={status({})} />)
 
-  await expect.element(screen.getByText(/Unlimited/).first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Per second: Unlimited')).toBeInTheDocument()
+  await expect.element(screen.getByText('Per 24 h: Unlimited')).toBeInTheDocument()
   expect(screen.container.querySelector('[role="progressbar"]')).toBeNull()
 })
 

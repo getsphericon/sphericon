@@ -15,40 +15,24 @@ import { worker } from '../../test/worker.ts'
 import { ApiKeysSection } from './ApiKeysSection.tsx'
 
 test('creates a token and reveals the one-time secret', async () => {
-  let created = false
+  const token = {
+    id: testId(2),
+    name: 'CI',
+    prefix: 'newprefix',
+    scopes: ['contacts:read'],
+    createdAt: '2026-06-01T00:00:00Z',
+  }
+  let listed: (typeof token)[] = []
   worker.use(
     handleSiteTokensCreate(() => {
-      created = true
+      listed = [token]
       return HttpResponse.json(
-        {
-          token: 'omtk_newprefix_supersecret',
-          resource: {
-            id: testId(2),
-            name: 'CI',
-            prefix: 'newprefix',
-            scopes: ['contacts:read'],
-            createdAt: '2026-06-01T00:00:00Z',
-          },
-        },
+        { token: 'omtk_newprefix_supersecret', resource: token },
         { status: 201 },
       )
     }),
     // GET list: empty before creation, the created token after.
-    handleSiteTokensList(() =>
-      HttpResponse.json(
-        created
-          ? [
-              {
-                id: testId(2),
-                name: 'CI',
-                prefix: 'newprefix',
-                scopes: ['contacts:read'],
-                createdAt: '2026-06-01T00:00:00Z',
-              },
-            ]
-          : [],
-      ),
-    ),
+    handleSiteTokensList(() => HttpResponse.json(listed)),
   )
 
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
@@ -164,6 +148,6 @@ test('closing the modal drops the one-time secret', async () => {
   await dialog.getByRole('button', { name: 'Create token' }).click()
   await expect.element(screen.getByText('omtk_secret_value')).toBeInTheDocument()
 
-  await dialog.getByRole('button').first().click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
   await expect.element(screen.getByText('omtk_secret_value')).not.toBeInTheDocument()
 })

@@ -9,7 +9,12 @@ import {
 import type { AnyRoute } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 
+import {
+  handleSiteInstanceGetRelease,
+  handleSiteWorkspacesList,
+} from '../generated/site/msw.gen.ts'
 import { createAppRouter } from '../router.ts'
+import { workspace } from './payloads.ts'
 import { makeQueryClient, renderWithProviders } from './renderWithProviders.tsx'
 
 interface PageMount {
@@ -126,4 +131,13 @@ export async function renderApp(path: string) {
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }))
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
   return { screen, router }
+}
+
+// What the app around a workspace page reads under renderApp: the Workspaces the guard checks (the
+// default one, 101) and the release the shell shows.
+export function appShell() {
+  return [
+    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteInstanceGetRelease({ body: {} }),
+  ]
 }

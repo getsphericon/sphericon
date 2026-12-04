@@ -175,7 +175,9 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
 
-  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  // The opens and the machine opens are both low-confidence figures: this is the opens'.
+  const opens = screen.getByRole('paragraph').filter({ hasText: /^12 Low confidence$/ })
+  await expect.element(opens.getByText('Low confidence', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Opens', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('12', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Machine opens')).toBeVisible()
@@ -353,13 +355,15 @@ const REVIEW: AutomationDraftReview = {
 // step's by its host alone. Cancel publishes nothing; Publish in the dialog does.
 test('Publish confirms with the draft review and publishes only once confirmed', async () => {
   const published: string[] = []
+  let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
+      current = PUBLISHED
       return HttpResponse.json(PUBLISHED)
     }),
   )
@@ -374,10 +378,10 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   await expect.element(authors.getByText('agent.example', { exact: true })).toBeVisible()
   await expect.element(authors.getByText('Ada Lovelace in the app')).toBeVisible()
   const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
-  await expect.element(hosts.nth(0).getByText('acme.com', { exact: true })).toBeVisible()
-  await expect.element(hosts.nth(1).getByText('api.shopfront.io', { exact: true })).toBeVisible()
-  await expect.element(hosts.nth(1).getByText('HTTP', { exact: true })).toBeVisible()
-  await expect.element(hosts.nth(1).getByText('New', { exact: true })).toBeVisible()
+  await expect.element(hosts.getByText('acme.com', { exact: true })).toBeVisible()
+  const shopfront = hosts.filter({ hasText: 'api.shopfront.io' })
+  await expect.element(shopfront.getByText('HTTP', { exact: true })).toBeVisible()
+  await expect.element(shopfront.getByText('New', { exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
   expect(published).toEqual([])
@@ -513,13 +517,15 @@ test('a send step through a deleted Integration names it as deleted', async () =
 
 test('a draft above the live version is marked pending, and Publish makes it live', async () => {
   const published: string[] = []
+  let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(published.length > 0 ? PUBLISHED : PENDING)),
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(({ params }) => {
       published.push(params.id)
+      current = PUBLISHED
       return HttpResponse.json(PUBLISHED)
     }),
   )
@@ -537,12 +543,14 @@ test('a draft above the live version is marked pending, and Publish makes it liv
 test('Revert drops the draft', async () => {
   const reverted: string[] = []
   const live: SiteAutomationResource = { ...PENDING, draft: null }
+  let current = PENDING
   worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(reverted.length > 0 ? live : PENDING)),
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
     handleSiteEnrollmentsList({ body: page([]) }),
     handleSiteAutomationsRevert(({ params }) => {
       reverted.push(params.id)
+      current = live
       return HttpResponse.json(live)
     }),
   )
@@ -674,7 +682,8 @@ test('shows what the enrollments did in the period against the period before', a
     .toBeInTheDocument()
   await expect.element(screen.getByText('$5.00', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('$4.00', { exact: true })).toBeInTheDocument()
-  // Both periods are still accruing: the current one and the one before, under it.
+  // Both periods are still accruing: the current one and the one before, under it. The two notes
+  // read alike and no named container holds either, so they are told apart by their order.
   const accruing = screen.getByText(/^Still accruing until .*2999$/)
   await expect.element(accruing.nth(0)).toBeInTheDocument()
   await expect.element(accruing.nth(1)).toBeInTheDocument()

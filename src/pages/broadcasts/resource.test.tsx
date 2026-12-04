@@ -895,15 +895,15 @@ const missingAlt = {
 }
 
 test('a save shows the warnings it answers, each with its message and element', async () => {
-  let saved = false
   serve('draft')
   const warned = () => ({ ...broadcast('draft'), revision: 2, warnings: [missingAlt] })
+  let stored = broadcast('draft')
   worker.use(
     handleSiteBroadcastsUpdate(() => {
-      saved = true
+      stored = warned()
       return HttpResponse.json(warned())
     }),
-    handleSiteBroadcastsGet(() => HttpResponse.json(saved ? warned() : broadcast('draft'))),
+    handleSiteBroadcastsGet(() => HttpResponse.json(stored)),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Subject')).toHaveValue('Hello')
@@ -1014,10 +1014,12 @@ test('scheduling shows the review beside the count, a new host marked, and still
     )
     .toBeVisible()
   const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
-  await expect.element(hosts.nth(0).getByText('acme.com', { exact: true })).toBeVisible()
-  await expect.element(hosts.nth(0).getByText('New', { exact: true })).not.toBeInTheDocument()
-  await expect.element(hosts.nth(1).getByText('shopfront.io', { exact: true })).toBeVisible()
-  await expect.element(hosts.nth(1).getByText('New', { exact: true })).toBeVisible()
+  const acme = hosts.filter({ hasText: 'acme.com' })
+  const shopfront = hosts.filter({ hasText: 'shopfront.io' })
+  await expect.element(acme.getByText('acme.com', { exact: true })).toBeVisible()
+  await expect.element(acme.getByText('New', { exact: true })).not.toBeInTheDocument()
+  await expect.element(shopfront.getByText('shopfront.io', { exact: true })).toBeVisible()
+  await expect.element(shopfront.getByText('New', { exact: true })).toBeVisible()
   expect(bodies).toEqual([])
 
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
@@ -1044,7 +1046,10 @@ test('the review shows a client with no host and a per-recipient link as written
   await expect
     .element(dialog.getByRole('list', { name: 'Authors' }).getByText('no host'))
     .toBeVisible()
-  const perRecipient = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem').nth(2)
+  const perRecipient = dialog
+    .getByRole('list', { name: 'Hosts' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Decided per recipient' })
   await expect.element(perRecipient.getByText('Decided per recipient')).toBeVisible()
   await expect.element(perRecipient.getByText(PER_RECIPIENT_URL, { exact: true })).toBeVisible()
   await expect.element(dialog.getByText('Segment last changed by')).not.toBeInTheDocument()

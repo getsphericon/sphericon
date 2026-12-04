@@ -1,0 +1,99 @@
+id: no-branching-in-ts-tests
+snapshots:
+  "it('branches in a callback', () => {\n  expect(items.map((item) => (item.ok ? 1 : 0))).toEqual([1])\n})\n":
+    labels:
+      - source: 'item.ok ? 1 : 0'
+        style: primary
+        start: 67
+        end: 82
+      - source: it
+        style: secondary
+        start: 0
+        end: 2
+      - source: |-
+          it('branches in a callback', () => {
+            expect(items.map((item) => (item.ok ? 1 : 0))).toEqual([1])
+          })
+        style: secondary
+        start: 0
+        end: 101
+  "test('a handler branches', async () => {\n  worker.use(handleGet(() => HttpResponse.json(published.length > 0 ? LIVE : DRAFT)))\n})\n":
+    labels:
+      - source: 'published.length > 0 ? LIVE : DRAFT'
+        style: primary
+        start: 88
+        end: 123
+      - source: test
+        style: secondary
+        start: 0
+        end: 4
+      - source: |-
+          test('a handler branches', async () => {
+            worker.use(handleGet(() => HttpResponse.json(published.length > 0 ? LIVE : DRAFT)))
+          })
+        style: secondary
+        start: 0
+        end: 129
+  "test('branches', async () => {\n  if (x) {\n    expect(a).toBe(1)\n  }\n})\n":
+    labels:
+      - source: |-
+          if (x) {
+              expect(a).toBe(1)
+            }
+        style: primary
+        start: 33
+        end: 67
+      - source: test
+        style: secondary
+        start: 0
+        end: 4
+      - source: |-
+          test('branches', async () => {
+            if (x) {
+              expect(a).toBe(1)
+            }
+          })
+        style: secondary
+        start: 0
+        end: 70
+  "test('switches', () => {\n  switch (kind) {\n    case 'a':\n      expect(a).toBe(1)\n  }\n})\n":
+    labels:
+      - source: |-
+          switch (kind) {
+              case 'a':
+                expect(a).toBe(1)
+            }
+        style: primary
+        start: 27
+        end: 84
+      - source: test
+        style: secondary
+        start: 0
+        end: 4
+      - source: |-
+          test('switches', () => {
+            switch (kind) {
+              case 'a':
+                expect(a).toBe(1)
+            }
+          })
+        style: secondary
+        start: 0
+        end: 87
+  "test.each(['a', 'b'])('%s branches', (editor) => {\n  const name = editor === 'a' ? 'A' : 'B'\n})\n":
+    labels:
+      - source: "editor === 'a' ? 'A' : 'B'"
+        style: primary
+        start: 66
+        end: 92
+      - source: test.each(['a', 'b'])
+        style: secondary
+        start: 0
+        end: 21
+      - source: |-
+          test.each(['a', 'b'])('%s branches', (editor) => {
+            const name = editor === 'a' ? 'A' : 'B'
+          })
+        style: secondary
+        start: 0
+        end: 95

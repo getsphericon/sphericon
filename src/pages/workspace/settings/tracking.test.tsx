@@ -88,7 +88,9 @@ test('shows the tracking snippet and the test command with the collect key', asy
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect.element(screen.getByText(/omck_test_key/).first()).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/omck_test_key/).filter({ hasText: '<script>' }))
+    .toBeInTheDocument()
   await expectAccessible()
   // The snippet is a queue stub that loads t.js asynchronously, not a bare script tag.
   await expect
@@ -226,7 +228,11 @@ test('shows the CNAME, a pending replacement and the retired hosts', async () =>
 
   const { screen } = await renderWithRouter(<TrackingPage />, TRACKING_ROUTE)
 
-  await expect.element(screen.getByText('t.acme.test', { exact: true }).first()).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('paragraph').filter({ hasText: /^t\.acme\.test$/ }))
+    .toBeInTheDocument()
+  // The current host's CNAME and its replacement's point at the same edge; the current card comes
+  // first and carries no role or name to scope to.
   await expect
     .element(screen.getByText('edge.sphericon.test', { exact: true }).first())
     .toBeInTheDocument()
@@ -317,16 +323,16 @@ test('shows the connected install status once events arrive', async () => {
 // The Identity secret (ADR 0171) is for those who hold tokens:manage: generating the first needs no
 // confirmation, and the secret is then shown to copy.
 test('generates the identity secret for an owner and shows it', async () => {
-  let secret: string | undefined
+  let stored: { secret?: string } = {}
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['tokens:manage'] }] }),
     handleSiteEventsList({
       body: page([]),
     }),
-    handleSiteIdentitySecretGet(() => HttpResponse.json(secret ? { secret } : {})),
+    handleSiteIdentitySecretGet(() => HttpResponse.json(stored)),
     handleSiteIdentitySecretRegenerate(() => {
-      secret = 'idsec_generated'
-      return HttpResponse.json({ secret })
+      stored = { secret: 'idsec_generated' }
+      return HttpResponse.json(stored)
     }),
   )
 

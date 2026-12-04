@@ -31,13 +31,15 @@ test('lists the workspace tags', async () => {
 test('deleting a tag asks for confirmation, deletes it and refreshes the list', async () => {
   const deleted: string[] = []
   const listRequests: string[] = []
+  let listed = [VIP, TRIAL]
   worker.use(
     handleSiteTagsList(({ request }) => {
       listRequests.push(requestTarget(request))
-      return HttpResponse.json(page(deleted.length > 0 ? [TRIAL] : [VIP, TRIAL], 2))
+      return HttpResponse.json(page(listed, 2))
     }),
     handleSiteTagsDelete(({ params }) => {
       deleted.push(params.id)
+      listed = [TRIAL]
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -45,7 +47,10 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
   const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('vip')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen
+    .getByRole('row', { name: /^vip/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
   await expect.element(screen.getByRole('dialog')).toBeVisible()

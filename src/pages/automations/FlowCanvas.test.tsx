@@ -29,6 +29,7 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
 test('inserting a Step on an edge puts it there, with an id of its own, edited in its panel', async () => {
   const { screen, saved } = await editing([WAIT, TAG])
 
+  // The canvas's insertion points have no name of their own: the second is on the edge between the Steps.
   await screen.getByRole('button', { name: 'Add a step here' }).nth(1).click()
   await screen.getByRole('menuitem', { name: 'Remove tag' }).click()
   await screen.getByRole('textbox', { name: 'Tag' }).fill('lead')
@@ -44,6 +45,7 @@ test('removing a single Step needs no confirmation, and leaves the open panel op
   const { screen, saved } = await editing([WAIT, TAG])
   await nodeButton(screen, 'Apply tag').click()
 
+  // A node's buttons sit in no named container: the first Remove step is the Wait's.
   await screen.getByRole('button', { name: 'Remove step' }).first().click()
 
   await expect.element(nodeButton(screen, 'Wait')).not.toBeInTheDocument()
@@ -93,6 +95,7 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
     .getByRole('textbox', { name: 'Name' })
     .fill('coupon')
   await screen.getByRole('textbox', { name: 'URL' }).fill('https://hooks.example.com/x')
+  // The insertion points have no name of their own: the last is the end of the flow, after the HTTP step.
   await screen.getByRole('button', { name: 'Add a step here' }).last().click()
   await screen.getByRole('menuitem', { name: 'Send email' }).click()
   await screen.getByRole('textbox', { name: 'Subject' }).fill('Welcome')

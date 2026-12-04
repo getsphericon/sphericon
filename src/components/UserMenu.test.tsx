@@ -69,7 +69,7 @@ test('a failed logout shows an error and stays put', async () => {
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
 
-  await expect.element(screen.getByText('Sign out failed').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Sign out failed')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 

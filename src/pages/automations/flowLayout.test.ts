@@ -8,6 +8,7 @@ import type {
 import { stepId } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
 import { layoutFlow, TRIGGER_NODE_ID } from './flowLayout.ts'
+import type { FlowNode } from './flowLayout.ts'
 
 function version(steps: AutomationStep[]): AutomationVersion {
   return {
@@ -18,6 +19,17 @@ function version(steps: AutomationStep[]): AutomationVersion {
     steps: { id: stepId(1), steps },
   }
 }
+
+// A node as an order reads it: an insertion point by its place (`+0`), any other node by its id.
+const placeOf = (node: FlowNode) => (node.type === 'insert' ? `+${node.data.at}` : node.id)
+
+// The `path:at` of an insertion point that offers an End, none for any other node.
+const endOffered = (node: FlowNode) =>
+  node.type === 'insert' && node.data.end ? [`${node.data.path}:${node.data.at}`] : []
+
+// The fork, path and role a path's head names, none for any other node.
+const pathHead = (node: FlowNode) =>
+  node.type === 'path' ? [[node.data.fork.id, node.data.pathId, node.data.role.kind]] : []
 
 const STEPS: AutomationStep[] = [
   { id: stepId(11), type: 'wait', seconds: 60 },
@@ -51,7 +63,7 @@ test('a linear flow is laid out top to bottom: the Trigger, then each Step in or
 test('an insertion point sits on the edge below the Trigger and below each Step but an End', () => {
   const { nodes, edges } = layoutFlow(flowOf(version(STEPS)))
 
-  const order = nodes.map((node) => (node.type === 'insert' ? `+${node.data.at}` : node.id))
+  const order = nodes.map((node) => placeOf(node))
   const links = edges.map((edge) => [edge.source, edge.target])
   const chain = nodes.slice(1).map((node, i) => [nodes[i]?.id, node.id])
 
@@ -62,10 +74,7 @@ test('an insertion point sits on the edge below the Trigger and below each Step 
 test('a flow with no Step has one insertion point, under the Trigger', () => {
   const { nodes } = layoutFlow(flowOf(version([])))
 
-  expect(nodes.map((node) => (node.type === 'insert' ? `+${node.data.at}` : node.id))).toEqual([
-    TRIGGER_NODE_ID,
-    '+0',
-  ])
+  expect(nodes.map((node) => placeOf(node))).toEqual([TRIGGER_NODE_ID, '+0'])
 })
 
 const VIP: BranchCondition = {
@@ -130,9 +139,7 @@ test("a fork's paths hang under it side by side in their order, and rejoin at th
 test('an End is offered only at the last place of a path', () => {
   const { nodes } = layoutFlow(flowOf(version(FORKED)))
 
-  const ends = nodes.flatMap((node) =>
-    node.type === 'insert' && node.data.end ? [`${node.data.path}:${node.data.at}`] : [],
-  )
+  const ends = nodes.flatMap((node) => endOffered(node))
 
   expect(ends.toSorted()).toEqual(
     [
@@ -161,9 +168,7 @@ test("a Wait for event's arrived and timed out paths hang under it and rejoin af
   }
   const { nodes, edges } = layoutFlow(flowOf(version([wait])))
 
-  const heads = nodes.flatMap((node) =>
-    node.type === 'path' ? [[node.data.fork.id, node.data.pathId, node.data.role.kind]] : [],
-  )
+  const heads = nodes.flatMap((node) => pathHead(node))
   const after = `insert-${stepId(1)}-1`
   const into = edges.filter((e) => e.target === after).map((e) => e.source)
 
@@ -189,9 +194,7 @@ test("a Wait for event's unknown path hangs under it after timed out", () => {
   const email: AutomationStep = { id: stepId(30), type: 'email', subject: 'Hi', body: '<p></p>' }
   const { nodes } = layoutFlow(flowOf(version([email, wait])))
 
-  const heads = nodes.flatMap((node) =>
-    node.type === 'path' ? [[node.data.pathId, node.data.role.kind]] : [],
-  )
+  const heads = nodes.flatMap((node) => pathHead(node)).map(([, pathId, role]) => [pathId, role])
 
   expect(heads).toEqual([
     [stepId(41), 'arrived'],

@@ -12,6 +12,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
@@ -179,19 +180,13 @@ const noOptOuts = { unsubscribes: 0, suppressions: 0, capturedMessages: 0 }
 
 test('Erase asks for a confirmation that says what is removed, anonymized and kept, then erases', async () => {
   const erased: (string | null)[] = []
-  let lookups = 0
+  let current = held
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => {
-      lookups += 1
-      return Response.json(
-        lookups === 1
-          ? held
-          : { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 },
-      )
-    }),
+    handleSiteContactsLookup(() => Response.json(current)),
     handleSiteContactsErase(({ request }) => {
       erased.push(new URL(request.url).searchParams.get('email'))
+      current = { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 }
       return new Response(null, { status: 204 })
     }),
   )
@@ -215,25 +210,21 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
 })
 
 test('after an Erase the lookup shows only the kept opt-outs and Erase is disabled', async () => {
-  let lookups = 0
+  let current = held
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => {
-      lookups += 1
-      return Response.json(
-        lookups === 1
-          ? held
-          : {
-              contactHeld: false,
-              events: 0,
-              deliveryRecords: 0,
-              unsubscribes: 1,
-              suppressions: 2,
-              capturedMessages: 0,
-            },
-      )
+    handleSiteContactsLookup(() => Response.json(current)),
+    handleSiteContactsErase(() => {
+      current = {
+        contactHeld: false,
+        events: 0,
+        deliveryRecords: 0,
+        unsubscribes: 1,
+        suppressions: 2,
+        capturedMessages: 0,
+      }
+      return new Response(null, { status: 204 })
     }),
-    handleSiteContactsErase(() => new Response(null, { status: 204 })),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -250,23 +241,26 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
 })
 
 test('Erase is enabled for delivery records alone and disabled when only opt-outs remain', async () => {
+  // What a lookup finds for each address.
+  const lookups = new Map<string | null, unknown>([
+    ['records@example.com', { contactHeld: false, events: 0, deliveryRecords: 2, ...noOptOuts }],
+    [
+      'kept@example.com',
+      {
+        contactHeld: false,
+        events: 0,
+        deliveryRecords: 0,
+        unsubscribes: 1,
+        suppressions: 1,
+        capturedMessages: 0,
+      },
+    ],
+  ])
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(({ request }) => {
-      const email = new URL(request.url).searchParams.get('email')
-      return Response.json(
-        email === 'records@example.com'
-          ? { contactHeld: false, events: 0, deliveryRecords: 2, ...noOptOuts }
-          : {
-              contactHeld: false,
-              events: 0,
-              deliveryRecords: 0,
-              unsubscribes: 1,
-              suppressions: 1,
-              capturedMessages: 0,
-            },
-      )
-    }),
+    handleSiteContactsLookup(({ request }) =>
+      Response.json(answerOf(lookups, new URL(request.url).searchParams.get('email'))),
+    ),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -300,18 +294,16 @@ test('Erase is enabled for captured messages alone, shown as a count', async () 
 })
 
 test('a not-found answer says nothing was found and refreshes the lookup', async () => {
-  let lookups = 0
+  let current = held
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup(() => {
-      lookups += 1
-      return Response.json(
-        lookups === 1
-          ? held
-          : { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 },
-      )
+    handleSiteContactsLookup(() => Response.json(current)),
+    // The address was erased elsewhere after the lookup: the Erase finds nothing, and the
+    // lookup it refreshes finds the address gone.
+    handleSiteContactsErase(() => {
+      current = { ...held, contactHeld: false, events: 0, deliveryRecords: 0, capturedMessages: 0 }
+      return problem(404, { detail: 'nothing found for the address' })
     }),
-    handleSiteContactsErase(() => problem(404, { detail: 'nothing found for the address' })),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)

@@ -58,7 +58,7 @@ test('on a narrow viewport navigating closes the opened sidebar', async () => {
   await page.viewport(MOBILE_WIDTH, MOBILE_HEIGHT)
   const screen = await mountShell()
 
-  const burger = screen.getByRole('banner').getByRole('button').first()
+  const burger = screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })
   await burger.click()
   await expect.element(screen.getByText('Go second')).toBeInViewport()
 

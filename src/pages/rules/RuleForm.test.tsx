@@ -134,6 +134,7 @@ test('switching an action to a URL call shows its fields and saves the headers k
   await screen.getByLabelText('Header name').fill('X-One')
   await screen.getByLabelText('Header value').fill('1')
   await screen.getByRole('button', { name: 'Add header' }).click()
+  // The header rows are identical and unnamed: the second is the one just added.
   await screen.getByLabelText('Header name').nth(1).fill('X-Two')
   await screen.getByRole('button', { name: 'Remove header' }).nth(1).click()
   await screen.getByLabelText('Request body').fill('{"a":1}')
@@ -170,7 +171,15 @@ test('the add header button disappears at the limit of five headers', async () =
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
-  await expect.element(screen.getByLabelText('Header name').first()).toBeInTheDocument()
+  await expect
+    .poll(() =>
+      screen
+        .getByLabelText('Header name')
+        .elements()
+        .filter((field) => field instanceof HTMLInputElement)
+        .map((field) => field.value),
+    )
+    .toEqual(['a', 'b', 'c', 'd', 'e'])
   await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
 })
 

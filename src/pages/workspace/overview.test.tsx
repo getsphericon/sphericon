@@ -19,6 +19,7 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { openFigure, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -551,25 +552,26 @@ test('a finished checklist is not shown', async () => {
 
 test('what is going out comes soonest first and what went out last with its open rate', async () => {
   const asked: string[] = []
+  const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
+    ['sentLatest', [broadcast({ status: 'sent', sentAt: '2026-10-27T08:09:00Z' })]],
+    [
+      'scheduledSoonest',
+      [
+        broadcast({ id: testId(3), name: 'Flash sale', status: 'sending' }),
+        broadcast({
+          id: testId(2),
+          name: 'Autumn sale',
+          status: 'scheduled',
+          scheduledAt: '2026-11-03T09:00:00Z',
+        }),
+      ],
+    ],
+  ])
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       const query = new URL(request.url).searchParams
       asked.push(`${query.getAll('status').join('+')} by ${query.get('order')}`)
-      return HttpResponse.json({
-        items:
-          query.get('order') === 'sentLatest'
-            ? [broadcast({ status: 'sent', sentAt: '2026-10-27T08:09:00Z' })]
-            : [
-                broadcast({ id: testId(3), name: 'Flash sale', status: 'sending' }),
-                broadcast({
-                  id: testId(2),
-                  name: 'Autumn sale',
-                  status: 'scheduled',
-                  scheduledAt: '2026-11-03T09:00:00Z',
-                }),
-              ],
-        totalItems: 2,
-      })
+      return HttpResponse.json({ items: answerOf(byOrder, query.get('order')), totalItems: 2 })
     }),
   )
 
@@ -579,7 +581,7 @@ test('what is going out comes soonest first and what went out last with its open
   await expect.element(screen.getByText(/^Scheduled for/)).toBeInTheDocument()
   await expect.element(screen.getByText('Sending: 100 of 100')).toBeInTheDocument()
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText('38%', { exact: true }).first()).toBeInTheDocument()
+  await expect.element(screen.getByText('38%', { exact: true })).toBeInTheDocument()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 
@@ -836,7 +838,11 @@ test('each period figure shows the previous period and the change since', async 
         'Previous 30 days: 2 (+150%) Low confidence',
       ].toSorted(),
     )
-  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
+  await expect
+    .element(
+      screen.getByText(/^Previous 30 days: 25%/).getByText('Low confidence', { exact: true }),
+    )
+    .toBeVisible()
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
 })
 
@@ -858,7 +864,7 @@ test('a figure the previous period had nothing of shows no change', async () => 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText('10', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 0%').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Previous 30 days: 0%')).toBeInTheDocument()
   await expect.element(screen.getByText(/Previous 30 days: .*\(/)).not.toBeInTheDocument()
 })
 

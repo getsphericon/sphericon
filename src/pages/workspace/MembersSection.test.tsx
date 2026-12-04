@@ -145,7 +145,7 @@ test('invites a member and reveals the invite link', async () => {
 
   // Closing the modal drops the link.
   await screen.getByRole('button', { name: 'Copy' }).click()
-  await dialog.getByRole('button').first().click()
+  await dialog.getByRole('button', { name: 'Close' }).click()
   await expect.element(screen.getByText('https://app.test/invite/abc')).not.toBeInTheDocument()
 })
 
@@ -200,8 +200,8 @@ test('changes a member role', async () => {
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
-  await screen.getByRole('combobox').first().click()
-  await screen.getByRole('option', { name: 'admin' }).first().click()
+  await screen.getByRole('combobox').click()
+  await screen.getByRole('option', { name: 'admin' }).click()
 
   await expect.poll(() => bodies).toEqual([{ role: 'admin' }])
   await expect.element(screen.getByText('Role updated')).toBeInTheDocument()
@@ -219,11 +219,11 @@ test('locks the role select with a loader while the change is saved', async () =
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
-  await screen.getByRole('combobox').first().click()
-  await screen.getByRole('option', { name: 'admin' }).first().click()
+  await screen.getByRole('combobox').click()
+  await screen.getByRole('option', { name: 'admin' }).click()
 
-  await expect.element(screen.getByRole('combobox').first()).toBeDisabled()
-  await expect.element(screen.getByRole('combobox').first()).toHaveValue('admin')
+  await expect.element(screen.getByRole('combobox')).toBeDisabled()
+  await expect.element(screen.getByRole('combobox')).toHaveValue('admin')
   gate.resolve(undefined)
   await expect.element(screen.getByText('Role updated')).toBeInTheDocument()
 })
@@ -253,7 +253,10 @@ test('a member with second_factor:manage resets another member Second factor', a
     <MembersSection workspace={workspaceWith(['second_factor:manage'])} />,
   )
 
-  await screen.getByRole('button', { name: 'More actions' }).last().click()
+  await screen
+    .getByRole('row', { name: /sam@example\.com/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Reset 2FA' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
@@ -268,7 +271,10 @@ test('a member without second_factor:manage is not offered a Second factor reset
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
   await expect.element(screen.getByText('sam@example.com')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'More actions' }).last().click()
+  await screen
+    .getByRole('row', { name: /sam@example\.com/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect.element(screen.getByRole('menuitem', { name: 'Remove' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Reset 2FA' })).not.toBeInTheDocument()
 })

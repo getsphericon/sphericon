@@ -148,7 +148,7 @@ test("a Rule's builder offers the test of the triggering Event, with its key", a
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { place: 'rule', onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).first().click()
+  await screen.getByRole('button', { name: /Rule/ }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await screen.getByLabelText('Event property name').fill('url')
@@ -209,7 +209,7 @@ test('adding a rule emits the typed Condition', async () => {
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).first().click()
+  await screen.getByRole('button', { name: /Rule/ }).click()
 
   await expect.poll(() => onChange).toHaveBeenCalled()
   expect(onChange.mock.calls[0]?.[0]).toEqual({
@@ -302,10 +302,13 @@ test('a number Custom field shows a comparison with its number', async () => {
   serve()
   const { screen } = await renderBuilder(customFieldTests)
 
+  // The rules keep the order of the Condition's entries: the first is the age test. A rule has no
+  // name of its own to find it by.
+  const age = screen.getByTestId('rule').first()
   await expect
-    .element(screen.getByRole('combobox', { name: 'Operator' }).first())
+    .element(age.getByRole('combobox', { name: 'Operator' }))
     .toHaveValue('greater than or equal to')
-  await expect.element(screen.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('30')
+  await expect.element(age.getByRole('textbox', { name: 'Value' })).toHaveValue('30')
 })
 
 test('a rule picks the SMS field: has, no value, and does not have round-trips', async () => {
@@ -313,7 +316,7 @@ test('a rule picks the SMS field: has, no value, and does not have round-trips',
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).first().click()
+  await screen.getByRole('button', { name: /Rule/ }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'SMS', exact: true }).click()
 
@@ -337,7 +340,7 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).first().click()
+  await screen.getByRole('button', { name: /Rule/ }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Email tracking consent' }).click()
   await screen.getByRole('combobox', { name: 'Value' }).click()
@@ -444,7 +447,7 @@ test("an event test's filter opens in its own builder, offering the senders of t
 
   const archived = screen.getByLabelText('Offer archived broadcasts and automations')
   await expect.element(archived).toBeChecked()
-  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' }).first()
+  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' })
   await expect.element(sender).toHaveValue('Last month (archived)')
   await expectAccessible()
   await screen.getByRole('button', { name: 'Done' }).click()
@@ -458,6 +461,6 @@ test("a Branch path's event test opens its filter's builder as a Segment's does"
 
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
 
-  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' }).first()
+  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' })
   await expect.element(sender).toHaveValue('Last month (archived)')
 })

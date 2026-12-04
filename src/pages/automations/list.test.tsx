@@ -15,6 +15,7 @@ import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
@@ -27,7 +28,8 @@ import {
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { requestTarget } from '../../test/recording.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
@@ -100,7 +102,9 @@ test('shows an error alert when the list fails to load', async () => {
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('Failed to load automations').first()).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('alert').getByText('Failed to load automations'))
+    .toBeInTheDocument()
 })
 
 test('publishing an inactive automation calls the API and refreshes the list', async () => {
@@ -120,7 +124,7 @@ test('publishing an inactive automation calls the API and refreshes the list', a
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -151,7 +155,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
@@ -168,7 +172,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   await expect.element(dialog).not.toBeInTheDocument()
   expect(published).toEqual([])
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -215,7 +219,7 @@ test('Publish from the row menu shows the Content checks beside the review', asy
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
@@ -241,7 +245,7 @@ test('a Publish refused for the missing postal address links to the setting', as
   )
 
   const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -263,7 +267,7 @@ test('deactivating an active automation calls the API', async () => {
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(1)])
@@ -299,7 +303,7 @@ test('the archived view lists archived automations and restores one', async () =
   const { screen } = await renderWithRouter(<AutomationsListPage />, ARCHIVED_ROUTE)
   await expect.poll(() => flags).toEqual(['true'])
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
 
   await expect.poll(() => restored).toEqual([testId(2)])
@@ -321,7 +325,7 @@ test('archiving an automation calls archive and refreshes the list', async () =>
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
   await expect.poll(() => archived).toEqual([testId(2)])
@@ -340,7 +344,7 @@ test('an automation with active enrollments is not archived and their count is s
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
   await expect.element(screen.getByText(/3 enrollments of "Welcome flow"/)).toBeInTheDocument()
@@ -437,4 +441,44 @@ test('the archive selector starts the toolbar before search at both widths', asy
   }
   await checkWidth(1280)
   await checkWidth(390)
+})
+
+// The whole app, as a person switches views: the route's loader reads the archived list, so the
+// current rows stay on screen until it is in, and the page asks for each list once.
+test('switching to the archived view keeps the current rows until the archived list is in', async () => {
+  const gate = requestGate()
+  const requests: string[] = []
+  // The list of each view, answered once it is ready: the archived one is held until the test
+  // lets it go.
+  const views = new Map<string | null, { list: object; ready: () => unknown }>([
+    ['false', { list: page([WELCOME]), ready: () => undefined }],
+    ['true', { list: page([{ ...NURTURE, archivedAt: NOW }]), ready: gate.hold }],
+  ])
+  worker.use(
+    ...appShell(),
+    handleSiteAutomationsList(async ({ request }) => {
+      requests.push(requestTarget(request))
+      const { list, ready } = answerOf(views, new URL(request.url).searchParams.get('archived'))
+      await ready()
+      return HttpResponse.json(list)
+    }),
+  )
+  await renderApp('/workspaces/101/automations')
+  const current = browserPage.getByRole('row', { name: /Welcome flow/ })
+  await expect.element(current).toBeVisible()
+
+  await browserPage.getByText('Archived', { exact: true }).click()
+  await gate.received
+  try {
+    await expect.element(current).toBeVisible()
+  } finally {
+    gate.release()
+  }
+
+  await expect.element(browserPage.getByRole('row', { name: /Nurture flow/ })).toBeVisible()
+  await expect.element(current).not.toBeInTheDocument()
+  expect(requests).toEqual([
+    LIST_REQUEST,
+    'GET /site/workspaces/101/automations?page=1&pageSize=10&archived=true',
+  ])
 })

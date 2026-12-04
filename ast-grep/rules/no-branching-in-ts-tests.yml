@@ -1,0 +1,29 @@
+id: no-branching-in-ts-tests
+language: Tsx
+severity: error
+message: 'rule 14: a test branches; fix: state what must hold with an assertion on a value read beforehand, or move the branch into a named helper'
+note: >-
+  An `if`, `switch` or `?:` in a test chooses what to check or what a fake answers, so a wrong run
+  can take the path that checks nothing. It is refused anywhere inside a `test(...)` or `it(...)`
+  call, the MSW handlers it installs included (stricter than the Go rule, whose inline handlers may
+  branch). A fake that answers after a change holds its state in a variable the change sets (`let
+  current = DRAFT`, the publish handler sets `current = LIVE`, the read answers `current`); a fake
+  that answers by a request's parameter or in turn takes `answerOf(PAGES, cursor)` or `inTurn(...)`
+  (`src/test/answers.ts`), which fail the test on a request with no planned answer rather than
+  answer it with an empty fallback; a fake with real rules (a revision check) is `revisioned()`. A table whose rows need different
+  steps is split into two tests. A named helper at the module level may branch.
+rule:
+  any:
+    - kind: if_statement
+    - kind: switch_statement
+    - kind: ternary_expression
+  inside:
+    stopBy: end
+    kind: call_expression
+    has:
+      field: function
+      regex: ^(test|it)(\.|$)
+files:
+  - 'src/**/*.test.ts'
+  - 'src/**/*.test.tsx'
+  - 'packages/**/*.test.ts'

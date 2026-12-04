@@ -7,6 +7,7 @@ import {
   handleSiteLegalDocumentsSignupItems,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
+import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
@@ -55,18 +56,16 @@ test('shows the API error and stays on the form when the Sign-up fails', async (
 })
 
 test('shows a refused field under that field, and signs up once it is corrected', async () => {
-  let attempts = 0
-  worker.use(
-    handleSiteAuthSignUp(() => {
-      attempts += 1
-      return attempts === 1
-        ? problem(422, {
-            detail: 'the password must be 8 to 256 characters long',
-            errors: { password: ['the password must be 8 to 256 characters long'] },
-          })
-        : new HttpResponse(null, { status: 202 })
-    }),
+  // The answers to the attempts in turn: the first is refused, the corrected one accepted.
+  const answers = inTurn<Response>(
+    () =>
+      problem(422, {
+        detail: 'the password must be 8 to 256 characters long',
+        errors: { password: ['the password must be 8 to 256 characters long'] },
+      }),
+    () => new HttpResponse(null, { status: 202 }),
   )
+  worker.use(handleSiteAuthSignUp(answers))
   const { screen } = await renderWithRouter(<SignUpPage />)
 
   await fillAndSubmit(screen)

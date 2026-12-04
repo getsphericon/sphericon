@@ -30,6 +30,7 @@ import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
@@ -381,6 +382,7 @@ test('puts a stopped account above the other warnings', async () => {
   worker.use(...list([smtp, stopped]))
   const screen = await render()
 
+  // The order is what this test checks: the stopped account's warning comes first.
   const titles = screen.getByText(/the provider has stopped this account|has no Provider limit/)
   await expect
     .element(titles.first())
@@ -620,13 +622,19 @@ test('makes another provider the default, and the default offers no such action'
   worker.use(...list([smtp, backup]), update(bodies))
   const screen = await render()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen
+    .getByRole('row', { name: /Primary SMTP/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeInTheDocument()
   const setAsDefaultMenuitem = screen.getByRole('menuitem', { name: 'Set as default' }).elements()
   expect(setAsDefaultMenuitem).toEqual([])
   await userEvent.keyboard('{Escape}')
 
-  await screen.getByRole('button', { name: 'More actions' }).nth(1).click()
+  await screen
+    .getByRole('row', { name: /Backup SMTP/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Set as default' }).click()
 
   await expect.poll(() => bodies).toEqual([{ revision: 1, isDefault: true }])
@@ -796,7 +804,9 @@ test('a value off its format is shown on its field and nothing is sent', async (
   await screen.getByLabelText(/^Relay address/).fill('not an address')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByText(/must match format "ipv4"/).first()).toBeInTheDocument()
+  await expect
+    .element(screen.getByLabelText(/^Relay address/))
+    .toHaveAccessibleDescription(/must match format "ipv4"/)
   expect(bodies).toEqual([])
 })
 
@@ -816,7 +826,9 @@ test("the server's refusal of a param lands on its field", async () => {
   await screen.getByLabelText(/^Basic auth password/).fill('pw')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByText('the user name is taken').first()).toBeInTheDocument()
+  await expect
+    .element(screen.getByLabelText(/^Basic auth user name/))
+    .toHaveAccessibleDescription(/the user name is taken/)
 })
 
 test('a saved secret shows blank, a blank keeps it and a new value starts a rotation', async () => {
@@ -889,38 +901,34 @@ test('regenerates the hook URL after a confirmation', async () => {
   await expect.poll(() => calls).toEqual([testId(1)])
 })
 
+// What a write of an Integration changes besides its revision: retiring a rotation's old secrets
+// empties them.
+function retiring(body: { retireSecrets?: boolean | undefined }): Partial<SiteIntegrationResource> {
+  return body.retireSecrets ? { secretsRetiring: [] } : {}
+}
+
 // The Inbound window stays open across its writes, and each moves the revision (ADR 0119): a Save,
 // retiring a rotation's old secrets, a new hook key, and a Save again all go through, each made on
 // the revision the one before answered, against a server that refuses a stale one.
 test('one Inbound window saves, retires, regenerates and saves again, never refused', async () => {
-  let stored: SiteIntegrationResource = { ...withPreset, revision: 1 }
-  const sent: unknown[] = []
-  const refused: unknown[] = []
+  const stored = revisioned<SiteIntegrationResource>({ ...withPreset, revision: 1 })
+  const sent: number[] = []
   worker.use(
-    handleSiteIntegrationsList(() => HttpResponse.json([stored])),
-    handleSiteIntegrationsGet(() => HttpResponse.json(stored)),
+    handleSiteIntegrationsList(() => HttpResponse.json([stored.current])),
+    handleSiteIntegrationsGet(() => HttpResponse.json(stored.current)),
     handleSitePresetsList({ body: [generic] }),
     handleSiteIntegrationsUpdate(async ({ request }) => {
       const body = z
         .object({ revision: z.number(), retireSecrets: z.boolean().optional() })
         .loose()
         .parse(await request.json())
-      if (body.revision !== stored.revision) {
-        refused.push(body)
-        return problem(409, { title: 'Changed', code: 'revision_changed' })
-      }
       sent.push(body.revision)
-      stored = {
-        ...stored,
-        revision: stored.revision + 1,
-        secretsRetiring: body.retireSecrets ? [] : stored.secretsRetiring,
-      }
-      return HttpResponse.json(stored)
+      return stored.write(body.revision, () => retiring(body))
     }),
-    handleSiteIntegrationsRegenerateKey(() => {
-      stored = { ...stored, revision: stored.revision + 1, hookUrl: 'https://app.test/hooks/new' }
-      return HttpResponse.json(stored)
-    }),
+    // A new hook key names no revision: it is made on the stored one, and moves it.
+    handleSiteIntegrationsRegenerateKey(() =>
+      stored.write(stored.current.revision, () => ({ hookUrl: 'https://app.test/hooks/new' })),
+    ),
   )
   const screen = await render()
   await openInbound(screen)
@@ -940,7 +948,7 @@ test('one Inbound window saves, retires, regenerates and saves again, never refu
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => sent).toEqual([1, 2, 4])
-  expect(refused).toEqual([])
+  expect(stored.refused).toEqual([])
 })
 
 const telegramBot: SiteIntegrationResource = {
