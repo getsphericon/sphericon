@@ -64,7 +64,7 @@ func newIntegrationRace(t *testing.T) integrationRace {
 	sends := testhelper.Module[*broadcasts.Module](env)
 	deletion := testhelper.Module[*integrationdeletion.UseCase](env)
 
-	_, err := sends.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), IntegrationID: patch.Set[int64](fixtures.IntegrationAcmeGenericAID)})
+	_, err := sends.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), IntegrationID: patch.Set[int64](fixtures.IntegrationAcmeGenericAID)})
 	require.NoError(t, err)
 	return integrationRace{
 		env:   env,
@@ -102,7 +102,7 @@ func TestAPromotionQueueBehindTheDeleteOfItsIntegrationLeavesTheChannelItsDefaul
 			return deletion.Delete(ctx, s, fixtures.IntegrationAcmeSesID)
 		}},
 		testhelper.Writer{Name: "promote", Run: func() error {
-			_, err := integs.Update(ctx, s, fixtures.IntegrationAcmeSesID, integrations.UpdateInput{Revision: testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.IntegrationAcmeSesID), IsDefault: patch.Set(true)})
+			_, err := integs.Update(ctx, s, fixtures.IntegrationAcmeSesID, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.IntegrationAcmeSesID)), IsDefault: patch.Set(true)})
 			return err
 		}},
 	)

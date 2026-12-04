@@ -65,14 +65,14 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 	s, m := member.Scope, member.Membership
 	sends := testhelper.Module[*broadcasts.Module](env)
 	view := testhelper.Module[*workspaceview.UseCase](env)
-	_, err = sends.Update(ctx, s, fixtures.BroadcastGlobexID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})
+	_, err = sends.Update(ctx, s, fixtures.BroadcastGlobexID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID)), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})
 	require.NoError(t, err)
 	return postalAddressRace{
 		env:   env,
 		scope: s,
 		clear: testhelper.Writer{Name: "clear", Run: func() error {
 			ws := env.DB.Workspace.GetX(ctx, fixtures.GlobexID)
-			_, err := view.Update(ctx, s, workspaceview.Caller{Membership: m}, workspaceview.UpdateInput{Revision: ws.Revision, Name: ws.Name, PostalAddress: patch.Clear[postaladdress.Address]()})
+			_, err := view.Update(ctx, s, workspaceview.Caller{Membership: m}, workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: patch.Clear[postaladdress.Address]()})
 			return err
 		}},
 		schedule: testhelper.Writer{Name: "schedule", Run: func() error {

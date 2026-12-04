@@ -87,8 +87,8 @@ func TestTheHostOfAnAddedHTTPActionReachesAnAgentWithoutItsURL(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.RuleHTTPExecutionID)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
-		Revision: siteapi.Revision(env.RuleRevision(ctx, t, id)),
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
+		Revision: siteapi.NewOptRevision(siteapi.Revision(env.RuleRevision(ctx, t, id))),
 		Actions: []siteapi.RuleActionInput{{
 			Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"),
 			URL: siteapi.NewOptString("https://crm.shopfront.io/hooks/contacts?token=s3cret"),

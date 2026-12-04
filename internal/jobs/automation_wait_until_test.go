@@ -105,7 +105,7 @@ func TestAWaitUntilOfAContactWithNoZoneReadsTheWorkspaceTimeZone(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ws, err := acme.Workspace(ctx)
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetTimezone(ctx, acme, ws.Revision, "Europe/Berlin")
+	_, err = testhelper.Module[*workspaces.Module](env).SetTimezone(ctx, acme, new(ws.Revision), "Europe/Berlin")
 	require.NoError(t, err)
 
 	runID := enrollInWaitUntil(t, env, clock, fixtures.ContactAliceID)

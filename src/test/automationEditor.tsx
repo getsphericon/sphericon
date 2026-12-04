@@ -21,7 +21,7 @@ import type {
   AutomationStep,
   AutomationTrigger,
   SiteAutomationResource,
-  UpdateAutomationInput,
+  SiteUpdateAutomationInput,
 } from '../generated/site/types.gen.ts'
 import { AutomationEditPage } from '../pages/automations/edit.tsx'
 import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
@@ -95,7 +95,7 @@ function emptyReads() {
 // `holdSaves` makes the saves after it wait at a gate the test releases. The handlers a test
 // passes are installed over the empty reads and the server.
 export async function renderEditor(stored: SiteAutomationResource, ...handlers: RequestHandler[]) {
-  const bodies: UpdateAutomationInput[] = []
+  const bodies: SiteUpdateAutomationInput[] = []
   let current = stored
   let gate: ReturnType<typeof requestGate> | undefined
   worker.use(

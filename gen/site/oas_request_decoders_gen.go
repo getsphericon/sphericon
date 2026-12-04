@@ -1207,7 +1207,7 @@ func (s *Server) decodeSiteAutomationsPublishRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteAutomationsRevertRequest(r *http.Request) (
-	req *RevisionInput,
+	req *SiteRevisionInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1254,7 +1254,7 @@ func (s *Server) decodeSiteAutomationsRevertRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request RevisionInput
+		var request SiteRevisionInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -1365,7 +1365,7 @@ func (s *Server) decodeSiteAutomationsUnknownPathRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteAutomationsUpdateRequest(r *http.Request) (
-	req *UpdateAutomationInput,
+	req *SiteUpdateAutomationInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1412,7 +1412,7 @@ func (s *Server) decodeSiteAutomationsUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateAutomationInput
+		var request SiteUpdateAutomationInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -2348,7 +2348,7 @@ func (s *Server) decodeSiteContactsUpdateRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteCustomFieldsUpdateRequest(r *http.Request) (
-	req *UpdateCustomFieldInput,
+	req *SiteUpdateCustomFieldInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -2395,7 +2395,7 @@ func (s *Server) decodeSiteCustomFieldsUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateCustomFieldInput
+		var request SiteUpdateCustomFieldInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -2735,7 +2735,7 @@ func (s *Server) decodeSiteIntegrationsCreateRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteIntegrationsUpdateRequest(r *http.Request) (
-	req *UpdateIntegrationInput,
+	req *SiteUpdateIntegrationInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -2782,7 +2782,7 @@ func (s *Server) decodeSiteIntegrationsUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateIntegrationInput
+		var request SiteUpdateIntegrationInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -3951,7 +3951,7 @@ func (s *Server) decodeSiteRulesPublishRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteRulesRevertRequest(r *http.Request) (
-	req *RevisionInput,
+	req *SiteRevisionInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -3998,7 +3998,7 @@ func (s *Server) decodeSiteRulesRevertRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request RevisionInput
+		var request SiteRevisionInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -4030,7 +4030,7 @@ func (s *Server) decodeSiteRulesRevertRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteRulesUpdateRequest(r *http.Request) (
-	req *UpdateRuleInput,
+	req *SiteUpdateRuleInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -4077,7 +4077,7 @@ func (s *Server) decodeSiteRulesUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateRuleInput
+		var request SiteUpdateRuleInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -4551,7 +4551,7 @@ func (s *Server) decodeSiteSegmentsPreviewRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteSegmentsUpdateRequest(r *http.Request) (
-	req *UpdateSegmentInput,
+	req *SiteUpdateSegmentInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -4598,7 +4598,7 @@ func (s *Server) decodeSiteSegmentsUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateSegmentInput
+		var request SiteUpdateSegmentInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -5167,7 +5167,7 @@ func (s *Server) decodeSiteTemplatesCreateRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteTemplatesUpdateRequest(r *http.Request) (
-	req *UpdateTemplateInput,
+	req *SiteUpdateTemplateInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -5214,7 +5214,7 @@ func (s *Server) decodeSiteTemplatesUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateTemplateInput
+		var request SiteUpdateTemplateInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -5941,7 +5941,7 @@ func (s *Server) decodeSiteWebhooksTestRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteWebhooksUpdateRequest(r *http.Request) (
-	req *UpdateWebhookInput,
+	req *SiteUpdateWebhookInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -5988,7 +5988,7 @@ func (s *Server) decodeSiteWebhooksUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateWebhookInput
+		var request SiteUpdateWebhookInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -6249,7 +6249,7 @@ func (s *Server) decodeSiteWorkspacesReplaceSendingRulesRequest(r *http.Request)
 }
 
 func (s *Server) decodeSiteWorkspacesRequireSecondFactorRequest(r *http.Request) (
-	req *RevisionInput,
+	req *SiteRevisionInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -6296,7 +6296,7 @@ func (s *Server) decodeSiteWorkspacesRequireSecondFactorRequest(r *http.Request)
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request RevisionInput
+		var request SiteRevisionInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

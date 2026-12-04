@@ -19,7 +19,7 @@ import (
 
 func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 	return &siteapi.SiteSaveBrandKitInput{
-		Revision:        1,
+		Revision:        siteapi.NewOptRevision(siteapi.Revision(1)),
 		AccentColor:     "#FF5500",
 		TextColor:       "#102030",
 		BackgroundColor: "#f0f4f8",
@@ -36,7 +36,7 @@ func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 // saveBrandKit saves in on the revision the Brand kit has now, as a client that read it first.
 func saveBrandKit(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, in *siteapi.SiteSaveBrandKitInput) *siteapi.BrandKitResource {
 	t.Helper()
-	in.Revision = getBrandKit(t, c, workspaceID).Revision
+	in.Revision = siteapi.NewOptRevision(getBrandKit(t, c, workspaceID).Revision)
 	res, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	return res

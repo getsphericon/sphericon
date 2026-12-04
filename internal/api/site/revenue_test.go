@@ -75,7 +75,7 @@ func chooseCurrency(t *testing.T, c *siteapi.Client, code string) {
 	read, err := c.SiteWorkspacesGetRevenueSettings(t.Context(), siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	_, err = c.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-		&siteapi.SiteUpdateRevenueSettingsInput{Revision: read.Revision, ReportingCurrency: siteapi.NewOptCurrencyCode(siteapi.CurrencyCode(code))},
+		&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.NewOptRevision(read.Revision), ReportingCurrency: siteapi.NewOptCurrencyCode(siteapi.CurrencyCode(code))},
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }
@@ -192,7 +192,7 @@ func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	env := testhelper.Setup(t)
 	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	_, err := art.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-		&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.VandelayID)), ReportingCurrency: siteapi.NewOptCurrencyCode("EUR")},
+		&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.VandelayID))), ReportingCurrency: siteapi.NewOptCurrencyCode("EUR")},
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.VandelayID})
 	require.NoError(t, err)
 

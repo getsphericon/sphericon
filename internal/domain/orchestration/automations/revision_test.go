@@ -23,9 +23,9 @@ func TestASaveOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	first := []automationstep.Payload{automationstep.ApplyTag{Tag: "first"}}
 	second := []automationstep.Payload{automationstep.ApplyTag{Tag: "second"}}
 
-	saved, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: read, Steps: steps(first...)})
+	saved, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(read), Steps: steps(first...)})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: read, Steps: steps(second...)})
+	_, err = m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(read), Steps: steps(second...)})
 
 	require.ErrorIs(t, err, automations.ErrRevisionChanged)
 	stored, err := m.Get(ctx, s, fixtures.AutomationWinBackID)
@@ -46,7 +46,7 @@ func TestARenameAndADraftEditMoveTheRevisionOnce(t *testing.T) {
 	name := "Renamed"
 	renamed := []automationstep.Payload{automationstep.ApplyTag{Tag: "renamed"}}
 
-	saved, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: read, Name: &name, Steps: steps(renamed...)})
+	saved, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(read), Name: &name, Steps: steps(renamed...)})
 
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", saved.Name)
@@ -63,7 +63,7 @@ func TestAPublishOnARevisionAlreadyMovedPastPublishesNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	read := env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID)
 	name := "Moved meanwhile"
-	_, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: read, Name: &name})
+	_, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(read), Name: &name})
 	require.NoError(t, err)
 
 	_, err = m.Publish(ctx, s, fixtures.AutomationWinBackID, read)

@@ -261,7 +261,7 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	early := enrollVia(t, env, fixtures.AutomationJobsEditableID, fixtures.ContactAliceID)
 	env.RunQueuedSteps(t, stepper)
 	// Version 2 inserts a wait above the email, which keeps its id.
-	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID), Steps: new(automationstep.Root(
+	_, err := mod.Update(ctx, acme, fixtures.AutomationJobsEditableID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationJobsEditableID)), Steps: new(automationstep.Root(
 		automationstep.New(automationstep.Wait{Seconds: 60}),
 		automationstep.New(automationstep.Wait{Seconds: 1}),
 		automationstep.Step{ID: editableEmailStepID, Payload: automationstep.Email{Subject: "Old steps", Body: "<p>old</p>"}},

@@ -230,8 +230,8 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 	assert.Equal(t, []string{`<img src="https://cdn.example.com/a.png">`}, byStep[nested][siteapi.LintCodeMissingAlt])
 
 	// A rename lints what the draft holds, and so does a read.
-	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(created.ID))), Name: siteapi.NewOptName("Renamed"),
+	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(created.ID)))), Name: siteapi.NewOptName("Renamed"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, ID: created.ID})
 	require.NoError(t, err)
 	afterRename := stepFindings(updated.Warnings)

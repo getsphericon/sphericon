@@ -37,8 +37,8 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 		siteapi.EndStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(endStepID))},
 	)
 	resent.ID = siteapi.NewOptStepId(created.Draft.Value.Steps.ID)
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: created.Revision, Steps: siteapi.NewOptAutomationPathInput(resent),
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Revision: siteapi.NewOptRevision(created.Revision), Steps: siteapi.NewOptAutomationPathInput(resent),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})

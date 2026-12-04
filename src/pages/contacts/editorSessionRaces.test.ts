@@ -33,7 +33,7 @@ const serve = revisionedServer({
   initial: RESOURCE,
   get: handleSiteContactsGet,
   update: handleSiteContactsUpdate,
-  parse: (body) => zSiteUpdateContactInput.parse(body),
+  parse: (body) => zSiteUpdateContactInput.required({ revision: true }).parse(body),
   merge: (server, { firstName }) => ({ ...server, firstName }),
   elsewhere: { firstName: 'Saved elsewhere' },
 })

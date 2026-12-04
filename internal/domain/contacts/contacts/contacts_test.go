@@ -75,7 +75,7 @@ func TestUpdateChangesOnlyGivenAttributes(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID), LastName: patch.Set("Jones")})
+	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), LastName: patch.Set("Jones")})
 	require.NoError(t, err)
 	assert.Equal(t, "Jones", lo.FromPtr(c.LastName))
 	assert.Equal(t, "Alice", lo.FromPtr(c.FirstName), "untouched attribute stays")
@@ -88,10 +88,10 @@ func TestUpdateNotFoundAcrossWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), 999999)})
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), 999999, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), 999999))})
 	require.ErrorIs(t, err, contacts.ErrNotFound)
 
-	_, err = m.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID), LastName: patch.Set("X")})
+	_, err = m.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceID)), LastName: patch.Set("X")})
 	assert.ErrorIs(t, err, contacts.ErrNotFound, "another workspace cannot touch the contact")
 }
 
@@ -99,7 +99,7 @@ func TestUpdateConflict(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID), Email: patch.Set(fixtures.ContactBobEmail)})
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set(fixtures.ContactBobEmail)})
 	require.ErrorIs(t, err, contacts.ErrEmailTaken)
 }
 

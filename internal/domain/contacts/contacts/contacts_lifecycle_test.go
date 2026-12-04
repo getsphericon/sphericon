@@ -29,7 +29,7 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	c, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID),
+	c, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
 		CustomFields: patch.Set(map[string]any{"vip": true, "visits": float64(3), "plan": "pro", "": "ignored"}),
 	})
 	require.NoError(t, err)
@@ -41,7 +41,7 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 	plan := fieldType(t, env, "plan")
 	assert.Equal(t, customfield.TypeString, plan)
 
-	replaced, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID),
+	replaced, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)),
 		CustomFields: patch.Set(map[string]any{"plan": "free"}),
 	})
 	require.NoError(t, err)
@@ -53,7 +53,7 @@ func TestUpdateClearsExplicitlyClearedAttributes(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
-	cleared, err := m.Update(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID),
+	cleared, err := m.Update(ctx, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(ctx, t, env.DB.Scoped(fixtures.StarkID), fixtures.ContactStarkFullID)),
 		SubjectID: patch.Clear[string](), Email: patch.Clear[string](), Phone: patch.Clear[string](),
 		FirstName: patch.Clear[string](), LastName: patch.Clear[string](), TimeZone: patch.Clear[string](),
 		Country: patch.Clear[string](), CustomFields: patch.Clear[map[string]any](),
@@ -85,11 +85,11 @@ func TestCreateAndUpdateSetTheTagsAndReturnTheContactWithThem(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"alpha", "beta"}, tagNames(created), "Create returns the Contact with its tags")
 
-	renamed, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(ctx, t, s, created.ID), FirstName: patch.Set("Tag")})
+	renamed, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), FirstName: patch.Set("Tag")})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"alpha", "beta"}, tagNames(renamed), "absent tags keep the tag set")
 
-	retagged, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(ctx, t, s, created.ID), Tags: patch.Set([]string{"gamma"})})
+	retagged, err := m.Update(ctx, s, created.ID, contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(ctx, t, s, created.ID)), Tags: patch.Set([]string{"gamma"})})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"gamma"}, tagNames(retagged), "set tags become the complete tag set")
 	assert.Equal(t, "Tag", lo.FromPtr(retagged.FirstName))
@@ -100,7 +100,7 @@ func TestUpdateKeepsAnAliasKeySetBlank(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	c, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID,
-		contacts.UpdateInput{Revision: testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID), Email: patch.Set("  ")})
+		contacts.UpdateInput{Revision: new(testhelper.ContactRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)), Email: patch.Set("  ")})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, lo.FromPtr(c.Email))
 }

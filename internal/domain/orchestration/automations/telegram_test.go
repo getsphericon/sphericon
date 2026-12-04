@@ -38,7 +38,7 @@ func TestPublishIsRefusedForATelegramStepThatCannotSend(t *testing.T) {
 	}
 	for name, integration := range cases {
 		t.Run(name, func(t *testing.T) {
-			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 				Steps: steps(telegramVia(integration, "Hi")),
 			})
 			require.NoError(t, err, "a draft may name it")
@@ -54,7 +54,7 @@ func TestPublishIsRefusedForATextOverTheLimitAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(telegramVia(nil, strings.Repeat("a", 4097))),
 	})
 	require.NoError(t, err, "saving warns, it does not refuse")
@@ -69,7 +69,7 @@ func TestATelegramStepNeedsATextThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(telegramVia(nil, "{% if %}")),
 	})
 
@@ -81,7 +81,7 @@ func TestABlankTelegramStepIsRefusedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(telegramVia(nil, "  ")),
 	})
 	require.NoError(t, err, "saving a blank text does not refuse")
@@ -119,7 +119,7 @@ func TestPublishIsRefusedForACaptionOverTheLimitAsWritten(t *testing.T) {
 	step := telegramVia(nil, strings.Repeat("a", 1025))
 	step.ImageURL = "https://cdn.example.com/a.png"
 	caption := automationstep.Root(automationstep.Step{ID: automationstep.MustParseID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b03"), Payload: step})
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID), Steps: &caption})
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)), Steps: &caption})
 	require.NoError(t, err, "saving warns, it does not refuse")
 
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID))
@@ -144,7 +144,7 @@ func TestATelegramStepRefusesABadImageAndBadButtons(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			step := telegramVia(nil, "Hi")
 			edit(&step)
-			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID), Steps: steps(step)})
+			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)), Steps: steps(step)})
 			require.ErrorIs(t, err, automations.ErrInvalidStep)
 		})
 	}
@@ -178,7 +178,7 @@ func TestATelegramStepRefusesItsBoundsAtTheirFields(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			step := telegramVia(nil, "Hi")
 			c.edit(&step)
-			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID), Steps: steps(step)})
+			_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)), Steps: steps(step)})
 			require.ErrorIs(t, err, c.bound)
 			refused, ok := errors.AsType[*validation.RefusalError](err)
 			require.True(t, ok)

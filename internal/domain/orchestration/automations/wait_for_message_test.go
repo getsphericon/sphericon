@@ -101,7 +101,7 @@ func TestAnEditCannotTakeTheSendStepAWaitForEventWaitsOnFromBeforeIt(t *testing.
 			a, err := m.Create(ctx, s, automations.CreateInput{Name: "Waits for an open", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}, Steps: &steps})
 			require.NoError(t, err)
 
-			_, err = m.Update(ctx, s, a.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, a.ID), Steps: &edited})
+			_, err = m.Update(ctx, s, a.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, a.ID)), Steps: &edited})
 
 			require.ErrorIs(t, err, automations.ErrInvalidStep)
 			require.ErrorContains(t, err, "step "+waiterID.String()+" (wait_for_event): it waits for the message of step "+emailID.String()+", which is no send step before it")

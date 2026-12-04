@@ -42,7 +42,7 @@ func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemp
 	return &res, nil
 }
 
-func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.UpdateTemplateInput, params siteapi.SiteTemplatesUpdateParams) (*siteapi.SiteEmailTemplateResource, error) {
+func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpdateTemplateInput, params siteapi.SiteTemplatesUpdateParams) (*siteapi.SiteEmailTemplateResource, error) {
 	scoped := workspaceScope(ctx)
 
 	id := int64(params.ID)

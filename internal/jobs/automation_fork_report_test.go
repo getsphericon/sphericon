@@ -110,7 +110,7 @@ func TestASplitPathKeptAcrossVersionsKeepsItsFigures(t *testing.T) {
 	paths := split.Payload.(automationstep.Split).Paths
 	paths[0].Weight, paths[1].Weight = 97, 3
 	root := automationstep.Root(split)
-	_, err := m.Update(ctx, acme, auto.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, auto.ID), Steps: &root})
+	_, err := m.Update(ctx, acme, auto.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, auto.ID)), Steps: &root})
 	require.NoError(t, err)
 	_, err = m.Publish(ctx, acme, auto.ID, testhelper.AutomationRevisionIn(ctx, t, acme, auto.ID))
 	require.NoError(t, err)

@@ -17,7 +17,7 @@ func SiteContactEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, work
 		tb.Fatalf("read contact %d: %v", id, err)
 	}
 	in := &siteapi.SiteUpdateContactInput{
-		Revision: r.Revision, Email: r.Email, Phone: r.Phone, FirstName: r.FirstName, LastName: r.LastName,
+		Revision: siteapi.NewOptRevision(r.Revision), Email: r.Email, Phone: r.Phone, FirstName: r.FirstName, LastName: r.LastName,
 		TimeZone: r.TimeZone, Country: r.Country, Locale: r.Locale, Birthday: r.Birthday, City: r.City,
 		Avatar: r.Avatar, Tags: r.Tags,
 	}

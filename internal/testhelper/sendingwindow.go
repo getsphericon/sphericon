@@ -25,7 +25,7 @@ func (env *TestEnv) WindowSMS(tb testing.TB, workspaceID int64, opens, closes ti
 		return workspaces.OpenHours{Day: day, StartMinute: int(opens.Minutes()), EndMinute: int(closes.Minutes())}
 	})
 	_, err = m.ReplaceSendingRules(tb.Context(), s, workspaces.ReplaceSendingRulesInput{
-		Revision:       rules.Revision,
+		Revision:       &rules.Revision,
 		FrequencyCaps:  rules.FrequencyCaps,
 		SendingWindows: []workspaces.SendingWindow{{Channel: channels.SMS, Hours: hours}},
 	})

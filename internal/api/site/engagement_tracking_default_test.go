@@ -16,7 +16,7 @@ import (
 func setEngagementTrackingDefault(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),
-		&siteapi.SiteSetEngagementTrackingDefaultInput{Revision: acmeRevision(t, env), EngagementTrackingDefault: d},
+		&siteapi.SiteSetEngagementTrackingDefaultInput{Revision: siteapi.NewOptRevision(acmeRevision(t, env)), EngagementTrackingDefault: d},
 		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.AcmeID})
 }
 

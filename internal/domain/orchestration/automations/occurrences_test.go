@@ -96,7 +96,7 @@ func (c *dateCase) write(ctx context.Context, contactID int64, core contacts.Cor
 	c.t.Helper()
 	held, err := c.env.DB.Contact.Get(ctx, contactID)
 	require.NoError(c.t, err)
-	in := contacts.UpdateInput{Core: core, Revision: held.Revision}
+	in := contacts.UpdateInput{Core: core, Revision: new(held.Revision)}
 	if fields != nil {
 		in.CustomFields = patch.Set(fields)
 	}
@@ -254,7 +254,7 @@ func TestATimeZoneChangeMovesTheOccurrencesNotReached(t *testing.T) {
 	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Asia/Tokyo")
 	ws, err := c.acme.Workspace(t.Context())
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.acme, ws.Revision, "America/New_York")
+	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.acme, new(ws.Revision), "America/New_York")
 	require.NoError(t, err)
 	c.tickAt(id, at(2027, time.March, 14, 1, 5))
 	c.tickAt(id, at(2027, time.March, 14, 14, 5))
@@ -442,7 +442,7 @@ func TestAnOccurrenceAZoneChangeMovesIntoThePastEnrollsLate(t *testing.T) {
 
 	ws, err := c.acme.Workspace(t.Context())
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.acme, ws.Revision, "Asia/Tokyo")
+	_, err = testhelper.Module[*workspaces.Module](c.env).SetTimezone(t.Context(), c.acme, new(ws.Revision), "Asia/Tokyo")
 	require.NoError(t, err)
 	c.born(fixtures.ContactExportSubjectID, at(1990, time.March, 14, 0, 0), "Asia/Kolkata")
 	c.tickAt(id, at(2027, time.March, 14, 5, 5))

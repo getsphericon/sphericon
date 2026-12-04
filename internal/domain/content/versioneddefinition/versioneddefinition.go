@@ -188,10 +188,11 @@ func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner
 	return l.get(ctx, s, id)
 }
 
-// EditInput is an edit of an object's definition: the revision it was made on, the new name (nil
-// keeps it) and the edit of the definition, which Definition.Merge applies to the draft's base.
+// EditInput is an edit of an object's definition: the revision it was made on (nil names none, and
+// the last write wins, ADR 0205), the new name (nil keeps it) and the edit of the definition, which
+// Definition.Merge applies to the draft's base.
 type EditInput[E any] struct {
-	Revision int64
+	Revision *int64
 	Name     *string
 	Edit     E
 }
@@ -214,7 +215,7 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 		if err := l.acting(st); err != nil {
 			return err
 		}
-		if st.Revision != in.Revision {
+		if in.Revision != nil && st.Revision != *in.Revision {
 			return l.errs.RevisionChanged
 		}
 		base := lo.CoalesceOrEmpty(st.Draft, st.Live)
@@ -332,8 +333,9 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 // unless there is a draft above a live version, since a never-published object's draft is its
 // whole definition. Nothing stands on a draft, so the version goes, and with it the draft's
 // unapproved Authors. Revert is authoring. revision is
-// the one of what the editor shows (ADR 0119): an object that moved past it is RevisionChanged.
-func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*O, error) {
+// the one of what the editor shows (ADR 0119): an object that moved past it is RevisionChanged; nil
+// names none (ADR 0205).
+func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*O, error) {
 	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		store := l.def.Store(ts)
 		st, err := l.read(ctx, store, id)
@@ -343,7 +345,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, r
 		if err := l.acting(st); err != nil {
 			return err
 		}
-		if st.Revision != revision {
+		if revision != nil && st.Revision != *revision {
 			return l.errs.RevisionChanged
 		}
 		if st.LiveID == 0 || st.DraftID == 0 {

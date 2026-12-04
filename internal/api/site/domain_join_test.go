@@ -28,7 +28,7 @@ func setDomainJoin(c *siteapi.Client, enabled bool) (*siteapi.SiteDomainJoinReso
 	if err != nil {
 		return nil, err
 	}
-	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Revision: read.Revision, Enabled: enabled},
+	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Revision: siteapi.NewOptRevision(read.Revision), Enabled: enabled},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -242,7 +242,7 @@ func setGlobexJoin(t *testing.T, c *siteapi.Client) *siteapi.SiteDomainJoinResou
 	t.Helper()
 	read, err := c.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
-	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Revision: read.Revision, Enabled: true},
+	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Revision: siteapi.NewOptRevision(read.Revision), Enabled: true},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 	return res

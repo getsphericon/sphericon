@@ -7828,7 +7828,7 @@ export type SiteAuditRetention = {
 };
 
 /**
- * How long the Audit log is kept; the Enterprise advanced-retention control
+ * A change of how long the Audit log is kept
  */
 export type SiteAuditRetentionInput = {
   /**
@@ -7836,9 +7836,9 @@ export type SiteAuditRetentionInput = {
    */
   retentionDays: RetentionDays | null;
   /**
-   * The Workspace's revision (ADR 0119): what a read answers and a change names, the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
 };
 
 /**
@@ -10669,9 +10669,9 @@ export type SiteRecoveryCodesInput = {
  */
 export type SiteReplaceSendingRulesInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * Every Frequency cap, at most one per Channel and country
    */
@@ -10754,6 +10754,18 @@ export type SiteRevenueSettingsResource = {
 };
 
 /**
+ * The revision a console write may name (ADR 0205). Omitted, the server compares none and the last
+ * write wins; named, a write made on a revision the resource has moved past is a 409 with code
+ * `revision_changed`, and nothing is written (ADR 0119).
+ */
+export type SiteRevisionInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+};
+
+/**
  * Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive.
  */
 export type SiteRuleResource = {
@@ -10805,9 +10817,9 @@ export type SiteRuleResource = {
  */
 export type SiteSaveBrandKitInput = {
   /**
-   * The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the first save
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * Brand color of buttons and links, `#rrggbb`
    */
@@ -11049,9 +11061,9 @@ export type SiteSendingRulesResource = {
  */
 export type SiteSetConfirmedOptInInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
@@ -11065,9 +11077,9 @@ export type SiteSetConfirmedOptInInput = {
  */
 export type SiteSetDomainJoinInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * Whether to admit Users by Join domain from now on
    */
@@ -11079,9 +11091,9 @@ export type SiteSetDomainJoinInput = {
  */
 export type SiteSetEngagementTrackingDefaultInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
    * once it grants its consent. It decides every message rendered from then on, and every open or
@@ -11095,9 +11107,9 @@ export type SiteSetEngagementTrackingDefaultInput = {
  */
 export type SiteSetLinkIdentityInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * On: the click of a tracked link adds the recipient's Link identity token to an `https`
    * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (422).
@@ -11629,13 +11641,42 @@ export type SiteUndoEmailChangeInput = {
 };
 
 /**
+ * Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateAutomationInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  name?: Name;
+  /**
+   * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
+   * Enrollment key with it, and omitted keeps it
+   */
+  trigger?: AutomationTriggerInput;
+  /**
+   * The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
+   */
+  exitEvents?: Array<EventMatcherInput>;
+  /**
+   * The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
+   * keeps it
+   */
+  goalEvent?: EventMatcherInput | null;
+  /**
+   * The version's Steps: its root path
+   */
+  steps?: AutomationPathInput;
+};
+
+/**
  * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
  */
 export type SiteUpdateBroadcastInput = {
   /**
-   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * Internal broadcast name
    */
@@ -11663,9 +11704,9 @@ export type SiteUpdateBroadcastInput = {
  */
 export type SiteUpdateConfirmationEmailInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * The From address: 422 unless its domain is a verified Sending domain of the Workspace
    */
@@ -11692,9 +11733,9 @@ export type SiteUpdateConfirmationEmailInput = {
  */
 export type SiteUpdateContactInput = {
   /**
-   * The contact's `revision` the edit was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * Email address, an alias key
    */
@@ -11749,9 +11790,9 @@ export type SiteUpdateContactInput = {
  */
 export type SiteUpdateControlGroupInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * Turn the Control group on or off
    */
@@ -11765,6 +11806,58 @@ export type SiteUpdateControlGroupInput = {
    * Draw a new group and start a new period, the share staying as it is; only while the group is on
    */
   reset?: boolean;
+};
+
+/**
+ * Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateCustomFieldInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  /**
+   * Display name
+   */
+  name?: Name;
+  /**
+   * Value type. Stored values are not rewritten: the leaves of the new type read them as they are
+   */
+  type?: CustomFieldType;
+};
+
+/**
+ * Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateIntegrationInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  name?: Name;
+  enabled?: boolean;
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   */
+  maxPerDay?: MaxPerDay | null;
+  config?: IntegrationConfigInput;
+  /**
+   * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
+   */
+  preset?: string | null;
+  /**
+   * The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
+   */
+  params?: JsonObject;
+  /**
+   * Stop accepting the retiring value of every rotating secret
+   */
+  retireSecrets?: boolean;
 };
 
 /**
@@ -11808,9 +11901,9 @@ export type SiteUpdateMembershipInput = {
  */
 export type SiteUpdateRevenueSettingsInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * The Reporting currency, an ISO 4217 code
    */
@@ -11822,6 +11915,71 @@ export type SiteUpdateRevenueSettingsInput = {
 };
 
 /**
+ * Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateRuleInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  name?: Name;
+  /**
+   * The Event actions that make the Rule fire; at least one
+   */
+  triggerEvents?: Array<string>;
+  condition?: RuleConditionInput;
+  /**
+   * The Actions to run, in order
+   */
+  actions?: Array<RuleActionInput>;
+};
+
+/**
+ * Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateSegmentInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  /**
+   * Segment name
+   */
+  name?: Name;
+  /**
+   * Segment condition: the tree of tests; an empty group matches all contacts
+   */
+  condition?: SegmentConditionInput;
+};
+
+/**
+ * Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateTemplateInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  /**
+   * Template name
+   */
+  name?: Name;
+  /**
+   * Default subject line
+   */
+  subject?: string;
+  /**
+   * HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
+   */
+  body?: string;
+  /**
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the
+   * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   */
+  doc?: EditorDocument;
+};
+
+/**
  * Rename an API token
  */
 export type SiteUpdateTokenInput = {
@@ -11829,13 +11987,36 @@ export type SiteUpdateTokenInput = {
 };
 
 /**
+ * Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export type SiteUpdateWebhookInput = {
+  /**
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
+   */
+  revision?: Revision;
+  /**
+   * Destination URL (absolute http or https)
+   */
+  url?: string;
+  /**
+   * Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+   */
+  eventTypes?: Array<string>;
+  /**
+   * Whether the endpoint receives deliveries
+   */
+  enabled?: boolean;
+};
+
+/**
  * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
  */
 export type SiteUpdateWorkspaceInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * New display name
    */
@@ -12167,9 +12348,9 @@ export type SiteWorkspaceResource = {
  */
 export type SiteWorkspaceTimezoneInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds
    */
-  revision: Revision;
+  revision?: Revision;
   /**
    * An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid
    */
@@ -17697,7 +17878,7 @@ export type SiteAutomationsGetResponses = {
 export type SiteAutomationsGetResponse = SiteAutomationsGetResponses[keyof SiteAutomationsGetResponses];
 
 export type SiteAutomationsUpdateData = {
-  body: UpdateAutomationInput;
+  body: SiteUpdateAutomationInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -17857,7 +18038,7 @@ export type SiteAutomationsPublishResponses = {
 export type SiteAutomationsPublishResponse = SiteAutomationsPublishResponses[keyof SiteAutomationsPublishResponses];
 
 export type SiteAutomationsRevertData = {
-  body: RevisionInput;
+  body: SiteRevisionInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -20268,7 +20449,7 @@ export type SiteCustomFieldsGetResponses = {
 export type SiteCustomFieldsGetResponse = SiteCustomFieldsGetResponses[keyof SiteCustomFieldsGetResponses];
 
 export type SiteCustomFieldsUpdateData = {
-  body: UpdateCustomFieldInput;
+  body: SiteUpdateCustomFieldInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -20850,7 +21031,7 @@ export type SiteIntegrationsGetResponses = {
 export type SiteIntegrationsGetResponse = SiteIntegrationsGetResponses[keyof SiteIntegrationsGetResponses];
 
 export type SiteIntegrationsUpdateData = {
-  body: UpdateIntegrationInput;
+  body: SiteUpdateIntegrationInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -21852,7 +22033,7 @@ export type SiteRulesGetResponses = {
 export type SiteRulesGetResponse = SiteRulesGetResponses[keyof SiteRulesGetResponses];
 
 export type SiteRulesUpdateData = {
-  body: UpdateRuleInput;
+  body: SiteUpdateRuleInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -22012,7 +22193,7 @@ export type SiteRulesPublishResponses = {
 export type SiteRulesPublishResponse = SiteRulesPublishResponses[keyof SiteRulesPublishResponses];
 
 export type SiteRulesRevertData = {
-  body: RevisionInput;
+  body: SiteRevisionInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -22187,7 +22368,7 @@ export type SiteWorkspacesLiftSecondFactorRequirementResponses = {
 export type SiteWorkspacesLiftSecondFactorRequirementResponse = SiteWorkspacesLiftSecondFactorRequirementResponses[keyof SiteWorkspacesLiftSecondFactorRequirementResponses];
 
 export type SiteWorkspacesRequireSecondFactorData = {
-  body: RevisionInput;
+  body: SiteRevisionInput;
   path: {
     workspaceId: EntityId;
   };
@@ -22405,7 +22586,7 @@ export type SiteSegmentsGetResponses = {
 export type SiteSegmentsGetResponse = SiteSegmentsGetResponses[keyof SiteSegmentsGetResponses];
 
 export type SiteSegmentsUpdateData = {
-  body: UpdateSegmentInput;
+  body: SiteUpdateSegmentInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -23320,7 +23501,7 @@ export type SiteTemplatesGetResponses = {
 export type SiteTemplatesGetResponse = SiteTemplatesGetResponses[keyof SiteTemplatesGetResponses];
 
 export type SiteTemplatesUpdateData = {
-  body: UpdateTemplateInput;
+  body: SiteUpdateTemplateInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -23930,7 +24111,7 @@ export type SiteWebhooksGetResponses = {
 export type SiteWebhooksGetResponse = SiteWebhooksGetResponses[keyof SiteWebhooksGetResponses];
 
 export type SiteWebhooksUpdateData = {
-  body: UpdateWebhookInput;
+  body: SiteUpdateWebhookInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested

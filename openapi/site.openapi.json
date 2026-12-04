@@ -4230,7 +4230,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateAutomationInput"
+                "$ref": "#/components/schemas/SiteUpdateAutomationInput"
               }
             }
           }
@@ -4402,7 +4402,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
+                "$ref": "#/components/schemas/SiteRevisionInput"
               }
             }
           }
@@ -7395,7 +7395,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateCustomFieldInput"
+                "$ref": "#/components/schemas/SiteUpdateCustomFieldInput"
               }
             }
           }
@@ -8073,7 +8073,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateIntegrationInput"
+                "$ref": "#/components/schemas/SiteUpdateIntegrationInput"
               }
             }
           }
@@ -9219,7 +9219,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateRuleInput"
+                "$ref": "#/components/schemas/SiteUpdateRuleInput"
               }
             }
           }
@@ -9430,7 +9430,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
+                "$ref": "#/components/schemas/SiteRevisionInput"
               }
             }
           }
@@ -9603,7 +9603,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
+                "$ref": "#/components/schemas/SiteRevisionInput"
               }
             }
           }
@@ -9892,7 +9892,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSegmentInput"
+                "$ref": "#/components/schemas/SiteUpdateSegmentInput"
               }
             }
           }
@@ -10863,7 +10863,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateTemplateInput"
+                "$ref": "#/components/schemas/SiteUpdateTemplateInput"
               }
             }
           }
@@ -11571,7 +11571,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateWebhookInput"
+                "$ref": "#/components/schemas/SiteUpdateWebhookInput"
               }
             }
           }
@@ -23267,7 +23267,7 @@
       },
       "SiteAuditRetentionInput": {
         "type": "object",
-        "required": ["retentionDays", "revision"],
+        "required": ["retentionDays"],
         "properties": {
           "retentionDays": {
             "type": "integer",
@@ -23285,10 +23285,10 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision (ADR 0119): what a read answers and a change names, the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           }
         },
-        "description": "How long the Audit log is kept; the Enterprise advanced-retention control",
+        "description": "A change of how long the Audit log is kept",
         "additionalProperties": false
       },
       "SiteAutomationResource": {
@@ -27788,7 +27788,7 @@
       },
       "SiteReplaceSendingRulesInput": {
         "type": "object",
-        "required": ["revision", "frequencyCaps", "sendingWindows"],
+        "required": ["frequencyCaps", "sendingWindows"],
         "properties": {
           "revision": {
             "allOf": [
@@ -27796,7 +27796,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "frequencyCaps": {
             "type": "array",
@@ -27912,6 +27912,21 @@
         },
         "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them."
       },
+      "SiteRevisionInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          }
+        },
+        "description": "The revision a console write may name (ADR 0205). Omitted, the server compares none and the last\nwrite wins; named, a write made on a revision the resource has moved past is a 409 with code\n`revision_changed`, and nothing is written (ADR 0119).",
+        "additionalProperties": false
+      },
       "SiteRuleResource": {
         "type": "object",
         "required": [
@@ -28017,7 +28032,6 @@
       "SiteSaveBrandKitInput": {
         "type": "object",
         "required": [
-          "revision",
           "accentColor",
           "textColor",
           "backgroundColor",
@@ -28036,7 +28050,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the first save"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "accentColor": {
             "type": "string",
@@ -28375,7 +28389,7 @@
       },
       "SiteSetConfirmedOptInInput": {
         "type": "object",
-        "required": ["revision", "enabled"],
+        "required": ["enabled"],
         "properties": {
           "revision": {
             "allOf": [
@@ -28383,7 +28397,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "enabled": {
             "type": "boolean",
@@ -28395,7 +28409,7 @@
       },
       "SiteSetDomainJoinInput": {
         "type": "object",
-        "required": ["revision", "enabled"],
+        "required": ["enabled"],
         "properties": {
           "revision": {
             "allOf": [
@@ -28403,7 +28417,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "enabled": {
             "type": "boolean",
@@ -28415,7 +28429,7 @@
       },
       "SiteSetEngagementTrackingDefaultInput": {
         "type": "object",
-        "required": ["revision", "engagementTrackingDefault"],
+        "required": ["engagementTrackingDefault"],
         "properties": {
           "revision": {
             "allOf": [
@@ -28423,7 +28437,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "engagementTrackingDefault": {
             "allOf": [
@@ -28439,7 +28453,7 @@
       },
       "SiteSetLinkIdentityInput": {
         "type": "object",
-        "required": ["revision", "linkIdentityEnabled", "linkIdentityHosts"],
+        "required": ["linkIdentityEnabled", "linkIdentityHosts"],
         "properties": {
           "revision": {
             "allOf": [
@@ -28447,7 +28461,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "linkIdentityEnabled": {
             "type": "boolean",
@@ -29190,9 +29204,8 @@
         "description": "Restore the login address using the recovery link mailed to the former address.",
         "additionalProperties": false
       },
-      "SiteUpdateBroadcastInput": {
+      "SiteUpdateAutomationInput": {
         "type": "object",
-        "required": ["revision", "name", "content", "segmentId", "integrationId"],
         "properties": {
           "revision": {
             "allOf": [
@@ -29200,7 +29213,59 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "trigger": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationTriggerInput"
+              }
+            ],
+            "description": "What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and\nEnrollment key with it, and omitted keeps it"
+          },
+          "exitEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventMatcherInput"
+            },
+            "description": "The Event matchers that end an active enrollment early; replaces the list, omitted keeps it"
+          },
+          "goalEvent": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventMatcherInput"
+              }
+            ],
+            "nullable": true,
+            "description": "The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted\nkeeps it"
+          },
+          "steps": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationPathInput"
+              }
+            ],
+            "description": "The version's Steps: its root path"
+          }
+        },
+        "description": "Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateBroadcastInput": {
+        "type": "object",
+        "required": ["name", "content", "segmentId", "integrationId"],
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "name": {
             "allOf": [
@@ -29244,7 +29309,7 @@
       },
       "SiteUpdateConfirmationEmailInput": {
         "type": "object",
-        "required": ["revision", "fromEmail"],
+        "required": ["fromEmail"],
         "properties": {
           "revision": {
             "allOf": [
@@ -29252,7 +29317,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "fromEmail": {
             "allOf": [
@@ -29281,7 +29346,6 @@
       "SiteUpdateContactInput": {
         "type": "object",
         "required": [
-          "revision",
           "email",
           "phone",
           "firstName",
@@ -29301,7 +29365,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The contact's `revision` the edit was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "email": {
             "type": "string",
@@ -29380,7 +29444,6 @@
       },
       "SiteUpdateControlGroupInput": {
         "type": "object",
-        "required": ["revision"],
         "properties": {
           "revision": {
             "allOf": [
@@ -29388,7 +29451,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "enabled": {
             "type": "boolean",
@@ -29408,6 +29471,101 @@
           }
         },
         "description": "Change the Control group; a field left out stays as it is. Turning it on starts a period, and\nturning it off, changing its share or resetting it ends the running one: each period keeps its\nown figures in the report.",
+        "additionalProperties": false
+      },
+      "SiteUpdateCustomFieldInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Display name"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomFieldType"
+              }
+            ],
+            "description": "Value type. Stored values are not rewritten: the leaves of the new type read them as they are"
+          }
+        },
+        "description": "Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateIntegrationInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "maxPerSecond": {
+            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              }
+            ],
+            "nullable": true,
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+          },
+          "maxPerDay": {
+            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              }
+            ],
+            "nullable": true,
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+          },
+          "config": {
+            "$ref": "#/components/schemas/IntegrationConfigInput"
+          },
+          "preset": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset"
+          },
+          "params": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ],
+            "description": "The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none"
+          },
+          "retireSecrets": {
+            "type": "boolean",
+            "description": "Stop accepting the retiring value of every rotating secret"
+          }
+        },
+        "description": "Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateMeInput": {
@@ -29466,7 +29624,6 @@
       },
       "SiteUpdateRevenueSettingsInput": {
         "type": "object",
-        "required": ["revision"],
         "properties": {
           "revision": {
             "allOf": [
@@ -29474,7 +29631,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "reportingCurrency": {
             "allOf": [
@@ -29496,6 +29653,112 @@
         "description": "Change the revenue settings; a field left out stays as it is",
         "additionalProperties": false
       },
+      "SiteUpdateRuleInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "The Event actions that make the Rule fire; at least one"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/RuleConditionInput"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleActionInput"
+            },
+            "description": "The Actions to run, in order"
+          }
+        },
+        "description": "Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateSegmentInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Segment name"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SegmentConditionInput"
+              }
+            ],
+            "description": "Segment condition: the tree of tests; an empty group matches all contacts"
+          }
+        },
+        "description": "Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateTemplateInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Template name"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Default subject line"
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body. Writing only a body clears the stored document. Write this or `doc`, not both."
+          },
+          "doc": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorDocument"
+              }
+            ],
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+          }
+        },
+        "description": "Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "additionalProperties": false
+      },
       "SiteUpdateTokenInput": {
         "type": "object",
         "required": ["name"],
@@ -29507,9 +29770,8 @@
         "description": "Rename an API token",
         "additionalProperties": false
       },
-      "SiteUpdateWorkspaceInput": {
+      "SiteUpdateWebhookInput": {
         "type": "object",
-        "required": ["revision", "name"],
         "properties": {
           "revision": {
             "allOf": [
@@ -29517,7 +29779,38 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
+          },
+          "url": {
+            "type": "string",
+            "description": "Destination URL (absolute http or https)"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the endpoint receives deliveries"
+          }
+        },
+        "description": "Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateWorkspaceInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "name": {
             "allOf": [
@@ -30024,7 +30317,7 @@
       },
       "SiteWorkspaceTimezoneInput": {
         "type": "object",
-        "required": ["revision", "timezone"],
+        "required": ["timezone"],
         "properties": {
           "revision": {
             "allOf": [
@@ -30032,7 +30325,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The resource's `revision` the write was made on: the one it was read with. Omitted, the write is made on whatever the resource holds"
           },
           "timezone": {
             "allOf": [
@@ -31615,8 +31908,7 @@
             "description": "The version's Steps: its root path"
           }
         },
-        "description": "Request body for updating an automation. The name changes at once; the trigger, exit and\ngoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live\nversion's, and only publishing makes the draft live.",
-        "additionalProperties": false
+        "description": "Request body for updating an automation. The name changes at once; the trigger, exit and\ngoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live\nversion's, and only publishing makes the draft live."
       },
       "UpdateBroadcastInput": {
         "type": "object",
@@ -31803,8 +32095,7 @@
             "description": "Value type. Stored values are not rewritten: the leaves of the new type read them as they are"
           }
         },
-        "description": "Request body for updating a custom field: its key never changes",
-        "additionalProperties": false
+        "description": "Request body for updating a custom field: its key never changes"
       },
       "UpdateIntegrationInput": {
         "type": "object",
@@ -31868,8 +32159,7 @@
             "description": "Stop accepting the retiring value of every rotating secret"
           }
         },
-        "description": "Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.",
-        "additionalProperties": false
+        "description": "Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret."
       },
       "UpdateRuleInput": {
         "type": "object",
@@ -31905,8 +32195,7 @@
             "description": "The Actions to run, in order"
           }
         },
-        "description": "Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.",
-        "additionalProperties": false
+        "description": "Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's."
       },
       "UpdateSegmentInput": {
         "type": "object",
@@ -31937,8 +32226,7 @@
             "description": "Segment condition: the tree of tests; an empty group matches all contacts"
           }
         },
-        "description": "Request body for updating a segment",
-        "additionalProperties": false
+        "description": "Request body for updating a segment"
       },
       "UpdateTemplateInput": {
         "type": "object",
@@ -31977,8 +32265,7 @@
             "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
-        "description": "Request body for updating a template",
-        "additionalProperties": false
+        "description": "Request body for updating a template"
       },
       "UpdateWebhookInput": {
         "type": "object",
@@ -32008,8 +32295,7 @@
             "description": "Whether the endpoint receives deliveries"
           }
         },
-        "description": "Request body for updating a webhook endpoint",
-        "additionalProperties": false
+        "description": "Request body for updating a webhook endpoint"
       },
       "UsedBy": {
         "type": "object",

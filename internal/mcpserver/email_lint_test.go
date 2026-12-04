@@ -161,7 +161,7 @@ func startersOfAFirstSave(t *testing.T, env *testhelper.TestEnv, website string)
 	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
 	kit := brandkits.Defaults()
 	_, err := testhelper.Module[*brandkitsaving.UseCase](env).Save(ctx, s, brandkits.Input{
-		Revision: kit.Revision, AccentColor: kit.AccentColor, TextColor: kit.TextColor, BackgroundColor: kit.BackgroundColor,
+		Revision: new(kit.Revision), AccentColor: kit.AccentColor, TextColor: kit.TextColor, BackgroundColor: kit.BackgroundColor,
 		HeadingFont: kit.HeadingFont, BodyFont: kit.BodyFont, WebsiteURL: website,
 		ButtonTextColor: kit.ButtonTextColor, ButtonRadius: kit.ButtonRadius, FooterText: "Vandelay Industries",
 	})

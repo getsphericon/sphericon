@@ -12,7 +12,7 @@ import type {
   AutomationReport,
   AutomationStep,
   BranchCondition,
-  UpdateAutomationInput,
+  SiteUpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -265,7 +265,7 @@ test('a Save stopped on a fork whose panel is closed opens it, showing the error
 // The next Save is answered as a write over a change the editor had not seen, so the page offers to
 // save over it; returns the bodies that Save and any later one sent.
 function conflictOnNextSave() {
-  const bodies: UpdateAutomationInput[] = []
+  const bodies: SiteUpdateAutomationInput[] = []
   worker.use(
     handleSiteAutomationsUpdate(async ({ request }) => {
       bodies.push(await request.json())

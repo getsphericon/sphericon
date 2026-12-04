@@ -24,12 +24,12 @@ func TestSiteSegmentSaveOnAStaleRevisionIsRefused(t *testing.T) {
 	firstCondition := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"first","operator":"has"}]}`
 	secondCondition := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"second","operator":"has"}]}`
 
-	first, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
-		Revision: read.Revision, Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, firstCondition)),
+	first, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Revision: siteapi.NewOptRevision(read.Revision), Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, firstCondition)),
 	}, params)
 	require.NoError(t, err)
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
-		Revision: read.Revision, Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, secondCondition)),
+	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Revision: siteapi.NewOptRevision(read.Revision), Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, secondCondition)),
 	}, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
@@ -41,18 +41,24 @@ func TestSiteSegmentSaveOnAStaleRevisionIsRefused(t *testing.T) {
 	assert.EqualValues(t, first.Revision, stored.Revision)
 }
 
-// An update that names no revision is refused by the contract and writes nothing.
-func TestSiteSegmentUpdateWithoutARevisionIsRefused(t *testing.T) {
+// An update that names no revision writes over whatever revision the Segment is at, and the last
+// write wins (ADR 0205): one made after a write the console never read goes through.
+func TestSiteSegmentUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.DropField("revision"))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentProPlanID)}
 	before := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
+	first, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Revision: siteapi.NewOptRevision(siteapi.Revision(before.Revision)), Name: siteapi.NewOptName("First"),
+	}, params)
+	require.NoError(t, err)
 
-	_, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{Revision: siteapi.Revision(before.Revision), Name: siteapi.NewOptName("Blind")},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentProPlanID)})
+	second, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Second")}, params)
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	after := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
-	assert.Equal(t, before.Name, after.Name)
-	assert.Equal(t, before.Revision, after.Revision)
+	require.NoError(t, err)
+	stored := env.DB.Segment.GetX(ctx, fixtures.SegmentProPlanID)
+	assert.Equal(t, "Second", stored.Name)
+	assert.Equal(t, first.Revision+1, second.Revision)
+	assert.EqualValues(t, second.Revision, stored.Revision)
 }

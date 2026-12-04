@@ -15,7 +15,7 @@ import (
 )
 
 var kit = brandkits.Input{
-	Revision:    1,
+	Revision:    new(int64(1)),
 	AccentColor: "#ff5500", TextColor: "#102030", BackgroundColor: "#f0f4f8",
 	HeadingFont: "Georgia, serif", BodyFont: "Verdana, sans-serif", LogoURL: "https://cdn.example.com/logo.png",
 	ButtonTextColor: "#fefefe", ButtonRadius: 12, FooterText: "Umbrella, 1 Main St",

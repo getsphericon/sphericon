@@ -55,7 +55,7 @@ func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegme
 	return &res, nil
 }
 
-func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.UpdateSegmentInput, params siteapi.SiteSegmentsUpdateParams) (*siteapi.SiteSegmentResource, error) {
+func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpdateSegmentInput, params siteapi.SiteSegmentsUpdateParams) (*siteapi.SiteSegmentResource, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)

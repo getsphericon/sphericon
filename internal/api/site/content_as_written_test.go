@@ -30,8 +30,8 @@ func TestSiteStoresBodiesAsWritten(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, writtenBody, created.Body)
 
-	updated, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{
-		Revision: created.Revision,
+	updated, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Revision: siteapi.NewOptRevision(created.Revision),
 		Body:     siteapi.NewOptString(`<img src="https://example.com/a.png" onerror="fallback()">{{ first_name }}`),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)

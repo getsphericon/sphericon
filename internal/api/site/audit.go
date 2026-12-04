@@ -6,6 +6,7 @@ import (
 	"time"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/attachment"
@@ -99,7 +100,7 @@ func (h *Handlers) SiteAuditSetRetention(ctx context.Context, req *siteapi.SiteA
 		d := int(req.RetentionDays.Value)
 		days = &d
 	}
-	window, err := h.audit.SetRetention(ctx, workspaceScope(ctx), int64(req.Revision), days)
+	window, err := h.audit.SetRetention(ctx, workspaceScope(ctx), resources.RevisionIn(req.Revision), days)
 	if err != nil {
 		return nil, err
 	}

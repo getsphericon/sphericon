@@ -6,8 +6,7 @@ namespace Sphericon;
 /** Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
  * its values. */
 model SiteSaveBrandKitInput {
-  /** The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the first save */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** Brand color of buttons and links, `#rrggbb` */
   accentColor: string;

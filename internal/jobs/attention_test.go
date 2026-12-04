@@ -84,7 +84,7 @@ func TestAttentionReceiverDatesDerivedHoldsFromFirstObservation(t *testing.T) {
 	setRelayEnabled := func(enabled bool) {
 		t.Helper()
 		id := int64(fixtures.IntegrationAcmeMailgunID)
-		_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: testhelper.IntegrationRevisionIn(ctx, t, s, id), Enabled: patch.Set(enabled)})
+		_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, id, integrations.UpdateInput{Revision: new(testhelper.IntegrationRevisionIn(ctx, t, s, id)), Enabled: patch.Set(enabled)})
 		require.NoError(t, err)
 	}
 	setRelayEnabled(false)

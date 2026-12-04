@@ -35,9 +35,10 @@ func New() *Module {
 	return &Module{}
 }
 
-// Input is the whole of a save: every value of the kit, and the revision it was made on (ADR 0119).
+// Input is the whole of a save: every value of the kit, and the revision it was made on (ADR 0119);
+// a nil Revision names none, and the last write wins (ADR 0205).
 type Input struct {
-	Revision        int64
+	Revision        *int64
 	AccentColor     string
 	TextColor       string
 	BackgroundColor string
@@ -105,10 +106,11 @@ var _ = db.Declare(
 // inserts the values ON CONFLICT DO NOTHING at revision 2, the revision one save after the
 // defaults, and reports First. Any other save, and a first save a concurrent one beat to the row,
 // updates the row conditional on its revision: the loser of two first saves made on revision 1
-// finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First.
+// finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First. A
+// save that names no revision may be the first too, and one a save beat to the row writes over it.
 func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSave) (SaveResult, error) {
 	in := prepared.input
-	if in.Revision == Defaults().Revision {
+	if in.Revision == nil || *in.Revision == Defaults().Revision {
 		id, err := ts.BrandKit().Create().
 			SetAccentColor(in.AccentColor).
 			SetTextColor(in.TextColor).

@@ -53,6 +53,7 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend stringPatch
 // goverter:extend revisionIn
+// goverter:extend revisionPtrIn
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
@@ -924,4 +925,11 @@ func segmentConditionPatch(o externalapi.OptSegmentConditionInput) (patch.Field[
 // revisionIn is the revision an edit names (ADR 0119), as the module takes it.
 func revisionIn(v externalapi.Revision) int64 {
 	return int64(v)
+}
+
+// revisionPtrIn is the revision an edit names (ADR 0119), for a module whose console edit may name
+// none (ADR 0205): /api always names one.
+func revisionPtrIn(v externalapi.Revision) *int64 {
+	r := int64(v)
+	return &r
 }

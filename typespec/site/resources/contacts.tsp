@@ -107,9 +107,7 @@ model SiteCreateContactInput {
  * them.
  */
 model SiteUpdateContactInput {
-  /** The contact's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
+  ...SiteRevisionInput;
   ...SiteContactFieldsAsIs;
 }
 

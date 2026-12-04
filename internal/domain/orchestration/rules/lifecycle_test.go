@@ -68,11 +68,14 @@ func TestADeletedRuleTakesNoMove(t *testing.T) {
 	name := "renamed"
 	moves := map[string]func() error{
 		"update": func() error {
-			_, err := m.Update(ctx, s, id, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, s, id), Name: &name})
+			_, err := m.Update(ctx, s, id, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, s, id)), Name: &name})
 			return err
 		},
-		"publish":    func() error { _, err := m.Publish(ctx, s, id, testhelper.RuleRevisionIn(ctx, t, s, id)); return err },
-		"revert":     func() error { _, err := m.Revert(ctx, s, id, testhelper.RuleRevisionIn(ctx, t, s, id)); return err },
+		"publish": func() error { _, err := m.Publish(ctx, s, id, testhelper.RuleRevisionIn(ctx, t, s, id)); return err },
+		"revert": func() error {
+			_, err := m.Revert(ctx, s, id, new(testhelper.RuleRevisionIn(ctx, t, s, id)))
+			return err
+		},
 		"deactivate": func() error { _, err := m.Deactivate(ctx, s, id); return err },
 		"dry run":    func() error { _, err := m.DryRun(ctx, s, id, 999999); return err },
 	}
@@ -214,7 +217,7 @@ func TestCreateAcceptsTheCapExactlyAndUpdateEnforcesIt(t *testing.T) {
 	require.NoError(t, err)
 
 	over := manyActions(rules.MaxActions + 1)
-	_, err = m.Update(ctx, acme(env), r.ID, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, acme(env), r.ID), Actions: &over})
+	_, err = m.Update(ctx, acme(env), r.ID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), r.ID)), Actions: &over})
 	require.ErrorIs(t, err, rules.ErrInvalid)
 }
 
@@ -234,7 +237,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	require.ErrorIs(t, err, rules.ErrInvalid)
 	assert.Contains(t, err.Error(), "Condition")
 
-	_, err = m.Update(ctx, acme(env), fixtures.RuleInactiveID, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleInactiveID), Condition: new(testhelper.RuleCondition(t, big))})
+	_, err = m.Update(ctx, acme(env), fixtures.RuleInactiveID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleInactiveID)), Condition: new(testhelper.RuleCondition(t, big))})
 	require.ErrorIs(t, err, rules.ErrInvalid)
 
 	fits := conditionOf(rules.MaxConditionNodes - 1)
@@ -263,7 +266,7 @@ func TestRuleChangesAreAudited(t *testing.T) {
 	r, err := m.Create(ctx, s, rules.CreateInput{Name: "audited", TriggerEvents: []string{"x"}, Actions: tagAction("secretish")})
 	require.NoError(t, err)
 	acts := tagAction("secretish2")
-	_, err = m.Update(ctx, s, r.ID, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, s, r.ID), Actions: &acts})
+	_, err = m.Update(ctx, s, r.ID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, s, r.ID)), Actions: &acts})
 	require.NoError(t, err)
 	_, err = m.Publish(ctx, s, r.ID, testhelper.RuleRevisionIn(ctx, t, s, r.ID))
 	require.NoError(t, err)

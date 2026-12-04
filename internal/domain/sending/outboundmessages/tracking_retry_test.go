@@ -18,7 +18,7 @@ import (
 func setAcmeDefault(t *testing.T, env *testhelper.TestEnv, d workspace.EngagementTrackingDefault) {
 	t.Helper()
 	_, err := testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID), d)
+		new(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), d)
 	require.NoError(t, err)
 }
 

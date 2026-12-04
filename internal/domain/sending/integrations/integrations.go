@@ -194,8 +194,9 @@ type CreateInput struct {
 // limit clears to no limit. An absent Config leaves the credentials as they are; inside a set Config,
 // blank secrets keep the stored secret. Name, Enabled, IsDefault and Config cannot be cleared.
 type UpdateInput struct {
-	// Revision is the Integration's revision the edit was made on (ADR 0119).
-	Revision     int64
+	// Revision is the Integration's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision     *int64
 	Name         patch.Field[string]
 	Enabled      patch.Field[bool]
 	IsDefault    patch.Field[bool]
@@ -326,7 +327,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err != nil {
 		return View{}, err
 	}
-	if row.Revision != in.Revision {
+	if in.Revision != nil && row.Revision != *in.Revision {
 		return View{}, ErrRevisionChanged
 	}
 	kind, err := kindOf(row.Provider)
@@ -414,8 +415,8 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // lock (ADR 0108). A promotion clears the channel's current default first, in the same transaction.
 // The write is made on revision (ADR 0119), and its miss is told at the write: a Delete that landed
 // meanwhile leaves no row to edit (ErrNotFound), and a write since the edit was read is
-// ErrRevisionChanged.
-func saveEdit(ctx context.Context, wl *ent.WorkspaceLocked, row *ent.Integration, revision int64, promote bool, apply func(*ent.IntegrationScopedUpdateOne)) (*ent.Integration, error) {
+// ErrRevisionChanged; a nil revision names none, and the last write wins (ADR 0205).
+func saveEdit(ctx context.Context, wl *ent.WorkspaceLocked, row *ent.Integration, revision *int64, promote bool, apply func(*ent.IntegrationScopedUpdateOne)) (*ent.Integration, error) {
 	if promote {
 		if err := clearDefault(ctx, wl, row.Channel, row.ID); err != nil {
 			return nil, err

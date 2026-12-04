@@ -75,8 +75,9 @@ type CreateInput struct {
 // UpdateInput is a patch of an endpoint: a field that keeps is left alone. None of the fields can
 // be cleared; an empty EventTypes receives every event.
 type UpdateInput struct {
-	// Revision is the endpoint's revision the edit was made on (ADR 0119).
-	Revision   int64
+	// Revision is the endpoint's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision   *int64
 	URL        patch.Field[string]
 	EventTypes patch.Field[[]string]
 	Enabled    patch.Field[bool]

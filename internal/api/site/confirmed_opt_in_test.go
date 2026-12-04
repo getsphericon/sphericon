@@ -34,7 +34,7 @@ func acmeRevision(t *testing.T, env *testhelper.TestEnv) siteapi.Revision {
 
 func setUpConfirmationEmail(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in siteapi.SiteUpdateConfirmationEmailInput) (*siteapi.SiteConfirmationEmailResource, error) {
 	t.Helper()
-	in.Revision = acmeRevision(t, env)
+	in.Revision = siteapi.NewOptRevision(acmeRevision(t, env))
 	return c.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &in,
 		siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 }
@@ -42,7 +42,7 @@ func setUpConfirmationEmail(t *testing.T, env *testhelper.TestEnv, c *siteapi.Cl
 func setConfirmedOptIn(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, enabled bool) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
-		&siteapi.SiteSetConfirmedOptInInput{Revision: acmeRevision(t, env), Enabled: enabled},
+		&siteapi.SiteSetConfirmedOptInInput{Revision: siteapi.NewOptRevision(acmeRevision(t, env)), Enabled: enabled},
 		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -275,7 +275,7 @@ func TestTurningConfirmedOptInOnNamesTheRevisionItWasMadeOn(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(),
-		&siteapi.SiteSetConfirmedOptInInput{Revision: acmeRevision(t, env) - 1, Enabled: true},
+		&siteapi.SiteSetConfirmedOptInInput{Revision: siteapi.NewOptRevision(acmeRevision(t, env) - 1), Enabled: true},
 		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)

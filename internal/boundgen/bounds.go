@@ -327,7 +327,8 @@ var Bounds = []Bound{
 		Name: "RuleTriggerEvents", Doc: "are the Event actions that fire a Rule.",
 		Spec: site, Schema: "CreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
 	},
-	{Name: "RuleTriggerEvents", Spec: site, Schema: "UpdateRuleInput", Property: "triggerEvents"},
+	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
+	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
 	{
 		Name: "EntryCooldown", Doc: "is the least time in seconds from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).",
 		Spec: site, Schema: "EntryCooldown", Owners: []string{automationVersion},

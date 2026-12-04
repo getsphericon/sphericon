@@ -69,11 +69,11 @@ func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
 	before := workspaceOf(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := owner.SiteWorkspacesUpdateConfirmationEmail(t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), FromEmail: "hello@mail.acme.com",
+		Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))), FromEmail: "hello@mail.acme.com",
 	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), Enabled: true,
+		Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))), Enabled: true,
 	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	after := workspaceOf(t, env)

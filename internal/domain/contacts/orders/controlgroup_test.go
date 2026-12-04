@@ -33,7 +33,7 @@ func setControlGroup(t *testing.T, env *testhelper.TestEnv, in workspaces.SetCon
 	m := testhelper.Module[*workspaces.Module](env)
 	read, err := m.ControlGroup(t.Context(), holdout(env))
 	require.NoError(t, err)
-	in.Revision = read.Revision
+	in.Revision = new(read.Revision)
 	_, err = m.SetControlGroup(t.Context(), holdout(env), in)
 	require.NoError(t, err)
 }

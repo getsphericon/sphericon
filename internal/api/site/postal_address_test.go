@@ -29,7 +29,7 @@ func setPostalAddress(t *testing.T, c *siteapi.Client, workspaceID siteapi.Entit
 		input.SetTo(*address)
 	}
 	return c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: ws.Revision, Name: siteapi.Name(ws.Name), PostalAddress: input,
+		Revision: siteapi.NewOptRevision(ws.Revision), Name: siteapi.Name(ws.Name), PostalAddress: input,
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: workspaceID})
 }
 
@@ -188,7 +188,7 @@ func TestSiteSchedulesWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).SetPostalRegion("XX").ExecX(t.Context())
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), Name: "Acme Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
+	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))), Name: "Acme Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region.Value)
 	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})

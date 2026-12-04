@@ -76,6 +76,7 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend stringPatch
 // goverter:extend revisionIn
+// goverter:extend RevisionIn
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
@@ -191,9 +192,8 @@ type Inputs interface {
 	// goverter:map Enabled On
 	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
 	// Switching the requirement on: the caller sets Required.
-	// goverter:map Revision | revisionPtrIn
 	// goverter:ignore Required
-	SecondFactorRequire(source *siteapi.RevisionInput) workspaceview.SetSecondFactorRequirementInput
+	SecondFactorRequire(source *siteapi.SiteRevisionInput) workspaceview.SetSecondFactorRequirementInput
 	// The Sign-up browser is the request's cookie, a parameter the handler assigns.
 	// goverter:ignore Browser
 	VerifyEmailLink(source *siteapi.SiteVerifyEmailInput) signup.VerifyEmailLinkInput
@@ -204,7 +204,7 @@ type Inputs interface {
 	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
 
 	TemplateCreate(source *siteapi.CreateTemplateInput) emailtemplates.CreateInput
-	TemplateUpdate(source *siteapi.UpdateTemplateInput) emailtemplates.UpdateInput
+	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
@@ -289,7 +289,7 @@ type Inputs interface {
 	ContactCsvExportFollow(source siteapi.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput
 
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
-	WebhookUpdate(source *siteapi.UpdateWebhookInput) webhookendpoints.UpdateInput
+	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector
 	SendingDomainCreate(source *siteapi.CreateSendingDomainInput) sendingdomains.CreateInput
@@ -327,15 +327,15 @@ type Inputs interface {
 	// goverter:map Birthday | nilDateSet
 	ContactCore(source siteapi.SiteUpdateContactInput) contacts.Core
 
-	CustomFieldUpdate(source *siteapi.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput
+	CustomFieldUpdate(source *siteapi.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput
 
 	IntegrationCreate(source *siteapi.CreateIntegrationInput) (integrations.CreateInput, error)
-	IntegrationUpdate(source *siteapi.UpdateIntegrationInput) (integrations.UpdateInput, error)
+	IntegrationUpdate(source *siteapi.SiteUpdateIntegrationInput) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
 	SegmentCreate(source *siteapi.CreateSegmentInput) (segments.CreateInput, error)
 	// goverter:map Condition | segmentConditionPatch
-	SegmentUpdate(source *siteapi.UpdateSegmentInput) (segments.UpdateInput, error)
+	SegmentUpdate(source *siteapi.SiteUpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
@@ -380,7 +380,7 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
-	AutomationUpdate(source *siteapi.UpdateAutomationInput) (automations.UpdateInput, error)
+	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
 	RuleActions(source []siteapi.RuleActionInput) []ruleaction.Action
 	// goverter:map . Call
@@ -388,7 +388,7 @@ type Inputs interface {
 	// goverter:map Condition | ruleConditionIn
 	RuleCreate(source *siteapi.CreateRuleInput) (rules.CreateInput, error)
 	// goverter:map Condition | ruleConditionIn
-	RuleUpdate(source *siteapi.UpdateRuleInput) (rules.UpdateInput, error)
+	RuleUpdate(source *siteapi.SiteUpdateRuleInput) (rules.UpdateInput, error)
 
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
 	PersonalTokenCreate(source *siteapi.SiteCreatePersonalTokenInput) apitokens.PersonalInput
@@ -1161,10 +1161,15 @@ func revisionIn(v siteapi.Revision) int64 {
 	return int64(v)
 }
 
-// revisionPtrIn is the revision an optional-revision input names (ADR 0119).
-func revisionPtrIn(v siteapi.Revision) *int64 {
-	r := int64(v)
-	return &r
+// RevisionIn is the revision a console write names (ADR 0119), as the module takes it: nil when it
+// names none, and the write is the last one to win (ADR 0205).
+func RevisionIn(o siteapi.OptRevision) *int64 {
+	r, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	v := int64(r)
+	return &v
 }
 
 // limitIn is a page's size, 0 when the request names none.

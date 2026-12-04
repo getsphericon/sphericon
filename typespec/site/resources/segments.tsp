@@ -7,6 +7,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateSegmentInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateSegmentInput, "revision">;
+}
+
 /** Segment resource used by the site UI */
 @resource("segments")
 @segment("segments")
@@ -85,7 +91,7 @@ interface SiteSegments
   extends WorkspaceCrudArchivable<
       SiteSegmentResource,
       CreateSegmentInput,
-      UpdateSegmentInput,
+      SiteUpdateSegmentInput,
       #[],
       #[],
       ArchivedFilter & SiteListSearch

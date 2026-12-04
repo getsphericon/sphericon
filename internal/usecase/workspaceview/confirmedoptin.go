@@ -12,7 +12,7 @@ import (
 
 // SetConfirmedOptInInput turns confirmed opt-in On or off, made on Revision (ADR 0119).
 type SetConfirmedOptInInput struct {
-	Revision int64
+	Revision *int64
 	On       bool
 }
 

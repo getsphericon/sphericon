@@ -260,9 +260,7 @@ model SiteBroadcastFieldsOf<Content> {
 
 /** Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
 model SiteUpdateBroadcastInput {
-  /** The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
+  ...SiteRevisionInput;
   ...SiteBroadcastFieldsOf<SiteBroadcastContentInput>;
 }
 

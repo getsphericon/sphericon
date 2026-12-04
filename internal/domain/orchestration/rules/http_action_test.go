@@ -77,7 +77,7 @@ func TestEditingAnHTTPActionKeepsWhatIsNotResent(t *testing.T) {
 	_, err := m.Publish(t.Context(), s, id, testhelper.RuleRevisionIn(t.Context(), t, s, id))
 	require.NoError(t, err)
 
-	r, err := m.Update(t.Context(), s, id, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(t.Context(), t, s, id), Actions: &[]ruleaction.Action{{
+	r, err := m.Update(t.Context(), s, id, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(t.Context(), t, s, id)), Actions: &[]ruleaction.Action{{
 		Type: ruleaction.HTTP, ID: actionID,
 		Body: `{"changed":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
 	}}})

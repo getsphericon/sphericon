@@ -35,8 +35,8 @@ func (w *Workspace) EditSegment(s Segment, condition string) {
 	ctx := w.t.Context()
 	read, err := w.site.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: w.workspaceID, ID: s.ID})
 	current := ok[siteapi.SiteSegmentResource](w.t, "read segment", read, err)
-	res, err := w.site.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
-		Revision:  current.Revision,
+	res, err := w.site.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Revision:  siteapi.NewOptRevision(current.Revision),
 		Condition: siteapi.NewOptSegmentConditionInput(conditionOf[siteapi.SegmentConditionInput](w.t, condition)),
 	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: w.workspaceID, ID: s.ID})
 	saved := ok[siteapi.SiteSegmentResource](w.t, "edit segment", res, err)

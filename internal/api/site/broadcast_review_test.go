@@ -174,7 +174,7 @@ func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name st
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID).As(actor, env.Bus)
 	_, err := testhelper.Module[*broadcasts.Module](env).Update(t.Context(), s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{
-		Revision: env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID), Name: patch.Set(name),
+		Revision: new(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), Name: patch.Set(name),
 	})
 	require.NoError(t, err)
 }

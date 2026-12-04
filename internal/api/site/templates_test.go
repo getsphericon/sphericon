@@ -31,8 +31,8 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
-	updRes, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{
-		Revision: gotRes.Revision,
+	updRes, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Revision: siteapi.NewOptRevision(gotRes.Revision),
 		Name:     siteapi.NewOptName("Welcome v2"),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
@@ -66,7 +66,7 @@ func TestSiteTemplatesMapABlankNameTo422(t *testing.T) {
 	ctx := t.Context()
 
 	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: siteapi.Revision(welcome.Revision), Name: siteapi.NewOptName("")},
+	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(siteapi.Revision(welcome.Revision)), Name: siteapi.NewOptName("")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)

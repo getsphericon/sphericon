@@ -87,7 +87,7 @@ func TestAWaitForEventPathKeepsItsFiguresWhenALaterVersionMovesTheStep(t *testin
 	require.NoError(t, err)
 	version, _ := automations.LiveAndDraft(live)
 	moved := automationstep.Root(append([]automationstep.Step{automationstep.New(automationstep.Wait{Seconds: 60})}, version.Steps.Steps...)...)
-	_, err = m.Update(ctx, acme, w.automationID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, w.automationID), Steps: &moved})
+	_, err = m.Update(ctx, acme, w.automationID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, w.automationID)), Steps: &moved})
 	require.NoError(t, err)
 	_, err = m.Publish(ctx, acme, w.automationID, testhelper.AutomationRevisionIn(ctx, t, acme, w.automationID))
 	require.NoError(t, err)

@@ -22,9 +22,9 @@ func TestSiteTemplateUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	read, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: params.ID})
 	require.NoError(t, err)
 
-	first, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: read.Revision, Subject: siteapi.NewOptString("First")}, params)
+	first, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(read.Revision), Subject: siteapi.NewOptString("First")}, params)
 	require.NoError(t, err)
-	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: read.Revision, Subject: siteapi.NewOptString("Second")}, params)
+	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(read.Revision), Subject: siteapi.NewOptString("Second")}, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
@@ -34,18 +34,24 @@ func TestSiteTemplateUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	assert.EqualValues(t, first.Revision, stored.Revision)
 }
 
-// An update that names no revision is refused by the contract and writes nothing.
-func TestSiteTemplateUpdateWithoutARevisionIsRefused(t *testing.T) {
+// An update that names no revision writes over whatever revision the Template is at, and the last
+// write wins (ADR 0205): one made after a write the console never read goes through.
+func TestSiteTemplateUpdateWithoutARevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.DropField("revision"))
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
+	params := siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)}
 	before := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	first, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Revision: siteapi.NewOptRevision(siteapi.Revision(before.Revision)), Subject: siteapi.NewOptString("First"),
+	}, params)
+	require.NoError(t, err)
 
-	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: siteapi.Revision(before.Revision), Subject: siteapi.NewOptString("Blind")},
-		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)})
+	second, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Second")}, params)
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	after := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	assert.Equal(t, before.Subject, after.Subject)
-	assert.Equal(t, before.Revision, after.Revision)
+	require.NoError(t, err)
+	stored := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
+	assert.Equal(t, "Second", stored.Subject)
+	assert.Equal(t, first.Revision+1, second.Revision)
+	assert.EqualValues(t, second.Revision, stored.Revision)
 }

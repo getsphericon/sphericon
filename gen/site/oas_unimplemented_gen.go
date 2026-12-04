@@ -452,7 +452,7 @@ func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *Rev
 // 409 when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *RevisionInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
+func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *SiteRevisionInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -493,7 +493,7 @@ func (UnimplementedHandler) SiteAutomationsUnknownPath(ctx context.Context, req 
 // archived.
 //
 // PUT /workspaces/{workspaceId}/automations/{id}
-func (UnimplementedHandler) SiteAutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params SiteAutomationsUpdateParams) (r *SiteAutomationResource, _ error) {
+func (UnimplementedHandler) SiteAutomationsUpdate(ctx context.Context, req *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -952,7 +952,7 @@ func (UnimplementedHandler) SiteCustomFieldsList(ctx context.Context, params Sit
 // and admins only.
 //
 // PUT /workspaces/{workspaceId}/custom-fields/{id}
-func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (r *SiteCustomFieldResource, _ error) {
+func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (r *SiteCustomFieldResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1172,7 +1172,7 @@ func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, p
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/integrations/{id}
-func (UnimplementedHandler) SiteIntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (r *SiteIntegrationResource, _ error) {
+func (UnimplementedHandler) SiteIntegrationsUpdate(ctx context.Context, req *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1676,7 +1676,7 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 // Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *SiteRevisionInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1696,7 +1696,7 @@ func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRule
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/rules/{id}
-func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *UpdateRuleInput, params SiteRulesUpdateParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1841,7 +1841,7 @@ func (UnimplementedHandler) SiteSegmentsUnarchive(ctx context.Context, params Si
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/segments/{id}
-func (UnimplementedHandler) SiteSegmentsUpdate(ctx context.Context, req *UpdateSegmentInput, params SiteSegmentsUpdateParams) (r *SiteSegmentResource, _ error) {
+func (UnimplementedHandler) SiteSegmentsUpdate(ctx context.Context, req *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (r *SiteSegmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2089,7 +2089,7 @@ func (UnimplementedHandler) SiteTemplatesList(ctx context.Context, params SiteTe
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/templates/{id}
-func (UnimplementedHandler) SiteTemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params SiteTemplatesUpdateParams) (r *SiteEmailTemplateResource, _ error) {
+func (UnimplementedHandler) SiteTemplatesUpdate(ctx context.Context, req *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (r *SiteEmailTemplateResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2315,7 +2315,7 @@ func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebho
 // Update a webhook endpoint. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
-func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
+func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2473,7 +2473,7 @@ func (UnimplementedHandler) SiteWorkspacesReplaceSendingRules(ctx context.Contex
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (r *SiteWorkspaceResource, _ error) {
+func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

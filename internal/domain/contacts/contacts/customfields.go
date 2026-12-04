@@ -152,8 +152,9 @@ var (
 // CustomFieldUpdateInput is an edit of a Custom field: its display name and its type. The key never
 // changes: Contacts' values and Condition leaves address the field by it.
 type CustomFieldUpdateInput struct {
-	// Revision is the Custom field's revision the edit was made on (ADR 0119).
-	Revision int64
+	// Revision is the Custom field's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision *int64
 	Name     patch.Field[string]
 	// Type is a value of the contract's enum, which is ent's: a type a field cannot have is refused
 	// at the edge and never reaches the module.
