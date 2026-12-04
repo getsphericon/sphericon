@@ -8,8 +8,9 @@ note: >-
   call, the MSW handlers it installs included (stricter than the Go rule, whose inline handlers may
   branch). A fake that answers after a change holds its state in a variable the change sets (`let
   current = DRAFT`, the publish handler sets `current = LIVE`, the read answers `current`); a fake
-  that answers by a request's parameter looks the answer up (`PAGES.get(cursor)`); a fake with real
-  rules (a revision check) is a named helper in `src/test/`. A table whose rows need different
+  that answers by a request's parameter or in turn takes `answerOf(PAGES, cursor)` or `inTurn(...)`
+  (`src/test/answers.ts`), which fail the test on a request with no planned answer rather than
+  answer it with an empty fallback; a fake with real rules (a revision check) is `revisioned()`. A table whose rows need different
   steps is split into two tests. A named helper at the module level may branch.
 rule:
   any:

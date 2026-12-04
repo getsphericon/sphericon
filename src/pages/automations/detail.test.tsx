@@ -380,7 +380,6 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const hosts = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
   await expect.element(hosts.getByText('acme.com', { exact: true })).toBeVisible()
   const shopfront = hosts.filter({ hasText: 'api.shopfront.io' })
-  await expect.element(shopfront.getByText('api.shopfront.io', { exact: true })).toBeVisible()
   await expect.element(shopfront.getByText('HTTP', { exact: true })).toBeVisible()
   await expect.element(shopfront.getByText('New', { exact: true })).toBeVisible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()

@@ -13,6 +13,7 @@ import {
 } from '../generated/staffee/msw.gen.ts'
 import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
@@ -76,8 +77,8 @@ beforeEach(() => {
 })
 
 test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
-  // The answer to each cursor: the first page has none.
-  const pages = new Map([
+  // The answer to each cursor: the first page asks with an empty one.
+  const pages = new Map<string | null, () => Response>([
     [
       '',
       () =>
@@ -113,7 +114,7 @@ test('lists the audit log with a staff member shown as Sphericon staff, and load
   worker.use(
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspaceAuditList(({ request }) =>
-      pages.get(new URL(request.url).searchParams.get('cursor') ?? '')?.(),
+      answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)

@@ -19,6 +19,7 @@ import type {
   SiteBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { openFigure, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -551,7 +552,7 @@ test('a finished checklist is not shown', async () => {
 
 test('what is going out comes soonest first and what went out last with its open rate', async () => {
   const asked: string[] = []
-  const byOrder = new Map([
+  const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
     ['sentLatest', [broadcast({ status: 'sent', sentAt: '2026-10-27T08:09:00Z' })]],
     [
       'scheduledSoonest',
@@ -570,7 +571,7 @@ test('what is going out comes soonest first and what went out last with its open
     handleSiteBroadcastsList(({ request }) => {
       const query = new URL(request.url).searchParams
       asked.push(`${query.getAll('status').join('+')} by ${query.get('order')}`)
-      return HttpResponse.json({ items: byOrder.get(query.get('order') ?? ''), totalItems: 2 })
+      return HttpResponse.json({ items: answerOf(byOrder, query.get('order')), totalItems: 2 })
     }),
   )
 

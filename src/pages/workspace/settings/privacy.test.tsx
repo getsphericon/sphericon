@@ -12,6 +12,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
@@ -241,7 +242,7 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
 
 test('Erase is enabled for delivery records alone and disabled when only opt-outs remain', async () => {
   // What a lookup finds for each address.
-  const lookups = new Map([
+  const lookups = new Map<string | null, unknown>([
     ['records@example.com', { contactHeld: false, events: 0, deliveryRecords: 2, ...noOptOuts }],
     [
       'kept@example.com',
@@ -258,7 +259,7 @@ test('Erase is enabled for delivery records alone and disabled when only opt-out
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup(({ request }) =>
-      Response.json(lookups.get(new URL(request.url).searchParams.get('email') ?? '')),
+      Response.json(answerOf(lookups, new URL(request.url).searchParams.get('email'))),
     ),
   )
 

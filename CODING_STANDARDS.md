@@ -458,8 +458,10 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **A test has no branching (rule 14, `no-branching-in-ts-tests`).** No `if`, `switch` or `?:`
   anywhere inside a `test(...)` or `it(...)` call, the MSW handlers it installs included. A fake
   that answers after a change reads a variable the change's handler sets; one that answers by a
-  request's parameter looks the answer up in a `Map`; a fake with rules of its own (a revision
-  check) is a named helper in `src/test/`. A table whose rows need different steps is split.
+  request's parameter takes `answerOf(map, key)`, and one that answers attempts in order takes
+  `inTurn(...)` (`src/test/answers.ts`): a request with no planned answer fails the test, never
+  gets an empty fallback (`?? []`, `?.()`). A fake with rules of its own (a revision check) is
+  `revisioned()` (`src/test/revisioned.ts`). A table whose rows need different steps is split.
 - **A page or modal test checks accessibility (rule 17).** The test of each page and each modal calls
   `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
   "Project checks".

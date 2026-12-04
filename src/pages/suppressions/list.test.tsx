@@ -9,6 +9,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import type { SiteSuppressionResource } from '../../generated/site/types.gen.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -191,7 +192,7 @@ test('shows the lifted suppressions on request, without a lift action', async ()
     handleSiteSuppressionsList(({ request }) => {
       const flag = new URL(request.url).searchParams.get('lifted')
       lifted.push(flag)
-      const items = listed.get(flag) ?? []
+      const items = answerOf(listed, flag)
       return HttpResponse.json({ items, page: 1, pageSize: 20, totalItems: 1, totalPages: 1 })
     }),
   )

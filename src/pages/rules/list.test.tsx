@@ -12,6 +12,7 @@ import {
 import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
@@ -217,9 +218,9 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
   await expect.element(screen.getByText('Rule deleted')).toBeInTheDocument()
 })
 
-// The whole app, as a person opens the list: the route's loader reads the list the page shows, so
-// the page finds it in the cache and asks for nothing more.
-test('opening the list at a page loads that page once, before the page shows', async () => {
+// The whole app, as a person opens the list: the route's loader and the page read one list (the
+// search of the URL), so the page finds it in the cache and asks for nothing more.
+test('opening the list at a page asks for that page once', async () => {
   const requests: string[] = []
   worker.use(
     ...appShell(),
@@ -238,18 +239,26 @@ test('opening the list at a page loads that page once, before the page shows', a
 
 test('the next page keeps the rows on screen until its list is in', async () => {
   const gate = requestGate()
-  // The list of each page; the second is held until the test lets it go.
-  const pages = new Map([
-    ['1', { ...page([WELCOME], 11), pageSize: 10, totalPages: 2 }],
-    ['2', { ...page([LIVE], 11), page: 2, pageSize: 10, totalPages: 2 }],
+  // The list of each page, answered once it is ready: the second is held until the test lets it go.
+  const pages = new Map<string | null, { list: object; ready: () => unknown }>([
+    [
+      '1',
+      {
+        list: { ...page([WELCOME], 11), pageSize: 10, totalPages: 2 },
+        ready: () => undefined,
+      },
+    ],
+    [
+      '2',
+      { list: { ...page([LIVE], 11), page: 2, pageSize: 10, totalPages: 2 }, ready: gate.hold },
+    ],
   ])
-  const held = new Map([['2', gate.hold]])
   worker.use(
     ...appShell(),
     handleSiteRulesList(async ({ request }) => {
-      const at = new URL(request.url).searchParams.get('page') ?? ''
-      await held.get(at)?.()
-      return HttpResponse.json(pages.get(at))
+      const { list, ready } = answerOf(pages, new URL(request.url).searchParams.get('page'))
+      await ready()
+      return HttpResponse.json(list)
     }),
   )
   await renderApp('/workspaces/101/rules')

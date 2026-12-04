@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { handleSiteTransactionalEmailsList } from '../../generated/site/msw.gen.ts'
 import type { SiteTransactionalEmailResource } from '../../generated/site/types.gen.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -70,15 +71,17 @@ test('says a message sent through a Test inbox was captured, not delivered', asy
 })
 
 test('filters the collection by recipient and outcome and clears both from the URL', async () => {
-  // The answer to each filter, by its recipient and outcome: no filter answers the sent email.
-  const answers = new Map([
-    ['bob failed', () => HttpResponse.json(page([FAILED]))],
-    [' ', () => HttpResponse.json(page([SENT]))],
+  // The list each filter answers, by its recipient and outcome: no filter lists the sent email.
+  const lists = new Map([
+    ['bob / failed', page([FAILED])],
+    ['null / null', page([SENT])],
   ])
   worker.use(
     handleSiteTransactionalEmailsList(({ request }) => {
       const query = new URL(request.url).searchParams
-      return answers.get(`${query.get('destination') ?? ''} ${query.get('status') ?? ''}`)?.()
+      return HttpResponse.json(
+        answerOf(lists, `${query.get('destination')} / ${query.get('status')}`),
+      )
     }),
   )
   const { screen, router } = await renderWithRouter(

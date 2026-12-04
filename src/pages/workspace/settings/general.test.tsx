@@ -23,6 +23,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { answerOf } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
@@ -567,9 +568,12 @@ test('shows a nested postal address refusal on its field', async () => {
 
 test('shows a successful save warning on the postal code until it changes', async () => {
   const warning = 'This postal code does not match the usual format for the selected country.'
-  // The save warnings by the postal code a save submits: only 123 is off the country's format.
+  // The save warnings by the postal code a save submits (none when the address is left as it is):
+  // only 123 is off the country's format.
   const warningsFor = new Map<string | undefined, Record<string, string>>([
     ['123', { 'postalAddress.postalCode': warning }],
+    ['94612', {}],
+    [undefined, {}],
   ])
   let stored = california
   worker.use(
@@ -589,7 +593,7 @@ test('shows a successful save warning on the postal code until it changes', asyn
       }
       return HttpResponse.json({
         workspace: stored,
-        warnings: warningsFor.get(postalAddress?.postalCode) ?? {},
+        warnings: answerOf(warningsFor, postalAddress?.postalCode),
       })
     }),
   )

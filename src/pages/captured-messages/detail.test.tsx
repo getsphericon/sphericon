@@ -64,13 +64,12 @@ test('keeps the images of the message from loading until they are shown', async 
 
   const frame = screen.getByTitle('Rendered message')
   await expect.element(frame).toBeInTheDocument()
-  const srcdoc = frame.element().getAttribute('srcdoc') ?? ''
   const policy = frameDocument(frame.element())
     .querySelector('head meta[http-equiv="Content-Security-Policy"]')
     ?.getAttribute('content')
   expect(policy).toBe("default-src 'none'; img-src data:; style-src 'unsafe-inline'")
   // The doctype stays first, or the message renders in quirks mode.
-  expect(srcdoc.startsWith('<!DOCTYPE html>')).toBe(true)
+  await expect.element(frame).toHaveAttribute('srcdoc', expect.stringMatching(/^<!DOCTYPE html>/))
   expect(frameDocument(frame.element()).querySelector('img')?.getAttribute('src')).toBe(
     'https://t.test/e/o/abc.gif',
   )

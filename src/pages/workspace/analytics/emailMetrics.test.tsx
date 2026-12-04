@@ -79,7 +79,8 @@ test('shows the contacts count', async () => {
 
   const { screen } = await renderWithRouter(<EmailMetricsPage />, mount)
 
-  // Every open figure carries the badge and the stat cards carry no role or name to scope to.
+  // The figures of the period are low confidence; each carries a badge that reads alike, in stat
+  // cards with no role or name to tell them apart, so the first stands for them.
   await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
   await expect.element(screen.getByText('42', { exact: true })).toBeInTheDocument()
 })

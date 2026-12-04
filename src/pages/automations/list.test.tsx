@@ -15,6 +15,7 @@ import { HostUse } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   connectionAuthor,
@@ -447,19 +448,19 @@ test('the archive selector starts the toolbar before search at both widths', asy
 test('switching to the archived view keeps the current rows until the archived list is in', async () => {
   const gate = requestGate()
   const requests: string[] = []
-  // The list of each view; the archived one is held until the test lets it go.
-  const views = new Map([
-    ['false', page([WELCOME])],
-    ['true', page([{ ...NURTURE, archivedAt: NOW }])],
+  // The list of each view, answered once it is ready: the archived one is held until the test
+  // lets it go.
+  const views = new Map<string | null, { list: object; ready: () => unknown }>([
+    ['false', { list: page([WELCOME]), ready: () => undefined }],
+    ['true', { list: page([{ ...NURTURE, archivedAt: NOW }]), ready: gate.hold }],
   ])
-  const held = new Map([['true', gate.hold]])
   worker.use(
     ...appShell(),
     handleSiteAutomationsList(async ({ request }) => {
       requests.push(requestTarget(request))
-      const archived = new URL(request.url).searchParams.get('archived') ?? ''
-      await held.get(archived)?.()
-      return HttpResponse.json(views.get(archived))
+      const { list, ready } = answerOf(views, new URL(request.url).searchParams.get('archived'))
+      await ready()
+      return HttpResponse.json(list)
     }),
   )
   await renderApp('/workspaces/101/automations')
