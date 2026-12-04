@@ -17,14 +17,14 @@ import (
 
 // updateAs saves the Workspace's name and postal address as the member userID does in the settings,
 // on the revision the Workspace reads now.
-func updateAs(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64, address patch.Field[postaladdress.Address]) (*ent.Workspace, error) {
+func updateAs(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64, name string, address patch.Field[postaladdress.Address]) (*ent.Workspace, error) {
 	t.Helper()
 	member, err := testhelper.Module[*memberships.Module](env).Scope(t.Context(), env.User(t, userID), workspaceID)
 	require.NoError(t, err)
 	s, m := member.Scope, member.Membership
 	ws := env.DB.Workspace.GetX(t.Context(), m.WorkspaceID)
 	v, err := testhelper.Module[*workspaceview.UseCase](env).Update(t.Context(), s, workspaceview.Caller{Membership: m},
-		workspaceview.UpdateInput{Revision: new(ws.Revision), Name: ws.Name, PostalAddress: address})
+		workspaceview.UpdateInput{Revision: new(ws.Revision), Name: name, PostalAddress: address})
 	return v.Summary.Workspace, err
 }
 
@@ -33,8 +33,8 @@ func updateAs(t *testing.T, env *testhelper.TestEnv, userID, workspaceID int64, 
 func TestUpdateTrimsThePostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	set, setErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexID, patch.Set(postaladdress.Address{Country: "IS", Line1: "  1 Main St  "}))
-	cleared, clearErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexID, patch.Clear[postaladdress.Address]())
+	set, setErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexID, fixtures.GlobexName, patch.Set(postaladdress.Address{Country: "IS", Line1: "  1 Main St  "}))
+	cleared, clearErr := updateAs(t, env, fixtures.OwnerJaneID, fixtures.GlobexID, fixtures.GlobexName, patch.Clear[postaladdress.Address]())
 
 	require.NoError(t, setErr)
 	require.NoError(t, clearErr)
@@ -47,9 +47,11 @@ func TestUpdateTrimsThePostalAddress(t *testing.T) {
 func TestARenameWithoutAPostalAddressIsNotRefusedWhileEmailIsArmed(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.ClearPostalAddress(t, fixtures.AcmeID)
+	const name = "Acme Renamed"
 
-	renamed, err := updateAs(t, env, fixtures.OwnerJohnID, fixtures.AcmeID, patch.Keep[postaladdress.Address]())
+	_, err := updateAs(t, env, fixtures.OwnerJohnID, fixtures.AcmeID, name, patch.Keep[postaladdress.Address]())
 
 	require.NoError(t, err)
-	assert.Empty(t, renamed.PostalCountry)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Equal(t, name, stored.Name)
 }

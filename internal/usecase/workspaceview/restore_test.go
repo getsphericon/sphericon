@@ -116,6 +116,7 @@ func TestARestoreThatLosesToAnEraseIsRefused(t *testing.T) {
 
 	_, err := restore(t, env)
 
+	require.ErrorIs(t, err, workspaceview.ErrNotRestorable)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
 	stored := initech(t, env)
 	assert.NotNil(t, stored.DiscardedAt, "the Workspace stays deleted")

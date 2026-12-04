@@ -61,8 +61,9 @@ func TestDeleteRefusesAProofThatNoLongerFitsTheUser(t *testing.T) {
 	assert.Equal(t, before.RecoveryCodesRemaining, after.RecoveryCodesRemaining, "the code is not spent")
 }
 
-// A proof that still fits the User spends its code inside the transaction and the User goes.
-func TestDeleteSpendsTheCodeOfAProofThatStillFits(t *testing.T) {
+// A proof that still fits the User deletes the User. Its spent code goes with the User, so it is
+// not asserted.
+func TestDeleteWithAProofThatStillFitsDeletesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
