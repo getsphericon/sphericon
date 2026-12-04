@@ -259,6 +259,7 @@ model SiteBroadcastFieldsOf<Content> {
 }
 
 /** Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
+@takesTheRead(SiteBroadcastResource)
 model SiteUpdateBroadcastInput {
   ...SiteRevisionInput;
   ...SiteBroadcastFieldsOf<SiteBroadcastContentInput>;

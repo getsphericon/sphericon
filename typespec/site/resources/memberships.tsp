@@ -48,6 +48,7 @@ model SiteMembershipResource {
 }
 
 /** Change a member's role. Only an owner may grant/transfer the owner role. */
+@takesTheRead(SiteMembershipResource)
 model SiteUpdateMembershipInput {
   role: SiteMembershipRole;
 }

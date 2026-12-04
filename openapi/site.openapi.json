@@ -28142,6 +28142,12 @@
             "type": "string",
             "maxLength": 500,
             "description": "Plain text printed under the starter messages, at most 500 characters; empty for none"
+          },
+          "saved": {
+            "description": "The resource's `saved` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values.",
@@ -29296,6 +29302,30 @@
               }
             ],
             "description": "The version's Steps: its root path"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29348,6 +29378,54 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "editorVersion": {
+            "description": "The resource's `editorVersion` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "holdReason": {
+            "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "scheduledAt": {
+            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          },
+          "recipients": {
+            "description": "The resource's `recipients` as read: taken and ignored"
+          },
+          "unsent": {
+            "description": "The resource's `unsent` as read: taken and ignored"
+          },
+          "sentAt": {
+            "description": "The resource's `sentAt` as read: taken and ignored"
+          },
+          "failedAt": {
+            "description": "The resource's `failedAt` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
+          },
+          "progress": {
+            "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
@@ -29384,6 +29462,9 @@
           "intro": {
             "type": "string",
             "description": "The introductory paragraph, trimmed; omitted or blank, the default"
+          },
+          "defaults": {
+            "description": "The resource's `defaults` as read: taken and ignored"
           }
         },
         "description": "Set up the confirmation email",
@@ -29483,9 +29564,24 @@
               "type": "string"
             },
             "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "subjectId": {
+            "description": "The resource's `subjectId` as read: taken and ignored"
+          },
+          "customFields": {
+            "description": "The resource's `customFields` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. The subject id and the custom fields are the tracker's and /api's: an update keeps\nthem.",
+        "description": "Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. The subject id and the custom fields are the tracker's and /api's: an update keeps\nthem. The read's other members are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateControlGroupInput": {
@@ -29514,6 +29610,9 @@
           "reset": {
             "type": "boolean",
             "description": "Draw a new group and start a new period, the share staying as it is; only while the group is on"
+          },
+          "startedAt": {
+            "description": "The resource's `startedAt` as read: taken and ignored"
           }
         },
         "description": "Change the Control group; a field left out stays as it is. Turning it on starts a period, and\nturning it off, changing its share or resetting it ends the running one: each period keeps its\nown figures in the report.",
@@ -29545,6 +29644,21 @@
               }
             ],
             "description": "Value type. Stored values are not rewritten: the leaves of the new type read them as they are"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "key": {
+            "description": "The resource's `key` as read: taken and ignored"
+          },
+          "conditionTests": {
+            "description": "The resource's `conditionTests` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29609,6 +29723,33 @@
           "retireSecrets": {
             "type": "boolean",
             "description": "Stop accepting the retiring value of every rotating secret"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "provider": {
+            "description": "The resource's `provider` as read: taken and ignored"
+          },
+          "providerLimit": {
+            "description": "The resource's `providerLimit` as read: taken and ignored"
+          },
+          "secretsRetiring": {
+            "description": "The resource's `secretsRetiring` as read: taken and ignored"
+          },
+          "hookUrl": {
+            "description": "The resource's `hookUrl` as read: taken and ignored"
+          },
+          "discardedAt": {
+            "description": "The resource's `discardedAt` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29652,6 +29793,21 @@
           "newPassword": {
             "type": "string",
             "description": "New password"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "email": {
+            "description": "The resource's `email` as read: taken and ignored"
+          },
+          "emailVerified": {
+            "description": "The resource's `emailVerified` as read: taken and ignored"
+          },
+          "signupSurveyDue": {
+            "description": "The resource's `signupSurveyDue` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Update the authenticated user's profile. To change the password, provide\nboth currentPassword and newPassword.",
@@ -29663,6 +29819,24 @@
         "properties": {
           "role": {
             "$ref": "#/components/schemas/SiteMembershipRole"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "userId": {
+            "description": "The resource's `userId` as read: taken and ignored"
+          },
+          "email": {
+            "description": "The resource's `email` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "source": {
+            "description": "The resource's `source` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Change a member's role. Only an owner may grant/transfer the owner role.",
@@ -29730,6 +29904,30 @@
               "$ref": "#/components/schemas/RuleActionInput"
             },
             "description": "The Actions to run, in order"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "activatedAt": {
+            "description": "The resource's `activatedAt` as read: taken and ignored"
+          },
+          "discardedAt": {
+            "description": "The resource's `discardedAt` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29761,6 +29959,21 @@
               }
             ],
             "description": "Segment condition: the tree of tests; an empty group matches all contacts"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "authors": {
+            "description": "The resource's `authors` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29800,6 +30013,24 @@
               }
             ],
             "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "editorVersion": {
+            "description": "The resource's `editorVersion` as read: taken and ignored"
+          },
+          "authors": {
+            "description": "The resource's `authors` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29811,6 +30042,27 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "prefix": {
+            "description": "The resource's `prefix` as read: taken and ignored"
+          },
+          "scopes": {
+            "description": "The resource's `scopes` as read: taken and ignored"
+          },
+          "lastUsedAt": {
+            "description": "The resource's `lastUsedAt` as read: taken and ignored"
+          },
+          "expiresAt": {
+            "description": "The resource's `expiresAt` as read: taken and ignored"
+          },
+          "revokedAt": {
+            "description": "The resource's `revokedAt` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Rename an API token",
@@ -29841,6 +30093,30 @@
           "enabled": {
             "type": "boolean",
             "description": "Whether the endpoint receives deliveries"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "secret": {
+            "description": "The resource's `secret` as read: taken and ignored"
+          },
+          "disabledAt": {
+            "description": "The resource's `disabledAt` as read: taken and ignored"
+          },
+          "disabledReason": {
+            "description": "The resource's `disabledReason` as read: taken and ignored"
+          },
+          "failure": {
+            "description": "The resource's `failure` as read: taken and ignored"
+          },
+          "recentAttempts": {
+            "description": "The resource's `recentAttempts` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205)",
@@ -29875,6 +30151,81 @@
             ],
             "nullable": true,
             "description": "Omit to keep the address, send null to clear it, or replace its fields. Clearing an address\nwhile marketing email is armed is refused (ADR 0156)."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.",

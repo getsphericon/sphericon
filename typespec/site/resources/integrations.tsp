@@ -6,6 +6,7 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+@takesTheRead(SiteIntegrationResource)
 model SiteUpdateIntegrationInput {
   ...SiteRevisionInput;
   ...OmitProperties<UpdateIntegrationInput, "revision">;

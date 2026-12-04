@@ -44,6 +44,7 @@ model SiteCreateTokenInput {
 }
 
 /** Rename an API token */
+@takesTheRead(SiteApiTokenResource)
 model SiteUpdateTokenInput {
   name: Name;
 }

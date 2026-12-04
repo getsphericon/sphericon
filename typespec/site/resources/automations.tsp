@@ -6,6 +6,7 @@ using TypeSpec.OpenAPI;
 namespace Sphericon;
 
 /** Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+@takesTheRead(SiteAutomationResource)
 model SiteUpdateAutomationInput {
   ...SiteRevisionInput;
   ...OmitProperties<UpdateAutomationInput, "revision">;

@@ -15,8 +15,8 @@ import {
   handleSiteContactsUpdate,
   handleSiteTagsList,
 } from '../../generated/site/msw.gen.ts'
-import type { SiteContactResource, SiteUpdateContactInput } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
+import type { SiteContactFieldsAsIs, SiteContactResource } from '../../generated/site/types.gen.ts'
+import { zSiteContactFieldsAsIs, zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -192,12 +192,13 @@ function DetailProbe() {
 }
 
 // The Contact the mocked server keeps: a read serves what the last update stored, and an update
-// records its body in `bodies` and stores `saved` of it, which it answers with. Both are resolvers.
+// records its body in `bodies` and stores `saved` of the fields it edits, which it answers with.
+// Both are resolvers.
 function contactServer(
   bodies: unknown[],
-  saved: (body: SiteUpdateContactInput) => SiteContactResource = (body) => ({
+  saved: (fields: SiteContactFieldsAsIs) => SiteContactResource = (fields) => ({
     ...LOADED_CONTACT,
-    ...body,
+    ...fields,
   }),
 ) {
   const stored = { current: LOADED_CONTACT }
@@ -206,26 +207,15 @@ function contactServer(
     update: async ({ request }: { request: Request }) => {
       const body = zSiteUpdateContactInput.parse(await request.json())
       bodies.push(body)
-      stored.current = saved(body)
+      stored.current = saved(zSiteContactFieldsAsIs.parse(body))
       return HttpResponse.json(stored.current)
     },
   }
 }
 
-// The edit form's values of LOADED_CONTACT: its body when nothing is changed, with no revision.
-const LOADED_BODY = {
-  email: 'ada@example.com',
-  phone: '',
-  firstName: 'Ada',
-  lastName: '',
-  timeZone: null,
-  country: null,
-  locale: '',
-  birthday: null,
-  city: '',
-  avatar: '',
-  tags: ['vip'],
-}
+// The edit form's values are LOADED_CONTACT as read (ADR 0206): its body when nothing is changed,
+// its revision included.
+const LOADED_BODY = LOADED_CONTACT
 
 test('editing shows the loaded values; a cleared field is sent as an empty text', async () => {
   const bodies: unknown[] = []
@@ -268,7 +258,7 @@ test('editing shows the loaded values; a cleared field is sent as an empty text'
   await expect.element(screen.getByLabelText('First name')).toHaveValue('')
 })
 
-test('a second Save sends the saved values with the new change, and neither names a revision', async () => {
+test('a second Save sends the saved Contact with the new change, at its new revision', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies, (body) => ({ ...LOADED_CONTACT, ...body, revision: 2 }))
   worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
@@ -284,7 +274,7 @@ test('a second Save sends the saved values with the new change, and neither name
     .poll(() => bodies)
     .toEqual([
       { ...LOADED_BODY, firstName: 'Grace' },
-      { ...LOADED_BODY, firstName: 'Grace', city: 'London' },
+      { ...LOADED_BODY, firstName: 'Grace', city: 'London', revision: 2 },
     ])
 })
 

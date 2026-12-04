@@ -177,6 +177,7 @@ model SiteAccountLinkResource {
 model PostalAddressInput is OptionalProperties<PostalAddress>;
 
 /** Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change. */
+@takesTheRead(SiteWorkspaceResource)
 model SiteUpdateWorkspaceInput {
   ...SiteRevisionInput;
 
@@ -267,6 +268,7 @@ model SiteConfirmationEmailResource {
 }
 
 /** Set up the confirmation email */
+@takesTheRead(SiteConfirmationEmailResource)
 model SiteUpdateConfirmationEmailInput {
   ...SiteRevisionInput;
 
@@ -344,6 +346,7 @@ model SiteRevenueSettingsResource {
 }
 
 /** Change the revenue settings; a field left out stays as it is */
+@takesTheRead(SiteRevenueSettingsResource)
 model SiteUpdateRevenueSettingsInput {
   ...SiteRevisionInput;
 
@@ -375,6 +378,7 @@ model SiteControlGroupResource {
 /** Change the Control group; a field left out stays as it is. Turning it on starts a period, and
  * turning it off, changing its share or resetting it ends the running one: each period keeps its
  * own figures in the report. */
+@takesTheRead(SiteControlGroupResource)
 model SiteUpdateControlGroupInput {
   ...SiteRevisionInput;
 
@@ -418,6 +422,7 @@ model SendingWindowInput {
 }
 
 /** Replace the Workspace's sending rules as a whole: a cap or a window left out is removed */
+@takesTheRead(SiteSendingRulesResource)
 model SiteReplaceSendingRulesInput {
   ...SiteRevisionInput;
 

@@ -89,6 +89,7 @@ model SiteDomainJoinResource {
 }
 
 /** Switch domain join on or off */
+@takesTheRead(SiteDomainJoinResource)
 model SiteSetDomainJoinInput {
   ...SiteRevisionInput;
 

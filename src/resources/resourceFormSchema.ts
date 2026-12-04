@@ -29,13 +29,23 @@ export interface ResourceFormSchema<TPayload, TValues extends object> extends Re
   create: z.ZodType<TPayload, TValues>
 }
 
+// The fields a form edits: the members of its request schema but those an update takes as read
+// and ignores (ADR 0206), which the contract types as any value. This file's forms build their
+// values from the fields they edit; a TanStack form (ADR 0205) holds the read as it is instead.
+function editedFields(shape: Record<string, z.ZodType>): string[] {
+  return Object.keys(shape).filter((field) => {
+    const member = shape[field]
+    return !(member instanceof z.ZodExactOptional && member.unwrap() instanceof z.ZodUnknown)
+  })
+}
+
 // The edit schema of a resource the console edits as it is (ADR 0203): its `/site` update takes
 // the fields its response carries, in the same shape, so the form's values are those fields as
 // read and a Save sends them as they are. The revision is the editor session's to add.
 export function resourceAsItIs<TPayload, TValues extends object>(
-  update: z.ZodType<TPayload, TValues> & { shape: object },
+  update: z.ZodType<TPayload, TValues> & { shape: Record<string, z.ZodType> },
 ): ResourceEditSchema<TPayload, TValues> {
-  const fields = new Set(Object.keys(update.shape))
+  const fields = new Set(editedFields(update.shape))
   // A response carries every field it has (ADR 0197), so the picked fields are the values.
   const values = z.custom<TValues>((value) => typeof value === 'object' && value !== null)
   return {
@@ -51,7 +61,7 @@ export function resourceFormSchema<TSchema extends z.ZodObject, TValues extends 
   schema: TSchema,
   blank: TValues,
 ): ResourceFormSchema<z.output<TSchema>, TValues> {
-  const fields = Object.keys(schema.shape)
+  const fields = editedFields(schema.shape)
   const empty = new Map<string, unknown>(Object.entries(blank))
   const clearedOnUpdate = (field: string) => {
     const shape = schema.shape[field]

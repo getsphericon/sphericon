@@ -104,8 +104,9 @@ model SiteCreateContactInput {
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
- * them.
+ * them. The read's other members are taken and ignored (ADR 0206).
  */
+@takesTheRead(SiteContactResource)
 model SiteUpdateContactInput {
   ...SiteRevisionInput;
   ...SiteContactFieldsAsIs;

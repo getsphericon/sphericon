@@ -10884,6 +10884,14 @@ export type SiteSaveBrandKitInput = {
    * Plain text printed under the starter messages, at most 500 characters; empty for none
    */
   footerText: string;
+  /**
+   * The resource's `saved` as read: taken and ignored
+   */
+  saved?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11693,6 +11701,38 @@ export type SiteUpdateAutomationInput = {
    * The version's Steps: its root path
    */
   steps?: AutomationPathInput;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `live` as read: taken and ignored
+   */
+  live?: unknown;
+  /**
+   * The resource's `draft` as read: taken and ignored
+   */
+  draft?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11723,6 +11763,70 @@ export type SiteUpdateBroadcastInput = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `channel` as read: taken and ignored
+   */
+  channel?: unknown;
+  /**
+   * The resource's `editorVersion` as read: taken and ignored
+   */
+  editorVersion?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `holdReason` as read: taken and ignored
+   */
+  holdReason?: unknown;
+  /**
+   * The resource's `scheduledAt` as read: taken and ignored
+   */
+  scheduledAt?: unknown;
+  /**
+   * The resource's `recipients` as read: taken and ignored
+   */
+  recipients?: unknown;
+  /**
+   * The resource's `unsent` as read: taken and ignored
+   */
+  unsent?: unknown;
+  /**
+   * The resource's `sentAt` as read: taken and ignored
+   */
+  sentAt?: unknown;
+  /**
+   * The resource's `failedAt` as read: taken and ignored
+   */
+  failedAt?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
+  /**
+   * The resource's `progress` as read: taken and ignored
+   */
+  progress?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11749,13 +11853,17 @@ export type SiteUpdateConfirmationEmailInput = {
    * The introductory paragraph, trimmed; omitted or blank, the default
    */
   intro?: string;
+  /**
+   * The resource's `defaults` as read: taken and ignored
+   */
+  defaults?: unknown;
 };
 
 /**
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
- * them.
+ * them. The read's other members are taken and ignored (ADR 0206).
  */
 export type SiteUpdateContactInput = {
   /**
@@ -11807,6 +11915,26 @@ export type SiteUpdateContactInput = {
    * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
    */
   tags: Array<string>;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `subjectId` as read: taken and ignored
+   */
+  subjectId?: unknown;
+  /**
+   * The resource's `customFields` as read: taken and ignored
+   */
+  customFields?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11832,6 +11960,10 @@ export type SiteUpdateControlGroupInput = {
    * Draw a new group and start a new period, the share staying as it is; only while the group is on
    */
   reset?: boolean;
+  /**
+   * The resource's `startedAt` as read: taken and ignored
+   */
+  startedAt?: unknown;
 };
 
 /**
@@ -11850,6 +11982,26 @@ export type SiteUpdateCustomFieldInput = {
    * Value type. Stored values are not rewritten: the leaves of the new type read them as they are
    */
   type?: CustomFieldType;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `key` as read: taken and ignored
+   */
+  key?: unknown;
+  /**
+   * The resource's `conditionTests` as read: taken and ignored
+   */
+  conditionTests?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11884,6 +12036,42 @@ export type SiteUpdateIntegrationInput = {
    * Stop accepting the retiring value of every rotating secret
    */
   retireSecrets?: boolean;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `channel` as read: taken and ignored
+   */
+  channel?: unknown;
+  /**
+   * The resource's `provider` as read: taken and ignored
+   */
+  provider?: unknown;
+  /**
+   * The resource's `providerLimit` as read: taken and ignored
+   */
+  providerLimit?: unknown;
+  /**
+   * The resource's `secretsRetiring` as read: taken and ignored
+   */
+  secretsRetiring?: unknown;
+  /**
+   * The resource's `hookUrl` as read: taken and ignored
+   */
+  hookUrl?: unknown;
+  /**
+   * The resource's `discardedAt` as read: taken and ignored
+   */
+  discardedAt?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11913,6 +12101,26 @@ export type SiteUpdateMeInput = {
    * New password
    */
   newPassword?: string;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `email` as read: taken and ignored
+   */
+  email?: unknown;
+  /**
+   * The resource's `emailVerified` as read: taken and ignored
+   */
+  emailVerified?: unknown;
+  /**
+   * The resource's `signupSurveyDue` as read: taken and ignored
+   */
+  signupSurveyDue?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
 };
 
 /**
@@ -11920,6 +12128,30 @@ export type SiteUpdateMeInput = {
  */
 export type SiteUpdateMembershipInput = {
   role: SiteMembershipRole;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `userId` as read: taken and ignored
+   */
+  userId?: unknown;
+  /**
+   * The resource's `email` as read: taken and ignored
+   */
+  email?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `source` as read: taken and ignored
+   */
+  source?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
 };
 
 /**
@@ -11958,6 +12190,38 @@ export type SiteUpdateRuleInput = {
    * The Actions to run, in order
    */
   actions?: Array<RuleActionInput>;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `live` as read: taken and ignored
+   */
+  live?: unknown;
+  /**
+   * The resource's `draft` as read: taken and ignored
+   */
+  draft?: unknown;
+  /**
+   * The resource's `activatedAt` as read: taken and ignored
+   */
+  activatedAt?: unknown;
+  /**
+   * The resource's `discardedAt` as read: taken and ignored
+   */
+  discardedAt?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11976,6 +12240,26 @@ export type SiteUpdateSegmentInput = {
    * Segment condition: the tree of tests; an empty group matches all contacts
    */
   condition?: SegmentConditionInput;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `authors` as read: taken and ignored
+   */
+  authors?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -12003,6 +12287,30 @@ export type SiteUpdateTemplateInput = {
    * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `editorVersion` as read: taken and ignored
+   */
+  editorVersion?: unknown;
+  /**
+   * The resource's `authors` as read: taken and ignored
+   */
+  authors?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -12010,6 +12318,34 @@ export type SiteUpdateTemplateInput = {
  */
 export type SiteUpdateTokenInput = {
   name: Name;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `prefix` as read: taken and ignored
+   */
+  prefix?: unknown;
+  /**
+   * The resource's `scopes` as read: taken and ignored
+   */
+  scopes?: unknown;
+  /**
+   * The resource's `lastUsedAt` as read: taken and ignored
+   */
+  lastUsedAt?: unknown;
+  /**
+   * The resource's `expiresAt` as read: taken and ignored
+   */
+  expiresAt?: unknown;
+  /**
+   * The resource's `revokedAt` as read: taken and ignored
+   */
+  revokedAt?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
 };
 
 /**
@@ -12033,6 +12369,38 @@ export type SiteUpdateWebhookInput = {
    * Whether the endpoint receives deliveries
    */
   enabled?: boolean;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `secret` as read: taken and ignored
+   */
+  secret?: unknown;
+  /**
+   * The resource's `disabledAt` as read: taken and ignored
+   */
+  disabledAt?: unknown;
+  /**
+   * The resource's `disabledReason` as read: taken and ignored
+   */
+  disabledReason?: unknown;
+  /**
+   * The resource's `failure` as read: taken and ignored
+   */
+  failure?: unknown;
+  /**
+   * The resource's `recentAttempts` as read: taken and ignored
+   */
+  recentAttempts?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -12052,6 +12420,106 @@ export type SiteUpdateWorkspaceInput = {
    * while marketing email is armed is refused (ADR 0156).
    */
   postalAddress?: PostalAddressInput | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
 };
 
 /**

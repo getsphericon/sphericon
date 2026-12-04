@@ -201,7 +201,12 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   under its plain name and the request's as `…Input` (`ConditionOf<Node>`), a model and its
   `…Input` declared each on its own when the two differ (`EmailStep`, `EmailStepInput`), or `model
   XInput is X` for a leaf; a test that edits what it read and sends it back goes through
-  the wire with `testhelper.Resend`. The server
+  the wire with `testhelper.Resend`. A `/site` update takes the resource as read (ADR 0206):
+  `@takesTheRead(Read)` on its input adds every member of the read the input does not declare (the
+  id, the timestamps, what the server derives), optional and of any value (`unknown`, so no
+  response model enters the closed body), and the server ignores them; a member the read lacks is
+  still refused. The update of a resource the console reads and edits whole carries it; a member
+  whose read value the update does not take (a `null` the read gives) is its area's contract change. The server
   answers an undeclared property with a 400 whose field errors name its path, an array's item by
   its index in brackets (`content.subjct`, `condition.entries[1].name`, ADR 0206). ogen's errors name the keys only, so
   `internal/api/problem/items.go` finds each item by decoding the body again with its arrays cut,

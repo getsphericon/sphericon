@@ -32,6 +32,7 @@ model SiteAuditRetention {
 }
 
 /** A change of how long the Audit log is kept */
+@takesTheRead(SiteAuditRetention)
 model SiteAuditRetentionInput {
   /** Entries older than this many days are pruned; null keeps them forever */
   retentionDays: RetentionDays | null;

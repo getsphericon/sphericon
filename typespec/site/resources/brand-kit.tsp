@@ -14,6 +14,7 @@ scalar FontFamily extends string;
 
 /** Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
  * its values. */
+@takesTheRead(BrandKitResource)
 model SiteSaveBrandKitInput {
   ...SiteRevisionInput;
 

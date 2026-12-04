@@ -3286,7 +3286,9 @@ export const zSiteSaveBrandKitInput = z.strictObject({
   websiteUrl: z.string().max(2048),
   buttonTextColor: zHexColor,
   buttonRadius: z.int().gte(0).lte(32),
-  footerText: z.string().max(500)
+  footerText: z.string().max(500),
+  saved: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -3607,7 +3609,8 @@ export const zSiteUpdateConfirmationEmailInput = z.strictObject({
   fromEmail: zEmailAddress,
   fromName: z.string().exactOptional(),
   subject: z.string().exactOptional(),
-  intro: z.string().exactOptional()
+  intro: z.string().exactOptional(),
+  defaults: z.unknown().exactOptional()
 });
 
 /**
@@ -3619,7 +3622,8 @@ export const zSiteUpdateControlGroupInput = z.strictObject({
   revision: zRevision.exactOptional(),
   enabled: z.boolean().exactOptional(),
   share: zControlGroupShare.exactOptional(),
-  reset: z.boolean().exactOptional()
+  reset: z.boolean().exactOptional(),
+  startedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -3628,14 +3632,25 @@ export const zSiteUpdateControlGroupInput = z.strictObject({
 export const zSiteUpdateCustomFieldInput = z.strictObject({
   revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
-  type: zCustomFieldType.exactOptional()
+  type: zCustomFieldType.exactOptional(),
+  id: z.unknown().exactOptional(),
+  key: z.unknown().exactOptional(),
+  conditionTests: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
  * Change a member's role. Only an owner may grant/transfer the owner role.
  */
 export const zSiteUpdateMembershipInput = z.strictObject({
-  role: zSiteMembershipRole
+  role: zSiteMembershipRole,
+  id: z.unknown().exactOptional(),
+  userId: z.unknown().exactOptional(),
+  email: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
+  source: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional()
 });
 
 /**
@@ -3655,14 +3670,27 @@ export const zSiteUpdateTemplateInput = z.strictObject({
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
   body: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional()
+  doc: zEditorDocument.exactOptional(),
+  id: z.unknown().exactOptional(),
+  editorVersion: z.unknown().exactOptional(),
+  authors: z.unknown().exactOptional(),
+  warnings: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
  * Rename an API token
  */
 export const zSiteUpdateTokenInput = z.strictObject({
-  name: zName
+  name: zName,
+  id: z.unknown().exactOptional(),
+  prefix: z.unknown().exactOptional(),
+  scopes: z.unknown().exactOptional(),
+  lastUsedAt: z.unknown().exactOptional(),
+  expiresAt: z.unknown().exactOptional(),
+  revokedAt: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional()
 });
 
 /**
@@ -3672,7 +3700,15 @@ export const zSiteUpdateWebhookInput = z.strictObject({
   revision: zRevision.exactOptional(),
   url: z.string().exactOptional(),
   eventTypes: z.array(z.string()).exactOptional(),
-  enabled: z.boolean().exactOptional()
+  enabled: z.boolean().exactOptional(),
+  id: z.unknown().exactOptional(),
+  secret: z.unknown().exactOptional(),
+  disabledAt: z.unknown().exactOptional(),
+  disabledReason: z.unknown().exactOptional(),
+  failure: z.unknown().exactOptional(),
+  recentAttempts: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -3681,7 +3717,32 @@ export const zSiteUpdateWebhookInput = z.strictObject({
 export const zSiteUpdateWorkspaceInput = z.strictObject({
   revision: zRevision.exactOptional(),
   name: zName,
-  postalAddress: zPostalAddressInput.nullable().exactOptional()
+  postalAddress: zPostalAddressInput.nullable().exactOptional(),
+  id: z.unknown().exactOptional(),
+  collectKey: z.unknown().exactOptional(),
+  timezone: z.unknown().exactOptional(),
+  requireConfirmedOptIn: z.unknown().exactOptional(),
+  engagementTrackingDefault: z.unknown().exactOptional(),
+  linkIdentityEnabled: z.unknown().exactOptional(),
+  linkIdentityHosts: z.unknown().exactOptional(),
+  role: z.unknown().exactOptional(),
+  permissions: z.unknown().exactOptional(),
+  suspendedAt: z.unknown().exactOptional(),
+  suspensionReason: z.unknown().exactOptional(),
+  supportEmail: z.unknown().exactOptional(),
+  mcpUrl: z.unknown().exactOptional(),
+  trackerUrl: z.unknown().exactOptional(),
+  trackingTarget: z.unknown().exactOptional(),
+  shortLinkLength: z.unknown().exactOptional(),
+  smsMaxLength: z.unknown().exactOptional(),
+  holds: z.unknown().exactOptional(),
+  secondFactorRequiredAt: z.unknown().exactOptional(),
+  secondFactorGraceEndsAt: z.unknown().exactOptional(),
+  secondFactorWithheld: z.unknown().exactOptional(),
+  secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
+  sendCap: z.unknown().exactOptional(),
+  accountLinkAvailable: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional()
 });
 
 /**
@@ -4401,7 +4462,23 @@ export const zSiteUpdateBroadcastInput = z.strictObject({
   name: zName,
   content: zSiteBroadcastContentInput,
   segmentId: zEntityId.nullable(),
-  integrationId: zEntityId.nullable()
+  integrationId: zEntityId.nullable(),
+  id: z.unknown().exactOptional(),
+  channel: z.unknown().exactOptional(),
+  editorVersion: z.unknown().exactOptional(),
+  warnings: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  holdReason: z.unknown().exactOptional(),
+  scheduledAt: z.unknown().exactOptional(),
+  recipients: z.unknown().exactOptional(),
+  unsent: z.unknown().exactOptional(),
+  sentAt: z.unknown().exactOptional(),
+  failedAt: z.unknown().exactOptional(),
+  stats: z.unknown().exactOptional(),
+  progress: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -4667,8 +4744,8 @@ export const zSiteContactFields = z.object({
   phone: z.string().default(''),
   firstName: z.string().default(''),
   lastName: z.string().default(''),
-  timeZone: zTimeZoneName.nullable(),
-  country: zCountryCode.nullable(),
+  timeZone: zTimeZoneName.nullable().default(null),
+  country: zCountryCode.nullable().default(null),
   locale: z.string().max(35).default(''),
   birthday: z.iso.date().nullable().default(null),
   city: z.string().max(255).default(''),
@@ -4703,8 +4780,8 @@ export const zSiteCreateContactInput = z.strictObject({
   phone: z.string().optional().default(''),
   firstName: z.string().optional().default(''),
   lastName: z.string().optional().default(''),
-  timeZone: zTimeZoneName.nullable().exactOptional(),
-  country: zCountryCode.nullable().exactOptional(),
+  timeZone: zTimeZoneName.nullish().default(null),
+  country: zCountryCode.nullish().default(null),
   locale: z.string().max(35).optional().default(''),
   birthday: z.iso.date().nullish().default(null),
   city: z.string().max(255).optional().default(''),
@@ -4716,7 +4793,7 @@ export const zSiteCreateContactInput = z.strictObject({
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
- * them.
+ * them. The read's other members are taken and ignored (ADR 0206).
  */
 export const zSiteUpdateContactInput = z.strictObject({
   revision: zRevision.exactOptional(),
@@ -4730,7 +4807,12 @@ export const zSiteUpdateContactInput = z.strictObject({
   birthday: z.iso.date().nullable(),
   city: z.string().max(255),
   avatar: z.string().max(2048),
-  tags: z.array(z.string())
+  tags: z.array(z.string()),
+  id: z.unknown().exactOptional(),
+  subjectId: z.unknown().exactOptional(),
+  customFields: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -6238,7 +6320,16 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   config: zIntegrationConfigInput.exactOptional(),
   preset: z.string().nullable().exactOptional(),
   params: zJsonObject.exactOptional(),
-  retireSecrets: z.boolean().exactOptional()
+  retireSecrets: z.boolean().exactOptional(),
+  id: z.unknown().exactOptional(),
+  channel: z.unknown().exactOptional(),
+  provider: z.unknown().exactOptional(),
+  providerLimit: z.unknown().exactOptional(),
+  secretsRetiring: z.unknown().exactOptional(),
+  hookUrl: z.unknown().exactOptional(),
+  discardedAt: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -6399,7 +6490,12 @@ export const zSiteUpdateMeInput = z.strictObject({
   timezone: zTimeZoneName.nullable().exactOptional(),
   regionalFormat: zRegionalFormat.nullable().exactOptional(),
   currentPassword: z.string().exactOptional(),
-  newPassword: z.string().exactOptional()
+  newPassword: z.string().exactOptional(),
+  id: z.unknown().exactOptional(),
+  email: z.unknown().exactOptional(),
+  emailVerified: z.unknown().exactOptional(),
+  signupSurveyDue: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional()
 });
 
 /**
@@ -7290,8 +7386,8 @@ export const zEventTriggerInput = z.strictObject({
   kind: z.enum(['event']),
   action: z.string(),
   filter: zEventFilterInput.exactOptional(),
-  entryPolicy: zEntryPolicy.exactOptional(),
-  cooldown: zEntryCooldown.exactOptional(),
+  entryPolicy: zEntryPolicy.optional().default('once'),
+  cooldown: zEntryCooldown.optional().default(3600),
   enrollmentKey: z.string().exactOptional()
 });
 
@@ -7569,7 +7665,15 @@ export const zSiteUpdateAutomationInput = z.strictObject({
   trigger: zAutomationTriggerInput.exactOptional(),
   exitEvents: z.array(zEventMatcherInput).exactOptional(),
   goalEvent: zEventMatcherInput.nullable().exactOptional(),
-  steps: zAutomationPathInput.exactOptional()
+  steps: zAutomationPathInput.exactOptional(),
+  id: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  live: z.unknown().exactOptional(),
+  draft: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  warnings: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -7580,7 +7684,15 @@ export const zSiteUpdateRuleInput = z.strictObject({
   name: zName.exactOptional(),
   triggerEvents: z.array(z.string()).min(1).exactOptional(),
   condition: zRuleConditionInput.exactOptional(),
-  actions: z.array(zRuleActionInput).exactOptional()
+  actions: z.array(zRuleActionInput).exactOptional(),
+  id: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  live: z.unknown().exactOptional(),
+  draft: z.unknown().exactOptional(),
+  activatedAt: z.unknown().exactOptional(),
+  discardedAt: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -7589,7 +7701,12 @@ export const zSiteUpdateRuleInput = z.strictObject({
 export const zSiteUpdateSegmentInput = z.strictObject({
   revision: zRevision.exactOptional(),
   name: zName.exactOptional(),
-  condition: zSegmentConditionInput.exactOptional()
+  condition: zSegmentConditionInput.exactOptional(),
+  id: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  authors: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
 });
 
 /**
@@ -8837,7 +8954,7 @@ export const zSiteAnalyticsRevenuePath = z.object({
 });
 
 export const zSiteAnalyticsRevenueQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
+  range: zSiteAnalyticsRange.optional().default('30d')
 });
 
 /**
@@ -8990,7 +9107,7 @@ export const zSiteAutomationReportsGetPath = z.object({
 });
 
 export const zSiteAutomationReportsGetQuery = z.object({
-  period: zAutomationReportPeriod.exactOptional()
+  period: zAutomationReportPeriod.optional().default('30d')
 });
 
 /**

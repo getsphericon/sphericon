@@ -6,6 +6,7 @@
 // the contract: what each operation of a surface must declare, that no raw `@extension` writes
 // one of these keys past its decorator, and that no description names the code behind it.
 import {
+  $doc,
   createTypeSpecLibrary,
   getDocData,
   getEffectiveModelType,
@@ -35,6 +36,7 @@ import type {
   Type,
   Value,
 } from '@typespec/compiler'
+import { $ } from '@typespec/compiler/typekit'
 import { getAllHttpServices } from '@typespec/http'
 import type { HttpOperation, HttpService } from '@typespec/http'
 import { $extension, getExtensions, setExtension } from '@typespec/openapi'
@@ -429,6 +431,31 @@ function $openMap(context: DecoratorContext, target: Model) {
 }
 
 /**
+ * `@takesTheRead(Read)`: a /site update takes the resource as read (ADR 0206). Every member of
+ * `Read` the update does not declare is added to it, optional and of any value, so a body that is
+ * the read with its edits is taken and those members are ignored. A member the read lacks is still
+ * refused, as the surface closes its bodies (ADR 0148). The members are added the way TypeSpec's
+ * own `@withOptionalProperties` changes the model it decorates, and their type is `unknown`: what
+ * they hold is never read, and a response model they would name stays out of the closed body.
+ */
+function $takesTheRead(context: DecoratorContext, target: Model, read: Model) {
+  const typekit = $(context.program)
+  for (const member of read.properties.values()) {
+    if (target.properties.has(member.name)) {
+      continue
+    }
+    const ignored = typekit.modelProperty.create({
+      name: member.name,
+      type: typekit.intrinsic.any,
+      optional: true,
+    })
+    ignored.model = target
+    $doc(context, ignored, `The resource's \`${member.name}\` as read: taken and ignored`)
+    target.properties.set(member.name, ignored)
+  }
+}
+
+/**
  * Closes a model: its schema refuses a property it does not declare (`additionalProperties:
  * false`). Not declared in TypeSpec: `$onValidate` applies it to every model of a closed surface's
  * request bodies.
@@ -463,6 +490,7 @@ export const $decorators = {
     everyOperationDeclares: $everyOperationDeclares,
     closedRequestBodies: $closedRequestBodies,
     openMap: $openMap,
+    takesTheRead: $takesTheRead,
   },
 }
 
