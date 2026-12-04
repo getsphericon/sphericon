@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
@@ -89,16 +90,25 @@ func TestEraseCoversEveryWorkspaceOwnedEntity(t *testing.T) {
 }
 
 // writeEventAfterContactDelete is an ent hook that, after a Contact is deleted, writes an Event of
-// Umbrella: a row written while the erase runs.
-func writeEventAfterContactDelete(next ent.Mutator) ent.Mutator {
-	return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
-		v, err := next.Mutate(ctx, m)
-		if err != nil || !m.Op().Is(ent.OpDelete|ent.OpDeleteOne) {
-			return v, err
-		}
-		// test writes: a concurrent write simulated inside a hook is the race under test
-		return v, m.Client().Event.Create().SetWorkspaceID(fixtures.UmbrellaID).SetAction("written.during.erasure").Exec(ctx)
-	})
+// Initech: a row written while the erase runs. It adds the id of every Event it writes to written.
+func writeEventAfterContactDelete(written *[]int64) ent.Hook {
+	contactDelete := hook.And(hook.HasOp(ent.OpDelete|ent.OpDeleteOne),
+		func(_ context.Context, m ent.Mutation) bool { return m.Type() == ent.TypeContact })
+	return hook.If(func(next ent.Mutator) ent.Mutator {
+		return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
+			v, err := next.Mutate(ctx, m)
+			if err != nil {
+				return v, err
+			}
+			// test writes: a concurrent write simulated inside a hook is the race under test
+			e, err := m.Client().Event.Create().SetWorkspaceID(fixtures.InitechID).SetAction("written.during.erasure").Save(ctx)
+			if err != nil {
+				return v, err
+			}
+			*written = append(*written, e.ID)
+			return v, nil
+		})
+	}, contactDelete)
 }
 
 func TestEraseDueLeavesAWorkspaceInsideItsWindow(t *testing.T) {
@@ -172,19 +182,25 @@ func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {
 	assert.Empty(t, tomb.Owners)
 }
 
-// Deleting a row can write another: here deleting a Contact writes an Event, after the
-// Events step has run. The erasure settles, so nothing is left behind the tombstone.
+// Deleting a row can write another: here deleting one of Initech's Contacts writes an Event, after
+// the Events step has run. The erasure settles, so nothing is left behind the tombstone.
 func TestEraseDueRemovesRowsWrittenWhileItDeletes(t *testing.T) {
 	env := testhelper.Setup(t)
-	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
-	env.DB.Contact.Use(writeEventAfterContactDelete)
+	env.DeleteWorkspace(t, fixtures.InitechID, now.Add(-testhelper.DeletionWindow-time.Hour))
+	// The erase deletes in transactions of the bus, whose client runs the bus's hooks only.
+	var written []int64
+	env.Bus.Use(writeEventAfterContactDelete(&written))
 
 	runErase(t, env)
 
-	for name, ids := range rowsOf(t, env, fixtures.UmbrellaID) {
+	require.NotEmpty(t, written, "deleting Initech's Contacts wrote Events after the Events step")
+	left, err := env.DB.Event.Query().Where(event.IDIn(written...)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, left, "the Events written while it deleted are erased")
+	for name, ids := range rowsOf(t, env, fixtures.InitechID) {
 		assert.Emptyf(t, ids, "%s rows are erased", name)
 	}
-	ws := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
 	assert.NotNil(t, ws.ErasedAt)
 }
 

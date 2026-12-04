@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -170,7 +169,7 @@ func TestDraftOnlyAndStoppedSendingDoNotPreventIntegrationRemoval(t *testing.T) 
 			s := env.DB.Scoped(fixtures.MeridianID)
 			ctx := t.Context()
 
-			require.NoError(t, integrationdeletion.New(env.Bus, testhelper.Module[*removalcheck.Module](env), time.Now).Delete(ctx, s, tc.integration))
+			require.NoError(t, testhelper.Module[*integrationdeletion.UseCase](env).Delete(ctx, s, tc.integration))
 
 			deleted, err := testhelper.Module[*integrations.Module](env).Get(ctx, s, tc.integration)
 			require.NoError(t, err)
