@@ -152,18 +152,17 @@ test('a refused save preserves newer edits and the previous acknowledged content
 test('Revert replaces local content with live and prevents editing during the operation', async () => {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
+  // The stored automation, which the Revert sets back to its live version: the editor reads it
+  // again once the Revert is in.
+  let current: SiteAutomationResource = {
+    ...STORED,
+    draft: { ...DRAFT, trigger: eventTrigger('course_completed') },
+  }
   worker.use(
-    handleSiteAutomationsGet({
-      body: {
-        ...STORED,
-        draft: {
-          ...DRAFT,
-          trigger: eventTrigger('course_completed'),
-        },
-      },
-    }),
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationsRevert(async () => {
       await gate.hold()
+      current = STORED
       return HttpResponse.json(STORED)
     }),
   )
@@ -204,12 +203,16 @@ test('Publish serializes operations and preserves the current canvas', async () 
     trigger: eventTrigger('course_completed'),
   }
   noEnrollmentsOrIntegrations()
+  // The stored automation, whose draft the Publish makes live: the editor reads it again once the
+  // Publish is in.
+  let current: SiteAutomationResource = { ...STORED, draft }
   worker.use(
-    handleSiteAutomationsGet({ body: { ...STORED, draft } }),
+    handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationsReview({ body: NO_DRAFT_REVIEW }),
     handleSiteAutomationsPublish(async () => {
       await gate.hold()
-      return HttpResponse.json({ ...STORED, live: draft, draft: null })
+      current = { ...STORED, live: draft, draft: null }
+      return HttpResponse.json(current)
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)

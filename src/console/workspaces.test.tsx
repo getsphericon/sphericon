@@ -82,8 +82,13 @@ test('a warned and an exempt workspace say so next to their state', async () => 
 
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
-  await expect.element(screen.getByText('Warned', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Exempt', { exact: true })).toBeInTheDocument()
+  // Each in its own row: the Review filter offers a Warned of its own.
+  await expect
+    .element(screen.getByRole('row', { name: /Globex/ }).getByText('Warned', { exact: true }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('row', { name: /Kramerica/ }).getByText('Exempt', { exact: true }))
+    .toBeInTheDocument()
 })
 
 test('choosing a review state sends it to the API', async () => {
