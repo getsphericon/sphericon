@@ -2,7 +2,6 @@ package analyticsreport_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -23,7 +22,7 @@ const (
 func clicksByLink(t *testing.T, w analyticsreport.Window) []analyticsreport.LinkClicks {
 	t.Helper()
 	env := testhelper.Setup(t)
-	links, err := newReport(env, time.Now).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), w)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), w)
 	require.NoError(t, err)
 	return links
 }
@@ -53,10 +52,10 @@ func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Broadcast().Archive(ctx, fixtures.BroadcastSentID, time.Now()))
-	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWinBackID, time.Now()))
+	require.NoError(t, acme.Broadcast().Archive(ctx, fixtures.BroadcastSentID, env.FixturesNow()))
+	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWinBackID, env.FixturesNow()))
 
-	links, err := newReport(env, time.Now).ClicksByLink(ctx, acme, analyticsreport.Window30Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 
 	require.NotEmpty(t, links)
@@ -79,7 +78,7 @@ func TestClicksByLinkEqualTheBroadcastAndAutomationReportsSummed(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	links, err := newReport(env, time.Now).ClicksByLink(ctx, s, analyticsreport.Window90Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(ctx, s, analyticsreport.Window90Days)
 	require.NoError(t, err)
 	got := map[string]int{}
 	for _, l := range links {
@@ -102,7 +101,7 @@ func TestClicksByLinkEqualTheBroadcastAndAutomationReportsSummed(t *testing.T) {
 
 func TestClicksByLinkIsEmptyForAWorkspaceWithoutClicks(t *testing.T) {
 	env := testhelper.Setup(t)
-	links, err := newReport(env, time.Now).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.GlobexID), analyticsreport.Window90Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.GlobexID), analyticsreport.Window90Days)
 	require.NoError(t, err)
 	assert.Empty(t, links)
 }

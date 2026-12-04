@@ -88,9 +88,9 @@ func TestTheCurrentNumberIsTheContactsThatAreNotGloballyOptedOut(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.TyrellID)
 
-	overview, err := newReport(env, time.Now).Overview(ctx, s, analyticsreport.Window7Days)
+	overview, err := newReport(env, env.FixturesNow).Overview(ctx, s, analyticsreport.Window7Days)
 	require.NoError(t, err)
-	report, err := newReport(env, time.Now).SubscribedPeople(ctx, s, analyticsreport.Window7Days)
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(ctx, s, analyticsreport.Window7Days)
 	require.NoError(t, err)
 
 	assert.Equal(t, overview.Contacts.Active, report.Current)

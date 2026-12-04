@@ -73,7 +73,7 @@ func overview(t *testing.T, ws int64, w analyticsreport.Window) *analyticsreport
 // overviewIn is the Workspace's overview over env, for a test that reads several Workspaces.
 func overviewIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
 	t.Helper()
-	ov, err := newReport(env, time.Now).Overview(t.Context(), env.DB.Scoped(ws), w)
+	ov, err := newReport(env, env.FixturesNow).Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
 }
@@ -149,7 +149,7 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	read := func() *analyticsreport.Overview {
-		ov, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window7Days)
+		ov, err := newReport(env, env.FixturesNow).Overview(ctx, acme, analyticsreport.Window7Days)
 		require.NoError(t, err)
 		return ov
 	}
@@ -158,7 +158,7 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 	out := testhelper.Module[*outboundmessages.Module](env)
 	for _, id := range []int64{fixtures.OutboundMessageAutomationSentRecentlyID, fixtures.OutboundMessageWelcomeID} {
 		for _, record := range []func(context.Context, *ent.Scoped, int64, time.Time) (bool, error){out.StampOpened, out.StampClicked} {
-			set, err := record(ctx, acme, id, time.Now())
+			set, err := record(ctx, acme, id, env.FixturesNow())
 			require.NoError(t, err)
 			require.True(t, set)
 		}
@@ -238,11 +238,11 @@ func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	before, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window30Days)
+	before, err := newReport(env, env.FixturesNow).Overview(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
-	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWelcomeSeriesID, time.Now()))
+	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWelcomeSeriesID, env.FixturesNow()))
 
-	after, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window30Days)
+	after, err := newReport(env, env.FixturesNow).Overview(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 	assert.Equal(t, before.Automations.Total-1, after.Automations.Total)
 	assert.Equal(t, before.Automations.Active-1, after.Automations.Active)
