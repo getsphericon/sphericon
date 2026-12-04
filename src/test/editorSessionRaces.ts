@@ -1,14 +1,9 @@
-import { HttpResponse } from 'msw'
-import type { HttpResponseResolver, RequestHandler } from 'msw'
 import { afterEach, expect, test } from 'vitest'
 import { createActor, waitFor } from 'xstate'
 
 import { defineEditorSession } from '../editing/editorSession.ts'
 import type { EditorAdapter, EditorReceipt } from '../editing/editorSession.ts'
 import type { ResourceEditorSubject, ResourceSubmission } from '../resources/resourceEditor.ts'
-import { problem } from './problem.ts'
-import { requestGate } from './requestGate.ts'
-import { worker } from './worker.ts'
 
 // What the race table drives: one editor session (src/editing/editorSession.ts) over a stored
 // resource, with an in-memory editor standing for the form or canvas a person types into, and a
@@ -77,58 +72,6 @@ export function editorSessionRaces(start: (options: { refuse: boolean }) => Race
     await rig.settled()
     expect(rig.page.toasts).toEqual(['failed SAVE', 'failed SAVE'])
   })
-}
-
-// The server of one resource under revisions (ADR 0119), installed by the function it returns: it
-// keeps what a write sends (`merge`) when the write names the stored revision and moves the revision
-// by one; a stale revision is a 409 revision_changed and changes nothing; with `refuse` every write
-// is a 422. Writes wait at `gate`, and `sent` is the revision each named. `write` is another
-// writer's save of `changes`, and `elsewhere` its save of `elsewhere`, the field a conflict test
-// reads.
-export function revisionedServer<
-  TResource extends { revision: number },
-  TInput extends { revision: number },
->({
-  initial,
-  get,
-  update,
-  parse,
-  merge,
-  elsewhere,
-}: {
-  initial: TResource
-  get: (resolver: HttpResponseResolver) => RequestHandler
-  update: (resolver: HttpResponseResolver) => RequestHandler
-  parse: (body: unknown) => TInput
-  merge: (server: TResource, input: TInput) => TResource
-  elsewhere: Partial<TResource>
-}) {
-  return ({ refuse }: { refuse: boolean }) => {
-    const gate = requestGate()
-    let server = initial
-    const sent: number[] = []
-    const write = (changes: Partial<TResource>) => {
-      server = { ...server, ...changes, revision: server.revision + 1 }
-      return server
-    }
-    worker.use(
-      get(() => HttpResponse.json(server)),
-      update(async ({ request }) => {
-        const input = parse(await request.json())
-        sent.push(input.revision)
-        await gate.hold()
-        if (refuse) {
-          return problem(422, 'Refused')
-        }
-        if (input.revision !== server.revision) {
-          return problem(409, { title: 'Changed', code: 'revision_changed' })
-        }
-        server = { ...merge(server, input), revision: server.revision + 1 }
-        return HttpResponse.json(server)
-      }),
-    )
-    return { gate, sent, write, elsewhere: () => write(elsewhere) }
-  }
 }
 
 type ResourceAdapter<TResource, TValues, TPayload, TOperation extends string> = EditorAdapter<

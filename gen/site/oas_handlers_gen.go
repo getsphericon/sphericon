@@ -40949,7 +40949,7 @@ func (s *Server) handleSiteTemplatesCreateRequest(args [1]string, argsEscaped bo
 		}
 
 		type (
-			Request  = *CreateTemplateInput
+			Request  = *SiteCreateTemplateInput
 			Params   = SiteTemplatesCreateParams
 			Response = *SiteEmailTemplateResource
 		)

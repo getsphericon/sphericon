@@ -270,7 +270,7 @@ func TestContentThatCannotRenderAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
 	const broken = "{% if %}"
 
-	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: "Broken", Body: siteapi.NewOptString(broken)},
+	_, err := k.site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: "Broken", Body: siteapi.NewOptString(broken)},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	_, err = k.ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: "Broken", Body: externalapi.NewOptString(broken)})

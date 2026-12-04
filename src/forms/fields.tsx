@@ -1,5 +1,6 @@
 import {
   Checkbox,
+  ColorInput,
   MultiSelect,
   NativeSelect,
   NumberInput,
@@ -12,6 +13,7 @@ import {
 } from '@mantine/core'
 import type {
   CheckboxProps,
+  ColorInputProps,
   MultiSelectProps,
   NativeSelectProps,
   NumberInputProps,
@@ -115,6 +117,21 @@ export function SelectField(props: Bound<SelectProps>) {
   const { field, error } = useBoundField<string | null>()
   return (
     <Select
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// A color as the input writes it in its `format` (the page's: hex for the contract's `#rrggbb`).
+export function ColorField(props: Bound<ColorInputProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <ColorInput
       {...props}
       name={field.name}
       value={field.state.value}

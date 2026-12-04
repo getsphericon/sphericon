@@ -16,9 +16,9 @@ import (
 // A /site update takes the resource as read (ADR 0206): the console sends what it read with its
 // edit, and the members it does not edit (the id, the revision, the timestamps, what the server
 // derives) are taken and ignored. Each test reads a resource, sends that read back through the
-// wire with one field changed (testhelper.Resend), and finds that field alone changed. A Template, the
+// wire with one field changed (testhelper.Resend), and finds that field alone changed. The
 // confirmation email and the revenue settings are not here: their reads give a value their update
-// does not take (a null document, From or currency), which is the contract change of their own area.
+// does not take (a null From or currency), which is the contract change of their own area.
 
 func TestSiteContactUpdateTakesTheContactAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -273,6 +273,62 @@ func TestSiteBrandKitSaveTakesTheBrandKitAsRead(t *testing.T) {
 	want := *read
 	want.AccentColor, want.Revision, want.UpdatedAt = "#123456", saved.Revision, saved.UpdatedAt
 	assert.Equal(t, want, *saved)
+}
+
+// A Template written in the editor goes back with its document and the body built from it: the
+// body beside the document is not read, so the read sent back keeps both, and an edit of the
+// document builds a new body.
+func TestSiteTemplateUpdateTakesATemplateWrittenInTheEditorAsRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Name: "Authored", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("First")),
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
+	read, err := c.SiteTemplatesGet(ctx, get)
+	require.NoError(t, err)
+
+	body := testhelper.Resend[siteapi.SiteUpdateTemplateInput](t, read)
+	unchanged, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
+	require.NoError(t, err)
+	assert.Equal(t, read.Body, unchanged.Body)
+	readDoc, keptDoc := testhelper.JSONOf(t, &read.Doc), testhelper.JSONOf(t, &unchanged.Doc)
+	assert.JSONEq(t, readDoc, keptDoc)
+
+	body.Doc = siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Second"))
+	updated, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
+	require.NoError(t, err)
+	assert.Contains(t, updated.Body, "Second")
+	assert.NotContains(t, updated.Body, "First")
+	assert.Equal(t, read.Name, updated.Name)
+	assert.Equal(t, read.Subject, updated.Subject)
+}
+
+// A Template written as HTML reads a null document, which its update takes: the body is read.
+func TestSiteTemplateUpdateTakesATemplateWrittenAsHTMLAsRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Name: "Html", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString("<p>First</p>"),
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	get := siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID}
+	read, err := c.SiteTemplatesGet(ctx, get)
+	require.NoError(t, err)
+	require.True(t, read.Doc.Null)
+	body := testhelper.Resend[siteapi.SiteUpdateTemplateInput](t, read)
+	body.Body = siteapi.NewOptString("<p>Second</p>")
+
+	updated, err := c.SiteTemplatesUpdate(ctx, &body, siteapi.SiteTemplatesUpdateParams(get))
+	require.NoError(t, err)
+
+	assert.Equal(t, "<p>Second</p>", updated.Body)
+	assert.True(t, updated.Doc.Null)
+	assert.Equal(t, "Html", updated.Name)
+	assert.Equal(t, "Hi", updated.Subject)
 }
 
 func TestSiteMembershipUpdateTakesTheMembershipAsRead(t *testing.T) {

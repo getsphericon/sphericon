@@ -204,27 +204,12 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
-				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: ""},
+				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
 					siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
 				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""})
-				return err
-			},
-		},
-		{
-			name: "body and document together", want: "write a body or a doc, not both",
-			site: func(c *siteapi.Client) error {
-				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
-					Name: "x", Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(badDoc),
-				}, siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
-				return err
-			},
-			ext: func(c *externalapi.Client) error {
-				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-					Name: "x", Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(badDoc),
-				})
 				return err
 			},
 		},
@@ -259,8 +244,8 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badDoc)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
-	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
-		Name: "x", Doc: siteapi.NewOptEditorDocument(badDoc),
+	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Name: "x", Doc: siteapi.NewOptNilEditorDocument(badDoc),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
 	_, err4 := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
 		Name: "x", Doc: externalapi.NewOptEditorDocument(badDoc),

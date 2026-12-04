@@ -19,7 +19,7 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name:    "Welcome",
 		Subject: siteapi.NewOptString("Welcome {{ first_name }}"),
 		Body:    siteapi.NewOptString("<p>Hi</p>"),
@@ -74,7 +74,7 @@ func TestSiteTemplatesCreateMapsABlankNameTo422(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: ""},
+	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

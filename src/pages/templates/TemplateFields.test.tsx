@@ -58,8 +58,9 @@ function captureUpdates(saved: object) {
 }
 
 // A message already written keeps the look it has: its document goes back as it came, not
-// rewritten in the Brand kit's palette as a new message's is, and with no body.
-test('saving a message written in the editor sends its document unchanged and no body', async () => {
+// rewritten in the Brand kit's palette as a new message's is. The Template is sent as read, its
+// body beside the document, which the server does not read (ADR 0206).
+test('saving a message written in the editor sends the Template as read, its document unchanged', async () => {
   worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
   const bodies = captureUpdates(WITH_DOC)
 
@@ -68,9 +69,7 @@ test('saving a message written in the editor sends its document unchanged and no
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ name: 'Welcome', subject: 'Hi', doc: DOC, revision: 1 }])
+  await expect.poll(() => bodies).toEqual([WITH_DOC])
 })
 
 // The picker offers the Contact's fields and the Telegram start link alike.
@@ -90,7 +89,7 @@ test.each(['first_name', 'telegram_start_url'])(
   },
 )
 
-test('a message with no document opens as editable source and saves a body only', async () => {
+test('a message with no document opens as editable source and saves its body with no document', async () => {
   worker.use(handleSiteTemplatesGet({ body: AS_HTML }))
   const bodies = captureUpdates(AS_HTML)
 
@@ -100,9 +99,7 @@ test('a message with no document opens as editable source and saves a body only'
   await source.fill('<p>Rewritten</p>')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ name: 'Imported', subject: 'Hi', body: '<p>Rewritten</p>', revision: 1 }])
+  await expect.poll(() => bodies).toEqual([{ ...AS_HTML, body: '<p>Rewritten</p>' }])
 })
 
 test('a refused save shows the reason the server gave', async () => {

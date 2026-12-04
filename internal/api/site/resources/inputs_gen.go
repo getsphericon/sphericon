@@ -1529,13 +1529,13 @@ func (c *InputsImpl) TelegramStepIn(source site.TelegramStepInput) automationste
 	automationstepTelegram.LinkPreview = boolPtrIn(source.LinkPreview)
 	return automationstepTelegram
 }
-func (c *InputsImpl) TemplateCreate(source *site.CreateTemplateInput) emailtemplates.CreateInput {
+func (c *InputsImpl) TemplateCreate(source *site.SiteCreateTemplateInput) emailtemplates.CreateInput {
 	var emailtemplatesCreateInput emailtemplates.CreateInput
 	if source != nil {
 		emailtemplatesCreateInput.Name = nameIn((*source).Name)
 		emailtemplatesCreateInput.Subject = stringPtrIn((*source).Subject)
-		emailtemplatesCreateInput.Body = stringPtrIn((*source).Body)
-		emailtemplatesCreateInput.Doc = documentIn((*source).Doc)
+		emailtemplatesCreateInput.Body = siteTemplateBodyIn(source)
+		emailtemplatesCreateInput.Doc = nilDocumentIn((*source).Doc)
 	}
 	return emailtemplatesCreateInput
 }
@@ -1545,8 +1545,8 @@ func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Revision = noRevision((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
-		emailtemplatesUpdateInput.Body = stringPatch((*source).Body)
-		emailtemplatesUpdateInput.Doc = documentPatch((*source).Doc)
+		emailtemplatesUpdateInput.Body = siteTemplateBodyPatch(source)
+		emailtemplatesUpdateInput.Doc = nilDocumentPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
 }

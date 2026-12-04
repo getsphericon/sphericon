@@ -297,3 +297,29 @@ func TestSiteBrandKitFooterIsWrittenAsTextNotMarkup(t *testing.T) {
 		assert.Contains(t, tpl.Body, "&lt;img src=x onerror=alert(1)&gt;", tpl.Name)
 	}
 }
+
+// The console sends the fonts, the logo and the website as typed (ADR 0206): the server stores them
+// trimmed, and the starter Templates of the first save link the trimmed website.
+func TestSiteBrandKitTakesItsTextsAsTyped(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.VandelayID)
+	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
+
+	in := brandKitInput()
+	in.HeadingFont = "  Georgia, serif "
+	in.BodyFont = "Verdana, sans-serif  "
+	in.LogoUrl = " https://cdn.example.com/logo.png\t"
+	in.WebsiteUrl = "  https://vandelay.industries/shop "
+	saved := saveBrandKit(t, c, fixtures.VandelayID, in)
+
+	assert.Equal(t, "Georgia, serif", saved.HeadingFont)
+	assert.Equal(t, "Verdana, sans-serif", saved.BodyFont)
+	assert.Equal(t, "https://cdn.example.com/logo.png", saved.LogoUrl)
+	assert.Equal(t, "https://vandelay.industries/shop", saved.WebsiteUrl)
+	read := getBrandKit(t, c, fixtures.VandelayID)
+	assert.Equal(t, *saved, *read)
+	welcome := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore), emailtemplate.Name("Welcome")).OnlyX(ctx)
+	assert.Contains(t, string(welcome.Doc), `"href": "https://vandelay.industries/shop"`)
+}

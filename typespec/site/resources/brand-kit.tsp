@@ -7,13 +7,13 @@ namespace Sphericon;
 @pattern("^#[0-9a-fA-F]{6}$")
 scalar HexColor extends string;
 
-/** A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only */
-@pattern("^[A-Za-z0-9][A-Za-z0-9 ,-]*$")
+/** A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206). */
+@pattern("^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$")
 @maxLength(200)
 scalar FontFamily extends string;
 
 /** Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
- * its values. */
+ * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206). */
 @takesTheRead(BrandKitResource)
 model SiteSaveBrandKitInput {
   /** Brand color of buttons and links */

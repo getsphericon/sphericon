@@ -945,7 +945,7 @@ func encodeSiteTelegramIssueStartLinkRequest(
 }
 
 func encodeSiteTemplatesCreateRequest(
-	req *CreateTemplateInput,
+	req *SiteCreateTemplateInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

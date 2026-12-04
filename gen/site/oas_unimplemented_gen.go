@@ -2052,7 +2052,7 @@ func (UnimplementedHandler) SiteTelegramListBindings(ctx context.Context, params
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/templates
-func (UnimplementedHandler) SiteTemplatesCreate(ctx context.Context, req *CreateTemplateInput, params SiteTemplatesCreateParams) (r *SiteEmailTemplateResource, _ error) {
+func (UnimplementedHandler) SiteTemplatesCreate(ctx context.Context, req *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (r *SiteEmailTemplateResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
