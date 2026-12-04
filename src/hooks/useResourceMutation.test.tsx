@@ -129,15 +129,14 @@ test('a refused mutation leaves a query that holds no data alone', async () => {
   // Each read of the probe, by the data it was asked for when it ran.
   const probes: string[] = []
   const failed = Promise.withResolvers<undefined>()
+  // The server of the probe: its state is not the query's, as a real server's is not.
+  const probe = async () => {
+    probes.push(data.segments)
+    failed.resolve(undefined)
+    return Promise.reject(new Error('signed out'))
+  }
   function Probe() {
-    useQuery({
-      queryKey: ['probe'],
-      queryFn: async () => {
-        probes.push(data.segments)
-        failed.resolve(undefined)
-        return Promise.reject(new Error('signed out'))
-      },
-    })
+    useQuery(queryOptions({ queryKey: ['probe'], queryFn: probe }))
     return null
   }
   const screen = await renderWithProviders(
