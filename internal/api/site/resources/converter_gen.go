@@ -109,17 +109,17 @@ func (c *ConverterImpl) AbuseWarningToResource(source abusewarning.Warning) site
 	siteapiAbuseWarning.Rate = source.Rate
 	return siteapiAbuseWarning
 }
-func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.PostalAddress {
-	var siteapiPostalAddress site.PostalAddress
-	siteapiPostalAddress.Country = source.Country
-	siteapiPostalAddress.Line1 = source.Line1
-	siteapiPostalAddress.Line2 = optNonEmpty(source.Line2)
-	siteapiPostalAddress.Line3 = optNonEmpty(source.Line3)
-	siteapiPostalAddress.Sublocality = optNonEmpty(source.Sublocality)
-	siteapiPostalAddress.Locality = optNonEmpty(source.Locality)
-	siteapiPostalAddress.Region = optNonEmpty(source.Region)
-	siteapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
-	return siteapiPostalAddress
+func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.SitePostalAddress {
+	var siteapiSitePostalAddress site.SitePostalAddress
+	siteapiSitePostalAddress.Country = source.Country
+	siteapiSitePostalAddress.Line1 = source.Line1
+	siteapiSitePostalAddress.Line2 = source.Line2
+	siteapiSitePostalAddress.Line3 = source.Line3
+	siteapiSitePostalAddress.Sublocality = source.Sublocality
+	siteapiSitePostalAddress.Locality = source.Locality
+	siteapiSitePostalAddress.Region = source.Region
+	siteapiSitePostalAddress.PostalCode = source.PostalCode
+	return siteapiSitePostalAddress
 }
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
@@ -1146,10 +1146,10 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) site.Cu
 }
 func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmailResource {
 	var siteapiSiteConfirmationEmailResource site.SiteConfirmationEmailResource
-	siteapiSiteConfirmationEmailResource.FromEmail = nilEmailAddress(source.FromEmail)
-	siteapiSiteConfirmationEmailResource.FromName = site.NewNilStringFromPtr(source.FromName)
-	siteapiSiteConfirmationEmailResource.Subject = site.NewNilStringFromPtr(source.Subject)
-	siteapiSiteConfirmationEmailResource.Intro = site.NewNilStringFromPtr(source.Intro)
+	siteapiSiteConfirmationEmailResource.FromEmail = textOf(source.FromEmail)
+	siteapiSiteConfirmationEmailResource.FromName = textOf(source.FromName)
+	siteapiSiteConfirmationEmailResource.Subject = textOf(source.Subject)
+	siteapiSiteConfirmationEmailResource.Intro = textOf(source.Intro)
 	siteapiSiteConfirmationEmailResource.Defaults = c.workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source.Defaults)
 	siteapiSiteConfirmationEmailResource.Revision = revision(source.Revision)
 	return siteapiSiteConfirmationEmailResource

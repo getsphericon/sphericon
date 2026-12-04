@@ -17,3 +17,12 @@ func (env *TestEnv) ClearPostalAddress(tb testing.TB, workspaceID int64) {
 		ClearPostalSublocality().ClearPostalLocality().ClearPostalRegion().ClearPostalPostalCode().Exec(tb.Context())
 	require.NoError(tb, err)
 }
+
+// ClearPostalCode empties the postal code of a fixture Workspace's address, which every fixture
+// Workspace's country requires: the address an older layout of its country took and the current
+// one refuses. It writes the row as it stands, past the layout's check.
+func (env *TestEnv) ClearPostalCode(tb testing.TB, workspaceID int64) {
+	tb.Helper()
+	err := env.DB.Workspace.UpdateOneID(workspaceID).ClearPostalPostalCode().Exec(tb.Context())
+	require.NoError(tb, err)
+}

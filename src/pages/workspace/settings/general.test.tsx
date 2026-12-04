@@ -337,10 +337,10 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
   await expect.element(screen.getByText(/make another member an owner/)).toBeInTheDocument()
 })
 
-// The General and Time zone sections are two editors of one Workspace: saving one, then the other,
-// says nothing, since neither changed what the other shows, and /site compares no revision a save
-// carries (ADR 0205). A time zone changed from another window says so in the Time zone section alone.
-test('two sections of one Workspace save in turn, and only the one changed elsewhere says so', async () => {
+// The General and Time zone sections are two forms of one Workspace: saving one, then the other,
+// says nothing, since /site compares no revision a save carries (ADR 0205), and the last write wins
+// over a change made in another window.
+test('two sections of one Workspace save in turn, and the last write wins', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   worker.use(
     revenueSettings,
@@ -369,23 +369,19 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
   await screen.getByRole('combobox', { name: 'Time zone' }).click()
   await screen.getByRole('option', { name: 'Europe/Berlin' }).click()
   await timezoneSave(screen).click()
-
   await expect.poll(() => stored.current.timezone).toBe('Europe/Berlin')
-  const loadTheSavedVersionButton = screen
-    .getByRole('button', { name: 'Load the saved version' })
-    .elements()
-  expect(loadTheSavedVersionButton).toEqual([])
 
   // Another window changes the time zone; the page reads the Workspace again when it is back.
   stored.changeElsewhere({ timezone: 'Asia/Tokyo' })
   await readAgain()
 
   await expect
-    .element(screen.getByRole('button', { name: 'Load the saved version' }))
-    .toBeInTheDocument()
+    .element(screen.getByRole('combobox', { name: 'Time zone' }))
+    .toHaveValue('Asia/Tokyo')
   await screen.getByLabelText(/^Workspace name/).fill('Acme Two')
   await generalSave(screen).click()
   await expect.poll(() => stored.current.name).toBe('Acme Two')
+  expect(stored.current.timezone).toBe('Asia/Tokyo')
 })
 
 test('choosing a country shows its postal address fields in layout order, with required fields and named regions', async () => {
@@ -437,39 +433,51 @@ const california = {
   postalAddress: {
     country: 'US',
     line1: 'PO Box 5',
+    line2: '',
+    line3: '',
+    sublocality: '',
     locality: 'Oakland',
     region: 'CA',
     postalCode: '94612',
   },
 } satisfies SiteWorkspaceResource
 
-test('validates changed address fields on blur, while correcting them and on submit', async () => {
+// The server checks an address against its country's layout (ADR 0206): what it refuses shows
+// under each field it names.
+test('an address the server refuses shows each message under its field', async () => {
   worker.use(
     revenueSettings,
     sendingRules,
     ...controlGroup,
     handleSiteWorkspacesList({ body: [california] }),
     handleSiteWorkspacesGet({ body: california }),
+    handleSiteWorkspacesUpdate(() =>
+      problem(422, {
+        title: 'Validation failed',
+        errors: {
+          'postalAddress.line1': ['This field is required'],
+          'postalAddress.postalCode': ['This field is required'],
+        },
+      }),
+    ),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const code = screen.getByLabelText(/^Postal code/)
-  const street = screen.getByLabelText(/^Address line 1/)
-  await code.fill('')
-  await street.click()
-  await expect.element(code).toHaveAccessibleDescription('This field is required')
-  await code.fill(' ')
-  await expect.element(code).toHaveAccessibleDescription('This field is required')
-  await code.fill('94612')
-  await expect.element(code).not.toHaveAccessibleDescription('This field is required')
   await screen.getByRole('combobox', { name: /^Country/ }).click()
   await screen.getByRole('option', { name: 'Germany' }).click()
   await generalSave(screen).click()
-  await expect.element(street).toHaveAccessibleDescription('This field is required')
-  await expect.element(street).toHaveFocus()
+
+  await expect
+    .element(screen.getByLabelText(/^Address line 1/))
+    .toHaveAccessibleDescription('This field is required')
+  const code = screen.getByLabelText(/^Postal code/)
   await expect.element(code).toHaveAccessibleDescription('This field is required')
+  await code.fill('10115')
+  await expect.element(code).not.toHaveAccessibleDescription('This field is required')
 })
 
-test('renames a workspace without resubmitting an address its country now requires more of', async () => {
+// A rename sends the address as read, which the server keeps unchecked even where its country's
+// layout now asks more of it (ADR 0206).
+test('renames a workspace with its address as read', async () => {
   const stored = { ...california, postalAddress: { ...california.postalAddress, postalCode: '' } }
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
@@ -485,10 +493,12 @@ test('renames a workspace without resubmitting an address its country now requir
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   await screen.getByLabelText(/^Workspace name/).fill('Renamed')
   await generalSave(screen).click()
-  await expect.poll(() => writes).toEqual([{ revision: stored.revision, name: 'Renamed' }])
+  await expect
+    .poll(() => writes)
+    .toEqual([expect.objectContaining({ name: 'Renamed', postalAddress: stored.postalAddress })])
 })
 
-test('changing country saves only fields used by the new country', async () => {
+test('choosing another country starts a blank address in it', async () => {
   const writes: SiteUpdateWorkspaceInput[] = []
   worker.use(
     revenueSettings,
@@ -518,12 +528,16 @@ test('changing country saves only fields used by the new country', async () => {
   await generalSave(screen).click()
   await expect
     .poll(() => writes[0]?.postalAddress)
-    .toMatchObject({
+    .toEqual({
       country: 'HK',
       line1: '18 Nathan Road',
+      line2: '',
+      line3: '',
+      sublocality: '',
+      locality: '',
       region: 'Kowloon',
+      postalCode: '',
     })
-  expect(writes[0]?.postalAddress).not.toHaveProperty('postalCode')
 })
 
 test('clearing the country saves a null postal address', async () => {
@@ -612,35 +626,4 @@ test('shows a successful save warning on the postal code until it changes', asyn
   await save.click()
   await expect.poll(() => stored.postalAddress.postalCode).toBe('94612')
   await expect.element(screen.getByText(warning)).not.toBeInTheDocument()
-})
-
-test('a late save warning leaves a postal code edited during the request alone', async () => {
-  const submitted = Promise.withResolvers<undefined>()
-  const answer = Promise.withResolvers<undefined>()
-  worker.use(
-    revenueSettings,
-    sendingRules,
-    ...controlGroup,
-    handleSiteWorkspacesList({ body: [california] }),
-    handleSiteWorkspacesGet({ body: california }),
-    handleSiteWorkspacesUpdate(async ({ request }) => {
-      const { postalAddress } = await request.json()
-      submitted.resolve(undefined)
-      await answer.promise
-      return HttpResponse.json({
-        workspace: { ...california, postalAddress, revision: california.revision + 1 },
-        warnings: { 'postalAddress.postalCode': 'Check the submitted postal code.' },
-      })
-    }),
-  )
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const code = screen.getByLabelText(/^Postal code/)
-  await code.fill('123')
-  await generalSave(screen).click()
-  await submitted.promise
-  await code.fill('94612')
-  answer.resolve(undefined)
-  await expect.element(screen.getByText('Workspace updated')).toBeInTheDocument()
-  await expect.element(code).toHaveValue('94612')
-  await expect.element(screen.getByText('Check the submitted postal code.')).not.toBeInTheDocument()
 })

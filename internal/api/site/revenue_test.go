@@ -77,7 +77,7 @@ func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, rng siteapi
 func chooseCurrency(t *testing.T, c *siteapi.Client, code string) {
 	t.Helper()
 	_, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptCurrencyCode(siteapi.CurrencyCode(code))},
+		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode(siteapi.CurrencyCode(code))},
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }
@@ -147,7 +147,7 @@ func TestACurrencyChosenBeforeAnyOrderLeavesFirstOrderAtNull(t *testing.T) {
 	env := testhelper.Setup(t)
 	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	_, err := art.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptCurrencyCode("EUR")},
+		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("EUR")},
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.VandelayID})
 	require.NoError(t, err)
 

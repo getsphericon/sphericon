@@ -57,6 +57,29 @@ test('revenue:configure chooses the reporting currency and the attribution windo
     .toEqual(['{"reportingCurrency":"EUR","attributionWindowDays":14,"revision":1}'])
 })
 
+// A read gives a currency not chosen yet as null, which the update takes and keeps (ADR 0206).
+test('revenue:configure saves the attribution window before a currency is chosen', async () => {
+  const bodies: string[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
+    handleSiteWorkspacesGetRevenueSettings({ body: unset }),
+    handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
+      bodies.push(await request.text())
+      return HttpResponse.json({ reportingCurrency: null, attributionWindowDays: 7, revision: 2 })
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
+  )
+
+  await screen.getByRole('textbox', { name: /Attribution window/ }).fill('7')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual(['{"reportingCurrency":null,"attributionWindowDays":7,"revision":1}'])
+})
+
 test('without revenue:configure both values show and do not change', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace([])] }),

@@ -1,19 +1,115 @@
-import { Stack, Switch, Text, Title } from '@mantine/core'
+import { Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
+import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetConfirmationEmailOptions,
   siteWorkspacesSetConfirmedOptInMutation,
+  siteWorkspacesUpdateConfirmationEmailMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type {
+  SiteConfirmationEmailResource,
+  SiteWorkspaceResource,
+} from '../../../generated/site/types.gen.ts'
+import { zSiteUpdateConfirmationEmailInput } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
-import { ConfirmationEmailEditForm } from './workspaceSettingsEditors.ts'
-import { CanEdit } from './workspaceSettingsForm.ts'
+
+// The confirmation email as the form holds it: its update's input, which the read is (ADR 0206).
+// A blank name, subject or intro shows, and goes out as, its default.
+type ConfirmationEmailValues = z.input<typeof zSiteUpdateConfirmationEmailInput>
+
+// The confirmation email's settings (ADR 0013), set up by an Owner or Admin.
+function ConfirmationEmailForm({
+  workspaceId,
+  email,
+}: {
+  workspaceId: string
+  email: SiteConfirmationEmailResource
+}) {
+  const { t } = useTranslation()
+  const path = { workspaceId }
+  const values: ConfirmationEmailValues = email
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onChange: zSiteUpdateConfirmationEmailInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteWorkspacesUpdateConfirmationEmailMutation(),
+    successMessage: t(($) => $.settings.saved),
+    errorTitle: t(($) => $.settings.confirmedOptIn.saveErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (saved) => form.reset(saved),
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: ConfirmationEmailValues) {
+    mutation.mutate({ path, body: value })
+  }
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+
+  return (
+    <>
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack maw={520}>
+          <form.AppField name="fromEmail">
+            {(field) => (
+              <field.TextField
+                type="email"
+                label={t(($) => $.settings.confirmedOptIn.fromEmailLabel)}
+                description={t(($) => $.settings.confirmedOptIn.fromEmailDescription)}
+                withAsterisk
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="fromName">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.confirmedOptIn.fromNameLabel)}
+                placeholder={email.defaults.fromName}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="subject">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.confirmedOptIn.subjectLabel)}
+                placeholder={email.defaults.subject}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="intro">
+            {(field) => (
+              <field.TextareaField
+                label={t(($) => $.settings.confirmedOptIn.introLabel)}
+                placeholder={email.defaults.intro}
+                autosize
+                minRows={3}
+              />
+            )}
+          </form.AppField>
+          <Group justify="flex-end">
+            <Button type="submit" loading={mutation.isPending}>
+              {t(($) => $.actions.save)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+    </>
+  )
+}
 
 // The switch and the confirmation email it needs, for an Owner or Admin: turning it on asks them to
 // affirm that the list they can email now consented, which is what grandfathers it (ADR 0013).
@@ -28,7 +124,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
   const { data: email } = useSuspenseQuery(
     siteWorkspacesGetConfirmationEmailOptions({ path: { workspaceId: workspace.id } }),
   )
-  const setUp = email.fromEmail !== null
+  const setUp = email.fromEmail !== ''
   const enabled = workspace.requireConfirmedOptIn
   const set = (on: boolean) =>
     mutation.mutate({
@@ -68,14 +164,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
         <Text size="sm" c="dimmed">
           {t(($) => $.settings.confirmedOptIn.emailDescription)}
         </Text>
-        <CanEdit value>
-          <ConfirmationEmailEditForm
-            workspaceId={workspace.id}
-            id="confirmation-email"
-            loaded={email}
-            titled={false}
-          />
-        </CanEdit>
+        <ConfirmationEmailForm workspaceId={workspace.id} email={email} />
       </Stack>
     </Stack>
   )

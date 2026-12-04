@@ -123,7 +123,6 @@ import (
 // goverter:extend nilHoldReason
 // goverter:extend omitEmpty
 // goverter:extend omitEmptyConfigurationSet
-// goverter:extend nilEmailAddress
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
@@ -283,13 +282,8 @@ type Converter interface {
 	// goverter:ignore SmsMaxLength
 	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
-	// goverter:map Line2 Line2 | optNonEmpty
-	// goverter:map Line3 Line3 | optNonEmpty
-	// goverter:map Sublocality Sublocality | optNonEmpty
-	// goverter:map Locality Locality | optNonEmpty
-	// goverter:map Region Region | optNonEmpty
-	// goverter:map PostalCode PostalCode | optNonEmpty
-	AddressToResource(source postaladdress.Address) siteapi.PostalAddress
+	// Every field of the layout, a blank one as '' (ADR 0206).
+	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
 	// The revenue settings are two columns of the Workspace (ADR 0064).
 	RevenueSettingsToResource(source *ent.Workspace) siteapi.SiteRevenueSettingsResource
@@ -316,11 +310,11 @@ type Converter interface {
 	// goverter:enum:map Telegram @panic
 	SendingWindowChannelToResource(source channels.Channel) siteapi.SendingWindowChannel
 	// The confirmation email's settings (ADR 0013): what the Workspace stores beside the defaults,
-	// null where it keeps the default.
-	// goverter:map FromEmail | nilEmailAddress
-	// goverter:map FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map Subject | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map Intro | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// '' where it keeps the default and before the From is set, as its form holds them (ADR 0206).
+	// goverter:map FromEmail | textOf
+	// goverter:map FromName | textOf
+	// goverter:map Subject | textOf
+	// goverter:map Intro | textOf
 	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmailResource
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:map Currency ReportingCurrency
@@ -1176,10 +1170,8 @@ func count(n int) int32 { return narrow.Int32(n) }
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
 
-// nilEmailAddress renders an optional address: null when there is none.
-func nilEmailAddress(v *string) siteapi.NilEmailAddress {
-	return siteapi.NewNilEmailAddressFromPtr((*siteapi.EmailAddress)(v))
-}
+// textOf is a text a form edits: ” for one not set (ADR 0206).
+func textOf(v *string) string { return lo.FromPtr(v) }
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
@@ -2124,6 +2116,6 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Aut
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }
 
-func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilPostalAddress {
-	return convert.NilVia[siteapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
+func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddress {
+	return convert.NilVia[siteapi.NilSitePostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }

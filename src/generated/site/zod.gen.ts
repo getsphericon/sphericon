@@ -1874,7 +1874,9 @@ export const zPostalAddressField = z.enum([
 ]);
 
 /**
- * A replacement postal address. Its country determines the required fields.
+ * A replacement postal address. Its country determines the required fields; a blank field is
+ * none. An address equal to the one stored is kept as it is and not checked again, so a rename
+ * saves an address its country's layout now asks more of.
  */
 export const zPostalAddressInput = z.strictObject({
   country: z.string().exactOptional(),
@@ -2616,10 +2618,10 @@ export const zSiteConfirmationEmailDefaults = z.object({
  * person did not ask, and the postal address when there is one are fixed.
  */
 export const zSiteConfirmationEmailResource = z.object({
-  fromEmail: zEmailAddress.nullable(),
-  fromName: z.string().nullable(),
-  subject: z.string().nullable(),
-  intro: z.string().nullable(),
+  fromEmail: z.string(),
+  fromName: z.string(),
+  subject: z.string(),
+  intro: z.string(),
   defaults: zSiteConfirmationEmailDefaults,
   revision: zRevision
 });
@@ -3173,6 +3175,21 @@ export const zSitePendingSignup = z.object({
   provider: z.string(),
   email: zEmailAddress,
   name: z.string()
+});
+
+/**
+ * The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * the layout, a field its country does not use or the Workspace left blank read as `''`.
+ */
+export const zSitePostalAddress = z.object({
+  country: z.string(),
+  line1: z.string(),
+  line2: z.string(),
+  line3: z.string(),
+  sublocality: z.string(),
+  locality: z.string(),
+  region: z.string(),
+  postalCode: z.string()
 });
 
 /**
@@ -3805,7 +3822,7 @@ export const zSiteUpdateMembershipInput = z.strictObject({
  * Change the revenue settings; a field left out stays as it is
  */
 export const zSiteUpdateRevenueSettingsInput = z.strictObject({
-  reportingCurrency: zCurrencyCode.exactOptional(),
+  reportingCurrency: zCurrencyCode.nullable().exactOptional(),
   attributionWindowDays: zAttributionWindowDays.exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -6168,7 +6185,7 @@ export const zSiteWorkspaceResource = z.object({
   id: zEntityId,
   name: z.string(),
   collectKey: z.string(),
-  postalAddress: zPostalAddress.nullable(),
+  postalAddress: zSitePostalAddress.nullable(),
   timezone: zTimeZoneName,
   requireConfirmedOptIn: z.boolean(),
   engagementTrackingDefault: zEngagementTrackingDecision,

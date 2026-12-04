@@ -536,12 +536,16 @@ func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 func minuteOfDayIn(v siteapi.MinuteOfDay) int          { return int(v) }
 func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return (*int64)(o.Ptr()) }
 
-func boolIn(o siteapi.OptBool) bool                                      { return o.Or(false) }
-func boolPtrIn(o siteapi.OptBool) *bool                                  { return o.Ptr() }
-func entityIDIn(o siteapi.OptEntityId) int64                             { return int64(o.Or(0)) }
-func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int                { return intPtr(o) }
-func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int                      { return intPtr(o) }
-func currencyCodePtrIn(o siteapi.OptCurrencyCode) *string                { return (*string)(o.Ptr()) }
+func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
+func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }
+func entityIDIn(o siteapi.OptEntityId) int64              { return int64(o.Or(0)) }
+func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int { return intPtr(o) }
+func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int       { return intPtr(o) }
+
+// currencyCodePtrIn is the Reporting currency an update sets, or nil to keep it: absent, or null as
+// a read gives it before one is chosen (ADR 0206).
+func currencyCodePtrIn(o siteapi.OptNilCurrencyCode) *string { return (*string)(o.Ptr()) }
+
 func attributionWindowDaysPtrIn(o siteapi.OptAttributionWindowDays) *int { return intPtr(o) }
 func controlGroupSharePtrIn(o siteapi.OptControlGroupShare) *int         { return intPtr(o) }
 func personalTokenLifetimeDaysPtrIn(o siteapi.OptNilPersonalTokenLifetimeDays) *int {

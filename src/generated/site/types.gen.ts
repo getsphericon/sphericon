@@ -5740,7 +5740,9 @@ export type PostalAddressFormat = {
 };
 
 /**
- * A replacement postal address. Its country determines the required fields.
+ * A replacement postal address. Its country determines the required fields; a blank field is
+ * none. An address equal to the one stored is kept as it is and not checked again, so a rename
+ * saves an address its country's layout now asks more of.
  */
 export type PostalAddressInput = {
   /**
@@ -8699,24 +8701,24 @@ export type SiteConfirmationEmailDefaults = {
  */
 export type SiteConfirmationEmailResource = {
   /**
-   * The From address, on a verified Sending domain when it was saved; null until the email is
+   * The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before
    */
-  fromEmail: EmailAddress | null;
+  fromEmail: string;
   /**
-   * The From name; null while it is the default
+   * The From name; `''` while it is the default
    */
-  fromName: string | null;
+  fromName: string;
   /**
-   * The subject; null while it is the default
+   * The subject; `''` while it is the default
    */
-  subject: string | null;
+  subject: string;
   /**
-   * The introductory paragraph; null while it is the default
+   * The introductory paragraph; `''` while it is the default
    */
-  intro: string | null;
+  intro: string;
   /**
-   * What a null name, subject or intro goes out as
+   * What a blank name, subject or intro goes out as
    */
   defaults: SiteConfirmationEmailDefaults;
   /**
@@ -10575,6 +10577,45 @@ export type SitePersonalTokenResource = {
    * Creation timestamp
    */
   createdAt: Timestamp;
+};
+
+/**
+ * The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * the layout, a field its country does not use or the Workspace left blank read as `''`.
+ */
+export type SitePostalAddress = {
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: string;
+  /**
+   * First address line
+   */
+  line1: string;
+  /**
+   * Second address line
+   */
+  line2: string;
+  /**
+   * Third address line
+   */
+  line3: string;
+  /**
+   * District or neighborhood
+   */
+  sublocality: string;
+  /**
+   * City or town
+   */
+  locality: string;
+  /**
+   * Region code where the country lists regions, otherwise its name
+   */
+  region: string;
+  /**
+   * Postal code
+   */
+  postalCode: string;
 };
 
 /**
@@ -12694,9 +12735,10 @@ export type SiteUpdateMembershipInput = {
  */
 export type SiteUpdateRevenueSettingsInput = {
   /**
-   * The Reporting currency, an ISO 4217 code
+   * The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,
+   * keeps it as it is
    */
-  reportingCurrency?: CurrencyCode;
+  reportingCurrency?: CurrencyCode | null;
   /**
    * The Attribution window in whole days
    */
@@ -12948,8 +12990,8 @@ export type SiteUpdateWorkspaceInput = {
    */
   name: Name;
   /**
-   * Omit to keep the address, send null to clear it, or replace its fields. Clearing an address
-   * while marketing email is armed is refused (ADR 0156).
+   * Omit or send the address as read to keep it, send null to clear it, or replace its fields.
+   * Clearing an address while marketing email is armed is refused (ADR 0156).
    */
   postalAddress?: PostalAddressInput | null;
   /**
@@ -13242,7 +13284,7 @@ export type SiteWorkspaceResource = {
    * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
    * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156).
    */
-  postalAddress: PostalAddress | null;
+  postalAddress: SitePostalAddress | null;
   /**
    * The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it.

@@ -21149,72 +21149,6 @@ func (o NilEditorDocument) Ptr() *EditorDocument {
 	return &v
 }
 
-// NewNilEmailAddress returns new NilEmailAddress with value set to v.
-func NewNilEmailAddress(v EmailAddress) NilEmailAddress {
-	return NilEmailAddress{
-		Value: v,
-	}
-}
-
-// NilEmailAddress is nullable EmailAddress.
-type NilEmailAddress struct {
-	Value EmailAddress
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilEmailAddress) SetTo(v EmailAddress) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilEmailAddress) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilEmailAddress) SetToNull() {
-	o.Null = true
-	var v EmailAddress
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilEmailAddress) Get() (v EmailAddress, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilEmailAddress) Or(d EmailAddress) EmailAddress {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilEmailAddressFromPtr returns new NilEmailAddress with value set to *v.
-//
-// A nil v is null.
-func NewNilEmailAddressFromPtr(v *EmailAddress) NilEmailAddress {
-	if v == nil {
-		return NilEmailAddress{
-			Null: true,
-		}
-	}
-	return NewNilEmailAddress(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilEmailAddress) Ptr() *EmailAddress {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilEngagementTrackingProvenance returns new NilEngagementTrackingProvenance with value set to v.
 func NewNilEngagementTrackingProvenance(v EngagementTrackingProvenance) NilEngagementTrackingProvenance {
 	return NilEngagementTrackingProvenance{
@@ -22271,72 +22205,6 @@ func (o NilOptOutVia) Ptr() *OptOutVia {
 	return &v
 }
 
-// NewNilPostalAddress returns new NilPostalAddress with value set to v.
-func NewNilPostalAddress(v PostalAddress) NilPostalAddress {
-	return NilPostalAddress{
-		Value: v,
-	}
-}
-
-// NilPostalAddress is nullable PostalAddress.
-type NilPostalAddress struct {
-	Value PostalAddress
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilPostalAddress) SetTo(v PostalAddress) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilPostalAddress) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilPostalAddress) SetToNull() {
-	o.Null = true
-	var v PostalAddress
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilPostalAddress) Get() (v PostalAddress, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilPostalAddress) Or(d PostalAddress) PostalAddress {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilPostalAddressFromPtr returns new NilPostalAddress with value set to *v.
-//
-// A nil v is null.
-func NewNilPostalAddressFromPtr(v *PostalAddress) NilPostalAddress {
-	if v == nil {
-		return NilPostalAddress{
-			Null: true,
-		}
-	}
-	return NewNilPostalAddress(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilPostalAddress) Ptr() *PostalAddress {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilProviderLimitSource returns new NilProviderLimitSource with value set to v.
 func NewNilProviderLimitSource(v ProviderLimitSource) NilProviderLimitSource {
 	return NilProviderLimitSource{
@@ -23122,6 +22990,72 @@ func NewNilSiteEventReferenceFromPtr(v *SiteEventReference) NilSiteEventReferenc
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteEventReference) Ptr() *SiteEventReference {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSitePostalAddress returns new NilSitePostalAddress with value set to v.
+func NewNilSitePostalAddress(v SitePostalAddress) NilSitePostalAddress {
+	return NilSitePostalAddress{
+		Value: v,
+	}
+}
+
+// NilSitePostalAddress is nullable SitePostalAddress.
+type NilSitePostalAddress struct {
+	Value SitePostalAddress
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSitePostalAddress) SetTo(v SitePostalAddress) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSitePostalAddress) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSitePostalAddress) SetToNull() {
+	o.Null = true
+	var v SitePostalAddress
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSitePostalAddress) Get() (v SitePostalAddress, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSitePostalAddress) Or(d SitePostalAddress) SitePostalAddress {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSitePostalAddressFromPtr returns new NilSitePostalAddress with value set to *v.
+//
+// A nil v is null.
+func NewNilSitePostalAddressFromPtr(v *SitePostalAddress) NilSitePostalAddress {
+	if v == nil {
+		return NilSitePostalAddress{
+			Null: true,
+		}
+	}
+	return NewNilSitePostalAddress(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSitePostalAddress) Ptr() *SitePostalAddress {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -24878,71 +24812,6 @@ func (o OptCountryCode) Ptr() *CountryCode {
 	return &v
 }
 
-// NewOptCurrencyCode returns new OptCurrencyCode with value set to v.
-func NewOptCurrencyCode(v CurrencyCode) OptCurrencyCode {
-	return OptCurrencyCode{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptCurrencyCode is optional CurrencyCode.
-type OptCurrencyCode struct {
-	Value CurrencyCode
-	Set   bool
-}
-
-// IsSet returns true if OptCurrencyCode was set.
-func (o OptCurrencyCode) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptCurrencyCode) Reset() {
-	var v CurrencyCode
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptCurrencyCode) SetTo(v CurrencyCode) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptCurrencyCode) Get() (v CurrencyCode, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptCurrencyCode) Or(d CurrencyCode) CurrencyCode {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptCurrencyCodeFromPtr returns new OptCurrencyCode with value set to *v.
-//
-// A nil v is not set.
-func NewOptCurrencyCodeFromPtr(v *CurrencyCode) OptCurrencyCode {
-	if v == nil {
-		return OptCurrencyCode{}
-	}
-	return NewOptCurrencyCode(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptCurrencyCode) Ptr() *CurrencyCode {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptCustomFieldType returns new OptCustomFieldType with value set to v.
 func NewOptCustomFieldType(v CustomFieldType) OptCustomFieldType {
 	return OptCustomFieldType{
@@ -25976,6 +25845,97 @@ func NewOptNameFromPtr(v *Name) OptName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptName) Ptr() *Name {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilCurrencyCode returns new OptNilCurrencyCode with value set to v.
+func NewOptNilCurrencyCode(v CurrencyCode) OptNilCurrencyCode {
+	return OptNilCurrencyCode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilCurrencyCode is optional nullable CurrencyCode.
+type OptNilCurrencyCode struct {
+	Value CurrencyCode
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilCurrencyCode was set.
+func (o OptNilCurrencyCode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilCurrencyCode) Reset() {
+	var v CurrencyCode
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilCurrencyCode) SetTo(v CurrencyCode) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilCurrencyCode) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilCurrencyCode) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v CurrencyCode
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilCurrencyCode) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilCurrencyCode) Get() (v CurrencyCode, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilCurrencyCode) Or(d CurrencyCode) CurrencyCode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilCurrencyCodeFromPtr returns new OptNilCurrencyCode with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilCurrencyCode for a value omitted from the payload.
+func NewOptNilCurrencyCodeFromPtr(v *CurrencyCode) OptNilCurrencyCode {
+	if v == nil {
+		return OptNilCurrencyCode{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilCurrencyCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilCurrencyCode) Ptr() *CurrencyCode {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -30864,107 +30824,6 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 
 type PersonalTokenLifetimeDays int32
 
-// A Workspace’s physical mailing address in the layout of its country (ADR 0183).
-// Ref: #/components/schemas/PostalAddress
-type PostalAddress struct {
-	// ISO 3166-1 alpha-2 country code.
-	Country string `json:"country"`
-	// First address line.
-	Line1 string `json:"line1"`
-	// Second address line.
-	Line2 OptString `json:"line2"`
-	// Third address line.
-	Line3 OptString `json:"line3"`
-	// District or neighborhood.
-	Sublocality OptString `json:"sublocality"`
-	// City or town.
-	Locality OptString `json:"locality"`
-	// Region code where the country lists regions, otherwise its name.
-	Region OptString `json:"region"`
-	// Postal code.
-	PostalCode OptString `json:"postalCode"`
-}
-
-// GetCountry returns the value of Country.
-func (s *PostalAddress) GetCountry() string {
-	return s.Country
-}
-
-// GetLine1 returns the value of Line1.
-func (s *PostalAddress) GetLine1() string {
-	return s.Line1
-}
-
-// GetLine2 returns the value of Line2.
-func (s *PostalAddress) GetLine2() OptString {
-	return s.Line2
-}
-
-// GetLine3 returns the value of Line3.
-func (s *PostalAddress) GetLine3() OptString {
-	return s.Line3
-}
-
-// GetSublocality returns the value of Sublocality.
-func (s *PostalAddress) GetSublocality() OptString {
-	return s.Sublocality
-}
-
-// GetLocality returns the value of Locality.
-func (s *PostalAddress) GetLocality() OptString {
-	return s.Locality
-}
-
-// GetRegion returns the value of Region.
-func (s *PostalAddress) GetRegion() OptString {
-	return s.Region
-}
-
-// GetPostalCode returns the value of PostalCode.
-func (s *PostalAddress) GetPostalCode() OptString {
-	return s.PostalCode
-}
-
-// SetCountry sets the value of Country.
-func (s *PostalAddress) SetCountry(val string) {
-	s.Country = val
-}
-
-// SetLine1 sets the value of Line1.
-func (s *PostalAddress) SetLine1(val string) {
-	s.Line1 = val
-}
-
-// SetLine2 sets the value of Line2.
-func (s *PostalAddress) SetLine2(val OptString) {
-	s.Line2 = val
-}
-
-// SetLine3 sets the value of Line3.
-func (s *PostalAddress) SetLine3(val OptString) {
-	s.Line3 = val
-}
-
-// SetSublocality sets the value of Sublocality.
-func (s *PostalAddress) SetSublocality(val OptString) {
-	s.Sublocality = val
-}
-
-// SetLocality sets the value of Locality.
-func (s *PostalAddress) SetLocality(val OptString) {
-	s.Locality = val
-}
-
-// SetRegion sets the value of Region.
-func (s *PostalAddress) SetRegion(val OptString) {
-	s.Region = val
-}
-
-// SetPostalCode sets the value of PostalCode.
-func (s *PostalAddress) SetPostalCode(val OptString) {
-	s.PostalCode = val
-}
-
 // The countries a sender may choose from.
 // Ref: #/components/schemas/PostalAddressCountries
 type PostalAddressCountries struct {
@@ -31139,7 +30998,9 @@ func (s *PostalAddressFormat) SetPostalCodePattern(val OptString) {
 	s.PostalCodePattern = val
 }
 
-// A replacement postal address. Its country determines the required fields.
+// A replacement postal address. Its country determines the required fields; a blank field is none. An
+// address equal to the one stored is kept as it is and not checked again, so a rename saves an address
+// its country's layout now asks more of.
 // Ref: #/components/schemas/PostalAddressInput
 type PostalAddressInput struct {
 	// ISO 3166-1 alpha-2 country code.
@@ -41253,16 +41114,16 @@ func (s *SiteConfirmationEmailDefaults) SetIntro(val string) {
 // ask, and the postal address when there is one are fixed.
 // Ref: #/components/schemas/SiteConfirmationEmailResource
 type SiteConfirmationEmailResource struct {
-	// The From address, on a verified Sending domain when it was saved; null until the email is set up,
+	// The From address, on a verified Sending domain when it was saved; `''` until the email is set up,
 	// and confirmed opt-in cannot be turned on before.
-	FromEmail NilEmailAddress `json:"fromEmail"`
-	// The From name; null while it is the default.
-	FromName NilString `json:"fromName"`
-	// The subject; null while it is the default.
-	Subject NilString `json:"subject"`
-	// The introductory paragraph; null while it is the default.
-	Intro NilString `json:"intro"`
-	// What a null name, subject or intro goes out as.
+	FromEmail string `json:"fromEmail"`
+	// The From name; `''` while it is the default.
+	FromName string `json:"fromName"`
+	// The subject; `''` while it is the default.
+	Subject string `json:"subject"`
+	// The introductory paragraph; `''` while it is the default.
+	Intro string `json:"intro"`
+	// What a blank name, subject or intro goes out as.
 	Defaults SiteConfirmationEmailDefaults `json:"defaults"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry
 	// it, and it is ignored (ADR 0205).
@@ -41270,22 +41131,22 @@ type SiteConfirmationEmailResource struct {
 }
 
 // GetFromEmail returns the value of FromEmail.
-func (s *SiteConfirmationEmailResource) GetFromEmail() NilEmailAddress {
+func (s *SiteConfirmationEmailResource) GetFromEmail() string {
 	return s.FromEmail
 }
 
 // GetFromName returns the value of FromName.
-func (s *SiteConfirmationEmailResource) GetFromName() NilString {
+func (s *SiteConfirmationEmailResource) GetFromName() string {
 	return s.FromName
 }
 
 // GetSubject returns the value of Subject.
-func (s *SiteConfirmationEmailResource) GetSubject() NilString {
+func (s *SiteConfirmationEmailResource) GetSubject() string {
 	return s.Subject
 }
 
 // GetIntro returns the value of Intro.
-func (s *SiteConfirmationEmailResource) GetIntro() NilString {
+func (s *SiteConfirmationEmailResource) GetIntro() string {
 	return s.Intro
 }
 
@@ -41300,22 +41161,22 @@ func (s *SiteConfirmationEmailResource) GetRevision() Revision {
 }
 
 // SetFromEmail sets the value of FromEmail.
-func (s *SiteConfirmationEmailResource) SetFromEmail(val NilEmailAddress) {
+func (s *SiteConfirmationEmailResource) SetFromEmail(val string) {
 	s.FromEmail = val
 }
 
 // SetFromName sets the value of FromName.
-func (s *SiteConfirmationEmailResource) SetFromName(val NilString) {
+func (s *SiteConfirmationEmailResource) SetFromName(val string) {
 	s.FromName = val
 }
 
 // SetSubject sets the value of Subject.
-func (s *SiteConfirmationEmailResource) SetSubject(val NilString) {
+func (s *SiteConfirmationEmailResource) SetSubject(val string) {
 	s.Subject = val
 }
 
 // SetIntro sets the value of Intro.
-func (s *SiteConfirmationEmailResource) SetIntro(val NilString) {
+func (s *SiteConfirmationEmailResource) SetIntro(val string) {
 	s.Intro = val
 }
 
@@ -47028,6 +46889,108 @@ func (s *SitePersonalTokenResource) SetCreatedAt(val Timestamp) {
 
 // SitePersonalTokensDeleteNoContent is response for SitePersonalTokensDelete operation.
 type SitePersonalTokensDeleteNoContent struct{}
+
+// The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of the
+// layout, a field its country does not use or the Workspace left blank read as `”`.
+// Ref: #/components/schemas/SitePostalAddress
+type SitePostalAddress struct {
+	// ISO 3166-1 alpha-2 country code.
+	Country string `json:"country"`
+	// First address line.
+	Line1 string `json:"line1"`
+	// Second address line.
+	Line2 string `json:"line2"`
+	// Third address line.
+	Line3 string `json:"line3"`
+	// District or neighborhood.
+	Sublocality string `json:"sublocality"`
+	// City or town.
+	Locality string `json:"locality"`
+	// Region code where the country lists regions, otherwise its name.
+	Region string `json:"region"`
+	// Postal code.
+	PostalCode string `json:"postalCode"`
+}
+
+// GetCountry returns the value of Country.
+func (s *SitePostalAddress) GetCountry() string {
+	return s.Country
+}
+
+// GetLine1 returns the value of Line1.
+func (s *SitePostalAddress) GetLine1() string {
+	return s.Line1
+}
+
+// GetLine2 returns the value of Line2.
+func (s *SitePostalAddress) GetLine2() string {
+	return s.Line2
+}
+
+// GetLine3 returns the value of Line3.
+func (s *SitePostalAddress) GetLine3() string {
+	return s.Line3
+}
+
+// GetSublocality returns the value of Sublocality.
+func (s *SitePostalAddress) GetSublocality() string {
+	return s.Sublocality
+}
+
+// GetLocality returns the value of Locality.
+func (s *SitePostalAddress) GetLocality() string {
+	return s.Locality
+}
+
+// GetRegion returns the value of Region.
+func (s *SitePostalAddress) GetRegion() string {
+	return s.Region
+}
+
+// GetPostalCode returns the value of PostalCode.
+func (s *SitePostalAddress) GetPostalCode() string {
+	return s.PostalCode
+}
+
+// SetCountry sets the value of Country.
+func (s *SitePostalAddress) SetCountry(val string) {
+	s.Country = val
+}
+
+// SetLine1 sets the value of Line1.
+func (s *SitePostalAddress) SetLine1(val string) {
+	s.Line1 = val
+}
+
+// SetLine2 sets the value of Line2.
+func (s *SitePostalAddress) SetLine2(val string) {
+	s.Line2 = val
+}
+
+// SetLine3 sets the value of Line3.
+func (s *SitePostalAddress) SetLine3(val string) {
+	s.Line3 = val
+}
+
+// SetSublocality sets the value of Sublocality.
+func (s *SitePostalAddress) SetSublocality(val string) {
+	s.Sublocality = val
+}
+
+// SetLocality sets the value of Locality.
+func (s *SitePostalAddress) SetLocality(val string) {
+	s.Locality = val
+}
+
+// SetRegion sets the value of Region.
+func (s *SitePostalAddress) SetRegion(val string) {
+	s.Region = val
+}
+
+// SetPostalCode sets the value of PostalCode.
+func (s *SitePostalAddress) SetPostalCode(val string) {
+	s.PostalCode = val
+}
 
 // Request body for previewing a condition's segment.
 // Ref: #/components/schemas/SitePreviewSegmentInput
@@ -53576,8 +53539,9 @@ func (s *SiteUpdateMembershipInput) SetCreatedAt(val jx.Raw) {
 // Change the revenue settings; a field left out stays as it is.
 // Ref: #/components/schemas/SiteUpdateRevenueSettingsInput
 type SiteUpdateRevenueSettingsInput struct {
-	// The Reporting currency, an ISO 4217 code.
-	ReportingCurrency OptCurrencyCode `json:"reportingCurrency"`
+	// The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen, keeps it as
+	// it is.
+	ReportingCurrency OptNilCurrencyCode `json:"reportingCurrency"`
 	// The Attribution window in whole days.
 	AttributionWindowDays OptAttributionWindowDays `json:"attributionWindowDays"`
 	// The resource's `revision` as read: taken and ignored.
@@ -53585,7 +53549,7 @@ type SiteUpdateRevenueSettingsInput struct {
 }
 
 // GetReportingCurrency returns the value of ReportingCurrency.
-func (s *SiteUpdateRevenueSettingsInput) GetReportingCurrency() OptCurrencyCode {
+func (s *SiteUpdateRevenueSettingsInput) GetReportingCurrency() OptNilCurrencyCode {
 	return s.ReportingCurrency
 }
 
@@ -53600,7 +53564,7 @@ func (s *SiteUpdateRevenueSettingsInput) GetRevision() jx.Raw {
 }
 
 // SetReportingCurrency sets the value of ReportingCurrency.
-func (s *SiteUpdateRevenueSettingsInput) SetReportingCurrency(val OptCurrencyCode) {
+func (s *SiteUpdateRevenueSettingsInput) SetReportingCurrency(val OptNilCurrencyCode) {
 	s.ReportingCurrency = val
 }
 
@@ -54275,8 +54239,8 @@ func (s *SiteUpdateWebhookInput) SetUpdatedAt(val jx.Raw) {
 type SiteUpdateWorkspaceInput struct {
 	// New display name.
 	Name Name `json:"name"`
-	// Omit to keep the address, send null to clear it, or replace its fields. Clearing an address while
-	// marketing email is armed is refused (ADR 0156).
+	// Omit or send the address as read to keep it, send null to clear it, or replace its fields. Clearing
+	// an address while marketing email is armed is refused (ADR 0156).
 	PostalAddress OptNilPostalAddressInput `json:"postalAddress"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
@@ -55224,7 +55188,7 @@ type SiteWorkspaceResource struct {
 	// Physical postal address printed in the marketing email footer (CAN-SPAM 15 U.S.C. §7704(a)(5)).
 	// Null until the workspace sets one; while it is empty, marketing email cannot be scheduled, sent or
 	// published (409 postal_address_required, ADR 0156).
-	PostalAddress NilPostalAddress `json:"postalAddress"`
+	PostalAddress NilSitePostalAddress `json:"postalAddress"`
 	// The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days in. UTC
 	// until an Owner or Admin sets it.
 	Timezone TimeZoneName `json:"timezone"`
@@ -55322,7 +55286,7 @@ func (s *SiteWorkspaceResource) GetCollectKey() string {
 }
 
 // GetPostalAddress returns the value of PostalAddress.
-func (s *SiteWorkspaceResource) GetPostalAddress() NilPostalAddress {
+func (s *SiteWorkspaceResource) GetPostalAddress() NilSitePostalAddress {
 	return s.PostalAddress
 }
 
@@ -55462,7 +55426,7 @@ func (s *SiteWorkspaceResource) SetCollectKey(val string) {
 }
 
 // SetPostalAddress sets the value of PostalAddress.
-func (s *SiteWorkspaceResource) SetPostalAddress(val NilPostalAddress) {
+func (s *SiteWorkspaceResource) SetPostalAddress(val NilSitePostalAddress) {
 	s.PostalAddress = val
 }
 

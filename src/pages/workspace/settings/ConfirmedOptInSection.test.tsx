@@ -4,13 +4,16 @@ import {
   handleSiteWorkspacesGetConfirmationEmail,
   handleSiteWorkspacesList,
   handleSiteWorkspacesSetConfirmedOptIn,
+  handleSiteWorkspacesUpdateConfirmationEmail,
 } from '../../../generated/site/msw.gen.ts'
 import type {
   SiteConfirmationEmailResource,
   SiteSetConfirmedOptInInput,
+  SiteUpdateConfirmationEmailInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { worker } from '../../../test/worker.ts'
@@ -30,10 +33,10 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
 const email = (
   over: Partial<SiteConfirmationEmailResource> = {},
 ): SiteConfirmationEmailResource => ({
-  fromEmail: null,
-  fromName: null,
-  subject: null,
-  intro: null,
+  fromEmail: '',
+  fromName: '',
+  subject: '',
+  intro: '',
   defaults: {
     fromName: 'Acme',
     subject: 'Confirm your subscription to Acme',
@@ -60,6 +63,51 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
   await expect
     .element(screen.getByPlaceholder('Confirm your subscription to Acme'))
     .toBeInTheDocument()
+})
+
+// The form edits the email as read (ADR 0206): a blank name, subject or intro is sent blank and
+// goes out as its default, which its placeholder shows.
+test('an admin sets up the confirmation email', async () => {
+  const sent: SiteUpdateConfirmationEmailInput[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
+    handleSiteWorkspacesUpdateConfirmationEmail(
+      recording(sent, email({ fromEmail: 'hello@mail.acme.com' })),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
+
+  await screen.getByLabelText(/^From address/).fill('hello@mail.acme.com')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => sent)
+    .toEqual([expect.objectContaining({ fromEmail: 'hello@mail.acme.com', fromName: '' })])
+})
+
+test('a From the server refuses shows under it', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace()] }),
+    handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
+    handleSiteWorkspacesUpdateConfirmationEmail(() =>
+      problem(422, {
+        title: 'Validation failed',
+        errors: { fromEmail: ['Use an address on a verified sending domain'] },
+      }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
+
+  const from = screen.getByLabelText(/^From address/)
+  await from.fill('hello@elsewhere.test')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .element(from)
+    .toHaveAccessibleDescription(/Use an address on a verified sending domain/)
 })
 
 test('turning confirmed opt-in on asks the person to affirm the list consented', async () => {

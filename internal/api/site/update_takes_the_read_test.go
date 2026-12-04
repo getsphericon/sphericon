@@ -16,9 +16,7 @@ import (
 // A /site update takes the resource as read (ADR 0206): the console sends what it read with its
 // edit, and the members it does not edit (the id, the revision, the timestamps, what the server
 // derives) are taken and ignored. Each test reads a resource, sends that read back through the
-// wire with one field changed (testhelper.Resend), and finds that field alone changed. The
-// confirmation email and the revenue settings are not here: their reads give a value their update
-// does not take (a null From or currency), which is the contract change of their own area.
+// wire with one field changed (testhelper.Resend), and finds that field alone changed.
 
 func TestSiteContactUpdateTakesTheContactAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -220,6 +218,104 @@ func TestSiteWorkspaceUpdateTakesTheWorkspaceAsRead(t *testing.T) {
 	want := *read
 	want.Name, want.Revision = "Renamed", after.Revision
 	assert.Equal(t, want, *after)
+}
+
+// The address a rename sends back as read is kept and not checked again, though its country's
+// layout refuses it now (an address saved without the postal code its layout now requires).
+func TestSiteWorkspaceRenameKeepsTheAddressAsReadUnchecked(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	env.ClearPostalCode(t, fixtures.AcmeID)
+	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	body := testhelper.Resend[siteapi.SiteUpdateWorkspaceInput](t, read)
+	body.Name = "Renamed"
+
+	saved, err := c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
+
+	require.NoError(t, err)
+	assert.Equal(t, "Renamed", saved.Workspace.Name)
+	assert.Equal(t, read.PostalAddress, saved.Workspace.PostalAddress)
+}
+
+// A changed address is checked against its country's layout.
+func TestSiteWorkspaceUpdateChecksAnAddressThatChanged(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	body := testhelper.Resend[siteapi.SiteUpdateWorkspaceInput](t, read)
+	address, ok := body.PostalAddress.Get()
+	require.True(t, ok, "a fixture Workspace has an address")
+	address.PostalCode = siteapi.NewOptString("")
+	body.PostalAddress = siteapi.NewOptNilPostalAddressInput(address)
+
+	_, err = c.SiteWorkspacesUpdate(ctx, &body, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, refused.Errors.Or(nil), "postalAddress.postalCode")
+}
+
+func TestSiteConfirmationEmailUpdateTakesTheEmailAsRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceId: fixtures.AcmeID}
+	read, err := c.SiteWorkspacesGetConfirmationEmail(ctx, params)
+	require.NoError(t, err)
+	body := testhelper.Resend[siteapi.SiteUpdateConfirmationEmailInput](t, read)
+	body.FromEmail = testhelper.AcmeConfirmationFrom
+
+	updated, err := c.SiteWorkspacesUpdateConfirmationEmail(ctx, &body, siteapi.SiteWorkspacesUpdateConfirmationEmailParams(params))
+	require.NoError(t, err)
+
+	// The name, the subject and the intro read blank stay blank: each goes out as its default.
+	want := *read
+	want.FromEmail, want.Revision = testhelper.AcmeConfirmationFrom, updated.Revision
+	assert.Equal(t, want, *updated)
+}
+
+func TestSiteRevenueSettingsUpdateTakesTheSettingsAsRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceId: fixtures.AcmeID}
+	read, err := c.SiteWorkspacesGetRevenueSettings(ctx, params)
+	require.NoError(t, err)
+	require.True(t, read.ReportingCurrency.Null, "no Reporting currency chosen yet")
+	body := testhelper.Resend[siteapi.SiteUpdateRevenueSettingsInput](t, read)
+	body.AttributionWindowDays = siteapi.NewOptAttributionWindowDays(14)
+
+	updated, err := c.SiteWorkspacesUpdateRevenueSettings(ctx, &body, siteapi.SiteWorkspacesUpdateRevenueSettingsParams(params))
+	require.NoError(t, err)
+
+	// The currency read as null stays unchosen.
+	want := *read
+	want.AttributionWindowDays, want.Revision = 14, updated.Revision
+	assert.Equal(t, want, *updated)
+}
+
+// A null Reporting currency keeps the one chosen: it is how a read before the choice gives it.
+func TestSiteRevenueSettingsUpdateKeepsAChosenCurrencyOnANull(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID}
+	_, err := c.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
+		ReportingCurrency: siteapi.NewOptNilCurrencyCode("EUR"),
+	}, params)
+	require.NoError(t, err)
+
+	var unchosen siteapi.OptNilCurrencyCode
+	unchosen.SetToNull()
+	updated, err := c.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
+		ReportingCurrency: unchosen,
+	}, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilCurrencyCode("EUR"), updated.ReportingCurrency)
 }
 
 func TestSiteControlGroupUpdateTakesTheControlGroupAsRead(t *testing.T) {
