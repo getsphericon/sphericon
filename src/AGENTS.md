@@ -70,6 +70,6 @@
   deletes it; a key looked up by a value from the API (`$.rules.firingStatus[status]`) is invisible
   to the extractor, so its family goes into `preservePatterns` in `i18next.config.ts`.
 - Lint is **oxlint** (all plugins, type-aware via oxlint-tsgolint, and TanStack's Query and Router
-  ESLint plugins through `jsPlugins`; `oxlint.config.ts`) and format is **oxfmt** (`oxfmt.config.ts`; also formats Markdown/YAML/JSON). Single quotes, no semicolons, generated dirs ignored. A rule is fixed, not turned off; one line opts out only with a reason (`CODING_STANDARDS.md`).
+  ESLint plugins through `jsPlugins`; `oxlint.config.ts`) and format is **oxfmt** (`oxfmt.config.ts`; also formats Markdown/YAML/JSON). Single quotes, no semicolons, generated dirs ignored. A finding is fixed, not silenced; one line opts out only with a reason (`CODING_STANDARDS.md`, "Project checks").
 - Unused deps/files/exports are caught by **knip** (`knip.ts`); secrets by **betterleaks** (`.betterleaks.toml`); workflows by **jactionlint** + **zizmor**; Go vulns by **govulncheck** (`mise run check:vulns`, nightly).
   Type-check is **tsc** (TypeScript 7, the native compiler).

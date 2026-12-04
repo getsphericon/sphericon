@@ -356,7 +356,7 @@ linters:
       max-blank-identifiers: 2
     gosec:
       # Rules left out are the ones that cannot tell this codebase's deliberate code from a
-      # defect (and the only escape would be a //nolint, which we do not use); the rest of
+      # defect (each deliberate use would need a //nolint of its own); the rest of
       # gosec stays on.
       excludes:
         - G101 # matches names ("token", "password") of constants and fields, not secrets
