@@ -76,34 +76,12 @@ func healthState(e *ent.WebhookEndpoint) HealthState {
 
 // HealthMachine configures one change, judged (Judge) against an endpoint freshly loaded with its
 // health (withHealth). Fire change.Trigger once, within the transaction that owns writes. Internal
-// transitions explicitly invoke the write: stateless does not invoke its external storage mutator for
-// them.
+// transitions write through lifecycle.Loaded's action.
 func HealthMachine(before *ent.WebhookEndpoint, change HealthChange, writes HealthWrites) *stateless.StateMachine {
-	current := healthState(before)
 	var write lifecycle.Storage[HealthState] // the fired trigger's, chosen with its moves below
-	persist := func(ctx context.Context, to HealthState) (bool, error) {
-		swapped, err := write.Write(ctx, current, to)
-		if err == nil && swapped {
-			current = to
-		}
-		return swapped, err
-	}
-	m := lifecycle.New(lifecycle.Storage[HealthState]{
-		Read: func(context.Context) (HealthState, error) { return current, nil },
-		Write: func(ctx context.Context, _, to HealthState) (bool, error) {
-			return persist(ctx, to)
-		},
+	m, internal := lifecycle.Loaded(healthState(before), func(ctx context.Context, from, to HealthState) (bool, error) {
+		return write.Write(ctx, from, to)
 	})
-	internal := func(ctx context.Context, _ ...any) error {
-		swapped, err := persist(ctx, current)
-		if err != nil {
-			return err
-		}
-		if !swapped {
-			return lifecycle.ErrInvalidTransition
-		}
-		return nil
-	}
 	when := func(allowed bool) stateless.GuardFunc {
 		return func(context.Context, ...any) bool { return allowed }
 	}

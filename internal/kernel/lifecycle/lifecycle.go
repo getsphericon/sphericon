@@ -63,3 +63,38 @@ func New[S comparable](storage Storage[S]) *stateless.StateMachine {
 	})
 	return m
 }
+
+// Loaded returns a machine that stands in before, a state its caller already read in the
+// transaction that owns the write, and writes through write, the compare-and-swap of Storage. Fire
+// it once.
+//
+// Its second result is the action of an internal transition that still writes. stateless calls no
+// storage writer for an InternalTransition, so a same-state move that must be fenced (a rewrite of
+// the row the state stays on) runs this action: the conditional write of the state the machine
+// stands in, which fails with ErrInvalidTransition on a miss, as a move does. PermitReentry would
+// write too, but runs the exit and entry callbacks before the write, for a move the write may
+// still refuse.
+func Loaded[S comparable](before S, write func(ctx context.Context, from, to S) (swapped bool, err error)) (m *stateless.StateMachine, rewrite stateless.ActionFunc) {
+	current := before
+	storage := Storage[S]{
+		Read: func(context.Context) (S, error) { return current, nil },
+		Write: func(ctx context.Context, from, to S) (bool, error) {
+			swapped, err := write(ctx, from, to)
+			if err == nil && swapped {
+				current = to
+			}
+			return swapped, err
+		},
+	}
+	rewrite = func(ctx context.Context, _ ...any) error {
+		swapped, err := storage.Write(ctx, current, current)
+		if err != nil {
+			return err
+		}
+		if !swapped {
+			return fmt.Errorf("%w: %v is no longer the state", ErrInvalidTransition, current)
+		}
+		return nil
+	}
+	return New(storage), rewrite
+}

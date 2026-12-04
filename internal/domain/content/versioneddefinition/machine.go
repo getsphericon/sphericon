@@ -35,34 +35,12 @@ type Change struct {
 // Both a status transition and an internal action use the same conditional position writer.
 func Machine(before ent.VersionPosition, change Change, write func(ctx context.Context, after ent.VersionPosition) (bool, error)) *stateless.StateMachine {
 	const inactive, active = false, true
-	current := before.Active
 	after := before
-	persist := func(ctx context.Context, to bool) (bool, error) {
+	m, internal := lifecycle.Loaded(before.Active, func(ctx context.Context, _, to bool) (bool, error) {
 		next := after
 		next.Active = to
-		swapped, err := write(ctx, next)
-		if err == nil && swapped {
-			current = to
-		}
-		return swapped, err
-	}
-	m := lifecycle.New(lifecycle.Storage[bool]{
-		Read: func(context.Context) (bool, error) { return current, nil },
-		Write: func(ctx context.Context, _, to bool) (bool, error) {
-			return persist(ctx, to)
-		},
+		return write(ctx, next)
 	})
-	internal := func(ctx context.Context, _ ...any) error {
-		// stateless does not call the external storage writer for an InternalTransition.
-		swapped, err := persist(ctx, before.Active)
-		if err != nil {
-			return err
-		}
-		if !swapped {
-			return lifecycle.ErrInvalidTransition
-		}
-		return nil
-	}
 	when := func(allowed bool) stateless.GuardFunc {
 		return func(context.Context, ...any) bool { return allowed }
 	}

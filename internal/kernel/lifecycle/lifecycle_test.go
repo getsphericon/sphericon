@@ -86,3 +86,57 @@ func TestStorageFaultIsReturnedAsIs(t *testing.T) {
 	require.NotErrorIs(t, err, lifecycle.ErrInvalidTransition)
 	assert.Equal(t, draft, r.state)
 }
+
+// resend is a same-state move whose write must still be fenced.
+const resend trigger = "resend"
+
+// loaded is a machine over r's state as already read, whose resend from sent is an internal
+// transition that writes, and whose entry into sent is recorded.
+func loaded(r *row, entered *bool) *stateless.StateMachine {
+	m, rewrite := lifecycle.Loaded(r.state, r.storage().Write)
+	m.Configure(draft).Permit(send, sent)
+	m.Configure(sent).InternalTransition(resend, rewrite).OnEntry(func(context.Context, ...any) error {
+		*entered = true
+		return nil
+	})
+	return m
+}
+
+func TestLoadedMovesThroughTheWrite(t *testing.T) {
+	r := &row{state: draft}
+	entered := false
+	require.NoError(t, loaded(r, &entered).FireCtx(t.Context(), send))
+	assert.Equal(t, sent, r.state)
+	assert.True(t, entered)
+}
+
+// An internal transition of a loaded machine writes the state it stands in: a write that lost the
+// compare-and-swap is ErrInvalidTransition, and no entry callback ran for it.
+func TestLoadedInternalTransitionWritesAndRunsNoCallback(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lost bool
+	}{{"swapped", false}, {"lost", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := &row{state: sent, lost: tc.lost}
+			wrote := false
+			m, rewrite := lifecycle.Loaded(r.state, func(ctx context.Context, from, to status) (bool, error) {
+				wrote = true
+				return r.storage().Write(ctx, from, to)
+			})
+			entered := false
+			m.Configure(sent).InternalTransition(resend, rewrite).OnEntry(func(context.Context, ...any) error {
+				entered = true
+				return nil
+			})
+
+			err := m.FireCtx(t.Context(), resend)
+
+			assert.True(t, wrote)
+			assert.False(t, entered)
+			assert.Equal(t, tc.lost, err != nil, "only a lost write fails")
+			assert.Equal(t, tc.lost, errors.Is(err, lifecycle.ErrInvalidTransition))
+			assert.Equal(t, sent, r.state)
+		})
+	}
+}
