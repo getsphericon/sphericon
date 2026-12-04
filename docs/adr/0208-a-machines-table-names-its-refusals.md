@@ -70,11 +70,9 @@ table is the only map of the lifecycle.
 - The pilot is `versioneddefinition`:
   - Its table names NotFound, Archived, RevisionChanged, NothingToPublish and NothingToRevert, in
     that order.
-  - Publish and Archive decide by a dry run before `Publishable` and `Archivable`.
+  - Edit, Publish and Archive decide by a dry run before `Merge`, `Publishable` and `Archivable`.
   - The pre-checks of each move are gone.
   - Nothing to publish and nothing to revert answer 409.
-  - A stale editor whose object has nothing to publish or revert now hears `revision_changed`
-    first.
 - The other machines follow, one module at a time:
   - Contact imports and second factors first, since they answer a bare 409 today.
   - Then Broadcasts.

@@ -353,3 +353,36 @@ func TestAMoveWithoutANamedRefusalIsABareRefusal(t *testing.T) {
 		assert.NotErrorIs(t, err, refusal)
 	}
 }
+
+// A move the table ignores calls no write: the lifecycle decides by that whether the work before
+// the write (Merge, Publishable, Archivable) and the approval after it run at all.
+func TestOnlyAMoveTheTableTakesWrites(t *testing.T) {
+	cases := []struct {
+		name   string
+		before ent.VersionPosition
+		change versioneddefinition.Change
+		writes bool
+	}{
+		{"a publish of what is live and active", ent.VersionPosition{Active: true, LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, false},
+		{"a publish of a draft", ent.VersionPosition{Active: true, LiveID: 1, DraftID: 2}, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, true},
+		{"a publish of an inactive live version", ent.VersionPosition{LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Publish}, true},
+		{"an archive of an archived object", ent.VersionPosition{Archived: true, LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Archive}, false},
+		{"an archive of a kept object", ent.VersionPosition{LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Archive}, true},
+		{"an edit", ent.VersionPosition{LiveID: 1}, versioneddefinition.Change{Trigger: versioneddefinition.Edit}, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			wrote := false
+			machine := versioneddefinition.Machine(tc.before, tc.change, refusals,
+				func(context.Context, ent.VersionPosition) (bool, error) {
+					wrote = true
+					return true, nil
+				})
+
+			err := machine.FireCtx(t.Context(), tc.change.Trigger)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.writes, wrote)
+		})
+	}
+}
