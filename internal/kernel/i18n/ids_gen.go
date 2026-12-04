@@ -409,7 +409,6 @@ var (
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}
 	ErrorsSendingSourceTelegram                           = ID{key: "errors.sending_source_telegram"}
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
-	ErrorsSendingWindowDayRepeated                        = ID{key: "errors.sending_window_day_repeated"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
 	ErrorsServiceCredentialForbidden                      = ID{key: "errors.service_credential_forbidden"}

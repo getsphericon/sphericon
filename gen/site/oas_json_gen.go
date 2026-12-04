@@ -36137,46 +36137,6 @@ func (s *MessageSender) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes MinuteOfDay as json.
-func (s MinuteOfDay) Encode(e *jx.Encoder) {
-	unwrapped := int32(s)
-
-	e.Int32(unwrapped)
-}
-
-// Decode decodes MinuteOfDay from json.
-func (s *MinuteOfDay) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode MinuteOfDay to nil")
-	}
-	var unwrapped int32
-	if err := func() error {
-		v, err := d.Int32()
-		unwrapped = int32(v)
-		if err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "alias")
-	}
-	*s = MinuteOfDay(unwrapped)
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s MinuteOfDay) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *MinuteOfDay) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes MomentOperator as json.
 func (s MomentOperator) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -52427,142 +52387,6 @@ func (s *SendingDomainResource) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode implements json.Marshaler.
-func (s *SendingWindow) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SendingWindow) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("channel")
-		s.Channel.Encode(e)
-	}
-	{
-		e.FieldStart("country")
-		s.Country.Encode(e)
-	}
-	{
-		e.FieldStart("hours")
-		e.ArrStart()
-		for _, elem := range s.Hours {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
-	}
-}
-
-var jsonFieldsNameOfSendingWindow = [3]string{
-	0: "channel",
-	1: "country",
-	2: "hours",
-}
-
-// Decode decodes SendingWindow from json.
-func (s *SendingWindow) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SendingWindow to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "channel":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Channel.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"channel\"")
-			}
-		case "country":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Country.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"country\"")
-			}
-		case "hours":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				s.Hours = make([]SendingWindowHours, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SendingWindowHours
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Hours = append(s.Hours, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"hours\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SendingWindow")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSendingWindow) {
-					name = jsonFieldsNameOfSendingWindow[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SendingWindow) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SendingWindow) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes SendingWindowChannel as json.
 func (s SendingWindowChannel) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -52602,79 +52426,81 @@ func (s *SendingWindowChannel) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SendingWindowHours) Encode(e *jx.Encoder) {
+func (s *SendingWindowDay) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *SendingWindowHours) encodeFields(e *jx.Encoder) {
+func (s *SendingWindowDay) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("day")
-		s.Day.Encode(e)
+		e.FieldStart("open")
+		e.Bool(s.Open)
 	}
 	{
-		e.FieldStart("startMinute")
-		s.StartMinute.Encode(e)
+		e.FieldStart("opens")
+		s.Opens.Encode(e)
 	}
 	{
-		e.FieldStart("endMinute")
-		s.EndMinute.Encode(e)
+		e.FieldStart("closes")
+		s.Closes.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSendingWindowHours = [3]string{
-	0: "day",
-	1: "startMinute",
-	2: "endMinute",
+var jsonFieldsNameOfSendingWindowDay = [3]string{
+	0: "open",
+	1: "opens",
+	2: "closes",
 }
 
-// Decode decodes SendingWindowHours from json.
-func (s *SendingWindowHours) Decode(d *jx.Decoder) error {
+// Decode decodes SendingWindowDay from json.
+func (s *SendingWindowDay) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SendingWindowHours to nil")
+		return errors.New("invalid: unable to decode SendingWindowDay to nil")
 	}
 	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "day":
+		case "open":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Day.Decode(d); err != nil {
+				v, err := d.Bool()
+				s.Open = bool(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"day\"")
+				return errors.Wrap(err, "decode field \"open\"")
 			}
-		case "startMinute":
+		case "opens":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.StartMinute.Decode(d); err != nil {
+				if err := s.Opens.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"startMinute\"")
+				return errors.Wrap(err, "decode field \"opens\"")
 			}
-		case "endMinute":
+		case "closes":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.EndMinute.Decode(d); err != nil {
+				if err := s.Closes.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endMinute\"")
+				return errors.Wrap(err, "decode field \"closes\"")
 			}
 		default:
 			return d.Skip()
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode SendingWindowHours")
+		return errors.Wrap(err, "decode SendingWindowDay")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -52691,8 +52517,8 @@ func (s *SendingWindowHours) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfSendingWindowHours) {
-					name = jsonFieldsNameOfSendingWindowHours[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfSendingWindowDay) {
+					name = jsonFieldsNameOfSendingWindowDay[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -52713,92 +52539,94 @@ func (s *SendingWindowHours) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *SendingWindowHours) MarshalJSON() ([]byte, error) {
+func (s *SendingWindowDay) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SendingWindowHours) UnmarshalJSON(data []byte) error {
+func (s *SendingWindowDay) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
 
 // Encode implements json.Marshaler.
-func (s *SendingWindowHoursInput) Encode(e *jx.Encoder) {
+func (s *SendingWindowDayInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
 	e.ObjEnd()
 }
 
 // encodeFields encodes fields.
-func (s *SendingWindowHoursInput) encodeFields(e *jx.Encoder) {
+func (s *SendingWindowDayInput) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("day")
-		s.Day.Encode(e)
+		e.FieldStart("open")
+		e.Bool(s.Open)
 	}
 	{
-		e.FieldStart("startMinute")
-		s.StartMinute.Encode(e)
+		e.FieldStart("opens")
+		s.Opens.Encode(e)
 	}
 	{
-		e.FieldStart("endMinute")
-		s.EndMinute.Encode(e)
+		e.FieldStart("closes")
+		s.Closes.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSendingWindowHoursInput = [3]string{
-	0: "day",
-	1: "startMinute",
-	2: "endMinute",
+var jsonFieldsNameOfSendingWindowDayInput = [3]string{
+	0: "open",
+	1: "opens",
+	2: "closes",
 }
 
-// Decode decodes SendingWindowHoursInput from json.
-func (s *SendingWindowHoursInput) Decode(d *jx.Decoder) error {
+// Decode decodes SendingWindowDayInput from json.
+func (s *SendingWindowDayInput) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SendingWindowHoursInput to nil")
+		return errors.New("invalid: unable to decode SendingWindowDayInput to nil")
 	}
 	var requiredBitSet [1]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "day":
+		case "open":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Day.Decode(d); err != nil {
+				v, err := d.Bool()
+				s.Open = bool(v)
+				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"day\"")
+				return errors.Wrap(err, "decode field \"open\"")
 			}
-		case "startMinute":
+		case "opens":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.StartMinute.Decode(d); err != nil {
+				if err := s.Opens.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"startMinute\"")
+				return errors.Wrap(err, "decode field \"opens\"")
 			}
-		case "endMinute":
+		case "closes":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.EndMinute.Decode(d); err != nil {
+				if err := s.Closes.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"endMinute\"")
+				return errors.Wrap(err, "decode field \"closes\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
 		return nil
 	}); err != nil {
-		return errors.Wrap(err, "decode SendingWindowHoursInput")
+		return errors.Wrap(err, "decode SendingWindowDayInput")
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
@@ -52815,8 +52643,8 @@ func (s *SendingWindowHoursInput) Decode(d *jx.Decoder) error {
 				bitIdx := bits.TrailingZeros8(result)
 				fieldIdx := i*8 + bitIdx
 				var name string
-				if fieldIdx < len(jsonFieldsNameOfSendingWindowHoursInput) {
-					name = jsonFieldsNameOfSendingWindowHoursInput[fieldIdx]
+				if fieldIdx < len(jsonFieldsNameOfSendingWindowDayInput) {
+					name = jsonFieldsNameOfSendingWindowDayInput[fieldIdx]
 				} else {
 					name = strconv.Itoa(fieldIdx)
 				}
@@ -52837,14 +52665,14 @@ func (s *SendingWindowHoursInput) Decode(d *jx.Decoder) error {
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s *SendingWindowHoursInput) MarshalJSON() ([]byte, error) {
+func (s *SendingWindowDayInput) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SendingWindowHoursInput) UnmarshalJSON(data []byte) error {
+func (s *SendingWindowDayInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -52867,19 +52695,15 @@ func (s *SendingWindowInput) encodeFields(e *jx.Encoder) {
 		s.Country.Encode(e)
 	}
 	{
-		e.FieldStart("hours")
-		e.ArrStart()
-		for _, elem := range s.Hours {
-			elem.Encode(e)
-		}
-		e.ArrEnd()
+		e.FieldStart("days")
+		s.Days.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfSendingWindowInput = [3]string{
 	0: "channel",
 	1: "country",
-	2: "hours",
+	2: "days",
 }
 
 // Decode decodes SendingWindowInput from json.
@@ -52911,23 +52735,15 @@ func (s *SendingWindowInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"country\"")
 			}
-		case "hours":
+		case "days":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.Hours = make([]SendingWindowHoursInput, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SendingWindowHoursInput
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Hours = append(s.Hours, elem)
-					return nil
-				}); err != nil {
+				if err := s.Days.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"hours\"")
+				return errors.Wrap(err, "decode field \"days\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -52981,6 +52797,374 @@ func (s *SendingWindowInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SendingWindowInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SendingWindowWeek) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SendingWindowWeek) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("monday")
+		s.Monday.Encode(e)
+	}
+	{
+		e.FieldStart("tuesday")
+		s.Tuesday.Encode(e)
+	}
+	{
+		e.FieldStart("wednesday")
+		s.Wednesday.Encode(e)
+	}
+	{
+		e.FieldStart("thursday")
+		s.Thursday.Encode(e)
+	}
+	{
+		e.FieldStart("friday")
+		s.Friday.Encode(e)
+	}
+	{
+		e.FieldStart("saturday")
+		s.Saturday.Encode(e)
+	}
+	{
+		e.FieldStart("sunday")
+		s.Sunday.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSendingWindowWeek = [7]string{
+	0: "monday",
+	1: "tuesday",
+	2: "wednesday",
+	3: "thursday",
+	4: "friday",
+	5: "saturday",
+	6: "sunday",
+}
+
+// Decode decodes SendingWindowWeek from json.
+func (s *SendingWindowWeek) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SendingWindowWeek to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "monday":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Monday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"monday\"")
+			}
+		case "tuesday":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Tuesday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tuesday\"")
+			}
+		case "wednesday":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Wednesday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"wednesday\"")
+			}
+		case "thursday":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Thursday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"thursday\"")
+			}
+		case "friday":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Friday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"friday\"")
+			}
+		case "saturday":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.Saturday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"saturday\"")
+			}
+		case "sunday":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.Sunday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sunday\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SendingWindowWeek")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b01111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSendingWindowWeek) {
+					name = jsonFieldsNameOfSendingWindowWeek[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SendingWindowWeek) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SendingWindowWeek) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SendingWindowWeekInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SendingWindowWeekInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("monday")
+		s.Monday.Encode(e)
+	}
+	{
+		e.FieldStart("tuesday")
+		s.Tuesday.Encode(e)
+	}
+	{
+		e.FieldStart("wednesday")
+		s.Wednesday.Encode(e)
+	}
+	{
+		e.FieldStart("thursday")
+		s.Thursday.Encode(e)
+	}
+	{
+		e.FieldStart("friday")
+		s.Friday.Encode(e)
+	}
+	{
+		e.FieldStart("saturday")
+		s.Saturday.Encode(e)
+	}
+	{
+		e.FieldStart("sunday")
+		s.Sunday.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSendingWindowWeekInput = [7]string{
+	0: "monday",
+	1: "tuesday",
+	2: "wednesday",
+	3: "thursday",
+	4: "friday",
+	5: "saturday",
+	6: "sunday",
+}
+
+// Decode decodes SendingWindowWeekInput from json.
+func (s *SendingWindowWeekInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SendingWindowWeekInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "monday":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Monday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"monday\"")
+			}
+		case "tuesday":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Tuesday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"tuesday\"")
+			}
+		case "wednesday":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Wednesday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"wednesday\"")
+			}
+		case "thursday":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Thursday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"thursday\"")
+			}
+		case "friday":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Friday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"friday\"")
+			}
+		case "saturday":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.Saturday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"saturday\"")
+			}
+		case "sunday":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.Sunday.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sunday\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SendingWindowWeekInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b01111111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSendingWindowWeekInput) {
+					name = jsonFieldsNameOfSendingWindowWeekInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SendingWindowWeekInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SendingWindowWeekInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -82141,9 +82325,9 @@ func (s *SiteSendingRulesResource) Decode(d *jx.Decoder) error {
 		case "sendingWindows":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.SendingWindows = make([]SendingWindow, 0)
+				s.SendingWindows = make([]SiteSendingWindow, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SendingWindow
+					var elem SiteSendingWindow
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -82218,6 +82402,130 @@ func (s *SiteSendingRulesResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteSendingRulesResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteSendingWindow) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteSendingWindow) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("country")
+		s.Country.Encode(e)
+	}
+	{
+		e.FieldStart("days")
+		s.Days.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteSendingWindow = [3]string{
+	0: "channel",
+	1: "country",
+	2: "days",
+}
+
+// Decode decodes SiteSendingWindow from json.
+func (s *SiteSendingWindow) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteSendingWindow to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "channel":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "country":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Country.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"country\"")
+			}
+		case "days":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Days.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"days\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteSendingWindow")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteSendingWindow) {
+					name = jsonFieldsNameOfSiteSendingWindow[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteSendingWindow) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteSendingWindow) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

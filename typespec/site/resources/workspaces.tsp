@@ -412,10 +412,52 @@ model SiteUpdateControlGroupInput {
   reset?: boolean;
 }
 
+/** One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * day, and the hours it opens between, in the recipient's local time. A day it does not open on
+ * reads with the hours a new window opens between, 08:00 to 20:00. */
+model SendingWindowDay {
+  /** Whether the window opens on the day */
+  open: boolean;
+
+  /** The local time it opens */
+  opens: LocalTime;
+
+  /** The local time it closes, after it opens; `00:00` is the end of the day */
+  closes: LocalTime;
+}
+
+/** The days of a Sending window's week, each by its name */
+model SendingWindowWeek {
+  monday: SendingWindowDay;
+  tuesday: SendingWindowDay;
+  wednesday: SendingWindowDay;
+  thursday: SendingWindowDay;
+  friday: SendingWindowDay;
+  saturday: SendingWindowDay;
+  sunday: SendingWindowDay;
+}
+
+/** One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * of the week, open or not, with its hours */
+model SiteSendingWindow {
+  /** The Channel it holds */
+  channel: SendingWindowChannel;
+
+  /** The country of the numbers it is for; null for every number on the Channel */
+  country: CountryCode | null;
+
+  /** The days of the week; it opens on at least one */
+  days: SendingWindowWeek;
+}
+
 /** The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
  * revision. Every member reads them. */
 model SiteSendingRulesResource {
-  ...SendingRules;
+  /** The Frequency caps */
+  frequencyCaps: FrequencyCap[];
+
+  /** The Sending windows */
+  sendingWindows: SiteSendingWindow[];
 
   /** The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
@@ -424,8 +466,20 @@ model SiteSendingRulesResource {
 /** A Frequency cap as a replacement of the rules names it */
 model FrequencyCapInput is FrequencyCap;
 
-/** A day's hours of a Sending window as a replacement of the rules names them */
-model SendingWindowHoursInput is SendingWindowHours;
+/** A day of a Sending window as a replacement of the rules names it: the hours of a day it does
+ * not open on are not read */
+model SendingWindowDayInput is SendingWindowDay;
+
+/** The days of a Sending window's week as a replacement of the rules names them */
+model SendingWindowWeekInput {
+  monday: SendingWindowDayInput;
+  tuesday: SendingWindowDayInput;
+  wednesday: SendingWindowDayInput;
+  thursday: SendingWindowDayInput;
+  friday: SendingWindowDayInput;
+  saturday: SendingWindowDayInput;
+  sunday: SendingWindowDayInput;
+}
 
 /** A Sending window as a replacement of the rules names it */
 model SendingWindowInput {
@@ -435,9 +489,8 @@ model SendingWindowInput {
   /** The country of the numbers it is for; null for every number on the Channel */
   country: CountryCode | null;
 
-  /** The hours it is open, at most one entry per day; it must open at least once a week */
-  @maxItems(7)
-  hours: SendingWindowHoursInput[];
+  /** The days of the week; it must open on at least one */
+  days: SendingWindowWeekInput;
 }
 
 /** Replace the Workspace's sending rules as a whole: a cap or a window left out is removed */
@@ -701,9 +754,9 @@ namespace SiteWorkspaces {
 
   /** Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
    * its Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a
-   * window that never opens in a week, a window on a Channel that has none, a country on a Channel
-   * other than a phone's, a cap with a maximum and no period or the reverse, or two caps or windows
-   * for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
+   * window that never opens in a week or closes on a day no later than it opens, a window on a
+   * Channel that has none, a country on a Channel other than a phone's, a cap with a maximum and no
+   * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
    * nothing records none. */
   @put
   @route("/{workspaceId}/sending-rules")

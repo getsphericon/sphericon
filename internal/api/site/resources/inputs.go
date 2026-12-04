@@ -111,7 +111,6 @@ import (
 // goverter:extend nilCountryIn
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
-// goverter:extend minuteOfDayIn
 // goverter:extend integrationConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend int32ToInt
@@ -182,8 +181,7 @@ type Inputs interface {
 	// The whole of the Workspace's sending rules (ADR 0134, ADR 0137).
 	SendingRulesReplace(source *siteapi.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput
 	FrequencyCapIn(source siteapi.FrequencyCapInput) workspaces.FrequencyCap
-	SendingWindowIn(source siteapi.SendingWindowInput) workspaces.SendingWindow
-	SendingWindowHoursIn(source siteapi.SendingWindowHoursInput) workspaces.OpenHours
+	SendingWindowIn(source siteapi.SendingWindowInput) workspaces.SendingWindowInput
 	// goverter:enum:transform value
 	FrequencyCapChannelIn(source siteapi.FrequencyCapChannel) channels.Channel
 	// goverter:enum:transform value
@@ -533,7 +531,6 @@ func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
-func minuteOfDayIn(v siteapi.MinuteOfDay) int          { return int(v) }
 func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return (*int64)(o.Ptr()) }
 
 func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }

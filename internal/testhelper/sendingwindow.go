@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -9,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 )
 
 // WindowSMS gives the Workspace an SMS Sending window open every day from opens to closes, each a
@@ -21,13 +21,27 @@ func (env *TestEnv) WindowSMS(tb testing.TB, workspaceID int64, opens, closes ti
 	m := Module[*workspaces.Module](env)
 	rules, err := m.SendingRules(tb.Context(), s)
 	require.NoError(tb, err)
-	hours := lo.Map(localcalendar.Weekdays, func(day localcalendar.Weekday, _ int) workspaces.OpenHours {
-		return workspaces.OpenHours{Day: day, StartMinute: int(opens.Minutes()), EndMinute: int(closes.Minutes())}
-	})
+	day := workspaces.WindowDay{Open: true, Opens: localTime(opens), Closes: localTime(closes)}
+	week := workspaces.WindowWeek{
+		Monday: day, Tuesday: day, Wednesday: day, Thursday: day, Friday: day, Saturday: day, Sunday: day,
+	}
 	_, err = m.ReplaceSendingRules(tb.Context(), s, workspaces.ReplaceSendingRulesInput{
 		Revision:       &rules.Revision,
 		FrequencyCaps:  rules.FrequencyCaps,
-		SendingWindows: []workspaces.SendingWindow{{Channel: channels.SMS, Hours: hours}},
+		SendingWindows: []workspaces.SendingWindowInput{{Channel: channels.SMS, Days: week}},
 	})
 	require.NoError(tb, err)
+}
+
+// WindowsAsRead are the Sending windows as a replacement of the rules names them: those read, kept.
+func WindowsAsRead(windows []workspaces.SendingWindow) []workspaces.SendingWindowInput {
+	return lo.Map(windows, func(w workspaces.SendingWindow, _ int) workspaces.SendingWindowInput {
+		return workspaces.SendingWindowInput{Channel: w.Channel, Country: w.Country, Days: w.Days()}
+	})
+}
+
+// localTime is the time of the day d as HH:MM; a whole day is 00:00, the day's end.
+func localTime(d time.Duration) string {
+	minutes := int(d.Minutes())
+	return fmt.Sprintf("%02d:%02d", minutes/60%24, minutes%60)
 }

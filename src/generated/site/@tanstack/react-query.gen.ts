@@ -5136,9 +5136,9 @@ export const siteWorkspacesReplaceSendingRulesMutationKey = (options?: Partial<O
 /**
  * Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
  * its Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a
- * window that never opens in a week, a window on a Channel that has none, a country on a Channel
- * other than a phone's, a cap with a maximum and no period or the reverse, or two caps or windows
- * for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
+ * window that never opens in a week or closes on a day no later than it opens, a window on a
+ * Channel that has none, a country on a Channel other than a phone's, a cap with a maximum and no
+ * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
  * nothing records none.
  */
 export const siteWorkspacesReplaceSendingRulesMutation = (options?: Partial<Options<SiteWorkspacesReplaceSendingRulesData>>): UseMutationOptions<SiteWorkspacesReplaceSendingRulesResponse, SiteWorkspacesReplaceSendingRulesError, Options<SiteWorkspacesReplaceSendingRulesData>> => {

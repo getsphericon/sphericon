@@ -25,8 +25,8 @@ import type {
   TextareaProps,
   TextInputProps,
 } from '@mantine/core'
-import { DateInput } from '@mantine/dates'
-import type { DateInputProps } from '@mantine/dates'
+import { DateInput, TimeInput } from '@mantine/dates'
+import type { DateInputProps, TimeInputProps } from '@mantine/dates'
 import { useSelector } from '@tanstack/react-form'
 import type { ComponentProps } from 'react'
 
@@ -194,6 +194,21 @@ export function DateField(props: Bound<DateInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// A local time of day as the input writes it, HH:MM ('' while blank).
+export function TimeField(props: Bound<TimeInputProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <TimeInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.value)}
       onBlur={field.handleBlur}
       error={error}
     />

@@ -119,20 +119,12 @@ var Bounds = []Bound{
 		Spec: site, Schema: "FrequencyCapPeriodMinutes", Owners: []string{"FrequencyCap"},
 	},
 	{
-		Name: "MinuteOfDay", Doc: "is a minute of the day a Sending window opens or closes at.",
-		Spec: site, Schema: "MinuteOfDay", Owners: []string{"SendingWindow"},
-	},
-	{
 		Name: "FrequencyCaps", Doc: "is how many Frequency caps a Workspace has.",
 		Spec: site, Schema: "SiteReplaceSendingRulesInput", Property: "frequencyCaps", Owners: []string{"FrequencyCap"},
 	},
 	{
 		Name: "SendingWindows", Doc: "is how many Sending windows a Workspace has.",
 		Spec: site, Schema: "SiteReplaceSendingRulesInput", Property: "sendingWindows", Owners: []string{"SendingWindow"},
-	},
-	{
-		Name: "SendingWindowHours", Doc: "is how many days of the week a Sending window lists its hours for.",
-		Spec: site, Schema: "SendingWindowInput", Property: "hours", Owners: []string{"SendingWindow"},
 	},
 	{
 		Name: "ImageURL", Doc: "is the https URL of an image, a Contact's avatar.",
@@ -359,7 +351,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "LocalTime", Doc: "is a local time of day, HH:MM in whole minutes (ADR 0126).",
-		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar"},
+		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar", "SendingWindow"},
 	},
 	{
 		Name: "SplitPaths", Doc: "are the paths of a Split (ADR 0124).",

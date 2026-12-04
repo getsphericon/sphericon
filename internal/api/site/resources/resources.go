@@ -134,7 +134,6 @@ import (
 // goverter:extend nilCountryCode
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
-// goverter:extend minuteOfDay
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
 // goverter:extend jsonObject
@@ -299,9 +298,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) siteapi.SiteSendingRulesResource
 	FrequencyCapToResource(source workspaces.FrequencyCap) siteapi.FrequencyCap
-	// goverter:useEmptyOnNil:slice
-	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SendingWindow
-	SendingWindowHoursToResource(source workspaces.OpenHours) siteapi.SendingWindowHours
+	// A window reads as its week, each day open or not (ADR 0206).
+	// goverter:map Days Days
+	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SiteSendingWindow
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) siteapi.FrequencyCapChannel
 	// Only SMS has a Sending window (workspaces.HasSendingWindow).
@@ -1393,8 +1392,6 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 		return siteapi.FrequencyCapPeriodMinutes(narrow.Int32(n))
 	})
 }
-
-func minuteOfDay(v int) siteapi.MinuteOfDay { return siteapi.MinuteOfDay(narrow.Int32(v)) }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).
 func nilTimestamp(v *time.Time) siteapi.NilTimestamp {

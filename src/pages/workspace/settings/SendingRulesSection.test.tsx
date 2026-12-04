@@ -23,19 +23,30 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
     permissions,
   })
 
+const open = { open: true, opens: '08:00', closes: '20:00' }
+const closed = { open: false, opens: '08:00', closes: '20:00' }
+
 const defaults: SiteSendingRulesResource = {
   frequencyCaps: [{ channel: 'sms', country: null, maxMessages: 3, periodMinutes: 1440 }],
   sendingWindows: [
     {
       channel: 'sms',
       country: null,
-      hours: [{ day: 'monday', startMinute: 480, endMinute: 1200 }],
+      days: {
+        monday: open,
+        tuesday: closed,
+        wednesday: closed,
+        thursday: closed,
+        friday: closed,
+        saturday: closed,
+        sunday: { open: true, opens: '18:00', closes: '00:00' },
+      },
     },
   ],
   revision: 3,
 }
 
-test('workspace:update changes a cap and saves the rules on the revision it read', async () => {
+test('workspace:update changes a cap and saves the rules as read', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
@@ -72,12 +83,42 @@ test('without workspace:update the rules show and offer no change', async () => 
   )
   const { screen } = await renderWithRouter(<SendingRulesSection workspace={workspace([])} />)
 
-  await expect.element(screen.getByText(/SMS: Monday 08:00–20:00/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('SMS: Monday 08:00–20:00, Sunday 18:00–24:00'))
+    .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Change' })).not.toBeInTheDocument()
 })
 
-// The server names a window's day by its place among the hours sent: its refusal shows under the
-// day's own input, and no toast repeats it.
+// A day of a window opens and closes by its own inputs, and the Save sends the week as the form
+// holds it: a closed day keeps the hours it shows.
+test('opening a day of a window sends the week with its hours', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
+    handleSiteWorkspacesGetSendingRules({ body: defaults }),
+    handleSiteWorkspacesReplaceSendingRules(recording(bodies, defaults)),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingRulesSection workspace={workspace(['workspace:update'])} />,
+  )
+
+  await screen.getByRole('button', { name: 'Change' }).click()
+  await screen.getByRole('checkbox', { name: 'Tuesday' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  const [smsWindow] = defaults.sendingWindows
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...defaults,
+        sendingWindows: [{ ...smsWindow, days: { ...smsWindow?.days, tuesday: open } }],
+      },
+    ])
+})
+
+// The server names a day by the field the form shows it in: its refusal shows under it, and no
+// toast repeats it.
 test('a refusal of a window day shows under that day', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
@@ -85,7 +126,7 @@ test('a refusal of a window day shows under that day', async () => {
     handleSiteWorkspacesReplaceSendingRules(() =>
       problem(422, {
         title: 'Unprocessable',
-        errors: { 'sendingWindows[0].hours[0].endMinute': ['Close after it opens.'] },
+        errors: { 'sendingWindows[0].days.monday.closes': ['Close after it opens.'] },
       }),
     ),
   )
@@ -103,14 +144,17 @@ test('a refusal of a window day shows under that day', async () => {
   await expect.element(screen.getByText('Could not save the sending rules')).not.toBeInTheDocument()
 })
 
-// The rules changed since the form read them (ADR 0119): the editor says so and offers to load the
-// saved version or save over it.
-test('a save over a change made since shows the changed notice', async () => {
+// A window open on no day is the window's as a whole, which no one input shows: the toast says it.
+test('a window that never opens is refused in a toast', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
     handleSiteWorkspacesReplaceSendingRules(() =>
-      problem(409, { title: 'Changed', code: 'revision_changed' }),
+      problem(422, {
+        title: 'Unprocessable',
+        detail: 'The sending window never opens.',
+        errors: { 'sendingWindows[0].days': ['The sending window never opens.'] },
+      }),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -118,10 +162,10 @@ test('a save over a change made since shows the changed notice', async () => {
   )
 
   await screen.getByRole('button', { name: 'Change' }).click()
-  await screen.getByRole('textbox', { name: 'Maximum' }).fill('2')
+  await screen.getByRole('checkbox', { name: 'Monday' }).click()
+  await screen.getByRole('checkbox', { name: 'Sunday' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .element(screen.getByRole('button', { name: 'Load the saved version' }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('Could not save the sending rules')).toBeInTheDocument()
+  await expect.element(screen.getByText('The sending window never opens.')).toBeInTheDocument()
 })

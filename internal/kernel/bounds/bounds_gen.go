@@ -130,13 +130,6 @@ const (
 	FrequencyCapPeriodMinutesMax = 10080
 )
 
-// MinuteOfDay is a minute of the day a Sending window opens or closes at.
-// From site MinuteOfDay.
-const (
-	MinuteOfDayMin = 0
-	MinuteOfDayMax = 1440
-)
-
 // FrequencyCaps is how many Frequency caps a Workspace has.
 // From site SiteReplaceSendingRulesInput.frequencyCaps.
 const (
@@ -147,12 +140,6 @@ const (
 // From site SiteReplaceSendingRulesInput.sendingWindows.
 const (
 	SendingWindowsMaxItems = 300
-)
-
-// SendingWindowHours is how many days of the week a Sending window lists its hours for.
-// From site SendingWindowInput.hours.
-const (
-	SendingWindowHoursMaxItems = 7
 )
 
 // ImageURL is the https URL of an image, a Contact's avatar.
@@ -571,11 +558,8 @@ var Owners = map[string][]string{
 	"FrequencyCapMaxMessagesMax":            {"FrequencyCap"},
 	"FrequencyCapPeriodMinutesMin":          {"FrequencyCap"},
 	"FrequencyCapPeriodMinutesMax":          {"FrequencyCap"},
-	"MinuteOfDayMin":                        {"SendingWindow"},
-	"MinuteOfDayMax":                        {"SendingWindow"},
 	"FrequencyCapsMaxItems":                 {"FrequencyCap"},
 	"SendingWindowsMaxItems":                {"SendingWindow"},
-	"SendingWindowHoursMaxItems":            {"SendingWindow"},
 	"ImageURLMaxLength":                     {"Contact"},
 	"ImageURLPattern":                       {"Contact"},
 	"ContactAvatarMaxLength":                {"Contact"},
@@ -647,7 +631,7 @@ var Owners = map[string][]string{
 	"BranchPathsMaxItems":                   {"AutomationVersion"},
 	"DateOffsetDaysMin":                     {"internal/kernel/localcalendar"},
 	"DateOffsetDaysMax":                     {"internal/kernel/localcalendar"},
-	"LocalTimePattern":                      {"internal/kernel/localcalendar"},
+	"LocalTimePattern":                      {"internal/kernel/localcalendar", "SendingWindow"},
 	"SplitPathsMinItems":                    {"AutomationVersion"},
 	"SplitPathsMaxItems":                    {"AutomationVersion"},
 	"SplitWeightMin":                        {"AutomationVersion"},

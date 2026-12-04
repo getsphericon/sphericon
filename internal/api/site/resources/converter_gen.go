@@ -3562,7 +3562,7 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) s
 	for i := 0; i < len(source.FrequencyCaps); i++ {
 		siteapiSiteSendingRulesResource.FrequencyCaps[i] = c.FrequencyCapToResource(source.FrequencyCaps[i])
 	}
-	siteapiSiteSendingRulesResource.SendingWindows = make([]site.SendingWindow, len(source.SendingWindows))
+	siteapiSiteSendingRulesResource.SendingWindows = make([]site.SiteSendingWindow, len(source.SendingWindows))
 	for j := 0; j < len(source.SendingWindows); j++ {
 		siteapiSiteSendingRulesResource.SendingWindows[j] = c.SendingWindowToResource(source.SendingWindows[j])
 	}
@@ -3583,22 +3583,12 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 	}
 	return siteapiSendingWindowChannel
 }
-func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours) site.SendingWindowHours {
-	var siteapiSendingWindowHours site.SendingWindowHours
-	siteapiSendingWindowHours.Day = c.WeekdayToResource(source.Day)
-	siteapiSendingWindowHours.StartMinute = minuteOfDay(source.StartMinute)
-	siteapiSendingWindowHours.EndMinute = minuteOfDay(source.EndMinute)
-	return siteapiSendingWindowHours
-}
-func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) site.SendingWindow {
-	var siteapiSendingWindow site.SendingWindow
-	siteapiSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
-	siteapiSendingWindow.Country = nilCountryCode(source.Country)
-	siteapiSendingWindow.Hours = make([]site.SendingWindowHours, len(source.Hours))
-	for i := 0; i < len(source.Hours); i++ {
-		siteapiSendingWindow.Hours[i] = c.SendingWindowHoursToResource(source.Hours[i])
-	}
-	return siteapiSendingWindow
+func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) site.SiteSendingWindow {
+	var siteapiSiteSendingWindow site.SiteSendingWindow
+	siteapiSiteSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
+	siteapiSiteSendingWindow.Country = nilCountryCode(source.Country)
+	siteapiSiteSendingWindow.Days = c.workspacesWindowWeekToSiteapiSendingWindowWeek(source.Days())
+	return siteapiSiteSendingWindow
 }
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SesConfig {
 	var siteapiSesConfig site.SesConfig
@@ -4726,4 +4716,22 @@ func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirma
 	siteapiSiteConfirmationEmailDefaults.Subject = source.Subject
 	siteapiSiteConfirmationEmailDefaults.Intro = source.Intro
 	return siteapiSiteConfirmationEmailDefaults
+}
+func (c *ConverterImpl) workspacesWindowDayToSiteapiSendingWindowDay(source workspaces.WindowDay) site.SendingWindowDay {
+	var siteapiSendingWindowDay site.SendingWindowDay
+	siteapiSendingWindowDay.Open = source.Open
+	siteapiSendingWindowDay.Opens = site.LocalTime(source.Opens)
+	siteapiSendingWindowDay.Closes = site.LocalTime(source.Closes)
+	return siteapiSendingWindowDay
+}
+func (c *ConverterImpl) workspacesWindowWeekToSiteapiSendingWindowWeek(source workspaces.WindowWeek) site.SendingWindowWeek {
+	var siteapiSendingWindowWeek site.SendingWindowWeek
+	siteapiSendingWindowWeek.Monday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Monday)
+	siteapiSendingWindowWeek.Tuesday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Tuesday)
+	siteapiSendingWindowWeek.Wednesday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Wednesday)
+	siteapiSendingWindowWeek.Thursday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Thursday)
+	siteapiSendingWindowWeek.Friday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Friday)
+	siteapiSendingWindowWeek.Saturday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Saturday)
+	siteapiSendingWindowWeek.Sunday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Sunday)
+	return siteapiSendingWindowWeek
 }
