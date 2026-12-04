@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -137,11 +138,8 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 	}
 	// The Brand kit is there, or the save names a revision of a saved one.
 	row, err := ts.BrandKit().Query().Only(ctx)
-	if ent.IsNotFound(err) {
-		return SaveResult{}, ErrRevisionChanged
-	}
 	if err != nil {
-		return SaveResult{}, err
+		return SaveResult{}, db.NotFoundAs(err, ErrRevisionChanged)
 	}
 	// A Brand kit is never deleted but with its Workspace: one gone since it was read is a change
 	// too, as a first save the loser read as not saved is.
@@ -210,10 +208,10 @@ func validate(in Input) (Input, error) {
 		field string
 		value *string
 	}{
-		{"accentColor", &in.AccentColor},
-		{"textColor", &in.TextColor},
-		{"backgroundColor", &in.BackgroundColor},
-		{"buttonTextColor", &in.ButtonTextColor},
+		{fieldname.AccentColor, &in.AccentColor},
+		{fieldname.TextColor, &in.TextColor},
+		{fieldname.BackgroundColor, &in.BackgroundColor},
+		{fieldname.ButtonTextColor, &in.ButtonTextColor},
 	} {
 		if !hexColor.MatchString(*c.value) {
 			return in, ErrInvalidColor.On(c.field).Args(map[string]any{"Field": c.field})
@@ -223,7 +221,7 @@ func validate(in Input) (Input, error) {
 	for _, f := range []struct {
 		field string
 		value string
-	}{{"headingFont", in.HeadingFont}, {"bodyFont", in.BodyFont}} {
+	}{{fieldname.HeadingFont, in.HeadingFont}, {fieldname.BodyFont, in.BodyFont}} {
 		if !fontFamily.MatchString(f.value) {
 			return in, ErrInvalidFont.On(f.field).Args(map[string]any{"Field": f.field})
 		}
@@ -231,13 +229,13 @@ func validate(in Input) (Input, error) {
 	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, bounds.BrandKitLogoURLMaxLength); err != nil {
 		return in, err
 	}
-	if !validLogo(in.LogoURL) {
+	if !validURL(in.LogoURL, "http", "https") {
 		return in, ErrInvalidLogo
 	}
 	if err := validation.MaxLength(fieldname.WebsiteURL, in.WebsiteURL, bounds.BrandKitWebsiteURLMaxLength); err != nil {
 		return in, err
 	}
-	if !validWebsite(in.WebsiteURL) {
+	if !validURL(in.WebsiteURL, "https") {
 		return in, ErrInvalidWebsite
 	}
 	if err := validation.Range(fieldname.ButtonRadius, in.ButtonRadius,
@@ -262,24 +260,15 @@ var (
 	ErrInvalidFooter  = validation.RefuseField(fieldname.FooterText, "brandkits: invalid footer", i18n.ErrorsBrandkitFooter)
 )
 
-// validLogo accepts no logo, or an absolute http(s) URL that can be written into an attribute
-// (attributeURL).
-func validLogo(raw string) bool {
+// validURL accepts no URL, or an absolute URL of one of schemes that can be written into an
+// attribute (attributeURL): the logo is http(s), the website, where the starter Templates link
+// their buttons, https.
+func validURL(raw string, schemes ...string) bool {
 	if raw == "" {
 		return true
 	}
 	u, ok := attributeURL(raw)
-	return ok && (u.Scheme == "http" || u.Scheme == "https")
-}
-
-// validWebsite accepts no website, or an absolute https URL that can be written into an attribute
-// (attributeURL): the starter Templates link their buttons to it.
-func validWebsite(raw string) bool {
-	if raw == "" {
-		return true
-	}
-	u, ok := attributeURL(raw)
-	return ok && u.Scheme == "https"
+	return ok && slices.Contains(schemes, u.Scheme)
 }
 
 // attributeURL parses an absolute URL with a host and no character that could leave the attribute

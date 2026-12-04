@@ -2,6 +2,7 @@ package emailtemplates_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/samber/lo"
@@ -69,27 +70,35 @@ func TestCreateStoresTheTemplate(t *testing.T) {
 }
 
 // Isolated per statement: a failed insert aborts the test transaction, so each
-// blank-name case gets its own environment.
+// blank name gets its own environment.
 func TestCreateRefusesABlankName(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*emailtemplates.Module](env)
-	ctx := t.Context()
+	for _, name := range []string{"", "   "} {
+		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m := testhelper.Module[*emailtemplates.Module](env)
+			ctx := t.Context()
 
-	_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: ""})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-	blank, err := env.DB.EmailTemplate.Query().Where(emailtemplate.Name("")).IDs(ctx)
-	require.NoError(t, err)
-	assert.Empty(t, blank, "nothing persisted")
+			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name})
+			require.ErrorIs(t, err, validation.ErrNameBlank)
+			blank, err := env.DB.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
+			require.NoError(t, err)
+			assert.Empty(t, blank, "nothing persisted")
+		})
+	}
 }
 
 func TestUpdateRefusesABlankNameAndLeavesTheRow(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*emailtemplates.Module](env)
-	ctx := t.Context()
+	for _, name := range []string{"", "  "} {
+		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m := testhelper.Module[*emailtemplates.Module](env)
+			ctx := t.Context()
 
-	_, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set("")})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
+			_, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set(name)})
+			require.ErrorIs(t, err, validation.ErrNameBlank)
+			assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
+		})
+	}
 }
 
 func TestUpdateChangesGivenFieldsOnly(t *testing.T) {
@@ -163,33 +172,12 @@ func TestDelete(t *testing.T) {
 	assert.ErrorIs(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID), emailtemplates.ErrNotFound)
 }
 
-func TestCreateRefusesAWhitespaceName(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	_, err := testhelper.Module[*emailtemplates.Module](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "   "})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-}
-
-func TestUpdateRefusesAWhitespaceName(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	_, err := testhelper.Module[*emailtemplates.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set("  ")})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
-}
-
 // warnedBody breaks two warning rules against Acme's saved Brand kit (Arial): a font outside it and
 // an image with no alt attribute.
 const warnedBody = `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
 
 func codes(fs []emailrender.Finding) []emailrender.Code {
-	out := make([]emailrender.Code, len(fs))
-	for i, f := range fs {
-		out[i] = f.Code
-	}
-	return out
+	return lo.Map(fs, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 }
 
 // A save stores the body as written and returns its lint against the Workspace's Brand kit

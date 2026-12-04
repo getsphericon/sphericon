@@ -136,10 +136,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 // Get returns one Template of the Workspace with its authors (ADR 0132).
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.EmailTemplate, error) {
 	tpl, err := s.EmailTemplate().Query().Where(emailtemplate.ID(id)).WithAuthors(ent.EmailTemplateAuthorsEarliestFirst).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return tpl, err
+	return tpl, db.NotFoundAs(err, ErrNotFound)
 }
 
 // Create stores a Template and returns it with its authors. The name is held to the name rule (validation.Name); a
@@ -150,12 +147,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 	if err != nil {
 		return nil, err
 	}
-	in.Name = name
 	c, err := emailrender.ResolveContent(ctx, m.renderer, in.Subject, in.Body, in.Doc, ErrBodyAndDoc)
 	if err != nil {
 		return nil, err
 	}
-	tpl, err := create(ctx, s, in.Name, in.Subject, c, in.Doc)
+	tpl, err := create(ctx, s, name, in.Subject, c, in.Doc)
 	if err != nil {
 		return nil, err
 	}
@@ -180,8 +176,7 @@ func (m *Module) CreatePrepared(ctx context.Context, s *ent.Scoped, in CreatePre
 	if err != nil {
 		return nil, err
 	}
-	authored := in.Authored
-	return create(ctx, s.WithAuthor(ent.Author{}), name, &in.Subject, emailrender.Content{Body: &authored.Body, Authored: &authored}, in.Doc)
+	return create(ctx, s.WithAuthor(ent.Author{}), name, &in.Subject, emailrender.Content{Body: &in.Authored.Body, Authored: &in.Authored}, in.Doc)
 }
 
 func create(ctx context.Context, s *ent.Scoped, name string, subject *string, c emailrender.Content, doc json.RawMessage) (*ent.EmailTemplate, error) {
@@ -192,8 +187,7 @@ func create(ctx context.Context, s *ent.Scoped, name string, subject *string, c 
 	if c.Authored != nil {
 		q.SetDoc(doc).SetEditorVersion(c.Authored.EditorVersion)
 	}
-	tpl, err := q.Save(ctx)
-	return tpl, err
+	return q.Save(ctx)
 }
 
 // Update applies the given fields and returns the Template with its authors, conditional on the revision the edit
@@ -239,9 +233,5 @@ var _ = db.Declare(
 
 // Delete removes a Template.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	err := s.EmailTemplate().DeleteOneID(id).Exec(ctx)
-	if ent.IsNotFound(err) {
-		return ErrNotFound
-	}
-	return err
+	return db.NotFoundAs(s.EmailTemplate().DeleteOneID(id).Exec(ctx), ErrNotFound)
 }

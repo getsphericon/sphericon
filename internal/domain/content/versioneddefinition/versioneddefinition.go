@@ -29,6 +29,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -64,10 +65,6 @@ type Definition[O, V, E, B any] interface {
 	// Disown deletes the object's unapproved Authors (ADR 0132), in the transaction of a Revert,
 	// after its draft went: the live version is again the latest, and it shows no one.
 	Disown(ctx context.Context, ts *ent.Scoped, id int64) error
-	// Editable refuses an edit or a Revert of the object at its loaded position: a deleted Rule,
-	// kept for its Firings, takes neither. An archived object is refused by the lifecycle itself
-	// (Errors.Archived).
-	Editable(row *O) error
 }
 
 // Errors are the refusals of one kind of definition, in its own words. Every one is required: New
@@ -111,7 +108,7 @@ type Lifecycle[O, V, E, B any] struct {
 // now is the Instance clock an activation is dated by.
 func New[O, V, E, B any](bus *events.Bus, def Definition[O, V, E, B], errs Errors, now func() time.Time) *Lifecycle[O, V, E, B] {
 	if errs.NotFound == nil || errs.Archived == nil || errs.NothingToPublish == nil || errs.NothingToRevert == nil || errs.RevisionChanged == nil {
-		panic("drafts: a kind names every refusal of drafts.Errors")
+		panic("versioneddefinition: a kind names every refusal of Errors")
 	}
 	return &Lifecycle[O, V, E, B]{bus: bus, def: def, errs: errs, now: now}
 }
@@ -126,7 +123,7 @@ func NewActivating[O, V, E, B any](bus *events.Bus, def Activating[O, V, E, B], 
 
 // errNoVersion: an object with neither a draft nor a live version to edit, which Create never
 // leaves.
-var errNoVersion = errors.New("drafts: the object has no version to edit")
+var errNoVersion = errors.New("versioneddefinition: the object has no version to edit")
 
 // Owner is the row of a Versioned definition, as ent generates it.
 type Owner[O, V any] interface {
@@ -151,16 +148,13 @@ func Versions[O, V any](o Owner[O, V]) []*V {
 // Base is the version an edit starts from: the draft, else the live version.
 func Base[O, V any](o Owner[O, V]) *V {
 	live, draft := LiveAndDraft(o)
-	if draft != nil {
-		return draft
-	}
-	return live
+	return lo.CoalesceOrEmpty(draft, live)
 }
 
-// Get returns the object with the id, archived or not, with its live version and draft.
-func (l *Lifecycle[O, V, E, B]) Get(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
+// get returns the object with the id, archived or not, with its live version and draft.
+func (l *Lifecycle[O, V, E, B]) get(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
 	row, err := l.def.Store(s).Load(ctx, id)
-	return row, l.notFound(err)
+	return row, db.NotFoundAs(err, l.errs.NotFound)
 }
 
 // Create stores a new, inactive object whose definition is its draft, version 1: nothing is live
@@ -191,7 +185,7 @@ func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner
 	if err != nil {
 		return nil, err
 	}
-	return l.Get(ctx, s, id)
+	return l.get(ctx, s, id)
 }
 
 // EditInput is an edit of an object's definition: the revision it was made on, the new name (nil
@@ -210,7 +204,6 @@ type EditInput[E any] struct {
 // past it is RevisionChanged and nothing is written. Its name, when given and different, renames
 // the object in the same write as the move, so one save moves the revision once.
 func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int64, in EditInput[E]) (*O, error) {
-	revision, name, edit := in.Revision, in.Name, in.Edit
 	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		store := l.def.Store(ts)
@@ -218,26 +211,23 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 		if err != nil {
 			return err
 		}
-		if err := l.editable(st); err != nil {
+		if err := l.acting(st); err != nil {
 			return err
 		}
-		if st.Revision != revision {
+		if st.Revision != in.Revision {
 			return l.errs.RevisionChanged
 		}
-		base := st.Draft
-		if base == nil {
-			base = st.Live
-		}
+		base := lo.CoalesceOrEmpty(st.Draft, st.Live)
 		if base == nil {
 			return errNoVersion
 		}
-		body, err := l.def.Merge(ctx, wl, base, edit)
+		body, err := l.def.Merge(ctx, wl, base, in.Edit)
 		if err != nil {
 			return err
 		}
 		rename := ""
-		if name != nil && *name != st.Name {
-			rename = *name
+		if in.Name != nil && *in.Name != st.Name {
+			rename = *in.Name
 		}
 		unchanged := l.def.Equal(base, body)
 		if unchanged && rename == "" {
@@ -273,7 +263,7 @@ func (l *Lifecycle[O, V, E, B]) Edit(ctx context.Context, s *ent.Scoped, id int6
 	if err != nil {
 		return nil, err
 	}
-	return l.Get(ctx, s, id)
+	return l.get(ctx, s, id)
 }
 
 // Publish makes the draft live and the object active: the old live version stays as history, and
@@ -318,7 +308,7 @@ func (l *Lifecycle[O, V, E, B]) Publish(ctx context.Context, s *ent.Scoped, id, 
 	if err != nil {
 		return nil, err
 	}
-	return l.Get(ctx, s, id)
+	return l.get(ctx, s, id)
 }
 
 // publish makes the version st stands on live and the object active, and approves its Authors and
@@ -350,7 +340,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, r
 		if err != nil {
 			return err
 		}
-		if err := l.editable(st); err != nil {
+		if err := l.acting(st); err != nil {
 			return err
 		}
 		if st.Revision != revision {
@@ -372,7 +362,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, r
 	if err != nil {
 		return nil, err
 	}
-	return l.Get(ctx, s, id)
+	return l.get(ctx, s, id)
 }
 
 // Deactivate makes the object inactive: it stops acting, and the work already in flight finishes.
@@ -380,24 +370,7 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id, r
 // discarded object is as good as absent here (NotFound); an archived one takes no owner write
 // (Archived).
 func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		store := l.def.Store(ts)
-		st, err := l.read(ctx, store, id)
-		if err != nil {
-			return err
-		}
-		if err := l.acting(st); err != nil {
-			return err
-		}
-		if !st.Active {
-			return nil
-		}
-		return l.move(ctx, store, st, Deactivate, 0, "")
-	})
-	if err != nil {
-		return nil, err
-	}
-	return l.Get(ctx, s, id)
+	return l.step(ctx, s, id, Deactivate, l.acting)
 }
 
 // Archive puts the object aside (ADR 0100): it leaves the lists and acts on nothing, and its history
@@ -423,28 +396,14 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 	if err != nil {
 		return nil, err
 	}
-	return l.Get(ctx, s, id)
+	return l.get(ctx, s, id)
 }
 
 // Unarchive brings an archived object back to the lists, inactive: only Publish arms it again.
 // Unarchiving one that is not archived changes nothing. It returns the object; a discardable kind
 // is refused (ent.ErrNotArchivable).
 func (l *Lifecycle[O, V, E, B]) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		store := l.def.Store(ts)
-		st, err := l.read(ctx, store, id)
-		if err != nil {
-			return err
-		}
-		if !st.Archived {
-			return nil
-		}
-		return l.move(ctx, store, st, Unarchive, 0, "")
-	})
-	if err != nil {
-		return nil, err
-	}
-	return l.Get(ctx, s, id)
+	return l.step(ctx, s, id, Unarchive, nil)
 }
 
 // Discard removes the object for good (ADR 0100): it leaves every list and every new work, is still
@@ -453,25 +412,33 @@ func (l *Lifecycle[O, V, E, B]) Unarchive(ctx context.Context, s *ent.Scoped, id
 // Discarding a discarded object changes nothing. It returns the object; an archivable kind is
 // refused (ent.ErrNotDiscardable).
 func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
+	return l.step(ctx, s, id, Discard, nil)
+}
+
+// step runs a move that asks the definition nothing, after check (nil for none): the machine
+// ignores the move of an object already where it would take it, and writes nothing.
+func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger, check func(ent.VersionState[O, V]) error) (*O, error) {
 	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		store := l.def.Store(ts)
 		st, err := l.read(ctx, store, id)
 		if err != nil {
 			return err
 		}
-		if st.Discarded {
-			return nil
+		if check != nil {
+			if err := check(st); err != nil {
+				return err
+			}
 		}
-		return l.move(ctx, store, st, Discard, 0, "")
+		return l.move(ctx, store, st, event, 0, "")
 	})
 	if err != nil {
 		return nil, err
 	}
-	return l.Get(ctx, s, id)
+	return l.get(ctx, s, id)
 }
 
-// acting refuses a move that arms or stops an object that no longer acts: a discarded one is as
-// good as absent (NotFound), an archived one is unarchived first (Archived).
+// acting refuses a move of an object that no longer acts: a discarded one is as good as absent
+// (NotFound), an archived one is unarchived first (Archived).
 func (l *Lifecycle[O, V, E, B]) acting(st ent.VersionState[O, V]) error {
 	switch {
 	case st.Discarded:
@@ -482,24 +449,8 @@ func (l *Lifecycle[O, V, E, B]) acting(st ent.VersionState[O, V]) error {
 	return nil
 }
 
-// editable refuses an owner's edit or Revert of an archived object (Archived), then asks the
-// definition.
-func (l *Lifecycle[O, V, E, B]) editable(st ent.VersionState[O, V]) error {
-	if st.Archived {
-		return l.errs.Archived
-	}
-	return l.def.Editable(st.Row)
-}
-
 // read loads the position the conditional write will compare, archived or not.
 func (l *Lifecycle[O, V, E, B]) read(ctx context.Context, store ent.VersionedStore[O, V], id int64) (ent.VersionState[O, V], error) {
 	st, err := store.Read(ctx, id)
-	return st, l.notFound(err)
-}
-
-func (l *Lifecycle[O, V, E, B]) notFound(err error) error {
-	if ent.IsNotFound(err) {
-		return l.errs.NotFound
-	}
-	return err
+	return st, db.NotFoundAs(err, l.errs.NotFound)
 }

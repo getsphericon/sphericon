@@ -15,6 +15,7 @@ import (
 
 func brandedKit() brandkits.Kit {
 	k := brandkits.Defaults()
+	k.Saved = true
 	k.AccentColor = "#ff5500"
 	k.TextColor = "#102030"
 	k.BackgroundColor = "#f0f4f8"
@@ -28,6 +29,15 @@ func brandedKit() brandkits.Kit {
 	return k
 }
 
+// rendered is the starter's subject and the body the real editor export makes of its document.
+func rendered(t *testing.T, s brandkits.Starter) (subject, body string) {
+	t.Helper()
+	subject = s.Subject
+	got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
+	require.NoError(t, err)
+	return subject, got.Body
+}
+
 func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 	starters := brandkits.Starters(brandedKit())
 	names := lo.Map(starters, func(s brandkits.Starter, _ int) string { return s.Name })
@@ -39,14 +49,10 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 	bodies := map[string]string{}
 	for _, s := range starters {
 		t.Run(s.Name, func(t *testing.T) {
-			subject := s.Subject
-			got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
-			require.NoError(t, err)
-			bodies[s.Name] = got.Body
+			subject, body := rendered(t, s)
+			bodies[s.Name] = body
 
-			kit := brandedKit()
-			kit.Saved = true
-			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: got.Body, Brand: kit.Brand()})
+			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: body, Brand: brandedKit().Brand()})
 			require.NoError(t, report.Error)
 			for _, w := range report.Warnings {
 				assert.Equal(t, emailrender.CodeLowContrast, w.Code, "a starter is made of its own Brand kit: only the test kit's orange button can warn: %v", w)
@@ -54,7 +60,7 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 			for _, brand := range []string{
 				"#f0f4f8", "#102030", "Verdana, sans-serif", "https://cdn.acme.co/logo.png", "Acme Inc, 1 Main St",
 			} {
-				assert.Contains(t, got.Body, brand)
+				assert.Contains(t, body, brand)
 			}
 		})
 	}
@@ -70,41 +76,25 @@ func TestStartersCarryTheBrandKitInTheirStoredBodies(t *testing.T) {
 	assert.Contains(t, bodies["Welcome"], "{{ first_name }}")
 }
 
-// ADR 0188: a check that fires on what the app itself produces is wrong.
-func TestStartersHoldNoHiddenTextOrInvisibleCharacters(t *testing.T) {
-	for _, s := range append(brandkits.Starters(brandedKit()), brandkits.Starters(brandkits.Defaults())...) {
-		t.Run(s.Name, func(t *testing.T) {
-			subject := s.Subject
-			got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
-			require.NoError(t, err)
-
-			report := emailrender.Lint(emailrender.Message{Subject: subject, Body: got.Body})
-
-			require.NoError(t, report.Error)
-			assert.NotContains(t, codesOf(report), emailrender.CodeHiddenText)
-			assert.NotContains(t, codesOf(report), emailrender.CodeHiddenCharacters)
-		})
-	}
-}
-
-// ADR 0188: no starter is a message of images, and none links or loads off https or through a
+// ADR 0188: a check that fires on what the app itself produces is wrong. No starter holds hidden
+// text or invisible characters, is a message of images, or links or loads off https or through a
 // shortener, with a logo, a footer and a website or with none of them.
-func TestStartersAreMoreThanImagesAndLinkOnlyOverHTTPS(t *testing.T) {
-	branded := brandedKit()
-	branded.Saved = true
-	for _, kit := range []brandkits.Kit{branded, brandkits.Defaults()} {
+func TestStartersPassTheContentChecks(t *testing.T) {
+	for _, kit := range []brandkits.Kit{brandedKit(), brandkits.Defaults()} {
 		for _, s := range brandkits.Starters(kit) {
 			t.Run(s.Name, func(t *testing.T) {
-				subject := s.Subject
-				got, err := emailrender.FromDocument(t.Context(), testhelper.RealRenderer(), &subject, s.Doc)
-				require.NoError(t, err)
+				subject, body := rendered(t, s)
 
-				report := emailrender.Lint(emailrender.Message{Subject: subject, Body: got.Body, Brand: kit.Brand()})
+				report := emailrender.Lint(emailrender.Message{Subject: subject, Body: body, Brand: kit.Brand()})
 
 				require.NoError(t, report.Error)
-				assert.NotContains(t, codesOf(report), emailrender.CodeImagesOnly)
-				assert.NotContains(t, codesOf(report), emailrender.CodeInsecureURL)
-				assert.NotContains(t, codesOf(report), emailrender.CodeURLShortener)
+				codes := codesOf(report)
+				for _, code := range []emailrender.Code{
+					emailrender.CodeHiddenText, emailrender.CodeHiddenCharacters,
+					emailrender.CodeImagesOnly, emailrender.CodeInsecureURL, emailrender.CodeURLShortener,
+				} {
+					assert.NotContains(t, codes, code)
+				}
 			})
 		}
 	}

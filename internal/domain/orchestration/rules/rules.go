@@ -244,14 +244,6 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 // Archivable never refuses: a Rule is discarded, never archived (ADR 0100), so it is never asked.
 func (versioned) Archivable(context.Context, *ent.WorkspaceLocked, *ent.Rule) error { return nil }
 
-// Editable refuses a deleted Rule: it is kept for its Firings and changes no more.
-func (versioned) Editable(r *ent.Rule) error {
-	if r.DiscardedAt != nil {
-		return ErrNotFound
-	}
-	return nil
-}
-
 // Merge lays the fields of an edit over the version it starts from (nil for a new Rule) and
 // validates what it changes, under the Workspace lock. An http Action that names one of the base's
 // Actions by ID keeps the secrets it does not resend.
