@@ -67,7 +67,12 @@ func sentPerDay(ov *analyticsreport.Overview) map[string]int {
 
 func overview(t *testing.T, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
 	t.Helper()
-	env := testhelper.Setup(t)
+	return overviewIn(t, testhelper.Setup(t), ws, w)
+}
+
+// overviewIn is the Workspace's overview over env, for a test that reads several Workspaces.
+func overviewIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
+	t.Helper()
 	ov, err := newReport(env, time.Now).Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
@@ -189,18 +194,30 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 	assert.Equal(t, wantQuarter, quarterDates)
 }
 
+// A Contact counts as unsubscribed when its address is suppressed or opted out of everything
+// (eligibility.GloballyOptedOut): Initech's Erin is suppressed after a bounce, while Globex's Pat
+// opted out of Broadcasts only and is still active.
 func TestContactsSplitByTheGlobalOptOutPredicate(t *testing.T) {
-	ov := overview(t, fixtures.AcmeID, analyticsreport.Window30Days)
-	assert.Positive(t, ov.Contacts.Total)
-	assert.Positive(t, ov.Contacts.Unsubscribed, "suppressed and opted-out contacts are non-mailable")
-	assert.Equal(t, ov.Contacts.Total, ov.Contacts.Active+ov.Contacts.Unsubscribed)
-	assert.LessOrEqual(t, ov.Current.NewContacts, ov.Contacts.Total)
+	env := testhelper.Setup(t)
+	initech := overviewIn(t, env, fixtures.InitechID, analyticsreport.Window30Days)
+	globex := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Contacts{Total: 2, Active: 1, Unsubscribed: 1}, initech.Contacts)
+	assert.Equal(t, analyticsreport.Contacts{Total: 2, Active: 2, Unsubscribed: 0}, globex.Contacts,
+		"an opt-out of one source leaves the Contact active")
 }
 
+// The snapshot counts the Automations, the active ones among them, and the runs still active or
+// completed: Duff has one active Automation of three, and Gotham's one Automation has a run in
+// every state, of which one is active and three completed.
 func TestAutomationsSnapshot(t *testing.T) {
-	ov := overview(t, fixtures.AcmeID, analyticsreport.Window30Days)
-	assert.Positive(t, ov.Automations.Total)
-	assert.LessOrEqual(t, ov.Automations.Active, ov.Automations.Total)
+	env := testhelper.Setup(t)
+	duff := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+	gotham := overviewIn(t, env, fixtures.GothamID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Automations{Total: 3, Active: 1}, duff.Automations)
+	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0, RunsActive: 1, RunsCompleted: 3}, gotham.Automations,
+		"a run that reached its goal, exited or failed is not counted")
 }
 
 func TestAnEmptyCohortHasZeroRates(t *testing.T) {

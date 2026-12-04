@@ -2,16 +2,15 @@ package userdeletion_test
 
 import (
 	"context"
-	"sync"
 	"sync/atomic"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -90,32 +89,37 @@ func TestDeleteRefusesAWrongCode(t *testing.T) {
 }
 
 // Two co-Owners deleting themselves at the same moment serialize on the Workspace's Owner
-// rows (ADR 0050): exactly one is deleted, the other is refused as the last Owner.
+// rows (ADR 0050): both wait behind a transaction that holds those rows, and once it lets go
+// the first deletion goes through and the second, reading its outcome, is refused as the last Owner.
 func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	client := env.DB
+	ctx := t.Context()
+	initech := env.DB.Scoped(fixtures.InitechID)
 	// Both prove a password, so no deletion link is checked.
 	deletion := testhelper.Module[*userdeletion.UseCase](env)
-
-	owners := []userdeletion.Request{
-		{UserID: fixtures.InitechOwnerOlgaID, Email: fixtures.InitechOwnerOlgaEmail, Password: fixtures.InitechOwnerOlgaPassword},
-		{UserID: fixtures.InitechCoOwnerOwenID, Email: fixtures.InitechCoOwnerOwenEmail, Password: fixtures.InitechCoOwnerOwenPassword},
+	deleteSelf := func(req userdeletion.Request) func() error {
+		return func() error { return deletion.Delete(ctx, req) }
 	}
-	errs := make([]error, len(owners))
-	var wg sync.WaitGroup
-	for i, req := range owners {
-		wg.Go(func() { errs[i] = deletion.Delete(t.Context(), req) })
-	}
-	wg.Wait()
 
-	outcomes := lo.Map(errs, func(err error, _ int) bool { return err != nil })
-	require.ElementsMatch(t, []bool{true, false}, outcomes, "one deletion is refused, the other goes through")
-	refused, at, _ := lo.FindIndexOf(errs, func(err error) bool { return err != nil })
-	require.ErrorIs(t, refused, users.ErrSoleOwner)
+	release := env.HoldOpen(t, initech, func(ts *ent.Scoped, _ events.Publisher) error {
+		_, err := ts.Membership().Query().Where(memberships.OwnerRole()).ForUpdate().IDs(ctx)
+		return err
+	})
+	errs := env.QueueBehind(t, release,
+		testhelper.Writer{Name: "olga", Run: deleteSelf(userdeletion.Request{
+			UserID: fixtures.InitechOwnerOlgaID, Email: fixtures.InitechOwnerOlgaEmail, Password: fixtures.InitechOwnerOlgaPassword,
+		})},
+		testhelper.Writer{Name: "owen", Run: deleteSelf(userdeletion.Request{
+			UserID: fixtures.InitechCoOwnerOwenID, Email: fixtures.InitechCoOwnerOwenEmail, Password: fixtures.InitechCoOwnerOwenPassword,
+		})},
+	)
+
+	require.NoError(t, errs["olga"])
+	require.ErrorIs(t, errs["owen"], users.ErrSoleOwner)
 	var sole *users.DeletionRefusedError
-	require.ErrorAs(t, refused, &sole)
+	require.ErrorAs(t, errs["owen"], &sole)
 	assert.Equal(t, fixtures.InitechName, sole.Workspaces[0].Name)
-	left, err := client.Scoped(fixtures.InitechID).Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Only(t.Context())
+	left, err := initech.Membership().Query().Where(membership.RoleEQ(membership.RoleOwner)).Only(ctx)
 	require.NoError(t, err, "one owner is left")
-	assert.Equal(t, owners[at].UserID, left.UserID, "the owner whose deletion was refused")
+	assert.Equal(t, int64(fixtures.InitechCoOwnerOwenID), left.UserID, "the owner whose deletion was refused")
 }
