@@ -12,13 +12,14 @@ import (
 // endpoint's health and its write saves the edit with the move's columns, conditional on the health
 // read here. Enable increments the durable generation even when already healthy: it is an explicit
 // reset.
-func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEndpointScopedUpdateOne, id, revision int64, enabled bool) (*ent.WebhookEndpoint, error) {
+func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEndpointScopedUpdateOne, id int64, revision *int64, enabled bool) (*ent.WebhookEndpoint, error) {
 	before, err := withHealth(ctx, ts, id)
 	if err != nil {
 		return nil, err
 	}
-	// Refused here, not retried: a stale revision stays stale (ADR 0119).
-	if before.Revision != revision {
+	// Refused here, not retried: a stale revision stays stale (ADR 0119). None named, the last write
+	// wins (ADR 0205).
+	if revision != nil && before.Revision != *revision {
 		return nil, ErrRevisionChanged
 	}
 	change := HealthChange{Trigger: Disable, At: m.now(), Reason: webhookendpoint.DisabledReasonOwner}

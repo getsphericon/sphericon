@@ -302,7 +302,7 @@ func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	runID, contactID := recoveryRun(t, env)
 
-	_, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID),
+	_, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
 		ExitEvents: &[]eventmatcher.Matcher{{Action: "card_removed"}}, GoalEvent: patch.Clear[eventmatcher.Matcher](),
 	})
 	require.NoError(t, err)
@@ -424,7 +424,7 @@ func TestUpdateAcceptsATriggerOnAStoredExitEventsAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID),
+	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID)),
 		Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: recoveryExit}},
 	})
 
@@ -439,7 +439,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	updated, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID),
+	updated, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
 		ExitEvents: &[]eventmatcher.Matcher{}, GoalEvent: patch.Set(eventmatcher.Matcher{Action: "invoice_paid"}),
 	})
 	require.NoError(t, err)
@@ -451,7 +451,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 	assert.Equal(t, []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "plan_downgraded"}, {Action: systemevent.EmailClicked}}, live.Exits)
 	assert.Equal(t, &eventmatcher.Matcher{Action: recoveryGoal}, live.Goal)
 
-	cleared, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID), GoalEvent: patch.Clear[eventmatcher.Matcher]()})
+	cleared, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)), GoalEvent: patch.Clear[eventmatcher.Matcher]()})
 	require.NoError(t, err)
 	_, draft = automations.LiveAndDraft(cleared)
 	assert.Nil(t, draft.Goal)
@@ -466,14 +466,14 @@ func TestSavingUnchangedExitAndGoalEventsStoresNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	exits := []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "order.closed", Filter: propertyEq(t, "status", "cancelled")}}
 	goal := patch.Set(eventmatcher.Matcher{Action: "order.closed", Filter: propertyEq(t, "status", "paid")})
-	_, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID),
+	_, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
 		ExitEvents: &exits, GoalEvent: goal})
 	require.NoError(t, err)
 	_, err = m.Publish(ctx, s, fixtures.AutomationPaymentRecoveryID, testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID))
 	require.NoError(t, err)
 	published := versionsOf(t, env, fixtures.AutomationPaymentRecoveryID)
 
-	resaved, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID),
+	resaved, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
 		ExitEvents: &exits, GoalEvent: goal})
 	require.NoError(t, err)
 

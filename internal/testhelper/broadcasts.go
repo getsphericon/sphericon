@@ -115,7 +115,7 @@ func SiteEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID
 		tb.Fatalf("read broadcast %d: %v", id, err)
 	}
 	in := &siteapi.SiteUpdateBroadcastInput{
-		Revision: b.Revision, Name: b.Name, Content: siteContentIn(b.Content),
+		Revision: siteapi.NewOptRevision(b.Revision), Name: b.Name, Content: siteContentIn(b.Content),
 		SegmentId: b.SegmentId, IntegrationId: b.IntegrationId,
 	}
 	if edit != nil {

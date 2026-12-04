@@ -95,7 +95,7 @@ func TestATrackingConsentConditionIgnoresTheWorkspacesDefault(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ws, err := acme.Workspace(t.Context())
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), acme, ws.Revision, engagementtracking.DontTrack)
+	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), acme, new(ws.Revision), engagementtracking.DontTrack)
 	require.NoError(t, err)
 
 	denied := c.matching(tracking("email", text("eq", "denied")))

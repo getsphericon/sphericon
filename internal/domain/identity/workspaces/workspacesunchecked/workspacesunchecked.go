@@ -46,7 +46,7 @@ func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bu
 // clearing a stored address is refused while marketing email is armed (ADR 0156), which the Removal
 // check above identity finds, so the use case asks ClearsPostalAddress first.
 type Edit struct {
-	revision      int64
+	revision      *int64
 	name          string
 	postalAddress patch.Field[postaladdress.Address]
 	clears        bool
@@ -54,7 +54,7 @@ type Edit struct {
 
 // EditInput is the edit made on Revision (ADR 0119): the Name, and the PostalAddress, which is kept, set or cleared.
 type EditInput struct {
-	Revision      int64
+	Revision      *int64
 	Name          string
 	PostalAddress patch.Field[postaladdress.Address]
 }

@@ -20,25 +20,25 @@ func TestSiteWorkspaceSettingsOnAStaleRevisionAreRefused(t *testing.T) {
 	for name, change := range map[string]func(c *siteapi.Client, revision siteapi.Revision, first bool) error{
 		"rename": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
 			_, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-				Revision: revision, Name: siteapi.Name(map[bool]string{true: "First", false: "Second"}[first]),
+				Revision: siteapi.NewOptRevision(revision), Name: siteapi.Name(map[bool]string{true: "First", false: "Second"}[first]),
 			}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: ws})
 			return err
 		},
 		"time zone": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
 			_, err := c.SiteWorkspacesSetTimezone(t.Context(), &siteapi.SiteWorkspaceTimezoneInput{
-				Revision: revision, Timezone: siteapi.TimeZoneName(map[bool]string{true: "Europe/Berlin", false: "Asia/Tokyo"}[first]),
+				Revision: siteapi.NewOptRevision(revision), Timezone: siteapi.TimeZoneName(map[bool]string{true: "Europe/Berlin", false: "Asia/Tokyo"}[first]),
 			}, siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: ws})
 			return err
 		},
 		"revenue settings": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
 			_, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &siteapi.SiteUpdateRevenueSettingsInput{
-				Revision: revision, AttributionWindowDays: siteapi.NewOptAttributionWindowDays(siteapi.AttributionWindowDays(map[bool]int32{true: 7, false: 9}[first])),
+				Revision: siteapi.NewOptRevision(revision), AttributionWindowDays: siteapi.NewOptAttributionWindowDays(siteapi.AttributionWindowDays(map[bool]int32{true: 7, false: 9}[first])),
 			}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: ws})
 			return err
 		},
 		"domain join": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
 			_, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{
-				Revision: revision, Enabled: first,
+				Revision: siteapi.NewOptRevision(revision), Enabled: first,
 			}, siteapi.SiteDomainJoinSetParams{WorkspaceId: ws})
 			return err
 		},
@@ -68,7 +68,7 @@ func TestSiteWorkspaceSaveThatChangesNothingKeepsTheRevision(t *testing.T) {
 	require.NoError(t, err)
 
 	saved, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: before.Revision, Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
+		Revision: siteapi.NewOptRevision(before.Revision), Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
@@ -99,7 +99,7 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	assert.Equal(t, before.UpdatedAt, after.UpdatedAt, "the Workspace's row is left as it was")
 	assert.Equal(t, before.Revision, after.Revision)
 	_, err = owner.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{
-		Revision: siteapi.Revision(before.Revision), Timezone: "Europe/Berlin",
+		Revision: siteapi.NewOptRevision(siteapi.Revision(before.Revision)), Timezone: "Europe/Berlin",
 	}, siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }

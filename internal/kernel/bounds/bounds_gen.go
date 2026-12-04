@@ -417,7 +417,7 @@ const (
 )
 
 // RuleTriggerEvents are the Event actions that fire a Rule.
-// From site CreateRuleInput.triggerEvents, site UpdateRuleInput.triggerEvents.
+// From site CreateRuleInput.triggerEvents, external UpdateRuleInput.triggerEvents, site SiteUpdateRuleInput.triggerEvents.
 const (
 	RuleTriggerEventsMinItems = 1
 )

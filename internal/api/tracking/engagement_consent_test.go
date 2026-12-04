@@ -44,7 +44,7 @@ func setGlobexDefault(t *testing.T, env *testhelper.TestEnv, d siteapi.Engagemen
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	_, err := jane.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.GlobexID)), EngagementTrackingDefault: d,
+		Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.GlobexID))), EngagementTrackingDefault: d,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 }
@@ -55,7 +55,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(siteapi.EntityId(fixtures.IntegrationGlobexInboxID)))), IsDefault: siteapi.NewOptBool(true)},
+	_, err := jane.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.IntegrationRevision(ctx, t, int64(siteapi.EntityId(fixtures.IntegrationGlobexInboxID))))), IsDefault: siteapi.NewOptBool(true)},
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.IntegrationGlobexInboxID)})
 	require.NoError(t, err)
 	_, err = jane.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, jane, fixtures.GlobexID, fixtures.BroadcastGlobexID, func(in *siteapi.SiteUpdateBroadcastInput) {

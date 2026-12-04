@@ -22,7 +22,7 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id))),
+	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))),
 		Steps: testhelper.SitePathEdit(
 			siteEmailStepVia(siteapi.OptNilEntityId{}),
 			siteEmailStepVia(siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeSesID))),

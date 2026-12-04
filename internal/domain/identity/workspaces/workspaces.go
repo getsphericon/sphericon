@@ -100,7 +100,7 @@ func PostalAddress(ws *ent.Workspace) *postaladdress.Address {
 // SetAuditRetention sets (or, with nil, clears) the number of days the Audit log is
 // kept (the EE advanced-retention window, ADR 0014). A number of days outside the contract's
 // bounds (bounds.RetentionDays) is refused. It is an edit made on revision, as every edit of its settings is (ADR 0119).
-func (m *Module) SetAuditRetention(ctx context.Context, s *ent.Scoped, revision int64, days *int) (*ent.Workspace, error) {
+func (m *Module) SetAuditRetention(ctx context.Context, s *ent.Scoped, revision *int64, days *int) (*ent.Workspace, error) {
 	if days != nil {
 		if err := validation.Range(fieldname.RetentionDays, *days, bounds.RetentionDaysMin, bounds.RetentionDaysMax); err != nil {
 			return nil, err
@@ -118,7 +118,7 @@ func (m *Module) SetAuditRetention(ctx context.Context, s *ent.Scoped, revision 
 // SetTimezone sets the Workspace time zone (ADR 0057). A name the zone database does not know is
 // refused with ErrUnknownZone. It is an edit made on revision, as
 // every edit of its settings is (ADR 0119).
-func (m *Module) SetTimezone(ctx context.Context, s *ent.Scoped, revision int64, name string) (*ent.Workspace, error) {
+func (m *Module) SetTimezone(ctx context.Context, s *ent.Scoped, revision *int64, name string) (*ent.Workspace, error) {
 	if err := CheckZone(name); err != nil {
 		return nil, err
 	}
@@ -129,7 +129,7 @@ func (m *Module) SetTimezone(ctx context.Context, s *ent.Scoped, revision int64,
 // Destination with no Engagement tracking consent recorded is tracked. A value outside the two is
 // refused with ErrEngagementTrackingDefault. It is an edit made on revision, as every edit of its
 // settings is (ADR 0119); setting the value it has writes nothing.
-func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, revision int64, d workspace.EngagementTrackingDefault) (*ent.Workspace, error) {
+func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped, revision *int64, d workspace.EngagementTrackingDefault) (*ent.Workspace, error) {
 	if workspace.EngagementTrackingDefaultValidator(d) != nil {
 		return nil, ErrEngagementTrackingDefault
 	}
@@ -148,7 +148,7 @@ type SetLinkIdentityInput struct {
 // that is not a domain name is refused with ErrLinkIdentityHost, and the switch on with no host with
 // ErrLinkIdentityHostRequired. It is an edit made on revision, as every edit of its settings is (ADR
 // 0119).
-func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision int64, in SetLinkIdentityInput) (*ent.Workspace, error) {
+func (m *Module) SetLinkIdentity(ctx context.Context, s *ent.Scoped, revision *int64, in SetLinkIdentityInput) (*ent.Workspace, error) {
 	hosts, err := linkIdentityHosts(in.Hosts)
 	if err != nil {
 		return nil, err
@@ -212,7 +212,7 @@ func CheckZone(name string) error {
 // SetRevenueSettingsInput is the change of the Reporting currency and the Attribution window made
 // on Revision (ADR 0119): a nil field stays as it is.
 type SetRevenueSettingsInput struct {
-	Revision              int64
+	Revision              *int64
 	ReportingCurrency     *string
 	AttributionWindowDays *int
 }
@@ -292,7 +292,7 @@ func (m *Module) MarkSetupComplete(ctx context.Context, s *ent.Scoped) (time.Tim
 }
 
 // SetSecondFactorRequirementInput is the switch of the Two-factor requirement: Required on or off,
-// made on Revision (ADR 0119), which lifting it may leave nil.
+// made on Revision (ADR 0119), which lifting it, or a console's switch (ADR 0205), may leave nil.
 type SetSecondFactorRequirementInput struct {
 	Revision *int64
 	Required bool
@@ -306,7 +306,7 @@ type SetSecondFactorRequirementInput struct {
 // factor (ADR 0105). Switching it on is an edit made on in.Revision,
 // as every edit of its settings is (ADR 0119); lifting it names none (nil): it is the one operation a member withheld by the
 // requirement may still perform, and it takes away a demand rather than writing over anything an
-// editor shows.
+// editor shows. A console's switch may name none too, and the last write wins (ADR 0205).
 func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, in SetSecondFactorRequirementInput) (*ent.Workspace, error) {
 	now := m.now()
 	var updated *ent.Workspace
@@ -315,10 +315,7 @@ func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, 
 		if err != nil {
 			return err
 		}
-		upd := ts.UpdateWorkspace()
-		if in.Revision != nil {
-			upd = edit(ts, *in.Revision)
-		}
+		upd := edit(ts, in.Revision)
 		switch {
 		case !in.Required:
 			upd.ClearSecondFactorRequiredAt()
@@ -344,8 +341,9 @@ var ErrRevisionChanged = validation.Conflict("workspaces: workspace changed sinc
 
 // edit is the edit of the Workspace of s made on revision (ADR 0119), through the scope's tenant
 // edit: it writes nothing when nothing changes, and is refused with ErrRevisionChanged when the
-// Workspace has moved past revision.
-func edit(s *ent.Scoped, revision int64) *ent.WorkspaceScopedUpdateOne {
+// Workspace has moved past revision. A nil revision names none, and the last write wins (a
+// console's write, ADR 0205).
+func edit(s *ent.Scoped, revision *int64) *ent.WorkspaceScopedUpdateOne {
 	return s.EditWorkspaceAt(revision).Refusing(ErrNotFound, ErrRevisionChanged)
 }
 
@@ -392,6 +390,6 @@ func Deleted() predicate.Workspace { return workspace.DiscardedAtNotNil() }
 // SetDomainJoin switches the scoped Workspace's domain join on or off (ADR 0051). Switching
 // it on adds nobody: only an address proven afterwards joins. It
 // is an edit made on revision, as every edit of its settings is (ADR 0119).
-func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision int64, enabled bool) (*ent.Workspace, error) {
+func (m *Module) SetDomainJoin(ctx context.Context, s *ent.Scoped, revision *int64, enabled bool) (*ent.Workspace, error) {
 	return edit(s, revision).SetDomainJoinEnabled(enabled).Save(ctx)
 }

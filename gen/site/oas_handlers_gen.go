@@ -7972,7 +7972,7 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = *SiteRevisionInput
 			Params   = SiteAutomationsRevertParams
 			Response = *SiteAutomationResource
 		)
@@ -8841,7 +8841,7 @@ func (s *Server) handleSiteAutomationsUpdateRequest(args [2]string, argsEscaped 
 		}
 
 		type (
-			Request  = *UpdateAutomationInput
+			Request  = *SiteUpdateAutomationInput
 			Params   = SiteAutomationsUpdateParams
 			Response = *SiteAutomationResource
 		)
@@ -18324,7 +18324,7 @@ func (s *Server) handleSiteCustomFieldsUpdateRequest(args [2]string, argsEscaped
 		}
 
 		type (
-			Request  = *UpdateCustomFieldInput
+			Request  = *SiteUpdateCustomFieldInput
 			Params   = SiteCustomFieldsUpdateParams
 			Response = *SiteCustomFieldResource
 		)
@@ -22972,7 +22972,7 @@ func (s *Server) handleSiteIntegrationsUpdateRequest(args [2]string, argsEscaped
 		}
 
 		type (
-			Request  = *UpdateIntegrationInput
+			Request  = *SiteUpdateIntegrationInput
 			Params   = SiteIntegrationsUpdateParams
 			Response = *SiteIntegrationResource
 		)
@@ -32879,7 +32879,7 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = *SiteRevisionInput
 			Params   = SiteRulesRevertParams
 			Response = *SiteRuleResource
 		)
@@ -33315,7 +33315,7 @@ func (s *Server) handleSiteRulesUpdateRequest(args [2]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *UpdateRuleInput
+			Request  = *SiteUpdateRuleInput
 			Params   = SiteRulesUpdateParams
 			Response = *SiteRuleResource
 		)
@@ -36214,7 +36214,7 @@ func (s *Server) handleSiteSegmentsUpdateRequest(args [2]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *UpdateSegmentInput
+			Request  = *SiteUpdateSegmentInput
 			Params   = SiteSegmentsUpdateParams
 			Response = *SiteSegmentResource
 		)
@@ -41810,7 +41810,7 @@ func (s *Server) handleSiteTemplatesUpdateRequest(args [2]string, argsEscaped bo
 		}
 
 		type (
-			Request  = *UpdateTemplateInput
+			Request  = *SiteUpdateTemplateInput
 			Params   = SiteTemplatesUpdateParams
 			Response = *SiteEmailTemplateResource
 		)
@@ -46472,7 +46472,7 @@ func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *UpdateWebhookInput
+			Request  = *SiteUpdateWebhookInput
 			Params   = SiteWebhooksUpdateParams
 			Response = *SiteWebhookEndpointResource
 		)
@@ -49586,7 +49586,7 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = *SiteRevisionInput
 			Params   = SiteWorkspacesRequireSecondFactorParams
 			Response = *SiteWorkspaceResource
 		)

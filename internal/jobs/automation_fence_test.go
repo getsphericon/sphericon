@@ -214,7 +214,7 @@ func TestExitDuringAnHTTPStepWaitsForTheCall(t *testing.T) {
 	}}, automationstep.New(automationstep.Wait{Seconds: 3600}))
 	bus := e.bus(t)
 	mod := testhelper.Module[*automations.Module](e.env)
-	_, err := mod.Update(ctx, e.scoped, fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID), Steps: &steps})
+	_, err := mod.Update(ctx, e.scoped, fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID)), Steps: &steps})
 	require.NoError(t, err)
 	// The edit is a draft until it is published (ADR 0065); the Enrollment begins on the live one.
 	_, err = mod.Publish(ctx, e.scoped, fixtures.AutomationNotifySlackID, testhelper.AutomationRevisionIn(ctx, t, e.scoped, fixtures.AutomationNotifySlackID))

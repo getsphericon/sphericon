@@ -28,7 +28,7 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 	require.NoError(t, err)
 	tmplID := created.ID
 
-	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: created.Revision, Subject: siteapi.NewOptString("Hello")},
+	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Revision: siteapi.NewOptRevision(created.Revision), Subject: siteapi.NewOptString("Hello")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})
 	require.NoError(t, err)
 	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})

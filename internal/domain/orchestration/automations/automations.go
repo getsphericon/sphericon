@@ -952,8 +952,9 @@ type CreateInput struct {
 // UpdateInput changes an Automation; nil fields are left alone. The name is the Automation's own;
 // the rest is the definition, written to the draft (ADR 0065).
 type UpdateInput struct {
-	// Revision is the one the edit was made on (ADR 0119).
-	Revision int64
+	// Revision is the one the edit was made on (ADR 0119); nil names none, and the last write wins
+	// (ADR 0205).
+	Revision *int64
 	Name     *string
 	// Trigger replaces the Trigger, its filter with it; nil leaves it alone.
 	Trigger Trigger
@@ -1563,7 +1564,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // Revert drops the draft: the live version is again the Automation's latest. It is refused
 // unless there is a draft above a live version, since a never-published Automation's draft is
 // its whole definition. Revert is authoring. An archived Automation is read-only: ErrArchived.
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
+func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Automation, error) {
 	return m.life.Revert(ctx, s, id, revision)
 }
 

@@ -122,8 +122,8 @@ func (l *Log) Retention(ctx context.Context, s *ent.Scoped) (RetentionWindow, er
 
 // SetRetention sets the scoped Workspace's retention window, or clears it with nil, as the scope's
 // actor, on the Workspace's revision the change was made on: a change is recorded as a
-// `workspace.update` Audit entry.
-func (l *Log) SetRetention(ctx context.Context, s *ent.Scoped, revision int64, days *int) (RetentionWindow, error) {
+// `workspace.update` Audit entry. A nil revision names none (ADR 0205).
+func (l *Log) SetRetention(ctx context.Context, s *ent.Scoped, revision *int64, days *int) (RetentionWindow, error) {
 	if !l.retentionLicensed() {
 		return RetentionWindow{}, ErrRetentionUnlicensed
 	}

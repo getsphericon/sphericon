@@ -49,8 +49,8 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 		siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
 	resent.ID = siteapi.NewOptStepId(first.ID)
-	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: created.Revision, Steps: siteapi.NewOptAutomationPathInput(resent),
+	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Revision: siteapi.NewOptRevision(created.Revision), Steps: siteapi.NewOptAutomationPathInput(resent),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 

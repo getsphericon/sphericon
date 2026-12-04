@@ -4,6 +4,7 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -42,7 +43,7 @@ func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAu
 	return editedAutomation(view)
 }
 
-func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.UpdateAutomationInput, params siteapi.SiteAutomationsUpdateParams) (*siteapi.SiteAutomationResource, error) {
+func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.SiteUpdateAutomationInput, params siteapi.SiteAutomationsUpdateParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -131,9 +132,9 @@ func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi
 }
 
 // SiteAutomationsRevert drops the Automation's draft: the live version is again the latest.
-func (h *Handlers) SiteAutomationsRevert(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteAutomationsRevertParams) (*siteapi.SiteAutomationResource, error) {
+func (h *Handlers) SiteAutomationsRevert(ctx context.Context, req *siteapi.SiteRevisionInput, params siteapi.SiteAutomationsRevertParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
-	a, err := h.automations.Revert(ctx, ws, int64(params.ID), int64(req.Revision))
+	a, err := h.automations.Revert(ctx, ws, int64(params.ID), resources.RevisionIn(req.Revision))
 	if err != nil {
 		return nil, err
 	}

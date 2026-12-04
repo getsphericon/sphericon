@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateWebhookInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateWebhookInput, "revision">;
+}
+
 /** The outcome of one request, including a repeated or test delivery. */
 model SiteWebhookAttempt {
   id: EntityId;
@@ -68,7 +74,7 @@ interface SiteWebhooks
   extends WorkspaceCrud<
       SiteWebhookEndpointResource,
       CreateWebhookInput,
-      UpdateWebhookInput,
+      SiteUpdateWebhookInput,
       #[Permission.webhooksManage],
       #[Permission.webhooksManage],
       #[Permission.webhooksManage]

@@ -80,7 +80,7 @@ func dontTrack(t *testing.T, env *testhelper.TestEnv) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	w, err := s.Workspace(t.Context())
 	require.NoError(t, err)
-	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s, w.Revision, workspace.EngagementTrackingDefaultDontTrack)
+	_, err = testhelper.Module[*workspaces.Module](env).SetEngagementTrackingDefault(t.Context(), s, new(w.Revision), workspace.EngagementTrackingDefaultDontTrack)
 	require.NoError(t, err)
 }
 

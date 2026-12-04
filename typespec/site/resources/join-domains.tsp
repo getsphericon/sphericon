@@ -90,8 +90,7 @@ model SiteDomainJoinResource {
 
 /** Switch domain join on or off */
 model SiteSetDomainJoinInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** Whether to admit Users by Join domain from now on */
   enabled: boolean;

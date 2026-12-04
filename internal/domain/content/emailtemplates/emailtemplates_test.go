@@ -106,12 +106,12 @@ func TestUpdateChangesGivenFieldsOnly(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	got, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Revision: 1, Subject: patch.Set("Changed")})
+	got, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("Changed")})
 	require.NoError(t, err)
 	assert.Equal(t, "Changed", got.Subject)
 	assert.Equal(t, fixtures.TemplateWelcomeName, got.Name)
 
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID, emailtemplates.UpdateInput{Revision: 1, Subject: patch.Set("x")})
+	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("x")})
 	assert.ErrorIs(t, err, emailtemplates.ErrNotFound)
 }
 
@@ -124,9 +124,9 @@ func TestAnUpdateOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	read := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
-	first, err := m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: read.Revision, Subject: patch.Set("First")})
+	first, err := m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: new(read.Revision), Subject: patch.Set("First")})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: read.Revision, Subject: patch.Set("Second")})
+	_, err = m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: new(read.Revision), Subject: patch.Set("Second")})
 
 	require.ErrorIs(t, err, emailtemplates.ErrRevisionChanged)
 	assert.Equal(t, read.Revision+1, first.Revision)
@@ -213,7 +213,7 @@ func TestUpdateOfTheSubjectAloneLintsTheStoredBody(t *testing.T) {
 	created, err := v.Create(ctx, s, emailtemplates.CreateInput{Name: "Warned", Body: new(`<p>Sale</p><img src="https://cdn.acme.co/a.png">`)})
 	require.NoError(t, err)
 
-	saved, err := v.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Revision: created.Template.Revision, Subject: patch.Set("Hello")})
+	saved, err := v.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Revision: new(created.Template.Revision), Subject: patch.Set("Hello")})
 	require.NoError(t, err)
 	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes(saved.Warnings))
 }

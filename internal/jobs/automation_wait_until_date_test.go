@@ -40,7 +40,7 @@ func updateContact(t *testing.T, env *testhelper.TestEnv, contactID int64, in co
 	t.Helper()
 	held, err := env.DB.Contact.Get(t.Context(), contactID)
 	require.NoError(t, err)
-	in.Revision = held.Revision
+	in.Revision = new(held.Revision)
 	_, err = testhelper.Module[*contacts.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactID, in)
 	require.NoError(t, err)
 }

@@ -138,7 +138,7 @@ func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.Aut
 // AutomationsRevert drops the draft and changes nothing that sends, so it is authoring:
 // automations:write.
 func (h *Handlers) AutomationsRevert(ctx context.Context, req *externalapi.RevisionInput, params externalapi.AutomationsRevertParams) (*externalapi.AutomationResource, error) {
-	a, err := h.automations.Revert(ctx, auth.TokenScoped(ctx), int64(params.ID), int64(req.Revision))
+	a, err := h.automations.Revert(ctx, auth.TokenScoped(ctx), int64(params.ID), new(int64(req.Revision)))
 	if err != nil {
 		return nil, err
 	}

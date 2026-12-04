@@ -86,16 +86,16 @@ func TestUpdateOnlyEditsDraftsAndKeepsUnsetFields(t *testing.T) {
 	subject := "New subject"
 
 	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	b, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
+	b, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	require.NoError(t, err)
 	assert.Equal(t, "New subject", *b.Subject)
 	assert.Equal(t, before.Name, b.Name, "unset fields keep the stored value")
 
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
+	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	require.ErrorIs(t, err, broadcasts.ErrNotDraft)
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastDraftID), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
+	_, err = m.Update(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	require.ErrorIs(t, err, broadcasts.ErrNotFound)
-	_, err = m.Update(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
+	_, err = m.Update(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	assert.Error(t, err)
 }
 
@@ -250,12 +250,12 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	seg := int64(fixtures.SegmentProPlanID)
-	_, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID),
+	_, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)),
 		Content: broadcasts.EmailContentPatch{FromName: patch.Set("Acme")}, SegmentID: patch.Set(seg),
 	})
 	require.NoError(t, err)
 
-	b, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID),
+	b, err := m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)),
 		Content: broadcasts.EmailContentPatch{FromName: patch.Clear[string](), Subject: patch.Set("Only the subject")},
 	})
 	require.NoError(t, err)
@@ -264,7 +264,7 @@ func TestUpdatePatchClearsANullAndKeepsAnAbsentField(t *testing.T) {
 	assert.Equal(t, seg, *b.SegmentID)
 
 	// A cleared Segment leaves the audience to be chosen again (ADR 0202).
-	b, err = m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID),
+	b, err = m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)),
 		SegmentID: patch.Clear[int64](),
 	})
 	require.NoError(t, err)
@@ -281,7 +281,7 @@ func TestCreateAndUpdateRefuseABlankName(t *testing.T) {
 		_, err := m.Create(ctx, s, broadcasts.CreateInput{Name: &name})
 		require.ErrorIs(t, err, validation.ErrNameBlank)
 
-		_, err = m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID), Name: patch.Set(name)})
+		_, err = m.Update(ctx, s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastDraftID)), Name: patch.Set(name)})
 		require.ErrorIs(t, err, validation.ErrNameBlank)
 		assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
 	}

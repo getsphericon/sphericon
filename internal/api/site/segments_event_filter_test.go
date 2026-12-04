@@ -139,7 +139,7 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	require.NoError(t, err)
 	plan := fieldByKey(t, c, fixtures.DunderID, "plan")
 
-	_, retypeErr := updateField(c, fixtures.DunderID, plan.ID, &siteapi.UpdateCustomFieldInput{Revision: plan.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
+	_, retypeErr := updateField(c, fixtures.DunderID, plan.ID, &siteapi.SiteUpdateCustomFieldInput{Revision: siteapi.NewOptRevision(plan.Revision), Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
 
 	refused := testhelper.SiteRefusal(t, retypeErr, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))

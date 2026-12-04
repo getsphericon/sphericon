@@ -144,10 +144,10 @@ func TestSiteAnArchivedAutomationIsReadOnly(t *testing.T) {
 	before, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)
 
-	_, edited := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID)))), Name: siteapi.NewOptName("Renamed")},
+	_, edited := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID))))), Name: siteapi.NewOptName("Renamed")},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
 	_, published := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
-	_, reverted := c.SiteAutomationsRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
+	_, reverted := c.SiteAutomationsRevert(ctx, &siteapi.SiteRevisionInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID)))))}, siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
 	_, deactivated := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
 	after, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)

@@ -53,7 +53,7 @@ func TestAnEditWhoseQuotaLookupIsNotFoundIsNotAStaleRevision(t *testing.T) {
 	row := reload(t, s, fixtures.IntegrationAcmeSesID)
 
 	_, err := module.Update(ctx, s, row.ID, integrations.UpdateInput{
-		Revision: row.Revision,
+		Revision: new(row.Revision),
 		Config: patch.Set(integrations.ConfigInput{SES: &integrations.SESConfig{
 			Region: "eu-west-1", AccessKeyID: "AKIA1234", SecretAccessKey: "secret", From: "noreply@acme.test",
 		}}),

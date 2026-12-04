@@ -164,8 +164,9 @@ type CreateInput struct {
 // Trigger events, Condition and Actions write the draft, and the ones left out keep the draft's,
 // else the live version's.
 type UpdateInput struct {
-	// Revision is the one the edit was made on (ADR 0119).
-	Revision      int64
+	// Revision is the one the edit was made on (ADR 0119); nil names none, and the last write wins
+	// (ADR 0205).
+	Revision      *int64
 	Name          *string
 	TriggerEvents *[]string
 	Condition     *conditiontree.Rule
@@ -378,7 +379,7 @@ func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent
 // Revert drops the Rule's draft: its live version is again the latest (ADR 0065). It is
 // authoring, and an audited write of the Rule. A Rule with no draft, or one never published
 // (whose draft is its whole definition), has nothing to revert (ErrNothingToRevert).
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Rule, error) {
+func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Rule, error) {
 	return m.life.Revert(ctx, s, id, revision)
 }
 

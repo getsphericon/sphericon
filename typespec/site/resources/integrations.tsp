@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateIntegrationInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateIntegrationInput, "revision">;
+}
+
 // --- Output config (secrets redacted; never echo passwords/keys) ---
 
 // The input config (carries secrets; write-only) is common/integrations.tsp.
@@ -119,7 +125,7 @@ namespace SiteIntegrations {
   @requiresPermissions(#[Permission.integrationsManage])
   op update(
     ...ResourceParameters<SiteIntegrationResource>,
-    @body body: UpdateIntegrationInput,
+    @body body: SiteUpdateIntegrationInput,
   ): SiteIntegrationResource | Problem;
 
   /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404. Owners and admins only. */

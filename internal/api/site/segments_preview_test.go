@@ -251,7 +251,7 @@ func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{Revision: siteapi.Revision(env.SegmentRevision(ctx, t, fixtures.SegmentActiveID)), Condition: siteapi.NewOptSegmentConditionInput(bad)},
+	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.SegmentRevision(ctx, t, fixtures.SegmentActiveID))), Condition: siteapi.NewOptSegmentConditionInput(bad)},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentActiveID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
@@ -284,12 +284,12 @@ func TestSiteSegmentsUpdateContractRejectsNullCondition(t *testing.T) {
 	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, func(inner ht.Client) ht.Client {
 		return rawBody{inner: inner, body: `{"revision": 1, "condition": null}`}
 	})
-	_, err = raw.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{}, params)
+	_, err = raw.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{}, params)
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.NewOptInt32(http.StatusBadRequest), bad.Status)
 
 	// Absent condition still updates the name and keeps the Condition.
-	updated, err := reader.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{Revision: stored.Revision, Name: siteapi.NewOptName("Renamed")}, params)
+	updated, err := reader.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(stored.Revision), Name: siteapi.NewOptName("Renamed")}, params)
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", updated.Name)
 	assert.Equal(t, stored.Condition, updated.Condition)

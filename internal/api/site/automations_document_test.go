@@ -56,7 +56,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	assert.Empty(t, storedPlain.Doc)
 
 	// Saving another document rebuilds that step's body.
-	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))),
+	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID)))),
 		Steps: testhelper.SitePathEdit(docStep("Hi", testhelper.ParagraphDoc("Second"))),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
@@ -65,7 +65,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsBody(t *testing.T) {
 	assert.NotContains(t, upd.Body, "Hello")
 
 	// A body-only write to the step clears its document.
-	cleared, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))),
+	cleared, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID)))),
 		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Body: siteapi.NewOptString("<p>Plain now</p>")}),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
@@ -132,7 +132,7 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	again := testhelper.SitePath(step)
 	again.ID = siteapi.NewOptStepId(read.ID)
 
-	saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: created.Revision, Steps: siteapi.NewOptAutomationPathInput(again)},
+	saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(created.Revision), Steps: siteapi.NewOptAutomationPathInput(again)},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 
 	require.NoError(t, err)

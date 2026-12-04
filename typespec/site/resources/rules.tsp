@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateRuleInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateRuleInput, "revision">;
+}
+
 /** Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. */
 @resource("rules")
 @segment("rules")
@@ -47,7 +53,7 @@ interface SiteRules
   extends WorkspaceCrud<
       SiteRuleResource,
       CreateRuleInput,
-      UpdateRuleInput,
+      SiteUpdateRuleInput,
       #[],
       #[],
       #[],
@@ -65,9 +71,10 @@ interface SiteRules
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
-  revert(...ResourceParameters<SiteRuleResource>, @body body: RevisionInput):
-    | SiteRuleResource
-    | Problem;
+  revert(
+    ...ResourceParameters<SiteRuleResource>,
+    @body body: SiteRevisionInput,
+  ): SiteRuleResource | Problem;
 
   /**
    * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it

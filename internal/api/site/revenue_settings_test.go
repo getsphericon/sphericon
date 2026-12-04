@@ -29,10 +29,10 @@ func updateRevenueSettings(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdat
 	t.Helper()
 	// A change names the revision it was made on (ADR 0119), so the client reads the settings first;
 	// one that may not read them is refused the change for that, whatever revision it names.
-	in.Revision = 1
+	in.Revision = siteapi.NewOptRevision(siteapi.Revision(1))
 	if read, err := c.SiteWorkspacesGetRevenueSettings(t.Context(),
 		siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceId: fixtures.AcmeID}); err == nil {
-		in.Revision = read.Revision
+		in.Revision = siteapi.NewOptRevision(read.Revision)
 	}
 	return c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &in,
 		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
@@ -115,7 +115,7 @@ func TestAWindowOutsideItsBoundsIsRefused(t *testing.T) {
 	for _, days := range []siteapi.AttributionWindowDays{0, 91} {
 		t.Run(fmt.Sprintf("days=%d", days), func(t *testing.T) {
 			_, err := owner.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-				&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), AttributionWindowDays: siteapi.NewOptAttributionWindowDays(days)},
+				&siteapi.SiteUpdateRevenueSettingsInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))), AttributionWindowDays: siteapi.NewOptAttributionWindowDays(days)},
 				siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: fixtures.AcmeID})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		})

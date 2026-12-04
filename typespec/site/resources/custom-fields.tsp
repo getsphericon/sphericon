@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateCustomFieldInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateCustomFieldInput, "revision">;
+}
+
 /** Custom field definition — a typed, named Contact attribute (ADR 0006). Auto-created
  on first sight from Identify; the catalogue feeds the segment builder. */
 @resource("custom-fields")
@@ -65,6 +71,6 @@ namespace SiteCustomFields {
   @requiresPermissions(#[Permission.customFieldsManage])
   op update(
     ...ResourceParameters<SiteCustomFieldResource>,
-    @body body: UpdateCustomFieldInput,
+    @body body: SiteUpdateCustomFieldInput,
   ): SiteCustomFieldResource | Problem;
 }

@@ -33,8 +33,8 @@ func TestSiteAutomationKeepsAWaitForEventThroughASaveOfWhatWasRead(t *testing.T)
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: created.Revision,
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Revision: siteapi.NewOptRevision(created.Revision),
 		Steps:    siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)

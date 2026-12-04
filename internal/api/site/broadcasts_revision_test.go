@@ -53,7 +53,7 @@ func TestSiteBroadcastWritesOnAStaleRevisionAreRefused(t *testing.T) {
 
 	named := func(name siteapi.Name) *siteapi.SiteUpdateBroadcastInput {
 		return testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
-			in.Revision, in.Name = read, name
+			in.Revision, in.Name = siteapi.NewOptRevision(read), name
 		})
 	}
 	first, err := c.SiteBroadcastsUpdate(ctx, named("First"), update)
@@ -82,7 +82,7 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 	stale := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSentID) + 5)
 
 	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
-		in.Revision, in.Name = stale, "x"
+		in.Revision, in.Name = siteapi.NewOptRevision(stale), "x"
 	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code.Value)

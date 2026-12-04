@@ -96,35 +96,36 @@ type Caller struct {
 // UpdateInput renames the Workspace and, when PostalAddress is set, sets its postal address (null
 // clears it, refused while marketing email is armed).
 type UpdateInput struct {
-	// Revision is the Workspace's revision the edit was made on (ADR 0119).
-	Revision      int64
+	// Revision is the Workspace's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision      *int64
 	Name          string
 	PostalAddress patch.Field[postaladdress.Address]
 }
 
 // SetTimezoneInput is a change of the Workspace time zone: the IANA zone, made on Revision (ADR 0119).
 type SetTimezoneInput struct {
-	Revision int64
+	Revision *int64
 	Zone     string
 }
 
 // SetEngagementTrackingDefaultInput is a change of the Workspace's Engagement tracking default (ADR
 // 0120), made on Revision (ADR 0119).
 type SetEngagementTrackingDefaultInput struct {
-	Revision int64
+	Revision *int64
 	Default  workspace.EngagementTrackingDefault
 }
 
 // SetLinkIdentityInput is a change of the Workspace's Link identity token settings (ADR 0160): the
 // switch and the hostnames of its sites, made on Revision (ADR 0119).
 type SetLinkIdentityInput struct {
-	Revision            int64
+	Revision            *int64
 	LinkIdentityEnabled bool
 	LinkIdentityHosts   []string
 }
 
-// SetSecondFactorRequirementInput switches the Two-factor requirement on (Required) or off. Switching
-// it on is made on Revision (ADR 0119); lifting it names none (nil).
+// SetSecondFactorRequirementInput switches the Two-factor requirement on (Required) or off, made on
+// Revision (ADR 0119); nil names none (ADR 0205).
 type SetSecondFactorRequirementInput struct {
 	Revision *int64
 	Required bool

@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateAutomationInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateAutomationInput, "revision">;
+}
+
 /** Automation resource used by the site UI */
 @resource("automations")
 @segment("automations")
@@ -114,7 +120,7 @@ interface SiteAutomations
   extends WorkspaceCrudArchivable<
       SiteAutomationResource,
       CreateAutomationInput,
-      UpdateAutomationInput,
+      SiteUpdateAutomationInput,
       #[],
       #[],
       SiteAutomationsListFilter
@@ -141,7 +147,7 @@ interface SiteAutomations
   @requiresPermissions(#[])
   revert(
     ...ResourceParameters<SiteAutomationResource>,
-    @body body: RevisionInput,
+    @body body: SiteRevisionInput,
   ): SiteAutomationResource | Problem;
 
   /**

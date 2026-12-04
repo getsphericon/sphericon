@@ -2526,11 +2526,11 @@ export const zSiteAuditRetention = z.object({
 });
 
 /**
- * How long the Audit log is kept; the Enterprise advanced-retention control
+ * A change of how long the Audit log is kept
  */
 export const zSiteAuditRetentionInput = z.strictObject({
   retentionDays: zRetentionDays.nullable(),
-  revision: zRevision
+  revision: zRevision.exactOptional()
 });
 
 /**
@@ -3239,11 +3239,20 @@ export const zSiteRevenueSettingsResource = z.object({
 });
 
 /**
+ * The revision a console write may name (ADR 0205). Omitted, the server compares none and the last
+ * write wins; named, a write made on a revision the resource has moved past is a 409 with code
+ * `revision_changed`, and nothing is written (ADR 0119).
+ */
+export const zSiteRevisionInput = z.strictObject({
+  revision: zRevision.exactOptional()
+});
+
+/**
  * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
  * its values.
  */
 export const zSiteSaveBrandKitInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   accentColor: z.string(),
   textColor: z.string(),
   backgroundColor: z.string(),
@@ -3350,7 +3359,7 @@ export const zSiteAnalyticsOverview = z.object({
  * Turn confirmed opt-in on or off (ADR 0013)
  */
 export const zSiteSetConfirmedOptInInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   enabled: z.boolean()
 });
 
@@ -3358,7 +3367,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
  * Switch domain join on or off
  */
 export const zSiteSetDomainJoinInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   enabled: z.boolean()
 });
 
@@ -3366,7 +3375,7 @@ export const zSiteSetDomainJoinInput = z.strictObject({
  * Set the Engagement tracking default (ADR 0120)
  */
 export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   engagementTrackingDefault: zEngagementTrackingDecision
 });
 
@@ -3374,7 +3383,7 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
  * Set the Link identity token settings (ADR 0160)
  */
 export const zSiteSetLinkIdentityInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   linkIdentityEnabled: z.boolean(),
   linkIdentityHosts: z.array(zLinkIdentityHost).max(25)
 });
@@ -3569,7 +3578,7 @@ export const zSiteUndoEmailChangeInput = z.strictObject({
  * Set up the confirmation email
  */
 export const zSiteUpdateConfirmationEmailInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   fromEmail: zEmailAddress,
   fromName: z.string().exactOptional(),
   subject: z.string().exactOptional(),
@@ -3582,10 +3591,19 @@ export const zSiteUpdateConfirmationEmailInput = z.strictObject({
  * own figures in the report.
  */
 export const zSiteUpdateControlGroupInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   enabled: z.boolean().exactOptional(),
   share: zControlGroupShare.exactOptional(),
   reset: z.boolean().exactOptional()
+});
+
+/**
+ * Request body for updating a custom field from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateCustomFieldInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  name: zName.exactOptional(),
+  type: zCustomFieldType.exactOptional()
 });
 
 /**
@@ -3599,9 +3617,20 @@ export const zSiteUpdateMembershipInput = z.strictObject({
  * Change the revenue settings; a field left out stays as it is
  */
 export const zSiteUpdateRevenueSettingsInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   reportingCurrency: zCurrencyCode.exactOptional(),
   attributionWindowDays: zAttributionWindowDays.exactOptional()
+});
+
+/**
+ * Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateTemplateInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  name: zName.exactOptional(),
+  subject: z.string().exactOptional(),
+  body: z.string().exactOptional(),
+  doc: zEditorDocument.exactOptional()
 });
 
 /**
@@ -3612,10 +3641,20 @@ export const zSiteUpdateTokenInput = z.strictObject({
 });
 
 /**
+ * Request body for updating a webhook from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateWebhookInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  url: z.string().exactOptional(),
+  eventTypes: z.array(z.string()).exactOptional(),
+  enabled: z.boolean().exactOptional()
+});
+
+/**
  * Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.
  */
 export const zSiteUpdateWorkspaceInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   name: zName,
   postalAddress: zPostalAddressInput.nullable().exactOptional()
 });
@@ -4333,7 +4372,7 @@ export const zSiteBroadcastContentInput = z.discriminatedUnion('channel', [
  * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
  */
 export const zSiteUpdateBroadcastInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   name: zName,
   content: zSiteBroadcastContentInput,
   segmentId: zEntityId.nullable(),
@@ -4655,7 +4694,7 @@ export const zSiteCreateContactInput = z.strictObject({
  * them.
  */
 export const zSiteUpdateContactInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   email: z.string().max(320),
   phone: z.string(),
   firstName: z.string(),
@@ -4673,7 +4712,7 @@ export const zSiteUpdateContactInput = z.strictObject({
  * Set the Workspace time zone
  */
 export const zSiteWorkspaceTimezoneInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   timezone: zTimeZoneName
 });
 
@@ -6171,6 +6210,22 @@ export const zCreateIntegrationInput = z.strictObject({
 });
 
 /**
+ * Request body for updating a integration from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateIntegrationInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  name: zName.exactOptional(),
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  config: zIntegrationConfigInput.exactOptional(),
+  preset: z.string().nullable().exactOptional(),
+  params: zJsonObject.exactOptional(),
+  retireSecrets: z.boolean().exactOptional()
+});
+
+/**
  * Request body for updating a draft broadcast: an omitted field keeps its value, null clears it
  */
 export const zUpdateBroadcastInput = z.object({
@@ -6203,7 +6258,7 @@ export const zUpdateContactInput = z.object({
 /**
  * Request body for updating a custom field: its key never changes
  */
-export const zUpdateCustomFieldInput = z.strictObject({
+export const zUpdateCustomFieldInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   type: zCustomFieldType.exactOptional()
@@ -6212,7 +6267,7 @@ export const zUpdateCustomFieldInput = z.strictObject({
 /**
  * Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
  */
-export const zUpdateIntegrationInput = z.strictObject({
+export const zUpdateIntegrationInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
@@ -6228,7 +6283,7 @@ export const zUpdateIntegrationInput = z.strictObject({
 /**
  * Request body for updating a template
  */
-export const zUpdateTemplateInput = z.strictObject({
+export const zUpdateTemplateInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
@@ -6239,7 +6294,7 @@ export const zUpdateTemplateInput = z.strictObject({
 /**
  * Request body for updating a webhook endpoint
  */
-export const zUpdateWebhookInput = z.strictObject({
+export const zUpdateWebhookInput = z.object({
   revision: zRevision,
   url: z.string().exactOptional(),
   eventTypes: z.array(z.string()).exactOptional(),
@@ -6560,7 +6615,7 @@ export const zSendingWindowInput = z.strictObject({
  * Replace the Workspace's sending rules as a whole: a cap or a window left out is removed
  */
 export const zSiteReplaceSendingRulesInput = z.strictObject({
-  revision: zRevision,
+  revision: zRevision.exactOptional(),
   frequencyCaps: z.array(zFrequencyCapInput).max(300),
   sendingWindows: z.array(zSendingWindowInput).max(300)
 });
@@ -7490,6 +7545,38 @@ export const zSiteSegmentResource = z.object({
 });
 
 /**
+ * Request body for updating a automation from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateAutomationInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  name: zName.exactOptional(),
+  trigger: zAutomationTriggerInput.exactOptional(),
+  exitEvents: z.array(zEventMatcherInput).exactOptional(),
+  goalEvent: zEventMatcherInput.nullable().exactOptional(),
+  steps: zAutomationPathInput.exactOptional()
+});
+
+/**
+ * Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateRuleInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  name: zName.exactOptional(),
+  triggerEvents: z.array(z.string()).min(1).exactOptional(),
+  condition: zRuleConditionInput.exactOptional(),
+  actions: z.array(zRuleActionInput).exactOptional()
+});
+
+/**
+ * Request body for updating a segment from the console: the /api body, whose `revision` it may omit (ADR 0205)
+ */
+export const zSiteUpdateSegmentInput = z.strictObject({
+  revision: zRevision.exactOptional(),
+  name: zName.exactOptional(),
+  condition: zSegmentConditionInput.exactOptional()
+});
+
+/**
  * A path of a Split: its share of the Contacts and its Steps
  */
 export const zSplitPath = z.object({
@@ -7618,7 +7705,7 @@ export const zSplitStepInput = z.strictObject({
  * goal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live
  * version's, and only publishing makes the draft live.
  */
-export const zUpdateAutomationInput = z.strictObject({
+export const zUpdateAutomationInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   trigger: zAutomationTriggerInput.exactOptional(),
@@ -7630,7 +7717,7 @@ export const zUpdateAutomationInput = z.strictObject({
 /**
  * Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
  */
-export const zUpdateRuleInput = z.strictObject({
+export const zUpdateRuleInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   triggerEvents: z.array(z.string()).min(1).exactOptional(),
@@ -7641,7 +7728,7 @@ export const zUpdateRuleInput = z.strictObject({
 /**
  * Request body for updating a segment
  */
-export const zUpdateSegmentInput = z.strictObject({
+export const zUpdateSegmentInput = z.object({
   revision: zRevision,
   name: zName.exactOptional(),
   condition: zSegmentConditionInput.exactOptional()
@@ -9595,7 +9682,7 @@ export const zSiteCustomFieldsGetPath = z.object({
  */
 export const zSiteCustomFieldsGetResponse = zSiteCustomFieldResource;
 
-export const zSiteCustomFieldsUpdateBody = zUpdateCustomFieldInput;
+export const zSiteCustomFieldsUpdateBody = zSiteUpdateCustomFieldInput;
 
 export const zSiteCustomFieldsUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -9767,7 +9854,7 @@ export const zSiteIntegrationsGetPath = z.object({
  */
 export const zSiteIntegrationsGetResponse = zSiteIntegrationResource;
 
-export const zSiteIntegrationsUpdateBody = zUpdateIntegrationInput;
+export const zSiteIntegrationsUpdateBody = zSiteUpdateIntegrationInput;
 
 export const zSiteIntegrationsUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -10065,7 +10152,7 @@ export const zSiteWorkspacesLiftSecondFactorRequirementPath = z.object({
  */
 export const zSiteWorkspacesLiftSecondFactorRequirementResponse = zSiteWorkspaceResource;
 
-export const zSiteWorkspacesRequireSecondFactorBody = zRevisionInput;
+export const zSiteWorkspacesRequireSecondFactorBody = zSiteRevisionInput;
 
 export const zSiteWorkspacesRequireSecondFactorPath = z.object({
   workspaceId: zEntityId
@@ -10307,7 +10394,7 @@ export const zSiteTemplatesGetPath = z.object({
  */
 export const zSiteTemplatesGetResponse = zSiteEmailTemplateResource;
 
-export const zSiteTemplatesUpdateBody = zUpdateTemplateInput;
+export const zSiteTemplatesUpdateBody = zSiteUpdateTemplateInput;
 
 export const zSiteTemplatesUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -10485,7 +10572,7 @@ export const zSiteWebhooksGetPath = z.object({
  */
 export const zSiteWebhooksGetResponse = zSiteWebhookEndpointResource;
 
-export const zSiteWebhooksUpdateBody = zUpdateWebhookInput;
+export const zSiteWebhooksUpdateBody = zSiteUpdateWebhookInput;
 
 export const zSiteWebhooksUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -10576,7 +10663,7 @@ export const zSiteAutomationsGetPath = z.object({
  */
 export const zSiteAutomationsGetResponse = zSiteAutomationResource;
 
-export const zSiteAutomationsUpdateBody = zUpdateAutomationInput;
+export const zSiteAutomationsUpdateBody = zSiteUpdateAutomationInput;
 
 export const zSiteAutomationsUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -10620,7 +10707,7 @@ export const zSiteAutomationsPublishPath = z.object({
  */
 export const zSiteAutomationsPublishResponse = zSiteAutomationResource;
 
-export const zSiteAutomationsRevertBody = zRevisionInput;
+export const zSiteAutomationsRevertBody = zSiteRevisionInput;
 
 export const zSiteAutomationsRevertPath = z.object({
   workspaceId: zEntityId,
@@ -10695,7 +10782,7 @@ export const zSiteRulesGetPath = z.object({
  */
 export const zSiteRulesGetResponse = zSiteRuleResource;
 
-export const zSiteRulesUpdateBody = zUpdateRuleInput;
+export const zSiteRulesUpdateBody = zSiteUpdateRuleInput;
 
 export const zSiteRulesUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -10729,7 +10816,7 @@ export const zSiteRulesPublishPath = z.object({
  */
 export const zSiteRulesPublishResponse = zSiteRuleResource;
 
-export const zSiteRulesRevertBody = zRevisionInput;
+export const zSiteRulesRevertBody = zSiteRevisionInput;
 
 export const zSiteRulesRevertPath = z.object({
   workspaceId: zEntityId,
@@ -10795,7 +10882,7 @@ export const zSiteSegmentsGetPath = z.object({
  */
 export const zSiteSegmentsGetResponse = zSiteSegmentResource;
 
-export const zSiteSegmentsUpdateBody = zUpdateSegmentInput;
+export const zSiteSegmentsUpdateBody = zSiteUpdateSegmentInput;
 
 export const zSiteSegmentsUpdatePath = z.object({
   workspaceId: zEntityId,

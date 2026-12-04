@@ -168,7 +168,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	sms := env.ConnectTwilio(t)
 
-	row, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.UpdateIntegrationInput{
+	row, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.SiteUpdateIntegrationInput{
 		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken("rotatedauthtoken")),
 	})
 	require.NoError(t, err)
@@ -183,7 +183,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("the stored secret still reaches Twilio", func(t *testing.T) {
 		service := env.Twilio.AddMessagingService(sms.Account)
 
-		row, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.UpdateIntegrationInput{
+		row, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.SiteUpdateIntegrationInput{
 			Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, "", service)),
 		})
 		require.NoError(t, err)
@@ -197,7 +197,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("a blank secret is not kept for another key", func(t *testing.T) {
 		other := env.Twilio.AddAPIKey(sms.Account)
 
-		_, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.UpdateIntegrationInput{
+		_, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.SiteUpdateIntegrationInput{
 			Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(sms.Account.SID, other.SID, "", testhelper.TwilioNumber)),
 		})
 
@@ -208,7 +208,7 @@ func TestSiteTwilioRotatingTheWebhookSecretLeavesTheSendCredential(t *testing.T)
 	t.Run("a revoked key is refused on update", func(t *testing.T) {
 		env.Twilio.RevokeAPIKey(sms.Key)
 
-		_, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.UpdateIntegrationInput{
+		_, err := updateTelegram(t, c, sms.Integration.ID, &siteapi.SiteUpdateIntegrationInput{
 			Config: siteapi.NewOptIntegrationConfigInput(testhelper.SiteTwilio(sms.Account.SID, sms.Key.SID, sms.Key.Secret, testhelper.TwilioNumber)),
 		})
 

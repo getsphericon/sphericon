@@ -25,9 +25,9 @@ func TestSiteCustomFieldUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	field := fieldByKey(t, c, fixtures.AcmeID, "plan")
 
-	first, err := updateField(c, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("First")})
+	first, err := updateField(c, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Revision: siteapi.NewOptRevision(field.Revision), Name: siteapi.NewOptName("First")})
 	require.NoError(t, err)
-	_, err = updateField(c, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("Second")})
+	_, err = updateField(c, fixtures.AcmeID, field.ID, &siteapi.SiteUpdateCustomFieldInput{Revision: siteapi.NewOptRevision(field.Revision), Name: siteapi.NewOptName("Second")})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
@@ -46,9 +46,9 @@ func TestSiteWebhookUpdateOnAStaleRevisionIsRefused(t *testing.T) {
 	read, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
 	require.NoError(t, err)
 
-	first, err := c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: read.Revision, URL: siteapi.NewOptString("https://hooks.example.com/first")}, params)
+	first, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/first")}, params)
 	require.NoError(t, err)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: read.Revision, URL: siteapi.NewOptString("https://hooks.example.com/second")}, params)
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/second")}, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
@@ -78,12 +78,12 @@ func TestSiteWebhookSaveSurvivesAFailureRecordButNotATurnOff(t *testing.T) {
 	assert.Equal(t, read.Revision, failed.Revision)
 	afterFailure := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 	assert.Equal(t, before.UpdatedAt, afterFailure.UpdatedAt, "the failure leaves the endpoint's row")
-	saved, err := c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: read.Revision, URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
+	saved, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
 	require.NoError(t, err, "a failure record leaves the revision")
 
 	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
 		SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonPersistentFailure).ExecX(ctx)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: saved.Revision, Enabled: siteapi.NewOptBool(true)}, params)
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: siteapi.NewOptRevision(saved.Revision), Enabled: siteapi.NewOptBool(true)}, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
@@ -98,8 +98,8 @@ func TestSiteBrandKitSaveOnAStaleRevisionIsRefused(t *testing.T) {
 	ctx := t.Context()
 	read := getBrandKit(t, c, fixtures.InitechID)
 	first, second := brandKitInput(), brandKitInput()
-	first.Revision, first.AccentColor = read.Revision, "#111111"
-	second.Revision, second.AccentColor = read.Revision, "#222222"
+	first.Revision, first.AccentColor = siteapi.NewOptRevision(read.Revision), "#111111"
+	second.Revision, second.AccentColor = siteapi.NewOptRevision(read.Revision), "#222222"
 
 	saved, err := c.SiteBrandKitSave(ctx, first, siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.InitechID})
 	require.NoError(t, err)
@@ -136,9 +136,9 @@ func TestSiteIntegrationUpdateOnAStaleRevisionIsRefusedButNotOverAQuotaRead(t *t
 	assert.Equal(t, created.Revision, read.Revision)
 	afterRead := env.DB.Integration.GetX(ctx, int64(created.ID))
 	assert.Equal(t, before.UpdatedAt, afterRead.UpdatedAt, "the quota read leaves the Integration's row")
-	first, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: created.Revision, Name: siteapi.NewOptName("First")}, params)
+	first, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(created.Revision), Name: siteapi.NewOptName("First")}, params)
 	require.NoError(t, err, "the quota read leaves the revision the editor loaded")
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: created.Revision, Name: siteapi.NewOptName("Second")}, params)
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(created.Revision), Name: siteapi.NewOptName("Second")}, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
@@ -160,7 +160,7 @@ func TestSiteIntegrationRegeneratedKeyMovesTheRevision(t *testing.T) {
 	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision+1, regenerated.Revision)
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: read.Revision, Name: siteapi.NewOptName("Stale")},
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: siteapi.NewOptRevision(read.Revision), Name: siteapi.NewOptName("Stale")},
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)

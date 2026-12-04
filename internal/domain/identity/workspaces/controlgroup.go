@@ -70,7 +70,7 @@ func (m *Module) ControlGroup(ctx context.Context, s *ent.Scoped) (ControlGroup,
 // SetControlGroupInput is a change of the Control group made on Revision (ADR 0119): a nil field
 // stays as it is, and Reset draws a new group with the share it has.
 type SetControlGroupInput struct {
-	Revision int64
+	Revision *int64
 	Enabled  *bool
 	Share    *int
 	Reset    bool

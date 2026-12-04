@@ -27468,6 +27468,71 @@ func (o OptProblemDetailsFields) Ptr() *ProblemDetailsFields {
 	return &v
 }
 
+// NewOptRevision returns new OptRevision with value set to v.
+func NewOptRevision(v Revision) OptRevision {
+	return OptRevision{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptRevision is optional Revision.
+type OptRevision struct {
+	Value Revision
+	Set   bool
+}
+
+// IsSet returns true if OptRevision was set.
+func (o OptRevision) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptRevision) Reset() {
+	var v Revision
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptRevision) SetTo(v Revision) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptRevision) Get() (v Revision, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptRevision) Or(d Revision) Revision {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptRevisionFromPtr returns new OptRevision with value set to *v.
+//
+// A nil v is not set.
+func NewOptRevisionFromPtr(v *Revision) OptRevision {
+	if v == nil {
+		return OptRevision{}
+	}
+	return NewOptRevision(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptRevision) Ptr() *Revision {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptRuleConditionInput returns new OptRuleConditionInput with value set to v.
 func NewOptRuleConditionInput(v RuleConditionInput) OptRuleConditionInput {
 	return OptRuleConditionInput{
@@ -38270,14 +38335,14 @@ func (s *SiteAuditRetention) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// How long the Audit log is kept; the Enterprise advanced-retention control.
+// A change of how long the Audit log is kept.
 // Ref: #/components/schemas/SiteAuditRetentionInput
 type SiteAuditRetentionInput struct {
 	// Entries older than this many days are pruned; null keeps them forever.
 	RetentionDays NilRetentionDays `json:"retentionDays"`
-	// The Workspace's revision (ADR 0119): what a read answers and a change names, the one it was read
-	// with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 }
 
 // GetRetentionDays returns the value of RetentionDays.
@@ -38286,7 +38351,7 @@ func (s *SiteAuditRetentionInput) GetRetentionDays() NilRetentionDays {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteAuditRetentionInput) GetRevision() Revision {
+func (s *SiteAuditRetentionInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -38296,7 +38361,7 @@ func (s *SiteAuditRetentionInput) SetRetentionDays(val NilRetentionDays) {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteAuditRetentionInput) SetRevision(val Revision) {
+func (s *SiteAuditRetentionInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -47180,8 +47245,9 @@ func (s *SiteRecoveryCodesInput) SetCurrentPassword(val OptString) {
 // Replace the Workspace's sending rules as a whole: a cap or a window left out is removed.
 // Ref: #/components/schemas/SiteReplaceSendingRulesInput
 type SiteReplaceSendingRulesInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// Every Frequency cap, at most one per Channel and country.
 	FrequencyCaps []FrequencyCapInput `json:"frequencyCaps"`
 	// Every Sending window, at most one per Channel and country.
@@ -47189,7 +47255,7 @@ type SiteReplaceSendingRulesInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteReplaceSendingRulesInput) GetRevision() Revision {
+func (s *SiteReplaceSendingRulesInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -47204,7 +47270,7 @@ func (s *SiteReplaceSendingRulesInput) GetSendingWindows() []SendingWindowInput 
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteReplaceSendingRulesInput) SetRevision(val Revision) {
+func (s *SiteReplaceSendingRulesInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -47346,6 +47412,26 @@ func (s *SiteRevenueSettingsResource) SetAttributionWindowDays(val AttributionWi
 
 // SetRevision sets the value of Revision.
 func (s *SiteRevenueSettingsResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// The revision a console write may name (ADR 0205). Omitted, the server compares none and the last
+// write wins; named, a write made on a revision the resource has moved past is a 409 with code
+// `revision_changed`, and nothing is written (ADR 0119).
+// Ref: #/components/schemas/SiteRevisionInput
+type SiteRevisionInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteRevisionInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteRevisionInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -47611,9 +47697,9 @@ func (s *SiteRulesListOK) SetTotalPages(val int32) {
 // values.
 // Ref: #/components/schemas/SiteSaveBrandKitInput
 type SiteSaveBrandKitInput struct {
-	// The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the
-	// first save.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// Brand color of buttons and links, `#rrggbb`.
 	AccentColor string `json:"accentColor"`
 	// Color of text, `#rrggbb`.
@@ -47638,7 +47724,7 @@ type SiteSaveBrandKitInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteSaveBrandKitInput) GetRevision() Revision {
+func (s *SiteSaveBrandKitInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -47693,7 +47779,7 @@ func (s *SiteSaveBrandKitInput) GetFooterText() string {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteSaveBrandKitInput) SetRevision(val Revision) {
+func (s *SiteSaveBrandKitInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -48354,8 +48440,9 @@ func (s *SiteSendingRulesResource) SetRevision(val Revision) {
 // Turn confirmed opt-in on or off (ADR 0013).
 // Ref: #/components/schemas/SiteSetConfirmedOptInInput
 type SiteSetConfirmedOptInInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// On: email reaches an address only once it holds a Confirmation. Turning it on affirms that the
 	// Workspace's current mailable list consented, and records a `grandfathered` Confirmation for every
 	// address mailable now; off keeps every Confirmation.
@@ -48363,7 +48450,7 @@ type SiteSetConfirmedOptInInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteSetConfirmedOptInInput) GetRevision() Revision {
+func (s *SiteSetConfirmedOptInInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -48373,7 +48460,7 @@ func (s *SiteSetConfirmedOptInInput) GetEnabled() bool {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteSetConfirmedOptInInput) SetRevision(val Revision) {
+func (s *SiteSetConfirmedOptInInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -48385,14 +48472,15 @@ func (s *SiteSetConfirmedOptInInput) SetEnabled(val bool) {
 // Switch domain join on or off.
 // Ref: #/components/schemas/SiteSetDomainJoinInput
 type SiteSetDomainJoinInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// Whether to admit Users by Join domain from now on.
 	Enabled bool `json:"enabled"`
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteSetDomainJoinInput) GetRevision() Revision {
+func (s *SiteSetDomainJoinInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -48402,7 +48490,7 @@ func (s *SiteSetDomainJoinInput) GetEnabled() bool {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteSetDomainJoinInput) SetRevision(val Revision) {
+func (s *SiteSetDomainJoinInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -48414,8 +48502,9 @@ func (s *SiteSetDomainJoinInput) SetEnabled(val bool) {
 // Set the Engagement tracking default (ADR 0120).
 // Ref: #/components/schemas/SiteSetEngagementTrackingDefaultInput
 type SiteSetEngagementTrackingDefaultInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only once it
 	// grants its consent. It decides every message rendered from then on, and every open or click recorded
 	// from then on.
@@ -48423,7 +48512,7 @@ type SiteSetEngagementTrackingDefaultInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteSetEngagementTrackingDefaultInput) GetRevision() Revision {
+func (s *SiteSetEngagementTrackingDefaultInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -48433,7 +48522,7 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetEngagementTrackingDefault() E
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteSetEngagementTrackingDefaultInput) SetRevision(val Revision) {
+func (s *SiteSetEngagementTrackingDefaultInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -48445,8 +48534,9 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetEngagementTrackingDefault(val
 // Set the Link identity token settings (ADR 0160).
 // Ref: #/components/schemas/SiteSetLinkIdentityInput
 type SiteSetLinkIdentityInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// On: the click of a tracked link adds the recipient's Link identity token to an `https` destination
 	// on one of `linkIdentityHosts`. It cannot be on with no host listed (422).
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
@@ -48457,7 +48547,7 @@ type SiteSetLinkIdentityInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteSetLinkIdentityInput) GetRevision() Revision {
+func (s *SiteSetLinkIdentityInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -48472,7 +48562,7 @@ func (s *SiteSetLinkIdentityInput) GetLinkIdentityHosts() []LinkIdentityHost {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteSetLinkIdentityInput) SetRevision(val Revision) {
+func (s *SiteSetLinkIdentityInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -50432,12 +50522,92 @@ func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
 }
 
+// Request body for updating a automation from the console: the /api body, whose `revision` it may omit
+// (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateAutomationInput
+type SiteUpdateAutomationInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+	Name     OptName     `json:"name"`
+	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
+	// with it, and omitted keeps it.
+	Trigger OptAutomationTriggerInput `json:"trigger"`
+	// The Event matchers that end an active enrollment early; replaces the list, omitted keeps it.
+	ExitEvents []EventMatcherInput `json:"exitEvents"`
+	// The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted keeps it.
+	GoalEvent OptNilEventMatcherInput `json:"goalEvent"`
+	// The version's Steps: its root path.
+	Steps OptAutomationPathInput `json:"steps"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateAutomationInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateAutomationInput) GetName() OptName {
+	return s.Name
+}
+
+// GetTrigger returns the value of Trigger.
+func (s *SiteUpdateAutomationInput) GetTrigger() OptAutomationTriggerInput {
+	return s.Trigger
+}
+
+// GetExitEvents returns the value of ExitEvents.
+func (s *SiteUpdateAutomationInput) GetExitEvents() []EventMatcherInput {
+	return s.ExitEvents
+}
+
+// GetGoalEvent returns the value of GoalEvent.
+func (s *SiteUpdateAutomationInput) GetGoalEvent() OptNilEventMatcherInput {
+	return s.GoalEvent
+}
+
+// GetSteps returns the value of Steps.
+func (s *SiteUpdateAutomationInput) GetSteps() OptAutomationPathInput {
+	return s.Steps
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateAutomationInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateAutomationInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetTrigger sets the value of Trigger.
+func (s *SiteUpdateAutomationInput) SetTrigger(val OptAutomationTriggerInput) {
+	s.Trigger = val
+}
+
+// SetExitEvents sets the value of ExitEvents.
+func (s *SiteUpdateAutomationInput) SetExitEvents(val []EventMatcherInput) {
+	s.ExitEvents = val
+}
+
+// SetGoalEvent sets the value of GoalEvent.
+func (s *SiteUpdateAutomationInput) SetGoalEvent(val OptNilEventMatcherInput) {
+	s.GoalEvent = val
+}
+
+// SetSteps sets the value of Steps.
+func (s *SiteUpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
+	s.Steps = val
+}
+
 // Request body for updating a draft broadcast: every field its editor writes, as the editor holds them
 // (ADR 0203).
 // Ref: #/components/schemas/SiteUpdateBroadcastInput
 type SiteUpdateBroadcastInput struct {
-	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// What the broadcast says, in the shape of its Channel.
@@ -50454,7 +50624,7 @@ type SiteUpdateBroadcastInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteUpdateBroadcastInput) GetRevision() Revision {
+func (s *SiteUpdateBroadcastInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -50479,7 +50649,7 @@ func (s *SiteUpdateBroadcastInput) GetIntegrationId() NilEntityId {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteUpdateBroadcastInput) SetRevision(val Revision) {
+func (s *SiteUpdateBroadcastInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -50506,8 +50676,9 @@ func (s *SiteUpdateBroadcastInput) SetIntegrationId(val NilEntityId) {
 // Set up the confirmation email.
 // Ref: #/components/schemas/SiteUpdateConfirmationEmailInput
 type SiteUpdateConfirmationEmailInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// The From address: 422 unless its domain is a verified Sending domain of the Workspace.
 	FromEmail EmailAddress `json:"fromEmail"`
 	// The From name, trimmed; omitted or blank, the default.
@@ -50519,7 +50690,7 @@ type SiteUpdateConfirmationEmailInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteUpdateConfirmationEmailInput) GetRevision() Revision {
+func (s *SiteUpdateConfirmationEmailInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -50544,7 +50715,7 @@ func (s *SiteUpdateConfirmationEmailInput) GetIntro() OptString {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteUpdateConfirmationEmailInput) SetRevision(val Revision) {
+func (s *SiteUpdateConfirmationEmailInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -50574,8 +50745,9 @@ func (s *SiteUpdateConfirmationEmailInput) SetIntro(val OptString) {
 // them.
 // Ref: #/components/schemas/SiteUpdateContactInput
 type SiteUpdateContactInput struct {
-	// The contact's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// Email address, an alias key.
 	Email string `json:"email"`
 	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
@@ -50603,7 +50775,7 @@ type SiteUpdateContactInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteUpdateContactInput) GetRevision() Revision {
+func (s *SiteUpdateContactInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -50663,7 +50835,7 @@ func (s *SiteUpdateContactInput) GetTags() []string {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteUpdateContactInput) SetRevision(val Revision) {
+func (s *SiteUpdateContactInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -50727,8 +50899,9 @@ func (s *SiteUpdateContactInput) SetTags(val []string) {
 // figures in the report.
 // Ref: #/components/schemas/SiteUpdateControlGroupInput
 type SiteUpdateControlGroupInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// Turn the Control group on or off.
 	Enabled OptBool `json:"enabled"`
 	// The percentage of the Contacts it holds back: the share to turn the group on with, or a new share of
@@ -50739,7 +50912,7 @@ type SiteUpdateControlGroupInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteUpdateControlGroupInput) GetRevision() Revision {
+func (s *SiteUpdateControlGroupInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -50759,7 +50932,7 @@ func (s *SiteUpdateControlGroupInput) GetReset() OptBool {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteUpdateControlGroupInput) SetRevision(val Revision) {
+func (s *SiteUpdateControlGroupInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -50776,6 +50949,178 @@ func (s *SiteUpdateControlGroupInput) SetShare(val OptControlGroupShare) {
 // SetReset sets the value of Reset.
 func (s *SiteUpdateControlGroupInput) SetReset(val OptBool) {
 	s.Reset = val
+}
+
+// Request body for updating a custom field from the console: the /api body, whose `revision` it may
+// omit (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateCustomFieldInput
+type SiteUpdateCustomFieldInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+	// Display name.
+	Name OptName `json:"name"`
+	// Value type. Stored values are not rewritten: the leaves of the new type read them as they are.
+	Type OptCustomFieldType `json:"type"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateCustomFieldInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateCustomFieldInput) GetName() OptName {
+	return s.Name
+}
+
+// GetType returns the value of Type.
+func (s *SiteUpdateCustomFieldInput) GetType() OptCustomFieldType {
+	return s.Type
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateCustomFieldInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateCustomFieldInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetType sets the value of Type.
+func (s *SiteUpdateCustomFieldInput) SetType(val OptCustomFieldType) {
+	s.Type = val
+}
+
+// Request body for updating a integration from the console: the /api body, whose `revision` it may
+// omit (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateIntegrationInput
+type SiteUpdateIntegrationInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision  OptRevision `json:"revision"`
+	Name      OptName     `json:"name"`
+	Enabled   OptBool     `json:"enabled"`
+	IsDefault OptBool     `json:"isDefault"`
+	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES
+	// Integration with an `endpoint` cannot be left without it.
+	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
+	// to keep. An SES Integration with an `endpoint` cannot be left without it.
+	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
+	Config    OptIntegrationConfigInput `json:"config"`
+	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
+	// secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration
+	// takes the `telegram` or the `twilio` Preset.
+	Preset OptNilString `json:"preset"`
+	// The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value
+	// rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this
+	// way, leaving its send credentials as they are. A Telegram integration takes none.
+	Params OptJsonObject `json:"params"`
+	// Stop accepting the retiring value of every rotating secret.
+	RetireSecrets OptBool `json:"retireSecrets"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateIntegrationInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateIntegrationInput) GetName() OptName {
+	return s.Name
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *SiteUpdateIntegrationInput) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// GetIsDefault returns the value of IsDefault.
+func (s *SiteUpdateIntegrationInput) GetIsDefault() OptBool {
+	return s.IsDefault
+}
+
+// GetMaxPerSecond returns the value of MaxPerSecond.
+func (s *SiteUpdateIntegrationInput) GetMaxPerSecond() OptNilMaxPerSecond {
+	return s.MaxPerSecond
+}
+
+// GetMaxPerDay returns the value of MaxPerDay.
+func (s *SiteUpdateIntegrationInput) GetMaxPerDay() OptNilMaxPerDay {
+	return s.MaxPerDay
+}
+
+// GetConfig returns the value of Config.
+func (s *SiteUpdateIntegrationInput) GetConfig() OptIntegrationConfigInput {
+	return s.Config
+}
+
+// GetPreset returns the value of Preset.
+func (s *SiteUpdateIntegrationInput) GetPreset() OptNilString {
+	return s.Preset
+}
+
+// GetParams returns the value of Params.
+func (s *SiteUpdateIntegrationInput) GetParams() OptJsonObject {
+	return s.Params
+}
+
+// GetRetireSecrets returns the value of RetireSecrets.
+func (s *SiteUpdateIntegrationInput) GetRetireSecrets() OptBool {
+	return s.RetireSecrets
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateIntegrationInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateIntegrationInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *SiteUpdateIntegrationInput) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
+// SetIsDefault sets the value of IsDefault.
+func (s *SiteUpdateIntegrationInput) SetIsDefault(val OptBool) {
+	s.IsDefault = val
+}
+
+// SetMaxPerSecond sets the value of MaxPerSecond.
+func (s *SiteUpdateIntegrationInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
+	s.MaxPerSecond = val
+}
+
+// SetMaxPerDay sets the value of MaxPerDay.
+func (s *SiteUpdateIntegrationInput) SetMaxPerDay(val OptNilMaxPerDay) {
+	s.MaxPerDay = val
+}
+
+// SetConfig sets the value of Config.
+func (s *SiteUpdateIntegrationInput) SetConfig(val OptIntegrationConfigInput) {
+	s.Config = val
+}
+
+// SetPreset sets the value of Preset.
+func (s *SiteUpdateIntegrationInput) SetPreset(val OptNilString) {
+	s.Preset = val
+}
+
+// SetParams sets the value of Params.
+func (s *SiteUpdateIntegrationInput) SetParams(val OptJsonObject) {
+	s.Params = val
+}
+
+// SetRetireSecrets sets the value of RetireSecrets.
+func (s *SiteUpdateIntegrationInput) SetRetireSecrets(val OptBool) {
+	s.RetireSecrets = val
 }
 
 // Update the authenticated user's profile. To change the password, provide both currentPassword and
@@ -50865,8 +51210,9 @@ func (s *SiteUpdateMembershipInput) SetRole(val SiteMembershipRole) {
 // Change the revenue settings; a field left out stays as it is.
 // Ref: #/components/schemas/SiteUpdateRevenueSettingsInput
 type SiteUpdateRevenueSettingsInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// The Reporting currency, an ISO 4217 code.
 	ReportingCurrency OptCurrencyCode `json:"reportingCurrency"`
 	// The Attribution window in whole days.
@@ -50874,7 +51220,7 @@ type SiteUpdateRevenueSettingsInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteUpdateRevenueSettingsInput) GetRevision() Revision {
+func (s *SiteUpdateRevenueSettingsInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -50889,7 +51235,7 @@ func (s *SiteUpdateRevenueSettingsInput) GetAttributionWindowDays() OptAttributi
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteUpdateRevenueSettingsInput) SetRevision(val Revision) {
+func (s *SiteUpdateRevenueSettingsInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -50901,6 +51247,183 @@ func (s *SiteUpdateRevenueSettingsInput) SetReportingCurrency(val OptCurrencyCod
 // SetAttributionWindowDays sets the value of AttributionWindowDays.
 func (s *SiteUpdateRevenueSettingsInput) SetAttributionWindowDays(val OptAttributionWindowDays) {
 	s.AttributionWindowDays = val
+}
+
+// Request body for updating a rule from the console: the /api body, whose `revision` it may omit (ADR
+// 0205).
+// Ref: #/components/schemas/SiteUpdateRuleInput
+type SiteUpdateRuleInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+	Name     OptName     `json:"name"`
+	// The Event actions that make the Rule fire; at least one.
+	TriggerEvents []string              `json:"triggerEvents"`
+	Condition     OptRuleConditionInput `json:"condition"`
+	// The Actions to run, in order.
+	Actions []RuleActionInput `json:"actions"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateRuleInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateRuleInput) GetName() OptName {
+	return s.Name
+}
+
+// GetTriggerEvents returns the value of TriggerEvents.
+func (s *SiteUpdateRuleInput) GetTriggerEvents() []string {
+	return s.TriggerEvents
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteUpdateRuleInput) GetCondition() OptRuleConditionInput {
+	return s.Condition
+}
+
+// GetActions returns the value of Actions.
+func (s *SiteUpdateRuleInput) GetActions() []RuleActionInput {
+	return s.Actions
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateRuleInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateRuleInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetTriggerEvents sets the value of TriggerEvents.
+func (s *SiteUpdateRuleInput) SetTriggerEvents(val []string) {
+	s.TriggerEvents = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteUpdateRuleInput) SetCondition(val OptRuleConditionInput) {
+	s.Condition = val
+}
+
+// SetActions sets the value of Actions.
+func (s *SiteUpdateRuleInput) SetActions(val []RuleActionInput) {
+	s.Actions = val
+}
+
+// Request body for updating a segment from the console: the /api body, whose `revision` it may omit
+// (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateSegmentInput
+type SiteUpdateSegmentInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+	// Segment name.
+	Name OptName `json:"name"`
+	// Segment condition: the tree of tests; an empty group matches all contacts.
+	Condition OptSegmentConditionInput `json:"condition"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateSegmentInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateSegmentInput) GetName() OptName {
+	return s.Name
+}
+
+// GetCondition returns the value of Condition.
+func (s *SiteUpdateSegmentInput) GetCondition() OptSegmentConditionInput {
+	return s.Condition
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateSegmentInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateSegmentInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetCondition sets the value of Condition.
+func (s *SiteUpdateSegmentInput) SetCondition(val OptSegmentConditionInput) {
+	s.Condition = val
+}
+
+// Request body for updating a template from the console: the /api body, whose `revision` it may omit
+// (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateTemplateInput
+type SiteUpdateTemplateInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+	// Template name.
+	Name OptName `json:"name"`
+	// Default subject line.
+	Subject OptString `json:"subject"`
+	// HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
+	Body OptString `json:"body"`
+	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
+	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
+	// a 422 with the reason and nothing is stored.
+	Doc OptEditorDocument `json:"doc"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateTemplateInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateTemplateInput) GetName() OptName {
+	return s.Name
+}
+
+// GetSubject returns the value of Subject.
+func (s *SiteUpdateTemplateInput) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetBody returns the value of Body.
+func (s *SiteUpdateTemplateInput) GetBody() OptString {
+	return s.Body
+}
+
+// GetDoc returns the value of Doc.
+func (s *SiteUpdateTemplateInput) GetDoc() OptEditorDocument {
+	return s.Doc
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateTemplateInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateTemplateInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SiteUpdateTemplateInput) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteUpdateTemplateInput) SetBody(val OptString) {
+	s.Body = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *SiteUpdateTemplateInput) SetDoc(val OptEditorDocument) {
+	s.Doc = val
 }
 
 // Rename an API token.
@@ -50919,12 +51442,69 @@ func (s *SiteUpdateTokenInput) SetName(val Name) {
 	s.Name = val
 }
 
+// Request body for updating a webhook from the console: the /api body, whose `revision` it may omit
+// (ADR 0205).
+// Ref: #/components/schemas/SiteUpdateWebhookInput
+type SiteUpdateWebhookInput struct {
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
+	// Destination URL (absolute http or https).
+	URL OptString `json:"url"`
+	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
+	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+	EventTypes []string `json:"eventTypes"`
+	// Whether the endpoint receives deliveries.
+	Enabled OptBool `json:"enabled"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateWebhookInput) GetRevision() OptRevision {
+	return s.Revision
+}
+
+// GetURL returns the value of URL.
+func (s *SiteUpdateWebhookInput) GetURL() OptString {
+	return s.URL
+}
+
+// GetEventTypes returns the value of EventTypes.
+func (s *SiteUpdateWebhookInput) GetEventTypes() []string {
+	return s.EventTypes
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *SiteUpdateWebhookInput) GetEnabled() OptBool {
+	return s.Enabled
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateWebhookInput) SetRevision(val OptRevision) {
+	s.Revision = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteUpdateWebhookInput) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetEventTypes sets the value of EventTypes.
+func (s *SiteUpdateWebhookInput) SetEventTypes(val []string) {
+	s.EventTypes = val
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *SiteUpdateWebhookInput) SetEnabled(val OptBool) {
+	s.Enabled = val
+}
+
 // Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM
 // postal address can change.
 // Ref: #/components/schemas/SiteUpdateWorkspaceInput
 type SiteUpdateWorkspaceInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// New display name.
 	Name Name `json:"name"`
 	// Omit to keep the address, send null to clear it, or replace its fields. Clearing an address while
@@ -50933,7 +51513,7 @@ type SiteUpdateWorkspaceInput struct {
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteUpdateWorkspaceInput) GetRevision() Revision {
+func (s *SiteUpdateWorkspaceInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -50948,7 +51528,7 @@ func (s *SiteUpdateWorkspaceInput) GetPostalAddress() OptNilPostalAddressInput {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteUpdateWorkspaceInput) SetRevision(val Revision) {
+func (s *SiteUpdateWorkspaceInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -51937,14 +52517,15 @@ func (s *SiteWorkspaceResource) SetRevision(val Revision) {
 // Set the Workspace time zone.
 // Ref: #/components/schemas/SiteWorkspaceTimezoneInput
 type SiteWorkspaceTimezoneInput struct {
-	// The Workspace's `revision` the change was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
+	// The resource's `revision` the write was made on: the one it was read with. Omitted, the write is
+	// made on whatever the resource holds.
+	Revision OptRevision `json:"revision"`
 	// An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid.
 	Timezone TimeZoneName `json:"timezone"`
 }
 
 // GetRevision returns the value of Revision.
-func (s *SiteWorkspaceTimezoneInput) GetRevision() Revision {
+func (s *SiteWorkspaceTimezoneInput) GetRevision() OptRevision {
 	return s.Revision
 }
 
@@ -51954,7 +52535,7 @@ func (s *SiteWorkspaceTimezoneInput) GetTimezone() TimeZoneName {
 }
 
 // SetRevision sets the value of Revision.
-func (s *SiteWorkspaceTimezoneInput) SetRevision(val Revision) {
+func (s *SiteWorkspaceTimezoneInput) SetRevision(val OptRevision) {
 	s.Revision = val
 }
 
@@ -56238,480 +56819,6 @@ func (s *TwilioConfigKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Request body for updating an automation. The name changes at once; the trigger, exit and goal events
-// and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live version's,
-// and only publishing makes the draft live.
-// Ref: #/components/schemas/UpdateAutomationInput
-type UpdateAutomationInput struct {
-	// The automation's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	Name     OptName  `json:"name"`
-	// What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and Enrollment key
-	// with it, and omitted keeps it.
-	Trigger OptAutomationTriggerInput `json:"trigger"`
-	// The Event matchers that end an active enrollment early; replaces the list, omitted keeps it.
-	ExitEvents []EventMatcherInput `json:"exitEvents"`
-	// The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted keeps it.
-	GoalEvent OptNilEventMatcherInput `json:"goalEvent"`
-	// The version's Steps: its root path.
-	Steps OptAutomationPathInput `json:"steps"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateAutomationInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateAutomationInput) GetName() OptName {
-	return s.Name
-}
-
-// GetTrigger returns the value of Trigger.
-func (s *UpdateAutomationInput) GetTrigger() OptAutomationTriggerInput {
-	return s.Trigger
-}
-
-// GetExitEvents returns the value of ExitEvents.
-func (s *UpdateAutomationInput) GetExitEvents() []EventMatcherInput {
-	return s.ExitEvents
-}
-
-// GetGoalEvent returns the value of GoalEvent.
-func (s *UpdateAutomationInput) GetGoalEvent() OptNilEventMatcherInput {
-	return s.GoalEvent
-}
-
-// GetSteps returns the value of Steps.
-func (s *UpdateAutomationInput) GetSteps() OptAutomationPathInput {
-	return s.Steps
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateAutomationInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateAutomationInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetTrigger sets the value of Trigger.
-func (s *UpdateAutomationInput) SetTrigger(val OptAutomationTriggerInput) {
-	s.Trigger = val
-}
-
-// SetExitEvents sets the value of ExitEvents.
-func (s *UpdateAutomationInput) SetExitEvents(val []EventMatcherInput) {
-	s.ExitEvents = val
-}
-
-// SetGoalEvent sets the value of GoalEvent.
-func (s *UpdateAutomationInput) SetGoalEvent(val OptNilEventMatcherInput) {
-	s.GoalEvent = val
-}
-
-// SetSteps sets the value of Steps.
-func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
-	s.Steps = val
-}
-
-// Request body for updating a custom field: its key never changes.
-// Ref: #/components/schemas/UpdateCustomFieldInput
-type UpdateCustomFieldInput struct {
-	// The custom field's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	// Display name.
-	Name OptName `json:"name"`
-	// Value type. Stored values are not rewritten: the leaves of the new type read them as they are.
-	Type OptCustomFieldType `json:"type"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateCustomFieldInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateCustomFieldInput) GetName() OptName {
-	return s.Name
-}
-
-// GetType returns the value of Type.
-func (s *UpdateCustomFieldInput) GetType() OptCustomFieldType {
-	return s.Type
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateCustomFieldInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateCustomFieldInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetType sets the value of Type.
-func (s *UpdateCustomFieldInput) SetType(val OptCustomFieldType) {
-	s.Type = val
-}
-
-// Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep
-// the stored secret.
-// Ref: #/components/schemas/UpdateIntegrationInput
-type UpdateIntegrationInput struct {
-	// The integration's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision  Revision `json:"revision"`
-	Name      OptName  `json:"name"`
-	Enabled   OptBool  `json:"enabled"`
-	IsDefault OptBool  `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES
-	// Integration with an `endpoint` cannot be left without it.
-	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
-	// to keep. An SES Integration with an `endpoint` cannot be left without it.
-	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
-	Config    OptIntegrationConfigInput `json:"config"`
-	// Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no
-	// secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration
-	// takes the `telegram` or the `twilio` Preset.
-	Preset OptNilString `json:"preset"`
-	// The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value
-	// rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this
-	// way, leaving its send credentials as they are. A Telegram integration takes none.
-	Params OptJsonObject `json:"params"`
-	// Stop accepting the retiring value of every rotating secret.
-	RetireSecrets OptBool `json:"retireSecrets"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateIntegrationInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateIntegrationInput) GetName() OptName {
-	return s.Name
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *UpdateIntegrationInput) GetEnabled() OptBool {
-	return s.Enabled
-}
-
-// GetIsDefault returns the value of IsDefault.
-func (s *UpdateIntegrationInput) GetIsDefault() OptBool {
-	return s.IsDefault
-}
-
-// GetMaxPerSecond returns the value of MaxPerSecond.
-func (s *UpdateIntegrationInput) GetMaxPerSecond() OptNilMaxPerSecond {
-	return s.MaxPerSecond
-}
-
-// GetMaxPerDay returns the value of MaxPerDay.
-func (s *UpdateIntegrationInput) GetMaxPerDay() OptNilMaxPerDay {
-	return s.MaxPerDay
-}
-
-// GetConfig returns the value of Config.
-func (s *UpdateIntegrationInput) GetConfig() OptIntegrationConfigInput {
-	return s.Config
-}
-
-// GetPreset returns the value of Preset.
-func (s *UpdateIntegrationInput) GetPreset() OptNilString {
-	return s.Preset
-}
-
-// GetParams returns the value of Params.
-func (s *UpdateIntegrationInput) GetParams() OptJsonObject {
-	return s.Params
-}
-
-// GetRetireSecrets returns the value of RetireSecrets.
-func (s *UpdateIntegrationInput) GetRetireSecrets() OptBool {
-	return s.RetireSecrets
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateIntegrationInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateIntegrationInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *UpdateIntegrationInput) SetEnabled(val OptBool) {
-	s.Enabled = val
-}
-
-// SetIsDefault sets the value of IsDefault.
-func (s *UpdateIntegrationInput) SetIsDefault(val OptBool) {
-	s.IsDefault = val
-}
-
-// SetMaxPerSecond sets the value of MaxPerSecond.
-func (s *UpdateIntegrationInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
-	s.MaxPerSecond = val
-}
-
-// SetMaxPerDay sets the value of MaxPerDay.
-func (s *UpdateIntegrationInput) SetMaxPerDay(val OptNilMaxPerDay) {
-	s.MaxPerDay = val
-}
-
-// SetConfig sets the value of Config.
-func (s *UpdateIntegrationInput) SetConfig(val OptIntegrationConfigInput) {
-	s.Config = val
-}
-
-// SetPreset sets the value of Preset.
-func (s *UpdateIntegrationInput) SetPreset(val OptNilString) {
-	s.Preset = val
-}
-
-// SetParams sets the value of Params.
-func (s *UpdateIntegrationInput) SetParams(val OptJsonObject) {
-	s.Params = val
-}
-
-// SetRetireSecrets sets the value of RetireSecrets.
-func (s *UpdateIntegrationInput) SetRetireSecrets(val OptBool) {
-	s.RetireSecrets = val
-}
-
-// Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and
-// Actions write the draft, and the ones left out keep the draft's, else the live version's.
-// Ref: #/components/schemas/UpdateRuleInput
-type UpdateRuleInput struct {
-	// The rule's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	Name     OptName  `json:"name"`
-	// The Event actions that make the Rule fire; at least one.
-	TriggerEvents []string              `json:"triggerEvents"`
-	Condition     OptRuleConditionInput `json:"condition"`
-	// The Actions to run, in order.
-	Actions []RuleActionInput `json:"actions"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateRuleInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateRuleInput) GetName() OptName {
-	return s.Name
-}
-
-// GetTriggerEvents returns the value of TriggerEvents.
-func (s *UpdateRuleInput) GetTriggerEvents() []string {
-	return s.TriggerEvents
-}
-
-// GetCondition returns the value of Condition.
-func (s *UpdateRuleInput) GetCondition() OptRuleConditionInput {
-	return s.Condition
-}
-
-// GetActions returns the value of Actions.
-func (s *UpdateRuleInput) GetActions() []RuleActionInput {
-	return s.Actions
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateRuleInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateRuleInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetTriggerEvents sets the value of TriggerEvents.
-func (s *UpdateRuleInput) SetTriggerEvents(val []string) {
-	s.TriggerEvents = val
-}
-
-// SetCondition sets the value of Condition.
-func (s *UpdateRuleInput) SetCondition(val OptRuleConditionInput) {
-	s.Condition = val
-}
-
-// SetActions sets the value of Actions.
-func (s *UpdateRuleInput) SetActions(val []RuleActionInput) {
-	s.Actions = val
-}
-
-// Request body for updating a segment.
-// Ref: #/components/schemas/UpdateSegmentInput
-type UpdateSegmentInput struct {
-	// The segment's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	// Segment name.
-	Name OptName `json:"name"`
-	// Segment condition: the tree of tests; an empty group matches all contacts.
-	Condition OptSegmentConditionInput `json:"condition"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateSegmentInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateSegmentInput) GetName() OptName {
-	return s.Name
-}
-
-// GetCondition returns the value of Condition.
-func (s *UpdateSegmentInput) GetCondition() OptSegmentConditionInput {
-	return s.Condition
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateSegmentInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateSegmentInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetCondition sets the value of Condition.
-func (s *UpdateSegmentInput) SetCondition(val OptSegmentConditionInput) {
-	s.Condition = val
-}
-
-// Request body for updating a template.
-// Ref: #/components/schemas/UpdateTemplateInput
-type UpdateTemplateInput struct {
-	// The template's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	// Template name.
-	Name OptName `json:"name"`
-	// Default subject line.
-	Subject OptString `json:"subject"`
-	// HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
-	Body OptString `json:"body"`
-	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
-	// a 422 with the reason and nothing is stored.
-	Doc OptEditorDocument `json:"doc"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateTemplateInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateTemplateInput) GetName() OptName {
-	return s.Name
-}
-
-// GetSubject returns the value of Subject.
-func (s *UpdateTemplateInput) GetSubject() OptString {
-	return s.Subject
-}
-
-// GetBody returns the value of Body.
-func (s *UpdateTemplateInput) GetBody() OptString {
-	return s.Body
-}
-
-// GetDoc returns the value of Doc.
-func (s *UpdateTemplateInput) GetDoc() OptEditorDocument {
-	return s.Doc
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateTemplateInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateTemplateInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *UpdateTemplateInput) SetSubject(val OptString) {
-	s.Subject = val
-}
-
-// SetBody sets the value of Body.
-func (s *UpdateTemplateInput) SetBody(val OptString) {
-	s.Body = val
-}
-
-// SetDoc sets the value of Doc.
-func (s *UpdateTemplateInput) SetDoc(val OptEditorDocument) {
-	s.Doc = val
-}
-
-// Request body for updating a webhook endpoint.
-// Ref: #/components/schemas/UpdateWebhookInput
-type UpdateWebhookInput struct {
-	// The webhook's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	// Destination URL (absolute http or https).
-	URL OptString `json:"url"`
-	// Event names to receive. An empty filter receives all Workspace Events. `audit.entry`,
-	// `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
-	EventTypes []string `json:"eventTypes"`
-	// Whether the endpoint receives deliveries.
-	Enabled OptBool `json:"enabled"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateWebhookInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetURL returns the value of URL.
-func (s *UpdateWebhookInput) GetURL() OptString {
-	return s.URL
-}
-
-// GetEventTypes returns the value of EventTypes.
-func (s *UpdateWebhookInput) GetEventTypes() []string {
-	return s.EventTypes
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *UpdateWebhookInput) GetEnabled() OptBool {
-	return s.Enabled
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateWebhookInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetURL sets the value of URL.
-func (s *UpdateWebhookInput) SetURL(val OptString) {
-	s.URL = val
-}
-
-// SetEventTypes sets the value of EventTypes.
-func (s *UpdateWebhookInput) SetEventTypes(val []string) {
-	s.EventTypes = val
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *UpdateWebhookInput) SetEnabled(val OptBool) {
-	s.Enabled = val
 }
 
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.

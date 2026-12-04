@@ -91,7 +91,7 @@ func (h *Handlers) SiteWorkspacesAccountLink(ctx context.Context, _ siteapi.Site
 
 // SiteWorkspacesRequireSecondFactor switches the Workspace's Two-factor requirement on (Permission
 // second_factor:manage).
-func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *siteapi.RevisionInput, _ siteapi.SiteWorkspacesRequireSecondFactorParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *siteapi.SiteRevisionInput, _ siteapi.SiteWorkspacesRequireSecondFactorParams) (*siteapi.SiteWorkspaceResource, error) {
 	in := inputs.SecondFactorRequire(req)
 	in.Required = true
 	r, err := h.switchSecondFactorRequirement(ctx, in)

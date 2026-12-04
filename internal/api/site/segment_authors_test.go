@@ -50,7 +50,7 @@ func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id 
 	t.Helper()
 	revision := segmentOf(t, env, id).Revision
 	res, err := env.SiteActor(t, email).SiteSegmentsUpdate(t.Context(),
-		&siteapi.UpdateSegmentInput{Revision: revision, Name: siteapi.NewOptName(siteapi.Name(name))},
+		&siteapi.SiteUpdateSegmentInput{Revision: siteapi.NewOptRevision(revision), Name: siteapi.NewOptName(siteapi.Name(name))},
 		siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return res

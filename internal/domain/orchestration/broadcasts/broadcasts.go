@@ -423,8 +423,9 @@ type CreateInput struct {
 // (ADR 0202), and a cleared IntegrationID is the Channel's default. A nil Content keeps the
 // content; one of another Channel is ErrChannelFixed.
 type UpdateInput struct {
-	// Revision is the Broadcast's revision the edit was made on (ADR 0119).
-	Revision      int64
+	// Revision is the Broadcast's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision      *int64
 	Name          patch.Field[string]
 	Content       ContentPatch
 	SegmentID     patch.Field[int64]
@@ -634,7 +635,8 @@ func (o Order) terms() []broadcast.OrderOption {
 // editable (as its From does); content of another
 // Channel than the Broadcast's is ErrChannelFixed, since a Broadcast is never converted (ADR 0080).
 // The UPDATE also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved
-// past it is ErrRevisionChanged and nothing is written.
+// past it is ErrRevisionChanged and nothing is written. An edit that names none writes over
+// whatever revision the draft is at (ADR 0205).
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) (*ent.Broadcast, error) {
 	name, err := validation.NamePatch(f.Name)
 	if err != nil {
@@ -694,7 +696,7 @@ func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in Set
 		}
 		return nil, err
 	}
-	return m.editDraft(ctx, s, id, editOfDraft(s, id, in.Revision).SetSegmentID(in.SegmentID))
+	return m.editDraft(ctx, s, id, editOfDraft(s, id, &in.Revision).SetSegmentID(in.SegmentID))
 }
 
 // archivable is the statuses a Broadcast is archived in: a draft and a finished one. A scheduled
@@ -786,7 +788,8 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, e
 // a draft its owner may edit, not archived (ADR 0109). One that matches no row is refused in order:
 // the Broadcast is not the Workspace's (ErrNotFound), archived, past draft (ErrNotDraft, whatever its
 // revision: reading it again changes nothing), or a draft someone wrote since (ErrRevisionChanged).
-func editOfDraft(s *ent.Scoped, id, revision int64) *ent.BroadcastScopedUpdateOne {
+// A nil revision names none (ADR 0205).
+func editOfDraft(s *ent.Scoped, id int64, revision *int64) *ent.BroadcastScopedUpdateOne {
 	return s.Broadcast().EditAt(id, revision).Where(broadcast.StatusEQ(broadcast.StatusDraft), broadcast.ArchivedAtIsNil()).
 		Refusing(ErrNotFound, ErrRevisionChanged, refuseArchived, refuseNotDraft)
 }

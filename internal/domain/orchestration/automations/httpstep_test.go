@@ -184,7 +184,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 		Name: "notify",
 		Body: `{"edited":true}`, Headers: []httpspec.Header{{Name: "Authorization"}},
 	}}
-	updated, err := m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(edit))})
+	updated, err := m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, created.ID)), Steps: new(automationstep.Root(edit))})
 	require.NoError(t, err)
 	after := draftSteps(t, updated)[0].(automationstep.HTTP)
 	assert.Equal(t, stored.URL, after.URL, "the stored ciphertext is copied, not re-sealed")
@@ -203,7 +203,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 		Name: "notify",
 		URL:  "https://hooks.zapier.com/a", Body: slackBody, Headers: []httpspec.Header{{Name: "X-Key", Value: "k"}}, ClearSecret: true,
 	}}
-	updated, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(replace))})
+	updated, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, created.ID)), Steps: new(automationstep.Root(replace))})
 	require.NoError(t, err)
 	opened, err = openStored(env.Cipher, draftSteps(t, updated)[0])
 	require.NoError(t, err)
@@ -213,7 +213,7 @@ func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 
 	// A header with no stored value to keep is refused.
 	bad := automationstep.Step{ID: id, Payload: automationstep.HTTP{Name: "notify", Body: slackBody, Headers: []httpspec.Header{{Name: "Nope"}}}}
-	_, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(bad))})
+	_, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, created.ID)), Steps: new(automationstep.Root(bad))})
 	assert.ErrorIs(t, err, automations.ErrInvalidStep)
 }
 
@@ -228,7 +228,7 @@ func TestAnHTTPStepWithAnUnknownIDKeepsNoStoredSecret(t *testing.T) {
 	require.NoError(t, err)
 
 	other := automationstep.Step{ID: automationstep.NewID(), Payload: automationstep.HTTP{Name: "notify", Body: slackBody}}
-	_, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, created.ID), Steps: new(automationstep.Root(other))})
+	_, err = m.Update(ctx, acme, created.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, created.ID)), Steps: new(automationstep.Root(other))})
 
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
 }

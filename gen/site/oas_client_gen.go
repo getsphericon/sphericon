@@ -348,7 +348,7 @@ type Invoker interface {
 	// 409 when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, request *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, request *SiteRevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview invokes SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -377,7 +377,7 @@ type Invoker interface {
 	// archived.
 	//
 	// PUT /workspaces/{workspaceId}/automations/{id}
-	SiteAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
+	SiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
 	// SiteBrandKitGet invokes SiteBrandKit_get operation.
 	//
 	// Read the Brand kit. Every member may read it.
@@ -704,7 +704,7 @@ type Invoker interface {
 	// and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/custom-fields/{id}
-	SiteCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
+	SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDomainJoinGet invokes SiteDomainJoin_get operation.
 	//
 	// Read the domain join switch (owner and admin only).
@@ -858,7 +858,7 @@ type Invoker interface {
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{id}
-	SiteIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
+	SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate invokes SiteInvitations_create operation.
 	//
 	// Invite an email address; the accept link is returned once.
@@ -1215,7 +1215,7 @@ type Invoker interface {
 	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, request *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, request *SiteRevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview invokes SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -1229,7 +1229,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/rules/{id}
-	SiteRulesUpdate(ctx context.Context, request *UpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
+	SiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
 	// SiteSchemaApplyMigrations invokes SiteSchema_applyMigrations operation.
 	//
 	// Run the migrations the database has not run, the button of the error page. Only a development build
@@ -1332,7 +1332,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/segments/{id}
-	SiteSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
+	SiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
 	// SiteSendingDomainsCreate invokes SiteSendingDomains_create operation.
 	//
 	// Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only.
@@ -1502,7 +1502,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/templates/{id}
-	SiteTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
 	// SiteTokensCreate invokes SiteTokens_create operation.
 	//
 	// Create an API token; the full secret is returned once. Owners and admins only.
@@ -1662,7 +1662,7 @@ type Invoker interface {
 	// Update a webhook endpoint. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{id}
-	SiteWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
 	// SiteWorkspacesAccountLink invokes SiteWorkspaces_accountLink operation.
 	//
 	// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
@@ -1775,7 +1775,7 @@ type Invoker interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesRestore invokes SiteWorkspaces_restore operation.
 	//
 	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
@@ -7534,12 +7534,12 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 // 409 when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (c *Client) SiteAutomationsRevert(ctx context.Context, request *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
+func (c *Client) SiteAutomationsRevert(ctx context.Context, request *SiteRevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsRevert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *RevisionInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
+func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *SiteRevisionInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -8151,12 +8151,12 @@ func (c *Client) sendSiteAutomationsUnknownPath(ctx context.Context, request *Br
 // archived.
 //
 // PUT /workspaces/{workspaceId}/automations/{id}
-func (c *Client) SiteAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error) {
+func (c *Client) SiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params SiteAutomationsUpdateParams) (res *SiteAutomationResource, err error) {
+func (c *Client) sendSiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (res *SiteAutomationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -15163,12 +15163,12 @@ func (c *Client) sendSiteCustomFieldsList(ctx context.Context, params SiteCustom
 // and admins only.
 //
 // PUT /workspaces/{workspaceId}/custom-fields/{id}
-func (c *Client) SiteCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error) {
+func (c *Client) SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error) {
 	res, err := c.sendSiteCustomFieldsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (res *SiteCustomFieldResource, err error) {
+func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (res *SiteCustomFieldResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -18517,12 +18517,12 @@ func (c *Client) sendSiteIntegrationsRegenerateKey(ctx context.Context, params S
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/integrations/{id}
-func (c *Client) SiteIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error) {
+func (c *Client) SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error) {
 	res, err := c.sendSiteIntegrationsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (res *SiteIntegrationResource, err error) {
+func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (res *SiteIntegrationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -25239,12 +25239,12 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 // Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (c *Client) SiteRulesRevert(ctx context.Context, request *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesRevert(ctx context.Context, request *SiteRevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesRevert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesRevert(ctx context.Context, request *RevisionInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesRevert(ctx context.Context, request *SiteRevisionInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25558,12 +25558,12 @@ func (c *Client) sendSiteRulesReview(ctx context.Context, params SiteRulesReview
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/rules/{id}
-func (c *Client) SiteRulesUpdate(ctx context.Context, request *UpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesUpdate(ctx context.Context, request *UpdateRuleInput, params SiteRulesUpdateParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -27541,12 +27541,12 @@ func (c *Client) sendSiteSegmentsUnarchive(ctx context.Context, params SiteSegme
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/segments/{id}
-func (c *Client) SiteSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error) {
+func (c *Client) SiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error) {
 	res, err := c.sendSiteSegmentsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SiteSegmentsUpdateParams) (res *SiteSegmentResource, err error) {
+func (c *Client) sendSiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (res *SiteSegmentResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -31768,12 +31768,12 @@ func (c *Client) sendSiteTemplatesList(ctx context.Context, params SiteTemplates
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/templates/{id}
-func (c *Client) SiteTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error) {
+func (c *Client) SiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error) {
 	res, err := c.sendSiteTemplatesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params SiteTemplatesUpdateParams) (res *SiteEmailTemplateResource, err error) {
+func (c *Client) sendSiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (res *SiteEmailTemplateResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -34966,12 +34966,12 @@ func (c *Client) sendSiteWebhooksTest(ctx context.Context, request *TestWebhookI
 // Update a webhook endpoint. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
-func (c *Client) SiteWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error) {
+func (c *Client) SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error) {
 	res, err := c.sendSiteWebhooksUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params SiteWebhooksUpdateParams) (res *SiteWebhookEndpointResource, err error) {
+func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (res *SiteWebhookEndpointResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -36980,12 +36980,12 @@ func (c *Client) sendSiteWorkspacesReplaceSendingRules(ctx context.Context, requ
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
 	res, err := c.sendSiteWorkspacesRequireSecondFactor(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRevisionInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_requireSecondFactor"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

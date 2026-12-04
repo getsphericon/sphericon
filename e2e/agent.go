@@ -28,7 +28,7 @@ func (w *Workspace) SaveBrandKit() {
 	read, err := w.site.SiteBrandKitGet(ctx, siteapi.SiteBrandKitGetParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "read the Brand kit")
 	_, err = w.site.SiteBrandKitSave(ctx, &siteapi.SiteSaveBrandKitInput{
-		Revision:        read.Revision,
+		Revision:        siteapi.NewOptRevision(read.Revision),
 		AccentColor:     "#0a7d5a",
 		TextColor:       "#1d1d1f",
 		BackgroundColor: "#fafafa",

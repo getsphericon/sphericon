@@ -4,6 +4,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a template from the console: the /api body, whose `revision` it may omit (ADR 0205) */
+model SiteUpdateTemplateInput {
+  ...SiteRevisionInput;
+  ...OmitProperties<UpdateTemplateInput, "revision">;
+}
+
 /** Reusable email template used by the site UI */
 @resource("templates")
 @segment("templates")
@@ -52,7 +58,7 @@ interface SiteTemplates
   extends WorkspaceCrud<
       SiteEmailTemplateResource,
       CreateTemplateInput,
-      UpdateTemplateInput,
+      SiteUpdateTemplateInput,
       #[],
       #[],
       #[],

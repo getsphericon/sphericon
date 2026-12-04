@@ -115,8 +115,9 @@ type CreateInput struct {
 // rendered to the body in the same save and stored with it; a Body alone clears the stored
 // document, so the two never disagree. None of the fields can be cleared.
 type UpdateInput struct {
-	// Revision is the Template's revision the edit was made on (ADR 0119).
-	Revision int64
+	// Revision is the Template's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision *int64
 	Name     patch.Field[string]
 	Subject  patch.Field[string]
 	Body     patch.Field[string]

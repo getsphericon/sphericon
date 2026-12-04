@@ -267,7 +267,7 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	automationID := againAutomation(t, env)
 
 	edited, err := m.Update(ctx, s, automationID, automations.UpdateInput{
-		Revision: testhelper.AutomationRevisionIn(ctx, t, s, automationID),
+		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, automationID)),
 		Trigger:  automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
 		Entry:    &automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownSeconds: new(7200)},
 	})

@@ -32,14 +32,14 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	cancelled := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("cancelled"))
 	paid := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("paid"))
 
-	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID))),
+	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID)))),
 		ExitEvents: []siteapi.EventMatcherInput{testhelper.SiteMatcher("payment_failed"), testhelper.SiteMatcher("order.closed", cancelled)},
 		GoalEvent:  siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.closed", paid)),
 	}, params)
 	require.NoError(t, err)
 	noGoal := siteapi.OptNilEventMatcherInput{}
 	noGoal.SetToNull()
-	cleared, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID))), GoalEvent: noGoal}, params)
+	cleared, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Revision: siteapi.NewOptRevision(siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID)))), GoalEvent: noGoal}, params)
 	require.NoError(t, err)
 
 	liveExits := testhelper.JSONOfEach(t, edited.Live.Value.ExitEvents)

@@ -30,7 +30,7 @@ func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateCo
 	t.Helper()
 	read, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err, "every member reads the group")
-	in.Revision = read.Revision
+	in.Revision = siteapi.NewOptRevision(read.Revision)
 	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -145,7 +145,7 @@ func TestTheControlGroupRefusesWhatItCannotDo(t *testing.T) {
 	_, err := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(true)})
 	require.NoError(t, err)
 	_, offAndReset := updateControlGroup(t, owner, siteapi.SiteUpdateControlGroupInput{Enabled: siteapi.NewOptBool(false), Reset: siteapi.NewOptBool(true)})
-	_, stale := owner.SiteWorkspacesUpdateControlGroup(t.Context(), &siteapi.SiteUpdateControlGroupInput{Revision: read.Revision, Enabled: siteapi.NewOptBool(false)},
+	_, stale := owner.SiteWorkspacesUpdateControlGroup(t.Context(), &siteapi.SiteUpdateControlGroupInput{Revision: siteapi.NewOptRevision(read.Revision), Enabled: siteapi.NewOptBool(false)},
 		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 
 	testhelper.SiteRefusal(t, resetOff, http.StatusConflict)

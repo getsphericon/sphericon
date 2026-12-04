@@ -59,8 +59,8 @@ func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	ctx := w.t.Context()
 	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, ID: p.ID})
 	current := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
-	res, err := w.site.SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
-		Revision:      current.Revision,
+	res, err := w.site.SiteRulesUpdate(ctx, &siteapi.SiteUpdateRuleInput{
+		Revision:      siteapi.NewOptRevision(current.Revision),
 		TriggerEvents: []string{p.Rule.TriggerEvent},
 		Condition:     w.ruleCondition(condition),
 		Actions:       ruleActions(p.Rule),

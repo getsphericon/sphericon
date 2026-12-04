@@ -16,7 +16,7 @@ import (
 func setLinkIdentity(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetLinkIdentity(t.Context(),
-		&siteapi.SiteSetLinkIdentityInput{Revision: acmeRevision(t, env), LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
+		&siteapi.SiteSetLinkIdentityInput{Revision: siteapi.NewOptRevision(acmeRevision(t, env)), LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
 		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: fixtures.AcmeID})
 }
 

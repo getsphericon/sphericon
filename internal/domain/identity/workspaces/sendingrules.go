@@ -79,7 +79,7 @@ type OpenHours struct {
 // ReplaceSendingRulesInput is the whole of the Workspace's sending rules, made on Revision (ADR
 // 0119): a cap or a window it leaves out is removed.
 type ReplaceSendingRulesInput struct {
-	Revision       int64
+	Revision       *int64
 	FrequencyCaps  []FrequencyCap
 	SendingWindows []SendingWindow
 }

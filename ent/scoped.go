@@ -18503,7 +18503,11 @@ type BrandKitScopedUpdateOne struct {
 	id    int64
 	where []predicate.BrandKit
 	set   []func(*BrandKitUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*BrandKitMiss) error
@@ -18516,11 +18520,12 @@ func (t *BrandKitScoped) UpdateOneID(id int64) *BrandKitScopedUpdateOne {
 
 // EditAt is the edit of the BrandKit with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *BrandKitMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *BrandKitScoped) EditAt(id, revision int64) *BrandKitScopedUpdateOne {
-	return &BrandKitScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *BrandKitMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *BrandKitScoped) EditAt(id int64, revision *int64) *BrandKitScopedUpdateOne {
+	return &BrandKitScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -18528,9 +18533,14 @@ func (x *BrandKitScopedUpdateOne) get(ctx context.Context, s *Scoped) (*BrandKit
 	return s.BrandKit().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *BrandKitScopedUpdateOne) atRevision(s *Scoped) *BrandKitQuery {
-	return s.c.BrandKit.Query().Where(s.inBrandKit(x.where...)...).Where(brandkit.ID(x.id), brandkit.Revision(*x.at))
+	q := s.c.BrandKit.Query().Where(s.inBrandKit(x.where...)...).Where(brandkit.ID(x.id))
+	if x.at != nil {
+		q.Where(brandkit.Revision(*x.at))
+	}
+	return q
 }
 
 // BrandKitMiss is an edit at a revision (EditAt) that matched no row. Row is the BrandKit as it is
@@ -18824,7 +18834,7 @@ func (x *BrandKitScopedUpdateOne) build(ctx context.Context, s *Scoped) (*BrandK
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *BrandKitScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BrandKit, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inBrandKit(x.where...)
@@ -18835,7 +18845,7 @@ func (x *BrandKitScopedUpdateOne) save(ctx context.Context, verb string, unchang
 			return wrote[BrandKit]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[BrandKit]{}, x.missed(ctx, s)
 		}
 		return wrote[BrandKit]{rows: []*BrandKit{updated}}, err
@@ -20831,7 +20841,11 @@ type BroadcastScopedUpdateOne struct {
 	id    int64
 	where []predicate.Broadcast
 	set   []func(*BroadcastUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*BroadcastMiss) error
@@ -20844,11 +20858,12 @@ func (t *BroadcastScoped) UpdateOneID(id int64) *BroadcastScopedUpdateOne {
 
 // EditAt is the edit of the Broadcast with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *BroadcastMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *BroadcastScoped) EditAt(id, revision int64) *BroadcastScopedUpdateOne {
-	return &BroadcastScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *BroadcastMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *BroadcastScoped) EditAt(id int64, revision *int64) *BroadcastScopedUpdateOne {
+	return &BroadcastScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -20856,9 +20871,14 @@ func (x *BroadcastScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Broadca
 	return s.Broadcast().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *BroadcastScopedUpdateOne) atRevision(s *Scoped) *BroadcastQuery {
-	return s.c.Broadcast.Query().Where(s.inBroadcast(x.where...)...).Where(broadcast.ID(x.id), broadcast.Revision(*x.at))
+	q := s.c.Broadcast.Query().Where(s.inBroadcast(x.where...)...).Where(broadcast.ID(x.id))
+	if x.at != nil {
+		q.Where(broadcast.Revision(*x.at))
+	}
+	return q
 }
 
 // BroadcastMiss is an edit at a revision (EditAt) that matched no row. Row is the Broadcast as it is
@@ -21690,7 +21710,7 @@ func (x *BroadcastScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Broad
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *BroadcastScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Broadcast, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inBroadcast(x.where...)
@@ -21701,7 +21721,7 @@ func (x *BroadcastScopedUpdateOne) save(ctx context.Context, verb string, unchan
 			return wrote[Broadcast]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[Broadcast]{}, x.missed(ctx, s)
 		}
 		return wrote[Broadcast]{rows: []*Broadcast{updated}}, err
@@ -31492,7 +31512,11 @@ type ContactScopedUpdateOne struct {
 	id    int64
 	where []predicate.Contact
 	set   []func(*ContactUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*ContactMiss) error
@@ -31505,11 +31529,12 @@ func (t *ContactScoped) UpdateOneID(id int64) *ContactScopedUpdateOne {
 
 // EditAt is the edit of the Contact with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *ContactMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *ContactScoped) EditAt(id, revision int64) *ContactScopedUpdateOne {
-	return &ContactScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *ContactMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *ContactScoped) EditAt(id int64, revision *int64) *ContactScopedUpdateOne {
+	return &ContactScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -31517,9 +31542,14 @@ func (x *ContactScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Contact, 
 	return s.Contact().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *ContactScopedUpdateOne) atRevision(s *Scoped) *ContactQuery {
-	return s.c.Contact.Query().Where(s.inContact(x.where...)...).Where(contact.ID(x.id), contact.Revision(*x.at))
+	q := s.c.Contact.Query().Where(s.inContact(x.where...)...).Where(contact.ID(x.id))
+	if x.at != nil {
+		q.Where(contact.Revision(*x.at))
+	}
+	return q
 }
 
 // ContactMiss is an edit at a revision (EditAt) that matched no row. Row is the Contact as it is
@@ -32167,7 +32197,7 @@ func (x *ContactScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Contact
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *ContactScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Contact, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inContact(x.where...)
@@ -32178,7 +32208,7 @@ func (x *ContactScopedUpdateOne) save(ctx context.Context, verb string, unchange
 			return wrote[Contact]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[Contact]{}, x.missed(ctx, s)
 		}
 		return wrote[Contact]{rows: []*Contact{updated}}, err
@@ -39770,7 +39800,11 @@ type CustomFieldScopedUpdateOne struct {
 	id    int64
 	where []predicate.CustomField
 	set   []func(*CustomFieldUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*CustomFieldMiss) error
@@ -39783,11 +39817,12 @@ func (t *CustomFieldScoped) UpdateOneID(id int64) *CustomFieldScopedUpdateOne {
 
 // EditAt is the edit of the CustomField with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *CustomFieldMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *CustomFieldScoped) EditAt(id, revision int64) *CustomFieldScopedUpdateOne {
-	return &CustomFieldScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *CustomFieldMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *CustomFieldScoped) EditAt(id int64, revision *int64) *CustomFieldScopedUpdateOne {
+	return &CustomFieldScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -39795,9 +39830,14 @@ func (x *CustomFieldScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Custo
 	return s.CustomField().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *CustomFieldScopedUpdateOne) atRevision(s *Scoped) *CustomFieldQuery {
-	return s.c.CustomField.Query().Where(s.inCustomField(x.where...)...).Where(customfield.ID(x.id), customfield.Revision(*x.at))
+	q := s.c.CustomField.Query().Where(s.inCustomField(x.where...)...).Where(customfield.ID(x.id))
+	if x.at != nil {
+		q.Where(customfield.Revision(*x.at))
+	}
+	return q
 }
 
 // CustomFieldMiss is an edit at a revision (EditAt) that matched no row. Row is the CustomField as it is
@@ -39939,7 +39979,7 @@ func (x *CustomFieldScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Cus
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *CustomFieldScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*CustomField, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inCustomField(x.where...)
@@ -39950,7 +39990,7 @@ func (x *CustomFieldScopedUpdateOne) save(ctx context.Context, verb string, unch
 			return wrote[CustomField]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[CustomField]{}, x.missed(ctx, s)
 		}
 		return wrote[CustomField]{rows: []*CustomField{updated}}, err
@@ -41606,7 +41646,11 @@ type EmailTemplateScopedUpdateOne struct {
 	id    int64
 	where []predicate.EmailTemplate
 	set   []func(*EmailTemplateUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*EmailTemplateMiss) error
@@ -41619,11 +41663,12 @@ func (t *EmailTemplateScoped) UpdateOneID(id int64) *EmailTemplateScopedUpdateOn
 
 // EditAt is the edit of the EmailTemplate with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *EmailTemplateMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *EmailTemplateScoped) EditAt(id, revision int64) *EmailTemplateScopedUpdateOne {
-	return &EmailTemplateScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *EmailTemplateMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *EmailTemplateScoped) EditAt(id int64, revision *int64) *EmailTemplateScopedUpdateOne {
+	return &EmailTemplateScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -41631,9 +41676,14 @@ func (x *EmailTemplateScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Ema
 	return s.EmailTemplate().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *EmailTemplateScopedUpdateOne) atRevision(s *Scoped) *EmailTemplateQuery {
-	return s.c.EmailTemplate.Query().Where(s.inEmailTemplate(x.where...)...).Where(emailtemplate.ID(x.id), emailtemplate.Revision(*x.at))
+	q := s.c.EmailTemplate.Query().Where(s.inEmailTemplate(x.where...)...).Where(emailtemplate.ID(x.id))
+	if x.at != nil {
+		q.Where(emailtemplate.Revision(*x.at))
+	}
+	return q
 }
 
 // EmailTemplateMiss is an edit at a revision (EditAt) that matched no row. Row is the EmailTemplate as it is
@@ -41917,7 +41967,7 @@ func (x *EmailTemplateScopedUpdateOne) build(ctx context.Context, s *Scoped) (*E
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *EmailTemplateScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*EmailTemplate, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inEmailTemplate(x.where...)
@@ -41928,7 +41978,7 @@ func (x *EmailTemplateScopedUpdateOne) save(ctx context.Context, verb string, un
 			return wrote[EmailTemplate]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[EmailTemplate]{}, x.missed(ctx, s)
 		}
 		return wrote[EmailTemplate]{rows: []*EmailTemplate{updated}}, err
@@ -53474,7 +53524,11 @@ type IntegrationScopedUpdateOne struct {
 	id    int64
 	where []predicate.Integration
 	set   []func(*IntegrationUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*IntegrationMiss) error
@@ -53487,11 +53541,12 @@ func (t *IntegrationScoped) UpdateOneID(id int64) *IntegrationScopedUpdateOne {
 
 // EditAt is the edit of the Integration with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *IntegrationMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *IntegrationScoped) EditAt(id, revision int64) *IntegrationScopedUpdateOne {
-	return &IntegrationScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *IntegrationMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *IntegrationScoped) EditAt(id int64, revision *int64) *IntegrationScopedUpdateOne {
+	return &IntegrationScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -53499,9 +53554,14 @@ func (x *IntegrationScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Integ
 	return s.Integration().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *IntegrationScopedUpdateOne) atRevision(s *Scoped) *IntegrationQuery {
-	return s.c.Integration.Query().Where(s.inIntegration(x.where...)...).Where(integration.ID(x.id), integration.Revision(*x.at))
+	q := s.c.Integration.Query().Where(s.inIntegration(x.where...)...).Where(integration.ID(x.id))
+	if x.at != nil {
+		q.Where(integration.Revision(*x.at))
+	}
+	return q
 }
 
 // IntegrationMiss is an edit at a revision (EditAt) that matched no row. Row is the Integration as it is
@@ -54153,7 +54213,7 @@ func (x *IntegrationScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Int
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *IntegrationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Integration, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inIntegration(x.where...)
@@ -54164,7 +54224,7 @@ func (x *IntegrationScopedUpdateOne) save(ctx context.Context, verb string, unch
 			return wrote[Integration]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[Integration]{}, x.missed(ctx, s)
 		}
 		return wrote[Integration]{rows: []*Integration{updated}}, err
@@ -76372,7 +76432,11 @@ type SegmentScopedUpdateOne struct {
 	id    int64
 	where []predicate.Segment
 	set   []func(*SegmentUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*SegmentMiss) error
@@ -76385,11 +76449,12 @@ func (t *SegmentScoped) UpdateOneID(id int64) *SegmentScopedUpdateOne {
 
 // EditAt is the edit of the Segment with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *SegmentMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *SegmentScoped) EditAt(id, revision int64) *SegmentScopedUpdateOne {
-	return &SegmentScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *SegmentMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *SegmentScoped) EditAt(id int64, revision *int64) *SegmentScopedUpdateOne {
+	return &SegmentScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -76397,9 +76462,14 @@ func (x *SegmentScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Segment, 
 	return s.Segment().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *SegmentScopedUpdateOne) atRevision(s *Scoped) *SegmentQuery {
-	return s.c.Segment.Query().Where(s.inSegment(x.where...)...).Where(segment.ID(x.id), segment.Revision(*x.at))
+	q := s.c.Segment.Query().Where(s.inSegment(x.where...)...).Where(segment.ID(x.id))
+	if x.at != nil {
+		q.Where(segment.Revision(*x.at))
+	}
+	return q
 }
 
 // SegmentMiss is an edit at a revision (EditAt) that matched no row. Row is the Segment as it is
@@ -76613,7 +76683,7 @@ func (x *SegmentScopedUpdateOne) build(ctx context.Context, s *Scoped) (*Segment
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *SegmentScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Segment, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inSegment(x.where...)
@@ -76624,7 +76694,7 @@ func (x *SegmentScopedUpdateOne) save(ctx context.Context, verb string, unchange
 			return wrote[Segment]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[Segment]{}, x.missed(ctx, s)
 		}
 		return wrote[Segment]{rows: []*Segment{updated}}, err
@@ -96279,7 +96349,11 @@ type WebhookEndpointScopedUpdateOne struct {
 	id    int64
 	where []predicate.WebhookEndpoint
 	set   []func(*WebhookEndpointUpdateOne)
-	// at is the revision an edit was made on (EditAt), nil for an update by id alone.
+	// edit is whether it is an edit (EditAt): a miss is told as the owner refuses it, and an edit
+	// that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditAt), nil for an edit that names none and for an
+	// update by id alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*WebhookEndpointMiss) error
@@ -96292,11 +96366,12 @@ func (t *WebhookEndpointScoped) UpdateOneID(id int64) *WebhookEndpointScopedUpda
 
 // EditAt is the edit of the WebhookEndpoint with the id made on revision (ADR 0119): it writes only while
 // the row is at that revision and matches the predicates Where adds, and the write moves the
-// revision unless it changes nothing. When it matches no row, Save re-reads the row in the same
-// transaction and returns a *WebhookEndpointMiss carrying it, or none when it is gone, or the owner's
-// refusal of it (Refusing); a row of another Workspace is gone.
-func (t *WebhookEndpointScoped) EditAt(id, revision int64) *WebhookEndpointScopedUpdateOne {
-	return &WebhookEndpointScopedUpdateOne{s: t.s, id: id, at: &revision}
+// revision unless it changes nothing. A nil revision names none: the edit writes over whatever
+// revision the row is at, and the last write wins (a console's write, ADR 0205). When it matches
+// no row, Save re-reads the row in the same transaction and returns a *WebhookEndpointMiss carrying it, or
+// none when it is gone, or the owner's refusal of it (Refusing); a row of another Workspace is gone.
+func (t *WebhookEndpointScoped) EditAt(id int64, revision *int64) *WebhookEndpointScopedUpdateOne {
+	return &WebhookEndpointScopedUpdateOne{s: t.s, id: id, edit: true, at: revision}
 }
 
 // get reads the row of the edit as it is now on the scope s, archived or discarded alike.
@@ -96304,9 +96379,14 @@ func (x *WebhookEndpointScopedUpdateOne) get(ctx context.Context, s *Scoped) (*W
 	return s.WebhookEndpoint().Get(ctx, x.id)
 }
 
-// atRevision is the row of the edit while it is at the revision and matches its predicates.
+// atRevision is the row of the edit while it is at the revision, when the edit names one, and
+// matches its predicates.
 func (x *WebhookEndpointScopedUpdateOne) atRevision(s *Scoped) *WebhookEndpointQuery {
-	return s.c.WebhookEndpoint.Query().Where(s.inWebhookEndpoint(x.where...)...).Where(webhookendpoint.ID(x.id), webhookendpoint.Revision(*x.at))
+	q := s.c.WebhookEndpoint.Query().Where(s.inWebhookEndpoint(x.where...)...).Where(webhookendpoint.ID(x.id))
+	if x.at != nil {
+		q.Where(webhookendpoint.Revision(*x.at))
+	}
+	return q
 }
 
 // WebhookEndpointMiss is an edit at a revision (EditAt) that matched no row. Row is the WebhookEndpoint as it is
@@ -96638,7 +96718,7 @@ func (x *WebhookEndpointScopedUpdateOne) build(ctx context.Context, s *Scoped) (
 
 // save is Save under a verb, doing with an unchanged row what unchanged says.
 func (x *WebhookEndpointScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WebhookEndpoint, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := x.s.inWebhookEndpoint(x.where...)
@@ -96649,7 +96729,7 @@ func (x *WebhookEndpointScopedUpdateOne) save(ctx context.Context, verb string, 
 			return wrote[WebhookEndpoint]{}, err
 		}
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[WebhookEndpoint]{}, x.missed(ctx, s)
 		}
 		return wrote[WebhookEndpoint]{rows: []*WebhookEndpoint{updated}}, err

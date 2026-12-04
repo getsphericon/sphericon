@@ -178,8 +178,7 @@ model PostalAddressInput is OptionalProperties<PostalAddress>;
 
 /** Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change. */
 model SiteUpdateWorkspaceInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** New display name */
   name: Name;
@@ -191,8 +190,7 @@ model SiteUpdateWorkspaceInput {
 
 /** Turn confirmed opt-in on or off (ADR 0013) */
 model SiteSetConfirmedOptInInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
@@ -202,8 +200,7 @@ model SiteSetConfirmedOptInInput {
 
 /** Set the Engagement tracking default (ADR 0120) */
 model SiteSetEngagementTrackingDefaultInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
    * once it grants its consent. It decides every message rendered from then on, and every open or
@@ -213,8 +210,7 @@ model SiteSetEngagementTrackingDefaultInput {
 
 /** Set the Link identity token settings (ADR 0160) */
 model SiteSetLinkIdentityInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** On: the click of a tracked link adds the recipient's Link identity token to an `https`
    * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (422). */
@@ -272,8 +268,7 @@ model SiteConfirmationEmailResource {
 
 /** Set up the confirmation email */
 model SiteUpdateConfirmationEmailInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** The From address: 422 unless its domain is a verified Sending domain of the Workspace */
   fromEmail: EmailAddress;
@@ -322,8 +317,7 @@ model SiteDeletedWorkspaceResource {
 
 /** Set the Workspace time zone */
 model SiteWorkspaceTimezoneInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid */
   timezone: TimeZoneName;
@@ -351,8 +345,7 @@ model SiteRevenueSettingsResource {
 
 /** Change the revenue settings; a field left out stays as it is */
 model SiteUpdateRevenueSettingsInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** The Reporting currency, an ISO 4217 code */
   reportingCurrency?: CurrencyCode;
@@ -383,8 +376,7 @@ model SiteControlGroupResource {
  * turning it off, changing its share or resetting it ends the running one: each period keeps its
  * own figures in the report. */
 model SiteUpdateControlGroupInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** Turn the Control group on or off */
   enabled?: boolean;
@@ -427,8 +419,7 @@ model SendingWindowInput {
 
 /** Replace the Workspace's sending rules as a whole: a cap or a window left out is removed */
 model SiteReplaceSendingRulesInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
+  ...SiteRevisionInput;
 
   /** Every Frequency cap, at most one per Channel and country */
   @maxItems(300)
@@ -585,7 +576,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.secondFactorManage])
   op requireSecondFactor(
     @path workspaceId: EntityId,
-    @body body: RevisionInput,
+    @body body: SiteRevisionInput,
   ): SiteWorkspaceResource | Problem;
 
   /** Switch the Two-factor requirement off (owner and admin only). It is the one operation a

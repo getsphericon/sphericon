@@ -25,7 +25,7 @@ func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) *siteapi
 // replaceSendingRules replaces Acme's sending rules on the revision the Workspace is at.
 func replaceSendingRules(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
 	t.Helper()
-	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
+	in.Revision = siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)))
 	return c.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 }
@@ -201,7 +201,7 @@ func TestAReplacementOnAStaleRevisionIsRefused(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	in := asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 2, 1440)}, []siteapi.SendingWindow{smsDefaultWindow})
 	// A revision other than the Workspace's: the one a form read before a change since.
-	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) + 1)
+	in.Revision = siteapi.NewOptRevision(siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) + 1))
 
 	_, err := owner.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
