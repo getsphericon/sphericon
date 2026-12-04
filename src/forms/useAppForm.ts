@@ -15,6 +15,7 @@ import {
   TagsField,
   TextareaField,
   TextField,
+  TimeField,
 } from './fields.tsx'
 import { fieldContext, formContext } from './formContext.ts'
 
@@ -36,6 +37,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     MultiSelectField,
     TagsField,
     DateField,
+    TimeField,
     NumberField,
     SwitchField,
     CheckboxField,
