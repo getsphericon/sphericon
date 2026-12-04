@@ -1,9 +1,11 @@
-import { Alert, Button, Group, Modal, Stack, Textarea } from '@mantine/core'
+import { Alert, Button, Group, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
 
+import { SaveForm } from '../forms/SaveForm.tsx'
+import { showFieldErrors } from '../forms/showFieldErrors.ts'
+import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffWorkspacesExemptMutation,
   staffWorkspacesSuspendMutation,
@@ -12,14 +14,16 @@ import {
 } from '../generated/staffee/@tanstack/react-query.gen.ts'
 import { zStaffSuspendInput } from '../generated/staffee/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
-import { trimmed, useSchemaForm } from '../resources/schemaForm.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
 
-const suspendSchema = z.object({ reason: trimmed(zStaffSuspendInput.shape.reason) })
-
+// The reason is sent as typed: the server trims it and refuses one left blank.
 function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const form = useSchemaForm(suspendSchema, { reason: '' })
+  const form = useAppForm({
+    defaultValues: { reason: '' },
+    validators: { onChange: zStaffSuspendInput },
+    onSubmit: ({ value }) => save(value),
+  })
   const notifyUnchanged = useChangeNotice(
     t(($) => $.console.workspace.suspend.done),
     t(($) => $.console.workspace.suspend.unchanged),
@@ -27,27 +31,35 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
   const mutation = useResourceMutation({
     mutation: staffWorkspacesSuspendMutation(),
     errorTitle: t(($) => $.console.workspace.suspend.error),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: (change) => {
       notifyUnchanged(change)
       onClose()
     },
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: typeof form.state.values) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
 
   return (
-    <form onSubmit={form.onSubmit((body) => mutation.mutate({ path: { workspaceId }, body }))}>
+    <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <Alert color="red" variant="light">
           {t(($) => $.console.workspace.suspend.warning)}
         </Alert>
-        <Textarea
-          label={t(($) => $.console.workspace.suspend.reasonLabel)}
-          description={t(($) => $.console.workspace.suspend.reasonDescription)}
-          autosize
-          minRows={3}
-          withAsterisk
-          data-autofocus
-          {...form.getInputProps('reason')}
-        />
+        <form.AppField name="reason">
+          {(field) => (
+            <field.TextareaField
+              label={t(($) => $.console.workspace.suspend.reasonLabel)}
+              description={t(($) => $.console.workspace.suspend.reasonDescription)}
+              autosize
+              minRows={3}
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
             {t(($) => $.console.workspace.suspend.cancel)}
@@ -57,7 +69,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
           </Button>
         </Group>
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 

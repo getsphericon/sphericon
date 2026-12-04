@@ -1,25 +1,22 @@
-import { Badge, Button, Divider, Group, Select, Stack, Text, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Badge, Button, Divider, Group, Stack, Text, TextInput } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteUserEmailChangeMutation,
   siteUserGetMeOptions,
   siteUserSignOutEverywhereMutation,
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type {
-  SiteEmailChangeInput,
-  SiteUpdateMeInput,
-  SiteUserResource,
-} from '../../generated/site/types.gen.ts'
+import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { resolveLocale } from '../../i18n.ts'
@@ -30,40 +27,39 @@ import { DeleteUserSection } from './DeleteUserForm.tsx'
 import { FormActions } from './FormActions.tsx'
 import { OptionalConsentsSection } from './OptionalConsentsSection.tsx'
 
-// ProfileForm is split out so the Mantine form seeds its initial values from the
-// loaded user without an effect — the parent only renders it once data is ready. An empty time
-// zone follows the browser (ADR 0068), and an empty Regional format follows the Instance's language.
+// The part of the User the profile form edits, as it is read and as the update takes it. An empty
+// time zone follows the browser (ADR 0068), and an empty Regional format follows the Instance's
+// language.
+function profileOf({ name, timezone, regionalFormat }: SiteUserResource) {
+  return { name, timezone, regionalFormat }
+}
+
+// ProfileForm starts from the loaded User: the parent renders it once the User is read. A save
+// resets it to the User the server answered.
 function ProfileForm({ user }: { user: SiteUserResource }) {
   const { t } = useTranslation()
-
-  const form = useForm<Required<Pick<SiteUpdateMeInput, 'name' | 'timezone' | 'regionalFormat'>>>({
-    initialValues: {
-      name: user.name,
-      timezone: user.timezone,
-      regionalFormat: user.regionalFormat,
-    },
+  const form = useAppForm({
+    defaultValues: profileOf(user),
+    onSubmit: ({ value }) => save(value),
   })
-
   const updateMutation = useResourceMutation({
     mutation: siteUserUpdateMeMutation(),
     successMessage: t(($) => $.profile.updated),
     errorTitle: t(($) => $.profile.errorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (updated) => form.reset(profileOf(updated)),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: ReturnType<typeof profileOf>) {
+    updateMutation.mutate({ body })
+  }
 
   return (
-    <form
-      onSubmit={form.onSubmit((values) =>
-        updateMutation.mutate({
-          body: {
-            name: values.name.trim(),
-            timezone: values.timezone,
-            regionalFormat: values.regionalFormat,
-          },
-        }),
-      )}
-    >
+    <SaveForm form={form} pending={updateMutation.isPending}>
       <Stack maw={420}>
-        <TextInput label={t(($) => $.profile.nameLabel)} required {...form.getInputProps('name')} />
+        <form.AppField name="name">
+          {(field) => <field.TextField label={t(($) => $.profile.nameLabel)} required />}
+        </form.AppField>
         <TextInput
           label={t(($) => $.profile.emailLabel)}
           value={user.email}
@@ -77,110 +73,129 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
             </Badge>
           }
         />
-        <Select
-          label={t(($) => $.profile.timezoneLabel)}
-          description={t(($) => $.profile.timezoneDescription)}
-          placeholder={t(($) => $.profile.timezoneBrowser, { zone: browserTimeZone() })}
-          data={TIME_ZONES}
-          searchable
-          clearable
-          {...form.getInputProps('timezone')}
-        />
-        <Select
-          label={t(($) => $.profile.regionalFormatLabel)}
-          description={t(($) => $.profile.regionalFormatDescription)}
-          placeholder={t(($) => $.profile.regionalFormatDefault)}
-          data={regionalFormatOptions(resolveLocale(), user.regionalFormat)}
-          searchable
-          clearable
-          {...form.getInputProps('regionalFormat')}
-        />
+        <form.AppField name="timezone">
+          {(field) => (
+            <field.SelectField
+              label={t(($) => $.profile.timezoneLabel)}
+              description={t(($) => $.profile.timezoneDescription)}
+              placeholder={t(($) => $.profile.timezoneBrowser, { zone: browserTimeZone() })}
+              data={TIME_ZONES}
+              searchable
+              clearable
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="regionalFormat">
+          {(field) => (
+            <field.SelectField
+              label={t(($) => $.profile.regionalFormatLabel)}
+              description={t(($) => $.profile.regionalFormatDescription)}
+              placeholder={t(($) => $.profile.regionalFormatDefault)}
+              data={regionalFormatOptions(resolveLocale(), user.regionalFormat)}
+              searchable
+              clearable
+            />
+          )}
+        </form.AppField>
         <Group justify="flex-end">
           <Button type="submit" loading={updateMutation.isPending}>
             {t(($) => $.actions.save)}
           </Button>
         </Group>
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
 // PasswordForm changes the password: the current one proves it is the User.
 function PasswordForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { currentPassword: '', newPassword: '' } })
-
+  const form = useAppForm({
+    defaultValues: { currentPassword: '', newPassword: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const updateMutation = useResourceMutation({
     mutation: siteUserUpdateMeMutation(),
     successMessage: t(($) => $.profile.passwordChanged),
     errorTitle: t(($) => $.profile.passwordErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onClose,
   })
+  function save(body: typeof form.state.values) {
+    updateMutation.mutate({ body })
+  }
 
   return (
-    <form onSubmit={form.onSubmit((values) => updateMutation.mutate({ body: values }))}>
+    <SaveForm form={form} pending={updateMutation.isPending}>
       <Stack>
-        <PasswordField
-          label={t(($) => $.profile.currentPasswordLabel)}
-          required
-          data-autofocus
-          {...form.getInputProps('currentPassword')}
-        />
-        <PasswordField
-          label={t(($) => $.profile.newPasswordLabel)}
-          required
-          {...form.getInputProps('newPassword')}
-        />
+        <form.AppField name="currentPassword">
+          {(field) => (
+            <field.PasswordField
+              label={t(($) => $.profile.currentPasswordLabel)}
+              required
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="newPassword">
+          {(field) => <field.PasswordField label={t(($) => $.profile.newPasswordLabel)} required />}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.profile.passwordSectionTitle)}
           loading={updateMutation.isPending}
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
 // EmailForm requests an email change; the new address must confirm via link.
 function EmailForm({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { newEmail: '', currentPassword: '' } })
-
+  const form = useAppForm({
+    defaultValues: { newEmail: '', currentPassword: '' },
+    onSubmit: ({ value }) => save(value),
+  })
   const changeMutation = useResourceMutation({
     mutation: siteUserEmailChangeMutation(),
     successMessage: t(($) => $.profile.changeEmailSuccess),
     errorTitle: t(($) => $.profile.changeEmailErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onClose,
   })
-
-  const handleSubmit = (values: SiteEmailChangeInput) => {
-    changeMutation.mutate({
-      body: { newEmail: values.newEmail.trim(), currentPassword: values.currentPassword },
-    })
+  function save(body: typeof form.state.values) {
+    changeMutation.mutate({ body })
   }
 
   return (
-    <form onSubmit={form.onSubmit(handleSubmit)}>
+    <SaveForm form={form} pending={changeMutation.isPending}>
       <Stack>
-        <TextInput
-          label={t(($) => $.profile.newEmailLabel)}
-          type="email"
-          required
-          data-autofocus
-          {...form.getInputProps('newEmail')}
-        />
-        <PasswordField
-          label={t(($) => $.profile.currentPasswordForEmailLabel)}
-          required
-          {...form.getInputProps('currentPassword')}
-        />
+        <form.AppField name="newEmail">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.profile.newEmailLabel)}
+              type="email"
+              required
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <form.AppField name="currentPassword">
+          {(field) => (
+            <field.PasswordField
+              label={t(($) => $.profile.currentPasswordForEmailLabel)}
+              required
+            />
+          )}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.profile.changeEmailButton)}
           loading={changeMutation.isPending}
           onCancel={onClose}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 

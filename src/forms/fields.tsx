@@ -1,16 +1,29 @@
-import { Checkbox, NumberInput, Select, Switch, TagsInput, TextInput } from '@mantine/core'
+import {
+  Checkbox,
+  NumberInput,
+  Select,
+  Switch,
+  TagsInput,
+  Textarea,
+  TextInput,
+} from '@mantine/core'
 import type {
   CheckboxProps,
   NumberInputProps,
+  PasswordInputProps,
   SelectProps,
   SwitchProps,
   TagsInputProps,
+  TextareaProps,
   TextInputProps,
 } from '@mantine/core'
 import { DateInput } from '@mantine/dates'
 import type { DateInputProps } from '@mantine/dates'
 import { useSelector } from '@tanstack/react-form'
+import type { ComponentProps } from 'react'
 
+import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
+import { PasswordField as PasswordInput } from '../components/PasswordField.tsx'
 import { numberOrNull, shownError } from './fieldState.ts'
 import { useFieldContext } from './formContext.ts'
 
@@ -43,6 +56,50 @@ export function TextField(props: Bound<TextInputProps>) {
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
       onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+export function TextareaField(props: Bound<TextareaProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <Textarea
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// The app's password input (src/components/PasswordField.tsx), which marks a refused password
+// invalid for a screen reader.
+export function PasswordField(props: Bound<PasswordInputProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <PasswordInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(event) => field.handleChange(event.currentTarget.value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// An authenticator app's code, one box per digit (src/components/OneTimeCodeInput.tsx); its
+// boxes take no blur of their own.
+export function OneTimeCodeField(props: Bound<ComponentProps<typeof OneTimeCodeInput>>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <OneTimeCodeInput
+      {...props}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
       error={error}
     />
   )

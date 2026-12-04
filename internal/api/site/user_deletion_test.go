@@ -59,6 +59,22 @@ func TestAUserWithAPasswordDeletesThemself(t *testing.T) {
 	assert.Contains(t, mail[0].Subject, "deleted")
 }
 
+// The console sends the email as it was typed: the spaces after it are not part of it.
+func TestATypedEmailWithSpacesAfterItDeletesTheUser(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	err := deleteUser(t, mary, &siteapi.SiteDeleteUserInput{
+		Email:           fixtures.MemberMaryEmail + "  ",
+		CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
+		Code:            siteapi.NewOptString(""),
+	})
+	require.NoError(t, err)
+
+	exists := userExists(t, env, fixtures.MemberMaryEmail)
+	assert.False(t, exists)
+}
+
 func TestAWrongPasswordDeletesNothingAndCountsOnTheLoginBudget(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)

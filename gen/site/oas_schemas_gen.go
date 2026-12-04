@@ -43884,8 +43884,8 @@ func (s *SiteIdentitiesUnlinkNoContent) SetSetCookie(val string) {
 type SiteIdentityLinkInput struct {
 	// The registry name of the Sign-in provider to link.
 	Provider string `json:"provider"`
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 }
 
@@ -46405,8 +46405,8 @@ func (s *SitePasskeyRegistrationBegunHeaders) SetResponse(val SitePasskeyRegistr
 // The browser's response to a registration ceremony, with the proof of identity and a name.
 // Ref: #/components/schemas/SitePasskeyRegistrationInput
 type SitePasskeyRegistrationInput struct {
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 	// What to call the Passkey, to tell it from the User's others.
 	Name Name `json:"name"`
@@ -46489,8 +46489,8 @@ func (s *SitePasskeyRelyingParty) SetName(val string) {
 // The proof of identity a removal asks for.
 // Ref: #/components/schemas/SitePasskeyRemoveInput
 type SitePasskeyRemoveInput struct {
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 }
 
@@ -47233,8 +47233,8 @@ func (s *SiteRecoveryCodesHeaders) SetResponse(val SiteRecoveryCodes) {
 // codes.
 // Ref: #/components/schemas/SiteRecoveryCodesInput
 type SiteRecoveryCodesInput struct {
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 }
 
@@ -47848,8 +47848,8 @@ type SiteSchemaApplyMigrationsNoContent struct{}
 type SiteSecondFactorConfirmInput struct {
 	// Identity returned with the secret being confirmed. A replaced or reset enrollment is refused.
 	EnrollmentId EntityId `json:"enrollmentId"`
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 	// The current 6-digit TOTP code.
 	Code string `json:"code"`
@@ -47889,8 +47889,8 @@ func (s *SiteSecondFactorConfirmInput) SetCode(val string) {
 // Second factor.
 // Ref: #/components/schemas/SiteSecondFactorDisableInput
 type SiteSecondFactorDisableInput struct {
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 	// A current TOTP code, or an unused Recovery code.
 	Code string `json:"code"`
@@ -47988,8 +47988,8 @@ func (s *SiteSecondFactorEnrollment) SetQrCode(val string) {
 // enrollment.
 // Ref: #/components/schemas/SiteSecondFactorStartInput
 type SiteSecondFactorStartInput struct {
-	// Current password. Left out by a User with no password, who proves a provider or Passkey sign-in of
-	// the last few minutes instead (ADR 0048).
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
 }
 

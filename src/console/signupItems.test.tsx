@@ -157,7 +157,7 @@ test('an item is checked against the contract before it is sent', async () => {
 
   await screen.getByRole('button', { name: 'Add sign-up item' }).click()
   // Enter submits from the field: the error a blur shows moves the button away from a click.
-  await screen.getByLabelText('Title').fill('   ')
+  await screen.getByLabelText('Title').click()
   await userEvent.keyboard('{Enter}')
 
   await Promise.all(
@@ -175,14 +175,44 @@ test('an item is checked against the contract before it is sent', async () => {
   expect(sent).toEqual([])
 })
 
+// A title of spaces is the server's to refuse (it trims what was typed): its refusal shows under
+// the field.
+test('a title the server refuses shows under the field', async () => {
+  worker.use(
+    handleStaffSignupItemsList({ body: { items: [] } }),
+    handleStaffSignupItemsCreate(() =>
+      problem(422, {
+        detail: 'The title is blank',
+        errors: { title: ['Enter a title'] },
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
+
+  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
+  await screen.getByLabelText('Key').fill('news')
+  await screen.getByLabelText('Title').fill('   ')
+  await screen.getByRole('combobox', { name: 'Kind' }).click()
+  await screen.getByRole('option', { name: 'Notice' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
+
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Title' }))
+    .toHaveAccessibleDescription(/Enter a title/)
+})
+
 test('saving the draft sends its Markdown, and the preview renders it', async () => {
   const drafts: string[] = []
-  serveItem(item())
+  // The item is read again after the save, with the draft it stored.
+  let stored = item()
   worker.use(
+    handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
+    handleStaffSignupItemsListVersions({ body: { items: [] } }),
     handleStaffSignupItemsSaveDraft(async ({ request }) => {
       const { markdown } = await request.json()
       drafts.push(markdown)
-      return HttpResponse.json(item({ draft: markdown }))
+      stored = item({ draft: markdown })
+      return HttpResponse.json(stored)
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
@@ -195,6 +225,11 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
   await expect
     .element(screen.getByRole('heading', { name: 'Using the service' }))
     .toBeInTheDocument()
+  // The saved draft is the editor's new start: it can be published.
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+  await expect
+    .element(screen.getByText('Save the draft first: publishing takes the saved text'))
+    .not.toBeInTheDocument()
 })
 
 // A new version is published at once, and the history shows it.

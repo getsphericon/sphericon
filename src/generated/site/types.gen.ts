@@ -9648,8 +9648,8 @@ export type SiteIdentityLinkInput = {
    */
   provider: string;
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -10382,8 +10382,8 @@ export type SitePasskeyRegistrationBegun = {
  */
 export type SitePasskeyRegistrationInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
   /**
@@ -10420,8 +10420,8 @@ export type SitePasskeyRelyingParty = {
  */
 export type SitePasskeyRemoveInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -10668,8 +10668,8 @@ export type SiteRecoveryCodes = {
  */
 export type SiteRecoveryCodesInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -10881,8 +10881,8 @@ export type SiteSecondFactorConfirmInput = {
    */
   enrollmentId: EntityId;
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
   /**
@@ -10896,8 +10896,8 @@ export type SiteSecondFactorConfirmInput = {
  */
 export type SiteSecondFactorDisableInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
   /**
@@ -10933,8 +10933,8 @@ export type SiteSecondFactorEnrollment = {
  */
 export type SiteSecondFactorStartInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };

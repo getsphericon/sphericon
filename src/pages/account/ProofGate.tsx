@@ -1,12 +1,11 @@
 import { Alert, Button, Stack } from '@mantine/core'
-import type { PasswordInputProps } from '@mantine/core'
 import { startAuthentication } from '@simplewebauthn/browser'
 import { useQuery } from '@tanstack/react-query'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PasswordField } from '../../components/PasswordField.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
+import { PasswordField } from '../../forms/fields.tsx'
 import { sitePasskeysListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeysBeginCheck, sitePasskeysFinishCheck } from '../../generated/site/sdk.gen.ts'
 import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
@@ -72,11 +71,13 @@ export function ProofGate({
   return children(passwordless)
 }
 
-// The current password of a step's form, shown only to a User who has one.
+// The current password of a step's form, shown only to a User who has one: it is rendered in the
+// form's `currentPassword` field (`form.AppField`). A User with no password sends it blank, which
+// the server reads as no password and takes the session's fresh proof instead.
 export function ProofPasswordField({
   passwordless,
   ...props
-}: { passwordless: boolean } & PasswordInputProps) {
+}: { passwordless: boolean } & ComponentProps<typeof PasswordField>) {
   const { t } = useTranslation()
   return passwordless ? null : (
     <PasswordField label={t(($) => $.security.passwordLabel)} required {...props} />

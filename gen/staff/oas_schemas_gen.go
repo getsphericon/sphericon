@@ -2035,7 +2035,8 @@ func (s *StaffLegalDocumentDraftInput) SetMarkdown(val LegalDocumentMarkdown) {
 // Publish the draft as a new version.
 // Ref: #/components/schemas/StaffLegalDocumentPublishInput
 type StaffLegalDocumentPublishInput struct {
-	// Unique among the item's versions.
+	// Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty then is
+	// refused (422).
 	Label LegalDocumentLabel `json:"label"`
 }
 
@@ -2311,8 +2312,8 @@ type StaffSignupItemInput struct {
 	Title SignupItemTitle `json:"title"`
 	// Never changed.
 	Kind SignupItemKind `json:"kind"`
-	// Mark the item as consent to the operator's mailings: only an optional consent, and only one item of
-	// the Instance.
+	// Mark the item as consent to the operator's mailings: only one item of the Instance. It is read of an
+	// optional consent only, and an item of another kind is added without it.
 	MailingsConsent OptBool `json:"mailingsConsent"`
 }
 

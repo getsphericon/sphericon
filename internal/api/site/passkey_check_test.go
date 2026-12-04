@@ -73,6 +73,17 @@ func TestAFreshPasskeyCheckLetsAUserWithNoPasswordEnrollASecondFactor(t *testing
 	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
 
+// The console's forms send the password field as it is, blank for a User who has none: blank reads
+// as no password, and the fresh check is the proof.
+func TestAFreshPasskeyCheckLetsAUserWithNoPasswordEnrollWithTheBlankPasswordTheFormSends(t *testing.T) {
+	env := testhelper.Setup(t)
+	session := checkWithPegPasskey(t, env, pegSession(t, env))
+
+	rec := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{"currentPassword":""}`)
+
+	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
 func TestAFreshPasskeyCheckLetsAUserWithNoPasswordAddAPasskey(t *testing.T) {
 	env := testhelper.Setup(t)
 	session := checkWithPegPasskey(t, env, pegSession(t, env))

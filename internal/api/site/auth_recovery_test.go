@@ -108,6 +108,21 @@ func TestEmailChangeRequiresCurrentPassword(t *testing.T) {
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
+// The console sends the new address as it was typed: the spaces after it are not part of it.
+func TestEmailChangeMailsTheTypedAddressWithoutTheSpacesAfterIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+		NewEmail:        "new@example.com  ",
+		CurrentPassword: fixtures.OwnerJohnPassword,
+	})
+	require.NoError(t, err)
+
+	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, []string{"new@example.com"}, recipients)
+}
+
 // ADR 0031: asking for a Taken address answers 202 like a free one; the owner gets a
 // tokenless notice and the requester no confirm link.
 func TestEmailChangeToATakenAddressAnswersLikeAFreeOneAndNoticesItsOwner(t *testing.T) {
