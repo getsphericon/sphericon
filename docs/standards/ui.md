@@ -182,9 +182,10 @@ A form built by `useSchemaForm` (`src/resources/schemaForm.ts`, the one place a 
 made) gets the blur and keystroke validation and the focus on the first invalid field from the hook;
 a form needs no code of its own for them. A form on a bare `useForm` has to be moved to
 `useSchemaForm` to get them; a field outside `getInputProps` gets no focus. A refusal from the
-server reaches its fields the same way: the mutation's `onError` hands the error to
-`form.showFieldErrors`, which shows each message under its field and focuses the first one, and
-returns what no field of the form could show, for the page to show as an `ApiErrorAlert` or a toast.
+server reaches its fields the same way: the form is handed to `useResourceMutation` (`form`), whose
+refusal goes to `form.showFieldErrors`, which shows each message under its field and focuses the
+first one; only what no field of the form could show is the toast. A page that shows that rest
+otherwise (an `ApiErrorAlert`) calls `form.showFieldErrors` itself and gets it back.
 
 ## Disabled actions
 

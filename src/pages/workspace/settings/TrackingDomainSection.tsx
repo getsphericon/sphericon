@@ -148,8 +148,7 @@ function HostForm({
     mutation: siteTrackingDomainsSetMutation(),
     successMessage: t(($) => $.settings.trackingDomain.setDone),
     errorTitle: t(($) => $.settings.trackingDomain.setError),
-    forbiddenMessage: t(($) => $.settings.trackingDomain.forbidden),
-    handleError: (error) => form.showFieldErrors(error) === undefined,
+    form,
     onDone: () => {
       form.reset()
       onDone?.()
@@ -193,12 +192,10 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
     mutation: siteTrackingDomainsVerifyMutation(),
     successMessage: t(($) => $.settings.trackingDomain.verifyDone),
     errorTitle: t(($) => $.settings.trackingDomain.verifyError),
-    forbiddenMessage: t(($) => $.settings.trackingDomain.forbidden),
   })
   const removeMutation = useResourceMutation({
     mutation: siteTrackingDomainsRemoveMutation(),
     errorTitle: t(($) => $.settings.trackingDomain.removeError),
-    forbiddenMessage: t(($) => $.settings.trackingDomain.forbidden),
   })
   const verifyingId = verifyMutation.isPending ? verifyMutation.variables.path.id : null
   const remove = (id: string) => removeMutation.mutate({ path: { workspaceId, id } })

@@ -143,7 +143,6 @@ export function ApiKeysSection({
   const createMutation = useResourceMutation({
     mutation: siteTokensCreateMutation(),
     errorTitle: t(($) => $.settings.tokens.createError),
-    forbiddenMessage: t(($) => $.settings.tokens.forbidden),
     onDone: (data) => {
       setNewSecret(data.token)
       form.reset()
@@ -153,7 +152,6 @@ export function ApiKeysSection({
   const renameMutation = useResourceMutation({
     mutation: siteTokensUpdateMutation(),
     errorTitle: t(($) => $.settings.tokens.renameError),
-    forbiddenMessage: t(($) => $.settings.tokens.forbidden),
     onDone: () => setRenaming(null),
   })
 
@@ -161,7 +159,6 @@ export function ApiKeysSection({
     mutation: siteTokensDeleteMutation(),
     workspaceId,
     errorTitle: t(($) => $.settings.tokens.revokeError),
-    forbiddenMessage: t(($) => $.settings.tokens.forbidden),
     title: t(($) => $.settings.tokens.revokeConfirmTitle),
     consequence: t(($) => $.settings.tokens.revokeConfirmDescription),
   })

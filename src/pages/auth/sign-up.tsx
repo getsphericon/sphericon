@@ -1,5 +1,5 @@
 import { Button, Card, Group, Stack, Text, TextInput } from '@mantine/core'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useCountDown } from 'ahooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,8 +17,6 @@ import {
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zEmailAddress, zSiteSignUpInput, zUserName } from '../../generated/site/zod.gen.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
@@ -31,8 +29,6 @@ const RESEND_COOLDOWN_SECONDS = 60
 
 export function SignUpPage() {
   const { t } = useTranslation()
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
   // With the gate off (ADR 0030) the account is usable at once; with it on, the link
   // to the address proves it, and signs in when followed in this browser.
   const usableAtOnce = !requiresEmailVerification()
@@ -76,28 +72,16 @@ export function SignUpPage() {
     signupItems: {},
   })
 
-  const signUpMutation = useMutation({
-    ...siteAuthSignUpMutation(),
-    onSuccess: (_data, variables) => {
+  const signUpMutation = useResourceMutation({
+    mutation: siteAuthSignUpMutation(),
+    errorTitle: t(($) => $.signUp.errorTitle),
+    form,
+    onDone: (_data, variables) => {
       if (usableAtOnce) {
         setCreated(true)
       } else {
         setSentTo(variables.body.email)
       }
-    },
-    onError: (error) => {
-      // Only a refusal the form cannot show under a field is left for the toast.
-      if (!form.showFieldErrors(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.signUp.errorTitle),
-        message: apiErrorMessage(
-          error,
-          t(($) => $.signUp.errorMessage),
-        ),
-      })
     },
   })
 

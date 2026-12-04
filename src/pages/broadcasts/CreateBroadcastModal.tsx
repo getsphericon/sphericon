@@ -77,7 +77,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     mutation: siteBroadcastsCreateMutation(),
     successMessage: t(($) => $.notifications.broadcastCreated),
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    handleError: (error) => form.showFieldErrors(error) === undefined,
+    form,
     onDone: async (created) =>
       navigate({ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId: created.id } }),
   })

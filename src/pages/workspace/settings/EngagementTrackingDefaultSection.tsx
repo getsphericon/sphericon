@@ -21,7 +21,6 @@ export function EngagementTrackingDefaultSection({
     mutation: siteWorkspacesSetEngagementTrackingDefaultMutation(),
     successMessage: t(($) => $.settings.engagementTrackingDefault.saved),
     errorTitle: t(($) => $.settings.engagementTrackingDefault.errorTitle),
-    forbiddenMessage: t(($) => $.settings.engagementTrackingDefault.forbidden),
   })
   const tracks = workspace.engagementTrackingDefault === 'track'
   const change = () =>

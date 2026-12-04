@@ -14,8 +14,7 @@ import {
   siteAuthSigninPendingSubmitMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
@@ -35,8 +34,6 @@ const answersSchema = z.object({ signupItems: signupItemTicks })
 // 0062): no account exists until the person answers them; declining creates nothing.
 export function SigninPendingPage() {
   const { t } = useTranslation()
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
   const pendingQuery = useQuery({
@@ -47,24 +44,13 @@ export function SigninPendingPage() {
   const items = itemsQuery.data?.items ?? []
   const form = useSchemaForm(answersSchema, { signupItems: {} })
 
-  const submitMutation = useMutation({
-    ...siteAuthSigninPendingSubmitMutation(),
-    onSuccess: async () =>
-      redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to }),
-    onError: (error) => {
-      // An expired sign-up says so on the page; a refused box shows under it.
-      if (isGone(error) || !form.showFieldErrors(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.signinPending.errorTitle),
-        message: apiErrorMessage(
-          error,
-          t(($) => $.signinPending.errorMessage),
-        ),
-      })
-    },
+  const submitMutation = useResourceMutation({
+    mutation: siteAuthSigninPendingSubmitMutation(),
+    errorTitle: t(($) => $.signinPending.errorTitle),
+    // An expired sign-up says so on the page; a refused box shows under it.
+    handleError: isGone,
+    form,
+    onDone: async () => (redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to })),
   })
   const declineMutation = useMutation({
     ...siteAuthSigninPendingDeclineMutation(),
