@@ -152,6 +152,20 @@ test('an empty list shows its heading, the description and the one action', asyn
   expect(calls).toEqual([[]])
 })
 
+// mantine-datatable renders its empty state under the rows too, only faded out: an action in it
+// would stay in the page, unseen but reached by Tab and read by a screen reader.
+test('a list with rows holds no hidden empty state', async () => {
+  const label = ['Add', 'row'].join(' ')
+  const screen = await renderTable(source(), {
+    title: 'No rows yet',
+    action: <Button onClick={() => undefined}>{label}</Button>,
+  })
+
+  await expect.element(screen.getByText('row-1')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add row' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('No rows yet')).not.toBeInTheDocument()
+})
+
 test('the count follows the total of the collection', async () => {
   const screen = await renderTable(source())
 

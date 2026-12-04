@@ -164,9 +164,7 @@ test('offers no other ways to add when the member cannot import contacts', async
   await expect
     .element(screen.getByRole('button', { name: 'More ways to add contacts' }))
     .not.toBeInTheDocument()
-  // The header's Add, first of the two: the table keeps its empty state, with its own Add, hidden
-  // under the rows.
-  await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
+  await screen.getByRole('button', { name: 'Add contact', exact: true }).click()
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
