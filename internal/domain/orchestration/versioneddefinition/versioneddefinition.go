@@ -55,9 +55,6 @@ type Definition[O, V, E, B any] interface {
 	// inactive live version Publish makes active again. Either arms the object. It reads under the
 	// Workspace lock, where what may name the object checks for it (ADR 0108).
 	Publishable(ctx context.Context, l *ent.WorkspaceLocked, version *V) error
-	// Archivable refuses to archive the object while live work still needs it, read under the
-	// Workspace lock (ADR 0108).
-	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
 }
 
 // Errors are the refusals of one kind of definition, in its own words. Every one is required: New
@@ -66,7 +63,8 @@ type Errors struct {
 	// NotFound: no such object in the Workspace, or a discarded one where only a kept one acts.
 	NotFound error
 	// Archived: the object is archived and takes no owner write until it is unarchived (ADR 0100,
-	// a 409). Only an archivable kind reaches it.
+	// a 409). Only an Archiving kind names it; New makes it NotFound for any other, which never
+	// finds an object archived.
 	Archived error
 	// NothingToPublish: the object has neither a draft nor a live version.
 	NothingToPublish error
@@ -75,6 +73,16 @@ type Errors struct {
 	// RevisionChanged: an editor's move (Edit, Publish, Revert) named a revision the object has
 	// moved past (ADR 0119): someone changed it since the editor read it.
 	RevisionChanged error
+}
+
+// Archiving is a Definition whose kind is archived, never discarded (ADR 0100): the Automation.
+// Archive and Unarchive refuse any other kind (ent.ErrNotArchivable), and Discard refuses this one
+// (ent.ErrNotDiscardable), so a kind that leaves the check out is never archived unchecked.
+type Archiving[O, V, E, B any] interface {
+	Definition[O, V, E, B]
+	// Archivable refuses to archive the object while live work still needs it, read under the
+	// Workspace lock (ADR 0108).
+	Archivable(ctx context.Context, l *ent.WorkspaceLocked, row *O) error
 }
 
 // Activating is a Definition whose kind keeps what its live version began to act with (an
@@ -99,8 +107,11 @@ type Lifecycle[O, V, E, B any] struct {
 // New builds the lifecycle of a kind of definition. The bus opens the transaction of each move;
 // approval approves what each Publish makes live (ADR 0132); now is the Instance clock an
 // activation is dated by. A def that is Activating is told of each version a Publish makes live
-// and active.
+// and active; a def that is Archiving is archived, any other discarded.
 func New[O, V, E, B any](bus *events.Bus, def Definition[O, V, E, B], approval *Approval[O, V], errs Errors, now func() time.Time) *Lifecycle[O, V, E, B] {
+	if _, archiving := def.(Archiving[O, V, E, B]); !archiving {
+		errs.Archived = errs.NotFound
+	}
 	if errs.NotFound == nil || errs.Archived == nil || errs.NothingToPublish == nil || errs.NothingToRevert == nil || errs.RevisionChanged == nil {
 		panic("versioneddefinition: a kind names every refusal of Errors")
 	}
@@ -376,8 +387,12 @@ func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, i
 // stays. It also makes the object inactive, under the same lock as Publish, so an archived object
 // is never active and unarchiving it brings it back inactive. The definition may refuse it while
 // live work still needs the object. Archiving an archived object changes nothing. It returns the
-// object; a discardable kind is refused (ent.ErrNotArchivable).
+// object; a kind that is not Archiving is refused (ent.ErrNotArchivable).
 func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
+	def, ok := l.def.(Archiving[O, V, E, B])
+	if !ok {
+		return nil, ent.ErrNotArchivable
+	}
 	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		store := l.def.Store(wl.Scope())
 		st, err := l.position(ctx, store, id)
@@ -387,7 +402,7 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 		if st.Archived {
 			return nil
 		}
-		if err := l.def.Archivable(ctx, wl, st.Row); err != nil {
+		if err := def.Archivable(ctx, wl, st.Row); err != nil {
 			return err
 		}
 		return l.move(ctx, store, st, Archive, 0, "")
@@ -399,9 +414,12 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 }
 
 // Unarchive brings an archived object back to the lists, inactive: only Publish arms it again.
-// Unarchiving one that is not archived changes nothing. It returns the object; a discardable kind
-// is refused (ent.ErrNotArchivable).
+// Unarchiving one that is not archived changes nothing. It returns the object; a kind that is not
+// Archiving is refused (ent.ErrNotArchivable).
 func (l *Lifecycle[O, V, E, B]) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
+	if _, ok := l.def.(Archiving[O, V, E, B]); !ok {
+		return nil, ent.ErrNotArchivable
+	}
 	if err := l.step(ctx, s, id, Unarchive, nil); err != nil {
 		return nil, err
 	}
@@ -411,9 +429,12 @@ func (l *Lifecycle[O, V, E, B]) Unarchive(ctx context.Context, s *ent.Scoped, id
 // Discard removes the object for good (ADR 0100): it leaves every list and every new work, is still
 // read by id so what refers to it shows its name, and is never restored. It makes the object
 // inactive in the same conditional update, so a discarded object never acts again.
-// Discarding a discarded object changes nothing. An archivable kind is refused
+// Discarding a discarded object changes nothing. An Archiving kind is refused
 // (ent.ErrNotDiscardable).
 func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id int64) error {
+	if _, ok := l.def.(Archiving[O, V, E, B]); ok {
+		return ent.ErrNotDiscardable
+	}
 	return l.step(ctx, s, id, Discard, nil)
 }
 
