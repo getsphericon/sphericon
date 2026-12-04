@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -317,6 +318,6 @@ func waitingForAPurchase(t *testing.T, env *testhelper.TestEnv) (int64, automati
 	require.NoError(t, err)
 	live, err := m.Get(ctx, halcyon, a.ID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	return a.ID, version.Steps.Steps[0]
 }

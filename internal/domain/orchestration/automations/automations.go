@@ -519,7 +519,7 @@ func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, o
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
 	m.approval = approvalOf(m)
-	m.life = versioneddefinition.NewActivating(bus, versioned{m: m}, versioneddefinition.Errors{
+	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,
 		NothingToPublish: ErrNothingToPublish,
@@ -967,12 +967,6 @@ type UpdateInput struct {
 	GoalEvent patch.Field[eventmatcher.Matcher]
 	// Steps replaces the root path; nil leaves it alone.
 	Steps *automationstep.Path
-}
-
-// LiveAndDraft returns the Automation's live version and its draft, each nil when it has none.
-// The Automations this module returns carry both.
-func LiveAndDraft(a *ent.Automation) (live, draft *ent.AutomationVersion) {
-	return versioneddefinition.LiveAndDraft(a)
 }
 
 // withVersions loads the live version and the draft of the Automations a query returns.

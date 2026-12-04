@@ -86,7 +86,7 @@ type Errors struct {
 
 // Activating is a Definition whose kind keeps what its live version began to act with (an
 // Automation's date Trigger, its active span): it is told of every version a Publish makes the live
-// and active one. A kind that keeps nothing is a plain Definition, built with New.
+// and active one. A kind that keeps nothing is a plain Definition; New tells the two apart.
 type Activating[O, V, E, B any] interface {
 	Definition[O, V, E, B]
 	// Published runs in the transaction of a Publish that made version the live and active one,
@@ -100,25 +100,16 @@ type Lifecycle[O, V, E, B any] struct {
 	def  Definition[O, V, E, B]
 	errs Errors
 	now  func() time.Time
-	// published is the Activating kind's Published, nil for a kind built with New.
-	published func(ctx context.Context, l *ent.WorkspaceLocked, version *V) error
 }
 
 // New builds the lifecycle of a kind of definition. The bus opens the transaction of each move;
-// now is the Instance clock an activation is dated by.
+// now is the Instance clock an activation is dated by. A def that is Activating is told of each
+// version a Publish makes live and active.
 func New[O, V, E, B any](bus *events.Bus, def Definition[O, V, E, B], errs Errors, now func() time.Time) *Lifecycle[O, V, E, B] {
 	if errs.NotFound == nil || errs.Archived == nil || errs.NothingToPublish == nil || errs.NothingToRevert == nil || errs.RevisionChanged == nil {
 		panic("versioneddefinition: a kind names every refusal of Errors")
 	}
 	return &Lifecycle[O, V, E, B]{bus: bus, def: def, errs: errs, now: now}
-}
-
-// NewActivating is New for a kind that keeps what its live version began to act with: each Publish
-// that makes a version live and active tells it (Activating.Published).
-func NewActivating[O, V, E, B any](bus *events.Bus, def Activating[O, V, E, B], errs Errors, now func() time.Time) *Lifecycle[O, V, E, B] {
-	l := New[O, V, E, B](bus, def, errs, now)
-	l.published = def.Published
-	return l
 }
 
 // errNoVersion: an object with neither a draft nor a live version to edit, which Create never
@@ -176,7 +167,7 @@ func (l *Lifecycle[O, V, E, B]) Create(ctx context.Context, s *ent.Scoped, owner
 			return err
 		}
 		store := l.def.Store(ts)
-		st, err := l.read(ctx, store, id)
+		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
@@ -323,10 +314,10 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 	if err := l.def.Approve(ctx, wl.Scope(), st, version); err != nil {
 		return err
 	}
-	if l.published == nil {
-		return nil
+	if a, ok := l.def.(Activating[O, V, E, B]); ok {
+		return a.Published(ctx, wl, version)
 	}
-	return l.published(ctx, wl, version)
+	return nil
 }
 
 // Revert drops the draft: the live version is again the latest. It is refused (NothingToRevert)
@@ -338,7 +329,7 @@ func (l *Lifecycle[O, V, E, B]) publish(ctx context.Context, wl *ent.WorkspaceLo
 func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*O, error) {
 	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		store := l.def.Store(ts)
-		st, err := l.read(ctx, store, id)
+		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
@@ -372,7 +363,10 @@ func (l *Lifecycle[O, V, E, B]) Revert(ctx context.Context, s *ent.Scoped, id in
 // discarded object is as good as absent here (NotFound); an archived one takes no owner write
 // (Archived).
 func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	return l.step(ctx, s, id, Deactivate, l.acting)
+	if err := l.step(ctx, s, id, Deactivate, l.acting); err != nil {
+		return nil, err
+	}
+	return l.get(ctx, s, id)
 }
 
 // Archive puts the object aside (ADR 0100): it leaves the lists and acts on nothing, and its history
@@ -383,7 +377,7 @@ func (l *Lifecycle[O, V, E, B]) Deactivate(ctx context.Context, s *ent.Scoped, i
 func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
 	err := l.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		store := l.def.Store(wl.Scope())
-		st, err := l.read(ctx, store, id)
+		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
@@ -405,24 +399,27 @@ func (l *Lifecycle[O, V, E, B]) Archive(ctx context.Context, s *ent.Scoped, id i
 // Unarchiving one that is not archived changes nothing. It returns the object; a discardable kind
 // is refused (ent.ErrNotArchivable).
 func (l *Lifecycle[O, V, E, B]) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
-	return l.step(ctx, s, id, Unarchive, nil)
+	if err := l.step(ctx, s, id, Unarchive, nil); err != nil {
+		return nil, err
+	}
+	return l.get(ctx, s, id)
 }
 
 // Discard removes the object for good (ADR 0100): it leaves every list and every new work, is still
 // read by id so what refers to it shows its name, and is never restored. It makes the object
 // inactive in the same conditional update, so a discarded object never acts again.
-// Discarding a discarded object changes nothing. It returns the object; an archivable kind is
-// refused (ent.ErrNotDiscardable).
-func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id int64) (*O, error) {
+// Discarding a discarded object changes nothing. An archivable kind is refused
+// (ent.ErrNotDiscardable).
+func (l *Lifecycle[O, V, E, B]) Discard(ctx context.Context, s *ent.Scoped, id int64) error {
 	return l.step(ctx, s, id, Discard, nil)
 }
 
 // step runs a move that asks the definition nothing, after check (nil for none): the machine
 // ignores the move of an object already where it would take it, and writes nothing.
-func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger, check func(ent.VersionState[O, V]) error) (*O, error) {
-	err := l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int64, event Trigger, check func(ent.VersionState[O, V]) error) error {
+	return l.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		store := l.def.Store(ts)
-		st, err := l.read(ctx, store, id)
+		st, err := l.position(ctx, store, id)
 		if err != nil {
 			return err
 		}
@@ -433,10 +430,6 @@ func (l *Lifecycle[O, V, E, B]) step(ctx context.Context, s *ent.Scoped, id int6
 		}
 		return l.move(ctx, store, st, event, 0, "")
 	})
-	if err != nil {
-		return nil, err
-	}
-	return l.get(ctx, s, id)
 }
 
 // acting refuses a move of an object that no longer acts: a discarded one is as good as absent
@@ -451,8 +444,15 @@ func (l *Lifecycle[O, V, E, B]) acting(st ent.VersionState[O, V]) error {
 	return nil
 }
 
-// read loads the position the conditional write will compare, archived or not.
+// read loads the position the conditional write will compare, archived or not, with the live
+// version and the draft.
 func (l *Lifecycle[O, V, E, B]) read(ctx context.Context, store ent.VersionedStore[O, V], id int64) (ent.VersionState[O, V], error) {
 	st, err := store.Read(ctx, id)
+	return st, db.NotFoundAs(err, l.errs.NotFound)
+}
+
+// position is read without the versions, for a move that reads no definition.
+func (l *Lifecycle[O, V, E, B]) position(ctx context.Context, store ent.VersionedStore[O, V], id int64) (ent.VersionState[O, V], error) {
+	st, err := store.Position(ctx, id)
 	return st, db.NotFoundAs(err, l.errs.NotFound)
 }

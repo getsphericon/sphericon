@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -55,7 +56,7 @@ func respondThen(t *testing.T, then ...automationstep.Step) respondedFlow {
 	require.NoError(t, err)
 	live, err := m.Get(ctx, s, a.ID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	return respondedFlow{env: env, clock: clock, automationID: a.ID, call: version.Steps.Steps[0].ID}
 }
 
@@ -192,7 +193,7 @@ func (f respondedFlow) branch(t *testing.T) automationstep.Branch {
 	t.Helper()
 	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	st, ok := automationstep.NewIndex(version.Steps).Step(judgeID)
 	require.True(t, ok)
 	return st.Payload.(automationstep.Branch)

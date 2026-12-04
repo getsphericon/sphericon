@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -85,7 +86,7 @@ func TestAWaitForEventPathKeepsItsFiguresWhenALaterVersionMovesTheStep(t *testin
 
 	live, err := m.Get(ctx, acme, w.automationID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	moved := automationstep.Root(append([]automationstep.Step{automationstep.New(automationstep.Wait{Seconds: 60})}, version.Steps.Steps...)...)
 	_, err = m.Update(ctx, acme, w.automationID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, w.automationID)), Steps: &moved})
 	require.NoError(t, err)

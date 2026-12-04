@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -333,7 +334,7 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 		Revision: new(revision()), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{Key: new("invoice_id")},
 	})
 	require.NoError(t, err)
-	live, draft := automations.LiveAndDraft(rekeyed)
+	live, draft := versioneddefinition.LiveAndDraft(rekeyed)
 	require.NotNil(t, draft)
 	assert.Equal(t, new("order_id"), live.EnrollmentKey)
 	assert.Equal(t, new("invoice_id"), draft.EnrollmentKey)
@@ -342,7 +343,7 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 		Revision: new(revision()), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{},
 	})
 	require.NoError(t, err)
-	_, draft = automations.LiveAndDraft(unkeyed)
+	_, draft = versioneddefinition.LiveAndDraft(unkeyed)
 	assert.Nil(t, draft.EnrollmentKey)
 
 	_, refused := m.Update(ctx, s, automationID, automations.UpdateInput{

@@ -16,7 +16,7 @@ func TestAnArchivableVersionedStoreArchivesInactiveAndNeverDiscards(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWinBackID)
-	var store ent.VersionedStore[ent.Automation, ent.AutomationVersion] = acme(env).Automation().Pointers()
+	store := acme(env).Automation().Pointers()
 	before, err := store.Read(ctx, id)
 	require.NoError(t, err)
 	after := before.VersionPosition

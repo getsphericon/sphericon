@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -91,7 +92,7 @@ func automationView(a *ent.Automation, err error) (view, error) {
 	if err != nil {
 		return view{}, err
 	}
-	live, draft := automations.LiveAndDraft(a)
+	live, draft := versioneddefinition.LiveAndDraft(a)
 	return view{
 		name:   a.Name,
 		active: a.Status == automation.StatusActive, archived: a.ArchivedAt != nil, activatedAt: a.ActivatedAt, updatedAt: a.UpdatedAt,
@@ -155,7 +156,7 @@ func ruleView(r *ent.Rule, err error) (view, error) {
 	if err != nil {
 		return view{}, err
 	}
-	live, draft := rules.LiveAndDraft(r)
+	live, draft := versioneddefinition.LiveAndDraft(r)
 	return view{
 		name:   r.Name,
 		active: r.Status == rule.StatusActive, discarded: r.DiscardedAt != nil, activatedAt: r.ActivatedAt, updatedAt: r.UpdatedAt,
