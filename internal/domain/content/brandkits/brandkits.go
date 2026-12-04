@@ -3,7 +3,6 @@ package brandkits
 import (
 	"context"
 	"net/url"
-	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -197,11 +196,6 @@ func kitOf(row *ent.BrandKit) Kit {
 	}
 }
 
-var (
-	hexColor   = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
-	fontFamily = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ,-]{0,199}$`)
-)
-
 // validate checks every value and returns the input with its colors in lower case. The values go
 // into style attributes and attribute values of a document, so each is held to a tight charset
 // rather than escaped.
@@ -215,8 +209,8 @@ func validate(in Input) (Input, error) {
 		{fieldname.BackgroundColor, &in.BackgroundColor},
 		{fieldname.ButtonTextColor, &in.ButtonTextColor},
 	} {
-		if !hexColor.MatchString(*c.value) {
-			return in, ErrInvalidColor.On(c.field).Args(map[string]any{"Field": c.field})
+		if err := validation.Pattern(c.field, *c.value, bounds.HexColorPattern); err != nil {
+			return in, err
 		}
 		*c.value = strings.ToLower(*c.value)
 	}
@@ -224,8 +218,11 @@ func validate(in Input) (Input, error) {
 		field string
 		value string
 	}{{fieldname.HeadingFont, in.HeadingFont}, {fieldname.BodyFont, in.BodyFont}} {
-		if !fontFamily.MatchString(f.value) {
-			return in, ErrInvalidFont.On(f.field).Args(map[string]any{"Field": f.field})
+		if err := validation.MaxLength(f.field, f.value, bounds.FontFamilyMaxLength); err != nil {
+			return in, err
+		}
+		if err := validation.Pattern(f.field, f.value, bounds.FontFamilyPattern); err != nil {
+			return in, err
 		}
 	}
 	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, bounds.BrandKitLogoURLMaxLength); err != nil {
@@ -255,8 +252,6 @@ func validate(in Input) (Input, error) {
 
 // The refusals of a Brand kit's values.
 var (
-	ErrInvalidColor   = validation.Refuse("brandkits: invalid color", i18n.ErrorsBrandkitColor)
-	ErrInvalidFont    = validation.Refuse("brandkits: invalid font", i18n.ErrorsBrandkitFont)
 	ErrInvalidLogo    = validation.RefuseField(fieldname.LogoURL, "brandkits: invalid logo", i18n.ErrorsBrandkitLogo)
 	ErrInvalidWebsite = validation.RefuseField(fieldname.WebsiteURL, "brandkits: invalid website", i18n.ErrorsBrandkitWebsite)
 	ErrInvalidFooter  = validation.RefuseField(fieldname.FooterText, "brandkits: invalid footer", i18n.ErrorsBrandkitFooter)

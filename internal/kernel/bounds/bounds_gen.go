@@ -168,6 +168,19 @@ const (
 	ContactAvatarMaxLength = 2048
 )
 
+// HexColor is a color written #rrggbb, a Brand kit's.
+// From site HexColor.
+const (
+	HexColorPattern = `^#[0-9a-fA-F]{6}$`
+)
+
+// FontFamily is a CSS font-family list of web-safe families, a Brand kit's.
+// From site FontFamily.
+const (
+	FontFamilyMaxLength = 200
+	FontFamilyPattern   = `^[A-Za-z0-9][A-Za-z0-9 ,-]*$`
+)
+
 // BrandKitLogoURL is the URL of a Brand kit's logo.
 // From site SiteSaveBrandKitInput.logoUrl.
 const (
@@ -566,6 +579,9 @@ var Owners = map[string][]string{
 	"ImageURLMaxLength":                     {"Contact"},
 	"ImageURLPattern":                       {"Contact"},
 	"ContactAvatarMaxLength":                {"Contact"},
+	"HexColorPattern":                       {"BrandKit"},
+	"FontFamilyMaxLength":                   {"BrandKit"},
+	"FontFamilyPattern":                     {"BrandKit"},
 	"BrandKitLogoURLMaxLength":              {"BrandKit"},
 	"BrandKitWebsiteURLMaxLength":           {"BrandKit"},
 	"BrandKitButtonRadiusMin":               {"BrandKit"},

@@ -1185,6 +1185,11 @@ export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
 export const zFigureConfidence = z.enum(['low']);
 
 /**
+ * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only
+ */
+export const zFontFamily = z.string().max(200).regex(/^[A-Za-z0-9][A-Za-z0-9 ,-]*$/);
+
+/**
  * A Channel a Frequency cap counts marketing messages on (ADR 0137)
  */
 export const zFrequencyCapChannel = z.enum([
@@ -1262,6 +1267,11 @@ export const zGrantableScope = z.enum([
  * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
  */
 export const zHasOperator = z.enum(['has', 'doesNotHave']);
+
+/**
+ * A color written `#rrggbb`
+ */
+export const zHexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 /**
  * Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
@@ -3253,14 +3263,14 @@ export const zSiteRevisionInput = z.strictObject({
  */
 export const zSiteSaveBrandKitInput = z.strictObject({
   revision: zRevision.exactOptional(),
-  accentColor: z.string(),
-  textColor: z.string(),
-  backgroundColor: z.string(),
-  headingFont: z.string(),
-  bodyFont: z.string(),
+  accentColor: zHexColor,
+  textColor: zHexColor,
+  backgroundColor: zHexColor,
+  headingFont: zFontFamily,
+  bodyFont: zFontFamily,
   logoUrl: z.string().max(2048),
   websiteUrl: z.string().max(2048),
-  buttonTextColor: z.string(),
+  buttonTextColor: zHexColor,
   buttonRadius: z.int().gte(0).lte(32),
   footerText: z.string().max(500)
 });

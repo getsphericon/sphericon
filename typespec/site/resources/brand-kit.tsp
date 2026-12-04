@@ -3,25 +3,34 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** A color written `#rrggbb` */
+@pattern("^#[0-9a-fA-F]{6}$")
+scalar HexColor extends string;
+
+/** A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only */
+@pattern("^[A-Za-z0-9][A-Za-z0-9 ,-]*$")
+@maxLength(200)
+scalar FontFamily extends string;
+
 /** Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
  * its values. */
 model SiteSaveBrandKitInput {
   ...SiteRevisionInput;
 
-  /** Brand color of buttons and links, `#rrggbb` */
-  accentColor: string;
+  /** Brand color of buttons and links */
+  accentColor: HexColor;
 
-  /** Color of text, `#rrggbb` */
-  textColor: string;
+  /** Color of text */
+  textColor: HexColor;
 
-  /** Color of the message background, `#rrggbb` */
-  backgroundColor: string;
+  /** Color of the message background */
+  backgroundColor: HexColor;
 
-  /** Font of headings: letters, digits, spaces, commas and hyphens only */
-  headingFont: string;
+  /** Font of headings */
+  headingFont: FontFamily;
 
-  /** Font of body text: letters, digits, spaces, commas and hyphens only */
-  bodyFont: string;
+  /** Font of body text */
+  bodyFont: FontFamily;
 
   /** Address (http or https) of the logo image; empty for none */
   @maxLength(2048)
@@ -31,8 +40,8 @@ model SiteSaveBrandKitInput {
   @maxLength(2048)
   websiteUrl: string;
 
-  /** Color of the text on a button, `#rrggbb` */
-  buttonTextColor: string;
+  /** Color of the text on a button */
+  buttonTextColor: HexColor;
 
   /** Corner radius of a button in pixels, 0 to 32 */
   @minValue(0)

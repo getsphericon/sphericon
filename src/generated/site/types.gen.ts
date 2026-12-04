@@ -4689,6 +4689,11 @@ export type FilterPropertyLeafInput = {
 };
 
 /**
+ * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only
+ */
+export type FontFamily = string;
+
+/**
  * One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
  * Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
  * that country and outranks the Channel's own; one with no maximum removes the cap there. Every
@@ -4809,6 +4814,11 @@ export const HasOperator = { HAS: 'has', DOES_NOT_HAVE: 'doesNotHave' } as const
  * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
  */
 export type HasOperator = typeof HasOperator[keyof typeof HasOperator];
+
+/**
+ * A color written `#rrggbb`
+ */
+export type HexColor = string;
 
 /**
  * Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
@@ -10821,25 +10831,25 @@ export type SiteSaveBrandKitInput = {
    */
   revision?: Revision;
   /**
-   * Brand color of buttons and links, `#rrggbb`
+   * Brand color of buttons and links
    */
-  accentColor: string;
+  accentColor: HexColor;
   /**
-   * Color of text, `#rrggbb`
+   * Color of text
    */
-  textColor: string;
+  textColor: HexColor;
   /**
-   * Color of the message background, `#rrggbb`
+   * Color of the message background
    */
-  backgroundColor: string;
+  backgroundColor: HexColor;
   /**
-   * Font of headings: letters, digits, spaces, commas and hyphens only
+   * Font of headings
    */
-  headingFont: string;
+  headingFont: FontFamily;
   /**
-   * Font of body text: letters, digits, spaces, commas and hyphens only
+   * Font of body text
    */
-  bodyFont: string;
+  bodyFont: FontFamily;
   /**
    * Address (http or https) of the logo image; empty for none
    */
@@ -10849,9 +10859,9 @@ export type SiteSaveBrandKitInput = {
    */
   websiteUrl: string;
   /**
-   * Color of the text on a button, `#rrggbb`
+   * Color of the text on a button
    */
-  buttonTextColor: string;
+  buttonTextColor: HexColor;
   /**
    * Corner radius of a button in pixels, 0 to 32
    */

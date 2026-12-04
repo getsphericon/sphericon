@@ -9197,6 +9197,26 @@ func (s FilterPropertyLeafKind) Validate() error {
 	}
 }
 
+func (s FontFamily) Validate() error {
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     200,
+		MaxLengthSet:  true,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^[A-Za-z0-9][A-Za-z0-9 ,-]*$"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
+	}
+	return nil
+}
+
 func (s *FrequencyCap) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -9464,6 +9484,26 @@ func (s HasOperator) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s HexColor) Validate() error {
+	alias := (string)(s)
+	if err := (validate.String{
+		MinLength:     0,
+		MinLengthSet:  false,
+		MaxLength:     0,
+		MaxLengthSet:  false,
+		Email:         false,
+		Hostname:      false,
+		Regex:         regexMap["^#[0-9a-fA-F]{6}$"],
+		MinNumeric:    0,
+		MinNumericSet: false,
+		MaxNumeric:    0,
+		MaxNumericSet: false,
+	}).Validate(string(alias)); err != nil {
+		return errors.Wrap(err, "string")
+	}
+	return nil
 }
 
 func (s HoldReason) Validate() error {
@@ -19666,6 +19706,61 @@ func (s *SiteSaveBrandKitInput) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.AccentColor.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "accentColor",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.TextColor.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "textColor",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.BackgroundColor.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "backgroundColor",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.HeadingFont.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "headingFont",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.BodyFont.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "bodyFont",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := (validate.String{
 			MinLength:     0,
 			MinLengthSet:  false,
@@ -19708,6 +19803,17 @@ func (s *SiteSaveBrandKitInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "websiteUrl",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ButtonTextColor.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "buttonTextColor",
 			Error: err,
 		})
 	}

@@ -15,6 +15,7 @@ const (
 	contactCity        = "ContactCity"
 	city               = "city"
 	contactOwner       = "Contact"
+	brandKitOwner      = "BrandKit"
 	limit              = "limit"
 	telemetryReport    = "TelemetryReport"
 	httpcallOwner      = "internal/infra/httpcall"
@@ -141,20 +142,28 @@ var Bounds = []Bound{
 	},
 	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},
 	{
+		Name: "HexColor", Doc: "is a color written #rrggbb, a Brand kit's.",
+		Spec: site, Schema: "HexColor", Owners: []string{brandKitOwner},
+	},
+	{
+		Name: "FontFamily", Doc: "is a CSS font-family list of web-safe families, a Brand kit's.",
+		Spec: site, Schema: "FontFamily", Owners: []string{brandKitOwner},
+	},
+	{
 		Name: "BrandKitLogoURL", Doc: "is the URL of a Brand kit's logo.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "logoUrl", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "logoUrl", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "BrandKitWebsiteURL", Doc: "is the URL of a Brand kit's website.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "websiteUrl", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "websiteUrl", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "BrandKitButtonRadius", Doc: "is the corner radius of a Brand kit's buttons, in pixels.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "BrandKitFooterText", Doc: "is the footer text of a Brand kit.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "footerText", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "footerText", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "SignupSurveyOther", Doc: "is the text of a Sign-up survey answer's `other` choice.",
