@@ -84,6 +84,7 @@ function startCanvas(flow: Flow) {
         invalidate: () => {
           page.refreshedOver = page.cached
         },
+        reread: () => undefined,
       },
     },
   }).start()

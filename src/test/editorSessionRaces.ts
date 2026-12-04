@@ -195,6 +195,7 @@ export function resourceSessionRig<TResource, TValues, TPayload, TOperation exte
           invalidate: () => {
             page.refreshedOver = page.cached
           },
+          reread: () => undefined,
         },
       },
     }).start()

@@ -93,13 +93,15 @@ export interface EditorEffects<TResource, TOperation extends string> {
   accepted: (operation: TOperation | 'SAVE') => void
   failed: (operation: TOperation | 'SAVE', error: unknown) => void
   invalidate: () => void
+  // What a refused write reads again: the queries that hold data (src/queryClient.ts, rereadShown).
+  reread: () => void
 }
 
 // refused passes a refused write on, once the queries are read again: the next attempt is made on
 // what is stored.
-function refused(effects: { invalidate: () => void } | undefined) {
+function refused(effects: { reread: () => void } | undefined) {
   return (error: unknown): never => {
-    effects?.invalidate()
+    effects?.reread()
     throw error
   }
 }
