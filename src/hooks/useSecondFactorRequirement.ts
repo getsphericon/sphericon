@@ -31,6 +31,5 @@ function useRequirementTexts() {
   return {
     successMessage: t(($) => $.secondFactorRequirement.saved),
     errorTitle: t(($) => $.secondFactorRequirement.errorTitle),
-    forbiddenMessage: t(($) => $.secondFactorRequirement.forbidden),
   }
 }

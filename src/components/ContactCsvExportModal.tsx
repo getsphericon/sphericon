@@ -35,7 +35,6 @@ export function ContactCsvExportModal({
     mutation: siteContactCsvExportsCreateMutation(),
     invalidate: false,
     errorTitle: t(($) => $.contactCsvExport.errorTitle),
-    forbiddenMessage: t(($) => $.contactCsvExport.forbidden),
     onDone: (link) => {
       onClose()
       // The browser follows the link: the file downloads as it is written.

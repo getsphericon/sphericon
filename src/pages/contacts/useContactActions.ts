@@ -24,7 +24,6 @@ export function useContactActions(workspaceId: string, onErased?: () => Promise<
     mutation: siteContactsDeleteMutation(),
     successMessage: t(($) => $.notifications.contactErased),
     errorTitle: t(($) => $.alerts.eraseErrorTitle),
-    forbiddenMessage: t(($) => $.contacts.eraseForbidden),
     ...(onErased ? { onDone: onErased } : {}),
   })
   const exportMutation = useContactExport(workspaceId)

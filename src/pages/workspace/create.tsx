@@ -28,7 +28,6 @@ export function CreateWorkspacePage() {
   const createMutation = useResourceMutation({
     mutation: siteWorkspacesCreateMutation(),
     errorTitle: t(($) => $.createWorkspace.errorTitle),
-    forbiddenMessage: t(($) => $.createWorkspace.verifyFirst),
     onDone: async (created) =>
       navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
   })

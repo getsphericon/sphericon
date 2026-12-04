@@ -195,7 +195,7 @@ function TestSendForm({
         ? t(($) => $.notifications.testTextSent)
         : t(($) => $.notifications.testSent),
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    handleError: (error) => form.showFieldErrors(error) === undefined,
+    form,
   })
   return (
     <form noValidate onSubmit={form.onSubmit((body) => mutation.mutate({ path, body }))}>

@@ -66,7 +66,10 @@ test('creates a token and reveals the one-time secret', async () => {
 test('a plain member who is forbidden to create a token sees why', async () => {
   worker.use(
     handleSiteTokensCreate(() =>
-      problem(403, { detail: 'only owners and admins can manage API tokens' }),
+      problem(403, {
+        code: 'permission_required',
+        detail: 'your role in this workspace does not allow managing API tokens',
+      }),
     ),
     handleSiteTokensList({ body: [] }),
   )
@@ -79,7 +82,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
   await dialog.getByRole('button', { name: 'Create token' }).click()
 
   await expect
-    .element(screen.getByText(/Only workspace owners and admins can manage API tokens/))
+    .element(screen.getByText('your role in this workspace does not allow managing API tokens'))
     .toBeInTheDocument()
 })
 

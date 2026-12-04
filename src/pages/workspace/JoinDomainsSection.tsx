@@ -159,13 +159,11 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
     mutation: siteDomainJoinSetMutation(),
     successMessage: t(($) => $.joinDomains.switchSaved),
     errorTitle: t(($) => $.joinDomains.switchError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
   })
   const addMutation = useResourceMutation({
     mutation: siteJoinDomainsAddMutation(),
     successMessage: t(($) => $.joinDomains.added),
     errorTitle: t(($) => $.joinDomains.addError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
     onDone: () => {
       form.reset()
       closeAdd()
@@ -175,12 +173,10 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
     mutation: siteJoinDomainsVerifyMutation(),
     successMessage: t(($) => $.joinDomains.verifiedToast),
     errorTitle: t(($) => $.joinDomains.verifyError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
   })
   const removeMutation = useResourceMutation({
     mutation: siteJoinDomainsRemoveMutation(),
     errorTitle: t(($) => $.joinDomains.removeError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
   })
 
   const onRemove = (id: string) => {

@@ -24,7 +24,6 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
     mutation: siteWorkspacesSetConfirmedOptInMutation(),
     successMessage: t(($) => $.settings.confirmedOptIn.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.errorTitle),
-    forbiddenMessage: t(($) => $.settings.confirmedOptIn.forbidden),
   })
   const { data: email } = useSuspenseQuery(
     siteWorkspacesGetConfirmationEmailOptions({ path: { workspaceId: workspace.id } }),

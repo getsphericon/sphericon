@@ -1,5 +1,5 @@
 import { Alert, Button, Divider, Loader, Stack, Text, TextInput } from '@mantine/core'
-import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -18,8 +18,8 @@ import {
   siteWorkspacesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteAcceptInvitationInput, zUserName } from '../../generated/site/zod.gen.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
@@ -69,7 +69,6 @@ export function AcceptInvitationPage() {
 function AcceptInvitation() {
   const { t } = useTranslation()
   const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
   const { token } = acceptInvitationRoute.useParams()
   const location = useLocation()
@@ -93,9 +92,11 @@ function AcceptInvitation() {
   const itemsQuery = useQuery(siteLegalDocumentsSignupItemsOptions())
   const items = itemsQuery.data?.items ?? []
 
-  const mutation = useMutation({
-    ...sitePublicInvitationsAcceptMutation(),
-    onSuccess: (_data, variables) => {
+  const mutation = useResourceMutation({
+    mutation: sitePublicInvitationsAcceptMutation(),
+    errorTitle: t(($) => $.acceptInvitation.errorTitle),
+    form,
+    onDone: (_data, variables) => {
       const joined = Object.keys(variables.body).length === 0
       notify({
         outcome: 'success',
@@ -105,20 +106,6 @@ function AcceptInvitation() {
           : t(($) => $.acceptInvitation.successMessage),
       })
       void navigate({ to: joined ? indexRoute.to : loginRoute.to })
-    },
-    onError: (error) => {
-      // Only a refusal the form cannot show under a field is left for the toast.
-      if (!form.showFieldErrors(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.acceptInvitation.errorTitle),
-        message: apiErrorMessage(
-          error,
-          t(($) => $.acceptInvitation.errorMessage),
-        ),
-      })
     },
   })
 

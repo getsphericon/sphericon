@@ -220,7 +220,6 @@ function BrandKitActions({
     mutation: siteBrandKitRecreateStarterTemplatesMutation(),
     successMessage: t(($) => $.brandKit.recreated),
     errorTitle: t(($) => $.brandKit.recreateErrorTitle),
-    forbiddenMessage: t(($) => $.brandKit.forbidden),
   })
 
   const confirmRecreate = () => {

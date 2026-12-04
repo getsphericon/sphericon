@@ -56,7 +56,12 @@ test('a User with workspaces can cancel back to the app', async () => {
 test('an unverified User is told to verify the email first', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [] }),
-    handleSiteWorkspacesCreate(() => problem(403, { code: 'email_verification_required' })),
+    handleSiteWorkspacesCreate(() =>
+      problem(403, {
+        code: 'email_verification_required',
+        detail: 'verify your email first: follow the link we sent to your address',
+      }),
+    ),
   )
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
 
@@ -64,6 +69,6 @@ test('an unverified User is told to verify the email first', async () => {
   await screen.getByRole('button', { name: 'Create workspace' }).click()
 
   await expect
-    .element(screen.getByText('Verify your email address before creating a workspace'))
+    .element(screen.getByText('verify your email first: follow the link we sent to your address'))
     .toBeInTheDocument()
 })
