@@ -110,7 +110,6 @@ func TestSiteSegmentUpdateRefusesASenderItCannotName(t *testing.T) {
 	require.NoError(t, err)
 
 	_, updateErr := c.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{
-		Revision:  siteapi.NewOptRevision(seg.Revision),
 		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, clickedIn(fixtures.BroadcastArchivedID, ""))),
 	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.DunderID, ID: seg.ID})
 	members := dunderMembers(t, c, seg)
