@@ -152,9 +152,9 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	known := idStr(fixtures.TemplateWelcomeID)
 	missing := idStr(99999)
 
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{Name: "x"}, siteapi.SiteTemplatesCreateParams{WorkspaceId: foreign})
+	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Name: "x"}, siteapi.SiteTemplatesCreateParams{WorkspaceId: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	r2, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	r2, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Fresh", Subject: siteapi.NewOptString("S"), Body: siteapi.NewOptString("<p></p>"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme})
 	require.NoError(t, err)

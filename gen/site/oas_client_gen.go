@@ -1477,7 +1477,7 @@ type Invoker interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/templates
-	SiteTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesCreate(ctx context.Context, request *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
 	// SiteTemplatesDelete invokes SiteTemplates_delete operation.
 	//
 	// Delete a resource from the site UI.
@@ -31126,12 +31126,12 @@ func (c *Client) sendSiteTelegramListBindings(ctx context.Context, params SiteTe
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/templates
-func (c *Client) SiteTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error) {
+func (c *Client) SiteTemplatesCreate(ctx context.Context, request *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error) {
 	res, err := c.sendSiteTemplatesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params SiteTemplatesCreateParams) (res *SiteEmailTemplateResource, err error) {
+func (c *Client) sendSiteTemplatesCreate(ctx context.Context, request *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (res *SiteEmailTemplateResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

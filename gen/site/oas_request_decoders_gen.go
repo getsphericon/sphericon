@@ -5064,7 +5064,7 @@ func (s *Server) decodeSiteTelegramIssueStartLinkRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteTemplatesCreateRequest(r *http.Request) (
-	req *CreateTemplateInput,
+	req *SiteCreateTemplateInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -5111,7 +5111,7 @@ func (s *Server) decodeSiteTemplatesCreateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request CreateTemplateInput
+		var request SiteCreateTemplateInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

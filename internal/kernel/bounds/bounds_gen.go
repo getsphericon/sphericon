@@ -178,7 +178,7 @@ const (
 // From site FontFamily.
 const (
 	FontFamilyMaxLength = 200
-	FontFamilyPattern   = `^[A-Za-z0-9][A-Za-z0-9 ,-]*$`
+	FontFamilyPattern   = `^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$`
 )
 
 // BrandKitLogoURL is the URL of a Brand kit's logo.

@@ -1456,7 +1456,7 @@ type Handler interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/templates
-	SiteTemplatesCreate(ctx context.Context, req *CreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesCreate(ctx context.Context, req *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
 	// SiteTemplatesDelete implements SiteTemplates_delete operation.
 	//
 	// Delete a resource from the site UI.

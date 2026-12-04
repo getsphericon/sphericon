@@ -52,7 +52,7 @@ func TestSiteTemplateSaveReturnsWarningsAndStoresTheContent(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	created, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -70,7 +70,7 @@ func TestSiteTemplateSaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
+	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
 	require.NoError(t, err)
@@ -90,7 +90,7 @@ func TestSiteTemplateSaveWarnsAgainstTheBrandKitOnceItIsSaved(t *testing.T) {
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 	create := func() map[siteapi.LintCode][]string {
 		t.Helper()
-		created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
+		created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 			Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
 		}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.VandelayID})
 		require.NoError(t, err)
@@ -110,7 +110,7 @@ func TestSiteTemplateSaveRefusesOnlyWhatCannotRender(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Broken", Body: siteapi.NewOptString("<div><span>unclosed</div>"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
@@ -149,7 +149,7 @@ func TestSiteTemplateSaveOfACleanMessageHasNoWarnings(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
+	created, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
 		Name: "Clean", Body: siteapi.NewOptString(
 			`<p style="color:#202124;font-family:Arial, sans-serif">Hi</p><img src="https://cdn.acme.co/a.png" alt="A">`),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
@@ -163,7 +163,7 @@ func TestSiteTemplateReadReturnsWarnings(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	created, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Warned", Subject: siteapi.NewOptString("Hi"), Body: siteapi.NewOptString(lintBody),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)

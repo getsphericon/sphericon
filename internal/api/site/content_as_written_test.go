@@ -24,7 +24,7 @@ func TestSiteStoresBodiesAsWritten(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	created, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "As written", Body: siteapi.NewOptString(writtenBody),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)

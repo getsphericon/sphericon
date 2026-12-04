@@ -10779,7 +10779,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTemplateInput"
+                "$ref": "#/components/schemas/SiteCreateTemplateInput"
               }
             }
           }
@@ -17403,8 +17403,7 @@
             "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
-        "description": "Request body for creating a template",
-        "additionalProperties": false
+        "description": "Request body for creating a template"
       },
       "CreateWebhookInput": {
         "type": "object",
@@ -19043,8 +19042,8 @@
       "FontFamily": {
         "type": "string",
         "maxLength": 200,
-        "pattern": "^[A-Za-z0-9][A-Za-z0-9 ,-]*$",
-        "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only"
+        "pattern": "^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$",
+        "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206)."
       },
       "FrequencyCap": {
         "type": "object",
@@ -25705,6 +25704,40 @@
         "description": "Site request body for manually suppressing a destination",
         "additionalProperties": false
       },
+      "SiteCreateTemplateInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Template name"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Default subject line"
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one."
+          },
+          "doc": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorDocument"
+              }
+            ],
+            "nullable": true,
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+          }
+        },
+        "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML\n(`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.",
+        "additionalProperties": false
+      },
       "SiteCreateTokenInput": {
         "type": "object",
         "required": ["name", "scopes"],
@@ -28285,7 +28318,7 @@
             "description": "The resource's `revision` as read: taken and ignored"
           }
         },
-        "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values.",
+        "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).",
         "additionalProperties": false
       },
       "SiteSecondFactorConfirmInput": {
@@ -30295,15 +30328,17 @@
           },
           "body": {
             "type": "string",
-            "description": "HTML body. Writing only a body clears the stored document. Write this or `doc`, not both."
+            "description": "HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one; written beside a null or absent `doc`, it clears the stored document."
           },
           "doc": {
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EditorDocument"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+            "nullable": true,
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -30327,7 +30362,7 @@
             "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Request body for updating a template from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "description": "Request body for updating a template from the console: a field left out keeps its value, and a\nconsole write names no `revision` (ADR 0205). It takes what a create takes, and the read's other\nmembers are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateTokenInput": {

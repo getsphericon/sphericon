@@ -4689,7 +4689,7 @@ export type FilterPropertyLeafInput = {
 };
 
 /**
- * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only
+ * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
  */
 export type FontFamily = string;
 
@@ -9260,6 +9260,30 @@ export type SiteCreateSuppressionInput = {
 };
 
 /**
+ * Request body for creating a template from the console: the fields its form holds, a blank text
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML
+ * (`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.
+ */
+export type SiteCreateTemplateInput = {
+  /**
+   * Template name
+   */
+  name: Name;
+  /**
+   * Default subject line
+   */
+  subject?: string;
+  /**
+   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
+   */
+  body?: string;
+  /**
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   */
+  doc?: EditorDocument | null;
+};
+
+/**
  * Create a workspace API token
  */
 export type SiteCreateTokenInput = {
@@ -11036,7 +11060,7 @@ export type SiteRuleResource = {
 
 /**
  * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
- * its values.
+ * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
  */
 export type SiteSaveBrandKitInput = {
   /**
@@ -12774,7 +12798,9 @@ export type SiteUpdateSegmentInput = {
 };
 
 /**
- * Request body for updating a template from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a template from the console: a field left out keeps its value, and a
+ * console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+ * members are taken and ignored (ADR 0206).
  */
 export type SiteUpdateTemplateInput = {
   /**
@@ -12786,14 +12812,13 @@ export type SiteUpdateTemplateInput = {
    */
   subject?: string;
   /**
-   * HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
+   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one; written beside a null or absent `doc`, it clears the stored document.
    */
   body?: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the
-   * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
-  doc?: EditorDocument;
+  doc?: EditorDocument | null;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -24494,7 +24519,7 @@ export type SiteTemplatesListResponses = {
 export type SiteTemplatesListResponse = SiteTemplatesListResponses[keyof SiteTemplatesListResponses];
 
 export type SiteTemplatesCreateData = {
-  body: CreateTemplateInput;
+  body: SiteCreateTemplateInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested

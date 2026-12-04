@@ -122,7 +122,6 @@ import (
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
 // goverter:extend documentIn
-// goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend signupSourcePtrIn
@@ -206,7 +205,13 @@ type Inputs interface {
 	// goverter:ignore Flow Session
 	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
 
-	TemplateCreate(source *siteapi.CreateTemplateInput) emailtemplates.CreateInput
+	// A Template's body and document, as a create and an update carry them both (ADR 0206): while
+	// the document is set the server renders the body from it, so the body beside it is not read.
+	// goverter:map . Body | siteTemplateBodyIn
+	// goverter:map Doc | nilDocumentIn
+	TemplateCreate(source *siteapi.SiteCreateTemplateInput) emailtemplates.CreateInput
+	// goverter:map . Body | siteTemplateBodyPatch
+	// goverter:map Doc | nilDocumentPatch
 	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
 
 	// The app records SMS consent as given now: it states no time.
@@ -961,11 +966,6 @@ func ruleConditionIn(o siteapi.OptRuleConditionInput) (*conditiontree.Rule, erro
 // request names none.
 func documentIn(o siteapi.OptEditorDocument) json.RawMessage { return convert.DocJSON(o.Value, o.Set) }
 
-// documentPatch is the editor document of an update: an absent key keeps the stored document.
-func documentPatch(o siteapi.OptEditorDocument) patch.Field[json.RawMessage] {
-	return convert.DocPatch(o)
-}
-
 // objectIn is an opaque object of a write as plain values; nil when absent.
 func objectIn(o siteapi.OptJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
 
@@ -1086,6 +1086,35 @@ func listSet(list []string) patch.Field[[]string] {
 // buttonsSet is a Telegram message's buttons, written whole.
 func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]telegramrender.Button] {
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
+}
+
+// siteTemplateBodyIn and siteTemplateBodyPatch are a Template's body: read beside a null or absent
+// document, and not read beside a document, which the server renders the body from.
+func siteTemplateBodyIn(in *siteapi.SiteCreateTemplateInput) *string {
+	if in.Doc.IsSet() && !in.Doc.IsNull() {
+		return nil
+	}
+	return in.Body.Ptr()
+}
+
+func siteTemplateBodyPatch(in *siteapi.SiteUpdateTemplateInput) patch.Field[string] {
+	if in.Doc.IsSet() && !in.Doc.IsNull() {
+		return patch.Keep[string]()
+	}
+	return stringPatch(in.Body)
+}
+
+// nilDocumentIn and nilDocumentPatch are a Template's document: null, as absent, is a Template
+// written as HTML, whose body says what it holds.
+func nilDocumentIn(o siteapi.OptNilEditorDocument) json.RawMessage {
+	return convert.DocJSON(o.Value, o.Set && !o.Null)
+}
+
+func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessage] {
+	if !o.Set || o.Null {
+		return patch.Keep[json.RawMessage]()
+	}
+	return patch.Set(convert.DocJSON(o.Value, true))
 }
 
 // siteBodyPatch and siteDocPatch are an email's body and document: while the document is set the

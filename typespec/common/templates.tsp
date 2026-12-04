@@ -1,4 +1,4 @@
-// The Template write bodies: /site and /api take the same input.
+// The Template write bodies of /api; /site takes its own (site/resources/templates.tsp).
 
 namespace Sphericon;
 

@@ -1185,9 +1185,9 @@ export const zEventCountOperator = z.enum(['atLeast', 'atMost']);
 export const zFigureConfidence = z.enum(['low']);
 
 /**
- * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only
+ * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
  */
-export const zFontFamily = z.string().max(200).regex(/^[A-Za-z0-9][A-Za-z0-9 ,-]*$/);
+export const zFontFamily = z.string().max(200).regex(/^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$/);
 
 /**
  * A Channel a Frequency cap counts marketing messages on (ADR 0137)
@@ -1676,7 +1676,7 @@ export const zContactImportMappingInput = z.strictObject({
 /**
  * Request body for creating a template
  */
-export const zCreateTemplateInput = z.strictObject({
+export const zCreateTemplateInput = z.object({
   name: zName,
   subject: z.string().exactOptional(),
   body: z.string().exactOptional(),
@@ -2682,6 +2682,18 @@ export const zSiteCreatePersonalTokenInput = z.strictObject({
 });
 
 /**
+ * Request body for creating a template from the console: the fields its form holds, a blank text
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML
+ * (`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.
+ */
+export const zSiteCreateTemplateInput = z.strictObject({
+  name: zName,
+  subject: z.string().exactOptional(),
+  body: z.string().exactOptional(),
+  doc: zEditorDocument.nullable().exactOptional()
+});
+
+/**
  * Create a Workspace (ADR 0043)
  */
 export const zSiteCreateWorkspaceInput = z.strictObject({
@@ -3331,7 +3343,7 @@ export const zSiteRevertRuleInput = z.strictObject({
 
 /**
  * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
- * its values.
+ * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
  */
 export const zSiteSaveBrandKitInput = z.strictObject({
   accentColor: zHexColor,
@@ -3799,13 +3811,15 @@ export const zSiteUpdateRevenueSettingsInput = z.strictObject({
 });
 
 /**
- * Request body for updating a template from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating a template from the console: a field left out keeps its value, and a
+ * console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+ * members are taken and ignored (ADR 0206).
  */
 export const zSiteUpdateTemplateInput = z.strictObject({
   name: zName.exactOptional(),
   subject: z.string().exactOptional(),
   body: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional(),
+  doc: zEditorDocument.nullable().exactOptional(),
   id: z.unknown().exactOptional(),
   editorVersion: z.unknown().exactOptional(),
   authors: z.unknown().exactOptional(),
@@ -10658,7 +10672,7 @@ export const zSiteTemplatesListResponse = z.object({
   totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
-export const zSiteTemplatesCreateBody = zCreateTemplateInput;
+export const zSiteTemplatesCreateBody = zSiteCreateTemplateInput;
 
 export const zSiteTemplatesCreatePath = z.object({
   workspaceId: zEntityId

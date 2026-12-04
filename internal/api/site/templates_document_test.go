@@ -20,10 +20,10 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name:    "Authored",
 		Subject: siteapi.NewOptString("Hi {{ first_name }}"),
-		Doc:     siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}")),
+		Doc:     siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	assert.Contains(t, res.Body, "Hello {{ first_name }}")
@@ -38,7 +38,7 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 
 	// Saving another document rebuilds the body.
 	upd, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("Second")),
+		Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Second")),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Contains(t, upd.Body, "Second")
@@ -66,7 +66,7 @@ func TestSiteTemplatesWithoutADocumentStayHTMLOnly(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Html", Body: siteapi.NewOptString("<p>Hi</p>"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
@@ -88,8 +88,8 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 		"type":    jx.Raw(`"doc"`),
 		"content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`),
 	}
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
-		Name: "Bad", Doc: siteapi.NewOptEditorDocument(badLevel),
+	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Name: "Bad", Doc: siteapi.NewOptNilEditorDocument(badLevel),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "level")
@@ -98,7 +98,7 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 
 	notADoc := map[string]jx.Raw{"type": jx.Raw(`"nope"`)}
 	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
-		Name: siteapi.NewOptName("Renamed"), Doc: siteapi.NewOptEditorDocument(notADoc),
+		Name: siteapi.NewOptName("Renamed"), Doc: siteapi.NewOptNilEditorDocument(notADoc),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	after := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
@@ -106,13 +106,45 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 	assert.Equal(t, welcome.Body, after.Body)
 }
 
-func TestSiteTemplatesRefuseABodyAndADocumentTogether(t *testing.T) {
+// The console's form holds a Template's body and its document both, and sends them (ADR 0206): the
+// server builds the body from the document and does not read the one beside it.
+func TestSiteTemplatesReadTheDocumentAndNotTheBodyBesideIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
 
-	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
-		Name: "Both", Body: siteapi.NewOptString("<p>x</p>"),
-		Doc: siteapi.NewOptEditorDocument(testhelper.ParagraphDoc("x")),
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Name: "Both", Body: siteapi.NewOptString("<p>Stale</p>"),
+		Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Fresh")),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	require.NoError(t, err)
+	assert.Contains(t, created.Body, "Fresh")
+	assert.NotContains(t, created.Body, "Stale")
+
+	updated, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Body: siteapi.NewOptString("<p>Stale</p>"),
+		Doc:  siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Fresher")),
+	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	require.NoError(t, err)
+	assert.Contains(t, updated.Body, "Fresher")
+	assert.NotContains(t, updated.Body, "Stale")
+	assert.False(t, updated.Doc.Null)
+}
+
+// A new Template as the console's blank form sends it: blank texts and no document.
+func TestSiteTemplatesCreateFromTheBlankForm(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
+		Name: "Blank", Subject: siteapi.NewOptString(""), Body: siteapi.NewOptString(""),
+		Doc: siteapi.OptNilEditorDocument{Set: true, Null: true},
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+
+	assert.Equal(t, "Blank", created.Name)
+	assert.Empty(t, created.Subject)
+	assert.Empty(t, created.Body)
+	assert.True(t, created.Doc.Null, "a blank form makes no document")
 }

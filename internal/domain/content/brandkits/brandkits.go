@@ -196,10 +196,14 @@ func kitOf(row *ent.BrandKit) Kit {
 	}
 }
 
-// validate checks every value and returns the input with its colors in lower case. The values go
-// into style attributes and attribute values of a document, so each is held to a tight charset
-// rather than escaped.
+// validate checks every value and returns the input with its colors in lower case and its fonts,
+// logo and website trimmed: the console sends them as typed (ADR 0206). The values go into style
+// attributes and attribute values of a document, so each is held to a tight charset rather than
+// escaped.
 func validate(in Input) (Input, error) {
+	for _, text := range []*string{&in.HeadingFont, &in.BodyFont, &in.LogoURL, &in.WebsiteURL} {
+		*text = strings.TrimSpace(*text)
+	}
 	for _, c := range []struct {
 		field string
 		value *string

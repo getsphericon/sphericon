@@ -13349,61 +13349,6 @@ func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
 }
 
-// Request body for creating a template.
-// Ref: #/components/schemas/CreateTemplateInput
-type CreateTemplateInput struct {
-	// Template name.
-	Name Name `json:"name"`
-	// Default subject line.
-	Subject OptString `json:"subject"`
-	// HTML body with Liquid merge tags. Write this or `doc`, not both.
-	Body OptString `json:"body"`
-	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
-	// a 422 with the reason and nothing is stored.
-	Doc OptEditorDocument `json:"doc"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateTemplateInput) GetName() Name {
-	return s.Name
-}
-
-// GetSubject returns the value of Subject.
-func (s *CreateTemplateInput) GetSubject() OptString {
-	return s.Subject
-}
-
-// GetBody returns the value of Body.
-func (s *CreateTemplateInput) GetBody() OptString {
-	return s.Body
-}
-
-// GetDoc returns the value of Doc.
-func (s *CreateTemplateInput) GetDoc() OptEditorDocument {
-	return s.Doc
-}
-
-// SetName sets the value of Name.
-func (s *CreateTemplateInput) SetName(val Name) {
-	s.Name = val
-}
-
-// SetSubject sets the value of Subject.
-func (s *CreateTemplateInput) SetSubject(val OptString) {
-	s.Subject = val
-}
-
-// SetBody sets the value of Body.
-func (s *CreateTemplateInput) SetBody(val OptString) {
-	s.Body = val
-}
-
-// SetDoc sets the value of Doc.
-func (s *CreateTemplateInput) SetDoc(val OptEditorDocument) {
-	s.Doc = val
-}
-
 // Request body for creating a webhook endpoint.
 // Ref: #/components/schemas/CreateWebhookInput
 type CreateWebhookInput struct {
@@ -26122,6 +26067,97 @@ func NewOptNilDateFromPtr(v *time.Time) OptNilDate {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilDate) Ptr() *time.Time {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilEditorDocument returns new OptNilEditorDocument with value set to v.
+func NewOptNilEditorDocument(v EditorDocument) OptNilEditorDocument {
+	return OptNilEditorDocument{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilEditorDocument is optional nullable EditorDocument.
+type OptNilEditorDocument struct {
+	Value EditorDocument
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilEditorDocument was set.
+func (o OptNilEditorDocument) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilEditorDocument) Reset() {
+	var v EditorDocument
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilEditorDocument) SetTo(v EditorDocument) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilEditorDocument) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilEditorDocument) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v EditorDocument
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilEditorDocument) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilEditorDocument) Get() (v EditorDocument, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilEditorDocument) Or(d EditorDocument) EditorDocument {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilEditorDocumentFromPtr returns new OptNilEditorDocument with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEditorDocument for a value omitted from the payload.
+func NewOptNilEditorDocumentFromPtr(v *EditorDocument) OptNilEditorDocument {
+	if v == nil {
+		return OptNilEditorDocument{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEditorDocument(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEditorDocument) Ptr() *EditorDocument {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -42676,6 +42712,64 @@ func (s *SiteCreateSuppressionInput) SetDestination(val string) {
 	s.Destination = val
 }
 
+// Request body for creating a template from the console: the fields its form holds, a blank text `”`
+// and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML (`body`,
+// with a null `doc`); the server reads the one its kind uses and ignores the other.
+// Ref: #/components/schemas/SiteCreateTemplateInput
+type SiteCreateTemplateInput struct {
+	// Template name.
+	Name Name `json:"name"`
+	// Default subject line.
+	Subject OptString `json:"subject"`
+	// HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does
+	// not read this one.
+	Body OptString `json:"body"`
+	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
+	// returns; null when the body is written as HTML. The server renders the body from it in the same
+	// save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+	Doc OptNilEditorDocument `json:"doc"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateTemplateInput) GetName() Name {
+	return s.Name
+}
+
+// GetSubject returns the value of Subject.
+func (s *SiteCreateTemplateInput) GetSubject() OptString {
+	return s.Subject
+}
+
+// GetBody returns the value of Body.
+func (s *SiteCreateTemplateInput) GetBody() OptString {
+	return s.Body
+}
+
+// GetDoc returns the value of Doc.
+func (s *SiteCreateTemplateInput) GetDoc() OptNilEditorDocument {
+	return s.Doc
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateTemplateInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SiteCreateTemplateInput) SetSubject(val OptString) {
+	s.Subject = val
+}
+
+// SetBody sets the value of Body.
+func (s *SiteCreateTemplateInput) SetBody(val OptString) {
+	s.Body = val
+}
+
+// SetDoc sets the value of Doc.
+func (s *SiteCreateTemplateInput) SetDoc(val OptNilEditorDocument) {
+	s.Doc = val
+}
+
 // Create a workspace API token.
 // Ref: #/components/schemas/SiteCreateTokenInput
 type SiteCreateTokenInput struct {
@@ -48342,7 +48436,7 @@ func (s *SiteRulesListOK) SetTotalPages(val int32) {
 }
 
 // Save the Brand kit: the first save creates it and the starter Templates, a later one replaces its
-// values.
+// values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
 // Ref: #/components/schemas/SiteSaveBrandKitInput
 type SiteSaveBrandKitInput struct {
 	// Brand color of buttons and links.
@@ -53782,20 +53876,22 @@ func (s *SiteUpdateSegmentInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 
-// Request body for updating a template from the console: the /api body without its `revision`, which a
-// console write never names (ADR 0205).
+// Request body for updating a template from the console: a field left out keeps its value, and a
+// console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+// members are taken and ignored (ADR 0206).
 // Ref: #/components/schemas/SiteUpdateTemplateInput
 type SiteUpdateTemplateInput struct {
 	// Template name.
 	Name OptName `json:"name"`
 	// Default subject line.
 	Subject OptString `json:"subject"`
-	// HTML body. Writing only a body clears the stored document. Write this or `doc`, not both.
+	// HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does
+	// not read this one; written beside a null or absent `doc`, it clears the stored document.
 	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
-	// returns. The server renders the body from it in the same save; a document that cannot be rendered is
-	// a 422 with the reason and nothing is stored.
-	Doc OptEditorDocument `json:"doc"`
+	// returns; null when the body is written as HTML. The server renders the body from it in the same
+	// save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+	Doc OptNilEditorDocument `json:"doc"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `editorVersion` as read: taken and ignored.
@@ -53828,7 +53924,7 @@ func (s *SiteUpdateTemplateInput) GetBody() OptString {
 }
 
 // GetDoc returns the value of Doc.
-func (s *SiteUpdateTemplateInput) GetDoc() OptEditorDocument {
+func (s *SiteUpdateTemplateInput) GetDoc() OptNilEditorDocument {
 	return s.Doc
 }
 
@@ -53883,7 +53979,7 @@ func (s *SiteUpdateTemplateInput) SetBody(val OptString) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *SiteUpdateTemplateInput) SetDoc(val OptEditorDocument) {
+func (s *SiteUpdateTemplateInput) SetDoc(val OptNilEditorDocument) {
 	s.Doc = val
 }
 
