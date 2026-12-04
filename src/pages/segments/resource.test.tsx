@@ -107,19 +107,27 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     .toBe(routeMount(segmentsEditRoute, { workspaceId: '101', segmentId: testId(42) }).initialPath)
 })
 
-test('a blank name is rejected before anything is sent', async () => {
+// The name is sent as typed: the server trims it and refuses one that is blank (ADR 0206).
+test('a blank name the server refuses shows under the name, and the form stays', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(handleSiteSegmentsCreate(recording(bodies, { id: testId(1) }, 201)))
+  worker.use(
+    handleSiteSegmentsCreate(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(422, { errors: { name: ['Name must not be empty'] } })
+    }),
+  )
 
-  const { screen } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
+  const { screen, router } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'New segment' })).toBeVisible()
-
+  await screen.getByLabelText('Name', { exact: false }).fill('  ')
   await screen.getByRole('button', { name: 'Save' }).click()
 
+  await expect.element(screen.getByText('Name must not be empty')).toBeVisible()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeInvalid()
-  expect(bodies).toEqual([])
+  expect(bodies).toEqual([{ name: '  ', condition: EMPTY_CONDITION }])
+  expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })
 
 test('editing shows the stored rule untouched, saves a renamed segment and refreshes list and detail', async () => {
@@ -156,7 +164,10 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   await screen.getByLabelText('Name', { exact: false }).fill('Renamed')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, name: 'Renamed', condition: RULE }])
+  // The Segment is sent back as read with the edit: the server ignores what it does not take.
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ id: testId(7), name: 'Renamed', condition: RULE, revision: 1 }])
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
@@ -247,7 +258,8 @@ test('an unfinished Condition is refused, then saves its completed structured ed
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
+        archivedAt: null,
+        id: testId(7),
         name: 'Buyers',
         condition: {
           kind: 'group',
@@ -256,11 +268,16 @@ test('an unfinished Condition is refused, then saves its completed structured ed
             { kind: 'event', action: 'purchased', operator: 'atLeast', times: 3, withinDays: 7 },
           ],
         },
+        authors: [],
+        revision: 1,
+        ...TIMESTAMPS,
       },
     ])
 })
 
-test('an edit made while Save is pending stays after the acknowledgement, and leaving asks first', async () => {
+// A Save blocks the form (ADR 0205): nothing is edited while it is pending, and once it is
+// answered the form holds what was saved, so leaving asks nothing until the next edit.
+test('the form waits while Save is pending, and is clean once it is saved', async () => {
   const gate = requestGate()
   let stored = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
   serveCatalogue()
@@ -275,15 +292,41 @@ test('an edit made while Save is pending stays after the acknowledgement, and le
   )
 
   const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
-  await screen.getByLabelText('Name', { exact: false }).fill('Saved name')
+  const name = screen.getByLabelText('Name', { exact: false })
+  await name.fill('Saved name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
-  await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
+  await expect.element(name).toBeDisabled()
   gate.release()
 
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Newer name')
+  await expect.element(name).toBeEnabled()
+  await expect.element(name).toHaveValue('Saved name')
   router.history.push('/workspaces/101')
+  await expect.poll(() => router.history.location.pathname).toBe('/workspaces/101')
+  expect(screen.getByRole('dialog', { name: 'Leave without saving?' }).elements()).toEqual([])
+})
+
+test('leaving with an edit not saved asks first', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteSegmentsGet({
+      body: {
+        archivedAt: null,
+        id: testId(7),
+        name: 'Mail users',
+        condition: RULE,
+        authors: [],
+        revision: 1,
+        ...TIMESTAMPS,
+      },
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
+  router.history.push('/workspaces/101')
+
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
   await expectAccessible()
 })
@@ -434,8 +477,12 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
+        archivedAt: null,
+        id: testId(7),
         name: 'Buyers',
+        authors: [],
+        revision: 1,
+        ...TIMESTAMPS,
         condition: {
           ...EVERY_LEAF,
           entries: [

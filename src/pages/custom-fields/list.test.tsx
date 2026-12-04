@@ -109,18 +109,21 @@ test('changes a field name and type when the member may manage custom fields', a
   await screen.getByRole('option', { name: 'Date and time' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, name: 'Renewal', type: 'datetime' }])
+  // The field is sent back as read with the edit: the server ignores what it does not take.
+  await expect.poll(() => bodies).toEqual([{ ...PLAN, name: 'Renewal', type: 'datetime' }])
+  await expect.element(screen.getByText('Custom field updated')).toBeInTheDocument()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
-// A rename made on a revision someone moved past (ADR 0119): the modal stays open with the edit
-// kept and says the field changed, offering the saved version.
-test('a rename on a field changed since the modal opened is refused and said so', async () => {
+// A type a Segment's test of the field does not take is refused (409, `usedBy`): the modal stays
+// open with the edit kept, and the toast says why.
+test('a type change the server refuses says why and keeps the edit', async () => {
   worker.use(
     workspace(['custom_fields:manage']),
     handleSiteCustomFieldsList({ body: page([PLAN]) }),
     handleSiteCustomFieldsGet({ body: PLAN }),
     handleSiteCustomFieldsUpdate(() =>
-      problem(409, { title: 'Changed', code: 'revision_changed' }),
+      problem(409, { title: 'In use', detail: 'The segment Ends soon tests this field' }),
     ),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
@@ -128,14 +131,14 @@ test('a rename on a field changed since the modal opened is refused and said so'
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Edit' }).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Name/).fill('Renewal')
+  await dialog.getByRole('combobox', { name: 'Type' }).click()
+  await screen.getByRole('option', { name: 'Number' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .element(dialog.getByRole('button', { name: 'Load the saved version' }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('The segment Ends soon tests this field')).toBeVisible()
   await expectAccessible()
-  await expect.element(dialog.getByLabelText(/^Name/)).toHaveValue('Renewal')
+  await expect.element(dialog.getByRole('combobox', { name: 'Type' })).toHaveValue('Number')
+  await expect.element(dialog.getByRole('button', { name: 'Save' })).toBeEnabled()
 })
 
 test('offers no edit without the permission to manage custom fields', async () => {
