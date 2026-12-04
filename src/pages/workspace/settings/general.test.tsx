@@ -349,7 +349,7 @@ test('two sections of one Workspace save in turn, and only the one changed elsew
     handleSiteWorkspacesList(() => HttpResponse.json([stored.current])),
     handleSiteWorkspacesGet(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdate(async ({ request }) => {
-      const { revision, name } = (await request.json()) as { revision: number; name: string }
+      const { revision, name } = await request.json()
       return stored.write(
         revision,
         () => ({ name }),
