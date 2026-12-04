@@ -332,6 +332,8 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 	const retention = 4 * time.Hour
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	// The fixtures are dated from FixturesNow, so the horizon is read on that clock.
+	clock.Set(env.FixturesNow())
 	ctx := t.Context()
 	b := testhelper.Module[*broadcasts.Module](env)
 	scope := env.DB.Scoped(fixtures.UmbrellaID)

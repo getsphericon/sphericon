@@ -4,9 +4,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -82,9 +85,20 @@ func TestAWithdrawnMessagesTombstoneOutlivesItAndEndsWithEventRetention(t *testi
 
 	// The fixtures' tombstones are two days old; the one kept now is younger than the window.
 	older := pruneAt(t, env, time.Now(), day)
+	afterOlder := tombstonedMessages(t, env)
 	kept := pruneAt(t, env, time.Now().Add(2*day), day)
+	afterKept := tombstonedMessages(t, env)
 
 	assert.EqualValues(t, 2, older.Tombstones, "the fixtures' tombstones end with the Events of their age")
+	assert.Equal(t, []int64{fixtures.OutboundEmporiumLaterWinsID}, afterOlder, "the withdrawn email's tombstone is younger than the window")
 	assert.EqualValues(t, 2000, earned, "the withdrawn email's kept click credits nothing: the Automation's earlier click does")
-	assert.EqualValues(t, 1, kept.Tombstones, "the withdrawn email's tombstone ends with Event retention")
+	assert.EqualValues(t, 1, kept.Tombstones)
+	assert.Empty(t, afterKept, "the withdrawn email's tombstone ends with Event retention")
+}
+
+// tombstonedMessages is the Outbound message of every withdrawal tombstone still stored.
+func tombstonedMessages(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	tombstones := env.DB.WithdrawalTombstone.Query().Order(withdrawaltombstone.ByID()).AllX(t.Context())
+	return lo.Map(tombstones, func(w *ent.WithdrawalTombstone, _ int) int64 { return w.OutboundMessageID })
 }

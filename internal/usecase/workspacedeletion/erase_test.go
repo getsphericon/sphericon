@@ -92,23 +92,45 @@ func TestEraseCoversEveryWorkspaceOwnedEntity(t *testing.T) {
 // writeEventAfterContactDelete is an ent hook that, after a Contact is deleted, writes an Event of
 // Initech: a row written while the erase runs. It adds the id of every Event it writes to written.
 func writeEventAfterContactDelete(written *[]int64) ent.Hook {
-	contactDelete := hook.And(hook.HasOp(ent.OpDelete|ent.OpDeleteOne),
-		func(_ context.Context, m ent.Mutation) bool { return m.Type() == ent.TypeContact })
 	return hook.If(func(next ent.Mutator) ent.Mutator {
 		return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
 			v, err := next.Mutate(ctx, m)
 			if err != nil {
 				return v, err
 			}
-			// test writes: a concurrent write simulated inside a hook is the race under test
-			e, err := m.Client().Event.Create().SetWorkspaceID(fixtures.InitechID).SetAction("written.during.erasure").Save(ctx)
+			return v, writeInitechEvent(ctx, m.Client(), written)
+		})
+	}, deletesOf(ent.TypeContact))
+}
+
+// writeEventAfterEventDelete is an ent hook that, after Events are deleted, writes another Event of
+// Initech, so every pass of the erase finds one more.
+func writeEventAfterEventDelete(written *[]int64) ent.Hook {
+	return hook.If(func(next ent.Mutator) ent.Mutator {
+		return hook.EventFunc(func(ctx context.Context, m *ent.EventMutation) (ent.Value, error) {
+			v, err := next.Mutate(ctx, m)
 			if err != nil {
 				return v, err
 			}
-			*written = append(*written, e.ID)
-			return v, nil
+			return v, writeInitechEvent(ctx, m.Client(), written)
 		})
-	}, contactDelete)
+	}, deletesOf(ent.TypeEvent))
+}
+
+// deletesOf is the condition of a delete of the entity typ.
+func deletesOf(typ string) hook.Condition {
+	return hook.And(hook.HasOp(ent.OpDelete|ent.OpDeleteOne), func(_ context.Context, m ent.Mutation) bool { return m.Type() == typ })
+}
+
+// writeInitechEvent writes an Event of Initech and adds its id to written.
+func writeInitechEvent(ctx context.Context, client *ent.Client, written *[]int64) error {
+	// test writes: a concurrent write simulated inside a hook is the race under test
+	e, err := client.Event.Create().SetWorkspaceID(fixtures.InitechID).SetAction("written.during.erasure").Save(ctx)
+	if err != nil {
+		return err
+	}
+	*written = append(*written, e.ID)
+	return nil
 }
 
 func TestEraseDueLeavesAWorkspaceInsideItsWindow(t *testing.T) {
