@@ -44,17 +44,18 @@ var (
 	}
 )
 
-// setupRetaining is the env of an Instance configured to keep Events for retention.
-func setupRetaining(t *testing.T, retention time.Duration) *testhelper.TestEnv {
+// setupRetaining is the env of an Instance configured to keep Events for retention, with opts.
+func setupRetaining(t *testing.T, retention time.Duration, opts ...testhelper.Option) *testhelper.TestEnv {
 	t.Helper()
-	return testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))
+	return testhelper.Setup(t, append(opts, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))...)
 }
 
-// pruneEvents runs the Instance's Event retention once.
-func pruneEvents(t *testing.T, env *testhelper.TestEnv) {
+// pruneEvents runs the Instance's Event retention once, and returns what it deleted.
+func pruneEvents(t *testing.T, env *testhelper.TestEnv) eventretention.Pruned {
 	t.Helper()
-	_, err := testhelper.Module[*eventretention.UseCase](env).Prune(t.Context())
+	p, err := testhelper.Module[*eventretention.UseCase](env).Prune(t.Context())
 	require.NoError(t, err)
+	return p
 }
 
 // presentEvents are the Events of ids still stored.
