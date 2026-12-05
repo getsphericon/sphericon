@@ -455,6 +455,18 @@ const (
 	LocalTimePattern = `^([01]\d|2[0-3]):[0-5]\d$`
 )
 
+// SendingWindowOpens is the local time a new Sending window opens at on each day, a new Workspace's too (ADR 0134).
+// From site SendingWindowDay.opens.
+const (
+	SendingWindowOpensDefault = "08:00"
+)
+
+// SendingWindowCloses is the local time a new Sending window closes at on each day, a new Workspace's too (ADR 0134).
+// From site SendingWindowDay.closes.
+const (
+	SendingWindowClosesDefault = "20:00"
+)
+
 // LocalDateTime is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).
 // From site LocalDateTime.
 const (
@@ -640,6 +652,8 @@ var Owners = map[string][]string{
 	"DateOffsetDaysMin":                     {"internal/kernel/localcalendar"},
 	"DateOffsetDaysMax":                     {"internal/kernel/localcalendar"},
 	"LocalTimePattern":                      {"internal/kernel/localcalendar", "SendingWindow"},
+	"SendingWindowOpensDefault":             {"SendingWindow"},
+	"SendingWindowClosesDefault":            {"SendingWindow"},
 	"LocalDateTimePattern":                  {"internal/kernel/localcalendar"},
 	"SplitPathsMinItems":                    {"AutomationVersion"},
 	"SplitPathsMaxItems":                    {"AutomationVersion"},

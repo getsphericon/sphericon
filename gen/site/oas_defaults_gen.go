@@ -15,6 +15,22 @@ func (s *EventTriggerInput) setDefaults() {
 }
 
 // setDefaults set default value of fields.
+func (s *SendingWindowDay) setDefaults() {
+	{
+		val := bool(true)
+		s.Open = val
+	}
+	{
+		val := string("08:00")
+		s.Opens = val
+	}
+	{
+		val := string("20:00")
+		s.Closes = val
+	}
+}
+
+// setDefaults set default value of fields.
 func (s *SiteCreateContactInput) setDefaults() {
 	{
 		val := string("")

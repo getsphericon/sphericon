@@ -50695,11 +50695,11 @@ func (s *SendingWindowDay) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("opens")
-		s.Opens.Encode(e)
+		e.Str(s.Opens)
 	}
 	{
 		e.FieldStart("closes")
-		s.Closes.Encode(e)
+		e.Str(s.Closes)
 	}
 }
 
@@ -50715,6 +50715,7 @@ func (s *SendingWindowDay) Decode(d *jx.Decoder) error {
 		return errors.New("invalid: unable to decode SendingWindowDay to nil")
 	}
 	var requiredBitSet [1]uint8
+	s.setDefaults()
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -50733,7 +50734,9 @@ func (s *SendingWindowDay) Decode(d *jx.Decoder) error {
 		case "opens":
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				if err := s.Opens.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Opens = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -50743,7 +50746,9 @@ func (s *SendingWindowDay) Decode(d *jx.Decoder) error {
 		case "closes":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Closes.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Closes = string(v)
+				if err != nil {
 					return err
 				}
 				return nil

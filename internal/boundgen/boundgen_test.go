@@ -67,6 +67,17 @@ func TestGenerateReadsTheRangeAndDefaultOfASharedParameter(t *testing.T) {
 	require.Contains(t, out, "// From site parameter PageQuery.pageSize.")
 }
 
+// A default of text is written as a Go string: a new Sending window's hours.
+func TestGenerateWritesADefaultOfTextAsAString(t *testing.T) {
+	src, err := boundgen.Generate(map[string][]byte{"openapi/site.openapi.json": []byte(`{"components":{"schemas":{
+	 "Day":{"type":"object","properties":{"opens":{"allOf":[{"$ref":"#/components/schemas/LocalTime"}],"default":"08:00"}}}}}}`)},
+		[]boundgen.Bound{{Name: "DayOpens", Spec: "openapi/site.openapi.json", Schema: "Day", Property: "opens",
+			Owners: []string{"SendingWindow"}}}, nil)
+	require.NoError(t, err)
+
+	require.Regexp(t, `DayOpensDefault\s+= "08:00"\n`, string(src))
+}
+
 func TestGenerateRefusesABoundTheContractDoesNotDeclare(t *testing.T) {
 	_, err := boundgen.Generate(map[string][]byte{"openapi/site.openapi.json": holdDoc}, []boundgen.Bound{
 		{Name: "Missing", Spec: "openapi/site.openapi.json", Schema: "HoldInput", Property: "message", Owners: []string{"Hold"}},

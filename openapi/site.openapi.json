@@ -22060,7 +22060,8 @@
         "properties": {
           "open": {
             "type": "boolean",
-            "description": "Whether the window opens on the day"
+            "description": "Whether the window opens on the day",
+            "default": true
           },
           "opens": {
             "allOf": [
@@ -22068,7 +22069,8 @@
                 "$ref": "#/components/schemas/LocalTime"
               }
             ],
-            "description": "The local time it opens"
+            "description": "The local time it opens",
+            "default": "08:00"
           },
           "closes": {
             "allOf": [
@@ -22076,10 +22078,11 @@
                 "$ref": "#/components/schemas/LocalTime"
               }
             ],
-            "description": "The local time it closes, after it opens; `00:00` is the end of the day"
+            "description": "The local time it closes, after it opens; `00:00` is the end of the day",
+            "default": "20:00"
           }
         },
-        "description": "One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient's local time. A day it does not open on\nreads with the hours a new window opens between, 08:00 to 20:00."
+        "description": "One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient's local time. Its defaults are a new\nwindow's day, the hours a new Workspace's window opens between too; a day it does not open on\nreads with those hours."
       },
       "SendingWindowDayInput": {
         "type": "object",
@@ -22106,7 +22109,7 @@
             "description": "The local time it closes, after it opens; `00:00` is the end of the day"
           }
         },
-        "description": "A day of a Sending window as a replacement of the rules names it: the hours of a day it does\nnot open on are not read",
+        "description": "A day of a Sending window as a replacement of the rules names it: the hours of a day it does\nnot open on are not read. It takes every field, without the read's defaults, which are a new\nwindow's day.",
         "additionalProperties": false
       },
       "SendingWindowHours": {

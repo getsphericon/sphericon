@@ -504,8 +504,16 @@ func literals(fields map[string]json.RawMessage, of []kind) (map[string]string, 
 	return values, nil
 }
 
-// literal is the Go literal of a keyword's value: a raw string for a pattern, an integer otherwise.
+// literal is the Go literal of a keyword's value: a raw string for a pattern, a quoted string for a
+// default of text (a local time's), an integer otherwise.
 func literal(keyword string, v json.RawMessage) (string, error) {
+	if keyword == "default" && bytes.HasPrefix(v, []byte(`"`)) {
+		var s string
+		if err := json.Unmarshal(v, &s); err != nil {
+			return "", err
+		}
+		return strconv.Quote(s), nil
+	}
 	if keyword == "pattern" {
 		var s string
 		if err := json.Unmarshal(v, &s); err != nil {

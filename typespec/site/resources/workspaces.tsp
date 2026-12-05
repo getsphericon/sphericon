@@ -413,17 +413,18 @@ model SiteUpdateControlGroupInput {
 }
 
 /** One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
- * day, and the hours it opens between, in the recipient's local time. A day it does not open on
- * reads with the hours a new window opens between, 08:00 to 20:00. */
+ * day, and the hours it opens between, in the recipient's local time. Its defaults are a new
+ * window's day, the hours a new Workspace's window opens between too; a day it does not open on
+ * reads with those hours. */
 model SendingWindowDay {
   /** Whether the window opens on the day */
-  open: boolean;
+  open: boolean = true;
 
   /** The local time it opens */
-  opens: LocalTime;
+  opens: LocalTime = "08:00";
 
   /** The local time it closes, after it opens; `00:00` is the end of the day */
-  closes: LocalTime;
+  closes: LocalTime = "20:00";
 }
 
 /** The days of a Sending window's week, each by its name */
@@ -467,7 +468,9 @@ model SiteSendingRulesResource {
 model FrequencyCapInput is FrequencyCap;
 
 /** A day of a Sending window as a replacement of the rules names it: the hours of a day it does
- * not open on are not read */
+ * not open on are not read. It takes every field, without the read's defaults, which are a new
+ * window's day. */
+@withoutDefaultValues
 model SendingWindowDayInput is SendingWindowDay;
 
 /** The days of a Sending window's week as a replacement of the rules names them */

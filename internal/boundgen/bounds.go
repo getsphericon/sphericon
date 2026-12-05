@@ -26,6 +26,7 @@ const (
 	contactImportOwner = "ContactImport"
 	emailAddress       = "EmailAddress"
 	email              = "email"
+	sendingWindowOwner = "SendingWindow"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -110,7 +111,7 @@ var Bounds = []Bound{
 	{Name: "ContactLocale", Spec: site, Schema: "SiteUpdateContactInput", Property: "locale"},
 	{
 		Name: "CountryCode", Doc: "is an ISO 3166-1 alpha-2 country code, a Contact's country.",
-		Spec: site, Schema: "CountryCode", Owners: []string{contactOwner, "FrequencyCap", "SendingWindow"},
+		Spec: site, Schema: "CountryCode", Owners: []string{contactOwner, "FrequencyCap", sendingWindowOwner},
 	},
 	{
 		Name: "FrequencyCapMaxMessages", Doc: "is the most marketing messages a Frequency cap lets one Destination receive in its period.",
@@ -126,7 +127,7 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "SendingWindows", Doc: "is how many Sending windows a Workspace has.",
-		Spec: site, Schema: "SiteReplaceSendingRulesInput", Property: "sendingWindows", Owners: []string{"SendingWindow"},
+		Spec: site, Schema: "SiteReplaceSendingRulesInput", Property: "sendingWindows", Owners: []string{sendingWindowOwner},
 	},
 	{
 		Name: "ImageURL", Doc: "is the https URL of an image, a Contact's avatar.",
@@ -354,7 +355,15 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "LocalTime", Doc: "is a local time of day, HH:MM in whole minutes (ADR 0126).",
-		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar", "SendingWindow"},
+		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar", sendingWindowOwner},
+	},
+	{
+		Name: "SendingWindowOpens", Doc: "is the local time a new Sending window opens at on each day, a new Workspace's too (ADR 0134).",
+		Spec: site, Schema: "SendingWindowDay", Property: "opens", Owners: []string{sendingWindowOwner},
+	},
+	{
+		Name: "SendingWindowCloses", Doc: "is the local time a new Sending window closes at on each day, a new Workspace's too (ADR 0134).",
+		Spec: site, Schema: "SendingWindowDay", Property: "closes", Owners: []string{sendingWindowOwner},
 	},
 	{
 		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).",

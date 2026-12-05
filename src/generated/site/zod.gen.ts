@@ -2189,18 +2189,20 @@ export const zSendingWindowChannel = z.enum(['sms']);
 
 /**
  * One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
- * day, and the hours it opens between, in the recipient's local time. A day it does not open on
- * reads with the hours a new window opens between, 08:00 to 20:00.
+ * day, and the hours it opens between, in the recipient's local time. Its defaults are a new
+ * window's day, the hours a new Workspace's window opens between too; a day it does not open on
+ * reads with those hours.
  */
 export const zSendingWindowDay = z.object({
-  open: z.boolean(),
-  opens: zLocalTime,
-  closes: zLocalTime
+  open: z.boolean().default(true),
+  opens: zLocalTime.default('08:00'),
+  closes: zLocalTime.default('20:00')
 });
 
 /**
  * A day of a Sending window as a replacement of the rules names it: the hours of a day it does
- * not open on are not read
+ * not open on are not read. It takes every field, without the read's defaults, which are a new
+ * window's day.
  */
 export const zSendingWindowDayInput = z.strictObject({
   open: z.boolean(),

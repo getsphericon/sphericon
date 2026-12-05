@@ -2,6 +2,8 @@ import type * as z from 'zod'
 
 import {
   zFrequencyCapChannel,
+  zSendingWindowDay,
+  zSendingWindowWeekInput,
   zSiteReplaceSendingRulesInput,
   zWeekday,
 } from '../../../generated/site/zod.gen.ts'
@@ -35,21 +37,18 @@ export function newCap(): CapValues {
   return { channel: 'sms', country: null, maxMessages: null, periodMinutes: null }
 }
 
-// A window just added: open every day from 08:00 to 20:00, the hours a new Workspace starts with,
-// until its country is chosen.
+// A window just added: on SMS, the one Channel a window holds, for every number until its country
+// is chosen, and open every day for the hours of the contract's day as a new window reads it
+// (ADR 0203), which a new Workspace's window opens between too. The window itself declares no
+// defaults: the server's generator implements none for an object (its week) and gives an enum or a
+// nullable reference with one a type of its own.
 export function newWindow(): WindowValues {
-  const day = { open: true, opens: '08:00', closes: '20:00' }
+  const day = zSendingWindowDay.parse({})
   return {
     channel: 'sms',
     country: null,
-    days: {
-      monday: day,
-      tuesday: day,
-      wednesday: day,
-      thursday: day,
-      friday: day,
-      saturday: day,
-      sunday: day,
-    },
+    days: zSendingWindowWeekInput.parse(
+      Object.fromEntries(WEEKDAYS.map((weekday) => [weekday, day])),
+    ),
   }
 }
