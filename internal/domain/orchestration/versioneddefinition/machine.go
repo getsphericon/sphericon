@@ -111,11 +111,11 @@ func Machine(before ent.VersionPosition, change Change, errs Errors, write func(
 // that runs work of the definition before its write (Merge, Publishable, Archivable) decides first,
 // so that work runs only for a move the table takes.
 func (l *Lifecycle[O, V, E, B]) decide(ctx context.Context, before ent.VersionPosition, change Change) (writes bool, err error) {
-	err = Machine(before, change, l.errs, func(context.Context, ent.VersionPosition) (bool, error) {
-		writes = true
-		return true, nil
-	}).FireCtx(ctx, change.Trigger)
-	return writes, err
+	return lifecycle.Decide(ctx, func(write lifecycle.Write[ent.VersionPosition]) *stateless.StateMachine {
+		return Machine(before, change, l.errs, func(ctx context.Context, after ent.VersionPosition) (bool, error) {
+			return write(ctx, before, after)
+		})
+	}, change.Trigger)
 }
 
 // move updates the owner before a body edit: the transaction holds its update lock until the
