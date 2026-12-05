@@ -25,8 +25,8 @@
   you add or change a screen, and look a component up through the Mantine MCP before you write one.
 - A form is `@tanstack/react-form` through `src/forms` (`useAppForm`, the bound Mantine fields,
   `SaveForm`, `showFieldErrors`; ADR 0205), written in the open on its page as `docs/standards/ui.md`
-  ("Forms and validation") says. The forms on `@mantine/form` (`useSchemaForm`, `defineResource`) are
-  being moved; a new form is never one of them.
+  ("Forms and validation", "Editors") says. The Automation editor's forms, on `@mantine/form`
+  (`useSchemaForm`), are the last to move; a new form is never one of them.
 - A library comes before a hand-written helper: `@mantine/hooks` and `ahooks` for hooks, `es-toolkit`
   for utilities, `@mantine/charts` for charts, dates through `src/utils/datetime.ts` (dayjs, which
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
