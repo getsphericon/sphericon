@@ -12,7 +12,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -23,6 +22,7 @@ import {
   siteBroadcastsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastDetail } from '../../generated/site/types.gen.ts'
+import { zSiteUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
@@ -32,7 +32,7 @@ import { workspaceOptions } from '../../utils/workspace.ts'
 import { BroadcastForm } from './BroadcastForm.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
-import { broadcastSchema, scheduleSchema } from './broadcastValues.ts'
+import { scheduleSchema } from './broadcastValues.ts'
 import type { BroadcastValues, ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
@@ -103,14 +103,14 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   const values: BroadcastValues = broadcast
   const form = useAppForm({
     defaultValues: values,
-    validators: { onChange: broadcastSchema },
+    validators: { onChange: zSiteUpdateBroadcastInput },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({
     mutation: siteBroadcastsUpdateMutation(),
     successMessage: t(($) => $.notifications.broadcastUpdated),
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(updated),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -134,14 +134,14 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
     mutation: siteBroadcastsSendMutation(),
     successMessage: t(($) => $.notifications.broadcastSent),
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: toReport,
   })
   const schedule = useResourceMutation({
     mutation: siteBroadcastsScheduleMutation(),
     successMessage: t(($) => $.notifications.broadcastScheduled),
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(scheduleForm, error) },
+    form: scheduleForm,
     onDone: toReport,
   })
 
@@ -178,7 +178,8 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
       />
     ),
   )
-  // A read, not a write: it stores nothing, and its refusal shows at the field it names.
+  // A read, not a write: it stores nothing (useResourceMutation's `invalidate`), and its refusal
+  // shows at the field it names.
   const review = useResourceMutation({
     mutation: {
       mutationFn: async (delivery: Delivery) => {
@@ -191,7 +192,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
     },
     invalidate: false,
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: ({ at, revision }) => {
       if (at === null) {
         confirmSend.open({ revision })

@@ -26,7 +26,6 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteWebhooksCreateMutation,
@@ -429,7 +428,7 @@ function WebhookCreate({ workspaceId, onDone }: { workspaceId: string; onDone: (
   const mutation = useResourceMutation({
     mutation: siteWebhooksCreateMutation(),
     errorTitle: t(($) => $.settings.webhooks.createError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

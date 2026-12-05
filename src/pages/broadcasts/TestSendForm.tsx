@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteBroadcastsTestSendMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zTestSendBroadcastInput } from '../../generated/site/zod.gen.ts'
@@ -35,7 +34,7 @@ export function TestSendForm({
         ? t(($) => $.notifications.testTextSent)
         : t(($) => $.notifications.testSent),
     errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
   })
   function send(value: TestSendValues) {
     mutation.mutate({ path, body: value })

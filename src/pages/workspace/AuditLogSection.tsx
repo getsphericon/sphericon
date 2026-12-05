@@ -46,7 +46,6 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { ActiveTableFilters, ResetFiltersButton } from '../../components/TableFilters.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuditExportOptions,
@@ -444,7 +443,7 @@ function RetentionForm({
     mutation: siteAuditSetRetentionMutation(),
     successMessage: t(($) => $.settings.auditLog.retentionSaved),
     errorTitle: t(($) => $.settings.auditLog.retentionError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

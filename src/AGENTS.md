@@ -39,7 +39,8 @@
   next attempt is made on what is stored), and a read stays
   fresh for 30 seconds otherwise, guards included. A mutation never lists keys to invalidate and
   sets no cache by hand; one that stores nothing (a dry run, a preview, an
-  export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`).
+  export, a read a click makes before a move, such as a review before its confirmation) sets
+  `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`).
 - A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
   `preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`.
   A new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty

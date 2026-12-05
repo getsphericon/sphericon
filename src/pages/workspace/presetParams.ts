@@ -54,13 +54,15 @@ export function formUi(
 // The prefix of a refused param's field in a problem's `errors`.
 const PARAM_FIELD = 'params.'
 
-// The server's refusal of the params on the form's fields: a refusal of one param is on its field
-// (params.<name>), one of the params as a whole on the form. None is an empty schema.
+// The server's refusal of a param as the generated form takes it, on its field (params.<name>);
+// none is an empty schema. The Mantine theme shows no error of the params as a whole: InboundModal
+// shows that one. The problem's paths are the console form's (ADR 0206), and the generated form is
+// one field of it (`params`), whose own `extraErrors` is a tree rooted at that field's value: the
+// prefix comes off. The server names a param at the top level only (preset.ParamErrors), so the
+// rest is its name.
 export function serverErrors(error: unknown): ErrorSchema<PresetParams> {
-  const fields = getProblemFieldErrors(error) ?? {}
-  const whole = fields.params
-  const out: ErrorSchema<PresetParams> = whole ? { __errors: whole } : {}
-  for (const [field, messages] of Object.entries(fields)) {
+  const out: ErrorSchema<PresetParams> = {}
+  for (const [field, messages] of Object.entries(getProblemFieldErrors(error) ?? {})) {
     if (field.startsWith(PARAM_FIELD)) {
       out[field.slice(PARAM_FIELD.length)] = { __errors: messages }
     }

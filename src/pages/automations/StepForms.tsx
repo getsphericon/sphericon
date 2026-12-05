@@ -11,7 +11,6 @@ import {
   TextInput,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useSelector } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -148,7 +147,6 @@ export function HttpForm({
     listeners: panelListeners((draft: typeof step.draft) => onEdit({ ...step, draft }), checked),
   })
   useValidator(form, validatorRef)
-  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const body = useRef<HTMLTextAreaElement>(null)
   const { stored } = step.draft
 
@@ -255,7 +253,7 @@ export function HttpForm({
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.currentTarget.value)}
                 onBlur={field.handleBlur}
-                error={shownError(field.state.meta, submitted)}
+                error={shownError(field.state.meta)}
               />
               <MergeTagMenu
                 tags={[...CONTACT_TAGS, ...bound.tags]}

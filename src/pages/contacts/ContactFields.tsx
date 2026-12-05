@@ -6,10 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
 import { siteTagsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { TIME_ZONES } from '../../utils/datetime.ts'
-import { blankContact, contactUpdate } from './contactSchema.ts'
+import { blankContact } from './contactSchema.ts'
 
 // The fields of a Contact, which its create modal and its edit page both render in a form of their
 // own. Identity is multi-key: subject_id / email / phone are alias keys, any of which may be absent
@@ -18,7 +19,7 @@ import { blankContact, contactUpdate } from './contactSchema.ts'
 // here.
 export const ContactFields = withForm({
   defaultValues: blankContact,
-  validators: { onChange: contactUpdate },
+  validators: { onChange: zSiteUpdateContactInput },
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()

@@ -21,7 +21,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm, withForm } from '../../forms/useAppForm.ts'
 import {
   siteContactImportsCancelMutation,
@@ -330,7 +329,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const save = useResourceMutation({
     mutation: siteContactImportsSaveMappingMutation(),
     errorTitle: t(($) => $.contactImports.saveError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (saved) => form.reset(saved.mapping),
   })
   function saveMapping(value: ContactImportMappingInput) {

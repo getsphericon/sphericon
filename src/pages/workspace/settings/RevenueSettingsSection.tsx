@@ -8,7 +8,6 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetRevenueSettingsOptions,
@@ -45,7 +44,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
     mutation: siteWorkspacesUpdateRevenueSettingsMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.revenue.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (saved) => form.reset(saved),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

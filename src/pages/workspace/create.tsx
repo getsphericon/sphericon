@@ -8,7 +8,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { UserMenu } from '../../components/UserMenu.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteWorkspacesCreateMutation,
@@ -36,7 +35,7 @@ export function CreateWorkspacePage() {
   const createMutation = useResourceMutation({
     mutation: siteWorkspacesCreateMutation(),
     errorTitle: t(($) => $.createWorkspace.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: async (created) =>
       navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
   })

@@ -2,15 +2,16 @@
 // is tested as logic.
 
 // shownError is the message a field shows under it: the first of its errors once the field is
-// touched or a submit was tried, and nothing before. The form's schema runs on every change (the
-// library's timing, ADR 0205), so it has a verdict on fields the person has not reached yet; those
-// stay quiet until then. An error is an issue of the schema (a Standard Schema issue: zod's, worded
-// by the error map of src/i18n.ts) or the string showFieldErrors put there from the server.
-export function shownError(
-  meta: { isTouched: boolean; errors: readonly unknown[] },
-  submitted: boolean,
-): string | undefined {
-  if (!meta.isTouched && !submitted) {
+// touched, and nothing before. The form's schema runs on every change (the library's timing, ADR
+// 0205), so it has a verdict on fields the person has not reached yet; those stay quiet until then.
+// A submit touches every field on screen (handleSubmit), and so does a refusal (showFieldErrors).
+// An error is an issue of the schema (a Standard Schema issue: zod's, worded by the error map of
+// src/i18n.ts) or the string showFieldErrors put there from the server.
+export function shownError(meta: {
+  isTouched: boolean
+  errors: readonly unknown[]
+}): string | undefined {
+  if (!meta.isTouched) {
     return undefined
   }
   const [error] = meta.errors

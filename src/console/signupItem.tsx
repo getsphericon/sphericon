@@ -27,7 +27,6 @@ import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
-import { showFieldErrors } from '../forms/showFieldErrors.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffSignupItemsGetOptions,
@@ -63,7 +62,7 @@ function TitleForm({ item }: { item: StaffSignupItemResource }) {
     mutation: staffSignupItemsUpdateMutation(),
     successMessage: t(($) => $.console.signupItem.titleSaved),
     errorTitle: t(($) => $.console.signupItem.titleError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset({ title: updated.title }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -219,7 +218,7 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
     mutation: staffSignupItemsSaveDraftMutation(),
     successMessage: t(($) => $.console.signupItem.draftSaved),
     errorTitle: t(($) => $.console.signupItem.draftError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(draftOf(updated)),
   })
   function save(body: typeof form.state.values) {
@@ -281,7 +280,7 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
     mutation: staffSignupItemsPublishMutation(),
     successMessage: t(($) => $.console.signupItem.published),
     errorTitle: t(($) => $.console.signupItem.publishError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: () => form.reset(),
   })
   function save(body: typeof form.state.values) {

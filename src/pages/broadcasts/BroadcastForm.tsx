@@ -26,6 +26,7 @@ import {
   zSiteSegmentsListQuery,
   zSiteSendingDomainsListQuery,
   zSiteTemplatesListQuery,
+  zSiteUpdateBroadcastInput,
 } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
@@ -34,7 +35,7 @@ import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/s
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../utils/emailAddress.ts'
-import { blankBroadcast, broadcastSchema } from './broadcastValues.ts'
+import { blankBroadcast } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
 import { SendCapWarning } from './SendCapWarning.tsx'
@@ -84,7 +85,7 @@ const integrationProps: { channel: BroadcastChannel } = { channel: 'email' }
 // narrower than the Segment's match.
 const BroadcastShell = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: shellProps,
   render: function Render({
     form,
@@ -222,7 +223,7 @@ function useIntegrations(channel: BroadcastChannel) {
 // The Integration a Broadcast sends through, among those of its Channel.
 const IntegrationSelect = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: integrationProps,
   render: function Render({ form, channel }) {
     const { t } = useTranslation()
@@ -253,7 +254,7 @@ function useChosenIntegration(channel: BroadcastChannel, integrationId: string |
 // A Telegram Broadcast reaches the Segment's Contacts who have a Binding on the bot.
 const TelegramBroadcastForm = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: formProps,
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
@@ -289,7 +290,7 @@ const TelegramBroadcastForm = withForm({
 // opt-out.
 const SmsBroadcastForm = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: formProps,
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
@@ -327,11 +328,10 @@ const SmsBroadcastForm = withForm({
 // marked, so the reason for a hold can be seen.
 const FromAddress = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: { verifiedDomains: [] as string[] },
   render: function Render({ form, verifiedDomains }) {
     const { t } = useTranslation()
-    const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
     // The domain picked while no local part is typed, which the address cannot hold yet.
     const [chosenDomain, setChosenDomain] = useState('')
     return (
@@ -365,7 +365,7 @@ const FromAddress = withForm({
                 value={local}
                 onChange={(event) => setFrom(event.currentTarget.value, domain)}
                 onBlur={field.handleBlur}
-                error={shownError(field.state.meta, submitted)}
+                error={shownError(field.state.meta)}
               />
               <Select
                 label={t(($) => $.broadcasts.fromDomainLabel)}
@@ -387,7 +387,7 @@ const FromAddress = withForm({
 // is stored.
 const EmailBroadcastForm = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: formProps,
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
@@ -563,7 +563,7 @@ const EmailBroadcastForm = withForm({
 // The editor of the Broadcast's Channel, which it keeps from its creation (ADR 0080).
 export const BroadcastForm = withForm({
   defaultValues: blankBroadcast,
-  validators: { onChange: broadcastSchema },
+  validators: { onChange: zSiteUpdateBroadcastInput },
   props: formProps,
   render: function Render({ form, ...props }) {
     const channel = useSelector(form.store, (state) => state.values.content.channel)

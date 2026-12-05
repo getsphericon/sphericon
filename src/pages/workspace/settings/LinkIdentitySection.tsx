@@ -9,7 +9,6 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetOptions,
@@ -42,7 +41,7 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
     mutation: siteWorkspacesSetLinkIdentityMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.linkIdentity.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
