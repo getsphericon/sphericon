@@ -8,6 +8,7 @@ import (
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/frequencycap"
@@ -97,10 +98,13 @@ type WindowDay struct {
 	Closes string
 }
 
-// The hours a closed day of a WindowWeek reads with: those of a new window (startingWindow).
-const (
-	closedDayOpens  = 8 * 60
-	closedDayCloses = 20 * 60
+// newWindowOpens and newWindowCloses are the minutes of the day a new Sending window opens and
+// closes at, the contract's defaults of a day (bounds.SendingWindowOpensDefault and
+// bounds.SendingWindowClosesDefault): a new Workspace's window keeps them on every day
+// (startingWindow), and a closed day of a WindowWeek reads with them.
+var (
+	newWindowOpens  = lo.Must(minuteOf(fieldname.Opens, bounds.SendingWindowOpensDefault))
+	newWindowCloses = lo.Must(minuteOf(fieldname.Closes, bounds.SendingWindowClosesDefault))
 )
 
 // minutesPerDay is the minute a window closes at to stay open to the day's end.
@@ -134,7 +138,7 @@ func (w SendingWindow) Days() WindowWeek {
 	day := func(d localcalendar.Weekday) WindowDay {
 		h, ok := open[d]
 		if !ok {
-			return WindowDay{Opens: localTime(closedDayOpens), Closes: localTime(closedDayCloses)}
+			return WindowDay{Opens: localTime(newWindowOpens), Closes: localTime(newWindowCloses)}
 		}
 		return WindowDay{Open: true, Opens: localTime(h.StartMinute), Closes: localTime(h.EndMinute % minutesPerDay)}
 	}
@@ -228,14 +232,14 @@ func startingCap(ch channels.Channel) *FrequencyCap {
 }
 
 // startingWindow is the Sending window a new Workspace has on the Channel (ADR 0134), nil for none:
-// 8:00 to 20:00 every day on SMS, inside the narrowest hours the law sets in the places that set
-// them; email and Telegram have none.
+// a new window's hours every day on SMS (newWindowOpens to newWindowCloses), inside
+// the narrowest hours the law sets in the places that set them; email and Telegram have none.
 func startingWindow(ch channels.Channel) *SendingWindow {
 	switch ch {
 	case channels.SMS:
 		hours := make([]OpenHours, 0, len(localcalendar.Weekdays))
 		for _, day := range localcalendar.Weekdays {
-			hours = append(hours, OpenHours{Day: day, StartMinute: 8 * 60, EndMinute: 20 * 60})
+			hours = append(hours, OpenHours{Day: day, StartMinute: newWindowOpens, EndMinute: newWindowCloses})
 		}
 		return &SendingWindow{Channel: ch, Hours: hours}
 	case channels.Email, channels.Telegram:

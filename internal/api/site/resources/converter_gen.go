@@ -4740,8 +4740,8 @@ func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirma
 func (c *ConverterImpl) workspacesWindowDayToSiteapiSendingWindowDay(source workspaces.WindowDay) site.SendingWindowDay {
 	var siteapiSendingWindowDay site.SendingWindowDay
 	siteapiSendingWindowDay.Open = source.Open
-	siteapiSendingWindowDay.Opens = site.LocalTime(source.Opens)
-	siteapiSendingWindowDay.Closes = site.LocalTime(source.Closes)
+	siteapiSendingWindowDay.Opens = source.Opens
+	siteapiSendingWindowDay.Closes = source.Closes
 	return siteapiSendingWindowDay
 }
 func (c *ConverterImpl) workspacesWindowWeekToSiteapiSendingWindowWeek(source workspaces.WindowWeek) site.SendingWindowWeek {

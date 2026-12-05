@@ -43,7 +43,7 @@ func capOf(ch siteapi.FrequencyCapChannel, country string, maxMessages, period i
 var closedDay = siteapi.SendingWindowDay{Opens: "08:00", Closes: "20:00"}
 
 // weekOf is a week open on days from opens to closes (HH:MM), every other day closed.
-func weekOf(opens, closes siteapi.LocalTime, days ...siteapi.Weekday) siteapi.SendingWindowWeek {
+func weekOf(opens, closes string, days ...siteapi.Weekday) siteapi.SendingWindowWeek {
 	day := func(d siteapi.Weekday) siteapi.SendingWindowDay {
 		if !slices.Contains(days, d) {
 			return closedDay
@@ -80,14 +80,18 @@ func asInput(caps []siteapi.FrequencyCap, windows []siteapi.SiteSendingWindow) s
 	for i := range windows {
 		w, d := &windows[i], &windows[i].Days
 		days := siteapi.SendingWindowWeekInput{
-			Monday: siteapi.SendingWindowDayInput(d.Monday), Tuesday: siteapi.SendingWindowDayInput(d.Tuesday),
-			Wednesday: siteapi.SendingWindowDayInput(d.Wednesday), Thursday: siteapi.SendingWindowDayInput(d.Thursday),
-			Friday: siteapi.SendingWindowDayInput(d.Friday), Saturday: siteapi.SendingWindowDayInput(d.Saturday),
-			Sunday: siteapi.SendingWindowDayInput(d.Sunday),
+			Monday: dayInput(d.Monday), Tuesday: dayInput(d.Tuesday), Wednesday: dayInput(d.Wednesday),
+			Thursday: dayInput(d.Thursday), Friday: dayInput(d.Friday), Saturday: dayInput(d.Saturday),
+			Sunday: dayInput(d.Sunday),
 		}
 		in.SendingWindows = append(in.SendingWindows, siteapi.SendingWindowInput{Channel: w.Channel, Country: w.Country, Days: days})
 	}
 	return in
+}
+
+// dayInput is a day of a window as read, as a replacement names it.
+func dayInput(d siteapi.SendingWindowDay) siteapi.SendingWindowDayInput {
+	return siteapi.SendingWindowDayInput{Open: d.Open, Opens: siteapi.LocalTime(d.Opens), Closes: siteapi.LocalTime(d.Closes)}
 }
 
 // The defaults: three marketing texts per 24 hours to one number, and texts from 8:00 to 20:00
