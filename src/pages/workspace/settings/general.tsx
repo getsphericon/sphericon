@@ -8,7 +8,6 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetOptions,
@@ -65,7 +64,7 @@ function GeneralSection({ workspace }: { workspace: SiteWorkspaceResource }) {
     mutation: siteWorkspacesUpdateMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (saved) => form.reset(saved.workspace),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -111,7 +110,7 @@ function TimezoneSection({ workspace }: { workspace: SiteWorkspaceResource }) {
     mutation: siteWorkspacesSetTimezoneMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (saved) => form.reset(saved),
   })
   function save(value: TimezoneValues) {

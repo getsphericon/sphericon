@@ -7,8 +7,7 @@ import { zSiteCreateContactInput, zSiteUpdateContactInput } from '../../generate
 // they are. The update's schema checks them: it takes the read's members the form does not edit
 // (the id, the subject id, the custom fields, the revision, the timestamps) and the server ignores
 // them: the last write wins (ADR 0205).
-export const contactUpdate = zSiteUpdateContactInput
-export type ContactValues = z.input<typeof contactUpdate>
+export type ContactValues = z.input<typeof zSiteUpdateContactInput>
 
 // A new Contact starts from the create model's defaults, as the contract declares them.
 export const blankContact: ContactValues = zSiteCreateContactInput.parse({})

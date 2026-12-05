@@ -4,7 +4,8 @@
 
 A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
-is pending, and `showFieldErrors` puts a refused write's messages under the fields they name. No
+is pending, and `showFieldErrors`, run by `useResourceMutation` for the form it is handed, puts a
+refused write's messages under the fields they name. No
 layer converts between the API and a form (ADR 0206): an edit form's values are the resource as
 `/site` reads it, a create form starts from the create model's defaults, the form's schema is the
 generated schema of the write, and the server trims text, fills its defaults and names a problem's

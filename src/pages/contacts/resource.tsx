@@ -10,20 +10,20 @@ import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteContactsCreateMutation,
   siteContactsGetOptions,
   siteContactsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { ContactFields } from './ContactFields.tsx'
-import { blankContact, contactUpdate } from './contactSchema.ts'
+import { blankContact } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
 
 // The create form in a modal over the list: a success closes it, and the list reads the new
@@ -42,14 +42,14 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankContact,
-    validators: { onChange: contactUpdate },
+    validators: { onChange: zSiteUpdateContactInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
     mutation: siteContactsCreateMutation(),
     successMessage: t(($) => $.notifications.contactCreated),
     errorTitle: t(($) => $.alerts.saveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -98,14 +98,14 @@ function ContactEdit() {
   const contact: ContactValues = data
   const form = useAppForm({
     defaultValues: contact,
-    validators: { onChange: contactUpdate },
+    validators: { onChange: zSiteUpdateContactInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
     mutation: siteContactsUpdateMutation(),
     successMessage: t(($) => $.notifications.contactUpdated),
     errorTitle: t(($) => $.alerts.saveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(updated),
   })
   function save(value: ContactValues) {

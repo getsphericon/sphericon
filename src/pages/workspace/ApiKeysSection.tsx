@@ -13,7 +13,6 @@ import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteTokensCreateMutation,
@@ -138,7 +137,7 @@ function TokenRename({
   const mutation = useResourceMutation({
     mutation: siteTokensUpdateMutation(),
     errorTitle: t(($) => $.settings.tokens.renameError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -188,7 +187,7 @@ function TokenCreate({
   const mutation = useResourceMutation({
     mutation: siteTokensCreateMutation(),
     errorTitle: t(($) => $.settings.tokens.createError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (data) => onCreated(data.token),
   })
   function save(body: TokenValues) {

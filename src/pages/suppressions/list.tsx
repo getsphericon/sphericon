@@ -18,7 +18,6 @@ import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSuppressionsCreateMutation,
@@ -358,7 +357,7 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   const mutation = useResourceMutation({
     mutation: siteSuppressionsCreateMutation(),
     errorTitle: t(($) => $.suppressions.createError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

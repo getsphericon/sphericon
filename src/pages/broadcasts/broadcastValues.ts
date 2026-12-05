@@ -9,8 +9,7 @@ import {
 // in the shape of its Channel, its Segment (null while its audience is not chosen, ADR 0202) and its
 // Integration (null for the Channel's default). The update's schema checks them: it takes the read's
 // members the form does not edit, and the server ignores them. A Save sends the values as they are.
-export const broadcastSchema = zSiteUpdateBroadcastInput
-export type BroadcastValues = z.input<typeof broadcastSchema>
+export type BroadcastValues = z.input<typeof zSiteUpdateBroadcastInput>
 
 // The shape the parts of the form are typed by (withForm): a blank email draft. The edit page's
 // form starts from the read Broadcast.

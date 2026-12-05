@@ -13,7 +13,6 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSignUpMutation,
@@ -155,7 +154,7 @@ function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
   const mutation = useResourceMutation({
     mutation: siteAuthSignUpMutation(),
     errorTitle: t(($) => $.signUp.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (_data, variables) => onSignedUp(variables.body.email),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

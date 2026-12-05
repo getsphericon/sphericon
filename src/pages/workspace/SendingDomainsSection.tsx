@@ -12,7 +12,6 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSendingDomainsCreateMutation,
@@ -210,7 +209,7 @@ function SendingDomainAdd({
     mutation: siteSendingDomainsCreateMutation(),
     successMessage: t(($) => $.settings.sendingDomains.saved),
     errorTitle: t(($) => $.settings.sendingDomains.createError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onCreated,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

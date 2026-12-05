@@ -8,7 +8,6 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetControlGroupOptions,
@@ -65,7 +64,7 @@ function ShareForm({
     mutation: siteWorkspacesUpdateControlGroupMutation(),
     successMessage: t(($) => $.settings.controlGroup.saved),
     errorTitle: t(($) => $.settings.controlGroup.errorTitle),
-    form: { showFieldErrors: (refusal) => showFieldErrors(form, refusal) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

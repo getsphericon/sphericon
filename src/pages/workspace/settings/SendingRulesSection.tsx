@@ -8,7 +8,6 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetSendingRulesOptions,
@@ -120,7 +119,7 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
     mutation: siteWorkspacesReplaceSendingRulesMutation(),
     successMessage: t(($) => $.settings.sendingRules.saved),
     errorTitle: t(($) => $.settings.sendingRules.saveError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

@@ -1,5 +1,4 @@
 import { Box, Input, SegmentedControl, Select, Stack } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import type { FocusEvent } from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -62,7 +61,6 @@ export function WaitForEventForm({
     listeners: panelListeners(onEdit, checked),
   })
   useValidator(form, validatorRef)
-  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const forms: Record<AwaitedForm, string> = {
     event: t(($) => $.automations.waitForEvent.forms.event),
     message: t(($) => $.automations.waitForEvent.forms.message),
@@ -152,7 +150,7 @@ export function WaitForEventForm({
                 }
                 onChange={(id) => field.handleChange(id ?? '')}
                 onBlur={field.handleBlur}
-                error={shownError(field.state.meta, submitted)}
+                error={shownError(field.state.meta)}
               />
             )}
           </form.Field>
@@ -165,7 +163,7 @@ export function WaitForEventForm({
                     <>
                       <Input.Wrapper
                         label={t(($) => $.automations.waitForEvent.engagementLabel)}
-                        error={shownError(field.state.meta, submitted)}
+                        error={shownError(field.state.meta)}
                       >
                         <SegmentedControl
                           display="flex"
@@ -208,7 +206,7 @@ export function WaitForEventForm({
                   }
                   description={t(($) => $.automations.waitForEvent.matchersHint)}
                   addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
-                  error={shownError(field.state.meta, submitted)}
+                  error={shownError(field.state.meta)}
                   value={field.state.value}
                   onChange={field.handleChange}
                 />

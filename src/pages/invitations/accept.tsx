@@ -11,7 +11,6 @@ import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteLegalDocumentsSignupItemsOptions,
@@ -97,7 +96,7 @@ function AcceptInvitation() {
   const mutation = useResourceMutation({
     mutation: sitePublicInvitationsAcceptMutation(),
     errorTitle: t(($) => $.acceptInvitation.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (_data, variables) => {
       const joined = Object.keys(variables.body).length === 0
       notify({

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   sitePasskeysListOptions,
@@ -53,7 +52,7 @@ function AddPasskeyForm({ passwordless, onClose }: { passwordless: boolean; onCl
     mutation: { mutationFn: addPasskey },
     successMessage: t(($) => $.security.passkeys.added),
     errorTitle: t(($) => $.security.passkeys.addErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -146,7 +145,7 @@ function RenamePasskeyForm({ passkey, onClose }: { passkey: SitePasskey; onClose
     mutation: sitePasskeysRenameMutation(),
     successMessage: t(($) => $.security.passkeys.renamed),
     errorTitle: t(($) => $.security.passkeys.renameErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   function save(body: typeof form.state.values) {
@@ -195,7 +194,7 @@ function RemovePasskeyForm({
     mutation: sitePasskeysRemoveMutation(),
     successMessage: t(($) => $.security.passkeys.removed),
     errorTitle: t(($) => $.security.passkeys.removeErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   function save(body: typeof form.state.values) {

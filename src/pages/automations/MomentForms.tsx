@@ -120,7 +120,6 @@ export function DateOccurrenceForm({
     listeners: panelListeners(onChange, checked),
   })
   useValidator(form, validatorRef)
-  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
   const localTimeHint = useLocalTimeHint()
   const recurrences: Record<DateRecurrence, string> = {
@@ -154,7 +153,7 @@ export function DateOccurrenceForm({
             value={field.state.value === null ? null : pickerValue(field.state.value)}
             onChange={(picked) => field.handleChange(pickedField(picked))}
             onBlur={field.handleBlur}
-            error={shownError(field.state.meta, submitted)}
+            error={shownError(field.state.meta)}
           />
         )}
       </form.Field>
@@ -162,7 +161,7 @@ export function DateOccurrenceForm({
         {(field) => (
           <Input.Wrapper
             label={t(($) => $.automations.date.recurrenceLabel)}
-            error={shownError(field.state.meta, submitted)}
+            error={shownError(field.state.meta)}
           >
             <SegmentedControl
               display="flex"
@@ -211,7 +210,7 @@ export function DateOccurrenceForm({
               value={String(field.state.value)}
               onChange={(picked) => field.handleChange(Number(picked) < 0 ? -1 : 1)}
               onBlur={field.handleBlur}
-              error={shownError(field.state.meta, submitted)}
+              error={shownError(field.state.meta)}
             />
           )}
         </form.Field>
@@ -244,7 +243,6 @@ export function TimeOfDayForm({
     listeners: panelListeners(onChange, checked),
   })
   useValidator(form, validatorRef)
-  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const localTimeHint = useLocalTimeHint()
 
   return (
@@ -262,7 +260,7 @@ export function TimeOfDayForm({
           <Input.Wrapper
             label={t(($) => $.automations.weekdaysLabel)}
             description={t(($) => $.automations.weekdaysHint)}
-            error={shownError(field.state.meta, submitted)}
+            error={shownError(field.state.meta)}
           >
             <Chip.Group
               multiple

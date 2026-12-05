@@ -4,7 +4,6 @@ import { modals } from '@mantine/modals'
 import { useTranslation } from 'react-i18next'
 
 import { SaveForm } from '../forms/SaveForm.tsx'
-import { showFieldErrors } from '../forms/showFieldErrors.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffWorkspacesExemptMutation,
@@ -31,7 +30,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
   const mutation = useResourceMutation({
     mutation: staffWorkspacesSuspendMutation(),
     errorTitle: t(($) => $.console.workspace.suspend.error),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (change) => {
       notifyUnchanged(change)
       onClose()
