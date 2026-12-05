@@ -499,6 +499,18 @@ const (
 	WaitForEventTimeoutMin = 1
 )
 
+// WaitSeconds is the delay of a Wait step, in seconds before the next Step.
+// From site WaitStepInput.seconds.
+const (
+	WaitSecondsMin = 0
+)
+
+// TagStepTag is the name of the Tag a tag step applies or removes, trimmed.
+// From site ApplyTagStepInput.tag, site RemoveTagStepInput.tag.
+const (
+	TagStepTagMinLength = 1
+)
+
 // AwaitedMatchers are the Event matchers a Wait for event waits for (ADR 0124, ADR 0180).
 // From site AwaitedEventInput.matchers.
 const (
@@ -661,6 +673,8 @@ var Owners = map[string][]string{
 	"StepNameMaxLength":                     {"AutomationVersion"},
 	"StepNamePattern":                       {"AutomationVersion"},
 	"WaitForEventTimeoutMin":                {"AutomationVersion"},
+	"WaitSecondsMin":                        {"AutomationVersion"},
+	"TagStepTagMinLength":                   {"AutomationVersion"},
 	"AwaitedMatchersMinItems":               {"AutomationVersion"},
 	"ConditionWithinDaysMin":                {"internal/domain/contacts/condition"},
 	"ConditionEventTimesMin":                {"internal/domain/contacts/condition"},

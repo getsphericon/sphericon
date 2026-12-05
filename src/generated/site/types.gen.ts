@@ -121,7 +121,7 @@ export type ApplyTagStepInput = {
   id?: StepId;
   type: 'apply_tag';
   /**
-   * The Tag's name; a blank one is refused
+   * The Tag's name, trimmed: a name blank once trimmed is refused
    */
   tag: string;
 };
@@ -6113,7 +6113,7 @@ export type RemoveTagStepInput = {
   id?: StepId;
   type: 'remove_tag';
   /**
-   * The Tag's name; a blank one is refused
+   * The Tag's name, trimmed: a name blank once trimmed is refused
    */
   tag: string;
 };
@@ -16062,7 +16062,7 @@ export type WaitStepInput = {
   id?: StepId;
   type: 'wait';
   /**
-   * Delay before the next Step, in seconds; a negative one is refused
+   * Delay before the next Step, in seconds
    */
   seconds: number;
 };

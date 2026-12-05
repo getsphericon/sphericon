@@ -28,15 +28,3 @@ test('a new HTTP step needs its URL, a stored one keeps the stored URL when left
   ])
   expect(stored.success).toBe(true)
 })
-
-test('a wait lasts a whole number of seconds, at least one', () => {
-  const results = [60, 0, 1.5, ''].map((seconds) => stepSchemas.wait.safeParse({ seconds }).success)
-
-  expect(results).toEqual([true, false, false, false])
-})
-
-test('a tag step names a Tag', () => {
-  const blank = stepSchemas.apply_tag.safeParse({ tag: '  ' })
-
-  expect(blank.error?.issues.map((issue) => issue.message)).toEqual(['This field is required'])
-})

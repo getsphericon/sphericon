@@ -6170,7 +6170,8 @@
           },
           "tag": {
             "type": "string",
-            "description": "The Tag's name; a blank one is refused"
+            "minLength": 1,
+            "description": "The Tag's name, trimmed: a name blank once trimmed is refused"
           }
         },
         "description": "A Step that applies a Tag, as a request writes it",
@@ -15729,7 +15730,8 @@
           },
           "tag": {
             "type": "string",
-            "description": "The Tag's name; a blank one is refused"
+            "minLength": 1,
+            "description": "The Tag's name, trimmed: a name blank once trimmed is refused"
           }
         },
         "description": "A Step that removes a Tag, as a request writes it",
@@ -20374,7 +20376,8 @@
           "seconds": {
             "type": "integer",
             "format": "int32",
-            "description": "Delay before the next Step, in seconds; a negative one is refused"
+            "minimum": 0,
+            "description": "Delay before the next Step, in seconds"
           }
         },
         "description": "A Step that waits before the next one, as a request writes it",
