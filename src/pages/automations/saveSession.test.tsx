@@ -256,8 +256,20 @@ async function savingName() {
   return { ...rendered, answer: gate.release }
 }
 
-test('leaving while Save is pending does not ask when nothing changed since', async () => {
+test('leaving with a change not saved asks first', async () => {
+  noEnrollmentsOrIntegrations()
+  worker.use(handleSiteAutomationsGet({ body: STORED }))
+  const { screen, router } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
+  await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
+  router.history.push('/workspaces/101')
+
+  await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await expectAccessible()
+})
+
+test('a pending Save takes no edit, and leaving meanwhile does not ask', async () => {
   const { screen, router, answer } = await savingName()
+  await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
   router.history.push('/workspaces/101')
 
   await expect.poll(() => router.history.location.pathname).toBe('/workspaces/101')

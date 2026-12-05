@@ -4,10 +4,10 @@ import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { draftState } from '../editing/draftState.ts'
-import type { DraftStatus } from '../editing/draftState.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { draftState } from '../utils/draftState.ts'
+import type { DraftStatus } from '../utils/draftState.ts'
 import { headerControl } from './headerControl.ts'
 
 // Publish and Revert act on the stored content the page shows, so they name its revision (ADR 0119).
@@ -80,9 +80,9 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   )
 }
 
-// The same draft actions can be owned by a resource mutation or by an editor session. While the
-// editor holds unsaved edits, `unsaved` is its leave dialog's message, and Revert asks first in
-// those words: it discards them.
+// The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
+// page, the Automation builder). While the editor holds unsaved edits, `unsaved` is its leave
+// dialog's message, and Revert asks first in those words: it discards them.
 export function DraftActions({
   pending,
   publishable,

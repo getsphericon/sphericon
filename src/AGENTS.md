@@ -13,7 +13,7 @@
   rebuild the tree by hand. Route guards read the workspaces list through `requireWorkspaces`
   (`src/guards.ts`, the shared query cache) and redirect to `/login` on 401. Tests mount a page with
   `renderWithRouter(ui, routeMount(Route, params))`, which mirrors the route's ancestry.
-- Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `editing`, `forms`,
+- Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `forms`,
   `hooks`, `layouts`, `resources` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
   only `*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports
   another feature's (what two features share, such as the Condition builder, lives in
@@ -25,8 +25,8 @@
   you add or change a screen, and look a component up through the Mantine MCP before you write one.
 - A form is `@tanstack/react-form` through `src/forms` (`useAppForm`, the bound Mantine fields,
   `SaveForm`, `showFieldErrors`; ADR 0205), written in the open on its page as `docs/standards/ui.md`
-  ("Forms and validation", "Editors") says. The Automation editor's forms, on `@mantine/form`
-  (`useSchemaForm`), are the last to move; a new form is never one of them.
+  ("Forms and validation", "Editors") says. No form is left on `@mantine/form` (`useSchemaForm`),
+  and a new form is never one.
 - A library comes before a hand-written helper: `@mantine/hooks` and `ahooks` for hooks, `es-toolkit`
   for utilities, `@mantine/charts` for charts, dates through `src/utils/datetime.ts` (dayjs, which
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
@@ -40,8 +40,7 @@
   next attempt is made on what is stored), and a read stays
   fresh for 30 seconds otherwise, guards included. A mutation never lists keys to invalidate and
   sets no cache by hand; one that stores nothing (a dry run, a preview, an
-  export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`). A
-  write that bypasses `useMutation`, the editor's, invalidates every query itself.
+  export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`).
 - A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
   `preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`.
   A new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
