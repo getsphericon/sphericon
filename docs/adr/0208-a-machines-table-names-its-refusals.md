@@ -92,7 +92,17 @@ table is the only map of the lifecycle.
       factor's secret.
     - The TOTP step is no longer a guard. The code is matched past the last accepted step, and the
       compare-and-swap on that step fences a race.
-  - Then Broadcasts.
+  - Then Broadcasts:
+    - The table is built over the row the move reads, so its guards see the archived mark and
+      the revision.
+    - It names a claim of an archived Broadcast, of one past draft and scheduled, and of a stale
+      revision, in that order. It also names an unschedule of one not scheduled and a cancel of
+      one not sending.
+    - `arm`, Unschedule and Cancel no longer translate a bare refusal after the move. A lost race
+      among them is a bare 409.
+    - The plan decides by a dry run instead of `CanFireCtx`.
+    - "Not sendable" and "not scheduled" answer 409.
+    - The dry run is `lifecycle.Decide`, shared by every module that decides first.
   - Then the sending, tracking and join domains, the Workspace restore and staff enrolment.
   - A machine that only workers fire needs nothing: a worker skips any refusal.
 - A machine built with `Refusing` is fired once. A guard that fails while a sibling move takes the

@@ -469,17 +469,18 @@ type Invoker interface {
 	// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
 	// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 	// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
-	// is a 409 too, and so is an email broadcast while the Workspace has no postal address
-	// (postal_address_required, ADR 0156).
+	// is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
+	// no postal address (postal_address_required, ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
 	// SiteBroadcastsSend invokes SiteBroadcasts_send operation.
 	//
 	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
-	// resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one changed
-	// since the `revision` it names (revision_changed): nothing is sent. An email broadcast is a 409
-	// postal_address_required while the Workspace has no postal address (ADR 0156).
+	// resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past
+	// draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
+	// sent. An email broadcast is a 409 postal_address_required while the Workspace has no postal address
+	// (ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastResource, error)
@@ -10066,8 +10067,8 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 // later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
 // refused. 409 when the integration it sends through cannot send (disabled or archived, or no
 // default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
-// is a 409 too, and so is an email broadcast while the Workspace has no postal address
-// (postal_address_required, ADR 0156).
+// is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has
+// no postal address (postal_address_required, ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error) {
@@ -10228,9 +10229,10 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 // SiteBroadcastsSend invokes SiteBroadcasts_send operation.
 //
 // Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
-// resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one changed
-// since the `revision` it names (revision_changed): nothing is sent. An email broadcast is a 409
-// postal_address_required while the Workspace has no postal address (ADR 0156).
+// resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past
+// draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is
+// sent. An email broadcast is a 409 postal_address_required while the Workspace has no postal address
+// (ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/send
 func (c *Client) SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastResource, error) {

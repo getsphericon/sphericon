@@ -220,10 +220,10 @@ type Invoker interface {
 	// condition: recipients are resolved at send time from that copy, so a later edit of the segment
 	// changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
 	// integration it sends through cannot send (disabled or archived, or no default): a draft may name
-	// such an integration, only scheduling it is refused, and so is an archived broadcast. An email
-	// broadcast is a 409 postal_address_required while the Workspace has no postal address
-	// (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class: needs the
-	// broadcasts:send scope, and mcp:send over MCP.
+	// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
+	// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
+	// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class:
+	// needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
 	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastResource, error)
@@ -253,8 +253,8 @@ type Invoker interface {
 	// BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 	//
 	// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
-	// scheduling again copies the segment's current one. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/unschedule
 	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastResource, error)
@@ -4720,10 +4720,10 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 // condition: recipients are resolved at send time from that copy, so a later edit of the segment
 // changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the
 // integration it sends through cannot send (disabled or archived, or no default): a draft may name
-// such an integration, only scheduling it is refused, and so is an archived broadcast. An email
-// broadcast is a 409 postal_address_required while the Workspace has no postal address
-// (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class: needs the
-// broadcasts:send scope, and mcp:send over MCP.
+// such an integration, only scheduling it is refused, and so is an archived broadcast, and one past
+// draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no
+// postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class:
+// needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
 func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastResource, error) {
@@ -5278,8 +5278,8 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 // BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 //
 // Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
-// scheduling again copies the segment's current one. Send-class: needs the broadcasts:send scope, and
-// mcp:send over MCP.
+// scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/unschedule
 func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastResource, error) {

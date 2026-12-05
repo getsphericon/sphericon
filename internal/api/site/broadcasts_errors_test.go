@@ -94,12 +94,12 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		assert.Equal(t, []string{"ok"}, stored, "rejected creates persisted nothing")
 	})
 
-	t.Run("state machine conflicts are 422", func(t *testing.T) {
+	t.Run("state machine conflicts are 409", func(t *testing.T) {
 		sending := idStr(fixtures.BroadcastSendingID)
 		_, err := c.SiteBroadcastsSchedule(ctx, &when, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: acme, ID: sending})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(idStr(fixtures.BroadcastSentID))))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme, ID: idStr(fixtures.BroadcastSentID)})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+		testhelper.SiteRefusal(t, err, http.StatusConflict)
 		stored, err := env.DB.Broadcast.Get(ctx, fixtures.BroadcastSendingID)
 		require.NoError(t, err)
 		assert.Equal(t, broadcast.StatusSending, stored.Status)

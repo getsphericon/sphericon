@@ -145,6 +145,34 @@ func TestTransitionsOutOfSendingAreRefused(t *testing.T) {
 	assert.Empty(t, queued, "a refused claim queues nothing")
 }
 
+// The table names why a status refuses a claim or an unschedule (ADR 0208), never a bare refusal:
+// an archived Broadcast is archived whatever its status; one past draft and scheduled is not
+// sendable whatever revision it names; a claimable one changed since its revision was read is a
+// revision changed; one not scheduled has no schedule to clear.
+func TestTheTableNamesWhyAStatusRefusesAMove(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*broadcasts.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	revision := func(id int64) int64 { return testhelper.BroadcastRevisionIn(t.Context(), t, acme, id) }
+	send := func(id, revision int64) error {
+		_, err := m.Send(t.Context(), acme, id, revision)
+		return err
+	}
+	unschedule := func(id int64) error {
+		_, err := m.Unschedule(t.Context(), acme, id)
+		return err
+	}
+	past := []int64{fixtures.BroadcastSendingID, fixtures.BroadcastSentID, fixtures.BroadcastFailedID, fixtures.BroadcastCancelledID}
+
+	for _, id := range past {
+		require.ErrorIs(t, send(id, revision(id)+1), broadcasts.ErrNotSendable, "broadcast %d", id)
+		require.ErrorIs(t, unschedule(id), broadcasts.ErrNotScheduled, "broadcast %d", id)
+	}
+	require.ErrorIs(t, send(fixtures.BroadcastArchivedID, revision(fixtures.BroadcastArchivedID)), broadcasts.ErrArchived)
+	require.ErrorIs(t, send(fixtures.BroadcastDraftID, revision(fixtures.BroadcastDraftID)+1), broadcasts.ErrRevisionChanged)
+	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status)
+}
+
 func TestUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)

@@ -246,12 +246,12 @@ func TestExternalBroadcastScheduleRefusesWhatCannotBeScheduled(t *testing.T) {
 	body := &externalapi.ScheduleBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(sentBroadcast))), ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))}
 
 	_, err := c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: sentBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "a sent broadcast is history")
+	testhelper.ExternalRefusal(t, err, http.StatusConflict, "a sent broadcast is history")
 	_, err = c.BroadcastsSchedule(ctx, body, externalapi.BroadcastsScheduleParams{ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: draftBroadcast})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "nothing to unschedule on a draft")
+	testhelper.ExternalRefusal(t, err, http.StatusConflict, "nothing to unschedule on a draft")
 	_, err = c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: 999999})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
