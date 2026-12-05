@@ -39,7 +39,7 @@ export const blankMapping: ContactImportMappingInput = {
 // The new Custom field proposed for a column: its header as the label, the header in lower case
 // with every run of other characters than letters and digits an underscore as the key, and text.
 // An underscore is such a character too, so no two are left side by side to trim.
-export function newFieldFor(header: string): { key: string; label: string; type: CustomFieldType } {
+function newFieldFor(header: string): { key: string; label: string; type: CustomFieldType } {
   const label = header.trim()
   const key = label
     .toLowerCase()
