@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { allSteps, isFork } from './definition.ts'
+import { allSteps } from './definition.ts'
 import type {
   DateDraft,
   Flow,
@@ -21,9 +21,11 @@ import { stepSchemas } from './stepSchemas.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
 
 // What is wrong with a node of the canvas: the Trigger's date, a fork's paths, a Wait until's
-// moment, an HTTP step's name or URL, or what a Wait for event awaits, a send Step it names among them, which must come before
-// it. A Save checks every node and sends nothing while one is wrong; the node shows its error once
-// it was checked (on blur or on Save), and its panel shows each under its field.
+// moment, a Wait's delay, a Tag Step's tag, an HTTP step's name or URL, or what a Wait for event
+// awaits, a send Step it names among them, which must come before it. These are the rules of the
+// panels' forms, so a Save checks every node, its panel open or not, and sends nothing while one is
+// wrong; the node shows its error once it was checked (on blur or on Save), and its panel shows each
+// under its field.
 export interface NodeError {
   id: string
   message: string
@@ -52,14 +54,20 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
     messageStep: t(($) => $.automations.waitForEvent.messageStepLabel),
   }
 
-  // The first thing wrong with a draft: a part left blank by its label, else the rule's own words.
-  const httpLabels: Record<'name' | 'url', string> = {
+  const stepLabels: Record<'name' | 'url' | 'seconds' | 'tag', string> = {
     name: t(($) => $.automations.httpNameLabel),
     url: t(($) => $.automations.httpUrlLabel),
+    seconds: t(($) => $.automations.waitSecondsLabel),
+    tag: t(($) => $.automations.tagNameLabel),
   }
 
+  // The first thing wrong with a draft: a part left blank by its label, else the rule's own words.
   const draftError = <
-    T extends DateDraft | TimeOfDayDraft | WaitForEventDraft | StepDrafts['http'],
+    T extends
+      | DateDraft
+      | TimeOfDayDraft
+      | WaitForEventDraft
+      | StepDrafts['http' | 'wait' | 'apply_tag' | 'remove_tag'],
   >(
     schema: z.ZodType<unknown, T>,
     draft: T,
@@ -97,24 +105,39 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
   ): string | null => draftError(schema, draft, labels)
 
   const stepError = (root: FlowPath, step: FlowStep): string | null => {
-    if (step.kind === 'wait_for_event') {
-      const schema = waitForEventSchema(messageStepsOf(infoOf, root, step.id))
-      return draftError(schema, step.draft, waitForEventLabels)
+    switch (step.kind) {
+      case 'wait_for_event':
+        return draftError(
+          waitForEventSchema(messageStepsOf(infoOf, root, step.id)),
+          step.draft,
+          waitForEventLabels,
+        )
+      case 'http':
+        return draftError(stepSchemas.http, step.draft, stepLabels)
+      case 'wait':
+        return draftError(stepSchemas.wait, step.draft, stepLabels)
+      case 'apply_tag':
+      case 'remove_tag':
+        return draftError(stepSchemas[step.kind], step.draft, stepLabels)
+      case 'branch':
+      case 'split': {
+        const error = forkError(step)
+        return error === null ? null : forkErrorText(error)
+      }
+      case 'wait_until':
+        return step.draft.form === 'date'
+          ? momentError(dateSchema, step.draft.date)
+          : momentError(timeOfDaySchema, step.draft.timeOfDay)
+      // A send Step's panel has no rule of its own (StepForms.tsx); an End and a kept Step have no
+      // panel to edit.
+      case 'email':
+      case 'telegram':
+      case 'sms':
+      case 'end':
+      case 'kept':
+      default:
+        return null
     }
-    // An HTTP step's name and a new one's URL, which a copy asks for again with its panel closed.
-    if (step.kind === 'http') {
-      return draftError(stepSchemas.http, step.draft, httpLabels)
-    }
-    if (isFork(step)) {
-      const error = forkError(step)
-      return error === null ? null : forkErrorText(error)
-    }
-    if (step.kind !== 'wait_until') {
-      return null
-    }
-    return step.draft.form === 'date'
-      ? momentError(dateSchema, step.draft.date)
-      : momentError(timeOfDaySchema, step.draft.timeOfDay)
   }
 
   return (current) => {

@@ -82,7 +82,8 @@ test("a Step's field is checked when it loses focus, and the Save stops on it", 
   await expect.element(screen.getByText('This field is required')).toBeVisible()
   await save(screen)
 
-  await expect.element(tag).toHaveFocus()
+  // The Save sends nothing, and the Step's node says what is wrong beside its field.
+  await expect.element(screen.getByText('Tag is required')).toBeVisible()
   expect(saved()).toEqual([])
 })
 

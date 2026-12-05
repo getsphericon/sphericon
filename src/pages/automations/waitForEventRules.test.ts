@@ -40,7 +40,7 @@ test('a Wait for event set in full is not refused', async () => {
 test('a missing timeout is required, and one under a second refused', async () => {
   const schema = await schemaOf()
 
-  expect(refusals(schema.safeParse({ ...PURCHASE, timeoutSeconds: '' }))).toEqual([
+  expect(refusals(schema.safeParse({ ...PURCHASE, timeoutSeconds: null }))).toEqual([
     { path: ['timeoutSeconds'], message: 'This field is required' },
   ])
   expect(refusals(schema.safeParse({ ...PURCHASE, timeoutSeconds: 0 }))).toEqual([

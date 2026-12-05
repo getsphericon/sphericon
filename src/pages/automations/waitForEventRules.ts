@@ -45,9 +45,9 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
         }
       }),
       // In whole seconds, as a wait's delay, within the contract's bound.
-      timeoutSeconds: z.union([z.literal(''), z.number()]).superRefine((seconds, context) => {
-        if (seconds === '') {
-          context.addIssue({ code: 'custom', input: '' })
+      timeoutSeconds: z.union([z.null(), z.number()]).superRefine((seconds, context) => {
+        if (seconds === null) {
+          context.addIssue({ code: 'custom', input: null })
         } else if (!zWaitForEventStepInput.shape.timeoutSeconds.safeParse(seconds).success) {
           context.addIssue({ code: 'custom', message: texts.timeoutPositive })
         }

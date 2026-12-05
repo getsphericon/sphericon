@@ -22,7 +22,7 @@ function branch(...conditions: string[]): BranchStep {
 }
 
 // A Split whose paths have these weights as typed, with no Steps.
-function split(...weights: (number | '')[]): SplitStep {
+function split(...weights: (number | null)[]): SplitStep {
   return {
     id: stepId(20),
     kind: 'split',
@@ -43,14 +43,14 @@ test("a Branch's error is its first path without a complete Condition, by its pl
 test("a Split's error is a weight that is blank or below 1, before weights that miss 100", () => {
   expect(forkError(split(30, 70))).toBeNull()
   expect(forkError(split(100, 0))).toEqual({ kind: 'weight', index: 1 })
-  expect(forkError(split('', 50))).toEqual({ kind: 'weight', index: 0 })
+  expect(forkError(split(null, 50))).toEqual({ kind: 'weight', index: 0 })
   expect(forkError(split(50.5, 49.5))).toEqual({ kind: 'weight', index: 0 })
   expect(forkError(split(50, 49))).toEqual({ kind: 'sum', sum: 99 })
   expect(forkError(split(60, 41))).toEqual({ kind: 'sum', sum: 101 })
 })
 
 test("a Split's weights sum with a blank one counting nothing", () => {
-  expect(weightSum(split('', 30, 20).paths)).toBe(50)
+  expect(weightSum(split(null, 30, 20).paths)).toBe(50)
 })
 
 test('a path is added to a Branch up to ten with otherwise, and to a Split up to ten', () => {

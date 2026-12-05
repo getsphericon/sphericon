@@ -291,7 +291,7 @@ export function updateFork(flow: Flow, id: string, patches: PathPatch[]): Flow {
 // flow and the new path's id.
 export function addPath(flow: Flow, id: string): { flow: Flow; id: string } {
   const branchPath = newBranchPath()
-  const splitPath: SplitPathDraft = { ...newPath(), weight: '' }
+  const splitPath: SplitPathDraft = { ...newPath(), weight: null }
   const next = mapFork(flow, id, (step) =>
     step.kind === 'branch'
       ? { ...step, paths: [...step.paths, branchPath] }

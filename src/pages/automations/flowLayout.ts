@@ -34,7 +34,7 @@ export type PathRole =
   | { kind: 'condition'; index: number }
   | { kind: 'otherwise' }
   | { kind: 'unknown' }
-  | { kind: 'weight'; index: number; weight: number | '' }
+  | { kind: 'weight'; index: number; weight: number | null }
   | { kind: 'arrived' }
   | { kind: 'timedOut' }
 // The head of a fork's path: a click opens the fork; it shows the path's figures.

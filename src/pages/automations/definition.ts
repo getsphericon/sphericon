@@ -49,12 +49,12 @@ export type OffsetSign = -1 | 1
 
 // A date a Contact holds, as the date form edits it (ADR 0126): the one model of the date Trigger
 // and of a Wait until on a date. The field is null until one is chosen, the offset is whole days
-// ('' while blank) before or after the date, by its sign, and the local time is `HH:MM` ('' while
+// (null while blank) before or after the date, by its sign, and the local time is `HH:MM` ('' while
 // blank).
 export interface DateDraft {
   field: DateFieldInput | null
   recurrence: DateRecurrence
-  days: number | ''
+  days: number | null
   sign: OffsetSign
   localTime: string
 }
@@ -92,7 +92,7 @@ export interface StepDrafts {
     body: string
     secret: string
   }
-  wait: { seconds: number | '' }
+  wait: { seconds: number | null }
   // The form the Wait until waits on, and the draft of each form: switching keeps the other's.
   wait_until: {
     form: WaitUntilMomentInput['form']
@@ -120,9 +120,9 @@ export interface BranchPathDraft extends FlowPath {
   conditionText: string
 }
 
-// A Split's path: its weight as typed ('' while blank) and its Steps.
+// A Split's path: its weight as typed (null while blank) and its Steps.
 export interface SplitPathDraft extends FlowPath {
-  weight: number | ''
+  weight: number | null
 }
 
 // A Branch: its listed paths in the order their Conditions are tested, `otherwise`, and the unknown
@@ -154,14 +154,14 @@ export const AWAITED_FORMS: AwaitedForm[] = zWaitForEventAwaitsInput.options.map
 )
 
 // What a Wait for event's panel edits (ADR 0124): its name, fixed once the Step is saved (ADR 0136);
-// its timeout in seconds ('' while blank); the form of what it awaits, and the draft of each form:
+// its timeout in seconds (null while blank); the form of what it awaits, and the draft of each form:
 // switching keeps the other's. The Event form's are the Event matchers it awaits (ADR 0180), each as
 // an exit's draft, and its Condition's text ('' for none, else its JSON, complete or still being
 // typed); the open or click form's are the send Step whose message it awaits ('' while none is
 // picked) and whether it awaits an open or a click.
 export interface WaitForEventDraft {
   name: string
-  timeoutSeconds: number | ''
+  timeoutSeconds: number | null
   form: AwaitedForm
   matchers: EndingDraft[]
   conditionText: string
@@ -398,7 +398,7 @@ function dateOccurrenceOf(draft: DateDraft): DateOccurrenceInput | null {
   const parsed = zDateOccurrenceInput.safeParse({
     field,
     recurrence,
-    offsetDays: days === '' ? undefined : offsetDays,
+    offsetDays: days === null ? undefined : offsetDays,
     localTime,
   })
   return parsed.success ? parsed.data : null
@@ -757,7 +757,7 @@ function waitForEventInput(step: WaitForEventStep): AutomationStepInput | null {
   const timedOut = pathInput(step.timedOut)
   const unknown = step.unknown === null ? undefined : pathInput(step.unknown)
   if (
-    timeoutSeconds === '' ||
+    timeoutSeconds === null ||
     awaits === null ||
     arrived === null ||
     timedOut === null ||

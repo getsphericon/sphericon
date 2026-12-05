@@ -17,7 +17,7 @@ const CREATE_ROUTE = routeMount(automationsRoute, WORKSPACE_ID)
 const onClose = vi.fn<() => void>()
 const NOW = '2026-01-01T00:00:00Z'
 
-test('creating an automation sends the trimmed name and the default trigger, then opens the builder', async () => {
+test('creating an automation sends the name as typed, which the server trims, and the default trigger, then opens the builder', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteAutomationsCreate(
@@ -55,7 +55,7 @@ test('creating an automation sends the trimmed name and the default trigger, the
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ name: 'Welcome', trigger: { kind: 'event', action: 'contact.created' } }])
+    .toEqual([{ name: '  Welcome  ', trigger: { kind: 'event', action: 'contact.created' } }])
   await expect.element(screen.getByText('Automation created')).toBeInTheDocument()
   await expect
     .poll(() => router.state.location.pathname)

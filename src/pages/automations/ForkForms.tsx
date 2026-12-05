@@ -1,13 +1,15 @@
-import { ActionIcon, Box, Button, Fieldset, Group, NumberInput, Stack, Text } from '@mantine/core'
+import { ActionIcon, Box, Button, Fieldset, Group, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
 import { awaitedFieldId, httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
+import { shownError } from '../../forms/fieldState.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'
@@ -17,7 +19,7 @@ import type { PathPatch } from './flowEdits.ts'
 import { canAddPath, canRemovePath, forkError, forkSchemas, weightSum } from './forkRules.ts'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
-import { useShownErrors, useValidator } from './stepValidator.ts'
+import { panelListeners, useValidator } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 
 // The range of a Split path's weight, as the contract bounds it.
@@ -27,7 +29,7 @@ const WEIGHT = boundsOf(zSplitPathInput.shape.weight)
 // adds, removes and (on a Branch) moves a path. The Steps the paths hold are the canvas's.
 export interface ForkFormProps<S extends ListedFork> {
   step: S
-  // The fork was checked (on blur or on Save): its errors show as the panel opens.
+  // The fork was checked (on blur or on Save): its form opens with its errors shown.
   checked: boolean
   validatorRef: StepValidator
   onPaths: (patches: PathPatch[]) => void
@@ -138,20 +140,17 @@ export function BranchForm({
     ],
     [t, infoOf, root, step.id],
   )
-  const form = useSchemaForm(
-    forkSchemas.branch,
-    { paths: step.paths.map(({ id, conditionText }) => ({ id, conditionText })) },
-    (values) => onPaths(values.paths),
-  )
-  const fields = step.paths.map((_, i) => `paths.${i}.conditionText`)
-  useValidator(form, validatorRef, fields)
-  useShownErrors(form, checked, fields)
+  const form = useAppForm({
+    defaultValues: { paths: step.paths.map(({ id, conditionText }) => ({ id, conditionText })) },
+    validators: { onChange: forkSchemas.branch },
+    listeners: panelListeners((values: { paths: PathPatch[] }) => onPaths(values.paths), checked),
+  })
+  useValidator(form, validatorRef)
+  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
 
   return (
     <Stack>
       {step.paths.map((path, i) => {
-        const field = `paths.${i}.conditionText`
-        const error = form.errors[field]
         const name = t(($) => $.automations.pathNumbered, { number: i + 1 })
         return (
           // A path is a fieldset named as it heads it, so its buttons and its builder are told
@@ -170,30 +169,39 @@ export function BranchForm({
                   }}
                 />
               </Group>
-              {/* The Condition is checked once focus leaves its builder, not on each of its
-                inputs: a test is built over several of them. */}
-              <Box
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) {
-                    form.validateFields([field])
-                    onChecked()
-                  }
+              <form.Field name={`paths[${i}].conditionText`}>
+                {(field) => {
+                  const error = shownError(field.state.meta, submitted)
+                  return (
+                    <>
+                      {/* The node is checked once focus leaves the builder, which is several
+                          inputs. */}
+                      <Box
+                        onBlur={(event) => {
+                          if (!event.currentTarget.contains(event.relatedTarget)) {
+                            field.handleBlur()
+                            onChecked()
+                          }
+                        }}
+                      >
+                        <ConditionBuilder
+                          workspaceId={workspaceId}
+                          label={t(($) => $.automations.pathConditionLabel)}
+                          place="branch"
+                          extraFields={extraFields}
+                          value={draftOf(field.state.value)}
+                          onChange={(draft) => field.handleChange(filterText(draft))}
+                        />
+                      </Box>
+                      {error && (
+                        <Text size="sm" c="red">
+                          {error}
+                        </Text>
+                      )}
+                    </>
+                  )
                 }}
-              >
-                <ConditionBuilder
-                  workspaceId={workspaceId}
-                  label={t(($) => $.automations.pathConditionLabel)}
-                  place="branch"
-                  extraFields={extraFields}
-                  value={draftOf(path.conditionText)}
-                  onChange={(draft) => form.setFieldValue(field, filterText(draft))}
-                />
-              </Box>
-              {error && (
-                <Text size="sm" c="red">
-                  {error}
-                </Text>
-              )}
+              </form.Field>
             </Stack>
           </Fieldset>
         )
@@ -223,14 +231,12 @@ export function SplitForm({
   onRemovePath,
 }: ForkFormProps<SplitStep>) {
   const { t } = useTranslation()
-  const form = useSchemaForm(
-    forkSchemas.split,
-    { paths: step.paths.map(({ id, weight }) => ({ id, weight })) },
-    (values) => onPaths(values.paths),
-  )
-  const fields = step.paths.map((_, i) => `paths.${i}.weight`)
-  useValidator(form, validatorRef, fields)
-  useShownErrors(form, checked, fields)
+  const form = useAppForm({
+    defaultValues: { paths: step.paths.map(({ id, weight }) => ({ id, weight })) },
+    validators: { onChange: forkSchemas.split },
+    listeners: panelListeners((values: { paths: PathPatch[] }) => onPaths(values.paths), checked),
+  })
+  useValidator(form, validatorRef)
   const error = forkError(step)
   const sum = weightSum(step.paths)
 
@@ -244,15 +250,18 @@ export function SplitForm({
           aria-label={t(($) => $.automations.pathNumbered, { number: i + 1 })}
         >
           <Group align="flex-end" wrap="nowrap">
-            <NumberInput
-              flex={1}
-              label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
-              suffix="%"
-              min={WEIGHT.min}
-              allowDecimal={false}
-              allowNegative={false}
-              {...form.getInputProps(`paths.${i}.weight`)}
-            />
+            <form.AppField name={`paths[${i}].weight`}>
+              {(field) => (
+                <field.NumberField
+                  flex={1}
+                  label={t(($) => $.automations.pathWeightLabel, { number: i + 1 })}
+                  suffix="%"
+                  min={WEIGHT.min}
+                  allowDecimal={false}
+                  allowNegative={false}
+                />
+              )}
+            </form.AppField>
             <PathActions canRemove={canRemovePath(step)} onRemove={() => onRemovePath(path.id)} />
           </Group>
         </Fieldset>

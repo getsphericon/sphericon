@@ -45,7 +45,7 @@ export const forkSchemas = {
     paths: z.array(
       z.object({
         id: z.string(),
-        weight: z.union([z.literal(''), z.number()]).pipe(zSplitPathInput.shape.weight),
+        weight: z.union([z.null(), z.number()]).pipe(zSplitPathInput.shape.weight),
       }),
     ),
   }),
@@ -53,7 +53,7 @@ export const forkSchemas = {
 
 // The sum of a Split's weights, a blank one counting nothing.
 export function weightSum(paths: SplitPathDraft[]): number {
-  return sumBy(paths, (path) => (path.weight === '' ? 0 : path.weight))
+  return sumBy(paths, (path) => path.weight ?? 0)
 }
 
 // What is wrong with a fork, the first thing found: a path forkSchemas refuses (a Branch path

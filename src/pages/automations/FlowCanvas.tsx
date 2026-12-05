@@ -193,7 +193,7 @@ function stepDetail(step: FlowStep): string {
     case 'sms':
       return step.draft.text
     case 'split':
-      return step.paths.map((path) => `${path.weight === '' ? '?' : path.weight}%`).join(' / ')
+      return step.paths.map((path) => `${path.weight ?? '?'}%`).join(' / ')
     case 'wait_until':
       return step.draft.form === 'date' ? step.draft.date.localTime : step.draft.timeOfDay.localTime
     case 'wait_for_event':
@@ -303,7 +303,7 @@ function usePathLabel(): (role: PathRole) => string {
       default:
         return t(($) => $.automations.pathWeighted, {
           number: role.index + 1,
-          weight: role.weight === '' ? '?' : role.weight,
+          weight: role.weight ?? '?',
         })
     }
   }
