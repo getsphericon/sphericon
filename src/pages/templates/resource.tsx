@@ -11,7 +11,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteTemplatesCreateMutation,
@@ -39,7 +38,7 @@ export function TemplateCreatePage() {
     mutation: siteTemplatesCreateMutation(),
     successMessage: t(($) => $.notifications.templateCreated),
     errorTitle: t(($) => $.alerts.templateSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     // The Save stays pending until the edit page is open, so the leave warning lets it go.
     onDone: async (created) =>
       navigate({ to: templatesEditRoute.to, params: { workspaceId, templateId: created.id } }),
@@ -97,7 +96,7 @@ function TemplateEdit() {
     mutation: siteTemplatesUpdateMutation(),
     successMessage: t(($) => $.notifications.templateUpdated),
     errorTitle: t(($) => $.alerts.templateSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(updated),
   })
   function save(value: TemplateValues) {

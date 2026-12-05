@@ -52,7 +52,7 @@ export function usePublishReview() {
       />
     ),
   )
-  // A read, not a write: it stores nothing.
+  // A read, not a write: it stores nothing (useResourceMutation's `invalidate`).
   const read = useResourceMutation({
     mutation: {
       mutationFn: async (request: PublishRequest) => {

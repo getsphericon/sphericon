@@ -22,7 +22,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteDomainJoinGetOptions,
@@ -228,7 +227,7 @@ function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: (
     mutation: siteJoinDomainsAddMutation(),
     successMessage: t(($) => $.joinDomains.added),
     errorTitle: t(($) => $.joinDomains.addError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

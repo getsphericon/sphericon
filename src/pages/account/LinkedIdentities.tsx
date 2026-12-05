@@ -3,7 +3,6 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSigninProvidersOptions,
@@ -149,7 +148,7 @@ function ConnectForm({
     // A link only begins here: nothing changes until the provider sends the browser back.
     invalidate: false,
     errorTitle: t(($) => $.signin.linked.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (data) => window.location.assign(data.redirectUrl),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

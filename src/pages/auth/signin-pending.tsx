@@ -9,7 +9,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSigninPendingDeclineMutation,
@@ -98,7 +97,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
     errorTitle: t(($) => $.signinPending.errorTitle),
     // An expired sign-up says so on the page; a refused box shows under it.
     handleError: isGone,
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: async () => (redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to })),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

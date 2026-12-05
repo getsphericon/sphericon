@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteIntegrationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { IntegrationProvider } from '../../generated/site/types.gen.ts'
@@ -93,7 +92,7 @@ export function CreateIntegrationForm({
     mutation: siteIntegrationsCreateMutation(),
     successMessage: t(($) => $.settings.integrations.saved),
     errorTitle: t(($) => $.settings.integrations.createError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

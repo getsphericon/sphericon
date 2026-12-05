@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSmsConsentsConfirmMutation,
@@ -162,7 +161,7 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
     mutation: siteSmsConsentsConfirmMutation(),
     successMessage: t(($) => $.contacts.smsConsentRecorded),
     errorTitle: t(($) => $.contacts.smsConsentError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

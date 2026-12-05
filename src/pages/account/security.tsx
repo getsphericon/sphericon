@@ -8,7 +8,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSecondFactorConfirmEnrollmentMutation,
@@ -163,7 +162,7 @@ function SetUp({
   const start = useResourceMutation({
     mutation: siteSecondFactorStartEnrollmentMutation(),
     errorTitle: t(($) => $.security.startErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (data, variables) => setStarted({ enrollment: data, proof: variables.body }),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -268,7 +267,7 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
     mutation: siteSecondFactorDisableMutation(),
     successMessage: t(($) => $.security.disabledMessage),
     errorTitle: t(($) => $.security.disableErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   function save(body: typeof form.state.values) {

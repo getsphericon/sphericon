@@ -45,7 +45,6 @@ const CountryFields = withForm({
   render: function Render({ form, country, saved }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery(sitePostalAddressFormatsGetOptions({ path: { country } }))
-    const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
     const advised = saved?.workspace.postalAddress
     const advice = saved?.warnings['postalAddress.postalCode']
 
@@ -73,7 +72,7 @@ const CountryFields = withForm({
                 // The address holds a region not chosen as '', as a read gives it.
                 onChange={(region) => field.handleChange(region ?? '')}
                 onBlur={field.handleBlur}
-                error={shownError(field.state.meta, submitted)}
+                error={shownError(field.state.meta)}
               />
             )}
           </form.Field>
@@ -115,7 +114,6 @@ export const PostalAddressFields = withForm({
     const { t } = useTranslation()
     const { data } = useSuspenseQuery(sitePostalAddressFormatsListCountriesOptions())
     const country = useSelector(form.store, (state) => state.values.postalAddress?.country)
-    const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
 
     return (
       <Fieldset legend={t(($) => $.settings.postalAddressLabel)}>
@@ -140,7 +138,7 @@ export const PostalAddressFields = withForm({
                   form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
                 }}
                 onBlur={field.handleBlur}
-                error={shownError(field.state.meta, submitted)}
+                error={shownError(field.state.meta)}
               />
             )}
           </form.Field>

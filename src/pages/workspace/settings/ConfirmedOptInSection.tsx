@@ -8,7 +8,6 @@ import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetConfirmationEmailOptions,
@@ -48,7 +47,7 @@ function ConfirmationEmailForm({
     mutation: siteWorkspacesUpdateConfirmationEmailMutation(),
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.confirmedOptIn.saveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (saved) => form.reset(saved),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

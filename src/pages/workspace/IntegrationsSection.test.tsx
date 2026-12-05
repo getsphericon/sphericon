@@ -792,6 +792,26 @@ test("the server's refusal of a param lands on its field", async () => {
     .toHaveAccessibleDescription(/the user name is taken/)
 })
 
+test("the server's refusal of the params as a whole shows in their form", async () => {
+  worker.use(
+    ...list([smtp]),
+    handleSitePresetsList({ body: PRESETS }),
+    handleSiteIntegrationsUpdate(() =>
+      problem(422, { errors: { params: ['the params do not match the Preset'] } }),
+    ),
+  )
+  const screen = await render()
+  await openInbound(screen)
+
+  await choosePreset(screen, 'generic')
+  await screen.getByLabelText(/^Signing secret/).fill('whsec_abc')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .element(screen.getByRole('dialog').getByText('the params do not match the Preset'))
+    .toBeVisible()
+})
+
 test('a saved secret shows blank, a blank keeps it and a new value starts a rotation', async () => {
   const stored = { ...withPreset, secretsRetiring: [] }
   const bodies: unknown[] = []

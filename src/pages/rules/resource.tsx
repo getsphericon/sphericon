@@ -12,7 +12,6 @@ import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteRulesCreateMutation,
@@ -47,7 +46,7 @@ export function RuleCreatePage() {
     mutation: siteRulesCreateMutation(),
     successMessage: t(($) => $.notifications.ruleCreated),
     errorTitle: t(($) => $.alerts.ruleSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: async (created) =>
       navigate({ to: rulesEditRoute.to, params: { workspaceId, ruleId: created.id } }),
   })
@@ -104,7 +103,7 @@ function RuleEdit() {
     mutation: siteRulesUpdateMutation(),
     successMessage: t(($) => $.notifications.ruleUpdated),
     errorTitle: t(($) => $.alerts.ruleSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(updated),
   })
   function save(value: RuleValues) {

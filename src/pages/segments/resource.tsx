@@ -11,7 +11,6 @@ import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSegmentsCreateMutation,
@@ -42,7 +41,7 @@ export function SegmentCreatePage() {
     mutation: siteSegmentsCreateMutation(),
     successMessage: t(($) => $.notifications.segmentCreated),
     errorTitle: t(($) => $.alerts.segmentSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     // The write stays pending until the edit page opens, so leaving for it asks nothing.
     onDone: async (created) =>
       navigate({ to: segmentsEditRoute.to, params: { workspaceId, segmentId: created.id } }),
@@ -113,7 +112,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     mutation: siteSegmentsUpdateMutation(),
     successMessage: t(($) => $.notifications.segmentUpdated),
     errorTitle: t(($) => $.alerts.segmentSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(updated),
   })
   function save(value: SegmentValues) {

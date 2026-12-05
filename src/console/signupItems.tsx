@@ -13,7 +13,6 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
-import { showFieldErrors } from '../forms/showFieldErrors.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   staffSignupItemsCreateMutation,
@@ -60,7 +59,7 @@ function AddItemForm() {
   const mutation = useResourceMutation({
     mutation: staffSignupItemsCreateMutation(),
     errorTitle: t(($) => $.console.signupItems.add.error),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: async (created) =>
       navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } }),
   })

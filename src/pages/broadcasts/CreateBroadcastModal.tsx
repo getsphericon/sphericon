@@ -1,5 +1,4 @@
 import { Button, Group, Input, Modal, SegmentedControl, Stack, Text } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +9,6 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteBroadcastsCreateMutation,
@@ -77,7 +75,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     mutation: siteBroadcastsCreateMutation(),
     successMessage: t(($) => $.notifications.broadcastCreated),
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     // The write stays pending until the editor opens.
     onDone: async (created) =>
       navigate({ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId: created.id } }),
@@ -86,7 +84,6 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   function create(value: CreateBroadcastValues) {
     mutation.mutate({ path: { workspaceId }, body: value })
   }
-  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
 
   return (
@@ -109,7 +106,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
               label={t(($) => $.broadcasts.channelLabel)}
               description={t(($) => $.broadcasts.createDescription)}
               withAsterisk
-              error={shownError(field.state.meta, submitted)}
+              error={shownError(field.state.meta)}
             >
               <Stack gap={4} mt={4}>
                 <SegmentedControl

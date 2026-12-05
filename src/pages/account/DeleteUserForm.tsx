@@ -4,7 +4,6 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSecondFactorGetStatusOptions,
@@ -56,7 +55,7 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
     // The session ends: nothing of it is refreshed, the cache is cleared below.
     invalidate: false,
     errorTitle: t(($) => $.profile.deleteUserErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: async () => {
       queryClient.clear()
       await navigate({ to: loginRoute.to })
@@ -127,7 +126,7 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
     mutation: siteUserDeleteUserLinkMutation(),
     errorTitle: t(($) => $.profile.deleteUserLinkErrorTitle),
     successMessage: t(($) => $.profile.deleteUserLinkSent),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onSent,
   })
   function save(body: typeof form.state.values) {

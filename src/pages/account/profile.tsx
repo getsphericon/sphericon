@@ -8,7 +8,6 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteUserEmailChangeMutation,
@@ -46,7 +45,7 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
     mutation: siteUserUpdateMeMutation(),
     successMessage: t(($) => $.profile.updated),
     errorTitle: t(($) => $.profile.errorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: (updated) => form.reset(profileOf(updated)),
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
@@ -118,7 +117,7 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
     mutation: siteUserUpdateMeMutation(),
     successMessage: t(($) => $.profile.passwordChanged),
     errorTitle: t(($) => $.profile.passwordErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   function save(body: typeof form.state.values) {
@@ -161,7 +160,7 @@ function EmailForm({ onClose }: { onClose: () => void }) {
     mutation: siteUserEmailChangeMutation(),
     successMessage: t(($) => $.profile.changeEmailSuccess),
     errorTitle: t(($) => $.profile.changeEmailErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   function save(body: typeof form.state.values) {

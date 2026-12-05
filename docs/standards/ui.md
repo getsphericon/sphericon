@@ -152,8 +152,8 @@ A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantin
 (ADR 0206). The validation timing is the library's, and the page writes nothing for it.
 
 - A field is not validated when the page opens. The form's schema runs on every change, and a field
-  shows its error once it is touched or a submit was tried (the bound fields of
-  `src/forms/fields.tsx` do it). Everything is validated again on submit.
+  shows its error once it is touched (the bound fields of `src/forms/fields.tsx` do it); a submit
+  touches every field on screen, and validates everything again.
 - An error about one field, from the schema or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
@@ -171,12 +171,17 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   the form that two pages share takes the form through `withForm`. A component reads the form's
   values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.
 - **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`:
-  the form's `handleSubmit` with the server's last refusal taken off the fields, so that a Save of
-  the same values is sent again. The form's `onSubmit` calls the mutation's `mutate`, never
-  `mutateAsync`, which `handleSubmit` would throw again.
-- **A refusal** reaches its fields through `showFieldErrors(form, error)`, handed to
-  `useResourceMutation` as its `form`: each message of a field the form renders shows under it, at
-  the path the server wrote (`entries[1].name`), and only what no field shows is the toast.
+  the form's `handleSubmit` with the server's last refusal taken off the fields. `handleSubmit`
+  sends nothing while a field holds an error, and a field keeps a refusal until its own value
+  changes: a list refused as a whole changes only through its rows, and would never be sent again.
+  The form's `onSubmit` calls the mutation's `mutate`, never `mutateAsync`, which `handleSubmit`
+  would throw again.
+- **A refusal** reaches its fields through the form handed to `useResourceMutation` as its `form`
+  (`showFieldErrors`): each message of a field the form renders shows under it, at the path the
+  server wrote (`entries[1].name`), and only what no field shows is the toast. It comes from the
+  mutation's `onError`, not from a form validator (TanStack Form's `onSubmitAsync` returning
+  `{ fields }`): a write of the form that is not its submit (a Broadcast's Send, its review) is
+  refused onto the same fields.
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
   that writes two fields) renders `<field.ErrorText />` under what edits it, and a control of a
@@ -390,7 +395,7 @@ open at a time. A closed row shows the setting's value as its summary, or what i
 text, and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but
 weak (a From without a verified domain), empty when nothing is set. Only an error is `filled` and
 red, and the row shows the error in place of its summary, by the rule of a bound field (once a
-field is touched or a submit was tried): a checklist that is filled in does not draw the eye from
+field is touched): a checklist that is filled in does not draw the eye from
 the content, and a field in a closed row is out of sight. A closed row is hidden, not unmounted
 (`keepMounted`), so its fields take the server's refusals; a refused submit opens no row.
 

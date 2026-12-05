@@ -4,10 +4,14 @@ import { omit } from 'es-toolkit'
 import { getProblemFieldErrors } from '../utils/apiErrors.ts'
 
 // showFieldErrors shows a refused write's messages under the fields they name
-// (docs/standards/ui.md, "Forms and validation"). The library has no route from a mutation's
-// refusal to the fields, and a page should not write one: a problem's `errors` keys are the form's
-// field names as they are (ADR 0206), so each message of a field the form renders becomes that
-// field's submit error, shown at once (touched) and dropped by the field's next change.
+// (docs/standards/ui.md, "Forms and validation"): a problem's `errors` keys are the form's field
+// names as they are (ADR 0206), so each message of a field the form renders becomes that field's
+// submit error, shown at once (touched) and dropped by the field's next change.
+//
+// TanStack Form's own route, a form validator's `onSubmitAsync` returning `{ fields }`, takes a
+// refusal of the form's submit only: Send and a review are writes of the Broadcast's form that its
+// submit does not make. It is called from the mutation's onError instead (useResourceMutation's
+// `form`), and submitForm clears what it put (see there).
 //
 // It hands back what it could not place, for the caller's toast: the messages of paths no field on
 // screen renders (a message put on such a name would leave the form invalid without a word), or an

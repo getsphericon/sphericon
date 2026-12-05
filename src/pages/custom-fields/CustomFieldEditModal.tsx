@@ -8,7 +8,6 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteCustomFieldsGetOptions,
@@ -57,7 +56,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
     mutation: siteCustomFieldsUpdateMutation(),
     successMessage: t(($) => $.notifications.customFieldUpdated),
     errorTitle: t(($) => $.customFields.updateError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.

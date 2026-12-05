@@ -21,12 +21,11 @@ export interface ChecklistRow {
 }
 
 // The first error a row's fields show, by the rule of a bound field (fieldState.ts): once the
-// field is touched or a submit was tried.
+// field is touched.
 function rowError(state: AnyFormState, fields: string[]): string | undefined {
-  const submitted = state.submissionAttempts > 0
   for (const name of fields) {
     const meta = state.fieldMeta[name]
-    const error = meta && shownError(meta, submitted)
+    const error = meta && shownError(meta)
     if (error !== undefined) {
       return error
     }

@@ -10,7 +10,6 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAutomationReportsGetOptions,
@@ -140,7 +139,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       setSelected(nodes.keys().next().value ?? null)
       return true
     },
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: reset,
   })
   const publish = useResourceMutation({

@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAutomationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { zCreateAutomationInput } from '../../generated/site/zod.gen.ts'
@@ -50,7 +49,7 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
     mutation: siteAutomationsCreateMutation(),
     successMessage: t(($) => $.notifications.automationCreated),
     errorTitle: t(($) => $.alerts.automationSaveErrorTitle),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     onDone: async (created) =>
       navigate({ to: automationsEditRoute.to, params: { workspaceId, automationId: created.id } }),
   })

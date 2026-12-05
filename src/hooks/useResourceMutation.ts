@@ -1,7 +1,9 @@
+import type { AnyFormApi } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { showFieldErrors } from '../forms/showFieldErrors.ts'
 import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 
@@ -13,6 +15,9 @@ export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   // The generated react-query mutation, e.g. siteTemplatesCreateMutation().
   mutation: UseMutationOptions<TData, TError, TVars, TCtx>
   // false for a mutation that changes nothing stored or ends the session: it invalidates nothing.
+  // A read a person's click makes before a move (a review before its confirmation, a Template's
+  // copy) is such a mutation too: it takes the button's pending state, the refusal's toast and the
+  // fields the refusal names from here, which a fetch in the click handler would wire by hand.
   invalidate?: false
   // Toast message shown on success, or the one the answer decides. Omit for no toast (the generic
   // "Success" title is supplied by the hook).
@@ -22,10 +27,10 @@ export interface ResourceMutationOptions<TData, TError, TVars, TCtx> {
   errorTitle: string
   // Takes over a failure before the toast: true when it dealt with the error itself (no toast).
   handleError?: (error: TError) => boolean | Promise<boolean>
-  // The form that sent the request: a refusal shows under the fields it names, and only what no
-  // field shows is the toast (docs/standards/ui.md, Forms and validation). A TanStack form is
-  // `{ showFieldErrors: (error) => showFieldErrors(form, error) }` (src/forms).
-  form?: { showFieldErrors: (error: unknown) => object | undefined }
+  // The form whose fields a refusal names (src/forms/showFieldErrors.ts): each message shows under
+  // its field, and only what no field shows is the toast (docs/standards/ui.md, "Forms and
+  // validation").
+  form?: AnyFormApi
   // Extra success work — navigation, form reset — run once the queries on screen have read the
   // change again (the QueryClient's invalidation is awaited first), so a navigation from here
   // finds the changed data. A refetch may also unmount the component that called `mutate` before
@@ -64,7 +69,7 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       await onDone?.(data, variables)
     },
     onError: async (error) => {
-      if ((await handleError?.(error)) || (form && form.showFieldErrors(error) === undefined)) {
+      if ((await handleError?.(error)) || (form && showFieldErrors(form, error) === undefined)) {
         return
       }
       // The API's detail says why, a refused Permission included (it names the Permission).

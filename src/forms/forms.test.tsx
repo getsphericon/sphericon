@@ -106,6 +106,54 @@ test('a problem that names no field comes back whole for the toast', async () =>
   expect(unplaced).toEqual([{}])
 })
 
+test('a refused list is saved again once one of its rows changed', async () => {
+  const sent: unknown[] = []
+  function Entries() {
+    const form = useAppForm({
+      defaultValues: { entries: [{ name: 'Ada' }] },
+      onSubmit: ({ value }) => {
+        sent.push(value)
+      },
+    })
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          void submitForm(form)
+        }}
+      >
+        <form.AppField name="entries" mode="array">
+          {(list) => (
+            <>
+              <form.AppField name="entries[0].name">
+                {(field) => <field.TextField label="Name" />}
+              </form.AppField>
+              <list.ErrorText />
+            </>
+          )}
+        </form.AppField>
+        <Button type="submit">{SAVE}</Button>
+        <Button
+          onClick={() => {
+            showFieldErrors(form, { status: 422, errors: { entries: ['Too few'] } })
+          }}
+        >
+          {REFUSE}
+        </Button>
+      </form>
+    )
+  }
+  const screen = await renderWithProviders(<Entries />)
+  await screen.getByRole('button', { name: 'Refuse' }).click()
+  await expect.element(screen.getByText('Too few')).toBeVisible()
+
+  // A row is a field of its own: its change leaves the list's refusal in place.
+  await screen.getByLabelText('Name').fill('Grace')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => sent).toEqual([{ entries: [{ name: 'Grace' }] }])
+})
+
 test("a schema error shows once its field is touched, or on a Save, and the Save doesn't send", async () => {
   const sent: unknown[] = []
   function TooLong() {

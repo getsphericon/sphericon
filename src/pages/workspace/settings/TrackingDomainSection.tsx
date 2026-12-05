@@ -8,7 +8,6 @@ import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteTrackingDomainsListOptions,
@@ -142,7 +141,7 @@ function HostForm({
     mutation: siteTrackingDomainsSetMutation(),
     successMessage: t(($) => $.settings.trackingDomain.setDone),
     errorTitle: t(($) => $.settings.trackingDomain.setError),
-    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    form,
     // The host set becomes the current one or its replacement, and the form leaves with its modal
     // or with the empty state it stood in.
     onDone: () => onDone?.(),
