@@ -2,19 +2,16 @@ import { Autocomplete, NumberInput, Select } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { numberOrNull } from '../../forms/fieldState.ts'
 import { siteEventsPropertyKeysOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { EntryPolicy } from '../../generated/site/types.gen.ts'
-import { zEntryCooldown, zEntryPolicy } from '../../generated/site/zod.gen.ts'
+import { zEntryCooldownHours, zEntryPolicy } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
-import { cooldownHours, cooldownSeconds, entryPolicyOf } from './definition.ts'
+import { entryPolicyOf } from './definition.ts'
 
-const SECONDS_PER_HOUR = 3600
-
-// The fewest and most whole hours the contract's cooldown in seconds holds.
-const { min: minSeconds, max: maxSeconds } = boundsOf(zEntryCooldown)
-const MIN_HOURS = Math.ceil(minSeconds / SECONDS_PER_HOUR)
-const MAX_HOURS = Math.floor(maxSeconds / SECONDS_PER_HOUR)
+// The fewest and most whole hours the contract's cooldown holds.
+const HOURS = boundsOf(zEntryCooldownHours)
 
 // The Entry policy of the Event Trigger (ADR 0127): whether a contact who enrolled before enrolls
 // again once that enrollment ended.
@@ -43,14 +40,14 @@ export function EntryPolicyControl({
   )
 }
 
-// The cooldown under `again`, in whole hours: the flow holds seconds, the contract's unit. The
+// The cooldown under `again`, in whole hours as the contract takes it; null while blank. The
 // Trigger's panel shows it only under `again`, the one policy it applies to.
 export function CooldownControl({
   value,
   onChange,
 }: {
   value: number | null
-  onChange: (seconds: number | null) => void
+  onChange: (hours: number | null) => void
 }) {
   const { t } = useTranslation()
 
@@ -58,12 +55,12 @@ export function CooldownControl({
     <NumberInput
       label={t(($) => $.automations.cooldownLabel)}
       description={t(($) => $.automations.cooldownHint)}
-      min={MIN_HOURS}
-      max={MAX_HOURS}
+      min={HOURS.min}
+      max={HOURS.max}
       allowDecimal={false}
       allowNegative={false}
-      value={cooldownHours(value)}
-      onChange={(hours) => onChange(cooldownSeconds(hours))}
+      value={value ?? ''}
+      onChange={(hours) => onChange(numberOrNull(hours))}
     />
   )
 }

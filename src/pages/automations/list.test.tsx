@@ -50,7 +50,13 @@ const WELCOME: SiteAutomationResource = {
   status: 'active',
   live: {
     number: 1,
-    trigger: { kind: 'event', action: 'contact.created', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'contact.created',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
@@ -67,7 +73,13 @@ const NURTURE: SiteAutomationResource = {
   live: null,
   draft: {
     number: 1,
-    trigger: { kind: 'event', action: 'email.opened', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'email.opened',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
@@ -195,7 +207,13 @@ test('Publish from the row menu shows the Content checks beside the review', asy
     ...NURTURE,
     draft: {
       number: 1,
-      trigger: { kind: 'event', action: 'email.opened', entryPolicy: 'once', cooldown: 3600 },
+      trigger: {
+        kind: 'event',
+        action: 'email.opened',
+        entryPolicy: 'once',
+        cooldownHours: 1,
+        enrollmentKey: '',
+      },
       exitEvents: [],
       goalEvent: null,
       steps: {
@@ -206,6 +224,8 @@ test('Publish from the row menu shows the Content checks beside the review', asy
             type: 'email',
             subject: 'Hi',
             body: '<img src="https://cdn.example.com/hero.png">',
+            integrationId: null,
+            doc: null,
           },
         ],
       },

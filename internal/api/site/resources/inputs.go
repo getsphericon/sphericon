@@ -93,7 +93,6 @@ import (
 // goverter:extend buttonsPtrIn
 // goverter:extend stringIn
 // goverter:extend emailIn
-// goverter:extend signingSecretIn
 // goverter:extend stringPtrIn
 // goverter:extend emailPtrIn
 // goverter:extend entityIDPtrIn
@@ -373,7 +372,11 @@ type Inputs interface {
 	AutomationPath(source siteapi.AutomationPathInput) (automationstep.Path, error)
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
 	// takes. The editor version is the save's own: the module renders the document and stamps it.
+	// A body written beside a document is not read: the server renders the body from the document
+	// (ADR 0206).
 	// goverter:ignore EditorVersion
+	// goverter:map Doc | nilDocumentIn
+	// goverter:map . Body | emailStepBodyIn
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source siteapi.SmsStepInput) automationstep.SMS
@@ -537,7 +540,6 @@ func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return c
 func listPatch(list []string) patch.Field[[]string]                   { return convert.ListPatch(list) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func emailIn(o siteapi.OptEmailAddress) string                        { return string(o.Or("")) }
-func signingSecretIn(o siteapi.OptSigningSecret) string               { return string(o.Or("")) }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
 func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
 func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (*int64)(o.Ptr()) }
@@ -890,8 +892,8 @@ func automationEntryIn(c Inputs, t siteapi.AutomationTriggerInput) automations.E
 	if policy, ok := ev.EntryPolicy.Get(); ok {
 		e.Policy = c.EntryPolicy(policy)
 	}
-	if cooldown, ok := ev.Cooldown.Get(); ok {
-		e.CooldownSeconds = new(int(cooldown))
+	if hours, ok := ev.CooldownHours.Get(); ok {
+		e.CooldownHours = new(int(hours))
 	}
 	if key, ok := ev.EnrollmentKey.Get(); ok {
 		e.Key = &key
@@ -1151,6 +1153,15 @@ func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessag
 		return patch.Keep[json.RawMessage]()
 	}
 	return patch.Set(convert.DocJSON(o.Value, true))
+}
+
+// emailStepBodyIn is an email step's body: beside a document the server renders it from the
+// document, so the body sent is not read.
+func emailStepBodyIn(e siteapi.EmailStepInput) string {
+	if e.Doc.Set && !e.Doc.Null {
+		return ""
+	}
+	return e.Body.Or("")
 }
 
 // siteBodyPatch and siteDocPatch are an email's body and document: while the document is set the

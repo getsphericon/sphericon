@@ -26,7 +26,7 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 			Body:    `{"a":1}`,
 			URL:     externalapi.NewOptString("https://hooks.example.com/SECRETPATH"),
 			Headers: []externalapi.AutomationHttpHeaderInput{{Name: "X-Key", Value: externalapi.NewOptString("hunter2")}},
-			Secret:  externalapi.NewOptSigningSecret(externalapi.SigningSecret(testhelper.SigningSecret("http"))),
+			Secret:  externalapi.NewOptString(testhelper.SigningSecret("http")),
 		}),
 	})
 	require.NoError(t, err)
@@ -34,7 +34,7 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 	assert.True(t, step.HasSecret)
 	headers := lo.Map(step.Headers, func(h externalapi.AutomationHttpHeader, _ int) string { return h.Name })
 	require.Equal(t, []string{"X-Key"}, headers)
-	assert.False(t, step.Headers[0].Value.Set)
+	assert.Empty(t, step.Headers[0].Value, "a header value reads blank")
 	read := testhelper.JSONOf(t, &res.Draft.Value.Steps)
 	assert.NotContains(t, read, "SECRETPATH", "the URL is never returned")
 	assert.NotContains(t, read, "hunter2", "a header value is never returned")

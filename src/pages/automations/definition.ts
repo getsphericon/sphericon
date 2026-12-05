@@ -1,3 +1,5 @@
+import { omit } from 'es-toolkit'
+
 import { emptyGroup, zConditionDraft } from '../../components/conditions/condition.ts'
 import type { AnyCondition, ConditionDraft } from '../../components/conditions/condition.ts'
 import type {
@@ -37,7 +39,6 @@ import {
   zWaitUntilTimeOfDayInput,
 } from '../../generated/site/zod.gen.ts'
 import { jsonText } from '../../utils/jsonText.ts'
-import { completeButtons } from '../../utils/telegramContent.ts'
 
 // The editor's model is the version's Step tree (ADR 0122): the Trigger with its exit and goal
 // events, and the root path of Steps, each Step with the id it keeps across versions. The canvas
@@ -67,21 +68,22 @@ export interface TimeOfDayDraft {
 
 // What the side panel edits of each kind: every field a person types, as the form holds it.
 export interface StepDrafts {
-  // `integrationId` '' is the Channel's default (ADR 0081). `doc` is the editor's document, null
+  // `integrationId` null is the Channel's default (ADR 0081). `doc` is the editor's document, null
   // for a message written as HTML (its body).
-  email: { integrationId: string; subject: string; body: string; doc: EditorDocument | null }
+  email: { integrationId: string | null; subject: string; body: string; doc: EditorDocument | null }
   telegram: {
-    integrationId: string
+    integrationId: string | null
     text: string
     unsubscribeButton: string
     imageUrl: string
     buttons: TelegramButton[]
     linkPreview: boolean
   }
-  sms: { integrationId: string; text: string; linkTracking: boolean }
-  // The server never returns an HTTP step's URL, header values or signing secret: a `stored` step
-  // holds them blank, and a blank one keeps what is stored under the Step's id. Its name, which
-  // later Steps read its response by, is fixed once the Step is saved (ADR 0161).
+  sms: { integrationId: string | null; text: string; linkTracking: boolean }
+  // The server never reads back an HTTP step's URL, header values or signing secret: they read
+  // blank, and a blank one keeps what is stored under the Step's id. A `stored` step is one read
+  // so. Its name, which later Steps read its response by, is fixed once the Step is saved (ADR
+  // 0161).
   http: {
     stored: boolean
     name: string
@@ -204,16 +206,16 @@ export type InsertedKind = EditedKind | ForkStep['kind'] | EndStep['kind']
 export type EndingDraft = Pick<EventMatcherInput, 'action'> & { filterText: string }
 
 // The Trigger as its panel edits it, by kind: an Event matcher that enrolls a Contact (ADR 0133),
-// with its Entry policy and cooldown in seconds (ADR 0127, null for the server's default) and its
-// Enrollment key ('' for none, ADR 0165); or a date the Contact holds (ADR 0126), which has none of
-// them. Switching the kind keeps the other kind's draft. The events that end an Enrollment early or
+// with its Entry policy and cooldown in hours (ADR 0127, null while blank, the server's default)
+// and its Enrollment key ('' for none, ADR 0165); or a date the Contact holds (ADR 0126), which has
+// none of them. Switching the kind keeps the other kind's draft. The events that end an Enrollment early or
 // at its goal (#751) are either kind's.
 export interface TriggerDraft {
   kind: AutomationTriggerInput['kind']
   action: string
   filterText: string
   entryPolicy: EntryPolicy
-  cooldown: number | null
+  cooldownHours: number | null
   enrollmentKey: string
   date: DateDraft
   exits: EndingDraft[]
@@ -230,8 +232,8 @@ function flowPathOf(path: AutomationPath): FlowPath {
   return { id: path.id, steps: path.steps.map((step) => flowStepOf(step)) }
 }
 
-// flowStepOf is a stored Step as the editor holds it: what the stored Step leaves out is blank, and
-// a Step of a kind newer than the editor is kept.
+// flowStepOf is a stored Step as the editor holds it: a draft of what its kind's form edits, as
+// read, and a Step of a kind newer than the editor kept.
 function flowStepOf(step: AutomationStep): FlowStep {
   const { id } = step
   switch (step.type) {
@@ -240,10 +242,10 @@ function flowStepOf(step: AutomationStep): FlowStep {
         id,
         kind: 'email',
         draft: {
-          integrationId: step.integrationId ?? '',
+          integrationId: step.integrationId,
           subject: step.subject,
           body: step.body,
-          doc: step.doc ?? null,
+          doc: step.doc,
         },
       }
     case 'telegram':
@@ -251,10 +253,10 @@ function flowStepOf(step: AutomationStep): FlowStep {
         id,
         kind: 'telegram',
         draft: {
-          integrationId: step.integrationId ?? '',
+          integrationId: step.integrationId,
           text: step.text,
-          unsubscribeButton: step.unsubscribeButton ?? '',
-          imageUrl: step.imageUrl ?? '',
+          unsubscribeButton: step.unsubscribeButton,
+          imageUrl: step.imageUrl,
           buttons: step.buttons,
           linkPreview: step.linkPreview,
         },
@@ -264,7 +266,7 @@ function flowStepOf(step: AutomationStep): FlowStep {
         id,
         kind: 'sms',
         draft: {
-          integrationId: step.integrationId ?? '',
+          integrationId: step.integrationId,
           text: step.text,
           linkTracking: step.linkTracking,
         },
@@ -276,10 +278,10 @@ function flowStepOf(step: AutomationStep): FlowStep {
         draft: {
           stored: true,
           name: step.name,
-          url: '',
-          headers: step.headers.map(({ name }) => ({ name })),
+          url: step.url,
+          headers: step.headers,
           body: step.body,
-          secret: '',
+          secret: step.secret,
         },
       }
     case 'wait':
@@ -426,7 +428,7 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
       action: '',
       filterText: '',
       entryPolicy: 'once',
-      cooldown: null,
+      cooldownHours: null,
       enrollmentKey: '',
       date: dateDraftOf(trigger),
       ...endings,
@@ -437,8 +439,8 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
     action: trigger.action,
     filterText: trigger.filter ? filterText(trigger.filter) : '',
     entryPolicy: trigger.entryPolicy,
-    cooldown: trigger.cooldown,
-    enrollmentKey: trigger.enrollmentKey ?? '',
+    cooldownHours: trigger.cooldownHours,
+    enrollmentKey: trigger.enrollmentKey,
     date: newDateDraft(),
     ...endings,
   }
@@ -569,18 +571,6 @@ export function entryPolicyOf(value: unknown): EntryPolicy {
   return parsed.success ? parsed.data : 'once'
 }
 
-const SECONDS_PER_HOUR = 3600
-
-// cooldownHours shows a cooldown in seconds in hours, '' while none is set.
-export function cooldownHours(seconds: number | null): number | '' {
-  return seconds === null ? '' : seconds / SECONDS_PER_HOUR
-}
-
-// cooldownSeconds turns the hours a person typed into seconds, null for none.
-export function cooldownSeconds(hours: number | string): number | null {
-  return typeof hours === 'number' ? hours * SECONDS_PER_HOUR : null
-}
-
 // withoutHalfTypedFilter is the draft with a filter still being typed dropped: the builder loads
 // only a complete filter, so the panel drops the rest too when it opens again.
 export function withoutHalfTypedFilter(draft: EndingDraft): EndingDraft {
@@ -589,14 +579,14 @@ export function withoutHalfTypedFilter(draft: EndingDraft): EndingDraft {
     : draft
 }
 
-// matcherOf reads an Event matcher off its action and its filter's text: the action trimmed and,
-// when the text holds a complete filter, that filter. incomplete says the text holds a filter still
-// being typed (a blank key or number), which is no filter to save.
+// matcherOf reads an Event matcher off its action, as typed (the server trims it), and its filter's
+// text: when the text holds a complete filter, that filter. incomplete says the text holds a filter
+// still being typed (a blank key or number), which is no filter to save.
 function matcherOf(
   action: string,
   text: string,
 ): { matcher: EventMatcherInput; incomplete: boolean } {
-  const matcher: EventMatcherInput = { action: action.trim() }
+  const matcher: EventMatcherInput = { action }
   if (text === '') {
     return { matcher, incomplete: false }
   }
@@ -618,9 +608,9 @@ function endingRead(
 }
 
 // triggerOf reads the Trigger off its draft. An Event Trigger is its matcher (matcherOf), its
-// Entry policy, its cooldown, none being the server's default, and its Enrollment key trimmed, a
-// blank one being none. A date Trigger is its date alone (dateOccurrenceOf), null while it is not
-// one to save.
+// Entry policy, its cooldown, a blank one being the server's default, and its Enrollment key as
+// typed (the server trims it, and a blank one is none). A date Trigger is its date alone
+// (dateOccurrenceOf), null while it is not one to save.
 function triggerOf(draft: TriggerDraft): {
   trigger: AutomationTriggerInput | null
   incomplete: boolean
@@ -633,14 +623,9 @@ function triggerOf(draft: TriggerDraft): {
   const trigger: AutomationTriggerInput = {
     kind: 'event',
     ...matcher,
-    entryPolicy: entryPolicyOf(draft.entryPolicy),
-  }
-  if (draft.cooldown !== null) {
-    trigger.cooldown = draft.cooldown
-  }
-  const key = draft.enrollmentKey.trim()
-  if (key !== '') {
-    trigger.enrollmentKey = key
+    entryPolicy: draft.entryPolicy,
+    enrollmentKey: draft.enrollmentKey,
+    ...(draft.cooldownHours !== null && { cooldownHours: draft.cooldownHours }),
   }
   return { trigger, incomplete }
 }
@@ -650,69 +635,21 @@ export function triggerInputOf(flow: Flow): AutomationTriggerInput | null {
   return triggerOf(flow.trigger).trigger
 }
 
-// stepHeaders are the headers a step saves: a row left wholly blank is dropped, and a header
-// whose value is empty keeps the stored value of the header with that name.
-function stepHeaders(headers: AutomationHttpHeader[]): AutomationHttpHeader[] {
-  return headers
-    .map(({ name, value }) => ({ name: name.trim(), value: value ?? '' }))
-    .filter(({ name, value }) => name !== '' || value !== '')
-    .map(({ name, value }) => (value === '' ? { name } : { name, value }))
-}
-
-// An Integration a send step names: '' names none, and the step sends through the default.
-function via(integrationId: string) {
-  return integrationId === '' ? {} : { integrationId }
-}
-
-// The Step a draft saves, with its id: what is left blank is left out, a switch left on is the
-// server's default. Null for a Wait until whose moment is not one to save (waitUntilMomentOf).
+// The Step a draft saves, with its id: the draft as its form holds it (ADR 0206). The server
+// trims what is typed, reads a blank text as none, keeps an HTTP step's stored secret left blank,
+// and renders an email's body from its document when it has one. Null for a Wait until whose
+// moment is not one to save (waitUntilMomentOf).
 function stepInputOf(step: EditedStep): AutomationStepInput | null {
   const { id } = step
   switch (step.kind) {
-    case 'email': {
-      // A message written in the editor is saved as its document alone (the server builds the
-      // body; sending both is a 422), and one written as HTML as its body alone.
-      const { integrationId, subject, body, doc } = step.draft
-      return doc === null
-        ? { id, type: 'email', ...via(integrationId), subject, body }
-        : { id, type: 'email', ...via(integrationId), subject, doc }
-    }
-    case 'telegram': {
-      const { draft } = step
-      const imageUrl = draft.imageUrl.trim()
-      const buttons = completeButtons(draft.buttons)
-      return {
-        id,
-        type: 'telegram',
-        text: draft.text,
-        ...via(draft.integrationId),
-        ...(draft.unsubscribeButton === '' ? {} : { unsubscribeButton: draft.unsubscribeButton }),
-        ...(imageUrl === '' ? {} : { imageUrl }),
-        ...(buttons.length === 0 ? {} : { buttons }),
-        ...(draft.linkPreview ? {} : { linkPreview: false }),
-      }
-    }
+    case 'email':
+      return { id, type: 'email', ...step.draft }
+    case 'telegram':
+      return { id, type: 'telegram', ...step.draft }
     case 'sms':
-      return {
-        id,
-        type: 'sms',
-        text: step.draft.text,
-        ...via(step.draft.integrationId),
-        ...(step.draft.linkTracking ? {} : { linkTracking: false }),
-      }
-    case 'http': {
-      const url = step.draft.url.trim()
-      const { secret } = step.draft
-      return {
-        id,
-        type: 'http',
-        name: step.draft.name,
-        body: step.draft.body,
-        headers: stepHeaders(step.draft.headers),
-        ...(url === '' ? {} : { url }),
-        ...(secret === '' ? {} : { secret }),
-      }
-    }
+      return { id, type: 'sms', ...step.draft }
+    case 'http':
+      return { id, type: 'http', ...omit(step.draft, ['stored']) }
     case 'wait':
       return { id, type: 'wait', seconds: Math.trunc(Number(step.draft.seconds)) || 0 }
     case 'wait_until': {

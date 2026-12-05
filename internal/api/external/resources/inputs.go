@@ -206,6 +206,7 @@ type Inputs interface {
 	// The arms of a Step, which automationStepIn picks; the Step's id is the arm's, which it
 	// takes. The editor version is the save's own: the module renders the document and stamps it.
 	// goverter:ignore EditorVersion
+	// goverter:map Doc | nilDocumentIn
 	EmailStepIn(source externalapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source externalapi.TelegramStepInput) automationstep.Telegram
 	SmsStepIn(source externalapi.SmsStepInput) automationstep.SMS
@@ -693,8 +694,8 @@ func automationEntryIn(c Inputs, t externalapi.AutomationTriggerInput) automatio
 	if policy, ok := ev.EntryPolicy.Get(); ok {
 		e.Policy = c.EntryPolicy(policy)
 	}
-	if cooldown, ok := ev.Cooldown.Get(); ok {
-		e.CooldownSeconds = new(int(cooldown))
+	if hours, ok := ev.CooldownHours.Get(); ok {
+		e.CooldownHours = new(int(hours))
 	}
 	if key, ok := ev.EnrollmentKey.Get(); ok {
 		e.Key = &key
@@ -794,6 +795,11 @@ func eventPropertiesIn(o externalapi.OptNilJsonObject) map[string]any {
 
 // documentIn is the editor document of a write as the JSON the modules render; nil when the
 // request names none.
+// nilDocumentIn is an email step's document: null, as absent, is a step written as HTML.
+func nilDocumentIn(o externalapi.OptNilEditorDocument) json.RawMessage {
+	return convert.DocJSON(o.Value, o.Set && !o.Null)
+}
+
 func documentIn(o externalapi.OptEditorDocument) json.RawMessage {
 	return convert.DocJSON(o.Value, o.Set)
 }

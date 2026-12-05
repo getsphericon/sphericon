@@ -5,7 +5,6 @@ import "./engagement.tsp";
 import "./open-figures.tsp";
 import "./local-calendar.tsp";
 import "./segments.tsp";
-import "./signing-secret.tsp";
 
 namespace Sphericon;
 
@@ -15,16 +14,24 @@ enum AutomationStatus {
   inactive,
 }
 
-/** One request header of an HTTP step. The value is a secret: it is never returned. */
+/** One request header of an HTTP step. The value is a secret: it is never read back, and reads
+ * blank. */
 model AutomationHttpHeader {
   /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
   name: string;
 
-  /** Header value. Omit it when editing to keep the stored value of the header with this name. */
-  value?: string;
+  /** Header value: blank on a read */
+  value: string;
 }
 
-model AutomationHttpHeaderInput is AutomationHttpHeader;
+/** One request header of an HTTP step, as a request writes it */
+model AutomationHttpHeaderInput {
+  /** Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon. */
+  name: string;
+
+  /** Header value. Omitted or blank, the header keeps the stored value of the header with this name. */
+  value?: string;
+}
 
 /** Closed error kind of an HTTP step's body */
 enum AutomationHttpErrorKind {
@@ -73,15 +80,15 @@ model EmailStep {
   @untrusted
   body: string;
 
-  /** The editor's JSON document the body was built from; absent when the body was written as HTML */
+  /** The editor's JSON document the body was built from; null when the body was written as HTML */
   @untrusted
-  doc?: EditorDocument;
+  doc: EditorDocument | null;
 
   /** Version of the editor that rendered the document; absent with it */
   editorVersion?: string;
 
-  /** The Integration the Step sends through, of the email Channel; absent is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081). */
-  integrationId?: EntityId;
+  /** The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081). */
+  integrationId: EntityId | null;
 }
 
 /** A Step that sends an email, as a request writes it */
@@ -94,11 +101,11 @@ model EmailStepInput {
   /** Email subject */
   subject: string;
 
-  /** Email body as HTML, bound as on a stored email Step. Write it or `doc`, not both (both is a 422). Writing only a body clears the Step's document. */
+  /** Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document. On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a document, which the body is rendered from. */
   body?: string;
 
-  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. */
-  doc?: EditorDocument;
+  /** The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its body. */
+  doc?: EditorDocument | null;
 
   /** The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default */
   integrationId?: EntityId | null;
@@ -115,13 +122,13 @@ model TelegramStep {
   @untrusted
   text: string;
 
-  /** The label of an unsubscribe button under the message; absent for none */
+  /** The label of an unsubscribe button under the message; empty for none */
   @untrusted
-  unsubscribeButton?: string;
+  unsubscribeButton: string;
 
-  /** The https image sent with the message; absent for a text message */
+  /** The https image sent with the message; empty for a text message */
   @untrusted
-  imageUrl?: string;
+  imageUrl: string;
 
   /** The link buttons under the message, one per row, in order */
   buttons: TelegramButton[];
@@ -129,8 +136,8 @@ model TelegramStep {
   /** Whether a link in the text unfolds a preview; no effect with an image */
   linkPreview: boolean;
 
-  /** The Integration the Step sends through, of the Telegram Channel; absent is the Channel's default */
-  integrationId?: EntityId;
+  /** The Integration the Step sends through, of the Telegram Channel; null is the Channel's default */
+  integrationId: EntityId | null;
 }
 
 /** A Step that sends a Telegram message, as a request writes it */
@@ -175,8 +182,8 @@ model SmsStep {
   /** Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083) */
   linkTracking: boolean;
 
-  /** The Integration the Step sends through, of the SMS Channel; absent is the Channel's default */
-  integrationId?: EntityId;
+  /** The Integration the Step sends through, of the SMS Channel; null is the Channel's default */
+  integrationId: EntityId | null;
 }
 
 /** A Step that sends an SMS, as a request writes it */
@@ -341,7 +348,7 @@ model RemoveTagStepInput {
   tag: string;
 }
 
-/** A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never returned. */
+/** A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never read back, they read blank, and a blank one written keeps the stored one. */
 model HttpStep {
   /** The Step's id: send it back on edit so the Step keeps its secrets */
   id: StepId;
@@ -355,14 +362,20 @@ model HttpStep {
   /** The Liquid JSON request body, bound as an email Step's body is */
   body: string;
 
-  /** The request headers, by name only */
+  /** Hook URL to POST to: a secret, blank on a read */
+  url: string;
+
+  /** The request headers, each with its value blank */
   headers: AutomationHttpHeader[];
+
+  /** Signing secret: a secret, blank on a read */
+  secret: string;
 
   /** Whether a signing secret is stored */
   hasSecret: boolean;
 }
 
-/** A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted keeps the stored value of the Step with the same id. */
+/** A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id. */
 model HttpStepInput {
   /** The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its secrets. */
   id?: StepId;
@@ -377,15 +390,15 @@ model HttpStepInput {
   /** The Liquid JSON request body: strings JSON-escaped, up to 64 KiB, must render to valid JSON, also with every tag empty */
   body: string;
 
-  /** Hook URL to POST to. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. */
+  /** Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB, http or https. */
   url?: string;
 
   /** Up to 5 request headers */
   @maxItems(5)
   headers?: AutomationHttpHeaderInput[];
 
-  /** Signing secret: when set, the request is signed with Standard Webhooks. Omit it when editing to keep the stored secret. */
-  secret?: SigningSecret;
+  /** Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret. */
+  secret?: string;
 
   /** Remove the signing secret on save */
   clearSecret?: boolean;
@@ -809,10 +822,11 @@ enum EntryPolicy {
   again,
 }
 
-/** The least time, in whole seconds, from the beginning of a contact's previous enrollment in an
+/** The least time, in whole hours, from the beginning of a contact's previous enrollment in an
  * automation to the beginning of the next, under the `again` entry policy: at least one hour */
-@minValue(3600)
-scalar EntryCooldown extends int32;
+@minValue(1)
+@maxValue(596523)
+scalar EntryCooldownHours extends int32;
 
 /** A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
  * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
@@ -835,17 +849,17 @@ model EventTrigger {
    * rule's enroll action */
   entryPolicy: EntryPolicy;
 
-  /** Under `again`, the least time in seconds from the beginning of a contact's previous
-   * enrollment to the next; an entry sooner is skipped as `cooldown` */
-  cooldown: EntryCooldown;
+  /** Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+   * to the next; an entry sooner is skipped as `cooldown` */
+  cooldownHours: EntryCooldownHours;
 
   /** The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by
    * whose value a contact may have several active enrollments at once, one per value; the entry
    * policy and the cooldown count per value. An Event without the property enrolls no one and is
    * skipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a
    * day, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the
-   * property ends only the enrollment of its value. Absent, a contact has one active enrollment. */
-  enrollmentKey?: string;
+   * property ends only the enrollment of its value. Empty, a contact has one active enrollment. */
+  enrollmentKey: string;
 }
 
 /** A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it */
@@ -867,13 +881,14 @@ model EventTriggerInput {
    * rule's enroll action; omitted is `once` */
   entryPolicy?: EntryPolicy = EntryPolicy.once;
 
-  /** Under `again`, the least time in seconds from the beginning of a contact's previous
-   * enrollment to the next, at least 3600; omitted is 3600 */
-  cooldown?: EntryCooldown = 3600;
+  /** Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+   * to the next, at least one; omitted is one */
+  cooldownHours?: EntryCooldownHours = 1;
 
   /** The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as
    * `order_id`, by whose value a contact may have several active enrollments at once, one per
-   * value; a property name, checked for form only. Omitted, a contact has one active enrollment. */
+   * value; a property name, checked for form only, and trimmed. Omitted or blank, a contact has one
+   * active enrollment. */
   enrollmentKey?: string;
 }
 

@@ -18,13 +18,13 @@ func TestMCPWritesTheEntryPolicyAndCooldown(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 
 	created := call(t, s, "automations_create", map[string]any{"name": "Post-purchase", "trigger": map[string]any{
-		"kind": "event", "action": "order.completed", "entryPolicy": "again", "cooldown": 7200,
+		"kind": "event", "action": "order.completed", "entryPolicy": "again", "cooldownHours": 2,
 	}})
 
 	require.False(t, created.IsError, created.Text)
 	trigger := decode(t, created.Text)["draft"].(map[string]any)["trigger"].(map[string]any)
 	assert.Equal(t, "again", trigger["entryPolicy"])
-	assert.EqualValues(t, 7200, trigger["cooldown"])
+	assert.EqualValues(t, 2, trigger["cooldownHours"])
 }
 
 // An agent reads each of a Contact's Enrollments with its ordinal (fixture Repeat purchase:

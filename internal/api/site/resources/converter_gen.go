@@ -1842,9 +1842,9 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.E
 	siteapiEmailStep.Type = emailStepType(source.Type)
 	siteapiEmailStep.Subject = source.Subject
 	siteapiEmailStep.Body = source.Body
-	siteapiEmailStep.Doc = optEditorDocument(source.Doc)
+	siteapiEmailStep.Doc = editorDocument(source.Doc)
 	siteapiEmailStep.EditorVersion = site.NewOptStringFromPtr(source.EditorVersion)
-	siteapiEmailStep.IntegrationId = optEntityID(source.IntegrationID)
+	siteapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiEmailStep
 }
 func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) site.SiteEmailTemplateResource {
@@ -2221,12 +2221,14 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) site.Htt
 	siteapiHttpStep.Type = httpStepType(source.Type)
 	siteapiHttpStep.Name = stepName(source.Name)
 	siteapiHttpStep.Body = source.Body
+	// siteapiHttpStep.URL: ignore
 	if source.Headers != nil {
 		siteapiHttpStep.Headers = make([]site.AutomationHttpHeader, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
 			siteapiHttpStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 		}
 	}
+	// siteapiHttpStep.Secret: ignore
 	siteapiHttpStep.HasSecret = source.HasSecret
 	return siteapiHttpStep
 }
@@ -3809,7 +3811,7 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) site.SmsSt
 	siteapiSmsStep.Type = smsStepType(source.Type)
 	siteapiSmsStep.Text = source.Text
 	siteapiSmsStep.LinkTracking = source.LinkTracking
-	siteapiSmsStep.IntegrationId = optEntityID(source.IntegrationID)
+	siteapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiSmsStep
 }
 func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) site.SiteSmtpConfig {
@@ -4065,8 +4067,12 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 	siteapiTelegramStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
 	siteapiTelegramStep.Type = telegramStepType(source.Type)
 	siteapiTelegramStep.Text = source.Text
-	siteapiTelegramStep.UnsubscribeButton = site.NewOptStringFromPtr(source.UnsubscribeButton)
-	siteapiTelegramStep.ImageUrl = site.NewOptStringFromPtr(source.ImageURL)
+	if source.UnsubscribeButton != nil {
+		siteapiTelegramStep.UnsubscribeButton = *source.UnsubscribeButton
+	}
+	if source.ImageURL != nil {
+		siteapiTelegramStep.ImageUrl = *source.ImageURL
+	}
 	if source.Buttons != nil {
 		siteapiTelegramStep.Buttons = make([]site.TelegramButton, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
@@ -4074,7 +4080,7 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 		}
 	}
 	siteapiTelegramStep.LinkPreview = source.LinkPreview
-	siteapiTelegramStep.IntegrationId = optEntityID(source.IntegrationID)
+	siteapiTelegramStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return siteapiTelegramStep
 }
 func (c *ConverterImpl) TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *site.SiteTemplatesListOK {

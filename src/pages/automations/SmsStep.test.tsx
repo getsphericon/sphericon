@@ -92,6 +92,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
             type: 'sms',
             text: 'Your cart is waiting: {{ unsubscribe_url }}',
             linkTracking: false,
+            integrationId: null,
           },
         ],
       },

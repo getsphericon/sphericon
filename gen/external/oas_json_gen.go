@@ -3840,10 +3840,8 @@ func (s *AutomationHttpHeader) encodeFields(e *jx.Encoder) {
 		e.Str(s.Name)
 	}
 	{
-		if s.Value.Set {
-			e.FieldStart("value")
-			s.Value.Encode(e)
-		}
+		e.FieldStart("value")
+		e.Str(s.Value)
 	}
 }
 
@@ -3874,9 +3872,11 @@ func (s *AutomationHttpHeader) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
 		case "value":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
-				s.Value.Reset()
-				if err := s.Value.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Value = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -3893,7 +3893,7 @@ func (s *AutomationHttpHeader) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -6772,10 +6772,8 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
-				if s.Doc.Set {
-					e.FieldStart("doc")
-					s.Doc.Encode(e)
-				}
+				e.FieldStart("doc")
+				s.Doc.Encode(e)
 			}
 			{
 				if s.EditorVersion.Set {
@@ -6784,10 +6782,8 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case TelegramStepAutomationStepSum:
@@ -6804,16 +6800,12 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Text)
 			}
 			{
-				if s.UnsubscribeButton.Set {
-					e.FieldStart("unsubscribeButton")
-					s.UnsubscribeButton.Encode(e)
-				}
+				e.FieldStart("unsubscribeButton")
+				e.Str(s.UnsubscribeButton)
 			}
 			{
-				if s.ImageUrl.Set {
-					e.FieldStart("imageUrl")
-					s.ImageUrl.Encode(e)
-				}
+				e.FieldStart("imageUrl")
+				e.Str(s.ImageUrl)
 			}
 			{
 				e.FieldStart("buttons")
@@ -6828,10 +6820,8 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Bool(s.LinkPreview)
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case SmsStepAutomationStepSum:
@@ -6852,10 +6842,8 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Bool(s.LinkTracking)
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case WaitStepAutomationStepSum:
@@ -6932,12 +6920,20 @@ func (s AutomationStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
+				e.FieldStart("url")
+				e.Str(s.URL)
+			}
+			{
 				e.FieldStart("headers")
 				e.ArrStart()
 				for _, elem := range s.Headers {
 					elem.Encode(e)
 				}
 				e.ArrEnd()
+			}
+			{
+				e.FieldStart("secret")
+				e.Str(s.Secret)
 			}
 			{
 				e.FieldStart("hasSecret")
@@ -7310,9 +7306,9 @@ func (s AutomationTriggerInputSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.Cooldown.Set {
-					e.FieldStart("cooldown")
-					s.Cooldown.Encode(e)
+				if s.CooldownHours.Set {
+					e.FieldStart("cooldownHours")
+					s.CooldownHours.Encode(e)
 				}
 			}
 			{
@@ -7446,14 +7442,12 @@ func (s AutomationTriggerSum) encodeFields(e *jx.Encoder) {
 				s.EntryPolicy.Encode(e)
 			}
 			{
-				e.FieldStart("cooldown")
-				s.Cooldown.Encode(e)
+				e.FieldStart("cooldownHours")
+				s.CooldownHours.Encode(e)
 			}
 			{
-				if s.EnrollmentKey.Set {
-					e.FieldStart("enrollmentKey")
-					s.EnrollmentKey.Encode(e)
-				}
+				e.FieldStart("enrollmentKey")
+				e.Str(s.EnrollmentKey)
 			}
 		}
 	case DateTriggerAutomationTriggerSum:
@@ -26677,10 +26671,8 @@ func (s *EmailStep) encodeFields(e *jx.Encoder) {
 		e.Str(s.Body)
 	}
 	{
-		if s.Doc.Set {
-			e.FieldStart("doc")
-			s.Doc.Encode(e)
-		}
+		e.FieldStart("doc")
+		s.Doc.Encode(e)
 	}
 	{
 		if s.EditorVersion.Set {
@@ -26689,10 +26681,8 @@ func (s *EmailStep) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.IntegrationId.Set {
-			e.FieldStart("integrationId")
-			s.IntegrationId.Encode(e)
-		}
+		e.FieldStart("integrationId")
+		s.IntegrationId.Encode(e)
 	}
 }
 
@@ -26760,8 +26750,8 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
 		case "doc":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				s.Doc.Reset()
 				if err := s.Doc.Decode(d); err != nil {
 					return err
 				}
@@ -26780,8 +26770,8 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"editorVersion\"")
 			}
 		case "integrationId":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				s.IntegrationId.Reset()
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
 				}
@@ -26799,7 +26789,7 @@ func (s *EmailStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b01011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -29934,17 +29924,17 @@ func (s *EntityId) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EntryCooldown as json.
-func (s EntryCooldown) Encode(e *jx.Encoder) {
+// Encode encodes EntryCooldownHours as json.
+func (s EntryCooldownHours) Encode(e *jx.Encoder) {
 	unwrapped := int32(s)
 
 	e.Int32(unwrapped)
 }
 
-// Decode decodes EntryCooldown from json.
-func (s *EntryCooldown) Decode(d *jx.Decoder) error {
+// Decode decodes EntryCooldownHours from json.
+func (s *EntryCooldownHours) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode EntryCooldown to nil")
+		return errors.New("invalid: unable to decode EntryCooldownHours to nil")
 	}
 	var unwrapped int32
 	if err := func() error {
@@ -29957,19 +29947,19 @@ func (s *EntryCooldown) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = EntryCooldown(unwrapped)
+	*s = EntryCooldownHours(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s EntryCooldown) MarshalJSON() ([]byte, error) {
+func (s EntryCooldownHours) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EntryCooldown) UnmarshalJSON(data []byte) error {
+func (s *EntryCooldownHours) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -32138,14 +32128,12 @@ func (s *EventTrigger) encodeFields(e *jx.Encoder) {
 		s.EntryPolicy.Encode(e)
 	}
 	{
-		e.FieldStart("cooldown")
-		s.Cooldown.Encode(e)
+		e.FieldStart("cooldownHours")
+		s.CooldownHours.Encode(e)
 	}
 	{
-		if s.EnrollmentKey.Set {
-			e.FieldStart("enrollmentKey")
-			s.EnrollmentKey.Encode(e)
-		}
+		e.FieldStart("enrollmentKey")
+		e.Str(s.EnrollmentKey)
 	}
 }
 
@@ -32154,7 +32142,7 @@ var jsonFieldsNameOfEventTrigger = [6]string{
 	1: "action",
 	2: "filter",
 	3: "entryPolicy",
-	4: "cooldown",
+	4: "cooldownHours",
 	5: "enrollmentKey",
 }
 
@@ -32209,20 +32197,22 @@ func (s *EventTrigger) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"entryPolicy\"")
 			}
-		case "cooldown":
+		case "cooldownHours":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				if err := s.Cooldown.Decode(d); err != nil {
+				if err := s.CooldownHours.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cooldown\"")
+				return errors.Wrap(err, "decode field \"cooldownHours\"")
 			}
 		case "enrollmentKey":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				s.EnrollmentKey.Reset()
-				if err := s.EnrollmentKey.Decode(d); err != nil {
+				v, err := d.Str()
+				s.EnrollmentKey = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -32239,7 +32229,7 @@ func (s *EventTrigger) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011011,
+		0b00111011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -32315,9 +32305,9 @@ func (s *EventTriggerInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Cooldown.Set {
-			e.FieldStart("cooldown")
-			s.Cooldown.Encode(e)
+		if s.CooldownHours.Set {
+			e.FieldStart("cooldownHours")
+			s.CooldownHours.Encode(e)
 		}
 	}
 	{
@@ -32333,7 +32323,7 @@ var jsonFieldsNameOfEventTriggerInput = [6]string{
 	1: "action",
 	2: "filter",
 	3: "entryPolicy",
-	4: "cooldown",
+	4: "cooldownHours",
 	5: "enrollmentKey",
 }
 
@@ -32389,15 +32379,15 @@ func (s *EventTriggerInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"entryPolicy\"")
 			}
-		case "cooldown":
+		case "cooldownHours":
 			if err := func() error {
-				s.Cooldown.Reset()
-				if err := s.Cooldown.Decode(d); err != nil {
+				s.CooldownHours.Reset()
+				if err := s.CooldownHours.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cooldown\"")
+				return errors.Wrap(err, "decode field \"cooldownHours\"")
 			}
 		case "enrollmentKey":
 			if err := func() error {
@@ -33702,6 +33692,10 @@ func (s *HttpStep) encodeFields(e *jx.Encoder) {
 		e.Str(s.Body)
 	}
 	{
+		e.FieldStart("url")
+		e.Str(s.URL)
+	}
+	{
 		e.FieldStart("headers")
 		e.ArrStart()
 		for _, elem := range s.Headers {
@@ -33710,18 +33704,24 @@ func (s *HttpStep) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("secret")
+		e.Str(s.Secret)
+	}
+	{
 		e.FieldStart("hasSecret")
 		e.Bool(s.HasSecret)
 	}
 }
 
-var jsonFieldsNameOfHttpStep = [6]string{
+var jsonFieldsNameOfHttpStep = [8]string{
 	0: "id",
 	1: "type",
 	2: "name",
 	3: "body",
-	4: "headers",
-	5: "hasSecret",
+	4: "url",
+	5: "headers",
+	6: "secret",
+	7: "hasSecret",
 }
 
 // Decode decodes HttpStep from json.
@@ -33775,8 +33775,20 @@ func (s *HttpStep) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"body\"")
 			}
-		case "headers":
+		case "url":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Str()
+				s.URL = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"url\"")
+			}
+		case "headers":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				s.Headers = make([]AutomationHttpHeader, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -33793,8 +33805,20 @@ func (s *HttpStep) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"headers\"")
 			}
+		case "secret":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Str()
+				s.Secret = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secret\"")
+			}
 		case "hasSecret":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.HasSecret = bool(v)
@@ -33815,7 +33839,7 @@ func (s *HttpStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -41794,6 +41818,59 @@ func (s *OptNilDate) UnmarshalJSON(data []byte) error {
 	return s.Decode(d, json.DecodeDate)
 }
 
+// Encode encodes EditorDocument as json.
+func (o OptNilEditorDocument) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes EditorDocument from json.
+func (o *OptNilEditorDocument) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptNilEditorDocument to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v EditorDocument
+		o.Value = v
+		o.Set = true
+		o.Null = true
+		return nil
+	}
+	o.Set = true
+	o.Null = false
+	o.Value = make(EditorDocument)
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptNilEditorDocument) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptNilEditorDocument) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes EmailAddress as json.
 func (o OptNilEmailAddress) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -43758,10 +43835,8 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
-				if s.Doc.Set {
-					e.FieldStart("doc")
-					s.Doc.Encode(e)
-				}
+				e.FieldStart("doc")
+				s.Doc.Encode(e)
 			}
 			{
 				if s.EditorVersion.Set {
@@ -43770,10 +43845,8 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case TelegramStepPathStepSum:
@@ -43790,16 +43863,12 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Text)
 			}
 			{
-				if s.UnsubscribeButton.Set {
-					e.FieldStart("unsubscribeButton")
-					s.UnsubscribeButton.Encode(e)
-				}
+				e.FieldStart("unsubscribeButton")
+				e.Str(s.UnsubscribeButton)
 			}
 			{
-				if s.ImageUrl.Set {
-					e.FieldStart("imageUrl")
-					s.ImageUrl.Encode(e)
-				}
+				e.FieldStart("imageUrl")
+				e.Str(s.ImageUrl)
 			}
 			{
 				e.FieldStart("buttons")
@@ -43814,10 +43883,8 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Bool(s.LinkPreview)
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case SmsStepPathStepSum:
@@ -43838,10 +43905,8 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Bool(s.LinkTracking)
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case WaitStepPathStepSum:
@@ -43918,12 +43983,20 @@ func (s PathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
+				e.FieldStart("url")
+				e.Str(s.URL)
+			}
+			{
 				e.FieldStart("headers")
 				e.ArrStart()
 				for _, elem := range s.Headers {
 					elem.Encode(e)
 				}
 				e.ArrEnd()
+			}
+			{
+				e.FieldStart("secret")
+				e.Str(s.Secret)
 			}
 			{
 				e.FieldStart("hasSecret")
@@ -58161,10 +58234,8 @@ func (s *SmsStep) encodeFields(e *jx.Encoder) {
 		e.Bool(s.LinkTracking)
 	}
 	{
-		if s.IntegrationId.Set {
-			e.FieldStart("integrationId")
-			s.IntegrationId.Encode(e)
-		}
+		e.FieldStart("integrationId")
+		s.IntegrationId.Encode(e)
 	}
 }
 
@@ -58230,8 +58301,8 @@ func (s *SmsStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"linkTracking\"")
 			}
 		case "integrationId":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				s.IntegrationId.Reset()
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
 				}
@@ -58249,7 +58320,7 @@ func (s *SmsStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -59968,10 +60039,8 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
-				if s.Doc.Set {
-					e.FieldStart("doc")
-					s.Doc.Encode(e)
-				}
+				e.FieldStart("doc")
+				s.Doc.Encode(e)
 			}
 			{
 				if s.EditorVersion.Set {
@@ -59980,10 +60049,8 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				}
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case TelegramStepSplitPathStepSum:
@@ -60000,16 +60067,12 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Text)
 			}
 			{
-				if s.UnsubscribeButton.Set {
-					e.FieldStart("unsubscribeButton")
-					s.UnsubscribeButton.Encode(e)
-				}
+				e.FieldStart("unsubscribeButton")
+				e.Str(s.UnsubscribeButton)
 			}
 			{
-				if s.ImageUrl.Set {
-					e.FieldStart("imageUrl")
-					s.ImageUrl.Encode(e)
-				}
+				e.FieldStart("imageUrl")
+				e.Str(s.ImageUrl)
 			}
 			{
 				e.FieldStart("buttons")
@@ -60024,10 +60087,8 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Bool(s.LinkPreview)
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case SmsStepSplitPathStepSum:
@@ -60048,10 +60109,8 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Bool(s.LinkTracking)
 			}
 			{
-				if s.IntegrationId.Set {
-					e.FieldStart("integrationId")
-					s.IntegrationId.Encode(e)
-				}
+				e.FieldStart("integrationId")
+				s.IntegrationId.Encode(e)
 			}
 		}
 	case WaitStepSplitPathStepSum:
@@ -60128,12 +60187,20 @@ func (s SplitPathStepSum) encodeFields(e *jx.Encoder) {
 				e.Str(s.Body)
 			}
 			{
+				e.FieldStart("url")
+				e.Str(s.URL)
+			}
+			{
 				e.FieldStart("headers")
 				e.ArrStart()
 				for _, elem := range s.Headers {
 					elem.Encode(e)
 				}
 				e.ArrEnd()
+			}
+			{
+				e.FieldStart("secret")
+				e.Str(s.Secret)
 			}
 			{
 				e.FieldStart("hasSecret")
@@ -63632,16 +63699,12 @@ func (s *TelegramStep) encodeFields(e *jx.Encoder) {
 		e.Str(s.Text)
 	}
 	{
-		if s.UnsubscribeButton.Set {
-			e.FieldStart("unsubscribeButton")
-			s.UnsubscribeButton.Encode(e)
-		}
+		e.FieldStart("unsubscribeButton")
+		e.Str(s.UnsubscribeButton)
 	}
 	{
-		if s.ImageUrl.Set {
-			e.FieldStart("imageUrl")
-			s.ImageUrl.Encode(e)
-		}
+		e.FieldStart("imageUrl")
+		e.Str(s.ImageUrl)
 	}
 	{
 		e.FieldStart("buttons")
@@ -63656,10 +63719,8 @@ func (s *TelegramStep) encodeFields(e *jx.Encoder) {
 		e.Bool(s.LinkPreview)
 	}
 	{
-		if s.IntegrationId.Set {
-			e.FieldStart("integrationId")
-			s.IntegrationId.Encode(e)
-		}
+		e.FieldStart("integrationId")
+		s.IntegrationId.Encode(e)
 	}
 }
 
@@ -63716,9 +63777,11 @@ func (s *TelegramStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"text\"")
 			}
 		case "unsubscribeButton":
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				s.UnsubscribeButton.Reset()
-				if err := s.UnsubscribeButton.Decode(d); err != nil {
+				v, err := d.Str()
+				s.UnsubscribeButton = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -63726,9 +63789,11 @@ func (s *TelegramStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribeButton\"")
 			}
 		case "imageUrl":
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				s.ImageUrl.Reset()
-				if err := s.ImageUrl.Decode(d); err != nil {
+				v, err := d.Str()
+				s.ImageUrl = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -63766,8 +63831,8 @@ func (s *TelegramStep) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"linkPreview\"")
 			}
 		case "integrationId":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
-				s.IntegrationId.Reset()
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
 				}
@@ -63785,7 +63850,7 @@ func (s *TelegramStep) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01100111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

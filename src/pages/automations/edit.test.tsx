@@ -62,7 +62,13 @@ test('saving from the builder sends the edited name, the trigger and the canvas 
       {
         revision: 1,
         name: 'Renamed',
-        trigger: { kind: 'event', action: 'email.clicked', entryPolicy: 'once', cooldown: 3600 },
+        trigger: {
+          kind: 'event',
+          action: 'email.clicked',
+          entryPolicy: 'once',
+          cooldownHours: 1,
+          enrollmentKey: '',
+        },
         exitEvents: [],
         goalEvent: null,
         steps: {
@@ -77,7 +83,7 @@ test('saving from the builder sends the edited name, the trigger and the canvas 
   await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
 })
 
-test('the Trigger card sets the Entry policy and, under again, the cooldown in hours, which the save sends in seconds', async () => {
+test('the Trigger card sets the Entry policy and, under again, the cooldown in hours, which the save sends as typed', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
   await expect.element(screen.getByLabelText('Cooldown, hours')).not.toBeInTheDocument()
@@ -88,7 +94,7 @@ test('the Trigger card sets the Entry policy and, under again, the cooldown in h
 
   await expect
     .poll(() => bodies)
-    .toMatchObject([{ trigger: { kind: 'event', entryPolicy: 'again', cooldown: 86_400 } }])
+    .toMatchObject([{ trigger: { kind: 'event', entryPolicy: 'again', cooldownHours: 24 } }])
 })
 
 test('the Trigger card suggests the property keys of recent events of its action as the Enrollment key, and the save sends the one picked', async () => {
@@ -159,7 +165,13 @@ test('a filter left half-typed is dropped when the Trigger is opened again, and 
     .poll(() => bodies)
     .toEqual([
       expect.objectContaining({
-        trigger: { kind: 'event', action: 'email.clicked', entryPolicy: 'once', cooldown: 3600 },
+        trigger: {
+          kind: 'event',
+          action: 'email.clicked',
+          entryPolicy: 'once',
+          cooldownHours: 1,
+          enrollmentKey: '',
+        },
       }),
     ])
 })
@@ -366,7 +378,14 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
 test('an email step opens its document in the editor from the properties panel', async () => {
   const { screen } = await renderEditor(
     stored([
-      { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hello</p>', doc: AUTHORED_DOC },
+      {
+        id: stepId(11),
+        type: 'email',
+        subject: 'Hi',
+        body: '<p>Hello</p>',
+        doc: AUTHORED_DOC,
+        integrationId: null,
+      },
     ]),
   )
   await nodeButton(screen, 'Send email').click()
@@ -381,14 +400,26 @@ test('the builder edits the draft and shows it pending above the live version', 
     status: 'active',
     live: {
       number: 1,
-      trigger: { kind: 'event', action: 'email.opened', entryPolicy: 'once', cooldown: 3600 },
+      trigger: {
+        kind: 'event',
+        action: 'email.opened',
+        entryPolicy: 'once',
+        cooldownHours: 1,
+        enrollmentKey: '',
+      },
       exitEvents: [],
       goalEvent: null,
       steps: { id: stepId(1), steps: [] },
     },
     draft: {
       number: 2,
-      trigger: { kind: 'event', action: 'email.clicked', entryPolicy: 'once', cooldown: 3600 },
+      trigger: {
+        kind: 'event',
+        action: 'email.clicked',
+        entryPolicy: 'once',
+        cooldownHours: 1,
+        enrollmentKey: '',
+      },
       exitEvents: [],
       goalEvent: null,
       steps: { id: stepId(1), steps: [] },
@@ -446,7 +477,16 @@ const NO_ADDRESS = workspace({ postalAddress: null })
 
 test('an email step on the canvas shows the missing postal address with a link to the setting', async () => {
   const { screen } = await renderEditor(
-    stored([{ id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hi</p>' }]),
+    stored([
+      {
+        id: stepId(11),
+        type: 'email',
+        subject: 'Hi',
+        body: '<p>Hi</p>',
+        integrationId: null,
+        doc: null,
+      },
+    ]),
     handleSiteWorkspacesList({ body: [NO_ADDRESS] }),
   )
 
@@ -478,8 +518,17 @@ const EMAILS = stored([
     type: 'email',
     subject: 'Hi',
     body: '<img src="https://cdn.example.com/hero.png">',
+    integrationId: null,
+    doc: null,
   },
-  { id: stepId(12), type: 'email', subject: 'Again', body: '<p>Again</p>' },
+  {
+    id: stepId(12),
+    type: 'email',
+    subject: 'Again',
+    body: '<p>Again</p>',
+    integrationId: null,
+    doc: null,
+  },
 ])
 
 const WARNED: SiteAutomationResource = {

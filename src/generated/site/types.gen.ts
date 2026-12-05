@@ -590,7 +590,8 @@ export const AutomationHttpErrorKind = { INVALID_BODY: 'invalid_body' } as const
 export type AutomationHttpErrorKind = typeof AutomationHttpErrorKind[keyof typeof AutomationHttpErrorKind];
 
 /**
- * One request header of an HTTP step. The value is a secret: it is never returned.
+ * One request header of an HTTP step. The value is a secret: it is never read back, and reads
+ * blank.
  */
 export type AutomationHttpHeader = {
   /**
@@ -598,13 +599,13 @@ export type AutomationHttpHeader = {
    */
   name: string;
   /**
-   * Header value. Omit it when editing to keep the stored value of the header with this name.
+   * Header value: blank on a read
    */
-  value?: string;
+  value: string;
 };
 
 /**
- * One request header of an HTTP step. The value is a secret: it is never returned.
+ * One request header of an HTTP step, as a request writes it
  */
 export type AutomationHttpHeaderInput = {
   /**
@@ -612,7 +613,7 @@ export type AutomationHttpHeaderInput = {
    */
   name: string;
   /**
-   * Header value. Omit it when editing to keep the stored value of the header with this name.
+   * Header value. Omitted or blank, the header keeps the stored value of the header with this name.
    */
   value?: string;
 };
@@ -3943,17 +3944,17 @@ export type EmailStep = {
    */
   body: string;
   /**
-   * The editor's JSON document the body was built from; absent when the body was written as HTML
+   * The editor's JSON document the body was built from; null when the body was written as HTML
    */
-  doc?: EditorDocument;
+  doc: EditorDocument | null;
   /**
    * Version of the editor that rendered the document; absent with it
    */
   editorVersion?: string;
   /**
-   * The Integration the Step sends through, of the email Channel; absent is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
+   * The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081).
    */
-  integrationId?: EntityId;
+  integrationId: EntityId | null;
 };
 
 /**
@@ -3970,13 +3971,13 @@ export type EmailStepInput = {
    */
   subject: string;
   /**
-   * Email body as HTML, bound as on a stored email Step. Write it or `doc`, not both (both is a 422). Writing only a body clears the Step's document.
+   * Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document. On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a document, which the body is rendered from.
    */
   body?: string;
   /**
-   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step.
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its body.
    */
-  doc?: EditorDocument;
+  doc?: EditorDocument | null;
   /**
    * The Integration the Step sends through, of the email Channel; null or omitted is the Channel's default
    */
@@ -4367,10 +4368,10 @@ export type EnrollmentStatus = typeof EnrollmentStatus[keyof typeof EnrollmentSt
 export type EntityId = string;
 
 /**
- * The least time, in whole seconds, from the beginning of a contact's previous enrollment in an
+ * The least time, in whole hours, from the beginning of a contact's previous enrollment in an
  * automation to the beginning of the next, under the `again` entry policy: at least one hour
  */
-export type EntryCooldown = number;
+export type EntryCooldownHours = number;
 
 /**
  * Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,
@@ -4603,19 +4604,19 @@ export type EventTrigger = {
    */
   entryPolicy: EntryPolicy;
   /**
-   * Under `again`, the least time in seconds from the beginning of a contact's previous
-   * enrollment to the next; an entry sooner is skipped as `cooldown`
+   * Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+   * to the next; an entry sooner is skipped as `cooldown`
    */
-  cooldown: EntryCooldown;
+  cooldownHours: EntryCooldownHours;
   /**
    * The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by
    * whose value a contact may have several active enrollments at once, one per value; the entry
    * policy and the cooldown count per value. An Event without the property enrolls no one and is
    * skipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a
    * day, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the
-   * property ends only the enrollment of its value. Absent, a contact has one active enrollment.
+   * property ends only the enrollment of its value. Empty, a contact has one active enrollment.
    */
-  enrollmentKey?: string;
+  enrollmentKey: string;
 };
 
 /**
@@ -4642,14 +4643,15 @@ export type EventTriggerInput = {
    */
   entryPolicy?: EntryPolicy;
   /**
-   * Under `again`, the least time in seconds from the beginning of a contact's previous
-   * enrollment to the next, at least 3600; omitted is 3600
+   * Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+   * to the next, at least one; omitted is one
    */
-  cooldown?: EntryCooldown;
+  cooldownHours?: EntryCooldownHours;
   /**
    * The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as
    * `order_id`, by whose value a contact may have several active enrollments at once, one per
-   * value; a property name, checked for form only. Omitted, a contact has one active enrollment.
+   * value; a property name, checked for form only, and trimmed. Omitted or blank, a contact has one
+   * active enrollment.
    */
   enrollmentKey?: string;
 };
@@ -4911,7 +4913,7 @@ export type HttpSourceInput = {
 };
 
 /**
- * A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never returned.
+ * A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never read back, they read blank, and a blank one written keeps the stored one.
  */
 export type HttpStep = {
   /**
@@ -4929,9 +4931,17 @@ export type HttpStep = {
    */
   body: string;
   /**
-   * The request headers, by name only
+   * Hook URL to POST to: a secret, blank on a read
+   */
+  url: string;
+  /**
+   * The request headers, each with its value blank
    */
   headers: Array<AutomationHttpHeader>;
+  /**
+   * Signing secret: a secret, blank on a read
+   */
+  secret: string;
   /**
    * Whether a signing secret is stored
    */
@@ -4939,7 +4949,7 @@ export type HttpStep = {
 };
 
 /**
- * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted keeps the stored value of the Step with the same id.
+ * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.
  */
 export type HttpStepInput = {
   /**
@@ -4958,7 +4968,7 @@ export type HttpStepInput = {
    */
   body: string;
   /**
-   * Hook URL to POST to. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+   * Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB, http or https.
    */
   url?: string;
   /**
@@ -4966,9 +4976,9 @@ export type HttpStepInput = {
    */
   headers?: Array<AutomationHttpHeaderInput>;
   /**
-   * Signing secret: when set, the request is signed with Standard Webhooks. Omit it when editing to keep the stored secret.
+   * Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret.
    */
-  secret?: SigningSecret;
+  secret?: string;
   /**
    * Remove the signing secret on save
    */
@@ -14674,9 +14684,9 @@ export type SmsStep = {
    */
   linkTracking: boolean;
   /**
-   * The Integration the Step sends through, of the SMS Channel; absent is the Channel's default
+   * The Integration the Step sends through, of the SMS Channel; null is the Channel's default
    */
-  integrationId?: EntityId;
+  integrationId: EntityId | null;
 };
 
 /**
@@ -15237,13 +15247,13 @@ export type TelegramStep = {
    */
   text: string;
   /**
-   * The label of an unsubscribe button under the message; absent for none
+   * The label of an unsubscribe button under the message; empty for none
    */
-  unsubscribeButton?: string;
+  unsubscribeButton: string;
   /**
-   * The https image sent with the message; absent for a text message
+   * The https image sent with the message; empty for a text message
    */
-  imageUrl?: string;
+  imageUrl: string;
   /**
    * The link buttons under the message, one per row, in order
    */
@@ -15253,9 +15263,9 @@ export type TelegramStep = {
    */
   linkPreview: boolean;
   /**
-   * The Integration the Step sends through, of the Telegram Channel; absent is the Channel's default
+   * The Integration the Step sends through, of the Telegram Channel; null is the Channel's default
    */
-  integrationId?: EntityId;
+  integrationId: EntityId | null;
 };
 
 /**

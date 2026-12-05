@@ -13,7 +13,13 @@ import type { FlowNode } from './flowLayout.ts'
 function version(steps: AutomationStep[]): AutomationVersion {
   return {
     number: 1,
-    trigger: { kind: 'event', action: 'paid', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'paid',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps },
@@ -191,7 +197,14 @@ test("a Wait for event's unknown path hangs under it after timed out", () => {
     timedOut: { id: stepId(42), steps: [] },
     unknown: { id: stepId(43), steps: [] },
   }
-  const email: AutomationStep = { id: stepId(30), type: 'email', subject: 'Hi', body: '<p></p>' }
+  const email: AutomationStep = {
+    id: stepId(30),
+    type: 'email',
+    subject: 'Hi',
+    body: '<p></p>',
+    integrationId: null,
+    doc: null,
+  }
   const { nodes } = layoutFlow(flowOf(version([email, wait])))
 
   const heads = nodes.flatMap((node) => pathHead(node)).map(([, pathId, role]) => [pathId, role])

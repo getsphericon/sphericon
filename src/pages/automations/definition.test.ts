@@ -8,8 +8,6 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { stepId, testId } from '../../test/payloads.ts'
 import {
-  cooldownHours,
-  cooldownSeconds,
   definitionOf,
   flowOf,
   holdsKept,
@@ -26,7 +24,14 @@ const ROOT = stepId(1)
 const draftOf = (step: FlowStep) => ('draft' in step ? step.draft : null)
 
 const STEPS: AutomationStep[] = [
-  { id: stepId(11), type: 'email', subject: 'Hello', body: '<p></p>' },
+  {
+    id: stepId(11),
+    type: 'email',
+    subject: 'Hello',
+    body: '<p></p>',
+    integrationId: null,
+    doc: null,
+  },
   { id: stepId(12), type: 'wait', seconds: 3600 },
   { id: stepId(13), type: 'apply_tag', tag: 'vip' },
   { id: stepId(14), type: 'remove_tag', tag: 'lead' },
@@ -36,7 +41,7 @@ const STEPS: AutomationStep[] = [
 function version(steps: AutomationStep[], action = 'email.opened'): AutomationVersion {
   return {
     number: 1,
-    trigger: { kind: 'event', action, entryPolicy: 'once', cooldown: 3600 },
+    trigger: { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' },
     exitEvents: [],
     goalEvent: null,
     steps: { id: ROOT, steps },
@@ -52,7 +57,13 @@ function triggered(trigger: Partial<TriggerDraft>): Flow {
 test('a stored version round-trips through the flow, each Step and the path keeping its id', () => {
   expect(definitionOf(flowOf(version(STEPS, 'email.clicked')))).toEqual({
     trigger: {
-      sends: { kind: 'event', action: 'email.clicked', entryPolicy: 'once', cooldown: 3600 },
+      sends: {
+        kind: 'event',
+        action: 'email.clicked',
+        entryPolicy: 'once',
+        cooldownHours: 1,
+        enrollmentKey: '',
+      },
     },
     filterIncomplete: false,
     exitEvents: [],
@@ -62,42 +73,34 @@ test('a stored version round-trips through the flow, each Step and the path keep
   expect(pathInputOf(flowOf(version(STEPS)))).toEqual({ id: ROOT, steps: STEPS })
 })
 
-test('a stored step opens with what it leaves out filled in, and saves without its defaults', () => {
-  const flow = flowOf(
-    version([
-      { id: stepId(11), type: 'telegram', text: 'Hi', buttons: [], linkPreview: true },
-      { id: stepId(12), type: 'telegram', text: 'Hi', buttons: [], linkPreview: false },
-      { id: stepId(13), type: 'sms', text: 'Hi', linkTracking: true },
-      { id: stepId(14), type: 'sms', text: 'Hi', linkTracking: false },
-    ]),
-  )
+test('a send step opens as it is read and saves as its form holds it', () => {
+  const steps: AutomationStep[] = [
+    {
+      id: stepId(11),
+      type: 'telegram',
+      text: 'Hi',
+      buttons: [],
+      linkPreview: false,
+      integrationId: null,
+      unsubscribeButton: '',
+      imageUrl: '',
+    },
+    { id: stepId(12), type: 'sms', text: 'Hi', linkTracking: true, integrationId: testId(21) },
+  ]
+  const flow = flowOf(version(steps))
 
   expect(flow.path.steps.map(draftOf)).toEqual([
     {
-      integrationId: '',
-      text: 'Hi',
-      unsubscribeButton: '',
-      imageUrl: '',
-      buttons: [],
-      linkPreview: true,
-    },
-    {
-      integrationId: '',
+      integrationId: null,
       text: 'Hi',
       unsubscribeButton: '',
       imageUrl: '',
       buttons: [],
       linkPreview: false,
     },
-    { integrationId: '', text: 'Hi', linkTracking: true },
-    { integrationId: '', text: 'Hi', linkTracking: false },
+    { integrationId: testId(21), text: 'Hi', linkTracking: true },
   ])
-  expect(pathInputOf(flow)?.steps).toEqual([
-    { id: stepId(11), type: 'telegram', text: 'Hi' },
-    { id: stepId(12), type: 'telegram', text: 'Hi', linkPreview: false },
-    { id: stepId(13), type: 'sms', text: 'Hi' },
-    { id: stepId(14), type: 'sms', text: 'Hi', linkTracking: false },
-  ])
+  expect(pathInputOf(flow)?.steps).toEqual(steps)
 })
 
 const VIP: BranchCondition = {
@@ -390,7 +393,9 @@ test('a date Trigger round-trips, its offset as days before or after', () => {
   })
 })
 
-test('an email step written in the editor is saved as its document alone', () => {
+// The server renders the body of a step written in the editor from its document and does not read
+// the body sent beside it: the step is saved as it is read.
+test('an email step written in the editor saves its document beside the body it was read with', () => {
   const doc = { type: 'doc', content: [{ type: 'paragraph' }] }
   const stored: AutomationStep = {
     id: stepId(11),
@@ -399,20 +404,18 @@ test('an email step written in the editor is saved as its document alone', () =>
     body: '<p>built by the server</p>',
     doc,
     editorVersion: '1.7.14',
+    integrationId: null,
   }
 
   expect(pathInputOf(flowOf(version([stored])))?.steps).toEqual([
-    { id: stepId(11), type: 'email', subject: 'Hi', doc },
-  ])
-})
-
-test('an email step with no document is saved as its body alone', () => {
-  const flow = flowOf(
-    version([{ id: stepId(11), type: 'email', subject: 'Hi', body: '<p>source</p>' }]),
-  )
-
-  expect(pathInputOf(flow)?.steps).toEqual([
-    { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>source</p>' },
+    {
+      id: stepId(11),
+      type: 'email',
+      subject: 'Hi',
+      body: '<p>built by the server</p>',
+      doc,
+      integrationId: null,
+    },
   ])
 })
 
@@ -431,13 +434,18 @@ test('a wait whose seconds are blank or fractional saves whole seconds', () => {
   expect(pathInputOf(fractional)?.steps).toEqual([{ id: stepId(11), type: 'wait', seconds: 90 }])
 })
 
-test('an HTTP step keeps its id and header names but never carries a secret into the editor', () => {
+test('an HTTP step reads its secrets blank and resends them blank, which keeps them', () => {
   const stored: AutomationStep = {
     id: stepId(11),
     type: 'http',
     name: 'notify',
     body: '{"a":1}',
-    headers: [{ name: 'Authorization' }, { name: 'X-Key' }],
+    url: '',
+    headers: [
+      { name: 'Authorization', value: '' },
+      { name: 'X-Key', value: '' },
+    ],
+    secret: '',
     hasSecret: true,
   }
   const flow = flowOf(version([stored]))
@@ -450,51 +458,42 @@ test('an HTTP step keeps its id and header names but never carries a secret into
         stored: true,
         name: 'notify',
         url: '',
-        headers: [{ name: 'Authorization' }, { name: 'X-Key' }],
+        headers: stored.headers,
         body: '{"a":1}',
         secret: '',
       },
     },
   ])
-  // Resaving untouched resends no URL, header value or secret, so the server keeps them, matched
-  // by the Step's id.
+  // The server keeps a URL, header value or secret resent blank, matched by the Step's id.
   expect(pathInputOf(flow)?.steps).toEqual([
     {
       id: stepId(11),
       type: 'http',
       name: 'notify',
       body: '{"a":1}',
-      headers: [{ name: 'Authorization' }, { name: 'X-Key' }],
+      url: '',
+      headers: stored.headers,
+      secret: '',
     },
   ])
 })
 
-test('an HTTP step with a new URL, header value and secret sends them, and drops a blank row', () => {
+test('an HTTP step with a new URL, header values and secret sends them as typed', () => {
   const flow = flowOf(version([]))
+  const draft = {
+    stored: false,
+    name: 'notify',
+    url: ' https://hooks.example.com/x ',
+    headers: [
+      { name: 'Authorization', value: 'Bearer a:b' },
+      { name: 'X-Kept', value: '' },
+    ],
+    body: '{}',
+    secret: 'whsec_x',
+  }
   const edited: Flow = {
     ...flow,
-    path: {
-      ...flow.path,
-      steps: [
-        {
-          id: stepId(11),
-          kind: 'http',
-          draft: {
-            stored: false,
-            name: 'notify',
-            url: ' https://hooks.example.com/x ',
-            headers: [
-              { name: 'Authorization', value: 'Bearer a:b' },
-              { name: '', value: '' },
-              { name: ' X-Key ', value: 'k' },
-              { name: 'X-Kept', value: '' },
-            ],
-            body: '{}',
-            secret: 'whsec_x',
-          },
-        },
-      ],
-    },
+    path: { ...flow.path, steps: [{ id: stepId(11), kind: 'http', draft }] },
   }
 
   expect(pathInputOf(edited)?.steps).toEqual([
@@ -503,12 +502,8 @@ test('an HTTP step with a new URL, header value and secret sends them, and drops
       type: 'http',
       name: 'notify',
       body: '{}',
-      url: 'https://hooks.example.com/x',
-      headers: [
-        { name: 'Authorization', value: 'Bearer a:b' },
-        { name: 'X-Key', value: 'k' },
-        { name: 'X-Kept' },
-      ],
+      url: ' https://hooks.example.com/x ',
+      headers: draft.headers,
       secret: 'whsec_x',
     },
   ])
@@ -516,8 +511,22 @@ test('an HTTP step with a new URL, header value and secret sends them, and drops
 
 test('each email step keeps the Integration it names, and one that names none sends through the default', () => {
   const steps: AutomationStep[] = [
-    { id: stepId(11), type: 'email', integrationId: testId(21), subject: 'A', body: '<p>1</p>' },
-    { id: stepId(12), type: 'email', subject: 'B', body: '<p>2</p>' },
+    {
+      id: stepId(11),
+      type: 'email',
+      integrationId: testId(21),
+      subject: 'A',
+      body: '<p>1</p>',
+      doc: null,
+    },
+    {
+      id: stepId(12),
+      type: 'email',
+      subject: 'B',
+      body: '<p>2</p>',
+      integrationId: null,
+      doc: null,
+    },
   ]
 
   expect(pathInputOf(flowOf(version(steps)))).toEqual({ id: ROOT, steps })
@@ -526,7 +535,14 @@ test('each email step keeps the Integration it names, and one that names none se
 test("the saved snapshot changes with the name, the trigger, the steps or a step's Integration", () => {
   const saved = automationSnapshot('Welcome', flowOf(version(STEPS, 'contact.created')))
   const throughRelay: AutomationStep[] = [
-    { id: stepId(11), type: 'email', subject: 'Hello', body: '<p></p>', integrationId: testId(21) },
+    {
+      id: stepId(11),
+      type: 'email',
+      subject: 'Hello',
+      body: '<p></p>',
+      integrationId: testId(21),
+      doc: null,
+    },
     ...STEPS.slice(1),
   ]
 
@@ -566,7 +582,7 @@ test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip
       action: 'order.completed',
       filter: PAID,
       entryPolicy: 'again',
-      cooldown: 7200,
+      cooldownHours: 2,
       enrollmentKey: 'order_id',
     },
   }
@@ -574,7 +590,7 @@ test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip
   expect(flowOf(stored).trigger).toMatchObject({
     filterText: JSON.stringify(PAID),
     entryPolicy: 'again',
-    cooldown: 7200,
+    cooldownHours: 2,
     enrollmentKey: 'order_id',
   })
   expect(definitionOf(flowOf(stored))).toMatchObject({
@@ -583,26 +599,29 @@ test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip
   })
 })
 
-test('a Trigger with no filter, cooldown or Enrollment key leaves them to the server', () => {
+test('a Trigger with no filter or a blank cooldown leaves them to the server', () => {
   const { trigger } = definitionOf(
-    triggered({ filterText: '', cooldown: null, enrollmentKey: '  ' }),
+    triggered({ filterText: '', cooldownHours: null, enrollmentKey: '  ' }),
   )
 
-  expect(trigger).toEqual({ sends: { kind: 'event', action: 'paid', entryPolicy: 'once' } })
+  expect(trigger).toEqual({
+    sends: { kind: 'event', action: 'paid', entryPolicy: 'once', enrollmentKey: '  ' },
+  })
 })
 
 test('a filter still being typed is flagged and left out of the saved Trigger', () => {
-  const saved = definitionOf(triggered({ filterText: BLANK_KEY, cooldown: null }))
+  const saved = definitionOf(triggered({ filterText: BLANK_KEY }))
 
   expect(saved.filterIncomplete).toBe(true)
-  expect(saved.trigger).toEqual({ sends: { kind: 'event', action: 'paid', entryPolicy: 'once' } })
-})
-
-test('the cooldown is typed in hours and held in seconds', () => {
-  expect(cooldownSeconds(3)).toBe(10_800)
-  expect(cooldownHours(10_800)).toBe(3)
-  expect(cooldownSeconds('')).toBeNull()
-  expect(cooldownHours(null)).toBe('')
+  expect(saved.trigger).toEqual({
+    sends: {
+      kind: 'event',
+      action: 'paid',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
+  })
 })
 
 test('the exit and goal events round-trip as matchers', () => {
@@ -625,7 +644,7 @@ test('the exit and goal events round-trip as matchers', () => {
   })
 })
 
-test('an exit with a blank action is dropped, a goal with one is none, and actions are trimmed', () => {
+test('an exit with a blank action is dropped, and a goal with one is none', () => {
   const flow = triggered({
     exits: [
       { action: ' refunded ', filterText: '' },
@@ -635,7 +654,7 @@ test('an exit with a blank action is dropped, a goal with one is none, and actio
   })
 
   expect(definitionOf(flow)).toMatchObject({
-    exitEvents: [{ action: 'refunded' }],
+    exitEvents: [{ action: ' refunded ' }],
     goalEvent: null,
   })
 })
@@ -670,7 +689,7 @@ test('a Trigger switched to a date saves no Event matcher or entry settings', ()
       kind: 'date',
       filterText: BLANK_KEY,
       entryPolicy: 'again',
-      cooldown: 7200,
+      cooldownHours: 2,
       enrollmentKey: 'order_id',
       date: {
         field: { kind: 'birthday' },

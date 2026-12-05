@@ -320,8 +320,8 @@ func TestARulesEnrollActionReadsTheKeyFromTheEventTheRuleFiredOn(t *testing.T) {
 	assert.Equal(t, map[string]automationrun.Status{"R": automationrun.StatusActive}, statuses)
 }
 
-// The Enrollment key is part of the definition: an edit of it alone writes the draft, an edit of
-// the Trigger without it removes it, and a key that is no property name is refused.
+// The Enrollment key is part of the definition: an edit of it alone writes the draft, a key is
+// trimmed, and an edit of the Trigger without it or with a blank one removes it.
 func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -331,7 +331,7 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 	revision := func() int64 { return testhelper.AutomationRevisionIn(ctx, t, s, automationID) }
 
 	rekeyed, err := m.Update(ctx, s, automationID, automations.UpdateInput{
-		Revision: new(revision()), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{Key: new("invoice_id")},
+		Revision: new(revision()), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{Key: new(" invoice_id ")},
 	})
 	require.NoError(t, err)
 	live, draft := versioneddefinition.LiveAndDraft(rekeyed)
@@ -346,11 +346,12 @@ func TestTheEnrollmentKeyIsWrittenWithTheTriggerAndCheckedForForm(t *testing.T) 
 	_, draft = versioneddefinition.LiveAndDraft(unkeyed)
 	assert.Nil(t, draft.EnrollmentKey)
 
-	_, refused := m.Update(ctx, s, automationID, automations.UpdateInput{
-		Revision: new(revision()), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{Key: new("")},
+	blank, err := m.Update(ctx, s, automationID, automations.UpdateInput{
+		Revision: new(revision()), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: orderPlaced}}, Entry: &automations.Entry{Key: new("  ")},
 	})
-	require.ErrorIs(t, refused, automations.ErrInvalidTrigger)
-	assert.ErrorContains(t, refused, "property key is required")
+	require.NoError(t, err)
+	_, draft = versioneddefinition.LiveAndDraft(blank)
+	assert.Nil(t, draft.EnrollmentKey, "a blank key is none")
 }
 
 // The report counts the entries skipped for want of the key and past the ceiling, and each order's

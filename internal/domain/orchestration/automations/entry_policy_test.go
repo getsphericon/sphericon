@@ -234,7 +234,7 @@ func TestTheReportCountsEveryEnrollmentOfAContactAndTheCooldown(t *testing.T) {
 	assert.Equal(t, automations.SkippedCounts{Cooldown: 1}, current.Skipped)
 }
 
-// A version's Entry policy defaults to `once` with an hour's cooldown, and a cooldown under an hour
+// A version's Entry policy defaults to `once` with an hour's cooldown, and a cooldown of no hours
 // is refused on save, naming the field.
 func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -246,17 +246,17 @@ func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing
 	require.NoError(t, err)
 	_, refused := m.Create(ctx, s, automations.CreateInput{
 		Name: "Too often", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
-		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownSeconds: new(1800)},
+		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownHours: new(0)},
 	})
 
 	_, draft := versioneddefinition.LiveAndDraft(plain)
 	require.NotNil(t, draft)
 	assert.Equal(t, automationversion.EntryPolicyOnce, draft.EntryPolicy)
 	assert.Equal(t, 3600, draft.CooldownSeconds)
-	require.ErrorIs(t, refused, validation.ErrTooSmall)
+	require.ErrorIs(t, refused, validation.ErrOutOfRange)
 	field, ok := errors.AsType[*validation.RefusalError](refused)
 	require.True(t, ok, "a cooldown under an hour is a refusal: %v", refused)
-	assert.Equal(t, "cooldown", field.Field())
+	assert.Equal(t, "cooldownHours", field.Field())
 }
 
 // A change of the Entry policy alone is a change of the definition: it writes the draft.
@@ -270,7 +270,7 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	edited, err := m.Update(ctx, s, automationID, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, automationID)),
 		Trigger:  automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
-		Entry:    &automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownSeconds: new(7200)},
+		Entry:    &automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownHours: new(2)},
 	})
 
 	require.NoError(t, err)

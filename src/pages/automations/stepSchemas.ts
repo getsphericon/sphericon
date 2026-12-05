@@ -15,7 +15,7 @@ import type { EditedKind, StepDrafts } from './definition.ts'
 // the form holds: what the contract refuses, said under the field before the server says it.
 // Each schema's output is the draft itself: the flow holds what the form holds.
 
-const integrationId = z.string()
+const integrationId = z.string().nullable()
 
 export const stepSchemas = {
   email: zEmailStepInput.pick({ subject: true }).extend({

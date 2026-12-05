@@ -186,7 +186,6 @@ import (
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 // goverter:extend optEmail
-// goverter:extend optEditorDocument
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
@@ -540,6 +539,8 @@ type Converter interface {
 	// goverter:map IntegrationID IntegrationId
 	EmailStepToResource(source automations.EmailView) siteapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
+	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
+	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) siteapi.TelegramStep
 	// goverter:map IntegrationID IntegrationId
 	SmsStepToResource(source automations.SMSView) siteapi.SmsStep
@@ -552,6 +553,8 @@ type Converter interface {
 	WeekdayToResource(source localcalendar.Weekday) siteapi.Weekday
 	ApplyTagStepToResource(source automations.TagView) siteapi.ApplyTagStep
 	RemoveTagStepToResource(source automations.TagView) siteapi.RemoveTagStep
+	// The URL and the signing secret are never read back: they read blank (ADR 0206).
+	// goverter:ignore URL Secret
 	HttpStepToResource(source automations.HTTPView) siteapi.HttpStep
 	EndStepToResource(source automations.EndView) siteapi.EndStep
 	BranchStepToResource(source automations.BranchView) (siteapi.BranchStep, error)
@@ -570,6 +573,8 @@ type Converter interface {
 	SplitStepToResource(source automations.SplitView) (siteapi.SplitStep, error)
 	WaitForEventStepToResource(source automations.WaitForEventView) (siteapi.WaitForEventStep, error)
 	SplitPathToResource(source automations.SplitPathView) (siteapi.SplitPath, error)
+	// goverter:ignore Value
+	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:ignore Value
 	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHttpHeader
 	TelegramButtonToResource(source telegramrender.Button) siteapi.TelegramButton
@@ -1632,10 +1637,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (siteapi.AwaitedEvent, error) {
 	return ev, nil
 }
 
-func optEditorDocument(doc json.RawMessage) siteapi.OptEditorDocument {
-	return convert.OptObject[siteapi.OptEditorDocument](convert.DocObject[siteapi.EditorDocument](doc))
-}
-
 // segmentCondition maps a Segment's Condition into the typed DTO. A stored Condition is checked when it
 // is written, so one that does not decode is a broken row, and it fails the response.
 func segmentCondition(g conditiontree.Segment) (siteapi.SegmentCondition, error) {
@@ -1651,8 +1652,8 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.Automatio
 	case automations.EventTrigger:
 		ev := siteapi.EventTrigger{
 			Kind: siteapi.EventTriggerKindEvent, Action: t.Matcher.Action,
-			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), Cooldown: siteapi.EntryCooldown(narrow.Int32(v.CooldownSeconds)),
-			EnrollmentKey: siteapi.NewOptStringFromPtr(v.EnrollmentKey),
+			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}
 		if t.Matcher.Filter != nil {
 			f, err := convert.Document[siteapi.EventFilter](*t.Matcher.Filter)

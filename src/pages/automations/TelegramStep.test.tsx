@@ -19,14 +19,20 @@ const STEP: AutomationStep = {
   buttons: [],
   linkPreview: true,
   integrationId: testId(31),
+  unsubscribeButton: '',
+  imageUrl: '',
 }
 
-// STEP as a save sends it: its defaults left out.
+// STEP as a save sends it: as it was read.
 const SENT: AutomationStepInput = {
   id: stepId(11),
   type: 'telegram',
   text: 'Hi <b>there</b>',
+  buttons: [],
+  linkPreview: true,
   integrationId: testId(31),
+  unsubscribeButton: '',
+  imageUrl: '',
 }
 
 const INTEGRATIONS = [
@@ -74,6 +80,9 @@ test('a Telegram text over the limit is flagged by the counter', async () => {
       text: 'x'.repeat(4100),
       buttons: [],
       linkPreview: true,
+      integrationId: null,
+      unsubscribeButton: '',
+      imageUrl: '',
     },
   ])
 

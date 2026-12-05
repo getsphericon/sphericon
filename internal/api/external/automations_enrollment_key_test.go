@@ -33,6 +33,6 @@ func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 
 	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600,"enrollmentKey":"order_id"}`, readTrigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, readTrigger)
 	assert.Equal(t, externalapi.NewOptString("B"), b.KeyValue)
 }

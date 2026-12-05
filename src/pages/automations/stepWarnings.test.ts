@@ -13,7 +13,13 @@ import { namedStepWarnings } from './stepWarnings.ts'
 function stepsOf(steps: AutomationStep[]) {
   const flow = flowOf({
     number: 1,
-    trigger: { kind: 'event', action: 'signed_up', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'signed_up',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps },
@@ -30,9 +36,23 @@ function warned(id: number): AutomationStepWarnings {
 const NAMES = { kind: () => 'Send email', fallback: 'Email' }
 
 const STEPS = stepsOf([
-  { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hi</p>' },
+  {
+    id: stepId(11),
+    type: 'email',
+    subject: 'Hi',
+    body: '<p>Hi</p>',
+    integrationId: null,
+    doc: null,
+  },
   { id: stepId(12), type: 'apply_tag', tag: 'vip' },
-  { id: stepId(13), type: 'email', subject: '', body: '<p>Again</p>' },
+  {
+    id: stepId(13),
+    type: 'email',
+    subject: '',
+    body: '<p>Again</p>',
+    integrationId: null,
+    doc: null,
+  },
 ])
 
 test("names each email step's warnings by its kind and subject, in the order of the canvas", () => {

@@ -1218,9 +1218,9 @@ func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) extern
 	externalapiEmailStep.Type = emailStepType(source.Type)
 	externalapiEmailStep.Subject = source.Subject
 	externalapiEmailStep.Body = source.Body
-	externalapiEmailStep.Doc = optEditorDocument(source.Doc)
+	externalapiEmailStep.Doc = editorDocument(source.Doc)
 	externalapiEmailStep.EditorVersion = external.NewOptStringFromPtr(source.EditorVersion)
-	externalapiEmailStep.IntegrationId = optEntityID(source.IntegrationID)
+	externalapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiEmailStep
 }
 func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) external.TemplateResource {
@@ -1520,12 +1520,14 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHttpStep.Type = httpStepType(source.Type)
 	externalapiHttpStep.Name = stepName(source.Name)
 	externalapiHttpStep.Body = source.Body
+	// externalapiHttpStep.URL: ignore
 	if source.Headers != nil {
 		externalapiHttpStep.Headers = make([]external.AutomationHttpHeader, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
 			externalapiHttpStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 		}
 	}
+	// externalapiHttpStep.Secret: ignore
 	externalapiHttpStep.HasSecret = source.HasSecret
 	return externalapiHttpStep
 }
@@ -2564,7 +2566,7 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.S
 	externalapiSmsStep.Type = smsStepType(source.Type)
 	externalapiSmsStep.Text = source.Text
 	externalapiSmsStep.LinkTracking = source.LinkTracking
-	externalapiSmsStep.IntegrationId = optEntityID(source.IntegrationID)
+	externalapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiSmsStep
 }
 func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) external.SmtpConfig {
@@ -2794,8 +2796,12 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 	externalapiTelegramStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
 	externalapiTelegramStep.Type = telegramStepType(source.Type)
 	externalapiTelegramStep.Text = source.Text
-	externalapiTelegramStep.UnsubscribeButton = external.NewOptStringFromPtr(source.UnsubscribeButton)
-	externalapiTelegramStep.ImageUrl = external.NewOptStringFromPtr(source.ImageURL)
+	if source.UnsubscribeButton != nil {
+		externalapiTelegramStep.UnsubscribeButton = *source.UnsubscribeButton
+	}
+	if source.ImageURL != nil {
+		externalapiTelegramStep.ImageUrl = *source.ImageURL
+	}
 	if source.Buttons != nil {
 		externalapiTelegramStep.Buttons = make([]external.TelegramButton, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
@@ -2803,7 +2809,7 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 		}
 	}
 	externalapiTelegramStep.LinkPreview = source.LinkPreview
-	externalapiTelegramStep.IntegrationId = optEntityID(source.IntegrationID)
+	externalapiTelegramStep.IntegrationId = nilEntityID(source.IntegrationID)
 	return externalapiTelegramStep
 }
 func (c *ConverterImpl) TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *external.TemplatesListOK {

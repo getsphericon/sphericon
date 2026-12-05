@@ -31,7 +31,8 @@ const DRAFT = {
     kind: 'event' as const,
     action: 'email.clicked',
     entryPolicy: 'once' as const,
-    cooldown: 3600,
+    cooldownHours: 1,
+    enrollmentKey: '',
   },
   exitEvents: [],
   goalEvent: null,
@@ -206,6 +207,8 @@ function httpServer() {
                 body: step.body,
                 headers: [],
                 hasSecret: Boolean(step.secret) || (known && previous.hasSecret),
+                url: '',
+                secret: '',
               },
             ],
           },
@@ -226,7 +229,16 @@ test('Save leaves a canvas edited meanwhile as edited, and the next Save keeps t
     steps: {
       id: stepId(1),
       steps: [
-        { id: stepId(7), type: 'http', name: 'notify', body: '{}', headers: [], hasSecret: false },
+        {
+          id: stepId(7),
+          type: 'http',
+          name: 'notify',
+          body: '{}',
+          headers: [],
+          hasSecret: false,
+          url: '',
+          secret: '',
+        },
       ],
     },
   })
@@ -257,6 +269,8 @@ test('Save leaves a canvas edited meanwhile as edited, and the next Save keeps t
       body: '{"newer":true}',
       headers: [],
       hasSecret: true,
+      url: '',
+      secret: '',
     },
   ])
 })

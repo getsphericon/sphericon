@@ -386,7 +386,7 @@ func (c *InputsImpl) EmailStepIn(source external.EmailStepInput) automationstep.
 	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
 	automationstepEmail.Subject = source.Subject
 	automationstepEmail.Body = stringIn(source.Body)
-	automationstepEmail.Doc = documentIn(source.Doc)
+	automationstepEmail.Doc = nilDocumentIn(source.Doc)
 	// automationstepEmail.EditorVersion: ignore
 	return automationstepEmail
 }
@@ -978,7 +978,7 @@ func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.Http
 		}
 	}
 	httpspecCall.Body = source.Body
-	httpspecCall.Secret = signingSecretIn(source.Secret)
+	httpspecCall.Secret = stringIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
 }

@@ -66,7 +66,7 @@ const (
 	Contacts                           = "contacts"
 	Content                            = "content"
 	Context                            = "context"
-	Cooldown                           = "cooldown"
+	CooldownHours                      = "cooldownHours"
 	Country                            = "country"
 	CreatedAt                          = "createdAt"
 	Credential                         = "credential"

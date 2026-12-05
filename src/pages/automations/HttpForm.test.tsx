@@ -99,12 +99,12 @@ test('headers are rows: added, edited and removed, at most five', async () => {
     .getByRole('group', { name: 'Header 1' })
     .getByRole('button', { name: 'Remove header' })
     .click()
-  await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name })))
+  await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name, value: '' })))
 })
 
 test('a header of a stored step shows its name and keeps its value when left empty', async () => {
   const { screen } = await renderWithRouter(
-    <StepField data={{ ...NEW, stored: true, headers: [{ name: 'X-Key' }] }} />,
+    <StepField data={{ ...NEW, stored: true, headers: [{ name: 'X-Key', value: '' }] }} />,
     AUTOMATION_EDIT,
   )
 

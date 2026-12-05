@@ -13,7 +13,13 @@ import { flowOf } from './definition.ts'
 function rootOf(steps: AutomationStep[]) {
   const version: AutomationVersion = {
     number: 1,
-    trigger: { kind: 'event', action: 'signed_up', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'signed_up',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps },
@@ -39,7 +45,7 @@ function waitFor(
 }
 
 function email(id: number, body: string): AutomationStep {
-  return { id: stepId(id), type: 'email', subject: 'Thanks', body }
+  return { id: stepId(id), type: 'email', subject: 'Thanks', body, integrationId: null, doc: null }
 }
 
 const TAG: AutomationStep = { id: stepId(90), type: 'apply_tag', tag: 'vip' }
@@ -173,14 +179,25 @@ test('an HTTP step, an SMS and a Telegram message using a name are read too', ()
       body: '{"total": {{ awaited.purchase.properties.total }}}',
       headers: [],
       hasSecret: false,
+      url: '',
+      secret: '',
     },
-    { id: stepId(11), type: 'sms', text: '{{ awaited.purchase.action }}', linkTracking: true },
+    {
+      id: stepId(11),
+      type: 'sms',
+      text: '{{ awaited.purchase.action }}',
+      linkTracking: true,
+      integrationId: null,
+    },
     {
       id: stepId(12),
       type: 'telegram',
       text: '{{ awaited.purchase.action }}',
       buttons: [],
       linkPreview: true,
+      integrationId: null,
+      unsubscribeButton: '',
+      imageUrl: '',
     },
     waitFor(20, 'purchase'),
   ])
@@ -213,7 +230,16 @@ test('a Wait for event on an open or click keeps no Event: none offers its name,
 
 // An HTTP step named `name`, posting body.
 function call(id: number, name: string, body = '{}'): AutomationStep {
-  return { id: stepId(id), type: 'http', name, body, headers: [], hasSecret: false }
+  return {
+    id: stepId(id),
+    type: 'http',
+    name,
+    body,
+    headers: [],
+    hasSecret: false,
+    url: '',
+    secret: '',
+  }
 }
 
 // A Branch path's test of the code the HTTP step `name` kept (ADR 0161).

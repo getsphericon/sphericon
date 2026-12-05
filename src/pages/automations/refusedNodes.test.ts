@@ -23,7 +23,14 @@ const SENT: UpdateAutomationInput = {
     id: stepId(1),
     steps: [
       { id: stepId(11), type: 'wait', seconds: 60 },
-      { id: stepId(12), type: 'email', subject: 'Hi', body: '<h9>Hi</h9>' },
+      {
+        id: stepId(12),
+        type: 'email',
+        subject: 'Hi',
+        body: '<h9>Hi</h9>',
+        integrationId: null,
+        doc: null,
+      },
       {
         id: stepId(22),
         type: 'wait_until',
