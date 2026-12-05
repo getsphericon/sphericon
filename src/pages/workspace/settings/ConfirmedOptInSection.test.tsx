@@ -129,7 +129,7 @@ test('turning confirmed opt-in on asks the person to affirm the list consented',
   expect(sent).toEqual([])
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
-  await expect.poll(() => sent).toEqual([{ revision: 3, enabled: true }])
+  await expect.poll(() => sent).toEqual([{ enabled: true }])
 })
 
 test('a member sees whether confirmed opt-in is on and cannot change it', async () => {

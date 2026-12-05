@@ -125,5 +125,5 @@ test('a reset before 30 days says the period is short, then draws a new group', 
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Reset group' }).click()
 
-  await expect.poll(() => sent).toEqual([{ revision: 6, reset: true }])
+  await expect.poll(() => sent).toEqual([{ reset: true }])
 })

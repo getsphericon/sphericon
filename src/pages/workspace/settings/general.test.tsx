@@ -351,14 +351,13 @@ test('two sections of one Workspace save in turn, and the last write wins', asyn
     handleSiteWorkspacesUpdate(async ({ request }) => {
       const { name } = await request.json()
       return stored.write(
-        undefined,
         () => ({ name }),
         (current) => HttpResponse.json({ workspace: current, warnings: {} }),
       )
     }),
     handleSiteWorkspacesSetTimezone(async ({ request }) => {
       const { timezone } = await request.json()
-      return stored.write(undefined, () => ({ timezone }))
+      return stored.write(() => ({ timezone }))
     }),
   )
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)

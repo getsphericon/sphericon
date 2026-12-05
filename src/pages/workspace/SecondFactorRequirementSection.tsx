@@ -39,11 +39,10 @@ export function SecondFactorRequirementSection({
           label={t(($) => $.secondFactorRequirement.switchLabel)}
           checked={Boolean(requiredAt)}
           disabled={!canChange || requireMutation.isPending || liftMutation.isPending}
-          // Switching it on names the revision the Workspace shows (ADR 0119); lifting it names none.
           onChange={(event) => {
             const path = { workspaceId: workspace.id }
             if (event.currentTarget.checked) {
-              requireMutation.mutate({ path, body: { revision: workspace.revision } })
+              requireMutation.mutate({ path, body: {} })
             } else {
               liftMutation.mutate({ path })
             }

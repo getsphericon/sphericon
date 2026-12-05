@@ -129,7 +129,7 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
   const set = (on: boolean) =>
     mutation.mutate({
       path: { workspaceId: workspace.id },
-      body: { revision: workspace.revision, enabled: on },
+      body: { enabled: on },
     })
 
   return (

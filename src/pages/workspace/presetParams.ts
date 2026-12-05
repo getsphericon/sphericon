@@ -2,7 +2,7 @@ import type { ErrorSchema, RJSFSchema, UiSchema } from '@rjsf/utils'
 import * as z from 'zod'
 
 import type { PresetResource } from '../../generated/site/types.gen.ts'
-import { getFieldErrors } from '../../utils/apiErrors.ts'
+import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
 
 // The Preset params as the form holds them: each param by name.
 export type PresetParams = Record<string, unknown>
@@ -57,7 +57,7 @@ const PARAM_FIELD = 'params.'
 // The server's refusal of the params on the form's fields: a refusal of one param is on its field
 // (params.<name>), one of the params as a whole on the form. None is an empty schema.
 export function serverErrors(error: unknown): ErrorSchema<PresetParams> {
-  const fields = getFieldErrors(error) ?? {}
+  const fields = getProblemFieldErrors(error) ?? {}
   const whole = fields.params
   const out: ErrorSchema<PresetParams> = whole ? { __errors: whole } : {}
   for (const [field, messages] of Object.entries(fields)) {

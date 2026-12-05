@@ -37125,8 +37125,8 @@ func (s *SiteAuditFacets) SetTargetTypes(val []string) {
 type SiteAuditRetention struct {
 	// Entries older than this many days are pruned; null keeps them forever.
 	RetentionDays NilRetentionDays `json:"retentionDays"`
-	// The Workspace's revision (ADR 0119): what a read answers and a change names, the one it was read
-	// with.
+	// The Workspace's revision this answer shows (ADR 0119): a change of the retention may carry it, and
+	// it is ignored (ADR 0205).
 	Revision Revision `json:"revision"`
 }
 

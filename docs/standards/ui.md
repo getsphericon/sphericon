@@ -149,8 +149,7 @@ a Webhook endpoint) takes the typed one.
 
 A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
-(ADR 0206). The validation timing is the library's, and the page writes nothing for it. No form
-is left on `@mantine/form` (`useSchemaForm`), and a new form is never one.
+(ADR 0206). The validation timing is the library's, and the page writes nothing for it.
 
 - A field is not validated when the page opens. The form's schema runs on every change, and a field
   shows its error once it is touched or a submit was tried (the bound fields of

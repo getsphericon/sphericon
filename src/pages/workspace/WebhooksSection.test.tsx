@@ -159,7 +159,7 @@ test('toggles an endpoint off', async () => {
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Disable' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, enabled: false }])
+  await expect.poll(() => bodies).toEqual([{ enabled: false }])
 })
 
 test('regenerates the secret after confirmation', async () => {

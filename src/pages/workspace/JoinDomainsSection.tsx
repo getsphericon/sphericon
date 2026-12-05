@@ -153,8 +153,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
   const joinQuery = useQuery(siteDomainJoinGetOptions({ path: { workspaceId } }))
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
 
-  // The switch is made on the revision it shows (ADR 0119): a refusal says why, and the QueryClient
-  // reads it again.
+  // The switch writes what it is turned to, and the last write wins (ADR 0205).
   const joinMutation = useResourceMutation({
     mutation: siteDomainJoinSetMutation(),
     successMessage: t(($) => $.joinDomains.switchSaved),
@@ -194,7 +193,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
             if (joinQuery.data) {
               joinMutation.mutate({
                 path: { workspaceId },
-                body: { revision: joinQuery.data.revision, enabled: event.currentTarget.checked },
+                body: { enabled: event.currentTarget.checked },
               })
             }
           }}

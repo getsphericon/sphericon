@@ -146,11 +146,8 @@ function ControlGroupSettings({
     successMessage: t(($) => $.settings.controlGroup.saved),
     errorTitle: t(($) => $.settings.controlGroup.errorTitle),
   })
-  const change = (body: Omit<SiteUpdateControlGroupInput, 'revision'>) =>
-    mutation.mutate({
-      path: { workspaceId: workspace.id },
-      body: { revision: group.revision, ...body },
-    })
+  const change = (body: SiteUpdateControlGroupInput) =>
+    mutation.mutate({ path: { workspaceId: workspace.id }, body })
   const short = group.startedAt !== null && -minutesUntil(group.startedAt) < advisedPeriodMinutes
   const newPeriod = short
     ? t(($) => $.settings.controlGroup.newPeriodShort)

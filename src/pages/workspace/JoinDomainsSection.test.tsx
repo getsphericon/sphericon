@@ -126,5 +126,5 @@ test('switches domain join on', async () => {
 
   await screen.getByRole('switch').click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, enabled: true }])
+  await expect.poll(() => bodies).toEqual([{ enabled: true }])
 })

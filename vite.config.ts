@@ -92,7 +92,6 @@ export default defineConfig({
       '@dagrejs/dagre',
       '@mantine/charts',
       '@mantine/core',
-      '@mantine/form',
       '@mantine/hooks',
       '@mantine/modals',
       '@mantine/notifications',
@@ -113,6 +112,7 @@ export default defineConfig({
       'dayjs/plugin/customParseFormat.js',
       'dayjs/plugin/localizedFormat.js',
       'es-toolkit',
+      'es-toolkit/compat',
       'libphonenumber-js/min',
       // The dayjs locale data the date inputs load for a Regional format, each a dynamic import
       // (src/utils/dayjsLocale.ts): optimized up front, or the first use reloads the page.
