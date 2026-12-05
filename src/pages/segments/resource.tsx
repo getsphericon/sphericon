@@ -2,7 +2,6 @@ import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
-import { useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
@@ -60,7 +59,7 @@ export function SegmentCreatePage() {
       <PageHeader title={t(($) => $.segments.createTitle)} />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <SegmentFields form={form} loads={0} />
+          <SegmentFields form={form} />
           <SegmentButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>
@@ -110,18 +109,12 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     validators: { onChange: segmentSchema },
     onSubmit: ({ value }) => save(value),
   })
-  // How many times a Save's answer reset the form: the Condition builder starts again from it
-  // (SegmentFields).
-  const [loads, reloaded] = useReducer((count: number) => count + 1, 0)
   const mutation = useResourceMutation({
     mutation: siteSegmentsUpdateMutation(),
     successMessage: t(($) => $.notifications.segmentUpdated),
     errorTitle: t(($) => $.alerts.segmentSaveErrorTitle),
     form: { showFieldErrors: (error) => showFieldErrors(form, error) },
-    onDone: (updated) => {
-      form.reset(updated)
-      reloaded()
-    },
+    onDone: (updated) => form.reset(updated),
   })
   function save(value: SegmentValues) {
     mutation.mutate({ path, body: value })
@@ -135,7 +128,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
       </PageHeader>
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <SegmentFields form={form} loads={loads} />
+          <SegmentFields form={form} />
           <SegmentButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>

@@ -57,8 +57,6 @@ import {
   zAttributeTestInput,
   zBirthdayTestInput,
   zBranchConditionInput,
-  zCreateRuleInput,
-  zCreateSegmentInput,
   zCustomFieldTestInput,
   zEngagementTrackingTestInput,
   zEventFilterInput,
@@ -222,16 +220,18 @@ const presetBounds = new Map<string, Pick<EventLeaf, 'operator' | 'times'>>([
   [eventPresets.notPerformed, { operator: EventCountOperator.AT_MOST, times: 0 }],
 ])
 
+// A Condition as the builder hands it out, complete or still being typed.
+export const zConditionDraft = z.custom<ConditionDraft>(
+  (value) => typeof value === 'object' && value !== null && 'entries' in value,
+)
+
 // The builder rule's value of an event field: the count and the window, each blank until it is
 // typed, and the filter of the Events it counts (ADR 0153) as its own builder leaves it, complete or
 // still being typed. A value that does not fit is read as none of them.
-const zFilterDraft = z.custom<ConditionDraft>(
-  (value) => typeof value === 'object' && value !== null && 'entries' in value,
-)
 const zEventCount = zEventLeaf
   .pick({ times: true, withinDays: true })
   .partial()
-  .extend({ filter: zFilterDraft.optional() })
+  .extend({ filter: zConditionDraft.optional() })
 type EventCount = z.infer<typeof zEventCount>
 
 export function eventCount(value: unknown): EventCount {
@@ -270,7 +270,7 @@ export function reachesPastKept(count: {
 
 // testsNothing tells a filter that holds no test, which is no filter: an empty group that is not
 // negated holds for every Event.
-function testsNothing(filter: AnyCondition | ConditionDraft): boolean {
+export function testsNothing(filter: AnyCondition | ConditionDraft): boolean {
   return filter.entries.length === 0 && filter.not !== true
 }
 
@@ -281,7 +281,10 @@ export function isCountOperator(operator: string): boolean {
   return eventOperatorByName.has(operator)
 }
 
-function presetOf(leaf: EventLeaf): string | undefined {
+// An event leaf as read or as a draft holds it: its count is blank while it is typed.
+type EventCountLeaf = EventLeaf | Extract<NodeDraft, { kind: 'event' }>
+
+function presetOf(leaf: EventCountLeaf): string | undefined {
   const preset = [...presetBounds].find(
     ([, bound]) => bound.operator === leaf.operator && bound.times === leaf.times,
   )
@@ -290,7 +293,7 @@ function presetOf(leaf: EventLeaf): string | undefined {
 
 // A loaded leaf that is a preset's count shows as the preset, whose value is the window and the
 // filter alone.
-function toEventRule(leaf: EventLeaf): RuleType {
+function toEventRule(leaf: EventCountLeaf): Omit<RuleType, 'id'> {
   const preset = presetOf(leaf)
   return {
     field: eventFieldId(leaf.action),
@@ -393,9 +396,10 @@ function momentOfSide(operator: MomentOperator, value: unknown, timeZone?: strin
   return startOfDay(from, timeZone)
 }
 
-// The day a loaded moment test shows: the one `at` starts for before, the one it ends for after.
-function dayOfSide(test: MomentTestInput, timeZone?: string): string {
-  const at = Date.parse(test.at)
+// The day a loaded moment test shows: the one `at` starts for before, the one it ends for after;
+// none while it is blank.
+function dayOfSide(test: Blank<MomentTestInput, 'at'>, timeZone?: string): string {
+  const at = test.at === undefined ? Number.NaN : Date.parse(test.at)
   if (Number.isNaN(at)) {
     return ''
   }
@@ -407,8 +411,11 @@ function dayOfSide(test: MomentTestInput, timeZone?: string): string {
 // once after the switch: tsc refuses the read of the result while a case is missing, so a kind
 // added to the contract and not here fails to compile, and no arm is left that nothing reaches.
 
-// The builder rule's operator and value of a test.
-function testRule(test: AnyTest, timeZone?: string): Pick<RuleType, 'operator' | 'value'> {
+// The builder rule's operator and value of a test, read or still being typed.
+function testRule(
+  test: AnyTest | TestDraft,
+  timeZone?: string,
+): Pick<RuleType, 'operator' | 'value'> {
   let rule: Pick<RuleType, 'operator' | 'value'>
   switch (test.kind) {
     case 'text':
@@ -430,11 +437,15 @@ function testRule(test: AnyTest, timeZone?: string): Pick<RuleType, 'operator' |
   return rule
 }
 
+// A node of a Condition the builder loads: read, sent, or a draft it handed out.
+type AnyNode = BranchConditionNode | EventFilterNode | NodeDraft
+
 function toRule(
-  node: Exclude<BranchConditionNode | EventFilterNode, { kind: 'group' }>,
+  node: Exclude<AnyNode, { kind: 'group' }>,
+  id: string,
   timeZone?: string,
 ): RuleType {
-  let rule: RuleType
+  let rule: Omit<RuleType, 'id'>
   switch (node.kind) {
     case 'attribute':
       rule = { field: node.attribute, ...testRule(node.test, timeZone) }
@@ -465,7 +476,7 @@ function toRule(
       rule = {
         field: propertyFieldOf('of' in node ? node.of : undefined),
         operator,
-        value: propertyValueOf(node.key, value),
+        value: propertyValueOf(node.key ?? '', value),
       }
       break
     }
@@ -476,20 +487,29 @@ function toRule(
       rule = { field: stepMessageFieldId(node.step), operator: node.engagement, value: '' }
       break
   }
-  return rule
+  return { id, ...rule }
 }
 
 // react-querybuilder edits a plain {combinator, rules} tree of field, operator and value; the API's
-// tree is typed by leaf and by test. toQuery loads a Condition into the builder once; the builder
-// keeps its own state from then on, and toDraft reads it back. timeZone is the User time zone the
-// days of before and after are read in (ADR 0068), undefined for the browser's.
-export function toQuery(condition: AnyCondition, timeZone?: string): RuleGroupType {
-  const entries: readonly (BranchConditionNode | EventFilterNode)[] = condition.entries
+// tree is typed by leaf and by test. toQuery loads a Condition into the builder, and toDraft reads
+// the builder's tree back. timeZone is the User time zone the days of before and after are read in
+// (ADR 0068), undefined for the browser's. Each rule and group is named by its place ("root.1.0"):
+// react-querybuilder keys its rows by id and gives a row with none a random one on each render, so a
+// Condition loaded twice keeps its rows, and the inputs in them.
+export function toQuery(
+  condition: AnyCondition | ConditionDraft,
+  timeZone?: string,
+  id = 'root',
+): RuleGroupType {
+  const entries: readonly AnyNode[] = condition.entries
   return {
+    id,
     combinator: condition.combinator,
     ...(condition.not === undefined ? {} : { not: condition.not }),
-    rules: entries.map((node) =>
-      node.kind === 'group' ? toQuery(node, timeZone) : toRule(node, timeZone),
+    rules: entries.map((node, at) =>
+      node.kind === 'group'
+        ? toQuery(node, timeZone, `${id}.${at}`)
+        : toRule(node, `${id}.${at}`, timeZone),
     ),
   }
 }
@@ -755,16 +775,6 @@ const conditionSchemas: { [P in ConditionPlace]: z.ZodType<PlaceConditions[P]> }
   branch: zBranchConditionInput,
   waitForEvent: zWaitForEventConditionInput,
   eventFilter: zEventFilterInput,
-}
-
-// The create input of a Segment and of a Rule, with the place's typed Condition schema: the
-// generated input schema reaches its Condition through a lazy schema typed any (the zod generator
-// types a reference to a schema it has not emitted yet so, and has no setting that changes it at
-// @hey-api/openapi-ts next-20260930, the newest), so a form takes its schema from here. This is the
-// one place that works around it.
-export const placeInputSchemas = {
-  segment: zCreateSegmentInput.extend({ condition: conditionSchemas.segment }),
-  rule: zCreateRuleInput.extend({ condition: conditionSchemas.rule }),
 }
 
 // toCondition is the draft as the place's Condition, or undefined while a count, a number, a day,

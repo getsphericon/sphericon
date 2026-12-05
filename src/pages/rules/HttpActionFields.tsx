@@ -4,9 +4,9 @@ import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { withForm } from '../../forms/useAppForm.ts'
-import { zSiteRuleActionFields } from '../../generated/site/zod.gen.ts'
+import { zSiteRuleActionFields, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { maxItemsOf } from '../../utils/bounds.ts'
-import { blankRule, ruleUpdate } from './ruleValues.ts'
+import { blankRule } from './ruleValues.ts'
 
 // The most request headers an http Action carries, as the contract declares it.
 const HEADERS_LIMIT = maxItemsOf(zSiteRuleActionFields.shape.headers.unwrap())
@@ -19,7 +19,7 @@ const firstAction: { index: number } = { index: 0 }
 // it leaves blank. A header's value is a secret (an API key, a bearer token), so it is masked.
 export const HttpActionFields = withForm({
   defaultValues: blankRule,
-  validators: { onChange: ruleUpdate },
+  validators: { onChange: zSiteUpdateRuleInput },
   props: firstAction,
   render: function Render({ form, index }) {
     const { t } = useTranslation()

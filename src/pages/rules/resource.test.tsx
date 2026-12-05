@@ -352,7 +352,16 @@ test('the editor edits the draft of a live rule, and Publish waits for unsaved c
 test('after a revert the editor shows the live version', async () => {
   const reverted: string[] = []
   const afterRevert = ruleRead({ ...EDITED, draft: null })
-  let stored = EDITED
+  // The draft also tests the email, which the live version does not.
+  let stored = ruleRead({
+    ...EDITED,
+    draft: {
+      number: 2,
+      condition: CONDITION,
+      triggerEvents: ['signed_up'],
+      actions: [ruleAction({ type: 'apply_tag', tag: 'drafted' })],
+    },
+  })
   serveCatalogue()
   worker.use(
     handleSiteRulesGet(() => HttpResponse.json(stored)),
@@ -365,10 +374,12 @@ test('after a revert the editor shows the live version', async () => {
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('drafted')
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@x')
   await screen.getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([testId(7)])
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('live')
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).not.toBeInTheDocument()
 })
 
 test('a background refetch preserves unfinished structured edits and their dirty state', async () => {

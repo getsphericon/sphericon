@@ -11,7 +11,6 @@ import {
   eventCountOf,
   isCountOperator,
   reachesPastKept,
-  toCondition,
 } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
@@ -102,7 +101,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
               workspaceId={filterEditing.workspaceId}
               label={t(($) => $.segments.eventFilterTitle)}
               action={action}
-              initialValue={toCondition(count.filter ?? emptyGroup, 'eventFilter') ?? emptyGroup}
+              value={count.filter ?? emptyGroup}
               onChange={(filter) => change(count.times, count.withinDays, filter)}
             />
             <Group justify="flex-end">

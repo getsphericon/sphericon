@@ -1,4 +1,5 @@
 import { HttpResponse } from 'msw'
+import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -28,23 +29,37 @@ import { ConditionBuilder } from './ConditionBuilder.tsx'
 // The Custom fields of each type, with what the server lists for the type.
 type Props = ComponentProps<typeof ConditionBuilder>
 
+// The builder in the place given, holding its value as a form's field does: each edit is the value
+// it shows next.
+function Held({
+  start,
+  place,
+  onChange,
+}: { start: Props['value'] } & Pick<Props, 'place' | 'onChange'>) {
+  const [value, setValue] = useState(start)
+  return (
+    <ConditionBuilder
+      workspaceId="101"
+      label="Condition"
+      place={place}
+      value={value}
+      onChange={(draft) => {
+        setValue(draft)
+        onChange(draft)
+      }}
+    />
+  )
+}
+
 // The builder of a Segment's Condition (or of the place given) in the Workspace 101.
 async function renderBuilder(
-  initialValue: Props['initialValue'],
+  value: Props['value'],
   {
     place = 'segment',
     onChange = vi.fn<() => void>(),
   }: Partial<Pick<Props, 'place' | 'onChange'>> = {},
 ) {
-  return renderWithRouter(
-    <ConditionBuilder
-      workspaceId="101"
-      label="Condition"
-      place={place}
-      initialValue={initialValue}
-      onChange={onChange}
-    />,
-  )
+  return renderWithRouter(<Held start={value} place={place} onChange={onChange} />)
 }
 
 function serve() {
@@ -463,4 +478,39 @@ test("a Branch path's event test opens its filter's builder as a Segment's does"
 
   const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' })
   await expect.element(sender).toHaveValue('Last month (archived)')
+})
+
+// The filter's builder is a field of its event test: what is typed in it stays with the test, a
+// rule still being typed included, and shows when the filter is opened again.
+test("an event test's filter keeps what was typed in it when it is opened again", async () => {
+  serve()
+  worker.use(handleSiteEventsPropertyKeys({ body: { keys: [] } }))
+  const onChange = vi.fn<(draft: ConditionDraft) => void>()
+  const { screen } = await renderBuilder(counted, { onChange })
+
+  await screen.getByRole('button', { name: 'Filter' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('dialog').getByLabelText('Event property name').fill('coupon')
+  await screen.getByRole('button', { name: 'Done' }).click()
+  await screen.getByRole('button', { name: 'Filter (1 test)' }).click()
+
+  await expect
+    .element(screen.getByRole('dialog').getByLabelText('Event property name'))
+    .toHaveValue('coupon')
+  expect(onChange.mock.lastCall?.[0].entries).toEqual([
+    {
+      kind: 'event',
+      action: 'purchase',
+      operator: 'atLeast',
+      times: 2,
+      withinDays: 7,
+      filter: {
+        kind: 'group',
+        combinator: 'and',
+        entries: [
+          { kind: 'property', key: 'coupon', test: { kind: 'text', operator: 'eq', value: '' } },
+        ],
+      },
+    },
+  ])
 })

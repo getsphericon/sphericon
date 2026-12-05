@@ -4,14 +4,14 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
-import { awaitedFieldId, emptyGroup, httpFieldId } from '../../components/conditions/condition.ts'
+import { awaitedFieldId, httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'
-import { branchConditionOf, filterText } from './definition.ts'
+import { draftOf, filterText } from './definition.ts'
 import type { BranchStep, FlowPath, ListedFork, SplitStep } from './definition.ts'
 import type { PathPatch } from './flowEdits.ts'
 import { canAddPath, canRemovePath, forkError, forkSchemas, weightSum } from './forkRules.ts'
@@ -185,7 +185,7 @@ export function BranchForm({
                   label={t(($) => $.automations.pathConditionLabel)}
                   place="branch"
                   extraFields={extraFields}
-                  initialValue={branchConditionOf(path.conditionText) ?? emptyGroup}
+                  value={draftOf(path.conditionText)}
                   onChange={(draft) => form.setFieldValue(field, filterText(draft))}
                 />
               </Box>

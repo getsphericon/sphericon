@@ -24,9 +24,11 @@ import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspace
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { readAgain } from '../../test/queryClients.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
+import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentCreatePage, SegmentEditPage } from './resource.tsx'
@@ -41,6 +43,21 @@ const RULE: SegmentCondition = {
       test: { kind: 'text', operator: 'contains', value: '@x' },
     },
   ],
+}
+
+// A Condition of one test: the email contains the text.
+function containing(value: string): SegmentCondition {
+  return {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      {
+        kind: 'attribute',
+        attribute: 'email',
+        test: { kind: 'text', operator: 'contains', value },
+      },
+    ],
+  }
 }
 
 const CREATE_ROUTE = routeMount(segmentsCreateRoute, { workspaceId: '101' })
@@ -173,40 +190,40 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
-test('a successful save reloads the Condition editor from the saved definition', async () => {
+// The builder shows the form's Condition: the one the server answered a Save with, and, while the
+// form is untouched, a newer one read again after another window saved it.
+test('the builder shows the Condition a Save was answered with, and one read again while the form is untouched', async () => {
+  const stored = revisioned({
+    archivedAt: null,
+    id: testId(7),
+    name: 'Mail users',
+    condition: RULE,
+    authors: [],
+    revision: 1,
+    ...TIMESTAMPS,
+  })
   serveCatalogue()
   worker.use(
-    handleSiteSegmentsGet({
-      body: {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Mail users',
-        condition: RULE,
-        authors: [],
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
-    handleSiteSegmentsUpdate({
-      body: {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Everyone',
-        condition: EMPTY_CONDITION,
-        authors: [],
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
+    handleSiteSegmentsGet(() => HttpResponse.json(stored.current)),
+    // The server answers what it stored, which is not the Condition sent: another test of the email.
+    handleSiteSegmentsUpdate(() =>
+      stored.write(undefined, () => ({ name: 'Mailers', condition: containing('@saved') })),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@x')
-  await screen.getByLabelText('Name', { exact: false }).fill('Everyone')
+  await screen.getByLabelText('Name', { exact: false }).fill('Mailers')
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
-  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@saved')
+
+  // Another window saves another Condition; the page reads the Segment again when it is back.
+  stored.changeElsewhere({ condition: containing('@elsewhere') })
+  await readAgain()
+
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@elsewhere')
 })
 
 test('an unfinished Condition is refused, then saves its completed structured edit', async () => {

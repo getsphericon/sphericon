@@ -79,8 +79,8 @@ function EndingEditor({
 }
 
 // A list of Event matchers (ADR 0133), each its action and its filter, with a button that adds one:
-// the exit events of the Trigger, or the Events a Wait for event awaits. A filter left half-typed is
-// dropped when the panel opens again, and one still being typed is refused at the Save.
+// the exit events of the Trigger, or the Events a Wait for event awaits. A filter left half-typed
+// shows as it was left when the panel opens again, and is refused at the Save until it is complete.
 export function MatcherListControl({
   label,
   itemLabel,

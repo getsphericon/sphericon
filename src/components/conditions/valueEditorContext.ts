@@ -12,7 +12,7 @@ export interface EventFilterEditorProps {
   // The builder's name to assistive technology (ConditionBuilder's label).
   label: string
   action: string
-  initialValue: AnyCondition
+  value: AnyCondition | ConditionDraft
   onChange: (filter: ConditionDraft) => void
 }
 

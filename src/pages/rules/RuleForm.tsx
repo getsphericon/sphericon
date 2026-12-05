@@ -4,27 +4,20 @@ import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { emptyGroup } from '../../components/conditions/condition.ts'
-import type { AnyCondition } from '../../components/conditions/condition.ts'
-import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
+import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
 import {
   siteAutomationsListOptions,
   siteEventsActionsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
+import { zSiteAutomationsListQuery, zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { ruleActionKinds, takesAutomation, takesCall, takesTag } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
-import { blankRule, newAction, ruleUpdate } from './ruleValues.ts'
-
-// The Condition the builder starts from: the read Rule's, or a new Rule's empty group. The builder
-// keeps its own state from then on (ConditionBuilder), so a page that replaces the form's Condition
-// (a Revert) mounts these fields again.
-const startsEmpty: { startCondition: AnyCondition } = { startCondition: emptyGroup }
+import { blankRule, newAction } from './ruleValues.ts'
 
 // The fields of a Rule, which its create page and its edit page both render in a form of their
 // own: its name, its Trigger events, its Condition and its Actions. Each Action holds the fields of
@@ -32,9 +25,8 @@ const startsEmpty: { startCondition: AnyCondition } = { startCondition: emptyGro
 // (ADR 0206).
 export const RuleFields = withForm({
   defaultValues: blankRule,
-  validators: { onChange: ruleUpdate },
-  props: startsEmpty,
-  render: function Render({ form, startCondition }) {
+  validators: { onChange: zSiteUpdateRuleInput },
+  render: function Render({ form }) {
     const { t } = useTranslation()
     const actionFilter = useEventActionFilter()
     const { workspaceId } = workspaceRoute.useParams()
@@ -76,17 +68,15 @@ export const RuleFields = withForm({
           label={t(($) => $.rules.conditionLabel)}
           description={t(($) => $.rules.conditionHint)}
         >
-          <form.Field name="condition">
-            {(field) => (
-              <ConditionBuilder
+          <form.AppField name="condition">
+            {() => (
+              <ConditionField
                 workspaceId={workspaceId}
                 label={t(($) => $.rules.conditionLabel)}
                 place="rule"
-                initialValue={startCondition}
-                onChange={(next) => field.handleChange(next)}
               />
             )}
-          </form.Field>
+          </form.AppField>
         </Input.Wrapper>
         <Input.Wrapper
           label={t(($) => $.rules.actionsLabel)}
