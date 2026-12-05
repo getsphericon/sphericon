@@ -812,6 +812,42 @@ test("the server's refusal of the params as a whole shows in their form", async 
     .toBeVisible()
 })
 
+test('a refusal of the params goes once they change, or the Preset does', async () => {
+  worker.use(
+    ...list([smtp]),
+    handleSitePresetsList({ body: PRESETS }),
+    handleSiteIntegrationsUpdate(() =>
+      problem(422, {
+        errors: {
+          params: ['the params do not match the Preset'],
+          'params.user': ['the user name is taken'],
+        },
+      }),
+    ),
+  )
+  const screen = await render()
+  await openInbound(screen)
+  await choosePreset(screen, 'postmark')
+  await screen.getByLabelText(/^Basic auth user name/).fill('hooks')
+  await screen.getByLabelText(/^Basic auth password/).fill('pw')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  const whole = screen.getByRole('dialog').getByText('the params do not match the Preset')
+  await expect.element(whole).toBeVisible()
+
+  await screen.getByLabelText(/^Basic auth user name/).fill('relay')
+
+  await expect.element(whole).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByLabelText(/^Basic auth user name/))
+    .not.toHaveAccessibleDescription(/the user name is taken/)
+
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.element(whole).toBeVisible()
+  await choosePreset(screen, 'generic')
+
+  await expect.element(whole).not.toBeInTheDocument()
+})
+
 test('a saved secret shows blank, a blank keeps it and a new value starts a rotation', async () => {
   const stored = { ...withPreset, secretsRetiring: [] }
   const bodies: unknown[] = []
