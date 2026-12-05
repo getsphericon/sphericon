@@ -24,8 +24,9 @@ type WindowInput struct {
 	Condition     conditiontree.Segment
 	Channel       channels.Channel
 	IntegrationID *int64
-	// At is the moment; the zero time is now.
-	At time.Time
+	// ScheduledAt is the moment as the console's Schedule names it, a local date and time on the
+	// Workspace's clock (ADR 0206); empty for now.
+	ScheduledAt string
 }
 
 // OutsideWindow is the share of an audience the Sending window would hold at a moment (ADR 0134).
@@ -44,6 +45,13 @@ type OutsideWindow struct {
 // not held, so it counts in neither. A Channel no window holds (email, Telegram) holds none. A
 // Condition that does not compile is ErrAudienceUncountable.
 func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInput) (OutsideWindow, error) {
+	at := m.out.Now()
+	if in.ScheduledAt != "" {
+		var err error
+		if at, err = onWorkspaceClock(ctx, s, in.ScheduledAt); err != nil {
+			return OutsideWindow{}, err
+		}
+	}
 	var out OutsideWindow
 	if !workspaces.HasSendingWindow(in.Channel) {
 		return out, nil
@@ -58,10 +66,6 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	rule, err := m.windows.Rule(ctx, s, in.Channel)
 	if err != nil {
 		return OutsideWindow{}, err
-	}
-	at := in.At
-	if at.IsZero() {
-		at = m.out.Now()
 	}
 	var after int64
 	for {
