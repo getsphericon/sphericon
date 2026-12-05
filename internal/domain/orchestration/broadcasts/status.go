@@ -55,33 +55,37 @@ func table(b *ent.Broadcast, c change, storage lifecycle.Storage[broadcast.Statu
 	refuse := lifecycle.Refusing(m)
 	archived := refuse.Unless(b.ArchivedAt != nil, ErrArchived)
 	stale := refuse.Unless(c.revision != nil && *c.revision != b.Revision, ErrRevisionChanged)
+	notSendable := refuse.Refuse(ErrNotSendable)
+	notScheduled := refuse.Refuse(ErrNotScheduled)
+	notSending := refuse.Refuse(ErrNotSending)
 	m.Configure(broadcast.StatusDraft).
 		Permit(triggerSchedule, broadcast.StatusScheduled, archived, stale).
 		Permit(triggerSend, broadcast.StatusSending, archived, stale).
 		Permit(triggerPlan, broadcast.StatusSending).
-		Ignore(triggerUnschedule, refuse.Refuse(ErrNotScheduled)).
-		Ignore(triggerCancel, refuse.Refuse(ErrNotSending))
+		Ignore(triggerUnschedule, notScheduled).
+		Ignore(triggerCancel, notSending)
 	m.Configure(broadcast.StatusScheduled).
 		PermitReentry(triggerSchedule, archived, stale).
-		Permit(triggerUnschedule, broadcast.StatusDraft).
 		Permit(triggerSend, broadcast.StatusSending, archived, stale).
+		Permit(triggerUnschedule, broadcast.StatusDraft).
 		Permit(triggerPlan, broadcast.StatusSending).
 		Permit(triggerResume, broadcast.StatusSending).
-		Ignore(triggerCancel, refuse.Refuse(ErrNotSending))
+		Ignore(triggerCancel, notSending)
 	m.Configure(broadcast.StatusSending).
+		Ignore(triggerSchedule, archived, notSendable).
+		Ignore(triggerSend, archived, notSendable).
+		Ignore(triggerUnschedule, notScheduled).
 		PermitReentry(triggerPlan).
 		PermitReentry(triggerResume).
 		Permit(triggerFinalize, broadcast.StatusSent).
 		Permit(triggerFail, broadcast.StatusFailed).
 		Permit(triggerCancel, broadcast.StatusCancelled)
-	for _, past := range []broadcast.Status{broadcast.StatusSending, broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled} {
-		m.Configure(past).
-			Ignore(triggerSchedule, archived, refuse.Refuse(ErrNotSendable)).
-			Ignore(triggerSend, archived, refuse.Refuse(ErrNotSendable)).
-			Ignore(triggerUnschedule, refuse.Refuse(ErrNotScheduled))
-	}
 	for _, ended := range []broadcast.Status{broadcast.StatusSent, broadcast.StatusFailed, broadcast.StatusCancelled} {
-		m.Configure(ended).Ignore(triggerCancel, refuse.Refuse(ErrNotSending))
+		m.Configure(ended).
+			Ignore(triggerSchedule, archived, notSendable).
+			Ignore(triggerSend, archived, notSendable).
+			Ignore(triggerUnschedule, notScheduled).
+			Ignore(triggerCancel, notSending)
 	}
 	return m
 }
@@ -118,9 +122,16 @@ func copyCondition(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, from, t
 // lifecycle.ErrInvalidTransition); any other unpermitted move, or one that lost the race, is a bare
 // lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound.
 func fire(ctx context.Context, s *ent.Scoped, id int64, c change, at time.Time, set update) error {
-	b, err := load(ctx, s, id)
+	q := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id))
+	if c.revision != nil {
+		// A claim holds the row from its read to its write: an edit waits for it, so the revision
+		// the table decides on is the one the write is fenced on, and a stale claim is named
+		// (ErrRevisionChanged), never lost as a race.
+		q = q.ForUpdate()
+	}
+	b, err := q.Only(ctx)
 	if err != nil {
-		return err
+		return db.NotFoundAs(err, ErrNotFound)
 	}
 	return table(b, c, lifecycle.Storage[broadcast.Status]{
 		Write: func(ctx context.Context, from, to broadcast.Status) (bool, error) {

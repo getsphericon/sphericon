@@ -271,7 +271,8 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 // 0132): its next review starts from who writes after it; a claim by a User in their session also
 // makes the hosts its messages reach known. check, when given, may refuse the claimed
 // Broadcast after the move, which rolls the move back. An archived Broadcast is read-only and is
-// ErrArchived, and one that moved past revision is ErrRevisionChanged (ADR 0119). A claimed
+// ErrArchived, one past draft and scheduled ErrNotSendable, and one that moved past revision
+// ErrRevisionChanged (ADR 0119). A claimed
 // Broadcast is Live use, so the claim
 // holds the Workspace's lock (ADR 0099): a removal that checks for Live use waits for it, or it for
 // the removal, and the one that waits reads what the other committed.
@@ -318,13 +319,13 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 // (ADR 0109) and still at revision (ADR 0119): the table names each refusal (ErrArchived,
 // ErrNotSendable, ErrRevisionChanged, in that order), and the write fences both again.
 func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision int64, t trigger, set update) error {
-	unarchived := func(u *ent.BroadcastScopedUpdate) {
+	fenced := func(u *ent.BroadcastScopedUpdate) {
 		u.Where(broadcast.ArchivedAtIsNil(), broadcast.Revision(revision))
 		if set != nil {
 			set(u)
 		}
 	}
-	return fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.out.Now(), unarchived)
+	return fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.out.Now(), fenced)
 }
 
 // --- Authoring (ADR 0016): drafts, Segment, report ---

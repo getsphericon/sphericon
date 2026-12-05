@@ -158,6 +158,10 @@ func TestTheTableNamesWhyAStatusRefusesAMove(t *testing.T) {
 		_, err := m.Send(t.Context(), acme, id, revision)
 		return err
 	}
+	schedule := func(id, revision int64) error {
+		_, err := m.Schedule(t.Context(), acme, id, broadcasts.ScheduleInput{Revision: revision, ScheduledAt: time.Now().Add(time.Hour)})
+		return err
+	}
 	unschedule := func(id int64) error {
 		_, err := m.Unschedule(t.Context(), acme, id)
 		return err
@@ -166,11 +170,15 @@ func TestTheTableNamesWhyAStatusRefusesAMove(t *testing.T) {
 
 	for _, id := range past {
 		require.ErrorIs(t, send(id, revision(id)+1), broadcasts.ErrNotSendable, "broadcast %d", id)
+		require.ErrorIs(t, schedule(id, revision(id)+1), broadcasts.ErrNotSendable, "broadcast %d", id)
 		require.ErrorIs(t, unschedule(id), broadcasts.ErrNotScheduled, "broadcast %d", id)
 	}
 	require.ErrorIs(t, send(fixtures.BroadcastArchivedID, revision(fixtures.BroadcastArchivedID)), broadcasts.ErrArchived)
+	require.ErrorIs(t, schedule(fixtures.BroadcastArchivedID, revision(fixtures.BroadcastArchivedID)), broadcasts.ErrArchived)
 	require.ErrorIs(t, send(fixtures.BroadcastDraftID, revision(fixtures.BroadcastDraftID)+1), broadcasts.ErrRevisionChanged)
+	require.ErrorIs(t, schedule(fixtures.BroadcastScheduledID, revision(fixtures.BroadcastScheduledID)+1), broadcasts.ErrRevisionChanged)
 	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Status)
+	assert.Equal(t, broadcast.StatusScheduled, env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastScheduledID).Status)
 }
 
 func TestUnscheduleReturnsAScheduledBroadcastToDraft(t *testing.T) {

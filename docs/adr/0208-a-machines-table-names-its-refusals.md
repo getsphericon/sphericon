@@ -55,6 +55,8 @@ table is the only map of the lifecycle.
   the write: a lock-held check of the definition, or a merge. A module that runs such work fires
   the table first over a write that stores nothing. That dry run names the refusal, or reports
   that the move writes nothing. `CanFireCtx` cannot tell an `Ignore` from a move.
+- **The dry run is one kernel helper.** `lifecycle.Decide` fires a table over a write that stores
+  nothing. It names the refusal, or reports whether the move writes, which `CanFireCtx` cannot.
 - **An editor's stale revision is a refusal of the table.** The compare-and-swap fences the
   revision anyway; the guard names that refusal (ADR 0119) before the write is tried.
 - **A state refusal is a 409** (`validation.Conflict`), per rule 15. A refusal of the input alone
@@ -102,7 +104,8 @@ table is the only map of the lifecycle.
       among them is a bare 409.
     - The plan decides by a dry run instead of `CanFireCtx`.
     - "Not sendable" and "not scheduled" answer 409.
-    - The dry run is `lifecycle.Decide`, shared by every module that decides first.
+    - A claim reads the row under a lock, so an edit waits for it and a stale revision is named,
+      not lost as a race.
   - Then the sending, tracking and join domains, the Workspace restore and staff enrolment.
   - A machine that only workers fire needs nothing: a worker skips any refusal.
 - A machine built with `Refusing` is fired once. A guard that fails while a sibling move takes the
