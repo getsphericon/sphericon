@@ -389,7 +389,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
                       publish: (revision) => publish.mutate({ path, body: { revision } }),
                     })
                   }}
-                  onRevert={() => revert.mutate({ path, body: {} })}
+                  onRevert={() => revert.mutate({ path })}
                 />
               </Group>
             </Group>

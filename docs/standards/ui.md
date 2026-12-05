@@ -374,8 +374,8 @@ Rule's with Publish and Revert, `src/pages/rules/resource.tsx`):
   sends its values as they are, read revision included: an edit saved by someone else meanwhile is
   overwritten. A list action that writes one field of a row (turning a Webhook on or off) is an edit
   the same way. An operation over what the person was shown (Publish, Send now, Schedule) names the
-  revision of what the page or its review showed (ADR 0119); a refusal is a toast, and the
-  QueryClient reads the page again.
+  revision its review was read on, read just before the confirmation opens (ADR 0205); a refusal
+  is a toast, and the QueryClient reads the page again. Revert takes no body.
 
 A message is written in the editor of `@react-email/editor` with the editor's own controls: its
 menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside

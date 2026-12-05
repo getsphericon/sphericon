@@ -452,7 +452,7 @@ func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *Rev
 // or when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
+func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1690,7 +1690,7 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

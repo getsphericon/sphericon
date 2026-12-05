@@ -178,7 +178,7 @@ model SiteRuleResource {
   /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
   discardedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205) */
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */
@@ -187,10 +187,6 @@ model SiteRuleResource {
   /** Last update timestamp */
   updatedAt: Timestamp;
 }
-
-/** Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206) */
-@takesTheRead(SiteRuleResource)
-model SiteRevertRuleInput {}
 
 @tag("Site Rules")
 interface SiteRules
@@ -215,10 +211,7 @@ interface SiteRules
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
-  revert(
-    ...ResourceParameters<SiteRuleResource>,
-    @body body: SiteRevertRuleInput,
-  ): SiteRuleResource | Problem;
+  revert(...ResourceParameters<SiteRuleResource>): SiteRuleResource | Problem;
 
   /**
    * What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it

@@ -131,7 +131,7 @@ func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi
 }
 
 // SiteAutomationsRevert drops the Automation's draft: the live version is again the latest.
-func (h *Handlers) SiteAutomationsRevert(ctx context.Context, _ *siteapi.SiteRevertAutomationInput, params siteapi.SiteAutomationsRevertParams) (*siteapi.SiteAutomationResource, error) {
+func (h *Handlers) SiteAutomationsRevert(ctx context.Context, params siteapi.SiteAutomationsRevertParams) (*siteapi.SiteAutomationResource, error) {
 	ws := workspaceScope(ctx)
 	a, err := h.automations.Revert(ctx, ws, int64(params.ID), nil)
 	if err != nil {

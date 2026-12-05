@@ -7970,7 +7970,7 @@ export type SiteAutomationResource = {
    */
   warnings?: Array<AutomationStepWarnings>;
   /**
-   * The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)
+   * The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -11128,111 +11128,6 @@ export type SiteRevenueSettingsResource = {
 };
 
 /**
- * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
- * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
- */
-export type SiteRevertAutomationInput = {
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `status` as read: taken and ignored
-   */
-  status?: unknown;
-  /**
-   * The resource's `live` as read: taken and ignored
-   */
-  live?: unknown;
-  /**
-   * The resource's `draft` as read: taken and ignored
-   */
-  draft?: unknown;
-  /**
-   * The resource's `archivedAt` as read: taken and ignored
-   */
-  archivedAt?: unknown;
-  /**
-   * The resource's `warnings` as read: taken and ignored
-   */
-  warnings?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `updatedAt` as read: taken and ignored
-   */
-  updatedAt?: unknown;
-};
-
-/**
- * Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
- */
-export type SiteRevertRuleInput = {
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `name` as read: taken and ignored
-   */
-  name?: unknown;
-  /**
-   * The resource's `triggerEvents` as read: taken and ignored
-   */
-  triggerEvents?: unknown;
-  /**
-   * The resource's `condition` as read: taken and ignored
-   */
-  condition?: unknown;
-  /**
-   * The resource's `actions` as read: taken and ignored
-   */
-  actions?: unknown;
-  /**
-   * The resource's `status` as read: taken and ignored
-   */
-  status?: unknown;
-  /**
-   * The resource's `live` as read: taken and ignored
-   */
-  live?: unknown;
-  /**
-   * The resource's `draft` as read: taken and ignored
-   */
-  draft?: unknown;
-  /**
-   * The resource's `activatedAt` as read: taken and ignored
-   */
-  activatedAt?: unknown;
-  /**
-   * The resource's `discardedAt` as read: taken and ignored
-   */
-  discardedAt?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `updatedAt` as read: taken and ignored
-   */
-  updatedAt?: unknown;
-};
-
-/**
  * One Action of a Rule as the console reads it: every field given
  */
 export type SiteRuleAction = {
@@ -11540,7 +11435,7 @@ export type SiteRuleResource = {
    */
   discardedAt: Timestamp | null;
   /**
-   * The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)
+   * The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -20089,7 +19984,7 @@ export type SiteAutomationsPublishResponses = {
 export type SiteAutomationsPublishResponse = SiteAutomationsPublishResponses[keyof SiteAutomationsPublishResponses];
 
 export type SiteAutomationsRevertData = {
-  body: SiteRevertAutomationInput;
+  body?: never;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -24284,7 +24179,7 @@ export type SiteRulesPublishResponses = {
 export type SiteRulesPublishResponse = SiteRulesPublishResponses[keyof SiteRulesPublishResponses];
 
 export type SiteRulesRevertData = {
-  body: SiteRevertRuleInput;
+  body?: never;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested

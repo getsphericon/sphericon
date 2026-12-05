@@ -3405,42 +3405,6 @@ export const zSiteRevenueSettingsResource = z.object({
 });
 
 /**
- * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
- * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
- */
-export const zSiteRevertAutomationInput = z.strictObject({
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
-  live: z.unknown().exactOptional(),
-  draft: z.unknown().exactOptional(),
-  archivedAt: z.unknown().exactOptional(),
-  warnings: z.unknown().exactOptional(),
-  revision: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
-  updatedAt: z.unknown().exactOptional()
-});
-
-/**
- * Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
- */
-export const zSiteRevertRuleInput = z.strictObject({
-  id: z.unknown().exactOptional(),
-  name: z.unknown().exactOptional(),
-  triggerEvents: z.unknown().exactOptional(),
-  condition: z.unknown().exactOptional(),
-  actions: z.unknown().exactOptional(),
-  status: z.unknown().exactOptional(),
-  live: z.unknown().exactOptional(),
-  draft: z.unknown().exactOptional(),
-  activatedAt: z.unknown().exactOptional(),
-  discardedAt: z.unknown().exactOptional(),
-  revision: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
-  updatedAt: z.unknown().exactOptional()
-});
-
-/**
  * A request header of an http Action as the console reads it. Its value is a secret and is never
  * read back: it reads blank, which a write takes as the stored value of the header of this name.
  */
@@ -11429,8 +11393,6 @@ export const zSiteAutomationsPublishPath = z.object({
  */
 export const zSiteAutomationsPublishResponse = zSiteAutomationResource;
 
-export const zSiteAutomationsRevertBody = zSiteRevertAutomationInput;
-
 export const zSiteAutomationsRevertPath = z.object({
   workspaceId: zEntityId,
   id: zEntityId
@@ -11537,8 +11499,6 @@ export const zSiteRulesPublishPath = z.object({
  * The request has succeeded.
  */
 export const zSiteRulesPublishResponse = zSiteRuleResource;
-
-export const zSiteRulesRevertBody = zSiteRevertRuleInput;
 
 export const zSiteRulesRevertPath = z.object({
   workspaceId: zEntityId,

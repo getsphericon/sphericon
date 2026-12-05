@@ -74,7 +74,7 @@ func TestSiteAutomationPublishAndRevertAreAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.AutomationWelcomeSeriesID)}
 
-	_, err := c.SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{}, params)
+	_, err := c.SiteAutomationsRevert(ctx, params)
 	require.NoError(t, err)
 	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("signup_edited"))},
 		siteapi.SiteAutomationsUpdateParams(params))

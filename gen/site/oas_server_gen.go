@@ -327,7 +327,7 @@ type Handler interface {
 	// or when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview implements SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -1205,7 +1205,7 @@ type Handler interface {
 	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview implements SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it

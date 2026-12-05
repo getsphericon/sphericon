@@ -156,7 +156,7 @@ function RuleEdit() {
             publish: (revision) => publish.mutate({ path, body: { revision } }),
           })
         }}
-        onRevert={() => revert.mutate({ path, body: {} })}
+        onRevert={() => revert.mutate({ path })}
       />
       <RuleDryRun workspaceId={workspaceId} ruleId={ruleId} />
       {/* A pending Save carries the changes: leaving then loses nothing. */}

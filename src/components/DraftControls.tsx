@@ -18,9 +18,6 @@ interface ResourcePath {
 interface PublishVariables extends ResourcePath {
   body: { revision: number }
 }
-interface RevertVariables extends ResourcePath {
-  body: object
-}
 
 // DraftControls shows what an Automation or a Rule has beside its live version (ADR 0065): a
 // pending-draft badge, Publish and Revert, which run the generated mutations it is given (each
@@ -46,7 +43,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     draft: object | null
   }
   publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables>
-  revertMutation: UseMutationOptions<TReverted, TRevertError, RevertVariables>
+  revertMutation: UseMutationOptions<TReverted, TRevertError, ResourcePath>
   messages: { published: string; reverted: string; errorTitle: string }
   beforePublish: (publish: (revision: number) => void) => void
   children?: ReactNode
@@ -76,7 +73,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
       publishing={publish.isPending}
       reverting={revert.isPending}
       onPublish={() => beforePublish((revision) => publish.mutate({ path, body: { revision } }))}
-      onRevert={() => revert.mutate({ path, body: {} })}
+      onRevert={() => revert.mutate({ path })}
     >
       {children}
     </DraftActions>

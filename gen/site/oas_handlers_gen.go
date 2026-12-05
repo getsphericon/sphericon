@@ -7931,22 +7931,6 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteAutomationsRevertRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
 	var response *SiteAutomationResource
 	if m := s.cfg.Middleware; m != nil {
@@ -7955,7 +7939,7 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 			OperationName:    SiteAutomationsRevertOperation,
 			OperationSummary: "",
 			OperationID:      "SiteAutomations_revert",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
@@ -7972,7 +7956,7 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 		}
 
 		type (
-			Request  = *SiteRevertAutomationInput
+			Request  = struct{}
 			Params   = SiteAutomationsRevertParams
 			Response = *SiteAutomationResource
 		)
@@ -7985,12 +7969,12 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 			mreq,
 			unpackSiteAutomationsRevertParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteAutomationsRevert(ctx, request, params)
+				response, err = s.h.SiteAutomationsRevert(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteAutomationsRevert(ctx, request, params)
+		response, err = s.h.SiteAutomationsRevert(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
@@ -33068,22 +33052,6 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteRulesRevertRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
 	var response *SiteRuleResource
 	if m := s.cfg.Middleware; m != nil {
@@ -33092,7 +33060,7 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 			OperationName:    SiteRulesRevertOperation,
 			OperationSummary: "",
 			OperationID:      "SiteRules_revert",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
@@ -33109,7 +33077,7 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *SiteRevertRuleInput
+			Request  = struct{}
 			Params   = SiteRulesRevertParams
 			Response = *SiteRuleResource
 		)
@@ -33122,12 +33090,12 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 			mreq,
 			unpackSiteRulesRevertParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteRulesRevert(ctx, request, params)
+				response, err = s.h.SiteRulesRevert(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteRulesRevert(ctx, request, params)
+		response, err = s.h.SiteRulesRevert(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {
