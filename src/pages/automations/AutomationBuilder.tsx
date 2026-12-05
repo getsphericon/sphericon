@@ -1,35 +1,32 @@
-import { Alert, Box, Button, Group, Modal, Paper, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { Alert, Box, Button, Group, Modal, Paper, Stack } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import * as z from 'zod'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
-import { ChangedNotice } from '../../editing/ChangedNotice.tsx'
-import { useEditorEffects } from '../../editing/useEditorEffects.ts'
-import { useEditorSession } from '../../editing/useEditorSession.ts'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAutomationReportsGetOptions,
-  siteAutomationsGetQueryKey,
+  siteAutomationsPublishMutation,
+  siteAutomationsRevertMutation,
+  siteAutomationsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useNotify } from '../../hooks/useNotify.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { canvasFigures } from './canvasFigures.ts'
 import { allSteps, forkPaths, holdsKept, storedNames } from './definition.ts'
 import type { Flow } from './definition.ts'
-import { automationOutcomeTexts } from './draftActions.ts'
-import {
-  automationAdapter,
-  automationSubmission,
-  editedFlow,
-  editorSession,
-} from './editorSession.ts'
 import { FailedEnrollments } from './FailedEnrollments.tsx'
 import { FlowCanvas } from './FlowCanvas.tsx'
 import {
@@ -54,67 +51,43 @@ import type { NodeRefusal } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
+import { automationSnapshot, automationSubmission, editedFlow } from './submission.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useUnknownPaths } from './useUnknownPaths.ts'
 
-interface AutomationBarValues {
-  name: string
-}
-
-function useAutomationBarForm(name: string) {
-  const { t } = useTranslation()
-  return useForm<AutomationBarValues>({
-    initialValues: { name },
-    validate: { name: (value) => (value.trim() === '' ? t(($) => $.validation.required) : null) },
-  })
-}
+// The bar's name, checked as the Save's body checks it; a blank one is refused by the server, under
+// the field.
+const automationName = z.object({ name: zName })
 
 interface AutomationBuilderProps {
   workspaceId: string
-  // The Automation whose draft, else live version, the canvas edits and a save writes over.
+  // The Automation as read (the page's query): its draft, else live version, is what the canvas
+  // starts from and a Save writes over.
   automation: SiteAutomationResource
 }
 
-// useFlow holds the flow the canvas draws and the panel edits. The editor session reads it at once
-// after an edit (a Save captures it before awaiting), so the latest flow is kept beside the state
-// that renders it.
-function useFlow(initial: Flow) {
-  const latest = useRef(initial)
-  const [flow, setFlow] = useState(initial)
-  const write = useCallback((next: Flow) => {
-    latest.current = next
-    setFlow(next)
-  }, [])
-  const edit = useCallback(
-    (change: (current: Flow) => Flow) => write(change(latest.current)),
-    [write],
-  )
-  return { flow, latest, write, edit }
-}
-
 // AutomationBuilder hosts the flow editor. It edits the draft, or the live version when there is
-// none (ADR 0065); a save writes the draft and leaves the live version alone. The name is edited in
+// none (ADR 0065); a Save writes the draft and leaves the live version alone. The name is edited in
 // the bar over the canvas; the canvas draws the version's Step tree (FlowCanvas), and the side
 // panel edits what is selected on it: the Trigger, with its exit and goal events, or a Step. Save
-// persists the name and the flow together through the session's generated client call. Save and
-// Publish preserve the canvas; only an explicit Revert replaces it. Query refreshes do not own the
-// editor's local content.
+// sends the name and the flow together and blocks the editor until it is answered (ADR 0205); the
+// Automation it answers is what the canvas holds then. Publish and Revert act on the stored version,
+// so they wait while the canvas holds changes; Revert puts the live version on the canvas.
 export function AutomationBuilder({ workspaceId, automation }: AutomationBuilderProps) {
   const { t } = useTranslation()
   const notify = useNotify()
-  const form = useAutomationBarForm(automation.name)
-  const [initial] = useState(() => editedFlow(automation))
-  const { flow, latest, write, edit } = useFlow(initial)
+  const path = { workspaceId, id: automation.id }
+  // The flow the canvas draws and the panel edits: the canvas's own state (a widget's shape, not
+  // the API's), started from the read and put back to the Automation each Save or Revert answers.
+  const [flow, setFlow] = useState(() => editedFlow(automation))
+  const edit = (change: (current: Flow) => Flow) => setFlow(change)
+  // The node whose panel is open, and the nodes checked on blur or by a Save, which show their
+  // errors from then on: what the canvas shows, not what it saves.
   const [selected, setSelected] = useState<string | null>(null)
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
+  const check = (ids: string[]) => setChecked((current) => new Set([...current, ...ids]))
   // The submit of the open panel's form, which a Save runs to show its errors under its fields.
   const validatorRef = useRef<(() => void) | null>(null)
-  // The nodes checked on blur or on Save (the Trigger, forks, Wait until Steps): they show their
-  // errors from then on.
-  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
-  const check = useCallback(
-    (ids: string[]) => setChecked((current) => new Set([...current, ...ids])),
-    [],
-  )
   const confirm = useConfirmation()
   const stepInfo = useStepInfo()
   // The figures each node and path shows, over the Automation's whole history. They are no part of
@@ -139,58 +112,57 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       return next
     })
 
-  const outcomeTexts = automationOutcomeTexts(t)
-  const editorEffects = useEditorEffects<SiteAutomationResource, AutomationOperation>(
-    siteAutomationsGetQueryKey({ path: { workspaceId, id: automation.id } }),
-    (operation) => outcomeTexts[operation],
-  )
-  // A refused Save whose errors are each about a node shows them there (docs/standards/ui.md,
-  // Errors: under what failed), the first refused node opened; any other failure is a toast.
-  const effects: typeof editorEffects = {
-    ...editorEffects,
-    failed: (operation, error) => {
-      const nodes = operation === 'SAVE' ? refusedNodes(error, sent.current) : null
+  // The bar's name is a form of its own, whose submit is the canvas's Save.
+  const form = useAppForm({
+    defaultValues: { name: automation.name },
+    validators: { onChange: automationName },
+    onSubmit: ({ value }) => send(value.name),
+  })
+
+  // The canvas as the Automation a write answered holds it, its name with it.
+  const reset = (answered: SiteAutomationResource) => {
+    setFlow(editedFlow(answered))
+    form.reset({ name: answered.name })
+  }
+  const update = useResourceMutation({
+    mutation: siteAutomationsUpdateMutation(),
+    successMessage: t(($) => $.notifications.automationUpdated),
+    errorTitle: t(($) => $.alerts.automationSaveErrorTitle),
+    // A refused Save whose errors are each about a node shows them there (docs/standards/ui.md,
+    // Errors: under what failed), the first refused node opened; the name's shows under it, and
+    // any other failure is a toast.
+    handleError: (error) => {
+      const nodes = refusedNodes(error, sent.current)
       if (nodes === null) {
-        editorEffects.failed(operation, error)
-        return
+        return false
       }
       setRefused(nodes)
       setSelected(nodes.keys().next().value ?? null)
+      return true
     },
-  }
-  const {
-    snapshot: session,
-    dirty,
-    wouldLose,
-    can,
-    run,
-    save,
-    reload,
-    overwrite,
-  } = useEditorSession(automationAdapter, editorSession, {
-    subject: { path: { workspaceId, id: automation.id }, resource: automation },
-    // The bar's name and the flow hold the current content.
-    editor: {
-      read: () => ({ name: form.getValues().name, flow: latest.current }),
-      write: (content) => {
-        if (form.getValues().name !== content.name) {
-          form.setValues({ name: content.name })
-        }
-        write(content.flow)
-      },
-    },
-    // A refresh of the cached Automation never reloads the canvas: it updates metadata only.
-    effects,
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: reset,
+  })
+  const publish = useResourceMutation({
+    mutation: siteAutomationsPublishMutation(),
+    successMessage: t(($) => $.notifications.automationPublished),
+    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
+  })
+  const revert = useResourceMutation({
+    mutation: siteAutomationsRevertMutation(),
+    successMessage: t(($) => $.notifications.automationReverted),
+    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
+    onDone: reset,
   })
 
   const nodeErrors = useNodeErrors(flow)
 
-  // The check a Save and a "Save mine over it" run before they send: every node is checked, its
-  // panel open or not, and it shows its error from then on; the open panel's form is submitted, so
-  // its fields show theirs; and unless the open node is wrong itself, the first wrong node opens.
-  // False when anything is wrong.
+  // The check a Save runs before it sends: every node is checked, its panel open or not, and it
+  // shows its error from then on; the open panel's form is submitted, so its fields show theirs;
+  // and unless the open node is wrong itself, the first wrong node opens. False when anything is
+  // wrong.
   const checkBeforeSending = (): boolean => {
-    const invalid = nodeErrors(latest.current)
+    const invalid = nodeErrors(flow)
     check(invalid.map((node) => node.id))
     validatorRef.current?.()
     const [first] = invalid
@@ -203,55 +175,48 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
     return false
   }
 
-  const onSave = async () => {
-    setRefused(new Map())
-    if (!checkBeforeSending()) {
+  // The Save, once the name passed its form: the flow as it stands, unless a part of it is still
+  // being typed.
+  function send(name: string) {
+    const submission = automationSubmission(name, flow)
+    if (submission === null) {
       return
     }
-    await save((submission) => {
-      if (form.validate().hasErrors || !submission) {
-        return false
-      }
-      sent.current = submission.body
-      if (submission.filterIncomplete) {
-        notify({
-          outcome: 'error',
-          title: t(($) => $.automations.triggerFilterIncompleteTitle),
-          message: t(($) => $.automations.triggerFilterIncomplete),
-        })
-        return false
-      }
-      return true
-    })
+    if (submission.filterIncomplete) {
+      notify({
+        outcome: 'error',
+        title: t(($) => $.automations.triggerFilterIncompleteTitle),
+        message: t(($) => $.automations.triggerFilterIncomplete),
+      })
+      return
+    }
+    sent.current = submission.body
+    update.mutate({ path, body: submission.body })
   }
 
-  // The Automation as stored now, read again for the changed notice's two actions (ADR 0119).
-  const queryClient = useQueryClient()
-  const stored = async (then: (resource: SiteAutomationResource) => unknown) => {
-    const queryKey = siteAutomationsGetQueryKey({ path: { workspaceId, id: automation.id } })
-    await queryClient.refetchQueries({ queryKey, exact: true }, { throwOnError: true })
-    const fresh = queryClient.getQueryData<SiteAutomationResource>(queryKey)
-    if (fresh !== undefined) {
-      await then(fresh)
+  const onSave = () => {
+    setRefused(new Map())
+    if (checkBeforeSending()) {
+      void form.handleSubmit()
     }
   }
 
-  const content = { name: form.values.name, flow }
-  const unsaved = dirty(content)
-  const busy = !session.matches('idle')
+  const name = useSelector(form.store, (state) => state.values.name)
+  const stored = useMemo(() => editedFlow(automation), [automation])
+  const unsaved = automationSnapshot(name, flow) !== automationSnapshot(automation.name, stored)
+  const writing = update.isPending || publish.isPending || revert.isPending
   // A version holding a Step of a kind newer than this editor is shown read-only: no edit and no
-  // save could drop it. Publish and Revert act on the stored version, which keeps it.
+  // save could drop it. Publish and Revert act on the stored version, which keeps it. A write in
+  // flight blocks the editor until it is answered.
   const kept = holdsKept(flow)
-  const editable = !session.hasTag('readOnly') && !kept
-  const { resource, operation } = session.context
+  const editable = !kept && !writing
   const sendsEmail = allSteps(flow.path).some((step) => step.kind === 'email')
-  // The Wait for event names stored under their Steps' ids, as the last read or acknowledged
-  // Automation holds them.
-  const names = useMemo(() => storedNames([resource.draft, resource.live]), [resource])
+  // The Wait for event names stored under their Steps' ids, as the read Automation holds them.
+  const names = useMemo(() => storedNames([automation.draft, automation.live]), [automation])
   // The lint's warnings of the saved email steps (ADR 0188): each in its step's panel, and all of
   // them in the confirmation Publish opens first, beside the review of the draft (ADR 0132).
   // Publish acts on the saved flow, which the canvas holds.
-  const lint = resource.warnings ?? []
+  const lint = automation.warnings ?? []
   const publishReview = usePublishReview()
 
   useUnknownPaths({
@@ -309,7 +274,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
     // the path holds Steps, naming how many go with it.
     onAwaitedForm: (id, awaited) => {
       unrefuse(id)
-      const step = allSteps(latest.current.path).find((s) => s.id === id)
+      const step = allSteps(flow.path).find((s) => s.id === id)
       const unknown = step?.kind === 'wait_for_event' ? step.unknown : null
       const count = awaited === 'event' && unknown !== null ? allSteps(unknown).length : 0
       confirmIfSteps(
@@ -324,10 +289,10 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
     onPaths: (id, patches) => edit((current) => updateFork(current, id, patches)),
     onAddPath: (id) => edit((current) => addPath(current, id).flow),
     onRemovePath: (id, pathId) => {
-      const fork = allSteps(latest.current.path).find((step) => step.id === id)
-      const path = fork === undefined ? undefined : forkPaths(fork).find((p) => p.id === pathId)
+      const fork = allSteps(flow.path).find((step) => step.id === id)
+      const removed = fork === undefined ? undefined : forkPaths(fork).find((p) => p.id === pathId)
       removeWithSteps(
-        path === undefined ? 0 : allSteps(path).length,
+        removed === undefined ? 0 : allSteps(removed).length,
         t(($) => $.automations.pathLabel),
         () => edit((current) => removePath(current, id, pathId)),
       )
@@ -348,8 +313,11 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       trapFocus={false}
       transitionProps={{ duration: 0 }}
     >
-      {/* Asks only for changes leaving would lose: what a pending Save carries does not ask. */}
-      <LeaveDialog dirty={wouldLose(content)} message={t(($) => $.automations.leaveMessage)} />
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog
+        dirty={unsaved && !update.isPending}
+        message={t(($) => $.automations.leaveMessage)}
+      />
       {publishReview.modal}
       <Stack gap={0} h="100dvh">
         <Box px="md">
@@ -362,12 +330,12 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
             selected={selected}
             select={setSelected}
             insert={(place, kind) => {
-              const inserted = insertStep(latest.current, place, kind)
-              write(inserted.flow)
+              const inserted = insertStep(flow, place, kind)
+              setFlow(inserted.flow)
               setSelected(inserted.id)
             }}
             remove={(id) => {
-              const step = allSteps(latest.current.path).find((s) => s.id === id)
+              const step = allSteps(flow.path).find((s) => s.id === id)
               removeWithSteps(
                 step === undefined ? 0 : nestedSteps(step),
                 step === undefined ? '' : stepInfo(step).label,
@@ -384,46 +352,45 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
                 <ButtonLink variant="default" to={automationsRoute.to} params={{ workspaceId }}>
                   {t(($) => $.actions.back)}
                 </ButtonLink>
-                <TextInput
-                  aria-label={t(($) => $.automations.nameLabel)}
-                  placeholder={t(($) => $.automations.nameLabel)}
-                  flex={1}
-                  miw={0}
-                  maw={320}
-                  disabled={!editable}
-                  {...form.getInputProps('name')}
-                />
+                <form.AppField name="name">
+                  {(field) => (
+                    <field.TextField
+                      aria-label={t(($) => $.automations.nameLabel)}
+                      placeholder={t(($) => $.automations.nameLabel)}
+                      flex={1}
+                      miw={0}
+                      maw={320}
+                      disabled={!editable}
+                    />
+                  )}
+                </form.AppField>
               </Group>
               <Group wrap="nowrap" flex="none">
-                <FailedEnrollments workspaceId={workspaceId} automationId={resource.id} />
-                <Button
-                  loading={session.matches('saving')}
-                  disabled={busy || kept}
-                  onClick={() => {
-                    void onSave()
-                  }}
-                >
+                <FailedEnrollments workspaceId={workspaceId} automationId={automation.id} />
+                <Button loading={update.isPending} disabled={writing || kept} onClick={onSave}>
                   {t(($) => $.actions.save)}
                 </Button>
+                {/* Publish makes the stored draft live, or resumes an inactive live version
+                    (ADR 0065): it waits while the canvas holds changes or a write is pending, and
+                    keeps the revision its review approved (ADR 0119). */}
                 <DraftActions
-                  pending={resource.live !== null && resource.draft !== null}
-                  publishable={can('PUBLISH', content)}
-                  publishing={operation === 'PUBLISH'}
-                  reverting={operation === 'REVERT'}
-                  disabled={busy}
-                  {...(unsaved && { unsaved: t(($) => $.automations.leaveMessage) })}
+                  pending={automation.live !== null && automation.draft !== null}
+                  publishable={
+                    automation.draft !== null ||
+                    (automation.live !== null && automation.status !== 'active')
+                  }
+                  publishing={publish.isPending}
+                  reverting={revert.isPending}
+                  disabled={unsaved || writing}
                   onPublish={() => {
                     publishReview.review({
-                      automationId: resource.id,
+                      automationId: automation.id,
                       checks: { flow, warnings: lint },
-                      publish: () => {
-                        void run('PUBLISH')
-                      },
+                      publish: () =>
+                        publish.mutate({ path, body: { revision: automation.revision } }),
                     })
                   }}
-                  onRevert={() => {
-                    void run('REVERT')
-                  }}
+                  onRevert={() => revert.mutate({ path, body: {} })}
                 />
               </Group>
             </Group>
@@ -431,9 +398,9 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
           {selected !== null && (
             <StepPanel
               // The panel's form opens anew on another node, whose form is seeded from that node
-              // alone (two Steps of a kind never share its values), and after a Revert or a reload,
-              // which replace the content.
-              key={`${selected}:${session.context.content.revision}`}
+              // alone (two Steps of a kind never share its values), and after a Save or a Revert,
+              // which put the Automation they answered on the canvas.
+              key={`${selected}:${update.data?.revision}:${revert.data?.revision}`}
               flow={flow}
               selected={selected}
               editable={editable}
@@ -450,8 +417,8 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
               }}
               forks={forks}
               onCopy={(id) => {
-                const copied = copyStep(latest.current, id)
-                write(copied.flow)
+                const copied = copyStep(flow, id)
+                setFlow(copied.flow)
                 setSelected(copied.id)
               }}
               onClose={() => setSelected(null)}
@@ -466,29 +433,9 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
             {/* Publish is refused until the Workspace has a postal address (ADR 0156) while the
               flow holds an email step, saved or not. */}
             {sendsEmail && <PostalAddressNotice workspaceId={workspaceId} />}
-            {session.context.changed && (
-              <ChangedNotice
-                isDirty={() => dirty({ name: form.getValues().name, flow: latest.current })}
-                busy={busy}
-                onLoad={() => {
-                  void stored(reload)
-                }}
-                onOverwrite={() => {
-                  setRefused(new Map())
-                  if (checkBeforeSending()) {
-                    // What it sends: the same content, on the newer revision.
-                    sent.current =
-                      automationSubmission(form.getValues().name, latest.current)?.body ?? null
-                    void stored(overwrite)
-                  }
-                }}
-              />
-            )}
           </Stack>
         </Box>
       </Stack>
     </Modal>
   )
 }
-
-type AutomationOperation = keyof typeof automationAdapter.operations

@@ -5,14 +5,12 @@ import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsPublish,
   handleSiteAutomationsUnknownPath,
-  handleSiteAutomationsUpdate,
   handleSiteEventsActions,
 } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationReport,
   AutomationStep,
   BranchCondition,
-  SiteUpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -277,64 +275,6 @@ test('a Save stopped on a fork whose panel is closed opens it, showing the error
     .element(screen.getByRole('region', { name: 'Branch' }).getByText('This field is required'))
     .toBeVisible()
   expect(saved()).toEqual([])
-})
-
-// The next Save is answered as a write over a change the editor had not seen, so the page offers to
-// save over it; returns the bodies that Save and any later one sent.
-function conflictOnNextSave() {
-  const bodies: SiteUpdateAutomationInput[] = []
-  worker.use(
-    handleSiteAutomationsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return problem(409, { title: 'Changed', code: 'revision_changed' })
-    }),
-  )
-  return () => bodies.map((body) => body.steps?.steps)
-}
-
-test('"Save mine over it" does not send a Split whose weights miss 100, opening it', async () => {
-  const split: AutomationStep = {
-    id: stepId(20),
-    type: 'split',
-    paths: [
-      { id: stepId(21), weight: 50, steps: [] },
-      { id: stepId(22), weight: 50, steps: [] },
-    ],
-  }
-  const { screen } = await editing([split])
-  const sent = conflictOnNextSave()
-  await nodeButton(screen, 'Split').click()
-  await screen.getByRole('textbox', { name: 'Path 1 weight' }).fill('40')
-  await screen.getByRole('textbox', { name: 'Path 2 weight' }).fill('60')
-  await save(screen)
-  await expect.element(screen.getByRole('button', { name: 'Save mine over it' })).toBeVisible()
-
-  await screen.getByRole('textbox', { name: 'Path 2 weight' }).fill('50')
-  await screen.getByRole('button', { name: 'Close panel' }).click()
-
-  await screen.getByRole('button', { name: 'Save mine over it' }).click()
-
-  await expect.element(screen.getByRole('region', { name: 'Split' })).toBeVisible()
-  await expect
-    .element(nodeButton(screen, 'Split').getByText('The weights sum to 90%, not 100%'))
-    .toBeVisible()
-  await expect
-    .element(
-      screen.getByRole('region', { name: 'Split' }).getByText('The weights sum to 90%, not 100%'),
-    )
-    .toBeVisible()
-  const requests = sent()
-  expect(requests).toEqual([
-    [
-      {
-        ...split,
-        paths: [
-          { id: stepId(21), weight: 40, steps: [] },
-          { id: stepId(22), weight: 60, steps: [] },
-        ],
-      },
-    ],
-  ])
 })
 
 test('an open test added to a Condition adds the unknown path', async () => {

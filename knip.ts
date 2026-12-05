@@ -13,8 +13,8 @@ const config: KnipConfig = {
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],
-  // useSchemaForm outlives the last form on @mantine/form, the Automation editor's, until the pull
-  // request that removes @mantine/form deletes it with its test (ADR 0205).
+  // useSchemaForm outlives the last form on @mantine/form until the pull request that removes
+  // @mantine/form deletes it with its test (ADR 0205).
   ignoreIssues: {
     'src/resources/schemaForm.ts': ['files', 'exports', 'types'],
   },

@@ -58,7 +58,6 @@ function mswWorkerPlugin(): Plugin {
 // the page's locale when it loads.
 const BROWSER_LOGIC = [
   'packages/analytics/src/*.test.ts',
-  'src/pages/*/editorSessionRaces.test.ts',
   'src/pages/automations/{momentRules,stepKinds,waitForEventRules,stepSchemas}.test.ts',
   'src/pages/workspace/providerLimit.test.ts',
   'src/pages/workspace/settings/sendingRules.test.ts',
@@ -97,7 +96,6 @@ export default defineConfig({
       '@mantine/hooks',
       '@mantine/modals',
       '@mantine/notifications',
-      '@xstate/react',
       '@rjsf/mantine',
       '@rjsf/validator-ajv8',
       '@sphericon/analytics > es-toolkit',
@@ -120,7 +118,6 @@ export default defineConfig({
       // (src/utils/dayjsLocale.ts): optimized up front, or the first use reloads the page.
       ...Object.keys(DAYJS_LOCALE_LOADERS).map((name) => `dayjs/locale/${name}.js`),
       'react-error-boundary',
-      'xstate',
     ],
   },
   // Under Vitest browser mode the page loads @vite/client, which would try to open

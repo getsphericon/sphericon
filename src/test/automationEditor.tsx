@@ -20,6 +20,7 @@ import type {
   AutomationPath,
   AutomationStep,
   AutomationTrigger,
+  AutomationVersion,
   SiteAutomationResource,
   SiteUpdateAutomationInput,
 } from '../generated/site/types.gen.ts'
@@ -37,7 +38,6 @@ import {
 } from './payloads.ts'
 import type { Screen } from './renderWithProviders.tsx'
 import { renderWithRouter } from './renderWithRouter.tsx'
-import { requestGate } from './requestGate.ts'
 import { routeMount } from './routeMount.ts'
 import { worker } from './worker.ts'
 
@@ -90,28 +90,20 @@ function emptyReads() {
 }
 
 // renderEditor mounts the editor over `stored` at desktop width (its side panel sits beside the
-// canvas, not over it). Its server keeps the steps each save sends in the draft and moves the
-// revision, so a read after a save brings back what was saved; it records the body of every save.
-// `holdSaves` makes the saves after it wait at a gate the test releases. The handlers a test
-// passes are installed over the empty reads and the server.
+// canvas, not over it). Its server keeps what each save sends in the draft, starting one from the
+// live version when there is none, and moves the revision, so the Automation a save answers holds
+// what was saved; it records the body of every save. The handlers a test passes are installed over
+// the empty reads and the server.
 export async function renderEditor(stored: SiteAutomationResource, ...handlers: RequestHandler[]) {
   const bodies: SiteUpdateAutomationInput[] = []
   let current = stored
-  let gate: ReturnType<typeof requestGate> | undefined
   worker.use(
     ...emptyReads(),
     handleSiteAutomationsGet(() => HttpResponse.json(current)),
     handleSiteAutomationsUpdate(async ({ request }) => {
       const body = await request.json()
       bodies.push(body)
-      await gate?.hold()
-      // Every Step and path is sent with its id, so the stored version reads as it was sent.
-      const steps: AutomationPath | undefined = body.steps && JSON.parse(JSON.stringify(body.steps))
-      current = {
-        ...current,
-        revision: current.revision + 1,
-        ...(current.draft && steps && { draft: { ...current.draft, steps } }),
-      }
+      current = savedOver(current, body)
       return HttpResponse.json(current)
     }),
   )
@@ -121,11 +113,49 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   // The step tree of every save, in order.
   const saved = () => bodies.map((body) => body.steps?.steps)
-  const holdSaves = () => {
-    gate = requestGate()
-    return gate
+  return { screen, bodies, saved }
+}
+
+// The Automation after a save of `body` over `current`, as the server answers it: the name trimmed,
+// and the draft holding what was sent. Every Step and path is sent with its id and the Trigger as
+// it reads, so the draft reads as it was sent; an entry policy, cooldown or Enrollment key left out
+// takes its default.
+function savedOver(
+  current: SiteAutomationResource,
+  body: SiteUpdateAutomationInput,
+): SiteAutomationResource {
+  const base = current.draft ?? current.live
+  if (base === null) {
+    return current
   }
-  return { screen, bodies, saved, holdSaves }
+  const trigger: AutomationTrigger = body.trigger
+    ? JSON.parse(
+        JSON.stringify({
+          entryPolicy: 'once',
+          cooldownHours: 1,
+          enrollmentKey: '',
+          ...body.trigger,
+        }),
+      )
+    : base.trigger
+  const exitEvents: AutomationVersion['exitEvents'] = body.exitEvents
+    ? JSON.parse(JSON.stringify(body.exitEvents))
+    : base.exitEvents
+  const goalEvent: AutomationVersion['goalEvent'] =
+    body.goalEvent === undefined ? base.goalEvent : JSON.parse(JSON.stringify(body.goalEvent))
+  const steps: AutomationPath = body.steps ? JSON.parse(JSON.stringify(body.steps)) : base.steps
+  return {
+    ...current,
+    ...(body.name !== undefined && { name: body.name.trim() }),
+    revision: current.revision + 1,
+    draft: {
+      number: current.draft?.number ?? base.number + 1,
+      trigger,
+      exitEvents,
+      goalEvent,
+      steps,
+    },
+  }
 }
 
 // The button of the canvas's node whose kind is `label`. Its name starts with the kind and goes

@@ -14,9 +14,9 @@ import type { AutomationStepWarnings } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { allSteps } from './definition.ts'
 import type { Flow } from './definition.ts'
-import { editedFlow } from './editorSession.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { namedStepWarnings } from './stepWarnings.ts'
+import { editedFlow } from './submission.ts'
 
 // PublishReview is what an Automation's Publish confirms: the review of its draft, and the
 // warnings of the email steps it arms, each step's under its name, when there are any. A page that

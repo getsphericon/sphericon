@@ -26,8 +26,8 @@ import { enrollmentsListQuery } from '../../utils/listQueries.ts'
 import { AutomationReport } from './AutomationReport.tsx'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { automationDraftActions } from './draftActions.ts'
-import { editedFlow } from './editorSession.ts'
 import { stepLabel } from './stepLabel.ts'
+import { editedFlow } from './submission.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 
 // The Integration a send step sends through, by name (its id until the name loads), and said to

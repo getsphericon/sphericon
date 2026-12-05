@@ -23,7 +23,7 @@ const STALE_TIME = 30_000
 // is made on what is stored. A query that holds none (a refused probe, such as the session of a
 // signed-out visitor) is left alone: read again, it goes back to pending, and the loading state it
 // drives would unmount the form whose refusal is about to show.
-export async function rereadShown(client: QueryClient) {
+async function rereadShown(client: QueryClient) {
   await client.invalidateQueries({ predicate: (query) => query.state.data !== undefined })
 }
 
