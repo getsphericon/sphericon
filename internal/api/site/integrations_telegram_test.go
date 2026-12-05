@@ -21,10 +21,10 @@ const (
 	acmeBotUsername = "acme_news_bot"
 )
 
-func telegramInput(token string) siteapi.IntegrationConfigInput {
-	return siteapi.IntegrationConfigInput{
-		OneOf: siteapi.NewTelegramConfigInputIntegrationConfigInputSum(siteapi.TelegramConfigInput{
-			Kind:  siteapi.TelegramConfigInputKindTelegram,
+func telegramInput(token string) siteapi.SiteIntegrationConfigInput {
+	return siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
+			Kind:  siteapi.SiteTelegramConfigInputKindTelegram,
 			Token: token,
 		}),
 	}
@@ -32,9 +32,16 @@ func telegramInput(token string) siteapi.IntegrationConfigInput {
 
 func createTelegram(t *testing.T, c *siteapi.Client, token string) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	return c.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
-		Name: "Acme bot", Config: telegramInput(token),
+	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Acme bot"), Config: telegramInput(token),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+}
+
+// saveCredentials saves an Integration of Acme with new credentials, as its credentials form does.
+func saveCredentials(t *testing.T, c *siteapi.Client, id siteapi.EntityId, cfg *siteapi.SiteIntegrationConfigInput) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	return c.SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: *cfg},
+		siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: id})
 }
 
 func updateTelegram(t *testing.T, c *siteapi.Client, id siteapi.EntityId, in *siteapi.SiteUpdateIntegrationInput) (*siteapi.SiteIntegrationResource, error) {
@@ -74,7 +81,7 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 
 	row, token := connectedTelegram(t, env, c)
 
-	cfg, ok := row.Config.OneOf.GetTelegramConfig()
+	cfg, ok := row.Config.OneOf.GetSiteTelegramConfig()
 	require.Truef(t, ok, "config is telegram, got %v", row.Config.OneOf.Type)
 	assert.Equal(t, acmeBotUsername, cfg.Username)
 	assert.Equal(t, int64(acmeBotID), cfg.BotId)
@@ -143,7 +150,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 	t.Run("a token of another bot is refused", func(t *testing.T) {
 		other := env.Telegram.AddBot(acmeBotID+1, "other_bot")
 
-		_, err := updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Config: siteapi.NewOptIntegrationConfigInput(telegramInput(other))})
+		_, err := saveCredentials(t, c, row.ID, new(telegramInput(other)))
 
 		errs := problemOf(t, err)
 		assert.Equal(t, []string{"this token belongs to another bot; add a new Integration"}, errs["config.token"])
@@ -152,7 +159,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 	t.Run("a new token of the same bot re-registers the webhook", func(t *testing.T) {
 		rotated := env.Telegram.Rotate(acmeBotID)
 
-		updated, err := updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Config: siteapi.NewOptIntegrationConfigInput(telegramInput(rotated))})
+		updated, err := saveCredentials(t, c, row.ID, new(telegramInput(rotated)))
 
 		require.NoError(t, err)
 		hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
@@ -165,9 +172,7 @@ func TestSiteTelegramUpdateReconnectsTheSameBotOnly(t *testing.T) {
 	t.Run("a blank token keeps the stored one and calls nothing", func(t *testing.T) {
 		before := env.Telegram.Requests()
 
-		_, err := updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{
-			Name: siteapi.NewOptName("Renamed bot"), Config: siteapi.NewOptIntegrationConfigInput(telegramInput("")),
-		})
+		_, err := saveCredentials(t, c, row.ID, new(telegramInput("")))
 
 		require.NoError(t, err)
 		after := env.Telegram.Requests()
@@ -186,9 +191,9 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 	require.NoError(t, err)
 	before := env.Telegram.Requests()
 
-	_, err = updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{
-		Enabled: siteapi.NewOptBool(true), Config: siteapi.NewOptIntegrationConfigInput(telegramInput(env.Telegram.Rotate(acmeBotID))),
-	})
+	_, err = saveCredentials(t, c, row.ID, new(telegramInput(env.Telegram.Rotate(acmeBotID))))
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	_, err = updateTelegram(t, c, row.ID, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(true)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: fixtures.AcmeID, ID: row.ID})
@@ -304,8 +309,8 @@ func TestSiteTelegramPresetIsFixed(t *testing.T) {
 	})
 
 	t.Run("no other integration takes the telegram Preset", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
-			Name: "SMTP", Config: smtpInput("smtp.acme.test", "pw"), Preset: siteapi.NewOptNilString("telegram"),
+		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+			Name: siteapi.NewOptName("SMTP"), Config: smtpInput("smtp.acme.test", "pw"), Preset: siteapi.NewOptNilString("telegram"),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 		problem := problemOf(t, err)

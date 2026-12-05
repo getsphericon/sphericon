@@ -30,12 +30,12 @@ type TwilioAccount struct {
 
 // SiteTwilio is the Twilio config of an Integration write on the site API: an API key and its
 // secret when keySID is set, else the account's Auth Token as secret.
-func SiteTwilio(accountSID, keySID, secret, from string) siteapi.IntegrationConfigInput {
-	c := siteapi.TwilioConfigInput{Kind: siteapi.TwilioConfigInputKindTwilio, AccountSid: accountSID, Secret: secret, From: from}
+func SiteTwilio(accountSID, keySID, secret, from string) siteapi.SiteIntegrationConfigInput {
+	c := siteapi.SiteTwilioConfigInput{Kind: siteapi.SiteTwilioConfigInputKindTwilio, Credential: siteapi.TwilioCredentialAuthToken, AccountSid: accountSID, Secret: secret, From: from}
 	if keySID != "" {
-		c.ApiKeySid = siteapi.NewOptNilString(keySID)
+		c.Credential, c.ApiKeySid = siteapi.TwilioCredentialApiKey, keySID
 	}
-	return siteapi.IntegrationConfigInput{OneOf: siteapi.NewTwilioConfigInputIntegrationConfigInputSum(c)}
+	return siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteTwilioConfigInputSiteIntegrationConfigInputSum(c)}
 }
 
 // TwilioAuthToken is the params of a Twilio Integration write: the Auth Token its callbacks are
@@ -104,8 +104,8 @@ func (env *TestEnv) ConnectTwilio(t *testing.T) TwilioAccount {
 	account := env.Twilio.AddAccount()
 	key := env.Twilio.AddAPIKey(account)
 	number := env.Twilio.AddNumber(account, TwilioNumber)
-	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
-		Name:   "Acme SMS",
+	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name:   siteapi.NewOptName("Acme SMS"),
 		Config: SiteTwilio(account.SID, key.SID, key.Secret, TwilioNumber),
 		Params: siteapi.NewOptJsonObject(TwilioAuthToken(account.AuthToken)),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})

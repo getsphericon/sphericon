@@ -2300,6 +2300,7 @@ func (c *ConverterImpl) IntegrationToResource(source *ent.Integration) site.Site
 		// siteapiSiteIntegrationResource.Config: ignore
 		siteapiSiteIntegrationResource.Preset = site.NewNilStringFromPtr((*source).Preset)
 		// siteapiSiteIntegrationResource.Params: ignore
+		// siteapiSiteIntegrationResource.SecretsSet: ignore
 		// siteapiSiteIntegrationResource.SecretsRetiring: ignore
 		// siteapiSiteIntegrationResource.HookUrl: ignore
 		siteapiSiteIntegrationResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
@@ -3597,17 +3598,19 @@ func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow)
 	siteapiSiteSendingWindow.Days = c.workspacesWindowWeekToSiteapiSendingWindowWeek(source.Days())
 	return siteapiSiteSendingWindow
 }
-func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SesConfig {
-	var siteapiSesConfig site.SesConfig
-	siteapiSesConfig.Kind = sesConfigKind(source)
-	siteapiSesConfig.Region = source.Region
-	siteapiSesConfig.From = site.EmailAddress(source.From)
-	siteapiSesConfig.FromName = omitEmpty(source.FromName)
-	siteapiSesConfig.Endpoint = omitEmpty(source.Endpoint)
-	siteapiSesConfig.AccessKeyIdLast4 = omitEmpty(source.AccessKeyIDLast4)
-	siteapiSesConfig.ConfigurationSet = omitEmptyConfigurationSet(source.ConfigurationSet)
-	siteapiSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
-	return siteapiSesConfig
+func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SiteSesConfig {
+	var siteapiSiteSesConfig site.SiteSesConfig
+	siteapiSiteSesConfig.Kind = sesConfigKind(source)
+	siteapiSiteSesConfig.Region = source.Region
+	// siteapiSiteSesConfig.AccessKeyId: ignore
+	// siteapiSiteSesConfig.SecretAccessKey: ignore
+	siteapiSiteSesConfig.AccessKeyIdLast4 = source.AccessKeyIDLast4
+	siteapiSiteSesConfig.From = site.EmailAddress(source.From)
+	siteapiSiteSesConfig.FromName = source.FromName
+	siteapiSiteSesConfig.Endpoint = source.Endpoint
+	siteapiSiteSesConfig.ConfigurationSet = siteSesConfigurationSet(source.ConfigurationSet)
+	siteapiSiteSesConfig.ConfigurationSetMissing = source.ConfigurationSetMissing
+	return siteapiSiteSesConfig
 }
 func (c *ConverterImpl) SetupChecklistToResource(source setupchecklist.Checklist) site.SiteSetupProgress {
 	var siteapiSiteSetupProgress site.SiteSetupProgress
@@ -3809,15 +3812,16 @@ func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) site.SmsSt
 	siteapiSmsStep.IntegrationId = optEntityID(source.IntegrationID)
 	return siteapiSmsStep
 }
-func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) site.SmtpConfig {
-	var siteapiSmtpConfig site.SmtpConfig
-	siteapiSmtpConfig.Kind = smtpConfigKind(source)
-	siteapiSmtpConfig.Host = source.Host
-	siteapiSmtpConfig.Port = count(source.Port)
-	siteapiSmtpConfig.Username = omitEmpty(source.Username)
-	siteapiSmtpConfig.From = site.EmailAddress(source.From)
-	siteapiSmtpConfig.FromName = omitEmpty(source.FromName)
-	return siteapiSmtpConfig
+func (c *ConverterImpl) SmtpConfigToResource(source integrations.RedactedSMTP) site.SiteSmtpConfig {
+	var siteapiSiteSmtpConfig site.SiteSmtpConfig
+	siteapiSiteSmtpConfig.Kind = smtpConfigKind(source)
+	siteapiSiteSmtpConfig.Host = source.Host
+	siteapiSiteSmtpConfig.Port = count(source.Port)
+	siteapiSiteSmtpConfig.Username = source.Username
+	// siteapiSiteSmtpConfig.Password: ignore
+	siteapiSiteSmtpConfig.From = site.EmailAddress(source.From)
+	siteapiSiteSmtpConfig.FromName = source.FromName
+	return siteapiSiteSmtpConfig
 }
 func (c *ConverterImpl) SplitPathStepSum(source site.AutomationStepSum) site.SplitPathStepSum {
 	var siteapiSplitPathStepSum site.SplitPathStepSum
@@ -4048,12 +4052,13 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) s
 	siteapiTelegramButton.URL = source.URL
 	return siteapiTelegramButton
 }
-func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) site.TelegramConfig {
-	var siteapiTelegramConfig site.TelegramConfig
-	siteapiTelegramConfig.Kind = telegramConfigKind(source)
-	siteapiTelegramConfig.BotId = source.BotID
-	siteapiTelegramConfig.Username = source.Username
-	return siteapiTelegramConfig
+func (c *ConverterImpl) TelegramConfigToResource(source integrations.RedactedTelegram) site.SiteTelegramConfig {
+	var siteapiSiteTelegramConfig site.SiteTelegramConfig
+	siteapiSiteTelegramConfig.Kind = telegramConfigKind(source)
+	// siteapiSiteTelegramConfig.Token: ignore
+	siteapiSiteTelegramConfig.BotId = source.BotID
+	siteapiSiteTelegramConfig.Username = source.Username
+	return siteapiSiteTelegramConfig
 }
 func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) site.TelegramStep {
 	var siteapiTelegramStep site.TelegramStep
@@ -4237,15 +4242,17 @@ func (c *ConverterImpl) TransactionalMessagesToResources(source []*ent.OutboundM
 	}
 	return siteapiSiteTransactionalEmailResourceList
 }
-func (c *ConverterImpl) TwilioConfigToResource(source integrations.RedactedTwilio) site.TwilioConfig {
-	var siteapiTwilioConfig site.TwilioConfig
-	siteapiTwilioConfig.Kind = twilioConfigKind(source)
-	siteapiTwilioConfig.AccountSid = source.AccountSID
-	siteapiTwilioConfig.ApiKeySid = twilioAPIKeySID(source)
-	siteapiTwilioConfig.From = source.From
-	siteapiTwilioConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
-	siteapiTwilioConfig.CallbacksSet = source.CallbacksSet
-	return siteapiTwilioConfig
+func (c *ConverterImpl) TwilioConfigToResource(source integrations.RedactedTwilio) site.SiteTwilioConfig {
+	var siteapiSiteTwilioConfig site.SiteTwilioConfig
+	siteapiSiteTwilioConfig.Kind = twilioConfigKind(source)
+	siteapiSiteTwilioConfig.Credential = twilioCredential(source)
+	siteapiSiteTwilioConfig.AccountSid = source.AccountSID
+	siteapiSiteTwilioConfig.ApiKeySid = source.APIKeySID
+	// siteapiSiteTwilioConfig.Secret: ignore
+	siteapiSiteTwilioConfig.From = source.From
+	siteapiSiteTwilioConfig.FromKind = c.SmsFromKindToResource(source.FromKind)
+	siteapiSiteTwilioConfig.CallbacksSet = source.CallbacksSet
+	return siteapiSiteTwilioConfig
 }
 func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.ContactExportUnsubscribe {
 	var siteapiContactExportUnsubscribe site.ContactExportUnsubscribe

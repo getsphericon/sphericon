@@ -28,8 +28,8 @@ func TestAccessAndConfigEntitiesAreAuditedWithoutSecrets(t *testing.T) {
 		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 
-	_, err = c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
-		Name:   "Audited SMTP",
+	_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Name:   siteapi.NewOptName("Audited SMTP"),
 		Config: smtpInput("smtp.example.com", "integration-pass-9"),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)

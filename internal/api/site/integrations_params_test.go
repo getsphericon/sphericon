@@ -19,8 +19,8 @@ func TestSiteIntegrationsRefuseParamsOnTheirOwnField(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	create := func(params siteapi.JsonObject) siteapi.ProblemDetailsErrors {
 		t.Helper()
-		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
-			Name:   "SES",
+		_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+			Name:   siteapi.NewOptName("SES"),
 			Config: sesInput("eu-west-1", "AKIA1234", "secret"),
 			Params: siteapi.NewOptJsonObject(params),
 		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})

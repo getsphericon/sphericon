@@ -2288,7 +2288,7 @@ export const zSesConfig = z.object({
 /**
  * SES credentials
  */
-export const zSesConfigInput = z.strictObject({
+export const zSesConfigInput = z.object({
   kind: z.enum(['ses']),
   region: z.string(),
   accessKeyId: z.string(),
@@ -3662,6 +3662,43 @@ export const zSiteSendingRulesResource = z.object({
 });
 
 /**
+ * An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none
+ */
+export const zSiteSesConfigurationSet = z.string().max(64).regex(/^[A-Za-z0-9_-]*$/);
+
+/**
+ * An Amazon SES account's settings, or an SES-compatible service's at its own endpoint
+ */
+export const zSiteSesConfig = z.object({
+  kind: z.enum(['ses']),
+  region: z.string(),
+  accessKeyId: z.string(),
+  secretAccessKey: z.string(),
+  accessKeyIdLast4: z.string(),
+  from: zEmailAddress,
+  fromName: z.string(),
+  endpoint: z.string(),
+  configurationSet: zSiteSesConfigurationSet,
+  configurationSetMissing: z.boolean()
+});
+
+/**
+ * An SES account's settings as the console writes them
+ */
+export const zSiteSesConfigInput = z.strictObject({
+  kind: z.enum(['ses']),
+  region: z.string(),
+  accessKeyId: z.string(),
+  secretAccessKey: z.string(),
+  from: zEmailAddress,
+  fromName: z.string(),
+  endpoint: z.string(),
+  configurationSet: zSiteSesConfigurationSet,
+  accessKeyIdLast4: z.unknown().exactOptional(),
+  configurationSetMissing: z.unknown().exactOptional()
+});
+
+/**
  * Turn confirmed opt-in on or off (ADR 0013)
  */
 export const zSiteSetConfirmedOptInInput = z.strictObject({
@@ -3917,6 +3954,52 @@ export const zSiteSmsLengthLimit = z.object({
 });
 
 /**
+ * An SMTP server's settings
+ */
+export const zSiteSmtpConfig = z.object({
+  kind: z.enum(['smtp']),
+  host: z.string(),
+  port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  username: z.string(),
+  password: z.string(),
+  from: zEmailAddress,
+  fromName: z.string()
+});
+
+/**
+ * An SMTP server's settings as the console writes them
+ */
+export const zSiteSmtpConfigInput = z.strictObject({
+  kind: z.enum(['smtp']),
+  host: z.string(),
+  port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  username: z.string(),
+  password: z.string(),
+  from: zEmailAddress,
+  fromName: z.string()
+});
+
+/**
+ * A Telegram bot of the Workspace's own
+ */
+export const zSiteTelegramConfig = z.object({
+  kind: z.enum(['telegram']),
+  token: z.string(),
+  botId: z.string().regex(/^[0-9]+$/),
+  username: z.string()
+});
+
+/**
+ * A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+ */
+export const zSiteTelegramConfigInput = z.strictObject({
+  kind: z.enum(['telegram']),
+  token: z.string(),
+  botId: z.unknown().exactOptional(),
+  username: z.unknown().exactOptional()
+});
+
+/**
  * What a test send did: on email the address the preview went out from
  */
 export const zSiteTestSendBroadcastResult = z.object({
@@ -3993,6 +4076,32 @@ export const zSiteUpdateCustomFieldInput = z.strictObject({
   id: z.unknown().exactOptional(),
   key: z.unknown().exactOptional(),
   conditionTests: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
+});
+
+/**
+ * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), and without its `config`, which the credentials are saved with (`saveCredentials`)
+ */
+export const zSiteUpdateIntegrationInput = z.strictObject({
+  name: zName.exactOptional(),
+  enabled: z.boolean().exactOptional(),
+  isDefault: z.boolean().exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  preset: z.string().nullable().exactOptional(),
+  params: zJsonObject.exactOptional(),
+  retireSecrets: z.boolean().exactOptional(),
+  id: z.unknown().exactOptional(),
+  channel: z.unknown().exactOptional(),
+  provider: z.unknown().exactOptional(),
+  providerLimit: z.unknown().exactOptional(),
+  config: z.unknown().exactOptional(),
+  secretsSet: z.unknown().exactOptional(),
+  secretsRetiring: z.unknown().exactOptional(),
+  hookUrl: z.unknown().exactOptional(),
+  discardedAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
@@ -4267,7 +4376,7 @@ export const zSmtpConfig = z.object({
 /**
  * SMTP credentials
  */
-export const zSmtpConfigInput = z.strictObject({
+export const zSmtpConfigInput = z.object({
   kind: z.enum(['smtp']),
   host: z.string(),
   port: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -4886,7 +4995,7 @@ export const zTelegramConfig = z.object({
 /**
  * A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
  */
-export const zTelegramConfigInput = z.strictObject({
+export const zTelegramConfigInput = z.object({
   kind: z.enum(['telegram']),
   token: z.string()
 });
@@ -6634,33 +6743,9 @@ export const zIntegrationConfig = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * A workspace sending-provider integration
- */
-export const zSiteIntegrationResource = z.object({
-  id: zEntityId,
-  name: z.string(),
-  channel: zIntegrationChannel,
-  provider: zIntegrationProvider,
-  enabled: z.boolean(),
-  isDefault: z.boolean(),
-  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  providerLimit: zProviderLimitStatus,
-  config: zIntegrationConfig,
-  preset: z.string().nullable(),
-  params: zJsonObject,
-  secretsRetiring: z.array(z.string()),
-  hookUrl: z.string(),
-  discardedAt: zTimestamp.nullable(),
-  revision: zRevision,
-  createdAt: zTimestamp,
-  updatedAt: zTimestamp
-});
-
-/**
  * A Workspace's own Twilio account on the `sms` channel. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook. The Auth Token that signs Twilio's callbacks is the `twilio` Preset's `auth_token` param, kept and rotated apart from these credentials
  */
-export const zTwilioConfigInput = z.strictObject({
+export const zTwilioConfigInput = z.object({
   kind: z.enum(['twilio']),
   accountSid: z.string(),
   apiKeySid: z.string().nullable().exactOptional(),
@@ -6682,7 +6767,7 @@ export const zIntegrationConfigInput = z.discriminatedUnion('kind', [
 /**
  * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
  */
-export const zCreateIntegrationInput = z.strictObject({
+export const zCreateIntegrationInput = z.object({
   name: zName,
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
@@ -6694,22 +6779,116 @@ export const zCreateIntegrationInput = z.strictObject({
 });
 
 /**
- * Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * How a Twilio account sends: with an API key and its secret, or with the account's Auth Token
  */
-export const zSiteUpdateIntegrationInput = z.strictObject({
+export const zTwilioCredential = z.enum(['apiKey', 'authToken']);
+
+/**
+ * A Workspace's own Twilio account on the `sms` channel
+ */
+export const zSiteTwilioConfig = z.object({
+  kind: z.enum(['twilio']),
+  credential: zTwilioCredential,
+  accountSid: z.string(),
+  apiKeySid: z.string(),
+  secret: z.string(),
+  from: z.string(),
+  fromKind: zSmsFromKind,
+  callbacksSet: z.boolean()
+});
+
+/**
+ * An Integration's config as the console reads it, discriminated by `kind`
+ */
+export const zSiteIntegrationConfig = z.discriminatedUnion('kind', [
+  zSiteSmtpConfig.extend({ kind: z.literal('smtp') }),
+  zSiteSesConfig.extend({ kind: z.literal('ses') }),
+  zInboxConfig.extend({ kind: z.literal('inbox') }),
+  zSiteTelegramConfig.extend({ kind: z.literal('telegram') }),
+  zSiteTwilioConfig.extend({ kind: z.literal('twilio') })
+]);
+
+/**
+ * A workspace sending-provider integration
+ */
+export const zSiteIntegrationResource = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zIntegrationChannel,
+  provider: zIntegrationProvider,
+  enabled: z.boolean(),
+  isDefault: z.boolean(),
+  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  providerLimit: zProviderLimitStatus,
+  config: zSiteIntegrationConfig,
+  preset: z.string().nullable(),
+  params: zJsonObject,
+  secretsSet: z.array(z.string()),
+  secretsRetiring: z.array(z.string()),
+  hookUrl: z.string(),
+  discardedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp
+});
+
+/**
+ * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
+ */
+export const zSiteTwilioConfigInput = z.strictObject({
+  kind: z.enum(['twilio']),
+  credential: zTwilioCredential,
+  accountSid: z.string(),
+  apiKeySid: z.string(),
+  secret: z.string(),
+  from: z.string(),
+  fromKind: z.unknown().exactOptional(),
+  callbacksSet: z.unknown().exactOptional()
+});
+
+/**
+ * An Integration's config as the console writes it, discriminated by `kind`
+ */
+export const zSiteIntegrationConfigInput = z.discriminatedUnion('kind', [
+  zSiteSmtpConfigInput.extend({ kind: z.literal('smtp') }),
+  zSiteSesConfigInput.extend({ kind: z.literal('ses') }),
+  zInboxConfigInput.extend({ kind: z.literal('inbox') }),
+  zSiteTelegramConfigInput.extend({ kind: z.literal('telegram') }),
+  zSiteTwilioConfigInput.extend({ kind: z.literal('twilio') })
+]);
+
+/**
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ */
+export const zSiteCreateIntegrationInput = z.strictObject({
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
   maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
   maxPerDay: zMaxPerDay.nullable().exactOptional(),
-  config: zIntegrationConfigInput.exactOptional(),
+  config: zSiteIntegrationConfigInput,
   preset: z.string().nullable().exactOptional(),
-  params: zJsonObject.exactOptional(),
-  retireSecrets: z.boolean().exactOptional(),
+  params: zJsonObject.exactOptional()
+});
+
+/**
+ * Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew
+ */
+export const zSiteSaveIntegrationCredentialsInput = z.strictObject({
+  config: zSiteIntegrationConfigInput,
   id: z.unknown().exactOptional(),
+  name: z.unknown().exactOptional(),
   channel: z.unknown().exactOptional(),
   provider: z.unknown().exactOptional(),
+  enabled: z.unknown().exactOptional(),
+  isDefault: z.unknown().exactOptional(),
+  maxPerSecond: z.unknown().exactOptional(),
+  maxPerDay: z.unknown().exactOptional(),
   providerLimit: z.unknown().exactOptional(),
+  preset: z.unknown().exactOptional(),
+  params: z.unknown().exactOptional(),
+  secretsSet: z.unknown().exactOptional(),
   secretsRetiring: z.unknown().exactOptional(),
   hookUrl: z.unknown().exactOptional(),
   discardedAt: z.unknown().exactOptional(),
@@ -10349,7 +10528,7 @@ export const zSiteIntegrationsListPath = z.object({
  */
 export const zSiteIntegrationsListResponse = z.array(zSiteIntegrationResource);
 
-export const zSiteIntegrationsCreateBody = zCreateIntegrationInput;
+export const zSiteIntegrationsCreateBody = zSiteCreateIntegrationInput;
 
 export const zSiteIntegrationsCreatePath = z.object({
   workspaceId: zEntityId
@@ -10391,6 +10570,18 @@ export const zSiteIntegrationsUpdatePath = z.object({
  * The request has succeeded.
  */
 export const zSiteIntegrationsUpdateResponse = zSiteIntegrationResource;
+
+export const zSiteIntegrationsSaveCredentialsBody = zSiteSaveIntegrationCredentialsInput;
+
+export const zSiteIntegrationsSaveCredentialsPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteIntegrationsSaveCredentialsResponse = zSiteIntegrationResource;
 
 export const zSiteIntegrationsRegenerateKeyPath = z.object({
   workspaceId: zEntityId,

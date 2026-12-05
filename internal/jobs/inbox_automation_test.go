@@ -22,10 +22,10 @@ func TestAnAutomationStepThroughTheTestInboxIsSentAndCapturedWithoutAVerifiedDom
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	created, err := owner.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{
-		Name: "Test inbox",
-		Config: siteapi.IntegrationConfigInput{
-			OneOf: siteapi.NewInboxConfigInputIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
+	created, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Test inbox"),
+		Config: siteapi.SiteIntegrationConfigInput{
+			OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
 		},
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)

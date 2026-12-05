@@ -122,7 +122,6 @@ import (
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
 // goverter:extend omitEmpty
-// goverter:extend omitEmptyConfigurationSet
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
@@ -580,19 +579,26 @@ type Converter interface {
 	// the Provider limit from providerlimit.Module.Statuses: the handler attaches them.
 	// goverter:ignore Config
 	// goverter:ignore Params
+	// goverter:ignore SecretsSet
 	// goverter:ignore SecretsRetiring
 	// goverter:ignore HookUrl
 	// goverter:ignore ProviderLimit
 	IntegrationToResource(source *ent.Integration) siteapi.SiteIntegrationResource
 	// The redacted provider configs: the handler only wraps the one that is set in the
-	// contract's oneOf, which goverter cannot express. Empty optional fields are omitted.
+	// contract's oneOf, which goverter cannot express. A secret is never read back: it is blank,
+	// as a write that keeps it sends it (ADR 0206).
 	// goverter:map . Kind | smtpConfigKind
-	SmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SmtpConfig
+	// goverter:ignore Password
+	SmtpConfigToResource(source integrations.RedactedSMTP) siteapi.SiteSmtpConfig
 	// goverter:map . Kind | sesConfigKind
-	SesConfigToResource(source integrations.RedactedSES) siteapi.SesConfig
+	// goverter:map AccessKeyIDLast4 AccessKeyIdLast4
+	// goverter:map ConfigurationSet | siteSesConfigurationSet
+	// goverter:ignore AccessKeyId SecretAccessKey
+	SesConfigToResource(source integrations.RedactedSES) siteapi.SiteSesConfig
 	// goverter:map . Kind | telegramConfigKind
 	// goverter:map BotID BotId
-	TelegramConfigToResource(source integrations.RedactedTelegram) siteapi.TelegramConfig
+	// goverter:ignore Token
+	TelegramConfigToResource(source integrations.RedactedTelegram) siteapi.SiteTelegramConfig
 	// goverter:enum:transform value
 	EntryPolicyToResource(source automationversion.EntryPolicy) siteapi.EntryPolicy
 	// goverter:enum:transform value
@@ -605,9 +611,11 @@ type Converter interface {
 	// goverter:enum:transform value
 	SmsFromKindToResource(source messaging.SMSFromKind) siteapi.SmsFromKind
 	// goverter:map . Kind | twilioConfigKind
+	// goverter:map . Credential | twilioCredential
 	// goverter:map AccountSID AccountSid
-	// goverter:map . ApiKeySid | twilioAPIKeySID
-	TwilioConfigToResource(source integrations.RedactedTwilio) siteapi.TwilioConfig
+	// goverter:map APIKeySID ApiKeySid
+	// goverter:ignore Secret
+	TwilioConfigToResource(source integrations.RedactedTwilio) siteapi.SiteTwilioConfig
 	// goverter:map Sent24h SentLast24h
 	ProviderLimitToStatus(source providerlimit.Status) siteapi.ProviderLimitStatus
 	// goverter:map Sent24h SentLast24h
@@ -1931,33 +1939,33 @@ func omitEmpty(s string) siteapi.NilString {
 	return convert.NilNonZero[siteapi.NilString](s)
 }
 
-// omitEmptyConfigurationSet is an SES Integration's configuration set, absent when it names none.
-func omitEmptyConfigurationSet(s string) siteapi.NilSesConfigurationSetName {
-	return convert.NilNonZero[siteapi.NilSesConfigurationSetName](siteapi.SesConfigurationSetName(s))
+func smtpConfigKind(integrations.RedactedSMTP) siteapi.SiteSmtpConfigKind {
+	return siteapi.SiteSmtpConfigKindSMTP
 }
 
-func smtpConfigKind(integrations.RedactedSMTP) siteapi.SmtpConfigKind {
-	return siteapi.SmtpConfigKindSMTP
+func sesConfigKind(integrations.RedactedSES) siteapi.SiteSesConfigKind {
+	return siteapi.SiteSesConfigKindSes
 }
 
-func sesConfigKind(integrations.RedactedSES) siteapi.SesConfigKind {
-	return siteapi.SesConfigKindSes
+// siteSesConfigurationSet is an SES Integration's configuration set, ” when it names none.
+func siteSesConfigurationSet(s string) siteapi.SiteSesConfigurationSet {
+	return siteapi.SiteSesConfigurationSet(s)
 }
 
-func twilioConfigKind(integrations.RedactedTwilio) siteapi.TwilioConfigKind {
-	return siteapi.TwilioConfigKindTwilio
+func twilioConfigKind(integrations.RedactedTwilio) siteapi.SiteTwilioConfigKind {
+	return siteapi.SiteTwilioConfigKindTwilio
 }
 
-// twilioAPIKeySID is the API key messages are sent with, null when they are sent with the Auth Token.
-func twilioAPIKeySID(c integrations.RedactedTwilio) siteapi.NilString {
+// twilioCredential is how a Twilio account sends: with the Auth Token when it names no API key.
+func twilioCredential(c integrations.RedactedTwilio) siteapi.TwilioCredential {
 	if c.APIKeySID == "" {
-		return siteapi.NilString{Null: true}
+		return siteapi.TwilioCredentialAuthToken
 	}
-	return siteapi.NewNilString(c.APIKeySID)
+	return siteapi.TwilioCredentialApiKey
 }
 
-func telegramConfigKind(integrations.RedactedTelegram) siteapi.TelegramConfigKind {
-	return siteapi.TelegramConfigKindTelegram
+func telegramConfigKind(integrations.RedactedTelegram) siteapi.SiteTelegramConfigKind {
+	return siteapi.SiteTelegramConfigKindTelegram
 }
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.

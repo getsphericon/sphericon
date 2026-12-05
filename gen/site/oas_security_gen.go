@@ -127,6 +127,7 @@ var operationRolesApiKeyAuth = map[string][]string{
 	SiteIntegrationsGetOperation:                        []string{},
 	SiteIntegrationsListOperation:                       []string{},
 	SiteIntegrationsRegenerateKeyOperation:              []string{},
+	SiteIntegrationsSaveCredentialsOperation:            []string{},
 	SiteIntegrationsUpdateOperation:                     []string{},
 	SiteInvitationsCreateOperation:                      []string{},
 	SiteInvitationsDeleteOperation:                      []string{},

@@ -11003,13 +11003,19 @@
         "required": ["name", "config"],
         "properties": {
           "name": {
-            "$ref": "#/components/schemas/Name"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
           },
           "enabled": {
             "type": "boolean"
           },
           "isDefault": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox"
           },
           "maxPerSecond": {
             "type": "integer",
@@ -11045,7 +11051,7 @@
                 "$ref": "#/components/schemas/JsonObject"
               }
             ],
-            "description": "The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required"
+            "description": "The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out"
           }
         },
         "description": "Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422",

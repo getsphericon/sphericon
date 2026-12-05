@@ -11988,8 +11988,11 @@ func (s *CreateContactInput) SetCustomFields(val OptNilJsonObject) {
 // set before the save; a refusal is a 422.
 // Ref: #/components/schemas/CreateIntegrationInput
 type CreateIntegrationInput struct {
-	Name      Name    `json:"name"`
-	Enabled   OptBool `json:"enabled"`
+	// Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender.
+	Name    Name    `json:"name"`
+	Enabled OptBool `json:"enabled"`
+	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
+	// this says, except a Test inbox.
 	IsDefault OptBool `json:"isDefault"`
 	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES
 	// Integration with an `endpoint`, which requires it.
@@ -12004,7 +12007,9 @@ type CreateIntegrationInput struct {
 	// other integration takes.
 	Preset OptNilString `json:"preset"`
 	// The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram
-	// integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required.
+	// integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required
+	// beside an API key; one that sends with its Auth Token has its callbacks signed with that token when
+	// it is left out.
 	Params OptJsonObject `json:"params"`
 }
 

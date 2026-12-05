@@ -21,7 +21,7 @@ func (h *Handlers) SiteIntegrationsList(ctx context.Context, _ siteapi.SiteInteg
 
 // SiteIntegrationsCreate stores a new provider integration; credentials are
 // encrypted at rest and never returned. Owners and admins only.
-func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.CreateIntegrationInput, _ siteapi.SiteIntegrationsCreateParams) (*siteapi.SiteIntegrationResource, error) {
+func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.SiteCreateIntegrationInput, _ siteapi.SiteIntegrationsCreateParams) (*siteapi.SiteIntegrationResource, error) {
 	in, err := inputs.IntegrationCreate(req)
 	if err != nil {
 		return nil, err
@@ -44,13 +44,26 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	return &res, nil
 }
 
-// SiteIntegrationsUpdate edits an integration. Omitting config keeps the stored
-// credentials; a supplied config must match the integration's provider kind.
-// Within a supplied config, blank secret fields (password, secret access key)
-// keep the stored secret rather than clearing it, since secrets are never echoed
-// back on read — so a partial edit cannot accidentally wipe a credential.
+// SiteIntegrationsUpdate edits an integration's settings, its credentials aside
+// (SiteIntegrationsSaveCredentials). It takes the integration as read (ADR 0206).
 func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.SiteUpdateIntegrationInput, params siteapi.SiteIntegrationsUpdateParams) (*siteapi.SiteIntegrationResource, error) {
 	in, err := inputs.IntegrationUpdate(req)
+	if err != nil {
+		return nil, err
+	}
+	v, err := h.integrations.Update(ctx, workspaceScope(ctx), int64(params.ID), in)
+	if err != nil {
+		return nil, err
+	}
+	res := integrationResource(v)
+	return &res, nil
+}
+
+// SiteIntegrationsSaveCredentials saves an integration's credentials: a config of its own kind,
+// whose blank secrets keep the stored ones (they are never read back), which the provider checks
+// anew. It takes the integration as read (ADR 0206).
+func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *siteapi.SiteSaveIntegrationCredentialsInput, params siteapi.SiteIntegrationsSaveCredentialsParams) (*siteapi.SiteIntegrationResource, error) {
+	in, err := inputs.IntegrationCredentials(req)
 	if err != nil {
 		return nil, err
 	}
@@ -99,20 +112,21 @@ func integrationResource(v integrations.View) siteapi.SiteIntegrationResource {
 	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
 	res.HookUrl = v.HookURL
 	res.Params = siteapi.JsonObject(v.Params)
+	res.SecretsSet = v.SecretsSet
 	res.SecretsRetiring = v.SecretsRetiring
 	// The config is a oneOf per provider, which goverter cannot express.
 	cfg := v.Config
 	switch {
 	case cfg.SMTP != nil:
-		res.Config = siteapi.IntegrationConfig{OneOf: siteapi.NewSmtpConfigIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSmtpConfigSiteIntegrationConfigSum(mapper.SmtpConfigToResource(*cfg.SMTP))}
 	case cfg.SES != nil:
-		res.Config = siteapi.IntegrationConfig{OneOf: siteapi.NewSesConfigIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteSesConfigSiteIntegrationConfigSum(mapper.SesConfigToResource(*cfg.SES))}
 	case cfg.Inbox != nil:
-		res.Config = siteapi.IntegrationConfig{OneOf: siteapi.NewInboxConfigIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewInboxConfigSiteIntegrationConfigSum(siteapi.InboxConfig{Kind: siteapi.InboxConfigKindInbox})}
 	case cfg.Telegram != nil:
-		res.Config = siteapi.IntegrationConfig{OneOf: siteapi.NewTelegramConfigIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTelegramConfigSiteIntegrationConfigSum(mapper.TelegramConfigToResource(*cfg.Telegram))}
 	case cfg.Twilio != nil:
-		res.Config = siteapi.IntegrationConfig{OneOf: siteapi.NewTwilioConfigIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
+		res.Config = siteapi.SiteIntegrationConfig{OneOf: siteapi.NewSiteTwilioConfigSiteIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
 	}
 	return res
 }

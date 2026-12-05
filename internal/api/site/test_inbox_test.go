@@ -25,9 +25,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func inboxInput() siteapi.IntegrationConfigInput {
-	return siteapi.IntegrationConfigInput{
-		OneOf: siteapi.NewInboxConfigInputIntegrationConfigInputSum(siteapi.InboxConfigInput{
+func inboxInput() siteapi.SiteIntegrationConfigInput {
+	return siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(siteapi.InboxConfigInput{
 			Kind: siteapi.InboxConfigInputKindInbox,
 		}),
 	}
@@ -35,8 +35,8 @@ func inboxInput() siteapi.IntegrationConfigInput {
 
 func createInbox(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	return c.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
-		Name: "Test inbox", Config: inboxInput(),
+	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Test inbox"), Config: inboxInput(),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
 }
 

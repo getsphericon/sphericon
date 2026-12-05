@@ -785,10 +785,10 @@ func (c *InputsImpl) IdentityLinkStart(source *site.SiteIdentityLinkInput) signu
 	}
 	return signupLinkStartInput
 }
-func (c *InputsImpl) IntegrationCreate(source *site.CreateIntegrationInput) (integrations.CreateInput, error) {
+func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) (integrations.CreateInput, error) {
 	var integrationsCreateInput integrations.CreateInput
 	if source != nil {
-		integrationsCreateInput.Name = nameIn((*source).Name)
+		integrationsCreateInput.Name = optNameIn((*source).Name)
 		integrationsCreateInput.Enabled = boolPtrIn((*source).Enabled)
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
 		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
@@ -803,6 +803,26 @@ func (c *InputsImpl) IntegrationCreate(source *site.CreateIntegrationInput) (int
 	}
 	return integrationsCreateInput, nil
 }
+func (c *InputsImpl) IntegrationCredentials(source *site.SiteSaveIntegrationCredentialsInput) (integrations.UpdateInput, error) {
+	var integrationsUpdateInput integrations.UpdateInput
+	if source != nil {
+		// integrationsUpdateInput.Revision: ignore
+		// integrationsUpdateInput.Name: ignore
+		// integrationsUpdateInput.Enabled: ignore
+		// integrationsUpdateInput.IsDefault: ignore
+		// integrationsUpdateInput.MaxPerSecond: ignore
+		// integrationsUpdateInput.MaxPerDay: ignore
+		patchField, err := integrationConfigSet((*source).Config)
+		if err != nil {
+			return integrationsUpdateInput, err
+		}
+		integrationsUpdateInput.Config = patchField
+		// integrationsUpdateInput.Preset: ignore
+		// integrationsUpdateInput.Params: ignore
+		// integrationsUpdateInput.RetireSecrets: ignore
+	}
+	return integrationsUpdateInput, nil
+}
 func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) (integrations.UpdateInput, error) {
 	var integrationsUpdateInput integrations.UpdateInput
 	if source != nil {
@@ -812,11 +832,7 @@ func (c *InputsImpl) IntegrationUpdate(source *site.SiteUpdateIntegrationInput) 
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
 		integrationsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		integrationsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
-		patchField, err := integrationConfigPatch((*source).Config)
-		if err != nil {
-			return integrationsUpdateInput, err
-		}
-		integrationsUpdateInput.Config = patchField
+		// integrationsUpdateInput.Config: ignore
 		integrationsUpdateInput.Preset = nilStringPatch((*source).Preset)
 		integrationsUpdateInput.Params = objectPatch((*source).Params)
 		integrationsUpdateInput.RetireSecrets = boolIn((*source).RetireSecrets)

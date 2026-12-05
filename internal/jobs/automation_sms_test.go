@@ -105,8 +105,8 @@ func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 	env := testhelper.Setup(t)
 	account := env.Twilio.AddAccount()
 	service := env.Twilio.AddMessagingService(account)
-	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{
-		Name:   "Acme service",
+	row, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
+		Name:   siteapi.NewOptName("Acme service"),
 		Config: testhelper.SiteTwilio(account.SID, "", account.AuthToken, service),
 		Params: siteapi.NewOptJsonObject(testhelper.TwilioAuthToken(account.AuthToken)),
 	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})

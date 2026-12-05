@@ -2,6 +2,10 @@ package external
 
 import (
 	"context"
+	"maps"
+	"strconv"
+
+	"github.com/go-faster/jx"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -99,7 +103,7 @@ func (h *Handlers) IntegrationsDelete(ctx context.Context, params externalapi.In
 func integrationResource(v integrations.View) externalapi.IntegrationResource {
 	res := mapper.IntegrationToResource(v.Row)
 	res.ProviderLimit = mapper.ProviderLimitToStatus(v.ProviderLimit)
-	res.Params = externalapi.JsonObject(v.Params)
+	res.Params = externalapi.JsonObject(maskedParams(v))
 	res.SecretsRetiring = v.SecretsRetiring
 	res.HookUrl = v.HookURL
 	// The config is a oneOf per provider, which goverter cannot express: only the wrapper
@@ -118,4 +122,17 @@ func integrationResource(v integrations.View) externalapi.IntegrationResource {
 		res.Config = externalapi.IntegrationConfig{OneOf: externalapi.NewTwilioConfigIntegrationConfigSum(mapper.TwilioConfigToResource(*cfg.Twilio))}
 	}
 	return res
+}
+
+// maskedParams is an Integration's params as /api reads them: each secret with a stored value shown
+// as the mask, which a write may send back to keep it.
+func maskedParams(v integrations.View) map[string]jx.Raw {
+	out := maps.Clone(v.Params)
+	if out == nil {
+		out = map[string]jx.Raw{}
+	}
+	for _, name := range v.SecretsSet {
+		out[name] = jx.Raw(strconv.Quote(integrations.SecretMask))
+	}
+	return out
 }

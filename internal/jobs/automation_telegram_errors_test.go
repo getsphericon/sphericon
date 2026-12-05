@@ -75,13 +75,11 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	askedAfter := chatsSentTo(env)
 	assert.Equal(t, asked, askedAfter)
 
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
-			OneOf: siteapi.NewTelegramConfigInputIntegrationConfigInputSum(siteapi.TelegramConfigInput{
-				Kind: siteapi.TelegramConfigInputKindTelegram, Token: rotated,
-			}),
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
+			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: rotated,
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
+	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 	require.NoError(t, err)
 
 	env.RunQueuedSteps(t, mod)
@@ -195,13 +193,11 @@ func holdOf(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) h
 // does once the bot works again, and returns the answer.
 func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	return env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
-			OneOf: siteapi.NewTelegramConfigInputIntegrationConfigInputSum(siteapi.TelegramConfigInput{
-				Kind: siteapi.TelegramConfigInputKindTelegram, Token: bot.Token,
-			}),
+	return env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
+			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: bot.Token,
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
+	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: bot.Integration.ID})
 }
 
 // saveTelegramTokenExternal is saveTelegramToken through the External API.

@@ -252,13 +252,13 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 
 func TestAConflictRefusalAnswers409AlikeOnBothSurfaces(t *testing.T) {
 	k := newKindSurfaces(t)
-	inbox := siteapi.IntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputIntegrationConfigInputSum(
+	inbox := siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(
 		siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox})}
 	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID}
-	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{Name: "Kept inbox", Config: inbox}, params)
+	_, err := k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Kept inbox"), Config: inbox}, params)
 	require.NoError(t, err)
 
-	_, err = k.site.SiteIntegrationsCreate(t.Context(), &siteapi.CreateIntegrationInput{Name: "Second inbox", Config: inbox}, params)
+	_, err = k.site.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("Second inbox"), Config: inbox}, params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	_, err = k.ext.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{Name: "Second inbox", Config: externalapi.IntegrationConfigInput{
 		OneOf: externalapi.NewInboxConfigInputIntegrationConfigInputSum(externalapi.InboxConfigInput{Kind: externalapi.InboxConfigInputKindInbox}),
