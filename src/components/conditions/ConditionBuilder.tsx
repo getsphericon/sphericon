@@ -1,11 +1,12 @@
 import { Checkbox, Fieldset, Stack } from '@mantine/core'
 import { QueryBuilderMantine } from '@react-querybuilder/mantine'
 import { useQuery } from '@tanstack/react-query'
+import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QueryBuilder, Rule } from 'react-querybuilder'
-import type { Field, Operator, RuleProps, Translations } from 'react-querybuilder'
+import type { Field, Operator, RuleGroupType, RuleProps, Translations } from 'react-querybuilder'
 
 import {
   siteAutomationsListOptions,
@@ -40,6 +41,7 @@ import {
   sentByOperator,
   subjectFields,
   subjectless,
+  testsNothing,
   toDraft,
   toQuery,
   trackingFieldId,
@@ -180,12 +182,11 @@ interface ConditionBuilderProps {
   // The builder's name to assistive technology, the label its form shows above it: a panel can
   // hold several builders (a Wait for event's awaited Events' filters and its Condition).
   label: string
-  // The Condition the builder starts from. The builder keeps its own state from then on (an
-  // operator the user picked stays picked, a count can be blank while it is typed), so a later
-  // change of this value is not read: a form that loads another Condition remounts the builder.
-  initialValue: AnyCondition
+  // The Condition the builder shows: a read one, or the draft it handed to onChange. Its form holds
+  // it, so a reset of the form or a newer Condition read shows here.
+  value: AnyCondition | ConditionDraft
   // Every edit, as a draft: toCondition is undefined while an event count, a number, a day or a
-  // property's key is blank.
+  // property's key is blank. An Event filter's property tests name no subject (subjectless).
   onChange: (draft: ConditionDraft) => void
   // Whose Condition it is (ADR 0181): the builder offers what the place admits. A Rule has an
   // Event, whose properties it tests beside the Contact, an Event filter only the Event's
@@ -232,7 +233,7 @@ function NamedRule(props: RuleProps) {
 export function ConditionBuilder({
   workspaceId,
   label,
-  initialValue,
+  value,
   onChange,
   place,
   propertyValues,
@@ -243,8 +244,19 @@ export function ConditionBuilder({
   const labelOf = useEventActionLabel()
   // The days of before and after are days in the User time zone (ADR 0068).
   const timeZone = useTimeZone()
-  const [initialQuery] = useState(() => toQuery(initialValue, timeZone))
-  const [draft, setDraft] = useState<ConditionDraft>(initialValue)
+  // The builder's own tree of the last draft it handed out, which holds what a draft cannot: the
+  // preset a count was picked as ("at least 1" on the way to 15 is not "performed"), a rule not
+  // complete enough to be a leaf yet (a sent-by test before its sender is picked) and the rows' ids.
+  // While the value is that draft the builder shows its tree, and so while both test nothing: a
+  // caller that keeps no filter for a group that tests nothing (an event test's, an Automation's)
+  // hands back none, whatever its combinator. Any other value (the form's start, a reset, a newer
+  // Condition read) is loaded as it is.
+  const [edited, setEdited] = useState<{ draft: ConditionDraft; query: RuleGroupType }>()
+  const loaded = useMemo(() => toQuery(value, timeZone), [value, timeZone])
+  const echoed =
+    edited !== undefined &&
+    (isEqual(edited.draft, value) || (testsNothing(edited.draft) && testsNothing(value)))
+  const query = echoed ? edited.query : loaded
 
   // The workspace's distinct event actions become behavioral fields ("event:<action>"), each an
   // event leaf: a count of the action in the events log.
@@ -312,19 +324,20 @@ export function ConditionBuilder({
             fields={fields}
             operators={operators}
             getInputType={getInputType}
-            defaultQuery={initialQuery}
+            query={query}
             enableMountQueryChange={false}
             controlElements={controlElements}
             translations={translations}
             context={context}
-            onQueryChange={(q) => {
-              const next = toDraft(q, timeZone)
-              setDraft(next)
-              onChange(next)
+            onQueryChange={(next) => {
+              const read = toDraft(next, timeZone)
+              const draft = place === 'eventFilter' ? subjectless(read) : read
+              setEdited({ draft, query: next })
+              onChange(draft)
             }}
           />
         </QueryBuilderMantine>
-        <WeakOpenWarning test={draft} />
+        <WeakOpenWarning test={value} />
       </Stack>
     </Fieldset>
   )
@@ -390,11 +403,13 @@ export function EventFilterBuilder({
   workspaceId,
   label,
   action,
-  initialValue,
+  value,
   onChange,
 }: EventFilterEditorProps) {
   const { t } = useTranslation()
-  const [archived, setArchived] = useState(() => namesSender(initialValue))
+  // Whether archived senders are offered is the editor's own choice, not the filter's: it starts on
+  // when the filter names a sender, which may be archived, so that its name shows.
+  const [archived, setArchived] = useState(() => namesSender(value))
   const actions = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
   const keys = useQuery(siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action } }))
   const message = actions.data?.messageActions.includes(action) ?? false
@@ -474,11 +489,11 @@ export function EventFilterBuilder({
         workspaceId={workspaceId}
         label={label}
         place="eventFilter"
-        initialValue={initialValue}
+        value={value}
         propertyValues={offered}
         propertyKeys={keys.data?.keys ?? NO_KEYS}
         extraFields={senderFields}
-        onChange={(draft) => onChange(subjectless(draft))}
+        onChange={onChange}
       />
     </Stack>
   )

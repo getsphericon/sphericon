@@ -18,8 +18,8 @@ export function TriggerFilterControl({
   onChange: (text: string) => void
 }) {
   const { t } = useTranslation()
-  // A filter left half-typed when the panel closed loads as none, so the flow drops it too: the
-  // builder shows what the Save sends.
+  // A filter left half-typed when the panel closed is dropped as it opens again, from the flow and
+  // so from the builder, which shows what the Save sends.
   useMount(() => {
     if (text !== '' && filterOf(text) === undefined) {
       onChange('')

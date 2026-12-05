@@ -1,3 +1,4 @@
+import { emptyGroup, zConditionDraft } from '../../components/conditions/condition.ts'
 import type { AnyCondition, ConditionDraft } from '../../components/conditions/condition.ts'
 import type {
   AutomationHttpHeader,
@@ -546,8 +547,14 @@ export function filterText(filter: AnyCondition | ConditionDraft): string {
   return filter.entries.length === 0 && filter.not !== true ? '' : JSON.stringify(filter)
 }
 
-// The filter a text holds, as the builder loads it: a complete filter, or none for '' and for a
-// filter still being typed, which the builder then starts over.
+// draftOf is the Condition a text holds as the builder handed it out (filterText's reverse),
+// complete or still being typed: the builder shows it, and '' is the empty group.
+export function draftOf(text: string): ConditionDraft {
+  const parsed = jsonText.pipe(zConditionDraft).safeParse(text)
+  return parsed.success ? parsed.data : emptyGroup
+}
+
+// The filter a text holds when it is complete: none for '' and for a filter still being typed.
 export function filterOf(text: string): EventFilterInput | undefined {
   if (text === '') {
     return undefined

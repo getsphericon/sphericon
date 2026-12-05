@@ -4,7 +4,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { emptyGroup } from '../../components/conditions/condition.ts'
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -22,6 +21,7 @@ import {
   siteRulesRevertMutation,
   siteRulesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -29,7 +29,7 @@ import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { RuleDryRun } from './RuleDryRun.tsx'
 import { RuleFields } from './RuleForm.tsx'
-import { blankRule, ruleUpdate } from './ruleValues.ts'
+import { blankRule } from './ruleValues.ts'
 import type { RuleValues } from './ruleValues.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 
@@ -40,7 +40,7 @@ export function RuleCreatePage() {
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankRule,
-    validators: { onChange: ruleUpdate },
+    validators: { onChange: zSiteUpdateRuleInput },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -53,7 +53,7 @@ export function RuleCreatePage() {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: RuleValues) {
-    mutation.mutate({ path: { workspaceId }, body: asSent(value) })
+    mutation.mutate({ path: { workspaceId }, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -62,7 +62,7 @@ export function RuleCreatePage() {
       <PageHeader title={t(($) => $.rules.createTitle)} />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <RuleFields form={form} startCondition={emptyGroup} />
+          <RuleFields form={form} />
           <SaveButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>
@@ -97,7 +97,7 @@ function RuleEdit() {
   const rule: RuleValues = data
   const form = useAppForm({
     defaultValues: rule,
-    validators: { onChange: ruleUpdate },
+    validators: { onChange: zSiteUpdateRuleInput },
     onSubmit: ({ value }) => save(value),
   })
   const update = useResourceMutation({
@@ -108,7 +108,7 @@ function RuleEdit() {
     onDone: (updated) => form.reset(updated),
   })
   function save(value: RuleValues) {
-    update.mutate({ path, body: asSent(value) })
+    update.mutate({ path, body: value })
   }
   const publish = useResourceMutation({
     mutation: siteRulesPublishMutation(),
@@ -137,8 +137,7 @@ function RuleEdit() {
       </PageHeader>
       <SaveForm form={form} pending={writing}>
         <Stack>
-          {/* The builder reads its Condition once: a Revert, which replaces it, mounts it again. */}
-          <RuleFields key={revert.data?.revision} form={form} startCondition={data.condition} />
+          <RuleFields form={form} />
           <SaveButtons pending={update.isPending} />
         </Stack>
       </SaveForm>
@@ -179,12 +178,4 @@ function SaveButtons({ pending }: { pending: boolean }) {
       </Button>
     </Group>
   )
-}
-
-// The form's values as the contract types them. They passed the schema before a submit reaches
-// here, so this changes nothing: the form holds the query builder's draft of the Condition (a count
-// or a key blank while it is typed), and the schema's output is the Condition the draft became, as
-// TanStack Form's docs read a schema's output in a submit.
-function asSent(value: RuleValues) {
-  return ruleUpdate.parse(value)
 }

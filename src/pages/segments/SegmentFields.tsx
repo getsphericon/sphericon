@@ -1,7 +1,7 @@
 import { Input, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
+import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { withForm } from '../../forms/useAppForm.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { SegmentPreview } from './SegmentPreview.tsx'
@@ -14,11 +14,7 @@ import { blankSegment, segmentSchema } from './segmentSchema.ts'
 export const SegmentFields = withForm({
   defaultValues: blankSegment,
   validators: { onChange: segmentSchema },
-  // The builder keeps its own state and reads the Condition it starts from once
-  // (ConditionBuilder): a page that gives the form a Condition from elsewhere (the server's answer
-  // to a Save) counts it here, and the builder starts again from the form's.
-  props: { loads: 0 },
-  render: function Render({ form, loads }) {
+  render: function Render({ form }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
 
@@ -27,26 +23,23 @@ export const SegmentFields = withForm({
         <form.AppField name="name">
           {(field) => <field.TextField label={t(($) => $.segments.nameLabel)} withAsterisk />}
         </form.AppField>
-        <form.Field name="condition">
+        <form.AppField name="condition">
           {(field) => (
             <Input.Wrapper
               label={t(($) => $.segments.conditionLabel)}
               description={t(($) => $.segments.conditionHint)}
             >
               <Stack gap="xs">
-                <ConditionBuilder
-                  key={loads}
+                <ConditionField
                   workspaceId={workspaceId}
                   label={t(($) => $.segments.conditionLabel)}
                   place="segment"
-                  initialValue={field.state.value}
-                  onChange={field.handleChange}
                 />
                 <SegmentPreview workspaceId={workspaceId} draft={field.state.value} />
               </Stack>
             </Input.Wrapper>
           )}
-        </form.Field>
+        </form.AppField>
       </Stack>
     )
   },

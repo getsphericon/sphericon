@@ -23,6 +23,7 @@ import {
   toQuery,
   withinLastOperator,
 } from './condition.ts'
+import type { ConditionDraft } from './condition.ts'
 
 // Every leaf a Segment's Condition admits, nested and negated.
 const segment: SegmentConditionInput = {
@@ -225,6 +226,25 @@ test('a property without a key is no Condition yet', () => {
   expect(toCondition(blank, 'rule')).toBeUndefined()
 })
 
+// A form reset to a draft still being typed (its blank key, count and day) loads it as it is.
+test('a draft still being typed loads into the builder as it is', () => {
+  const draft: ConditionDraft = {
+    kind: 'group',
+    combinator: 'and',
+    entries: [
+      {
+        kind: 'property',
+        of: { kind: 'trigger' },
+        test: { kind: 'text', operator: 'eq', value: 'x' },
+      },
+      { kind: 'event', action: 'purchase', operator: 'atLeast', withinDays: 7 },
+      { kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator: 'before' } },
+    ],
+  }
+
+  expect(toDraft(toQuery(draft))).toEqual(draft)
+})
+
 test('a property keyed before its value is typed keeps its key', () => {
   const keyed = toDraft({
     combinator: 'and',
@@ -244,7 +264,7 @@ test('a property keyed before its value is typed keeps its key', () => {
 test('the empty group becomes an empty query without a negation', () => {
   const query = toQuery(emptyGroup)
 
-  expect(query).toEqual({ combinator: 'and', rules: [] })
+  expect(query).toEqual({ id: 'root', combinator: 'and', rules: [] })
 })
 
 test('the query builder tree is cleaned: an unknown operator is dropped, a bad combinator falls back to and', () => {
@@ -304,10 +324,15 @@ test('at least once and at most zero times show as the presets and come back as 
   const notPerformedQuery = toQuery(notPerformed)
 
   expect(performedQuery.rules).toEqual([
-    { field: 'event:purchase', operator: eventPresets.performed, value: {} },
+    { id: 'root.0', field: 'event:purchase', operator: eventPresets.performed, value: {} },
   ])
   expect(notPerformedQuery.rules).toEqual([
-    { field: 'event:purchase', operator: eventPresets.notPerformed, value: { withinDays: 30 } },
+    {
+      id: 'root.0',
+      field: 'event:purchase',
+      operator: eventPresets.notPerformed,
+      value: { withinDays: 30 },
+    },
   ])
   expect(toDraft(performedQuery)).toEqual(performed)
   expect(toDraft(notPerformedQuery)).toEqual(notPerformed)
@@ -395,16 +420,16 @@ test('a loaded before or after shows the day it bounds, in the User zone', () =>
   const notAMoment = toQuery(dated('before', 'not a moment'), paris)
 
   expect(before.rules).toEqual([
-    { field: 'customField:renews_at', operator: 'before', value: '2026-03-01' },
+    { id: 'root.0', field: 'customField:renews_at', operator: 'before', value: '2026-03-01' },
   ])
   expect(after.rules).toEqual([
-    { field: 'customField:renews_at', operator: 'after', value: '2026-03-01' },
+    { id: 'root.0', field: 'customField:renews_at', operator: 'after', value: '2026-03-01' },
   ])
   expect(afterInUtc.rules).toEqual([
-    { field: 'customField:renews_at', operator: 'after', value: '2026-03-01' },
+    { id: 'root.0', field: 'customField:renews_at', operator: 'after', value: '2026-03-01' },
   ])
   expect(notAMoment.rules).toEqual([
-    { field: 'customField:renews_at', operator: 'before', value: '' },
+    { id: 'root.0', field: 'customField:renews_at', operator: 'before', value: '' },
   ])
 })
 
