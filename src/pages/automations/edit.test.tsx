@@ -175,6 +175,24 @@ test('a filter left half-typed shows as it was left when the Trigger opens again
   expect(bodies).toEqual([])
 })
 
+// An exit event's filter is held the same way: half-typed, it is still there when the Trigger opens
+// again.
+test("an exit event's filter left half-typed shows as it was left when the Trigger opens again", async () => {
+  const { screen } = await renderEditor(STORED)
+  await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('button', { name: 'Add exit event' }).click()
+  const exit = screen.getByRole('group', { name: 'Exit event 1' })
+  await exit.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
+  await exit.getByRole('button', { name: /Rule/ }).click()
+  await exit.getByRole('textbox', { name: 'Value' }).fill('cancelled')
+  await nodeButton(screen, 'Wait').click()
+  await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
+  await nodeButton(screen, 'Trigger').click()
+
+  await expect.element(exit.getByRole('textbox', { name: 'Value' })).toHaveValue('cancelled')
+  await expect.element(exit.getByLabelText('Event property name')).toHaveValue('')
+})
+
 // An Event filter the way the server stores it: a property test of the Event's status.
 function statusIs(value: string): EventFilter {
   return {
