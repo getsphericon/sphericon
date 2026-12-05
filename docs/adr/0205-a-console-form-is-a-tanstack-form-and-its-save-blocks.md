@@ -6,8 +6,8 @@ build: none
 # A console form is a TanStack form, and its save blocks
 
 > Amends [[0203-a-console-form-edits-the-site-resource-as-it-is]] (its update's `revision`, its
-> validation on blur) and [[0119-an-edit-names-the-revision-it-was-made-on]] for `/site`: a console write names no
-> revision, and the last write wins. `/api` and MCP keep the ADR as it is, and so does the revision a
+> validation on blur) and [[0119-an-edit-names-the-revision-it-was-made-on]] for `/site`: the server compares no
+> revision a console write carries, and the last write wins. `/api` and MCP keep the ADR as it is, and so does the revision a
 > review is computed on, which Send, Schedule and Publish name.
 
 The console's forms run on `@mantine/form` under an engine of their own: `defineResource`,
@@ -27,8 +27,9 @@ layer of its own.
 - **A save blocks.** The form is disabled while its write is pending. After it succeeds the form
   is reset to the resource the server answered, which makes it clean for the leave warning and
   shows what the server normalized.
-- **The last write wins on `/site`.** A console write sends no revision and the server compares
-  none; the row's revision still moves for `/api` and MCP. An operation over what a review showed
+- **The last write wins on `/site`.** A console write may carry the revision of the read it edits,
+  since its body is that read with its edits (ADR 0206, `@takesTheRead`), and the server ignores it;
+  the row's revision still moves for `/api` and MCP. An operation over what a review showed
   (Send, Schedule, Publish) still names the revision the review approved.
 - **An operation is a mutation** (Publish, Revert, Send now, Schedule): its button waits while the
   form is dirty or a write is pending.
