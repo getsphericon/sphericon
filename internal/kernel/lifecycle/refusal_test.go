@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/qmuntal/stateless"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -107,4 +108,39 @@ func TestAStateNamesTheRefusalOfATriggerItHasNoMoveFor(t *testing.T) {
 	require.ErrorIs(t, fired, errGone)
 	require.ErrorIs(t, fired, lifecycle.ErrInvalidTransition)
 	assert.Equal(t, sent, r.state)
+}
+
+func TestADecisionNamesTheRefusalAndStoresNothing(t *testing.T) {
+	r := &row{state: sent}
+	build := func(write lifecycle.Write[status]) *stateless.StateMachine {
+		m, _ := lifecycle.Loaded(r.state, write)
+		refuse := lifecycle.Refusing(m)
+		m.Configure(draft).Permit(send, sent)
+		m.Configure(sent).Ignore(send, refuse.Refuse(errGone))
+		return m
+	}
+
+	_, err := lifecycle.Decide(t.Context(), build, send)
+
+	require.ErrorIs(t, err, errGone)
+}
+
+func TestADecisionTellsAMoveFromAnIgnore(t *testing.T) {
+	for _, tc := range []struct {
+		from   status
+		writes bool
+	}{{draft, true}, {sent, false}} {
+		r := &row{state: tc.from}
+		build := func(write lifecycle.Write[status]) *stateless.StateMachine {
+			m, _ := lifecycle.Loaded(r.state, write)
+			m.Configure(draft).Permit(send, sent)
+			m.Configure(sent).Ignore(send)
+			return m
+		}
+
+		writes, err := lifecycle.Decide(t.Context(), build, send)
+
+		require.NoError(t, err)
+		assert.Equal(t, tc.writes, writes, "from %v", tc.from)
+	}
 }

@@ -103,9 +103,10 @@ func newMachine(before *ent.SecondFactor, c change, storage lifecycle.Storage[st
 // the table names, before the work a change runs between the decision and its write (matching a
 // code against the factor's secret).
 func decide(ctx context.Context, before *ent.SecondFactor, c change) error {
-	return newMachine(before, c, lifecycle.Storage[state]{Write: func(context.Context, state, state) (bool, error) {
-		return true, nil
-	}}).FireCtx(ctx, c.trigger)
+	_, err := lifecycle.Decide(ctx, func(write lifecycle.Write[state]) *stateless.StateMachine {
+		return newMachine(before, c, lifecycle.Storage[state]{Write: write})
+	}, c.trigger)
+	return err
 }
 
 // endsSessions is whether a change ends every session of the User: confirming, regenerating the

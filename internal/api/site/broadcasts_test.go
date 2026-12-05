@@ -64,11 +64,11 @@ func TestSiteBroadcastsCRUD(t *testing.T) {
 	sentRes := sent
 	assert.Equal(t, siteapi.BroadcastStatusSending, sentRes.Status)
 
-	// Sending an already-sending broadcast is rejected with 422.
+	// Sending an already-sending broadcast is rejected with 409: its state takes no send.
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspaceID, ID: res.ID})
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	// Editing a non-draft broadcast is rejected with 422.
+	// Editing a non-draft broadcast is rejected with 409.
 	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(res.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
 		in.Name = "nope"
 	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})

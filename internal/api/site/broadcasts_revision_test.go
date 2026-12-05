@@ -89,6 +89,6 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: stale},
 		siteapi.SiteBroadcastsSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
-	notSendable := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	notSendable := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notSendable.Code.Value)
 }

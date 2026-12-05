@@ -33,7 +33,7 @@ var ErrInvalidTransition = errors.New("invalid transition")
 // reports whether it did. A miss is (false, nil); a database fault is the error.
 type Storage[S comparable] struct {
 	Read  func(ctx context.Context) (S, error)
-	Write func(ctx context.Context, from, to S) (swapped bool, err error)
+	Write Write[S]
 }
 
 // New returns a state machine over the storage, with no states configured. Build one per
@@ -77,7 +77,7 @@ func New[S comparable](storage Storage[S]) *stateless.StateMachine {
 // stands in, which fails with ErrInvalidTransition on a miss, as a move does. PermitReentry would
 // write too, but runs the exit and entry callbacks before the write, for a move the write may
 // still refuse.
-func Loaded[S comparable](before S, write func(ctx context.Context, from, to S) (swapped bool, err error)) (m *stateless.StateMachine, rewrite stateless.ActionFunc) {
+func Loaded[S comparable](before S, write Write[S]) (m *stateless.StateMachine, rewrite stateless.ActionFunc) {
 	current := before
 	storage := Storage[S]{
 		Read: func(context.Context) (S, error) { return current, nil },

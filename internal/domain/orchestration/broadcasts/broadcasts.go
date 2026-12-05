@@ -45,7 +45,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -54,8 +53,9 @@ import (
 var (
 	// ErrNotFound: no such Broadcast in this Workspace.
 	ErrNotFound = validation.NotFound("broadcasts: broadcast not found", i18n.ErrorsBroadcastNotFound)
-	// ErrNotSendable: the Broadcast is past draft/scheduled (sending, sent, failed).
-	ErrNotSendable = validation.Refuse("broadcasts: broadcast is not a draft or scheduled", i18n.ErrorsBroadcastNotSendable)
+	// ErrNotSendable: the Broadcast is past draft/scheduled (sending, sent, failed, cancelled), a
+	// state that takes no send or schedule (409).
+	ErrNotSendable = validation.Conflict("broadcasts: broadcast is not a draft or scheduled", i18n.ErrorsBroadcastNotSendable)
 	// ErrNotArchivable: a scheduled or sending Broadcast is work in flight, Live use of itself
 	// (ADR 0099), so it is not archived.
 	ErrNotArchivable = validation.Conflict("broadcasts: a scheduled or sending broadcast cannot be archived", i18n.ErrorsBroadcastNotArchivable)
@@ -65,8 +65,8 @@ var (
 	// ErrNotSending: only a sending Broadcast is cancelled (ADR 0150); a draft, a scheduled one and
 	// a finished one (sent, failed, cancelled) are not.
 	ErrNotSending = validation.Conflict("broadcasts: broadcast is not sending", i18n.ErrorsBroadcastNotSending)
-	// ErrNotScheduled: the Broadcast is not scheduled, so there is no schedule to clear.
-	ErrNotScheduled = validation.Refuse("broadcasts: broadcast is not scheduled", i18n.ErrorsBroadcastNotScheduled)
+	// ErrNotScheduled: the Broadcast is not scheduled, so there is no schedule to clear (409).
+	ErrNotScheduled = validation.Conflict("broadcasts: broadcast is not scheduled", i18n.ErrorsBroadcastNotScheduled)
 )
 
 // Queue is the river queue of the send jobs. A single blast fans out into one job per recipient;
@@ -217,12 +217,10 @@ func checkWritten(b *ent.Broadcast) error {
 }
 
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The
-// delayed job stays queued; when it fires it finds a draft and does nothing.
+// delayed job stays queued; when it fires it finds a draft and does nothing. Anything but a
+// scheduled Broadcast is ErrNotScheduled.
 func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	err := fire(ctx, s, id, triggerUnschedule, m.out.Now(), func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return nil, fmt.Errorf("%w: %w", ErrNotScheduled, err)
-	}
+	err := fire(ctx, s, id, change{trigger: triggerUnschedule}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) { u.ClearScheduledAt() })
 	if err != nil {
 		return nil, err
 	}
@@ -247,12 +245,9 @@ type Cancelled struct {
 // written before it is not in it, and neither are the rows of a plan the move overtook. The
 // report's cancelled figure, derived from the rows, counts every one that ends unsent.
 func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
-	err := fire(ctx, s, id, triggerCancel, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
+	err := fire(ctx, s, id, change{trigger: triggerCancel}, m.out.Now(), func(u *ent.BroadcastScopedUpdate) {
 		u.SetCancelledAt(m.out.Now()).ClearHoldReason()
 	})
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return Cancelled{}, fmt.Errorf("%w: %w", ErrNotSending, err)
-	}
 	if err != nil {
 		return Cancelled{}, err
 	}
@@ -276,7 +271,8 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 // 0132): its next review starts from who writes after it; a claim by a User in their session also
 // makes the hosts its messages reach known. check, when given, may refuse the claimed
 // Broadcast after the move, which rolls the move back. An archived Broadcast is read-only and is
-// ErrArchived, and one that moved past revision is ErrRevisionChanged (ADR 0119). A claimed
+// ErrArchived, one past draft and scheduled ErrNotSendable, and one that moved past revision
+// ErrRevisionChanged (ADR 0119). A claimed
 // Broadcast is Live use, so the claim
 // holds the Workspace's lock (ADR 0099): a removal that checks for Live use waits for it, or it for
 // the removal, and the one that waits reads what the other committed.
@@ -320,35 +316,17 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 
 // arm moves the Broadcast out of draft or scheduled by t, the move that makes it Live use, so it
 // takes the Workspace's lock (ADR 0108). The move lands only on a Broadcast that is not archived
-// (ADR 0109) and still at revision (ADR 0119). A refused one that is archived is ErrArchived; one
-// whose status permits no claim is ErrNotSendable whatever its revision, since reading it again
-// changes nothing; one that could be claimed but is at another revision is ErrRevisionChanged.
+// (ADR 0109) and still at revision (ADR 0119): the table names each refusal (ErrArchived,
+// ErrNotSendable, ErrRevisionChanged, in that order), and the write fences both again.
 func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision int64, t trigger, set update) error {
-	unarchived := func(u *ent.BroadcastScopedUpdate) {
+	fenced := func(u *ent.BroadcastScopedUpdate) {
 		u.Where(broadcast.ArchivedAtIsNil(), broadcast.Revision(revision))
 		if set != nil {
 			set(u)
 		}
 	}
-	ts := wl.Scope()
-	if err := fire(ctx, ts, id, t, m.out.Now(), unarchived); err != nil {
-		b, getErr := m.Get(ctx, ts, id)
-		if getErr != nil {
-			return getErr
-		}
-		if refusal := refuseArchived(b); refusal != nil {
-			return refusal
-		}
-		if lo.Contains(claimable, b.Status) && b.Revision != revision {
-			return ErrRevisionChanged
-		}
-		return notSendable(err)
-	}
-	return nil
+	return fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.out.Now(), fenced)
 }
-
-// claimable is the statuses Send and Schedule move a Broadcast out of.
-var claimable = []broadcast.Status{broadcast.StatusDraft, broadcast.StatusScheduled}
 
 // --- Authoring (ADR 0016): drafts, Segment, report ---
 
@@ -544,8 +522,7 @@ func keptSegment(ctx context.Context, s *ent.Scoped, id int64) (*ent.Segment, er
 
 // Get returns one Broadcast of the Workspace; ErrNotFound for an unknown id.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
-	b, err := s.Broadcast().Get(ctx, id)
-	return b, db.NotFoundAs(err, ErrNotFound)
+	return load(ctx, s, id)
 }
 
 // ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
