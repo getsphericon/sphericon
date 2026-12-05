@@ -60,7 +60,7 @@ var (
 	ErrMailingsKind = validation.RefuseField(fieldname.MailingsConsent, "signupitems: mailings consent on another kind", i18n.ErrorsSignupItemMailingsKind)
 	// ErrMailingsTaken: another item stands for consent to the operator's mailings.
 	ErrMailingsTaken = validation.ConflictField(fieldname.MailingsConsent, "signupitems: mailings consent taken", i18n.ErrorsSignupItemMailingsTaken)
-	// ErrNoDraft: the item has no draft to publish.
+	// ErrNoDraft: the item has no draft to publish, or a blank one.
 	ErrNoDraft = validation.Refuse("signupitems: no draft", i18n.ErrorsLegalDocumentNoDraft)
 	// ErrLabelTaken: the item already has a version with the label.
 	ErrLabelTaken = validation.ConflictField(fieldname.Label, "signupitems: label taken", i18n.ErrorsLegalDocumentLabelTaken)
@@ -92,8 +92,9 @@ type Item struct {
 	CreatedAt       time.Time
 	// DiscardedAt is when the item was deleted, nil while it is in use.
 	DiscardedAt *time.Time
-	// Draft is the Markdown of the next version, nil until one is written.
-	Draft *string
+	// Draft is the Markdown of the next version, blank until one is written: a blank draft is
+	// none to publish.
+	Draft string
 	// CurrentVersion is the version in effect, nil until one is published.
 	CurrentVersion *Version
 }
@@ -377,7 +378,7 @@ func item(row *ent.SignupItem, current *ent.LegalDocumentVersion) Item {
 		DiscardedAt:     row.DiscardedAt,
 	}
 	if row.Edges.Draft != nil {
-		it.Draft = &row.Edges.Draft.Markdown
+		it.Draft = row.Edges.Draft.Markdown
 	}
 	if current != nil {
 		it.CurrentVersion = new(version(current))
@@ -621,7 +622,7 @@ func mailingsKind(kind signupitem.Kind, on bool) error {
 // SaveDraft replaces the draft of the item's Legal document. A visitor sees nothing of it until it
 // is published. ErrNotFound for an unknown or a deleted id.
 func (m *Module) SaveDraft(ctx context.Context, id int64, markdown string) (Item, error) {
-	if err := validation.MaxLength(fieldname.Markdown, markdown, bounds.LegalDocumentMarkdownMaxLength); err != nil {
+	if err := validation.MaxLength(fieldname.Draft, markdown, bounds.LegalDocumentMarkdownMaxLength); err != nil {
 		return Item{}, err
 	}
 	if _, err := m.inUse(ctx, id); err != nil {
@@ -648,7 +649,7 @@ type PublishInput struct {
 
 // Publish makes the item's draft a new version under its label, published by the Staff member
 // staffID now: it takes effect at once and is never changed afterwards. ErrNotFound for an
-// unknown or a deleted id, ErrNoDraft for an item without a draft, ErrLabelTaken for a label the
+// unknown or a deleted id, ErrNoDraft for an item without a draft or with a blank one, ErrLabelTaken for a label the
 // item has. The label is trimmed first, and one left blank is refused as too short. It is
 // recorded in the Instance audit log too, beside the version's own publisher.
 func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (Item, error) {
@@ -660,7 +661,7 @@ func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (I
 	if err != nil {
 		return Item{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	if row.Edges.Draft == nil {
+	if row.Edges.Draft == nil || strings.TrimSpace(row.Edges.Draft.Markdown) == "" {
 		return Item{}, ErrNoDraft
 	}
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {

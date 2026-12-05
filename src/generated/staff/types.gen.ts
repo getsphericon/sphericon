@@ -425,7 +425,7 @@ export type StaffInstanceTelemetryLock = typeof StaffInstanceTelemetryLock[keyof
  * Save the draft of an item's Legal document
  */
 export type StaffLegalDocumentDraftInput = {
-  markdown: LegalDocumentMarkdown;
+  draft: LegalDocumentMarkdown;
 };
 
 /**
@@ -589,9 +589,10 @@ export type StaffSignupItemResource = {
    */
   mailingsConsent: boolean;
   /**
-   * The draft of the next version, absent until one is written. A visitor never sees it.
+   * The draft of the next version, blank until one is written. A visitor never sees it, and a
+   * blank one is no draft to publish.
    */
-  draft?: LegalDocumentMarkdown;
+  draft: LegalDocumentMarkdown;
   /**
    * The version in effect, absent until one is published. Visitors see the item only once it
    * has one.

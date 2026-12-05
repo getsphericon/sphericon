@@ -27,7 +27,6 @@ import (
 // goverter:extend timestamp
 // goverter:extend optTimestamp
 // goverter:extend position
-// goverter:extend optDraft
 // goverter:extend optVersion
 // goverter:extend github.com/getsphericon/sphericon/gen/staff:NewOptStringFromPtr
 // goverter:extend optLapse
@@ -101,10 +100,6 @@ func nilMaxPerDay(v *int) staffapi.NilMaxPerDay {
 // instanceAuditDiff is an entry's stored diff as the contract's object.
 func instanceAuditDiff(d map[string]any) staffapi.JsonObject {
 	return convert.RawObject[staffapi.JsonObject](d)
-}
-
-func optDraft(d *string) staffapi.OptLegalDocumentMarkdown {
-	return staffapi.NewOptLegalDocumentMarkdownFromPtr((*staffapi.LegalDocumentMarkdown)(d))
 }
 
 func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffLegalDocumentVersion {

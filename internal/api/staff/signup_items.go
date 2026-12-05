@@ -71,7 +71,7 @@ func (h *Handlers) StaffSignupItemsListVersions(ctx context.Context, params staf
 
 // StaffSignupItemsSaveDraft saves the draft of the item's Legal document.
 func (h *Handlers) StaffSignupItemsSaveDraft(ctx context.Context, req *staffapi.StaffLegalDocumentDraftInput, params staffapi.StaffSignupItemsSaveDraftParams) (*staffapi.StaffSignupItemResource, error) {
-	it, err := h.items.SaveDraft(ctx, int64(params.ID), string(req.Markdown))
+	it, err := h.items.SaveDraft(ctx, int64(params.ID), string(req.Draft))
 	if err != nil {
 		return nil, err
 	}

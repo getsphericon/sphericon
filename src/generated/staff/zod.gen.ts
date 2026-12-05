@@ -210,7 +210,7 @@ export const zStaffInstanceTelemetry = z.object({
  * Save the draft of an item's Legal document
  */
 export const zStaffLegalDocumentDraftInput = z.strictObject({
-  markdown: zLegalDocumentMarkdown
+  draft: zLegalDocumentMarkdown
 });
 
 /**
@@ -349,7 +349,7 @@ export const zStaffSignupItemResource = z.object({
   kind: zSignupItemKind,
   position: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   mailingsConsent: z.boolean(),
-  draft: zLegalDocumentMarkdown.exactOptional(),
+  draft: zLegalDocumentMarkdown,
   currentVersion: zStaffLegalDocumentVersion.exactOptional(),
   discardedAt: zTimestamp.exactOptional(),
   createdAt: zTimestamp
