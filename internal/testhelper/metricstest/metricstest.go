@@ -74,6 +74,27 @@ func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float
 	return 0
 }
 
+// LabelValues returns the values the label holds across every sample of every metric of the
+// scrape, so a test asserts what a label says rather than a substring of the whole body, where a
+// number such as a duration may hold the same digits.
+func (s Scrape) LabelValues(t *testing.T, label string) []string {
+	t.Helper()
+	parser := expfmt.NewTextParser(model.UTF8Validation)
+	families, err := parser.TextToMetricFamilies(strings.NewReader(string(s)))
+	require.NoError(t, err)
+	var values []string
+	for _, family := range families {
+		for _, metric := range family.GetMetric() {
+			for _, l := range metric.GetLabel() {
+				if l.GetName() == label {
+					values = append(values, l.GetValue())
+				}
+			}
+		}
+	}
+	return values
+}
+
 // matches reports whether have carries every key/value of want.
 func matches(have, want map[string]string) bool {
 	for k, v := range want {
