@@ -39,11 +39,14 @@ func (Integration) Fields() []ent.Field {
 			NotEmpty(),
 		// The provider's Channel (providers.Provider.Channel), stored for the per-Channel indexes
 		// and written from the provider; no default, so a writer cannot pair a provider with a
-		// Channel it does not send on by leaving it out.
+		// Channel it does not send on by leaving it out. Both are set once, when the Integration is
+		// created: what the app keeps for it (an envelope, a quota, a Preset) depends on its provider.
 		field.Enum("channel").
-			GoType(channels.Channel("")),
+			GoType(channels.Channel("")).
+			Immutable(),
 		field.Enum("provider").
-			GoType(providers.Provider("")),
+			GoType(providers.Provider("")).
+			Immutable(),
 		// Encrypted JSON blob produced by internal/kernel/secrets.Cipher.
 		field.String("config_encrypted").
 			Sensitive().

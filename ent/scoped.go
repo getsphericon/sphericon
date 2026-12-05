@@ -53136,38 +53136,6 @@ func (u *IntegrationScopedUpsert) UpdateName() *IntegrationScopedUpsert {
 
 const RoleOf_IntegrationScopedUpsert_UpdateName = RoleStep
 
-// SetChannel sets the "channel" field.
-func (u *IntegrationScopedUpsert) SetChannel(v channels.Channel) *IntegrationScopedUpsert {
-	u.u.Set(integration.FieldChannel, v)
-	return u
-}
-
-const RoleOf_IntegrationScopedUpsert_SetChannel = RoleStep
-
-// UpdateChannel sets the "channel" field to the value that was provided on create.
-func (u *IntegrationScopedUpsert) UpdateChannel() *IntegrationScopedUpsert {
-	u.u.SetExcluded(integration.FieldChannel)
-	return u
-}
-
-const RoleOf_IntegrationScopedUpsert_UpdateChannel = RoleStep
-
-// SetProvider sets the "provider" field.
-func (u *IntegrationScopedUpsert) SetProvider(v providers.Provider) *IntegrationScopedUpsert {
-	u.u.Set(integration.FieldProvider, v)
-	return u
-}
-
-const RoleOf_IntegrationScopedUpsert_SetProvider = RoleStep
-
-// UpdateProvider sets the "provider" field to the value that was provided on create.
-func (u *IntegrationScopedUpsert) UpdateProvider() *IntegrationScopedUpsert {
-	u.u.SetExcluded(integration.FieldProvider)
-	return u
-}
-
-const RoleOf_IntegrationScopedUpsert_UpdateProvider = RoleStep
-
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (u *IntegrationScopedUpsert) SetConfigEncrypted(v string) *IntegrationScopedUpsert {
 	u.u.Set(integration.FieldConfigEncrypted, v)
@@ -53697,42 +53665,6 @@ func (x *IntegrationScopedUpdateOne) SetNillableName(v *string) *IntegrationScop
 }
 
 const RoleOf_IntegrationScopedUpdateOne_SetNillableName = RoleStep
-
-// SetChannel sets the "channel" field.
-func (x *IntegrationScopedUpdateOne) SetChannel(v channels.Channel) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetChannel(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetChannel = RoleStep
-
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableChannel(v *channels.Channel) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetChannel(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableChannel = RoleStep
-
-// SetProvider sets the "provider" field.
-func (x *IntegrationScopedUpdateOne) SetProvider(v providers.Provider) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetProvider(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetProvider = RoleStep
-
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableProvider(v *providers.Provider) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetProvider(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableProvider = RoleStep
 
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (x *IntegrationScopedUpdateOne) SetConfigEncrypted(v string) *IntegrationScopedUpdateOne {
@@ -54343,42 +54275,6 @@ func (x *IntegrationScopedUpdate) SetNillableName(v *string) *IntegrationScopedU
 }
 
 const RoleOf_IntegrationScopedUpdate_SetNillableName = RoleStep
-
-// SetChannel sets the "channel" field.
-func (x *IntegrationScopedUpdate) SetChannel(v channels.Channel) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetChannel(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetChannel = RoleStep
-
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableChannel(v *channels.Channel) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetChannel(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableChannel = RoleStep
-
-// SetProvider sets the "provider" field.
-func (x *IntegrationScopedUpdate) SetProvider(v providers.Provider) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetProvider(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetProvider = RoleStep
-
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableProvider(v *providers.Provider) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetProvider(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableProvider = RoleStep
 
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (x *IntegrationScopedUpdate) SetConfigEncrypted(v string) *IntegrationScopedUpdate {

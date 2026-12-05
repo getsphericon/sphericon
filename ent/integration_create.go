@@ -813,30 +813,6 @@ func (u *IntegrationUpsert) UpdateName() *IntegrationUpsert {
 	return u
 }
 
-// SetChannel sets the "channel" field.
-func (u *IntegrationUpsert) SetChannel(v channels.Channel) *IntegrationUpsert {
-	u.Set(integration.FieldChannel, v)
-	return u
-}
-
-// UpdateChannel sets the "channel" field to the value that was provided on create.
-func (u *IntegrationUpsert) UpdateChannel() *IntegrationUpsert {
-	u.SetExcluded(integration.FieldChannel)
-	return u
-}
-
-// SetProvider sets the "provider" field.
-func (u *IntegrationUpsert) SetProvider(v providers.Provider) *IntegrationUpsert {
-	u.Set(integration.FieldProvider, v)
-	return u
-}
-
-// UpdateProvider sets the "provider" field to the value that was provided on create.
-func (u *IntegrationUpsert) UpdateProvider() *IntegrationUpsert {
-	u.SetExcluded(integration.FieldProvider)
-	return u
-}
-
 // SetConfigEncrypted sets the "config_encrypted" field.
 func (u *IntegrationUpsert) SetConfigEncrypted(v string) *IntegrationUpsert {
 	u.Set(integration.FieldConfigEncrypted, v)
@@ -989,6 +965,12 @@ func (u *IntegrationUpsertOne) UpdateNewValues() *IntegrationUpsertOne {
 		if _, exists := u.create.mutation.CreatedAt(); exists {
 			s.SetIgnore(integration.FieldCreatedAt)
 		}
+		if _, exists := u.create.mutation.Channel(); exists {
+			s.SetIgnore(integration.FieldChannel)
+		}
+		if _, exists := u.create.mutation.Provider(); exists {
+			s.SetIgnore(integration.FieldProvider)
+		}
 	}))
 	return u
 }
@@ -1101,34 +1083,6 @@ func (u *IntegrationUpsertOne) SetName(v string) *IntegrationUpsertOne {
 func (u *IntegrationUpsertOne) UpdateName() *IntegrationUpsertOne {
 	return u.Update(func(s *IntegrationUpsert) {
 		s.UpdateName()
-	})
-}
-
-// SetChannel sets the "channel" field.
-func (u *IntegrationUpsertOne) SetChannel(v channels.Channel) *IntegrationUpsertOne {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.SetChannel(v)
-	})
-}
-
-// UpdateChannel sets the "channel" field to the value that was provided on create.
-func (u *IntegrationUpsertOne) UpdateChannel() *IntegrationUpsertOne {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.UpdateChannel()
-	})
-}
-
-// SetProvider sets the "provider" field.
-func (u *IntegrationUpsertOne) SetProvider(v providers.Provider) *IntegrationUpsertOne {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.SetProvider(v)
-	})
-}
-
-// UpdateProvider sets the "provider" field to the value that was provided on create.
-func (u *IntegrationUpsertOne) UpdateProvider() *IntegrationUpsertOne {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.UpdateProvider()
 	})
 }
 
@@ -1471,6 +1425,12 @@ func (u *IntegrationUpsertBulk) UpdateNewValues() *IntegrationUpsertBulk {
 			if _, exists := b.mutation.CreatedAt(); exists {
 				s.SetIgnore(integration.FieldCreatedAt)
 			}
+			if _, exists := b.mutation.Channel(); exists {
+				s.SetIgnore(integration.FieldChannel)
+			}
+			if _, exists := b.mutation.Provider(); exists {
+				s.SetIgnore(integration.FieldProvider)
+			}
 		}
 	}))
 	return u
@@ -1584,34 +1544,6 @@ func (u *IntegrationUpsertBulk) SetName(v string) *IntegrationUpsertBulk {
 func (u *IntegrationUpsertBulk) UpdateName() *IntegrationUpsertBulk {
 	return u.Update(func(s *IntegrationUpsert) {
 		s.UpdateName()
-	})
-}
-
-// SetChannel sets the "channel" field.
-func (u *IntegrationUpsertBulk) SetChannel(v channels.Channel) *IntegrationUpsertBulk {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.SetChannel(v)
-	})
-}
-
-// UpdateChannel sets the "channel" field to the value that was provided on create.
-func (u *IntegrationUpsertBulk) UpdateChannel() *IntegrationUpsertBulk {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.UpdateChannel()
-	})
-}
-
-// SetProvider sets the "provider" field.
-func (u *IntegrationUpsertBulk) SetProvider(v providers.Provider) *IntegrationUpsertBulk {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.SetProvider(v)
-	})
-}
-
-// UpdateProvider sets the "provider" field to the value that was provided on create.
-func (u *IntegrationUpsertBulk) UpdateProvider() *IntegrationUpsertBulk {
-	return u.Update(func(s *IntegrationUpsert) {
-		s.UpdateProvider()
 	})
 }
 
