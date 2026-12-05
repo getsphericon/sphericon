@@ -106,8 +106,8 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
   const [initial] = useState(() => editedFlow(automation))
   const { flow, latest, write, edit } = useFlow(initial)
   const [selected, setSelected] = useState<string | null>(null)
-  // The check of the open Step's form, which the Save runs first.
-  const validatorRef = useRef<(() => boolean) | null>(null)
+  // The submit of the open panel's form, which a Save runs to show its errors under its fields.
+  const validatorRef = useRef<(() => void) | null>(null)
   // The nodes checked on blur or on Save (the Trigger, forks, Wait until Steps): they show their
   // errors from then on.
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
@@ -185,22 +185,22 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
 
   const nodeErrors = useNodeErrors(flow)
 
-  // The check a Save and a "Save mine over it" run before they send: every node is checked (the
-  // Trigger's date, forks, Wait until Steps), its panel open or not, and it shows its error from
-  // then on; the open panel's form is checked; the first invalid node whose panel is closed opens.
-  // False when anything is invalid.
+  // The check a Save and a "Save mine over it" run before they send: every node is checked, its
+  // panel open or not, and it shows its error from then on; the open panel's form is submitted, so
+  // its fields show theirs; and unless the open node is wrong itself, the first wrong node opens.
+  // False when anything is wrong.
   const checkBeforeSending = (): boolean => {
     const invalid = nodeErrors(latest.current)
     check(invalid.map((node) => node.id))
-    if (validatorRef.current?.() === false) {
-      return false
-    }
+    validatorRef.current?.()
     const [first] = invalid
-    if (first !== undefined) {
-      setSelected(first.id)
-      return false
+    if (first === undefined) {
+      return true
     }
-    return true
+    if (!invalid.some((node) => node.id === selected)) {
+      setSelected(first.id)
+    }
+    return false
   }
 
   const onSave = async () => {

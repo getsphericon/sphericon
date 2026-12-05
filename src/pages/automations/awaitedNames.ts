@@ -88,26 +88,22 @@ function refsInText(text: string): string[] {
   )
 }
 
-// refsInCondition are what a Condition's text (complete or still being typed) tests a property of,
-// at any depth: an awaited Event or an HTTP step's response.
-function refsInCondition(text: string): string[] {
-  if (text === '') {
+// refsInCondition are what a Condition (complete or still being typed) tests a property of, at any
+// depth: an awaited Event or an HTTP step's response. Each such test holds its source
+// `{ kind: 'awaited' | 'http', name }`, at whatever depth of the draft.
+function refsInCondition(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.flatMap((item) => refsInCondition(item))
+  }
+  if (typeof value !== 'object' || value === null) {
     return []
   }
-  const refs: string[] = []
-  // A Condition's text is JSON the editor wrote: each property test of a kept Event or response
-  // holds its source `{"kind":"awaited"|"http","name":…}`, at whatever depth.
-  JSON.parse(text, (key, value: unknown) => {
-    if (typeof value === 'object' && value !== null) {
-      const kind: unknown = Reflect.get(value, 'kind')
-      const name: unknown = Reflect.get(value, 'name')
-      if ((kind === 'awaited' || kind === 'http') && typeof name === 'string') {
-        refs.push(`${kind}.${name}`)
-      }
-    }
-    return value
-  })
-  return refs
+  const kind: unknown = Reflect.get(value, 'kind')
+  const name: unknown = Reflect.get(value, 'name')
+  if ((kind === 'awaited' || kind === 'http') && typeof name === 'string') {
+    return [`${kind}.${name}`]
+  }
+  return Object.values(value).flatMap((item) => refsInCondition(item))
 }
 
 // refsUsed are what a Step reads of what earlier Steps kept: in the content a send or HTTP step
@@ -124,11 +120,11 @@ function refsUsed(step: FlowStep): string[] {
       names = refsInText(JSON.stringify(step.draft))
       break
     case 'branch':
-      names = step.paths.flatMap((path) => refsInCondition(path.conditionText))
+      names = step.paths.flatMap((path) => refsInCondition(path.condition))
       break
     case 'wait_for_event':
       // Only the Event form saves its Condition.
-      names = step.draft.form === 'event' ? refsInCondition(step.draft.conditionText) : []
+      names = step.draft.form === 'event' ? refsInCondition(step.draft.condition) : []
       break
     case 'wait':
     case 'wait_until':

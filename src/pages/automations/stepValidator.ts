@@ -1,43 +1,37 @@
-import { useMount } from 'ahooks'
+import type { AnyFormApi } from '@tanstack/react-form'
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
 
-import type { SchemaForm } from '../../resources/schemaForm.ts'
+// The open panel's form as the editor's Save shows its errors: submitted, as TanStack Form submits
+// (every field touched and checked, ADR 0205). The Save itself decides on every node's draft
+// (nodeErrors.ts), the open one's among them.
+export type StepValidator = RefObject<(() => void) | null>
 
-// Checks every field of the open form as a submit does, showing each error under its field and
-// focusing the first: the editor's Save asks it before it sends.
-export type StepValidator = RefObject<(() => boolean) | null>
-
-// useValidator hands the editor the check of the open form, for as long as it is open: the fields
-// given (a fork's, one per path), else every top-level field.
-export function useValidator<TValues extends object, TOutput>(
-  form: SchemaForm<TValues, TOutput>,
-  validatorRef: StepValidator,
-  fields?: string[],
-) {
-  const checked = fields?.join(',')
+// useValidator hands the editor the submit of the open panel's form, for as long as it is open. The
+// form lives in the panel and the Save button in the editor's bar, so a ref joins the two.
+export function useValidator(form: AnyFormApi, validatorRef: StepValidator) {
   useEffect(() => {
-    validatorRef.current = () =>
-      form.validateFields(
-        checked === undefined ? Object.keys(form.getValues()) : checked.split(','),
-      )
+    validatorRef.current = () => {
+      void form.handleSubmit()
+    }
     return () => {
       validatorRef.current = null
     }
-  }, [form, validatorRef, checked])
+  }, [form, validatorRef])
 }
 
-// useShownErrors shows the errors of the fields given (else of every top-level field) as the form
-// opens, for a node already checked on blur or on Save: its node shows them too.
-export function useShownErrors<TValues extends object, TOutput>(
-  form: SchemaForm<TValues, TOutput>,
-  checked: boolean,
-  fields?: string[],
-) {
-  // Only as the form opens: from then on a field is checked on blur.
-  useMount(() => {
-    if (checked) {
-      form.validateFields(fields ?? Object.keys(form.getValues()))
-    }
-  })
+// panelListeners are the listeners of a panel's form (TanStack Form's own): each change goes back
+// to the flow as the form's values, the draft the canvas draws and a Save sends; and a node already
+// checked (on blur or by a Save) opens as a submitted form, so each field shows its error at once.
+export function panelListeners<TDraft>(onEdit: (draft: TDraft) => void, checked: boolean) {
+  return {
+    onMount: ({ formApi }: { formApi: AnyFormApi }) => {
+      if (checked) {
+        void formApi.handleSubmit()
+      }
+    },
+    onChange: ({ formApi }: { formApi: { state: { values: TDraft } } }) => {
+      onEdit(formApi.state.values)
+    },
+  }
 }

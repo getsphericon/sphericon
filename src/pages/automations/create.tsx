@@ -1,13 +1,21 @@
-import { Button, Group, Modal, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Button, Group, Modal, Stack } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAutomationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { zCreateAutomationInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { DEFAULT_TRIGGER_EVENT } from './triggerEvents.ts'
+
+// What the create asks for: its name, the one field of the create's body a person writes here.
+const createAutomation = zCreateAutomationInput.pick({ name: true })
+type CreateAutomationValues = z.infer<typeof createAutomation>
 
 // Create captures only the name, then redirects into the visual builder (edit) where the
 // trigger and the steps are designed on the canvas — so the builder always has an id.
@@ -19,51 +27,62 @@ export function AutomationCreateModal({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  return (
+    <Modal opened={opened} onClose={onClose} title={t(($) => $.automations.createTitle)}>
+      <AutomationCreateBody onClose={onClose} />
+    </Modal>
+  )
+}
+
+// Mounted with the modal, so each opening starts blank. The body is the name as typed (the server
+// trims it, ADR 0206) and the Trigger every new Automation starts on, which the canvas changes.
+function AutomationCreateBody({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = automationsRoute.useParams()
-
-  const form = useForm({
-    initialValues: { name: '' },
+  const blank: CreateAutomationValues = { name: '' }
+  const form = useAppForm({
+    defaultValues: blank,
+    validators: { onChange: createAutomation },
+    onSubmit: ({ value }) => create(value),
   })
-
-  const createMutation = useResourceMutation({
+  const mutation = useResourceMutation({
     mutation: siteAutomationsCreateMutation(),
     successMessage: t(($) => $.notifications.automationCreated),
     errorTitle: t(($) => $.alerts.automationSaveErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: async (created) =>
       navigate({ to: automationsEditRoute.to, params: { workspaceId, automationId: created.id } }),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function create(value: CreateAutomationValues) {
+    mutation.mutate({
+      path: { workspaceId },
+      body: { ...value, trigger: { kind: 'event', action: DEFAULT_TRIGGER_EVENT } },
+    })
+  }
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.automations.createTitle)}>
-      <form
-        onSubmit={form.onSubmit((values) =>
-          createMutation.mutate({
-            path: { workspaceId },
-            body: {
-              name: values.name.trim(),
-              trigger: { kind: 'event', action: DEFAULT_TRIGGER_EVENT },
-            },
-          }),
-        )}
-      >
-        <Stack>
-          <TextInput
-            label={t(($) => $.automations.nameLabel)}
-            required
-            data-autofocus
-            {...form.getInputProps('name')}
-          />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t(($) => $.actions.cancel)}
-            </Button>
-            <Button type="submit" loading={createMutation.isPending}>
-              {t(($) => $.actions.continue)}
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-    </Modal>
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="name">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.automations.nameLabel)}
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>
+            {t(($) => $.actions.cancel)}
+          </Button>
+          <Button type="submit" loading={mutation.isPending}>
+            {t(($) => $.actions.continue)}
+          </Button>
+        </Group>
+      </Stack>
+    </SaveForm>
   )
 }

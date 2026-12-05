@@ -423,7 +423,7 @@ test('a wait whose seconds are blank or fractional saves whole seconds', () => {
   const flow = flowOf(version([{ id: stepId(11), type: 'wait', seconds: 60 }]))
   const blank: Flow = {
     ...flow,
-    path: { ...flow.path, steps: [{ id: stepId(11), kind: 'wait', draft: { seconds: '' } }] },
+    path: { ...flow.path, steps: [{ id: stepId(11), kind: 'wait', draft: { seconds: null } }] },
   }
   const fractional: Flow = {
     ...flow,

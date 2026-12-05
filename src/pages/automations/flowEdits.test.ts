@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { emptyGroup } from '../../components/conditions/condition.ts'
 import type {
   AutomationStep,
   AutomationVersion,
@@ -175,7 +176,7 @@ test("a Branch's path is added before otherwise, moved and removed", () => {
   const moved = movePath(added.flow, stepId(20), { pathId: added.id, by: -1 })
   const removed = removePath(moved, stepId(20), stepId(21))
 
-  expect(second).toEqual({ id: added.id, conditionText: '', steps: [] })
+  expect(second).toEqual({ id: added.id, condition: emptyGroup, steps: [] })
   expect(branchOf(moved).paths.map((path) => path.id)).toEqual([added.id, stepId(21)])
   expect(branchOf(removed).paths.map((path) => path.id)).toEqual([added.id])
   expect(branchOf(removed).otherwise.id).toBe(stepId(23))
@@ -184,9 +185,7 @@ test("a Branch's path is added before otherwise, moved and removed", () => {
 test("a fork's Conditions and weights are set by path id, its paths' Steps left as they are", () => {
   const flow = insertStep(flowOf(version(BRANCHING)), { path: stepId(21), at: 1 }, 'end').flow
 
-  const edited = updateFork(flow, stepId(20), [
-    { id: stepId(21), conditionText: JSON.stringify(BUYER) },
-  ])
+  const edited = updateFork(flow, stepId(20), [{ id: stepId(21), condition: BUYER }])
 
   expect(pathInputOf(edited)?.steps[0]).toMatchObject({
     paths: [{ id: stepId(21), condition: BUYER, steps: [{ type: 'wait' }, { type: 'end' }] }],
@@ -267,7 +266,7 @@ test('a copied Wait for event asks for a name, its paths and Steps with new ids'
       timeoutSeconds: 3600,
       form: 'event',
       matchers: [{ action: 'order.created', filterText: '' }],
-      conditionText: '',
+      condition: emptyGroup,
       messageStep: '',
       engagement: 'opened',
     },
@@ -287,7 +286,7 @@ test("a Wait for event's panel sets its draft, its paths' Steps left as they are
     timeoutSeconds: 7200,
     form: 'event' as const,
     matchers: [{ action: 'call.booked', filterText: '' }],
-    conditionText: '',
+    condition: emptyGroup,
     messageStep: '',
     engagement: 'opened' as const,
   }
@@ -322,7 +321,7 @@ test('switching a Wait for event to an open or click adds an empty unknown path,
     timeoutSeconds: 3600,
     form: 'message',
     matchers: [{ action: 'order.created', filterText: '' }],
-    conditionText: '',
+    condition: emptyGroup,
     messageStep: stepId(30),
     engagement: 'clicked',
   })

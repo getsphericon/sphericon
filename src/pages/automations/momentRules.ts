@@ -29,9 +29,9 @@ export function offsetDaysBound(sign: OffsetSign): number {
   return sign < 0 ? -offset.min : offset.max
 }
 
-// The days of an offset as typed: a whole number, '' while blank (a missing value, which the zod
+// The days of an offset as typed: a whole number, null while blank (a missing value, which the zod
 // error map words).
-const days = z.union([z.literal(''), z.number()]).pipe(z.int().min(0))
+const days = z.union([z.null(), z.number()]).pipe(z.int().min(0))
 
 // The field of a date as picked: null until one is (a missing value, as for days).
 const field = z.union([z.null(), zDateFieldInput]).pipe(zDateFieldInput)

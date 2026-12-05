@@ -1,9 +1,10 @@
-import { Chip, Group, Input, NumberInput, SegmentedControl, Select, Stack } from '@mantine/core'
-import { TimeInput } from '@mantine/dates'
-import type { TimeInputProps } from '@mantine/dates'
+import { Chip, Group, Input, SegmentedControl, Select, Stack } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { shownError } from '../../forms/fieldState.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteWorkspacesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   DateFieldInput,
@@ -11,7 +12,6 @@ import type {
   SiteCustomFieldResource,
 } from '../../generated/site/types.gen.ts'
 import { zDateFieldInput, zDateRecurrence, zWeekday } from '../../generated/site/zod.gen.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { weekdayName } from '../../utils/datetime.ts'
 import { jsonText } from '../../utils/jsonText.ts'
@@ -22,13 +22,13 @@ import {
   useDateSchema,
   useDatetimeFields,
 } from './momentRules.ts'
-import { useShownErrors, useValidator } from './stepValidator.ts'
+import { panelListeners, useValidator } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 
 // The forms of the moments a date Trigger and a Wait until name (ADR 0126). The date form is one
 // component, which the Trigger node and a Wait until on a date both show (story 63 of #1613).
 
-// What a moment's form is given: the draft it opens with, where every edit goes, the check the
+// What a moment's form is given: the draft it opens with, where every edit goes, the submit the
 // editor's Save runs, and whether its node was checked, which shows its errors as it opens.
 export interface MomentFormProps<T> {
   value: T
@@ -67,20 +67,12 @@ function useWorkspaceZone(): string | undefined {
   return workspaces.data?.find((w) => w.id === workspaceId)?.timezone
 }
 
-// The local time of a moment, in whole minutes, read in each Contact's time zone; the note under it
-// names the Workspace time zone a Contact without one is read in.
-function LocalTimeInput(inputProps: TimeInputProps) {
+// The note under a moment's local time, which is read in each Contact's time zone: the Workspace
+// time zone a Contact without one is read in, once the Workspace is read.
+function useLocalTimeHint(): string | undefined {
   const { t } = useTranslation()
   const zone = useWorkspaceZone()
-  return (
-    <TimeInput
-      label={t(($) => $.automations.localTimeLabel)}
-      {...(zone !== undefined && {
-        description: t(($) => $.automations.localTimeHint, { zone }),
-      })}
-      {...inputProps}
-    />
-  )
+  return zone === undefined ? undefined : t(($) => $.automations.localTimeHint, { zone })
 }
 
 // The field picker of a date: the birthday every Contact has, then the catalogue's datetime Custom
@@ -122,12 +114,15 @@ export function DateOccurrenceForm({
 }: MomentFormProps<DateDraft>) {
   const { t } = useTranslation()
   const datetimeFields = useDatetimeFields()
-  const schema = useDateSchema(datetimeFields)
-  const form = useSchemaForm(schema, value, onChange)
+  const form = useAppForm({
+    defaultValues: value,
+    validators: { onChange: useDateSchema(datetimeFields) },
+    listeners: panelListeners(onChange, checked),
+  })
   useValidator(form, validatorRef)
-  useShownErrors(form, checked)
-  const { values } = form
-  const birthday = values.field?.kind === 'birthday'
+  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
+  const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
+  const localTimeHint = useLocalTimeHint()
   const recurrences: Record<DateRecurrence, string> = {
     yearly: t(($) => $.automations.date.recurrence.yearly),
     once: t(($) => $.automations.date.recurrence.once),
@@ -136,70 +131,98 @@ export function DateOccurrenceForm({
     before: t(($) => $.automations.date.direction.before),
     after: t(($) => $.automations.date.direction.after),
   }
-  const signProps = form.getInputProps('sign')
-  const fieldProps = form.getInputProps('field')
 
   return (
     <Stack onBlur={onChecked}>
-      <Select
-        label={t(($) => $.automations.date.fieldLabel)}
-        data={fieldOptions(t, datetimeFields, values.field)}
-        allowDeselect={false}
-        {...fieldProps}
-        value={values.field === null ? null : pickerValue(values.field)}
-        onChange={(picked) => {
-          const field = pickedField(picked)
-          fieldProps.onChange(field)
+      <form.Field
+        name="field"
+        listeners={{
           // The birthday is always past, so it only comes yearly.
-          if (field?.kind === 'birthday') {
-            form.setFieldValue('recurrence', zDateRecurrence.enum.yearly)
-          }
-        }}
-      />
-      <Input.Wrapper
-        label={t(($) => $.automations.date.recurrenceLabel)}
-        error={form.errors.recurrence}
-      >
-        <SegmentedControl
-          display="flex"
-          data={zDateRecurrence.options.map((recurrence) => ({
-            value: recurrence,
-            label: recurrences[recurrence],
-            disabled: birthday && recurrence === zDateRecurrence.enum.once,
-          }))}
-          value={values.recurrence}
-          onChange={(picked) => {
-            const parsed = zDateRecurrence.safeParse(picked)
-            if (parsed.success) {
-              form.setFieldValue('recurrence', parsed.data)
+          onChange: ({ value: field }) => {
+            if (field?.kind === 'birthday') {
+              form.setFieldValue('recurrence', zDateRecurrence.enum.yearly)
             }
-          }}
-        />
-      </Input.Wrapper>
+          },
+        }}
+      >
+        {(field) => (
+          <Select
+            label={t(($) => $.automations.date.fieldLabel)}
+            data={fieldOptions(t, datetimeFields, field.state.value)}
+            allowDeselect={false}
+            name={field.name}
+            value={field.state.value === null ? null : pickerValue(field.state.value)}
+            onChange={(picked) => field.handleChange(pickedField(picked))}
+            onBlur={field.handleBlur}
+            error={shownError(field.state.meta, submitted)}
+          />
+        )}
+      </form.Field>
+      <form.Field name="recurrence">
+        {(field) => (
+          <Input.Wrapper
+            label={t(($) => $.automations.date.recurrenceLabel)}
+            error={shownError(field.state.meta, submitted)}
+          >
+            <SegmentedControl
+              display="flex"
+              data={zDateRecurrence.options.map((recurrence) => ({
+                value: recurrence,
+                label: recurrences[recurrence],
+                disabled: birthday && recurrence === zDateRecurrence.enum.once,
+              }))}
+              value={field.state.value}
+              onChange={(picked) => {
+                const parsed = zDateRecurrence.safeParse(picked)
+                if (parsed.success) {
+                  field.handleChange(parsed.data)
+                }
+              }}
+            />
+          </Input.Wrapper>
+        )}
+      </form.Field>
       <Group align="flex-start" grow>
-        <NumberInput
-          label={t(($) => $.automations.date.daysLabel)}
-          min={0}
-          max={offsetDaysBound(values.sign)}
-          allowDecimal={false}
-          allowNegative={false}
-          {...form.getInputProps('days')}
-        />
-        <Select
-          label={t(($) => $.automations.date.directionLabel)}
-          allowDeselect={false}
-          data={SIGNS.map((sign) => ({
-            value: String(sign),
-            label: sign < 0 ? sides.before : sides.after,
-          }))}
-          {...signProps}
-          value={String(values.sign)}
-          onChange={(picked) => {
-            signProps.onChange(Number(picked) < 0 ? -1 : 1)
-          }}
-        />
+        <form.Subscribe selector={(state) => state.values.sign}>
+          {(sign) => (
+            <form.AppField name="days">
+              {(field) => (
+                <field.NumberField
+                  label={t(($) => $.automations.date.daysLabel)}
+                  min={0}
+                  max={offsetDaysBound(sign)}
+                  allowDecimal={false}
+                  allowNegative={false}
+                />
+              )}
+            </form.AppField>
+          )}
+        </form.Subscribe>
+        <form.Field name="sign">
+          {(field) => (
+            <Select
+              label={t(($) => $.automations.date.directionLabel)}
+              allowDeselect={false}
+              data={SIGNS.map((sign) => ({
+                value: String(sign),
+                label: sign < 0 ? sides.before : sides.after,
+              }))}
+              name={field.name}
+              value={String(field.state.value)}
+              onChange={(picked) => field.handleChange(Number(picked) < 0 ? -1 : 1)}
+              onBlur={field.handleBlur}
+            />
+          )}
+        </form.Field>
       </Group>
-      <LocalTimeInput {...form.getInputProps('localTime')} />
+      <form.AppField name="localTime">
+        {(field) => (
+          <field.TimeField
+            label={t(($) => $.automations.localTimeLabel)}
+            description={localTimeHint}
+          />
+        )}
+      </form.AppField>
     </Stack>
   )
 }
@@ -214,36 +237,48 @@ export function TimeOfDayForm({
   onChecked,
 }: MomentFormProps<TimeOfDayDraft>) {
   const { t, i18n } = useTranslation()
-  const form = useSchemaForm(timeOfDaySchema, value, onChange)
+  const form = useAppForm({
+    defaultValues: value,
+    validators: { onChange: timeOfDaySchema },
+    listeners: panelListeners(onChange, checked),
+  })
   useValidator(form, validatorRef)
-  useShownErrors(form, checked)
+  const localTimeHint = useLocalTimeHint()
 
   return (
     <Stack onBlur={onChecked}>
-      <LocalTimeInput {...form.getInputProps('localTime')} />
+      <form.AppField name="localTime">
+        {(field) => (
+          <field.TimeField
+            label={t(($) => $.automations.localTimeLabel)}
+            description={localTimeHint}
+          />
+        )}
+      </form.AppField>
       <Input.Wrapper
         label={t(($) => $.automations.weekdaysLabel)}
         description={t(($) => $.automations.weekdaysHint)}
       >
-        <Chip.Group
-          multiple
-          value={form.values.weekdays}
-          // Held in the week's order, whatever order they were chosen in.
-          onChange={(picked) =>
-            form.setFieldValue(
-              'weekdays',
-              WEEKDAYS.filter((day) => picked.includes(day)),
-            )
-          }
-        >
-          <Group gap="xs" mt={4}>
-            {WEEKDAYS.map((day) => (
-              <Chip key={day} value={day} size="xs">
-                {weekdayName(day, i18n.language)}
-              </Chip>
-            ))}
-          </Group>
-        </Chip.Group>
+        <form.Field name="weekdays">
+          {(field) => (
+            <Chip.Group
+              multiple
+              value={field.state.value}
+              // Held in the week's order, whatever order they were chosen in.
+              onChange={(picked) =>
+                field.handleChange(WEEKDAYS.filter((day) => picked.includes(day)))
+              }
+            >
+              <Group gap="xs" mt={4}>
+                {WEEKDAYS.map((day) => (
+                  <Chip key={day} value={day} size="xs">
+                    {weekdayName(day, i18n.language)}
+                  </Chip>
+                ))}
+              </Group>
+            </Chip.Group>
+          )}
+        </form.Field>
       </Input.Wrapper>
     </Stack>
   )

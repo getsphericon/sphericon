@@ -1,23 +1,26 @@
 import {
+  ActionIcon,
+  Button,
+  Fieldset,
+  Group,
   Input,
-  NumberInput,
   SegmentedControl,
   Stack,
   Text,
   Textarea,
   TextInput,
 } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
 
-import { HttpHeaderRows } from '../../components/HttpHeaderRows.tsx'
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
-import { zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
+import { zHttpStepInput, zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
+import { maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
@@ -26,201 +29,291 @@ import { IntegrationControl } from './IntegrationControl.tsx'
 import { MessageControl } from './MessageControl.tsx'
 import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
-import { useValidator } from './stepValidator.ts'
+import { panelListeners, useValidator } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
 
 interface StepFormProps<K extends EditedKind> {
   step: StepOf<K>
-  // Every edit of the form, as the Step with its new draft: the flow holds what is saved.
+  // Every edit of the panel, as the Step with its new draft: the flow holds what is saved.
   onEdit: (step: StepOf<K>) => void
   validatorRef: StepValidator
   bound: BoundTags
-}
-
-// useStepForm is a Step's form over its draft: each edit goes back to the flow as the Step with its
-// new draft, and the editor's Save checks the form while it is open.
-function useStepForm<TStep extends { draft: TValues }, TValues extends object, TOutput>(
-  schema: z.ZodType<TOutput, TValues>,
-  {
-    step,
-    onEdit,
-    validatorRef,
-  }: { step: TStep; onEdit: (step: TStep) => void; validatorRef: StepValidator },
-) {
-  const form = useSchemaForm(schema, step.draft, (draft) => onEdit({ ...step, draft }))
-  useValidator(form, validatorRef)
-  return form
-}
-
-// What a Step whose node shows its errors is also given: whether it was checked (on blur or on
-// Save), and what marks it checked.
-interface CheckedProps {
+  // The Step was checked (on blur or on Save): its form opens with its errors shown.
   checked: boolean
+}
+
+// What a Step whose node shows its errors on blur is also given: what marks it checked.
+interface CheckedProps {
   onChecked: () => void
 }
 
-function EmailForm({ step, onEdit, validatorRef, bound }: StepFormProps<'email'>) {
+// A send Step's panel has no rule of its own to check: its message is the content editors'
+// (Broadcasts edit theirs alike) and the server checks it. So it is no form: each control writes
+// its part of the draft into the flow as it changes, as the Trigger's controls do.
+
+function EmailForm({ step, onEdit, bound }: StepFormProps<'email'>) {
   const { t } = useTranslation()
-  const form = useStepForm(stepSchemas.email, { step, onEdit, validatorRef })
-  const { values } = form
+  const { draft } = step
+  const edit = (patch: Partial<typeof draft>) => onEdit({ ...step, draft: { ...draft, ...patch } })
 
   return (
     <Stack>
       <IntegrationControl
         channel="email"
-        value={values.integrationId}
-        onChange={(integrationId) => form.setFieldValue('integrationId', integrationId)}
+        value={draft.integrationId}
+        onChange={(integrationId) => edit({ integrationId })}
       />
       <TextInput
         label={t(($) => $.automations.emailSubjectLabel)}
-        {...form.getInputProps('subject')}
+        value={draft.subject}
+        onChange={(event) => edit({ subject: event.currentTarget.value })}
       />
       <MessageControl
-        doc={values.doc}
-        body={values.body}
+        doc={draft.doc}
+        body={draft.body}
         bound={bound}
-        onChange={({ doc, body }) => form.setValues({ doc, body })}
+        onChange={({ doc, body }) => edit({ doc, body })}
       />
     </Stack>
   )
 }
 
-function TelegramForm({ step, onEdit, validatorRef, bound }: StepFormProps<'telegram'>) {
-  const form = useStepForm(stepSchemas.telegram, { step, onEdit, validatorRef })
-  const { values } = form
+function TelegramForm({ step, onEdit, bound }: StepFormProps<'telegram'>) {
+  const { draft } = step
+  const edit = (patch: Partial<typeof draft>) => onEdit({ ...step, draft: { ...draft, ...patch } })
 
   return (
     <Stack>
       <IntegrationControl
         channel="telegram"
-        value={values.integrationId}
-        onChange={(integrationId) => form.setFieldValue('integrationId', integrationId)}
+        value={draft.integrationId}
+        onChange={(integrationId) => edit({ integrationId })}
       />
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
-      <TelegramContentEditor
-        bound={bound}
-        value={values}
-        onChange={(content) => form.setValues(content)}
-      />
+      <TelegramContentEditor bound={bound} value={draft} onChange={(content) => edit(content)} />
     </Stack>
   )
 }
 
-function SmsForm({ step, onEdit, validatorRef, bound }: StepFormProps<'sms'>) {
-  const form = useStepForm(stepSchemas.sms, { step, onEdit, validatorRef })
-  const { values } = form
+function SmsForm({ step, onEdit, bound }: StepFormProps<'sms'>) {
+  const { draft } = step
+  const edit = (patch: Partial<typeof draft>) => onEdit({ ...step, draft: { ...draft, ...patch } })
 
   return (
     <Stack>
       <IntegrationControl
         channel="sms"
-        value={values.integrationId}
-        onChange={(integrationId) => form.setFieldValue('integrationId', integrationId)}
+        value={draft.integrationId}
+        onChange={(integrationId) => edit({ integrationId })}
       />
       {/* An Automation's message also binds the Events its Enrollment began on and awaited. */}
       <SmsContentEditor
         bound={bound}
-        value={values}
-        onChange={({ text, linkTracking }) => form.setValues({ text, linkTracking })}
+        value={draft}
+        onChange={({ text, linkTracking }) => edit({ text, linkTracking })}
       />
     </Stack>
   )
 }
 
-// An HTTP step's headers are rows, as a Rule's http Action edits them, and its body has a dry run
-// and the merge tags it binds, inserted at the caret. Only the names of saved headers come back from
-// the server, so a stored step keeps a header whose value is left empty, and its URL and secret when
-// they are. Its name, which later Steps read its response by, is fixed once it is saved (ADR 0161).
+// The most request headers an HTTP step carries, as the contract declares it.
+const HEADERS_LIMIT = maxItemsOf(zHttpStepInput.shape.headers.unwrap())
+
+// An HTTP step's form: its name, URL, headers as rows of name and value, body and signing secret
+// (ADR 0161). The server never reads back the URL, a header's value or the secret: they read blank,
+// and a stored step keeps the stored one of each it leaves blank. A header's value is a secret (an
+// API key, a bearer token), so it is masked. The body has a dry run and the merge tags it binds,
+// inserted at the caret. Its name, which later Steps read its response by, is fixed once it is
+// saved.
 export function HttpForm({
   step,
   onEdit,
   validatorRef,
   bound,
+  checked,
   storedName,
 }: StepFormProps<'http'> & { storedName: string | undefined }) {
   const { t } = useTranslation()
-  const form = useStepForm(stepSchemas.http, { step, onEdit, validatorRef })
-  const { values } = form
-  // A name typed while the first Save was pending is no stored one: it stays editable.
-  const locked = storedName !== undefined && values.name === storedName
+  const form = useAppForm({
+    defaultValues: step.draft,
+    validators: { onChange: stepSchemas.http },
+    listeners: panelListeners((draft: typeof step.draft) => onEdit({ ...step, draft }), checked),
+  })
+  useValidator(form, validatorRef)
   const body = useRef<HTMLTextAreaElement>(null)
-  const insert = (tag: string) => {
-    form.setFieldValue('body', insertTag(values.body, body.current, tag))
-  }
+  const { stored } = step.draft
 
   return (
     <Stack>
-      <TextInput
-        label={t(($) => $.automations.httpNameLabel)}
-        description={
-          locked ? t(($) => $.automations.httpNameLocked) : t(($) => $.automations.httpNameHint)
-        }
-        disabled={locked}
-        {...form.getInputProps('name')}
-      />
-      <TextInput
-        label={t(($) => $.automations.httpUrlLabel)}
-        placeholder={t(($) => $.automations.httpUrlHint)}
-        {...form.getInputProps('url')}
-      />
+      <form.AppField name="name">
+        {(field) => {
+          // A name typed while the first Save was pending is no stored one: it stays editable.
+          const locked = storedName !== undefined && field.state.value === storedName
+          return (
+            <field.TextField
+              label={t(($) => $.automations.httpNameLabel)}
+              description={
+                locked
+                  ? t(($) => $.automations.httpNameLocked)
+                  : t(($) => $.automations.httpNameHint)
+              }
+              disabled={locked}
+            />
+          )
+        }}
+      </form.AppField>
+      <form.AppField name="url">
+        {(field) => (
+          <field.TextField
+            label={t(($) => $.automations.httpUrlLabel)}
+            placeholder={t(($) => $.automations.httpUrlHint)}
+          />
+        )}
+      </form.AppField>
       <Stack gap={4}>
         <Text size="sm" fw={500}>
           {t(($) => $.automations.httpHeadersLabel)}
         </Text>
-        <HttpHeaderRows
-          headers={values.headers}
-          saved={values.stored}
-          onChange={(headers) => form.setFieldValue('headers', headers)}
-          inputProps={(field) => form.getInputProps(`headers.${field}`)}
-        />
+        <form.Field name="headers" mode="array">
+          {(headers) => (
+            <Stack gap="xs">
+              {headers.state.value.map(({ value }, row) => (
+                // A row is a fieldset named by its place, so its fields and its Remove are told
+                // apart from the other rows'.
+                <Fieldset
+                  // oxlint-disable-next-line react/no-array-index-key -- a header's fields are named by its place in the form (`headers[0].name`), and the contract's headers carry no id
+                  key={row}
+                  variant="unstyled"
+                  m={0}
+                  aria-label={t(($) => $.httpHeaders.rowNumbered, { number: row + 1 })}
+                >
+                  <Group align="flex-end" wrap="nowrap">
+                    <form.AppField name={`headers[${row}].name`}>
+                      {(field) => <field.TextField label={t(($) => $.httpHeaders.nameLabel)} />}
+                    </form.AppField>
+                    <form.AppField name={`headers[${row}].value`}>
+                      {(field) => (
+                        <field.PasswordField
+                          label={t(($) => $.httpHeaders.valueLabel)}
+                          description={
+                            stored && value === '' ? t(($) => $.httpHeaders.keepHint) : undefined
+                          }
+                        />
+                      )}
+                    </form.AppField>
+                    <ActionIcon
+                      variant="subtle"
+                      color="red"
+                      aria-label={t(($) => $.httpHeaders.remove)}
+                      onClick={() => headers.removeValue(row)}
+                    >
+                      <IconTrash size={16} />
+                    </ActionIcon>
+                  </Group>
+                </Fieldset>
+              ))}
+              {headers.state.value.length < HEADERS_LIMIT ? (
+                <Group>
+                  <Button
+                    variant="light"
+                    size="compact-sm"
+                    onClick={() => headers.pushValue({ name: '', value: '' })}
+                  >
+                    {t(($) => $.httpHeaders.add)}
+                  </Button>
+                </Group>
+              ) : null}
+            </Stack>
+          )}
+        </form.Field>
       </Stack>
-      <Stack gap="xs">
-        <Textarea
-          ref={body}
-          label={t(($) => $.automations.httpBodyLabel)}
-          description={t(($) => $.automations.httpBodyHint, { mergeTag: '{{ first_name }}' })}
-          autosize
-          minRows={6}
-          {...form.getInputProps('body')}
-        />
-        <MergeTagMenu
-          tags={[...CONTACT_TAGS, ...bound.tags]}
-          sources={bound.sources}
-          onInsert={insert}
-        />
-      </Stack>
-      <HttpDryRun body={values.body} />
-      <TextInput
-        label={t(($) => $.automations.httpSecretLabel)}
-        description={t(($) => $.automations.httpSecretHint)}
-        {...form.getInputProps('secret')}
-      />
+      {/* The body is Mantine's Textarea under the field itself: a merge tag goes in at its caret,
+          which the bound field does not expose. */}
+      <form.Field name="body">
+        {(field) => (
+          <>
+            <Stack gap="xs">
+              <Textarea
+                ref={body}
+                label={t(($) => $.automations.httpBodyLabel)}
+                description={t(($) => $.automations.httpBodyHint, {
+                  mergeTag: '{{ first_name }}',
+                })}
+                autosize
+                minRows={6}
+                name={field.name}
+                value={field.state.value}
+                onChange={(event) => field.handleChange(event.currentTarget.value)}
+                onBlur={field.handleBlur}
+              />
+              <MergeTagMenu
+                tags={[...CONTACT_TAGS, ...bound.tags]}
+                sources={bound.sources}
+                onInsert={(tag) =>
+                  field.handleChange(insertTag(field.state.value, body.current, tag))
+                }
+              />
+            </Stack>
+            <HttpDryRun body={field.state.value} />
+          </>
+        )}
+      </form.Field>
+      <form.AppField name="secret">
+        {(field) => (
+          <field.TextField
+            label={t(($) => $.automations.httpSecretLabel)}
+            description={t(($) => $.automations.httpSecretHint)}
+          />
+        )}
+      </form.AppField>
     </Stack>
   )
 }
 
-function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
+function WaitForm({ step, onEdit, validatorRef, checked }: StepFormProps<'wait'>) {
   const { t } = useTranslation()
-  const form = useStepForm(stepSchemas.wait, { step, onEdit, validatorRef })
+  const form = useAppForm({
+    defaultValues: step.draft,
+    validators: { onChange: stepSchemas.wait },
+    listeners: panelListeners((draft: typeof step.draft) => onEdit({ ...step, draft }), checked),
+  })
+  useValidator(form, validatorRef)
 
   return (
-    <NumberInput
-      label={t(($) => $.automations.waitSecondsLabel)}
-      min={1}
-      allowDecimal={false}
-      allowNegative={false}
-      {...form.getInputProps('seconds')}
-    />
+    <form.AppField name="seconds">
+      {(field) => (
+        <field.NumberField
+          label={t(($) => $.automations.waitSecondsLabel)}
+          min={1}
+          allowDecimal={false}
+          allowNegative={false}
+        />
+      )}
+    </form.AppField>
   )
 }
 
-function TagForm({ step, onEdit, validatorRef }: StepFormProps<'apply_tag' | 'remove_tag'>) {
+function TagForm({
+  step,
+  onEdit,
+  validatorRef,
+  checked,
+}: StepFormProps<'apply_tag' | 'remove_tag'>) {
   const { t } = useTranslation()
-  const form = useStepForm(stepSchemas.apply_tag, { step, onEdit, validatorRef })
+  const form = useAppForm({
+    defaultValues: step.draft,
+    validators: { onChange: stepSchemas.apply_tag },
+    listeners: panelListeners((draft: typeof step.draft) => onEdit({ ...step, draft }), checked),
+  })
+  useValidator(form, validatorRef)
 
-  return <TextInput label={t(($) => $.automations.tagNameLabel)} {...form.getInputProps('tag')} />
+  return (
+    <form.AppField name="tag">
+      {(field) => <field.TextField label={t(($) => $.automations.tagNameLabel)} />}
+    </form.AppField>
+  )
 }
 
 // The forms a Wait until waits on, in the contract's order.
@@ -294,40 +387,25 @@ export function StepForm({
   bound: BoundTags
   // The name stored under the Step's id, fixed (an HTTP step's, ADR 0161); undefined for none.
   storedName: string | undefined
+  checked: boolean
 } & CheckedProps) {
+  const props = { onEdit, validatorRef, bound, checked }
   switch (step.kind) {
     case 'email':
-      return <EmailForm step={step} onEdit={onEdit} validatorRef={validatorRef} bound={bound} />
+      return <EmailForm step={step} {...props} />
     case 'telegram':
-      return <TelegramForm step={step} onEdit={onEdit} validatorRef={validatorRef} bound={bound} />
+      return <TelegramForm step={step} {...props} />
     case 'sms':
-      return <SmsForm step={step} onEdit={onEdit} validatorRef={validatorRef} bound={bound} />
+      return <SmsForm step={step} {...props} />
     case 'http':
-      return (
-        <HttpForm
-          step={step}
-          onEdit={onEdit}
-          validatorRef={validatorRef}
-          bound={bound}
-          storedName={storedName}
-        />
-      )
+      return <HttpForm step={step} storedName={storedName} {...props} />
     case 'wait':
-      return <WaitForm step={step} onEdit={onEdit} validatorRef={validatorRef} bound={bound} />
+      return <WaitForm step={step} {...props} />
     case 'wait_until':
-      return (
-        <WaitUntilForm
-          step={step}
-          onEdit={onEdit}
-          validatorRef={validatorRef}
-          bound={bound}
-          checked={checked}
-          onChecked={onChecked}
-        />
-      )
+      return <WaitUntilForm step={step} onChecked={onChecked} {...props} />
     case 'apply_tag':
     case 'remove_tag':
     default:
-      return <TagForm step={step} onEdit={onEdit} validatorRef={validatorRef} bound={bound} />
+      return <TagForm step={step} {...props} />
   }
 }

@@ -29,7 +29,7 @@ const NEW: StepData = {
 
 // The HTTP step's form as the side panel renders it, over the draft the flow holds.
 function StepField({ data, onChange }: { data: StepData; onChange?: (data: StepData) => void }) {
-  const validatorRef = useRef<(() => boolean) | null>(null)
+  const validatorRef = useRef<(() => void) | null>(null)
   return (
     <HttpForm
       step={{ id: stepId(11), kind: 'http', draft: data }}
@@ -37,6 +37,7 @@ function StepField({ data, onChange }: { data: StepData; onChange?: (data: StepD
       validatorRef={validatorRef}
       bound={automationTags([], [])}
       storedName={undefined}
+      checked={false}
     />
   )
 }
