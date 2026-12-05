@@ -122,7 +122,8 @@ function RuleEdit() {
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
     onDone: (reverted) => form.reset(reverted),
   })
-  // Publish asks first, with the review of the draft (ADR 0132), as on the Rule's page.
+  // Publish asks first, with the review of the draft (ADR 0132), as on the Rule's page, and names
+  // the revision that review was read on (ADR 0205).
   const publishReview = usePublishReview()
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -146,13 +147,13 @@ function RuleEdit() {
       <DraftActions
         pending={hasLive && data.draft !== null}
         publishable={data.draft !== null || (hasLive && data.status !== 'active')}
-        publishing={publish.isPending}
+        publishing={publish.isPending || publishReview.reading}
         reverting={revert.isPending}
         disabled={changed || writing}
         onPublish={() => {
           publishReview.review({
             ruleId,
-            publish: () => publish.mutate({ path, body: { revision: data.revision } }),
+            publish: (revision) => publish.mutate({ path, body: { revision } }),
           })
         }}
         onRevert={() => revert.mutate({ path, body: {} })}

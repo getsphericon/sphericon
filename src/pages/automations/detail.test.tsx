@@ -583,6 +583,29 @@ test('Revert drops the draft', async () => {
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
 })
 
+// Publish names the revision its review was read on, not the one the page read (ADR 0205); a
+// draft changed again while the review is open is refused, and the refusal is said.
+test('Publish names the revision its review was read on, and a draft changed since is refused and said so', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteAutomationsGet({ body: PENDING }),
+    handleSiteAutomationReportsGet({ body: NO_AUTOMATION_REPORT }),
+    handleSiteEnrollmentsList({ body: page([]) }),
+    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteAutomationsPublish(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(409, { title: 'Changed', code: 'revision_changed' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
+  await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
+})
+
 test('a refused publish shows the reason', async () => {
   worker.use(
     handleSiteAutomationsGet({ body: PENDING }),

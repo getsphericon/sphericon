@@ -109,6 +109,28 @@ test('publishing an inactive rule calls publish and refreshes the list', async (
   await expect.element(screen.getByText('Active')).toBeInTheDocument()
 })
 
+// A row's Publish names the revision its review was read on, not the row's (ADR 0205); a draft
+// changed again while the review is open is refused, and the refusal is said.
+test('Publish from the row menu names the revision its review was read on, and a refusal is said', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteRulesList({ body: page([WELCOME]) }),
+    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteRulesPublish(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(409, { title: 'Changed', code: 'revision_changed' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
+  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
+})
+
 // Publish from a row asks first, as on the detail page, with the review of that row's draft.
 test('Publish from the row menu confirms with the draft review and publishes only once confirmed', async () => {
   const published: string[] = []

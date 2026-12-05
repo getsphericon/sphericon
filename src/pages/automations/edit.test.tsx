@@ -37,6 +37,7 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -651,6 +652,28 @@ test('Publish shows the warnings of the email steps beside the review, and still
 
   await expect.poll(() => published).toEqual([testId(5)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
+})
+
+// The builder's Publish names the revision its review was read on, not the one the builder read
+// (ADR 0205); a draft changed again while the review is open is refused, and the refusal is said.
+test('Publish names the revision its review was read on, and a refusal is said', async () => {
+  const bodies: unknown[] = []
+  const { screen } = await renderEditor(
+    WARNED,
+    handleSiteAutomationsReview({ body: { ...NO_DRAFT_REVIEW, revision: 7 } }),
+    handleSiteAutomationsPublish(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(409, { title: 'Changed', code: 'revision_changed' })
+    }),
+  )
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Publish this automation?' })
+    .getByRole('button', { name: 'Publish' })
+    .click()
+
+  await expect.poll(() => bodies).toEqual([{ revision: 7 }])
+  await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
 })
 
 // Fills an Event field with a click, which warns of nothing, then with an open, which warns that
