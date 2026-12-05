@@ -37,7 +37,6 @@ function StepField({ data, onChange }: { data: StepData; onChange?: (data: StepD
       validatorRef={validatorRef}
       bound={automationTags([], [])}
       storedName={undefined}
-      checked={false}
     />
   )
 }

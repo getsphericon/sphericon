@@ -50,6 +50,7 @@ import type { NodeRefusal } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
 import type { ForkControls } from './StepPanel.tsx'
+import { PanelNode } from './stepValidator.ts'
 import { automationSnapshot, automationSubmission, editedFlow } from './submission.ts'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useUnknownPaths } from './useUnknownPaths.ts'
@@ -80,11 +81,18 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
   // the API's), started from the read and put back to the Automation each Save or Revert answers.
   const [flow, setFlow] = useState(() => editedFlow(automation))
   const edit = (change: (current: Flow) => Flow) => setFlow(change)
-  // The node whose panel is open, and the nodes checked on blur or by a Save, which show their
-  // errors from then on: what the canvas shows, not what it saves.
+  // The node whose panel is open.
   const [selected, setSelected] = useState<string | null>(null)
-  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set())
-  const check = (ids: string[]) => setChecked((current) => new Set([...current, ...ids]))
+  // A node shows its error once its panel's form changed or a Save was tried, as a field of a
+  // TanStack form shows its own once touched or submitted (ADR 0205). The canvas keeps the two
+  // itself, because only the open node has a form, which unmounts with its panel: the form touches
+  // its node through PanelNode (stepValidator.ts). A Save or a Revert that answers resets them, as
+  // form.reset does a form's.
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set())
+  const [saveTried, setSaveTried] = useState(false)
+  const touch = (id: string) =>
+    setTouched((current) => (current.has(id) ? current : new Set([...current, id])))
+  const shown = (id: string) => saveTried || touched.has(id)
   // The submit of the open panel's form, which a Save runs to show its errors under its fields.
   const validatorRef = useRef<(() => void) | null>(null)
   const confirm = useConfirmation()
@@ -122,6 +130,8 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
   const reset = (answered: SiteAutomationResource) => {
     setFlow(editedFlow(answered))
     form.reset({ name: answered.name })
+    setTouched(new Set())
+    setSaveTried(false)
   }
   const update = useResourceMutation({
     mutation: siteAutomationsUpdateMutation(),
@@ -156,13 +166,12 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
 
   const nodeErrors = useNodeErrors(flow)
 
-  // The check a Save runs before it sends: every node is checked, its panel open or not, and it
-  // shows its error from then on; the open panel's form is submitted, so its fields show theirs;
-  // and unless the open node is wrong itself, the first wrong node opens. False when anything is
-  // wrong.
+  // The check a Save runs before it sends: every node is checked, its panel open or not, and shows
+  // its error from then on; the open panel's form is submitted, so its fields show theirs; and
+  // unless the open node is wrong itself, the first wrong node opens. False when anything is wrong.
   const checkBeforeSending = (): boolean => {
     const invalid = nodeErrors(flow)
-    check(invalid.map((node) => node.id))
+    setSaveTried(true)
     validatorRef.current?.()
     const [first] = invalid
     if (first === undefined) {
@@ -258,12 +267,10 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
     )
   const errors = nodeErrors(flow)
   const errorOf = (id: string): string | null =>
-    (checked.has(id) ? errors.find((node) => node.id === id)?.message : undefined) ??
+    (shown(id) ? errors.find((node) => node.id === id)?.message : undefined) ??
     refused.get(id)?.message ??
     null
   const forks: ForkControls = {
-    checked: (id) => checked.has(id),
-    onChecked: (id) => check([id]),
     storedName: (id) => names.get(id),
     onWaitForEvent: (id, draft) => {
       unrefuse(id)
@@ -394,33 +401,36 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
             </Group>
           </Paper>
           {selected !== null && (
-            <StepPanel
-              // The panel's form opens anew on another node, whose form is seeded from that node
-              // alone (two Steps of a kind never share its values), and after a Save or a Revert,
-              // which put the Automation they answered on the canvas.
-              key={`${selected}:${update.data?.revision}:${revert.data?.revision}`}
-              flow={flow}
-              selected={selected}
-              editable={editable}
-              validatorRef={validatorRef}
-              refusal={refused.get(selected) ?? null}
-              lint={lint.find((entry) => entry.stepId === selected)?.warnings}
-              onTrigger={(patch) => {
-                unrefuse(TRIGGER_NODE_ID)
-                edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
-              }}
-              onStep={(step) => {
-                unrefuse(step.id)
-                edit((current) => updateStep(current, step))
-              }}
-              forks={forks}
-              onCopy={(id) => {
-                const copied = copyStep(flow, id)
-                setFlow(copied.flow)
-                setSelected(copied.id)
-              }}
-              onClose={() => setSelected(null)}
-            />
+            // The open node as its panel's form sees it (stepValidator.ts).
+            <PanelNode value={{ shown: shown(selected), touch: () => touch(selected) }}>
+              <StepPanel
+                // The panel's form opens anew on another node, whose form is seeded from that node
+                // alone (two Steps of a kind never share its values), and after a Save or a Revert,
+                // which put the Automation they answered on the canvas.
+                key={`${selected}:${update.data?.revision}:${revert.data?.revision}`}
+                flow={flow}
+                selected={selected}
+                editable={editable}
+                validatorRef={validatorRef}
+                refusal={refused.get(selected) ?? null}
+                lint={lint.find((entry) => entry.stepId === selected)?.warnings}
+                onTrigger={(patch) => {
+                  unrefuse(TRIGGER_NODE_ID)
+                  edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
+                }}
+                onStep={(step) => {
+                  unrefuse(step.id)
+                  edit((current) => updateStep(current, step))
+                }}
+                forks={forks}
+                onCopy={(id) => {
+                  const copied = copyStep(flow, id)
+                  setFlow(copied.flow)
+                  setSelected(copied.id)
+                }}
+                onClose={() => setSelected(null)}
+              />
+            </PanelNode>
           )}
           <Stack pos="absolute" bottom={16} left={16} maw={420} gap="xs">
             {kept && (

@@ -25,8 +25,8 @@ import { useWaitForEventSchema } from './waitForEventRules.ts'
 // moment, a Wait's delay, a Tag Step's tag, an HTTP step's name or URL, or what a Wait for event
 // awaits, a send Step it names among them, which must come before it. These are the rules of the
 // panels' forms, so a Save checks every node, its panel open or not, and sends nothing while one is
-// wrong; the node shows its error once it was checked (on blur or on Save), and its panel shows each
-// under its field.
+// wrong; the node shows its error once its panel's form changed or a Save was tried
+// (AutomationBuilder.tsx), and its panel shows each under its field.
 export interface NodeError {
   id: string
   message: string

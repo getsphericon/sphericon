@@ -1,12 +1,11 @@
-import { ActionIcon, Box, Button, Fieldset, Group, Stack, Text } from '@mantine/core'
+import { ActionIcon, Button, Fieldset, Group, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react'
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
 import { awaitedFieldId, httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
-import { useAppForm } from '../../forms/useAppForm.ts'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
@@ -16,7 +15,7 @@ import type { PathPatch } from './flowEdits.ts'
 import { canAddPath, canRemovePath, forkError, forkSchemas, weightSum } from './forkRules.ts'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
-import { panelListeners, useValidator } from './stepValidator.ts'
+import { PanelNode, usePanelForm } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 
 // The range of a Split path's weight, as the contract bounds it.
@@ -26,11 +25,8 @@ const WEIGHT = boundsOf(zSplitPathInput.shape.weight)
 // adds, removes and (on a Branch) moves a path. The Steps the paths hold are the canvas's.
 export interface ForkFormProps<S extends ListedFork> {
   step: S
-  // The fork was checked (on blur or on Save): its form opens with its errors shown.
-  checked: boolean
   validatorRef: StepValidator
   onPaths: (patches: PathPatch[]) => void
-  onChecked: () => void
   onAddPath: () => void
   onRemovePath: (pathId: string) => void
   onMovePath: (pathId: string, by: -1 | 1) => void
@@ -110,10 +106,8 @@ function AddPathButton({ step, onAddPath }: { step: ListedFork; onAddPath: () =>
 export function BranchForm({
   root,
   step,
-  checked,
   validatorRef,
   onPaths,
-  onChecked,
   onAddPath,
   onRemovePath,
   onMovePath,
@@ -137,12 +131,12 @@ export function BranchForm({
     ],
     [t, infoOf, root, step.id],
   )
-  const form = useAppForm({
-    defaultValues: { paths: step.paths.map(({ id, condition }) => ({ id, condition })) },
-    validators: { onChange: forkSchemas.branch },
-    listeners: panelListeners((values: { paths: PathPatch[] }) => onPaths(values.paths), checked),
+  const form = usePanelForm({
+    draft: { paths: step.paths.map(({ id, condition }) => ({ id, condition })) },
+    schema: forkSchemas.branch,
+    onEdit: (values) => onPaths(values.paths),
+    validatorRef,
   })
-  useValidator(form, validatorRef)
 
   return (
     <Stack>
@@ -166,23 +160,13 @@ export function BranchForm({
                 />
               </Group>
               <form.AppField name={`paths[${i}].condition`}>
-                {(field) => (
-                  // The node is checked once focus leaves the builder, which is several inputs.
-                  <Box
-                    onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget)) {
-                        field.handleBlur()
-                        onChecked()
-                      }
-                    }}
-                  >
-                    <ConditionField
-                      workspaceId={workspaceId}
-                      label={t(($) => $.automations.pathConditionLabel)}
-                      place="branch"
-                      extraFields={extraFields}
-                    />
-                  </Box>
+                {() => (
+                  <ConditionField
+                    workspaceId={workspaceId}
+                    label={t(($) => $.automations.pathConditionLabel)}
+                    place="branch"
+                    extraFields={extraFields}
+                  />
                 )}
               </form.AppField>
             </Stack>
@@ -206,25 +190,24 @@ export function BranchForm({
 // first path is the one the others are compared with (ADR 0192), so the paths keep their order.
 export function SplitForm({
   step,
-  checked,
   validatorRef,
   onPaths,
-  onChecked,
   onAddPath,
   onRemovePath,
 }: ForkFormProps<SplitStep>) {
   const { t } = useTranslation()
-  const form = useAppForm({
-    defaultValues: { paths: step.paths.map(({ id, weight }) => ({ id, weight })) },
-    validators: { onChange: forkSchemas.split },
-    listeners: panelListeners((values: { paths: PathPatch[] }) => onPaths(values.paths), checked),
+  const form = usePanelForm({
+    draft: { paths: step.paths.map(({ id, weight }) => ({ id, weight })) },
+    schema: forkSchemas.split,
+    onEdit: (values) => onPaths(values.paths),
+    validatorRef,
   })
-  useValidator(form, validatorRef)
+  const { shown } = useContext(PanelNode)
   const error = forkError(step)
   const sum = weightSum(step.paths)
 
   return (
-    <Stack onBlur={onChecked}>
+    <Stack>
       {step.paths.map((path, i) => (
         <Fieldset
           key={path.id}
@@ -252,7 +235,8 @@ export function SplitForm({
       <Text size="sm" {...(error?.kind === 'sum' && { c: 'red' })}>
         {t(($) => $.automations.weightSum, { sum })}
       </Text>
-      {checked && error?.kind === 'sum' && (
+      {/* The sum is the Split's rule, of no one field: it shows as its node shows its error. */}
+      {shown && error?.kind === 'sum' && (
         <Text size="sm" c="red">
           {t(($) => $.automations.weightSumError, { sum })}
         </Text>

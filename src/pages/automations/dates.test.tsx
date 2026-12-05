@@ -126,6 +126,23 @@ test('switching the Trigger to a date hides the Entry policy, cooldown and key, 
   expect(saved()[0]?.trigger).not.toHaveProperty('entryPolicy')
 })
 
+// Switching what the node is (a Trigger's kind, a Wait until's form) changes no field of its form:
+// the date's fields show no error until one is edited or a Save is tried (ADR 0205).
+test('switching the Trigger and a Wait until to a date shows no error before an edit', async () => {
+  const { screen } = await editing(EVENT, [])
+
+  await nodeButton(screen, 'Trigger').click()
+  await panelOf(screen, 'Trigger').getByText('A date').click()
+  await expect.element(select(screen, 'Trigger', 'Date')).toBeVisible()
+  await expect.element(screen.getByText(/is required/)).not.toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Wait until' }).click()
+  await panelOf(screen, 'Wait until').getByText('A date').click()
+  await expect.element(select(screen, 'Wait until', 'Date')).toBeVisible()
+  await expect.element(screen.getByText(/is required/)).not.toBeInTheDocument()
+})
+
 test("the date's field picker lists the birthday and only the catalogue's datetime fields", async () => {
   const { screen } = await editing(EVENT, [])
 

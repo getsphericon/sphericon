@@ -226,6 +226,30 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   ])
 })
 
+// A node shows its error once its panel's form changed, as a field does (ADR 0205): no blur, no
+// Save.
+test('a Split edited to weights that do not sum to 100 shows it on its node as it is edited', async () => {
+  const split: AutomationStep = {
+    id: stepId(20),
+    type: 'split',
+    paths: [
+      { id: stepId(21), weight: 50, steps: [] },
+      { id: stepId(22), weight: 50, steps: [] },
+    ],
+  }
+  const { screen } = await editing([split])
+
+  await nodeButton(screen, 'Split').click()
+  await expect
+    .element(nodeButton(screen, 'Split').getByText(/The weights sum to/))
+    .not.toBeInTheDocument()
+  await screen.getByRole('textbox', { name: 'Path 1 weight' }).fill('30')
+
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The weights sum to 80%, not 100%'))
+    .toBeVisible()
+})
+
 test("a Branch path's Condition tests a property of the Event the Enrollment began with", async () => {
   const branch: AutomationStep = {
     id: stepId(20),
