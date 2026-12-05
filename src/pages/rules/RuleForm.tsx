@@ -82,7 +82,7 @@ export const RuleFields = withForm({
           label={t(($) => $.rules.actionsLabel)}
           description={t(($) => $.rules.actionsHint)}
         >
-          <form.Field name="actions" mode="array">
+          <form.AppField name="actions" mode="array">
             {(actions) => (
               <Stack gap="xs" mt="xs">
                 {actions.state.value.map(({ type }, index) => (
@@ -139,9 +139,10 @@ export const RuleFields = withForm({
                     {t(($) => $.rules.addAction)}
                   </Button>
                 </Group>
+                <actions.ErrorText />
               </Stack>
             )}
-          </form.Field>
+          </form.AppField>
         </Input.Wrapper>
       </Stack>
     )

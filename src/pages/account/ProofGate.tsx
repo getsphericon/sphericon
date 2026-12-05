@@ -5,7 +5,7 @@ import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SigninProviders } from '../../components/SigninProviders.tsx'
-import { PasswordField } from '../../forms/fields.tsx'
+import { ErrorText, PasswordField } from '../../forms/fields.tsx'
 import { sitePasskeysListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { sitePasskeysBeginCheck, sitePasskeysFinishCheck } from '../../generated/site/sdk.gen.ts'
 import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
@@ -79,7 +79,10 @@ export function ProofPasswordField({
   ...props
 }: { passwordless: boolean } & ComponentProps<typeof PasswordField>) {
   const { t } = useTranslation()
-  return passwordless ? null : (
+  // A User with no password types none, but the field stays: a refusal of it still shows.
+  return passwordless ? (
+    <ErrorText />
+  ) : (
     <PasswordField label={t(($) => $.security.passwordLabel)} required {...props} />
   )
 }

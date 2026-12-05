@@ -35,7 +35,7 @@ export const HttpActionFields = withForm({
             />
           )}
         </form.AppField>
-        <form.Field name={`actions[${index}].headers`} mode="array">
+        <form.AppField name={`actions[${index}].headers`} mode="array">
           {(headers) => (
             <Stack gap="xs">
               {headers.state.value.map(({ value }, row) => (
@@ -84,9 +84,10 @@ export const HttpActionFields = withForm({
                   </Button>
                 </Group>
               ) : null}
+              <headers.ErrorText />
             </Stack>
           )}
-        </form.Field>
+        </form.AppField>
         <form.AppField name={`actions[${index}].secret`}>
           {(field) => (
             <field.PasswordField

@@ -1,4 +1,4 @@
-import { Box, Button, EmptyState, Modal, Select, Stack } from '@mantine/core'
+import { Box, Button, EmptyState, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -29,7 +29,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
-import { ScopePicker } from './ScopePicker.tsx'
+import { ScopePickerField } from './ScopePicker.tsx'
 
 // The lifetimes the mint form offers, in days; null mints a token that never expires.
 const LIFETIMES = [null, 30, 90, 365] as const
@@ -148,11 +148,11 @@ function PersonalTokenCreate({
             />
           )}
         </form.AppField>
-        <form.Field name="lifetimeDays">
+        <form.AppField name="lifetimeDays">
           {(field) => (
             // Mantine's Select holds strings: an option's value is its lifetime written out, and
             // 'never' is the null the contract takes for a token without an expiry.
-            <Select
+            <field.SelectOfField
               label={t(($) => $.settings.personalTokens.expires)}
               allowDeselect={false}
               data={LIFETIMES.map((days) => ({
@@ -162,24 +162,20 @@ function PersonalTokenCreate({
                     ? t(($) => $.settings.personalTokens.never)
                     : t(($) => $.settings.personalTokens.inDays, { count: days }),
               }))}
-              value={String(field.state.value ?? 'never')}
-              onChange={(value) =>
-                field.handleChange(LIFETIMES.find((days) => String(days) === value) ?? null)
-              }
+              toOption={(days: number | null) => String(days ?? 'never')}
+              fromOption={(option) => LIFETIMES.find((days) => String(days) === option) ?? null}
             />
           )}
-        </form.Field>
+        </form.AppField>
         {grantable.isLoading ? <TableSkeleton /> : null}
-        <form.Field name="scopes">
-          {(field) => (
-            <ScopePicker
+        <form.AppField name="scopes">
+          {() => (
+            <ScopePickerField
               label={t(($) => $.settings.personalTokens.scopes)}
               options={grantable.data ?? []}
-              value={field.state.value}
-              onChange={field.handleChange}
             />
           )}
-        </form.Field>
+        </form.AppField>
         <Button type="submit" loading={mutation.isPending}>
           {t(($) => $.settings.personalTokens.create)}
         </Button>

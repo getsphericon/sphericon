@@ -70,6 +70,26 @@ test('a plain member who is forbidden to create a token sees why', async () => {
     .toBeInTheDocument()
 })
 
+// A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
+test('a refused scope shows its message under the scopes', async () => {
+  worker.use(
+    handleSiteTokensCreate(() =>
+      problem(422, { errors: { scopes: ['unknown scope contacts:launch'] } }),
+    ),
+    handleSiteTokensList({ body: [] }),
+  )
+
+  const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
+
+  await screen.getByRole('button', { name: 'Add API token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('CI')
+  await dialog.getByRole('button', { name: 'Create token' }).click()
+
+  await expect.element(dialog.getByText('unknown scope contacts:launch')).toBeVisible()
+  await expect.element(screen.getByText('Failed to create token')).not.toBeInTheDocument()
+})
+
 const REVOKE_FAILED = 'Failed to revoke token'
 
 const token: SiteApiTokenResource = {

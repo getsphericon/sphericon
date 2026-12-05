@@ -220,7 +220,6 @@ export function WaitForEventForm({
               <Input.Wrapper
                 label={t(($) => $.automations.waitForEvent.conditionLabel)}
                 description={t(($) => $.automations.waitForEvent.conditionHint)}
-                error={shownError(field.state.meta, submitted)}
               >
                 <Box mt="xs" onBlur={leaving(field.handleBlur)}>
                   <ConditionField

@@ -1,13 +1,11 @@
 import { ActionIcon, Box, Button, Fieldset, Group, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from '@tabler/icons-react'
-import { useSelector } from '@tanstack/react-form'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
 import { awaitedFieldId, httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
-import { shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -145,7 +143,6 @@ export function BranchForm({
     listeners: panelListeners((values: { paths: PathPatch[] }) => onPaths(values.paths), checked),
   })
   useValidator(form, validatorRef)
-  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
 
   return (
     <Stack>
@@ -169,35 +166,24 @@ export function BranchForm({
                 />
               </Group>
               <form.AppField name={`paths[${i}].condition`}>
-                {(field) => {
-                  const error = shownError(field.state.meta, submitted)
-                  return (
-                    <>
-                      {/* The node is checked once focus leaves the builder, which is several
-                          inputs. */}
-                      <Box
-                        onBlur={(event) => {
-                          if (!event.currentTarget.contains(event.relatedTarget)) {
-                            field.handleBlur()
-                            onChecked()
-                          }
-                        }}
-                      >
-                        <ConditionField
-                          workspaceId={workspaceId}
-                          label={t(($) => $.automations.pathConditionLabel)}
-                          place="branch"
-                          extraFields={extraFields}
-                        />
-                      </Box>
-                      {error && (
-                        <Text size="sm" c="red">
-                          {error}
-                        </Text>
-                      )}
-                    </>
-                  )
-                }}
+                {(field) => (
+                  // The node is checked once focus leaves the builder, which is several inputs.
+                  <Box
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget)) {
+                        field.handleBlur()
+                        onChecked()
+                      }
+                    }}
+                  >
+                    <ConditionField
+                      workspaceId={workspaceId}
+                      label={t(($) => $.automations.pathConditionLabel)}
+                      place="branch"
+                      extraFields={extraFields}
+                    />
+                  </Box>
+                )}
               </form.AppField>
             </Stack>
           </Fieldset>
