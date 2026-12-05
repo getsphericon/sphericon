@@ -22,7 +22,8 @@ import { hasSendingWindow } from '../../utils/sendingRules.ts'
 
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
 // take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
-// window would hold at scheduledAt, the ISO moment it goes out (ADR 0134); its review, who wrote it
+// window would hold when it goes out (ADR 0134): at scheduledAt, the local date and time Schedule
+// names on the Workspace's clock (ADR 0206), or now for Send now (null); its review, who wrote it
 // and where it links (ADR 0132); and the lint's warnings of the saved message (ADR 0188). The count
 // and the review are two reads, each under its own boundary, and neither holds the confirm button
 // back: the review and the warnings warn. Nothing is armed until the person confirms.
@@ -35,7 +36,7 @@ export function DeliveryConfirmation({
   onCancel,
 }: {
   broadcast: SiteBroadcastResource
-  scheduledAt: string
+  scheduledAt: string | null
   // What confirming does, when the title does not say it all (Send now starts at once).
   consequence?: string
   confirmLabel: string
@@ -70,7 +71,7 @@ export function DeliveryConfirmation({
   )
 }
 
-// The review of the stored Broadcast, read afresh each time the confirmation opens (DeliveryBlock).
+// The review of the stored Broadcast, read afresh just before the confirmation opens.
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
@@ -91,7 +92,7 @@ function Recipients({
 }: {
   broadcast: SiteBroadcastResource
   segmentId: string
-  scheduledAt: string
+  scheduledAt: string | null
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -122,7 +123,7 @@ function Recipients({
   )
 }
 
-// The share of the recipients the Sending window would hold at the moment chosen, asked of the same
+// The share of the recipients the Sending window would hold at the time chosen, asked of the same
 // audience as the count, and when the last of them is reached; nothing while none is held.
 function OutsideWindow({
   audience,
@@ -130,7 +131,7 @@ function OutsideWindow({
   recipients,
 }: {
   audience: Omit<SiteBroadcastOutsideWindowInput, 'scheduledAt'>
-  scheduledAt: string
+  scheduledAt: string | null
   recipients: number
 }) {
   const { t } = useTranslation()
@@ -139,7 +140,7 @@ function OutsideWindow({
   const { data } = useSuspenseQuery(
     siteBroadcastsOutsideWindowOptions({
       path: { workspaceId },
-      body: { ...audience, scheduledAt },
+      body: { ...audience, ...(scheduledAt !== null && { scheduledAt }) },
     }),
   )
   if (data.held === 0 || data.reachedAt === undefined) {

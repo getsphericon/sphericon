@@ -45,8 +45,8 @@ func TestATemplateListsEveryAuthorAcrossSchedules(t *testing.T) {
 	edited, err := api.TemplatesUpdate(ctx, &externalapi.UpdateTemplateInput{Revision: externalapi.Revision(revision), Subject: externalapi.NewOptString("An agent's subject")},
 		externalapi.TemplatesUpdateParams{ID: externalapi.EntityId(fixtures.TemplateAuthoredID)})
 	require.NoError(t, err)
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
+		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 

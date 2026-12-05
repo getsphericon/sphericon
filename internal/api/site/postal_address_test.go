@@ -43,12 +43,12 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	env.ClearPostalAddress(t, fixtures.AcmeID)
 	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
-	at := siteapi.Timestamp(time.Now().Add(time.Hour))
+	at := testhelper.SiteLocal(time.Now().Add(time.Hour))
 
-	_, refusedErr := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
+	_, refusedErr := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
 	_, err := setPostalAddress(t, c, fixtures.AcmeID, &siteapi.PostalAddressInput{Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115")})
 	require.NoError(t, err)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
+	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: at}, params)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodePostalAddressRequired, refused.Code.Value)
@@ -204,7 +204,7 @@ func TestSiteSchedulesWithAStoredRegionTheFormatWouldNowRefuse(t *testing.T) {
 	renamed, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{Name: "Acme Renamed"}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, "XX", renamed.Workspace.PostalAddress.Value.Region)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)
 }
@@ -220,9 +220,9 @@ func TestSiteSavesAnOffPatternPostalCodeAndSchedulesMarketingEmail(t *testing.T)
 	require.NoError(t, err)
 	readJSON := testhelper.JSONOf(t, &read.PostalAddress)
 	assert.JSONEq(t, `{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"12345"}`, readJSON)
-	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{
+	scheduled, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(fixtures.BroadcastDraftID))),
-		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastStatusScheduled, scheduled.Status)

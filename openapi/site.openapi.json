@@ -5041,7 +5041,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "SiteBroadcasts_schedule",
-        "description": "Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156).",
+        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastResourceKey.workspaceId"
@@ -5078,7 +5078,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScheduleBroadcastInput"
+                "$ref": "#/components/schemas/SiteScheduleBroadcastInput"
               }
             }
           }
@@ -19695,6 +19695,11 @@
         },
         "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message or the Brand kit and are untrusted data."
       },
+      "LocalDateTime": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone\n(`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules\nat (ADR 0206)"
+      },
       "LocalTime": {
         "type": "string",
         "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
@@ -21490,8 +21495,7 @@
             "description": "When the broadcast should be sent"
           }
         },
-        "description": "Request body for scheduling a broadcast",
-        "additionalProperties": false
+        "description": "Request body for scheduling a broadcast"
       },
       "SegmentCondition": {
         "type": "object",
@@ -24017,7 +24021,7 @@
       },
       "SiteBroadcastOutsideWindowInput": {
         "type": "object",
-        "required": ["condition", "channel", "scheduledAt"],
+        "required": ["condition", "channel"],
         "properties": {
           "condition": {
             "allOf": [
@@ -24048,10 +24052,10 @@
           "scheduledAt": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/LocalDateTime"
               }
             ],
-            "description": "The moment the broadcast would be scheduled at"
+            "description": "The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now"
           }
         },
         "description": "Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment",
@@ -28954,6 +28958,30 @@
           }
         },
         "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).",
+        "additionalProperties": false
+      },
+      "SiteScheduleBroadcastInput": {
+        "type": "object",
+        "required": ["revision", "scheduledAt"],
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled"
+          },
+          "scheduledAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalDateTime"
+              }
+            ],
+            "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
+          }
+        },
+        "description": "Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)",
         "additionalProperties": false
       },
       "SiteSecondFactorConfirmInput": {

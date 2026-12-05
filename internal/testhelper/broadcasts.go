@@ -163,3 +163,9 @@ func (env *TestEnv) ClaimRecipient(ctx context.Context, recipientID int64, age t
 		panic(err)
 	}
 }
+
+// SiteLocal is the local date and time the console schedules at (ADR 0206) for the moment t, as the
+// clock of a Workspace with no time zone of its own reads it: UTC, in whole minutes.
+func SiteLocal(t time.Time) siteapi.LocalDateTime {
+	return siteapi.LocalDateTime(t.UTC().Format("2006-01-02T15:04"))
+}

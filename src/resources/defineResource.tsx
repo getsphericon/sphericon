@@ -7,7 +7,6 @@ import type {
   UseMutationOptions,
   UseSuspenseQueryOptions,
 } from '@tanstack/react-query'
-import { Navigate } from '@tanstack/react-router'
 import type { NavigateOptions } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
@@ -17,7 +16,6 @@ import { useTranslation } from 'react-i18next'
 import { LeaveDialog } from '../components/LeaveDialog.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { ViewLink } from '../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { ChangedNotice } from '../editing/ChangedNotice.tsx'
 import { defineEditorSession } from '../editing/editorSession.ts'
@@ -106,7 +104,7 @@ export interface ResourceEditor<TOperation extends string, TValues = unknown> {
 // normalization, writes, invalidation and post-create navigation. The edit page runs an editor
 // session (docs/standards/ui.md, "Editor sessions"). The generic parameters are inferred from
 // the generated pieces; callers never write them.
-export interface ResourceDescription<
+interface ResourceDescription<
   TPayload,
   TValues extends object,
   TResource extends ResourceValues<TPayload>,
@@ -163,77 +161,6 @@ export interface ResourceEditPageProps<TResource, TOperation extends string, TVa
   // The page's header in place of the edit title, given the resource as the session shows it (a
   // Broadcast's name and what it is).
   header?: ComponentType<{ resource: TResource }>
-}
-
-// The edit page of a resource created by a form of its own: it loads the resource and edits it in an editor session, or opens the page a resource that
-// takes no edit has instead.
-export function defineEditPage<
-  TPayload,
-  TValues extends object,
-  TResource extends ResourceValues<TPayload>,
-  TError extends ApiErrorLike,
-  TGetKey extends QueryKey,
-  TIdParam extends string,
-  TOperation extends string,
->(
-  resource: Omit<
-    EditDescription<TPayload, TValues, TResource, TError, TGetKey, TOperation>,
-    'editorId'
-  > &
-    Pick<
-      ResourceDescription<
-        TPayload,
-        TValues,
-        TResource,
-        { id: string },
-        TError,
-        TGetKey,
-        TIdParam,
-        TOperation
-      >,
-      'editRoute' | 'idParam' | 'viewTarget' | 'readOnlyTarget'
-    >,
-) {
-  const EditForm = defineEditForm({ ...resource, editorId: `${resource.idParam}Editor` })
-
-  // The loaded resource; the edit page's boundary shows its load and a failed load.
-  function LoadedEditForm({
-    children,
-    header,
-  }: ResourceEditPageProps<TResource, TOperation, TValues>) {
-    const { workspaceId } = workspaceRoute.useParams()
-    const id = resource.editRoute.useParams()[resource.idParam]
-    const { data } = useSuspenseQuery(resource.getOptions({ path: { workspaceId, id } }))
-
-    const readOnly = resource.readOnlyTarget?.(data, { workspaceId, id })
-    if (readOnly) {
-      return <Navigate {...readOnly} replace />
-    }
-
-    const view = resource.viewTarget?.({ workspaceId, id })
-    return (
-      <EditForm
-        key={id}
-        workspaceId={workspaceId}
-        id={id}
-        loaded={data}
-        {...(view && { headerActions: <ViewLink target={view} /> })}
-        {...(children && { children })}
-        {...(header && { header })}
-      />
-    )
-  }
-
-  function EditPage({ children, header }: ResourceEditPageProps<TResource, TOperation, TValues>) {
-    const { t } = useTranslation()
-    return (
-      <QueryBoundary fallback={<PageSkeleton />} errorTitle={resource.texts(t).loadErrorTitle}>
-        <LoadedEditForm {...(children && { children })} {...(header && { header })} />
-      </QueryBoundary>
-    )
-  }
-
-  return EditPage
 }
 
 // What an edit needs of a resource: a subset of ResourceDescription, and the id of its editor

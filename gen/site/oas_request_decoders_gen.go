@@ -1673,7 +1673,7 @@ func (s *Server) decodeSiteBroadcastsOutsideWindowRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteBroadcastsScheduleRequest(r *http.Request) (
-	req *ScheduleBroadcastInput,
+	req *SiteScheduleBroadcastInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -1720,7 +1720,7 @@ func (s *Server) decodeSiteBroadcastsScheduleRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request ScheduleBroadcastInput
+		var request SiteScheduleBroadcastInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

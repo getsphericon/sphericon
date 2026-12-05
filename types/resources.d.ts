@@ -819,6 +819,7 @@ export default interface Resources {
       },
       "scheduleLabel": "Schedule for",
       "scheduleReview": "Schedule…",
+      "scheduleZone": "On the workspace's clock: {{zone}}",
       "searchPlaceholder": "Search by name",
       "segmentNote": "Unsubscribed contacts are always excluded",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",

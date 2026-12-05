@@ -9,6 +9,7 @@ import {
   formatDate,
   formatDateTime,
   formatDay,
+  formatLocalDateTime,
   formatLongDate,
   formatRelative,
 } from '../utils/datetime.ts'
@@ -84,6 +85,7 @@ export function useFormat() {
     formatLongDate: (value: DateInput) => formatLongDate(value, locale),
     formatRelative: (value: DateInput) => formatRelative(value, locale),
     formatDay: (day: string) => formatDay(day, locale),
+    formatLocalDateTime: (value: string) => formatLocalDateTime(value, locale),
     formatNumber: (value: number) => formatNumber(value, locale),
     formatPercent: (rate: number) => formatPercent(rate, locale),
     // A rate over nothing is undefined (null): shown as a dash, never as 0%.

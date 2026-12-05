@@ -99,7 +99,7 @@ func TestTheSendingAndTrackingDomainsAreNeverNew(t *testing.T) {
 func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	t.Helper()
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
-		&siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
+		&siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }

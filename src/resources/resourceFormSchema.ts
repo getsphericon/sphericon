@@ -1,4 +1,3 @@
-import { pickBy } from 'es-toolkit'
 import * as z from 'zod'
 
 // Loaded resources can omit edited fields or carry null for a cleared value. Fields outside
@@ -37,21 +36,6 @@ function editedFields(shape: Record<string, z.ZodType>): string[] {
     const member = shape[field]
     return !(member instanceof z.ZodExactOptional && member.unwrap() instanceof z.ZodUnknown)
   })
-}
-
-// The edit schema of a resource the console edits as it is (ADR 0203): its `/site` update takes
-// the fields its response carries, in the same shape, so the form's values are those fields as
-// read and a Save sends them as they are. The revision is the editor session's to add.
-export function resourceAsItIs<TPayload, TValues extends object>(
-  update: z.ZodType<TPayload, TValues> & { shape: Record<string, z.ZodType> },
-): ResourceEditSchema<TPayload, TValues> {
-  const fields = new Set(editedFields(update.shape))
-  // A response carries every field it has (ADR 0197), so the picked fields are the values.
-  const values = z.custom<TValues>((value) => typeof value === 'object' && value !== null)
-  return {
-    update,
-    toValues: (resource) => values.parse(pickBy(resource, (_, field) => fields.has(field))),
-  }
 }
 
 // Typed editor values meet the generated request schema here. Initial values describe the

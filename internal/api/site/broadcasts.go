@@ -2,10 +2,12 @@ package site
 
 import (
 	"context"
+	"time"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -123,13 +125,22 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 	return &res, nil
 }
 
-// SiteBroadcastsSchedule schedules a draft broadcast to send at a future time.
-func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.ScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastResource, error) {
+// SiteBroadcastsSchedule schedules a draft broadcast to send at a future time, a local date and time
+// the console reads in the Workspace time zone (ADR 0206).
+func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.SiteScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastResource, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
 
-	v, err := h.broadcastViews.Schedule(ctx, ws, id, inputs.BroadcastSchedule(req))
+	zone, err := workspaceZone(ctx)
+	if err != nil {
+		return nil, err
+	}
+	in, err := inputs.BroadcastSchedule(req, zone)
+	if err != nil {
+		return nil, err
+	}
+	v, err := h.broadcastViews.Schedule(ctx, ws, id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -149,9 +160,14 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 }
 
 // SiteBroadcastsOutsideWindow answers how many of a Broadcast's recipients its Sending window would
-// hold at the moment the editor would schedule it, and when the last of them is reached (ADR 0134).
+// hold at the moment the editor would schedule it, read as Schedule reads it, or now, and when the
+// last of them is reached (ADR 0134).
 func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi.SiteBroadcastOutsideWindowInput, _ siteapi.SiteBroadcastsOutsideWindowParams) (*siteapi.SiteBroadcastOutsideWindowResult, error) {
-	in, err := inputs.BroadcastOutsideWindow(req)
+	zone, err := workspaceZone(ctx)
+	if err != nil {
+		return nil, err
+	}
+	in, err := inputs.BroadcastOutsideWindow(req, zone)
 	if err != nil {
 		return nil, err
 	}
@@ -187,4 +203,14 @@ func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.Site
 	}
 	res := mapper.BroadcastReviewToResource(r)
 	return &res, nil
+}
+
+// workspaceZone is the Workspace time zone of the operation's Workspace (ADR 0057), UTC while none
+// is set: a console form's local date and time is read in it (ADR 0206).
+func workspaceZone(ctx context.Context) (*time.Location, error) {
+	ws, err := callerMembership(ctx).Edges.WorkspaceOrErr()
+	if err != nil {
+		return nil, err
+	}
+	return localcalendar.Zone(nil, ws.Timezone)
 }

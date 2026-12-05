@@ -5180,6 +5180,13 @@ export type LintFinding = {
 };
 
 /**
+ * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * at (ADR 0206)
+ */
+export type LocalDateTime = string;
+
+/**
  * A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the
  * place that holds it names (`09:00`, `18:30`)
  */
@@ -8282,9 +8289,9 @@ export type SiteBroadcastOutsideWindowInput = {
    */
   integrationId?: EntityId | null;
   /**
-   * The moment the broadcast would be scheduled at
+   * The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now
    */
-  scheduledAt: Timestamp;
+  scheduledAt?: LocalDateTime;
 };
 
 /**
@@ -11534,6 +11541,20 @@ export type SiteSaveBrandKitInput = {
    * The resource's `revision` as read: taken and ignored
    */
   revision?: unknown;
+};
+
+/**
+ * Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)
+ */
+export type SiteScheduleBroadcastInput = {
+  /**
+   * The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled
+   */
+  revision: Revision;
+  /**
+   * The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two.
+   */
+  scheduledAt: LocalDateTime;
 };
 
 /**
@@ -20224,7 +20245,7 @@ export type SiteBroadcastsReviewResponses = {
 export type SiteBroadcastsReviewResponse = SiteBroadcastsReviewResponses[keyof SiteBroadcastsReviewResponses];
 
 export type SiteBroadcastsScheduleData = {
-  body: ScheduleBroadcastInput;
+  body: SiteScheduleBroadcastInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested

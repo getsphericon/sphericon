@@ -319,7 +319,7 @@ func encodeSiteBroadcastsOutsideWindowRequest(
 }
 
 func encodeSiteBroadcastsScheduleRequest(
-	req *ScheduleBroadcastInput,
+	req *SiteScheduleBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
