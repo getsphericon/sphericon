@@ -22,7 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// Refusals of a mapping. Each names the column it refuses, by its index under `columns`.
+// Refusals of a mapping. A refusal of a column names the field of it refused, by the column's
+// index under `columns` (`columns[1].dateFormat`, ADR 0206), or the column itself when what it
+// writes is refused.
 var (
 	// ErrColumnCount means the mapping has another number of columns than the file.
 	ErrColumnCount = validation.RefuseField(fieldname.Columns, "contactimports: the mapping has another number of columns than the file", i18n.ErrorsContactImportColumnCount)
@@ -32,7 +34,7 @@ var (
 	ErrUnknownCustomField = validation.RefuseField(fieldname.Columns, "contactimports: a column names a custom field the workspace has not", i18n.ErrorsContactImportUnknownCustomField)
 	// ErrDateFormatRequired means a date column (the birthday, a datetime Custom field) names no
 	// format: the Member chooses one, which is never guessed.
-	ErrDateFormatRequired = validation.RefuseField(fieldname.Columns, "contactimports: a date column needs its format", i18n.ErrorsContactImportDateFormatRequired)
+	ErrDateFormatRequired = validation.RefuseField(fieldname.DateFormat, "contactimports: a date column needs its format", i18n.ErrorsContactImportDateFormatRequired)
 	// ErrTargetRepeated means two columns write the same key, attribute or Custom field.
 	ErrTargetRepeated = validation.RefuseField(fieldname.Columns, "contactimports: two columns write the same value", i18n.ErrorsContactImportTargetRepeated)
 	// ErrDecimalSeparator means a decimal separator other than a point or a comma.
@@ -68,7 +70,7 @@ type MappingInput struct {
 // custom_fields:manage of the Member's Role), Tags, or nothing; no two writing the same value; a date column (the
 // birthday, a datetime Custom field) with its format and no other column with one. The decimal
 // separator is a point or a comma, the default country a country code or none, the Tag for every
-// row a Tag's name or none. An import that runs or ran keeps its mapping
+// row a Tag's name or blank for none, trimmed. An import that runs or ran keeps its mapping
 // (ErrStarted).
 func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in MappingInput) (View, error) {
 	imp, err := load(ctx, s, id)
@@ -114,10 +116,12 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 		}
 		mapping.DefaultCountry = country
 	}
+	// A blank Tag is none: the console sends what was typed (ADR 0206).
+	mapping.Tag = strings.TrimSpace(mapping.Tag)
 	if mapping.Tag != "" {
 		tag, err := validation.Name(mapping.Tag)
 		if err != nil {
-			return csvimport.Mapping{}, refusalAt(err, fieldname.Tag)
+			return csvimport.Mapping{}, refusedAs(err, fieldname.Tag)
 		}
 		mapping.Tag = tag
 	}
@@ -132,7 +136,7 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 		at := validation.Index(fieldname.Columns, i)
 		checked, target, err := checkedColumn(col, fields)
 		if err != nil {
-			return csvimport.Mapping{}, refusalAt(err, at)
+			return csvimport.Mapping{}, columnRefusal(err, at)
 		}
 		if target != "" && written[target] {
 			return csvimport.Mapping{}, ErrTargetRepeated.On(at)
@@ -146,16 +150,30 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 	return out, nil
 }
 
-// refusalAt is the refusal of a column named at its place under `columns`.
-func refusalAt(err error, at string) error {
+// refusedAs is err reported against the request field named field.
+func refusedAs(err error, field string) error {
 	if r, ok := errors.AsType[*validation.RefusalError](err); ok {
-		return r.On(at)
+		return r.On(field)
 	}
 	return err
 }
 
+// columnRefusal is the refusal of the column at, its place under `columns`: of the field of it the
+// refusal names (`columns[1].dateFormat`), or of the column itself for a refusal of what it writes.
+func columnRefusal(err error, at string) error {
+	r, ok := errors.AsType[*validation.RefusalError](err)
+	if !ok {
+		return err
+	}
+	if r.Field() == "" || r.Field() == fieldname.Columns {
+		return r.On(at)
+	}
+	return r.On(validation.Nested(at, r.Field()))
+}
+
 // checkedColumn is a column as a mapping keeps it and the value it writes (its kind and name, ""
-// for Tags and an ignored column), or its refusal. A date format is kept on a date column only.
+// for Tags and an ignored column), or its refusal. A date format is kept on a date column only: a
+// column of another kind or type ignores the one it carries (ADR 0206).
 func checkedColumn(col csvimport.Column, fields map[string]customfield.Type) (csvimport.Column, string, error) {
 	switch col.Kind {
 	case csvimport.KindKey:

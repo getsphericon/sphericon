@@ -102,7 +102,7 @@ func TestAContactImportIsForMembersHoldingContactsImport(t *testing.T) {
 
 	_, upload := uploadCSV(t, member, "email\na@example.com\n")
 	_, get := member.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: ws, ImportId: id})
-	_, save := member.SiteContactImportsSaveMapping(ctx, &siteapi.ContactImportMappingInput{Columns: []siteapi.ContactImportColumnInput{}, DecimalSeparator: siteapi.ContactImportDecimalSeparatorPoint, DefaultCountry: siteapi.NilCountryCode{Null: true}, Tag: siteapi.NilName{Null: true}}, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: ws, ImportId: id})
+	_, save := member.SiteContactImportsSaveMapping(ctx, &siteapi.ContactImportMappingInput{Columns: []siteapi.ContactImportColumnInput{}, DecimalSeparator: siteapi.ContactImportDecimalSeparatorPoint, DefaultCountry: siteapi.NilCountryCode{Null: true}, Tag: ""}, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: ws, ImportId: id})
 	_, preview := member.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: ws, ImportId: id})
 	_, run := member.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: ws, ImportId: id})
 	_, link := member.SiteContactImportsReportLink(ctx, siteapi.SiteContactImportsReportLinkParams{WorkspaceId: ws, ImportId: id})
@@ -139,7 +139,7 @@ func TestAContactImportUploadsAFileWithABOMAndSemicolons(t *testing.T) {
 	assert.Equal(t, siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, imp.Mapping.Columns[2].OneOf.ContactImportAttributeColumn.DateFormat.Value)
 	assert.Equal(t, siteapi.ContactImportIgnoreColumnContactImportColumnSum, imp.Mapping.Columns[3].OneOf.Type)
 	assert.Equal(t, siteapi.ContactImportIgnoreColumnContactImportColumnSum, imp.Mapping.Columns[4].OneOf.Type, "a repeated header is ignored")
-	assert.True(t, strings.HasPrefix(string(imp.Mapping.Tag.Value), "Imported "))
+	assert.True(t, strings.HasPrefix(imp.Mapping.Tag, "Imported "))
 }
 
 // A file that is not UTF-8 and one of more columns than an import maps are refused whole, each with
@@ -182,7 +182,7 @@ func TestAContactImportPreviewShowsDroppedValuesAndRefusedRows(t *testing.T) {
 		Kind: siteapi.ContactImportAttributeColumnInputKindAttribute, Attribute: siteapi.ContactImportAttributeBirthday,
 		DateFormat: siteapi.NewNilContactImportDateFormat(siteapi.ContactImportDateFormatDdSlashMmSlashYyyy),
 	})}
-	in.Tag = siteapi.NewNilName("From the file")
+	in.Tag = "From the file"
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
@@ -233,7 +233,7 @@ func TestAContactImportWritesItsRows(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	imp := uploaded(t, owner, "email,first_name,last_name,tags\nnew@example.com,New,Person,\"vip, newsletter\"\n"+fixtures.ContactAliceEmail+",,Jones,\n")
 	in := mappingInput(t, imp)
-	in.Tag = siteapi.NewNilName("From Mailchimp")
+	in.Tag = "From Mailchimp"
 
 	done := runImport(t, env, owner, imp, in)
 	fresh := contactByEmail(t, env, "new@example.com")

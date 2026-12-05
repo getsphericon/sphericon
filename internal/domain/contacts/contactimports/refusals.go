@@ -33,8 +33,8 @@ var (
 	// ErrBroadcastsNotOnSMS means an Unsubscribe of `broadcasts` on SMS, where a person stops
 	// everything; email and Telegram keep an opt-out of broadcasts.
 	ErrBroadcastsNotOnSMS = validation.RefuseField(fieldname.Values, "contactimports: an opt-out of broadcasts is not recorded on sms", i18n.ErrorsContactImportBroadcastsNotOnSms)
-	// ErrEvidencePart means a part of a consent column's evidence is neither given once nor read
-	// from a column of the file, or is both.
+	// ErrEvidencePart means a part of a consent column's evidence is neither read from a column of
+	// the file nor given once.
 	ErrEvidencePart = validation.RefuseField(fieldname.Evidence, "contactimports: give each part of the evidence once, or name the column that holds it", i18n.ErrorsContactImportEvidencePart)
 	// ErrTimeOf means a time column times no refusal, consent or tracking column, or one another
 	// time column times already.
@@ -88,19 +88,20 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 		return in, err
 	}
 	out := csvimport.Fact{Channel: in.Channel}
-	for _, v := range in.Refusals {
+	for i, v := range in.Refusals {
+		at := validation.Index(fieldname.Values, i)
 		value := strings.TrimSpace(v.Value)
 		if err := validation.Length(fieldname.Value, value, bounds.ContactImportRefusalValueMinLength, bounds.ContactImportRefusalValueMaxLength); err != nil {
-			return in, err
+			return in, refusedAs(err, validation.Nested(at, fieldname.Value))
 		}
 		switch v.Refusal {
 		case csvimport.RefusalBroadcasts:
 			if !channelstop.AcceptsHand(channel, eligibility.SourceBroadcasts, events.UnsubscribedByImported) {
-				return in, ErrBroadcastsNotOnSMS
+				return in, ErrBroadcastsNotOnSMS.On(validation.Nested(at, fieldname.Refusal))
 			}
 		case csvimport.RefusalEverything, csvimport.RefusalSuppression:
 		default:
-			return in, ErrUnknownTarget
+			return in, ErrUnknownTarget.On(validation.Nested(at, fieldname.Refusal))
 		}
 		out.Refusals = append(out.Refusals, csvimport.RefusalValue{Value: value, Refusal: v.Refusal})
 	}
@@ -108,7 +109,8 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 }
 
 // checkedConsent is a consent column's fact: its Channel, its values and its evidence, each part
-// given once (within the Confirmation's bounds) or read from a column.
+// read from a column, or else given once (trimmed, within the Confirmation's bounds). A part read
+// from a column ignores the text the write carries with it (ADR 0206).
 func checkedConsent(in csvimport.Fact) (csvimport.Fact, error) {
 	if !lo.Contains(consentChannels, in.Channel) {
 		return in, ErrUnknownTarget
@@ -123,18 +125,24 @@ func checkedConsent(in csvimport.Fact) (csvimport.Fact, error) {
 	ev := *in.Evidence
 	for _, p := range []struct {
 		part  *csvimport.EvidencePart
+		name  string
 		limit int
 	}{
-		{&ev.Wording, bounds.ContactImportEvidenceWordingMaxLength},
-		{&ev.Source, bounds.ContactImportEvidenceSourceMaxLength},
-		{&ev.Brand, bounds.ContactImportEvidenceBrandMaxLength},
+		{&ev.Wording, fieldname.Wording, bounds.ContactImportEvidenceWordingMaxLength},
+		{&ev.Source, fieldname.Source, bounds.ContactImportEvidenceSourceMaxLength},
+		{&ev.Brand, fieldname.Brand, bounds.ContactImportEvidenceBrandMaxLength},
 	} {
+		field := validation.Nested(fieldname.Evidence, p.name)
+		if p.part.Column != nil {
+			p.part.Text = ""
+			continue
+		}
 		p.part.Text = strings.TrimSpace(p.part.Text)
-		if (p.part.Text == "") == (p.part.Column == nil) {
-			return in, ErrEvidencePart
+		if p.part.Text == "" {
+			return in, ErrEvidencePart.On(field)
 		}
 		if err := validation.MaxLength(fieldname.Evidence, p.part.Text, p.limit); err != nil {
-			return in, err
+			return in, refusedAs(err, field)
 		}
 	}
 	return csvimport.Fact{Channel: in.Channel, Values: values, Evidence: &ev}, nil
@@ -148,14 +156,14 @@ func checkedTracking(in csvimport.Fact) (csvimport.Fact, error) {
 	}
 	granted, err := checkedValues(in.Values, 0, bounds.ContactImportTrackingValuesMaxItems)
 	if err != nil {
-		return in, err
+		return in, refusedAs(err, fieldname.Granted)
 	}
 	denied, err := checkedValues(in.Denied, 0, bounds.ContactImportTrackingValuesMaxItems)
 	if err != nil {
-		return in, err
+		return in, refusedAs(err, fieldname.Denied)
 	}
 	if len(granted)+len(denied) == 0 {
-		return in, ErrValuesRequired
+		return in, ErrValuesRequired.On(fieldname.Granted)
 	}
 	return csvimport.Fact{Channel: in.Channel, Values: granted, Denied: denied}, nil
 }
@@ -190,14 +198,17 @@ func pairs(columns []csvimport.Column) error {
 		case csvimport.KindTime:
 			of := *col.Fact.Of
 			if of < 0 || of >= len(columns) || !timesFacts(columns[of].Kind) || timed[of] {
-				return ErrTimeOf.On(at)
+				return ErrTimeOf.On(validation.Nested(at, fieldname.Of))
 			}
 			timed[of] = true
 		case csvimport.KindConsent:
 			ev := col.Fact.Evidence
-			for _, p := range []csvimport.EvidencePart{ev.Wording, ev.Source, ev.Brand} {
-				if p.Column != nil && (*p.Column < 0 || *p.Column >= len(columns)) {
-					return ErrEvidencePart.On(at)
+			for _, p := range []struct {
+				part csvimport.EvidencePart
+				name string
+			}{{ev.Wording, fieldname.WordingColumn}, {ev.Source, fieldname.SourceColumn}, {ev.Brand, fieldname.BrandColumn}} {
+				if p.part.Column != nil && (*p.part.Column < 0 || *p.part.Column >= len(columns)) {
+					return ErrEvidencePart.On(validation.Nested(at, validation.Nested(fieldname.Evidence, p.name)))
 				}
 			}
 		case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,

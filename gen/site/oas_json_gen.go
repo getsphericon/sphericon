@@ -17512,7 +17512,7 @@ func (s *ContactImportConsentEvidence) Encode(e *jx.Encoder) {
 func (s *ContactImportConsentEvidence) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("wording")
-		s.Wording.Encode(e)
+		e.Str(s.Wording)
 	}
 	{
 		e.FieldStart("wordingColumn")
@@ -17520,7 +17520,7 @@ func (s *ContactImportConsentEvidence) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("source")
-		s.Source.Encode(e)
+		e.Str(s.Source)
 	}
 	{
 		e.FieldStart("sourceColumn")
@@ -17528,7 +17528,7 @@ func (s *ContactImportConsentEvidence) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("brand")
-		s.Brand.Encode(e)
+		e.Str(s.Brand)
 	}
 	{
 		e.FieldStart("brandColumn")
@@ -17557,7 +17557,9 @@ func (s *ContactImportConsentEvidence) Decode(d *jx.Decoder) error {
 		case "wording":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Wording.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Wording = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -17577,7 +17579,9 @@ func (s *ContactImportConsentEvidence) Decode(d *jx.Decoder) error {
 		case "source":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Source.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Source = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -17597,7 +17601,9 @@ func (s *ContactImportConsentEvidence) Decode(d *jx.Decoder) error {
 		case "brand":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				if err := s.Brand.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Brand = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -17681,7 +17687,7 @@ func (s *ContactImportConsentEvidenceInput) Encode(e *jx.Encoder) {
 func (s *ContactImportConsentEvidenceInput) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("wording")
-		s.Wording.Encode(e)
+		e.Str(s.Wording)
 	}
 	{
 		e.FieldStart("wordingColumn")
@@ -17689,7 +17695,7 @@ func (s *ContactImportConsentEvidenceInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("source")
-		s.Source.Encode(e)
+		e.Str(s.Source)
 	}
 	{
 		e.FieldStart("sourceColumn")
@@ -17697,7 +17703,7 @@ func (s *ContactImportConsentEvidenceInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("brand")
-		s.Brand.Encode(e)
+		e.Str(s.Brand)
 	}
 	{
 		e.FieldStart("brandColumn")
@@ -17726,7 +17732,9 @@ func (s *ContactImportConsentEvidenceInput) Decode(d *jx.Decoder) error {
 		case "wording":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Wording.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Wording = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -17746,7 +17754,9 @@ func (s *ContactImportConsentEvidenceInput) Decode(d *jx.Decoder) error {
 		case "source":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Source.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Source = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -17766,7 +17776,9 @@ func (s *ContactImportConsentEvidenceInput) Decode(d *jx.Decoder) error {
 		case "brand":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				if err := s.Brand.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Brand = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -19738,7 +19750,7 @@ func (s *ContactImportMapping) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("tag")
-		s.Tag.Encode(e)
+		e.Str(s.Tag)
 	}
 	{
 		e.FieldStart("onlyAddNew")
@@ -19809,7 +19821,9 @@ func (s *ContactImportMapping) Decode(d *jx.Decoder) error {
 		case "tag":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.Tag.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Tag = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -19923,7 +19937,7 @@ func (s *ContactImportMappingInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("tag")
-		s.Tag.Encode(e)
+		e.Str(s.Tag)
 	}
 	{
 		e.FieldStart("onlyAddNew")
@@ -19994,7 +20008,9 @@ func (s *ContactImportMappingInput) Decode(d *jx.Decoder) error {
 		case "tag":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				if err := s.Tag.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Tag = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -37431,50 +37447,6 @@ func (s NilMailboxProvider) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilMailboxProvider) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes Name as json.
-func (o NilName) Encode(e *jx.Encoder) {
-	if o.Null {
-		e.Null()
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes Name from json.
-func (o *NilName) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode NilName to nil")
-	}
-	if d.Next() == jx.Null {
-		if err := d.Null(); err != nil {
-			return err
-		}
-
-		var v Name
-		o.Value = v
-		o.Null = true
-		return nil
-	}
-	o.Null = false
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s NilName) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *NilName) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

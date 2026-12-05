@@ -30,7 +30,7 @@ func contactImportMapping(c Converter, v contactimports.View) siteapi.ContactImp
 		Columns:          columns,
 		DecimalSeparator: siteapi.ContactImportDecimalSeparator(string(v.Mapping.DecimalSeparator)),
 		DefaultCountry:   convert.NilNonZero[siteapi.NilCountryCode](siteapi.CountryCode(v.Mapping.DefaultCountry)),
-		Tag:              convert.NilNonZero[siteapi.NilName](siteapi.Name(v.Mapping.Tag)),
+		Tag:              v.Mapping.Tag,
 		OnlyAddNew:       v.Import.OnlyAddNew,
 		AsNewSignUps:     v.Import.AsNewSignUps,
 	}
@@ -86,8 +86,8 @@ func contactImportRefusal(c Converter, refusal *csvimport.Issue) siteapi.NilCont
 func fileIn(r io.Reader) io.Reader { return r }
 
 // contactImportMappingIn is the mapping a request saves: each column by its kind, a date format
-// through the enum's method, and the choices for every row ("" for a default country or a Tag the
-// request leaves null).
+// through the enum's method, and the choices for every row ("" for a default country the request
+// leaves null).
 func contactImportMappingIn(c Inputs, source *siteapi.ContactImportMappingInput) csvimport.Mapping {
 	columns := make([]csvimport.Column, len(source.Columns))
 	for i := range source.Columns {
@@ -97,7 +97,7 @@ func contactImportMappingIn(c Inputs, source *siteapi.ContactImportMappingInput)
 		Columns:          columns,
 		DecimalSeparator: csvimport.DecimalSeparator(string(source.DecimalSeparator)),
 		DefaultCountry:   lo.FromPtr((*string)(source.DefaultCountry.Ptr())),
-		Tag:              lo.FromPtr((*string)(source.Tag.Ptr())),
+		Tag:              source.Tag,
 	}
 }
 
@@ -177,12 +177,12 @@ func contactImportFactColumn(c Converter, col csvimport.Column, format siteapi.N
 	return siteapi.ContactImportColumn{}
 }
 
-// evidenceText is the text of an evidence part, null when a column holds it or none is given yet.
-func evidenceText(p csvimport.EvidencePart) siteapi.NilString {
-	if p.Column != nil || p.Text == "" {
-		return siteapi.NilString{Null: true}
+// evidenceText is the text of an evidence part, ” when a column holds it or none is given yet.
+func evidenceText(p csvimport.EvidencePart) string {
+	if p.Column != nil {
+		return ""
 	}
-	return siteapi.NewNilString(p.Text)
+	return p.Text
 }
 
 // evidenceColumn is the column of an evidence part, null when its text is given.
@@ -232,12 +232,9 @@ func contactImportFactColumnIn(c Inputs, col *siteapi.ContactImportColumnInput) 
 	return csvimport.Column{}
 }
 
-// evidencePartIn is an evidence part a request gives: its text, or the column that holds it.
-func evidencePartIn(text siteapi.NilString, column siteapi.NilInt32) csvimport.EvidencePart {
-	var p csvimport.EvidencePart
-	if v, ok := text.Get(); ok {
-		p.Text = v
-	}
+// evidencePartIn is an evidence part a request gives: the column that holds it, or its text.
+func evidencePartIn(text string, column siteapi.NilInt32) csvimport.EvidencePart {
+	p := csvimport.EvidencePart{Text: text}
 	if v, ok := column.Get(); ok {
 		p.Column = new(int(v))
 	}

@@ -517,17 +517,18 @@ export const zContactImportAttribute = z.enum([
 export const zContactImportConsentChannel = z.enum(['email', 'sms']);
 
 /**
- * The evidence of the consent a consent column records (ADR 0077): each part given once for every
- * row as text, or read from the column it names on each row, exactly one of the two. A proposal
- * leaves a part it has no source for null in both (the wording and brand of an export's
- * Confirmations), and the mapping is not saved until the Member gives it
+ * The evidence of the consent a consent column records (ADR 0077): each part read from the column
+ * it names on each row, or else given once for every row as text, trimmed. A write that names a
+ * part's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has
+ * no source for blank with no column (the wording and brand of an export's Confirmations), and the
+ * mapping is not saved until the Member gives it
  */
 export const zContactImportConsentEvidence = z.object({
-  wording: z.string().max(2000).nullable(),
+  wording: z.string().max(2000),
   wordingColumn: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  source: z.string().max(500).nullable(),
+  source: z.string().max(500),
   sourceColumn: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  brand: z.string().max(255).nullable(),
+  brand: z.string().max(255),
   brandColumn: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable()
 });
 
@@ -544,17 +545,18 @@ export const zContactImportConsentColumn = z.object({
 });
 
 /**
- * The evidence of the consent a consent column records (ADR 0077): each part given once for every
- * row as text, or read from the column it names on each row, exactly one of the two. A proposal
- * leaves a part it has no source for null in both (the wording and brand of an export's
- * Confirmations), and the mapping is not saved until the Member gives it
+ * The evidence of the consent a consent column records (ADR 0077): each part read from the column
+ * it names on each row, or else given once for every row as text, trimmed. A write that names a
+ * part's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has
+ * no source for blank with no column (the wording and brand of an export's Confirmations), and the
+ * mapping is not saved until the Member gives it
  */
 export const zContactImportConsentEvidenceInput = z.strictObject({
-  wording: z.string().max(2000).nullable(),
+  wording: z.string().max(2000),
   wordingColumn: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  source: z.string().max(500).nullable(),
+  source: z.string().max(500),
   sourceColumn: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  brand: z.string().max(255).nullable(),
+  brand: z.string().max(255),
   brandColumn: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable()
 });
 
@@ -1634,7 +1636,7 @@ export const zContactImportMapping = z.object({
   columns: z.array(zContactImportColumn),
   decimalSeparator: zContactImportDecimalSeparator,
   defaultCountry: zCountryCode.nullable(),
-  tag: zName.nullable(),
+  tag: z.string(),
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
 });
@@ -1669,13 +1671,15 @@ export const zContactImportColumnInput = z.discriminatedUnion('kind', [
 ]);
 
 /**
- * How an import reads its file, as a request writes it
+ * How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's
+ * date format is read only where the column writes a date, and a refused field of a column is named
+ * by its place (`columns[1].dateFormat`, `columns[2].values[0].value`)
  */
 export const zContactImportMappingInput = z.strictObject({
   columns: z.array(zContactImportColumnInput).max(200),
   decimalSeparator: zContactImportDecimalSeparator,
   defaultCountry: zCountryCode.nullable(),
-  tag: zName.nullable(),
+  tag: z.string(),
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
 });

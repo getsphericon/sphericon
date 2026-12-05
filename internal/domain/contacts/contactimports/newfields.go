@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -51,11 +52,11 @@ func checkedNewCustomField(col csvimport.Column, fields map[string]customfield.T
 	}
 	label, err := validation.Name(col.Label)
 	if err != nil {
-		return col, "", err
+		return col, "", refusedAs(err, fieldname.Label)
 	}
 	t := customfield.Type(col.FieldType)
 	if customfield.TypeValidator(t) != nil {
-		return col, "", ErrUnknownTarget
+		return col, "", ErrUnknownTarget.On(fieldname.Type)
 	}
 	out := csvimport.Column{Kind: col.Kind, Key: key, Label: label, FieldType: col.FieldType}
 	if t == customfield.TypeDatetime {

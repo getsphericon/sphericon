@@ -19,7 +19,7 @@ import (
 // every row, runs the import and waits until its job is done. It returns the import as it ended.
 func (w *Workspace) ImportCSV(file, tag string) *siteapi.SiteContactImport {
 	w.t.Helper()
-	return w.importCSV(file, func(m *siteapi.ContactImportMappingInput) { m.Tag = siteapi.NewNilName(siteapi.Name(tag)) })
+	return w.importCSV(file, func(m *siteapi.ContactImportMappingInput) { m.Tag = tag })
 }
 
 // ImportCSVAsNewSignUps is ImportCSV with "treat them as new sign-ups" ticked: the import's
@@ -27,7 +27,7 @@ func (w *Workspace) ImportCSV(file, tag string) *siteapi.SiteContactImport {
 func (w *Workspace) ImportCSVAsNewSignUps(file, tag string) *siteapi.SiteContactImport {
 	w.t.Helper()
 	return w.importCSV(file, func(m *siteapi.ContactImportMappingInput) {
-		m.Tag = siteapi.NewNilName(siteapi.Name(tag))
+		m.Tag = tag
 		m.AsNewSignUps = true
 	})
 }
@@ -43,8 +43,8 @@ func (w *Workspace) ImportCSVAsProposed(file string) *siteapi.SiteContactImport 
 			if !ok {
 				continue
 			}
-			consent.Evidence.Wording = siteapi.NewNilString("Send me news")
-			consent.Evidence.Brand = siteapi.NewNilString("Acme")
+			consent.Evidence.Wording = "Send me news"
+			consent.Evidence.Brand = "Acme"
 			in.Columns[i].OneOf.SetContactImportConsentColumnInput(consent)
 		}
 	})

@@ -2,19 +2,17 @@ import {
   Alert,
   Badge,
   Button,
-  Checkbox,
   Group,
   Progress,
-  Select,
   SimpleGrid,
   Stack,
   Table,
   Text,
-  TextInput,
   Title,
 } from '@mantine/core'
+import type { ComboboxData } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
@@ -22,6 +20,9 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm, withForm } from '../../forms/useAppForm.ts'
 import {
   siteContactImportsCancelMutation,
   siteContactImportsGetOptions,
@@ -34,46 +35,39 @@ import {
 import type {
   ContactImportAttribute,
   ContactImportDateFormat,
-  CustomFieldType,
   ContactImportIssue,
   ContactImportKey,
+  ContactImportMappingInput,
   ContactImportState,
+  CustomFieldType,
   SiteContactImport,
   SiteContactImportPreview,
 } from '../../generated/site/types.gen.ts'
 import {
   zContactImportDateFormat,
   zContactImportDecimalSeparator,
+  zContactImportMappingInput,
   zCustomFieldType,
 } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-import { FactColumnEditor } from './importFactEditor.tsx'
+import { FactColumnFields } from './importFactEditor.tsx'
+import { consent, engagementTracking, refusal, time, timesFacts } from './importFacts.ts'
 import {
-  consent,
-  emptyFact,
-  engagementTracking,
-  factTargets,
-  refusal,
-  time,
-} from './importFacts.ts'
-import {
-  choiceWritesDate,
-  columnFieldOf,
+  blankMapping,
+  columnFor,
   ignore,
-  mappingSchema,
   newCustomField,
-  newFieldFor,
   tags,
+  targetOf,
   targets,
-  valuesOf,
+  writesDate,
 } from './importMapping.ts'
-import type { FieldOption, NewFieldChoice } from './importMapping.ts'
+import type { FieldOption } from './importMapping.ts'
 
 // A CSV import's page (ADR 0138): the mapping of its columns and its preview before it runs, its
 // progress while it runs, and what it wrote with its refused rows' report after.
@@ -172,6 +166,145 @@ function dateFormatLabel(format: ContactImportDateFormat, dateTime: string): str
   return format === 'rfc3339' ? dateTime : format
 }
 
+const columnProps: {
+  // The column's place in the file, and the file's header.
+  at: number
+  header: string[]
+  // The Workspace's Custom fields, and the targets a column may write as the type control lists
+  // them.
+  fields: FieldOption[]
+  targetData: ComboboxData
+  // Whether the Member holds suppressions:manage, without which a Suppression is not offered.
+  canSuppress: boolean
+} = { at: 0, header: [], fields: [], targetData: [], canSuppress: false }
+
+// A column of the file, as rows of the mapping's table: what it writes (the column field itself,
+// whose type control makes a column of the target chosen), the new Custom field it creates, its
+// date format and the settings of a fact. A refusal of what it writes shows under its type
+// control; a refusal of one of its fields under that field.
+const ColumnFields = withForm({
+  defaultValues: blankMapping,
+  validators: { onChange: zContactImportMappingInput },
+  props: columnProps,
+  render: function Render({ form, at, header, fields, targetData, canSuppress }) {
+    const { t } = useTranslation()
+    const name = header[at] ?? ''
+    const types: Record<CustomFieldType, string> = {
+      string: t(($) => $.customFields.types.string),
+      number: t(($) => $.customFields.types.number),
+      bool: t(($) => $.customFields.types.bool),
+      datetime: t(($) => $.customFields.types.datetime),
+    }
+    const dateFormats = zContactImportDateFormat.options.map((format) => ({
+      value: format,
+      label: dateFormatLabel(
+        format,
+        t(($) => $.contactImports.dateTime),
+      ),
+    }))
+    return (
+      <form.AppField name={`columns[${at}]`}>
+        {(field) => {
+          const column = field.state.value
+          return (
+            <>
+              <Table.Tr>
+                <Table.Td>{name === '' ? '-' : name}</Table.Td>
+                <Table.Td>
+                  <field.SelectOfField
+                    aria-label={t(($) => $.contactImports.writesColumn, { column: name })}
+                    data={targetData}
+                    allowDeselect={false}
+                    searchable
+                    toOption={targetOf}
+                    fromOption={(target) => columnFor(target ?? ignore, name, column)}
+                  />
+                  {column.kind === 'newCustomField' ? (
+                    <Stack gap="xs" mt="xs">
+                      <form.AppField name={`columns[${at}].key`}>
+                        {(key) => (
+                          <key.TextField
+                            label={t(($) => $.contactImports.newFieldKey)}
+                            aria-label={t(($) => $.contactImports.newFieldKeyColumn, {
+                              column: name,
+                            })}
+                            description={t(($) => $.contactImports.newFieldKeyHint)}
+                          />
+                        )}
+                      </form.AppField>
+                      <form.AppField name={`columns[${at}].label`}>
+                        {(label) => (
+                          <label.TextField
+                            label={t(($) => $.contactImports.newFieldLabel)}
+                            aria-label={t(($) => $.contactImports.newFieldLabelColumn, {
+                              column: name,
+                            })}
+                          />
+                        )}
+                      </form.AppField>
+                      <form.AppField name={`columns[${at}].type`}>
+                        {(type) => (
+                          <type.SelectField
+                            label={t(($) => $.contactImports.newFieldType)}
+                            aria-label={t(($) => $.contactImports.newFieldTypeColumn, {
+                              column: name,
+                            })}
+                            data={zCustomFieldType.options.map((value) => ({
+                              value,
+                              label: types[value],
+                            }))}
+                            allowDeselect={false}
+                          />
+                        )}
+                      </form.AppField>
+                    </Stack>
+                  ) : null}
+                </Table.Td>
+                <Table.Td>
+                  {writesDate(column, fields) ? (
+                    <form.AppField name={`columns[${at}].dateFormat`}>
+                      {(format) => (
+                        <format.SelectField
+                          aria-label={t(($) => $.contactImports.dateFormatColumn, {
+                            column: name,
+                          })}
+                          placeholder={t(($) => $.contactImports.chooseDateFormat)}
+                          data={dateFormats}
+                        />
+                      )}
+                    </form.AppField>
+                  ) : (
+                    '-'
+                  )}
+                </Table.Td>
+              </Table.Tr>
+              {timesFacts(column.kind) || column.kind === time ? (
+                <Table.Tr>
+                  <Table.Td />
+                  <Table.Td colSpan={2}>
+                    <FactColumnFields
+                      form={form}
+                      at={at}
+                      column={column}
+                      name={name}
+                      header={header}
+                      canSuppress={canSuppress}
+                    />
+                  </Table.Td>
+                </Table.Tr>
+              ) : null}
+            </>
+          )
+        }}
+      </form.AppField>
+    )
+  },
+})
+
+// The mapping of an import that has not run, edited as read and saved as it is held (ADR 0205, ADR
+// 0206). Save blocks the form and sends its values; the mapping the server answered is the form's
+// new start, so the form is clean once it is saved. Save also asks for its preview, and Run, which
+// reads the saved mapping, waits for a save of the mapping as it stands.
 function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
   const { t } = useTranslation()
   const labels = useTargetLabels()
@@ -186,39 +319,32 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   // everyone else.
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canCreateFields = can(workspace, 'custom_fields:manage')
-  // Whether the mapping as it stands was saved and its preview asked for: the run's prerequisite.
-  const [previewed, setPreviewed] = useState(false)
-  // A refusal of the save that names no column the form shows (a Permission).
-  const [saveError, setSaveError] = useState<unknown>(null)
-  const form = useSchemaForm(
-    mappingSchema(fields, {
-      dateFormat: t(($) => $.contactImports.dateFormatRequired),
-      consentChannel: t(($) => $.contactImports.facts.consentChannelRequired),
-    }),
-    valuesOf(imp.mapping),
-    () => setPreviewed(false),
-  )
-  const values = form.values
   const path = { workspaceId, importId: imp.id }
-  const save = useMutation({
-    ...siteContactImportsSaveMappingMutation(),
-    onSuccess: () => {
-      setPreviewed(true)
-      setSaveError(null)
-      form.resetDirty()
-    },
-    onError: (error) => {
-      // A refusal of a column shows under its control; only what no field shows is an alert.
-      const unplaced = form.showFieldErrors(error, (field) =>
-        columnFieldOf(field, form.getValues(), fields),
-      )
-      setSaveError(unplaced === undefined ? null : error)
-    },
+  // The read mapping is the form's values as it is; it is typed as the mapping a save sends.
+  const mapping: ContactImportMappingInput = imp.mapping
+  const form = useAppForm({
+    defaultValues: mapping,
+    validators: { onChange: zContactImportMappingInput },
+    onSubmit: ({ value }) => saveMapping(value),
   })
+  const save = useResourceMutation({
+    mutation: siteContactImportsSaveMappingMutation(),
+    errorTitle: t(($) => $.contactImports.saveError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (saved) => form.reset(saved.mapping),
+  })
+  function saveMapping(value: ContactImportMappingInput) {
+    save.mutate({ path, body: value })
+  }
   const run = useMutation(siteContactImportsRunMutation())
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  // The mapping as it stands was saved in this visit, and its preview is asked for: the run's
+  // prerequisite.
+  const previewed = save.isSuccess && !changed
   const preview = useQuery({
     ...siteContactImportsPreviewOptions({ path }),
-    enabled: previewed && save.isSuccess,
+    enabled: previewed,
   })
   const all = targets(fields)
   const targetData = [
@@ -259,24 +385,15 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
       ],
     },
   ]
-  const dateFormats = zContactImportDateFormat.options.map((format) => ({
-    value: format,
-    label: dateFormatLabel(
-      format,
-      t(($) => $.contactImports.dateTime),
-    ),
-  }))
 
   return (
-    <form
-      onSubmit={form.onSubmit((body) => {
-        setSaveError(null)
-        save.mutate({ path, body })
-      })}
-      noValidate
-    >
+    <SaveForm form={form} pending={save.isPending}>
       <Stack>
-        <LeaveDialog dirty={form.isDirty()} message={t(($) => $.contactImports.leaveMessage)} />
+        {/* A pending Save carries the changes: leaving then loses nothing. */}
+        <LeaveDialog
+          dirty={changed && !save.isPending}
+          message={t(($) => $.contactImports.leaveMessage)}
+        />
         <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
         <Table striped>
           <Table.Thead>
@@ -287,124 +404,74 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {imp.header.map((header, at) => {
-              const choice = values.columns[at] ?? { target: ignore, dateFormat: null }
-              const fact = factTargets.includes(choice.target) ? choice.fact : undefined
-              return (
+            {imp.header.map((header, at) => (
+              <ColumnFields
                 // oxlint-disable-next-line react/no-array-index-key -- a column is its place in the CSV, whose headers may repeat or be empty
-                <Fragment key={at}>
-                  <Table.Tr>
-                    <Table.Td>{header === '' ? '-' : header}</Table.Td>
-                    <Table.Td>
-                      <Select
-                        {...form.getInputProps(`columns.${at}.target`)}
-                        aria-label={t(($) => $.contactImports.writesColumn, { column: header })}
-                        data={targetData}
-                        allowDeselect={false}
-                        searchable
-                        onChange={(target) => {
-                          const next = target ?? ignore
-                          form.setFieldValue(`columns.${at}`, {
-                            ...choice,
-                            target: next,
-                            newField: choice.newField ?? newFieldFor(header),
-                            fact: factTargets.includes(next)
-                              ? (choice.fact ?? emptyFact())
-                              : undefined,
-                          })
-                          // A refusal of the column was about what it imported before.
-                          form.clearFieldError(`columns.${at}.target`)
-                        }}
-                      />
-                      {choice.target === newCustomField ? (
-                        <NewFieldInputs
-                          column={header}
-                          field={choice.newField ?? newFieldFor(header)}
-                          onChange={(newField) => {
-                            form.setFieldValue(`columns.${at}.newField`, newField)
-                            form.clearFieldError(`columns.${at}.target`)
-                          }}
-                        />
-                      ) : null}
-                    </Table.Td>
-                    <Table.Td>
-                      {choiceWritesDate(choice, fields) ? (
-                        <Select
-                          {...form.getInputProps(`columns.${at}.dateFormat`)}
-                          aria-label={t(($) => $.contactImports.dateFormatColumn, {
-                            column: header,
-                          })}
-                          placeholder={t(($) => $.contactImports.chooseDateFormat)}
-                          data={dateFormats}
-                        />
-                      ) : (
-                        '-'
-                      )}
-                    </Table.Td>
-                  </Table.Tr>
-                  {fact === undefined ? null : (
-                    <Table.Tr>
-                      <Table.Td />
-                      <Table.Td colSpan={2}>
-                        <FactColumnEditor
-                          kind={choice.target}
-                          column={header}
-                          fact={fact}
-                          header={imp.header}
-                          targets={values.columns.map((c) => c.target)}
-                          canSuppress={can(workspace, 'suppressions:manage')}
-                          onChange={(next) => {
-                            form.setFieldValue(`columns.${at}.fact`, next)
-                            form.clearFieldError(`columns.${at}.target`)
-                          }}
-                        />
-                      </Table.Td>
-                    </Table.Tr>
-                  )}
-                </Fragment>
-              )
-            })}
+                key={at}
+                form={form}
+                at={at}
+                header={imp.header}
+                fields={fields}
+                targetData={targetData}
+                canSuppress={can(workspace, 'suppressions:manage')}
+              />
+            ))}
           </Table.Tbody>
         </Table>
 
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <Select
-            {...form.getInputProps('decimalSeparator')}
-            label={t(($) => $.contactImports.decimalSeparator)}
-            data={zContactImportDecimalSeparator.options.map((sep) => ({
-              value: sep,
-              label:
-                sep === 'point'
-                  ? t(($) => $.contactImports.point)
-                  : t(($) => $.contactImports.comma),
-            }))}
-            allowDeselect={false}
-          />
-          <Select
-            {...form.getInputProps('defaultCountry')}
-            label={t(($) => $.contactImports.defaultCountry)}
-            description={t(($) => $.contactImports.defaultCountryHint)}
-            data={countryOptions}
-            searchable
-            clearable
-          />
-          <TextInput
-            {...form.getInputProps('tag')}
-            label={t(($) => $.contactImports.tag)}
-            description={t(($) => $.contactImports.tagHint)}
-          />
-          <Checkbox
-            {...form.getInputProps('onlyAddNew', { type: 'checkbox' })}
-            mt="lg"
-            label={t(($) => $.contactImports.onlyAddNew)}
-            description={t(($) => $.contactImports.onlyAddNewHint)}
-          />
-          <Checkbox
-            {...form.getInputProps('asNewSignUps', { type: 'checkbox' })}
-            mt="lg"
-            label={t(($) => $.contactImports.asNewSignUps)}
-            description={t(($) => $.contactImports.asNewSignUpsHint)}
-          />
+          <form.AppField name="decimalSeparator">
+            {(field) => (
+              <field.SelectField
+                label={t(($) => $.contactImports.decimalSeparator)}
+                data={zContactImportDecimalSeparator.options.map((sep) => ({
+                  value: sep,
+                  label:
+                    sep === 'point'
+                      ? t(($) => $.contactImports.point)
+                      : t(($) => $.contactImports.comma),
+                }))}
+                allowDeselect={false}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="defaultCountry">
+            {(field) => (
+              <field.SelectField
+                label={t(($) => $.contactImports.defaultCountry)}
+                description={t(($) => $.contactImports.defaultCountryHint)}
+                data={countryOptions}
+                searchable
+                clearable
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="tag">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.contactImports.tag)}
+                description={t(($) => $.contactImports.tagHint)}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="onlyAddNew">
+            {(field) => (
+              <field.CheckboxField
+                mt="lg"
+                label={t(($) => $.contactImports.onlyAddNew)}
+                description={t(($) => $.contactImports.onlyAddNewHint)}
+              />
+            )}
+          </form.AppField>
+          <form.AppField name="asNewSignUps">
+            {(field) => (
+              <field.CheckboxField
+                mt="lg"
+                label={t(($) => $.contactImports.asNewSignUps)}
+                description={t(($) => $.contactImports.asNewSignUpsHint)}
+              />
+            )}
+          </form.AppField>
         </SimpleGrid>
 
         {canCreateFields ? null : (
@@ -413,9 +480,6 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
         {/* The proposal leaves a column of Suppressions out for a Role that may not record them. */}
         {can(workspace, 'suppressions:manage') ? null : (
           <Text c="dimmed">{t(($) => $.contactImports.facts.suppressionNeedsPermission)}</Text>
-        )}
-        {saveError === null ? null : (
-          <ApiErrorAlert error={saveError} title={t(($) => $.contactImports.saveError)} />
         )}
         {run.isError ? (
           <ApiErrorAlert error={run.error} title={t(($) => $.contactImports.runError)} />
@@ -440,51 +504,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
           <PreviewView header={imp.header} preview={preview.data} />
         ) : null}
       </Stack>
-    </form>
-  )
-}
-
-// The key, label and type of the Custom field a column creates when the import runs.
-function NewFieldInputs({
-  column,
-  field,
-  onChange,
-}: {
-  column: string
-  field: NewFieldChoice
-  onChange: (field: NewFieldChoice) => void
-}) {
-  const { t } = useTranslation()
-  const types: Record<CustomFieldType, string> = {
-    string: t(($) => $.customFields.types.string),
-    number: t(($) => $.customFields.types.number),
-    bool: t(($) => $.customFields.types.bool),
-    datetime: t(($) => $.customFields.types.datetime),
-  }
-  return (
-    <Stack gap="xs" mt="xs">
-      <TextInput
-        label={t(($) => $.contactImports.newFieldKey)}
-        aria-label={t(($) => $.contactImports.newFieldKeyColumn, { column })}
-        description={t(($) => $.contactImports.newFieldKeyHint)}
-        value={field.key}
-        onChange={(event) => onChange({ ...field, key: event.currentTarget.value })}
-      />
-      <TextInput
-        label={t(($) => $.contactImports.newFieldLabel)}
-        aria-label={t(($) => $.contactImports.newFieldLabelColumn, { column })}
-        value={field.label}
-        onChange={(event) => onChange({ ...field, label: event.currentTarget.value })}
-      />
-      <Select
-        label={t(($) => $.contactImports.newFieldType)}
-        aria-label={t(($) => $.contactImports.newFieldTypeColumn, { column })}
-        data={zCustomFieldType.options.map((type) => ({ value: type, label: types[type] }))}
-        value={field.type}
-        allowDeselect={false}
-        onChange={(type) => onChange({ ...field, type: zCustomFieldType.parse(type) })}
-      />
-    </Stack>
+    </SaveForm>
   )
 }
 

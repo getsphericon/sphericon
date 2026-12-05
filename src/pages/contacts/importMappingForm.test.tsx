@@ -70,8 +70,14 @@ const PREVIEW: SiteContactImportPreview = {
   suppressions: 0,
 }
 
-// The page of the uploaded import for an Owner, the saves it sends collected in sent.
-async function renderMapping(sent: ContactImportMappingInput[], refuse?: Record<string, string[]>) {
+// The page of the uploaded import for an Owner, the saves it sends collected in sent. A save is
+// refused with the problem's errors refuse gives for its body, else it answers the import with the
+// mapping it saved; as the server does, a birthday without its format is refused under the format.
+async function renderMapping(
+  sent: ContactImportMappingInput[],
+  refuse: (body: ContactImportMappingInput) => Record<string, string[]> | undefined = () =>
+    undefined,
+) {
   worker.use(
     handleSiteWorkspacesList({
       body: [
@@ -83,10 +89,16 @@ async function renderMapping(sent: ContactImportMappingInput[], refuse?: Record<
     handleSiteContactImportsGet({ body: UPLOADED }),
     handleSiteCustomFieldsList({ body: page([]) }),
     handleSiteContactImportsSaveMapping(async ({ request }) => {
-      sent.push(await request.json())
-      return refuse === undefined
-        ? HttpResponse.json(UPLOADED)
-        : problem(422, { title: 'Unprocessable', errors: refuse })
+      const body = await request.json()
+      sent.push(body)
+      const birthday = body.columns[1]
+      const errors =
+        birthday?.kind === 'attribute' && birthday.dateFormat === null
+          ? { 'columns[1].dateFormat': ['Choose the date format.'] }
+          : refuse(body)
+      return errors === undefined
+        ? HttpResponse.json({ ...UPLOADED, state: 'ready', mapping: body })
+        : problem(422, { title: 'Unprocessable', errors })
     }),
     handleSiteContactImportsPreview({ body: PREVIEW }),
   )
@@ -96,9 +108,9 @@ async function renderMapping(sent: ContactImportMappingInput[], refuse?: Record<
   )
 }
 
-// A date column without its format is pointed out under its format on save, and nothing is sent
-// until the Member chooses one; then the mapping saves, its preview shows and the import may run.
-test('a date column without a format is pointed out under it before anything is saved', async () => {
+// A date column without its format is refused under its format on save, and the import cannot run;
+// once the Member chooses one the mapping saves, its preview shows and the import may run.
+test('a date column without a format is refused under it, and the import runs once one is chosen', async () => {
   const sent: ContactImportMappingInput[] = []
   const { screen } = await renderMapping(sent)
 
@@ -106,14 +118,15 @@ test('a date column without a format is pointed out under it before anything is 
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
-  await expect.element(screen.getByText('Choose the date format')).toBeVisible()
-  expect(sent).toEqual([])
+  await expect.element(screen.getByText('Choose the date format.')).toBeVisible()
+  await expect.element(screen.getByText('Could not save the mapping')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Run import' })).toBeDisabled()
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
   await expect
-    .poll(() => sent[0]?.columns[1])
+    .poll(() => sent[1]?.columns[1])
     .toEqual({ kind: 'attribute', attribute: 'birthday', dateFormat: 'dd/mm/yyyy' })
   await expect.element(screen.getByText('ann@example.com')).toBeVisible()
   await expect
@@ -127,9 +140,9 @@ test('a date column without a format is pointed out under it before anything is 
 // A save the server refuses for one column shows its message under that column, not in an alert.
 test('a save refused for a column shows the refusal under the column', async () => {
   const sent: ContactImportMappingInput[] = []
-  const { screen } = await renderMapping(sent, {
+  const { screen } = await renderMapping(sent, () => ({
     'columns[2]': ['Two columns write the same value.'],
-  })
+  }))
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
 
@@ -145,13 +158,12 @@ test('a save refused for a column shows the refusal under the column', async () 
     .not.toBeInTheDocument()
 })
 
-// A refusal column on Telegram turned into a consent column is never saved as one of email: the
-// form asks for the Channel under the column and sends nothing.
-test('a consent column left on Telegram asks for its channel and saves nothing', async () => {
+// A column turned into another kind starts with that kind's settings: a refusal column on
+// Telegram turned into a consent column is on email, a Channel consent has, and a consent needs
+// its values before it is sent.
+test('a refusal column on Telegram turned into consent starts on email', async () => {
   const sent: ContactImportMappingInput[] = []
   const { screen } = await renderMapping(sent)
-  await screen.getByRole('combobox', { name: 'Date format of born' }).click()
-  await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
   await screen.getByRole('combobox', { name: 'What status imports as' }).click()
   await screen.getByRole('option', { name: 'Refusal (unsubscribe, bounce)' }).click()
   await screen.getByRole('combobox', { name: 'Channel of status' }).click()
@@ -159,11 +171,12 @@ test('a consent column left on Telegram asks for its channel and saves nothing',
   await screen.getByRole('combobox', { name: 'What status imports as' }).click()
   await screen.getByRole('option', { name: 'Consent', exact: true }).click()
 
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Channel of status' }))
+    .toHaveValue('Email')
   await screen.getByRole('button', { name: 'Save and preview' }).click()
 
-  await expect
-    .element(screen.getByText('Consent and tracking are on email or SMS: choose the channel'))
-    .toBeVisible()
+  await expect.element(screen.getByText('This field is required')).toBeVisible()
   expect(sent).toEqual([])
 })
 
@@ -202,7 +215,7 @@ test('a save, a run or a preview refused as a whole is an alert', async () => {
 // A refusal of a choice for every row (the Tag) shows under that choice.
 test('a save refused for the Tag shows the refusal under it', async () => {
   const sent: ContactImportMappingInput[] = []
-  const { screen } = await renderMapping(sent, { tag: ['The tag is too long.'] })
+  const { screen } = await renderMapping(sent, () => ({ tag: ['The tag is too long.'] }))
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
 
