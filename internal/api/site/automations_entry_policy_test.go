@@ -13,23 +13,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// againTrigger is an Event Trigger under `again` with the cooldown in seconds (ADR 0127).
-func againTrigger(action string, cooldown int32) siteapi.AutomationTriggerInput {
+// againTrigger is an Event Trigger under `again` with the cooldown in hours, as the console's input
+// gives it (ADR 0127, ADR 0206).
+func againTrigger(action string, hours int32) siteapi.AutomationTriggerInput {
 	return siteapi.AutomationTriggerInput{OneOf: siteapi.NewEventTriggerInputAutomationTriggerInputSum(siteapi.EventTriggerInput{
 		Kind: siteapi.EventTriggerInputKindEvent, Action: action,
-		EntryPolicy: siteapi.NewOptEventTriggerInputEntryPolicy(siteapi.EventTriggerInputEntryPolicyAgain),
-		Cooldown:    siteapi.NewOptInt32(cooldown),
+		EntryPolicy:   siteapi.NewOptEventTriggerInputEntryPolicy(siteapi.EventTriggerInputEntryPolicyAgain),
+		CooldownHours: siteapi.NewOptInt32(hours),
 	})}
 }
 
-// An Event Trigger's Entry policy and cooldown are stored as sent and read back on the version, on
-// create and on update; a Trigger written without them takes `once` and an hour.
+// An Event Trigger's Entry policy and cooldown in hours are stored as sent and read back on the
+// version, on create and on update; a Trigger written without them takes `once` and an hour.
 func TestSiteEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: againTrigger("order.completed", 7200)},
+	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: againTrigger("order.completed", 2)},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
@@ -39,11 +40,11 @@ func TestSiteEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
-	want := `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldown":7200}`
+	want := `{"kind":"event","action":"order.completed","entryPolicy":"again","cooldownHours":2,"enrollmentKey":""}`
 	stored := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
 	assert.JSONEq(t, want, stored)
 	replaced := testhelper.JSONOf(t, &reset.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`, replaced,
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, replaced,
 		"a Trigger replaces its Entry policy with it")
 }
 
@@ -53,7 +54,7 @@ func TestSiteRefusesACooldownUnderAnHour(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Too often", Trigger: againTrigger("order.completed", 1800)},
+	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Too often", Trigger: againTrigger("order.completed", 0)},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

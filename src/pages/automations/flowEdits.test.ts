@@ -33,7 +33,13 @@ const STEPS: AutomationStep[] = [
 function version(steps: AutomationStep[]): AutomationVersion {
   return {
     number: 1,
-    trigger: { kind: 'event', action: 'paid', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'paid',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: ROOT, steps },
@@ -97,8 +103,10 @@ test('a copied HTTP step is not stored: it asks for its name, URL, secret and he
         type: 'http',
         name: 'notify',
         body: '{}',
-        headers: [{ name: 'X-Key' }],
+        headers: [{ name: 'X-Key', value: '' }],
         hasSecret: true,
+        url: '',
+        secret: '',
       },
     ]),
   )
@@ -107,7 +115,13 @@ test('a copied HTTP step is not stored: it asks for its name, URL, secret and he
 
   expect(copied).toMatchObject({
     kind: 'http',
-    draft: { stored: false, name: '', url: '', headers: [{ name: 'X-Key' }], secret: '' },
+    draft: {
+      stored: false,
+      name: '',
+      url: '',
+      headers: [{ name: 'X-Key', value: '' }],
+      secret: '',
+    },
   })
 })
 
@@ -294,6 +308,8 @@ const WELCOME: AutomationStep = {
   type: 'email',
   subject: 'Welcome',
   body: '<p></p>',
+  integrationId: null,
+  doc: null,
 }
 
 // A Wait for event on an open or click (ADR 0124) has an unknown path; one on an Event never has.

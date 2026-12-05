@@ -20,6 +20,8 @@ import (
 // httpSecret is the signing secret the HTTP steps and http Actions of these tests are saved with.
 var httpSecret = testhelper.SigningSecret("http")
 
+// An HTTP step's URL, header values and signing secret read blank, the step sent back as read
+// keeps them (ADR 0206), and none of them reaches the audit log.
 func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -32,9 +34,9 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 		Steps: testhelper.SitePathEdit(siteapi.HttpStepInput{
 			Name:    "notify",
 			Body:    body,
-			URL:     siteapi.NewOptString("https://hooks.slack.com/services/T0/SECRETPATH"),
-			Headers: []siteapi.AutomationHttpHeaderInput{{Name: "Authorization", Value: siteapi.NewOptString("Bearer hunter2")}},
-			Secret:  siteapi.NewOptSigningSecret(siteapi.SigningSecret(httpSecret)),
+			URL:     siteapi.NewOptString(" https://hooks.slack.com/services/T0/SECRETPATH "),
+			Headers: []siteapi.AutomationHttpHeaderInput{{Name: " Authorization ", Value: siteapi.NewOptString("Bearer hunter2")}},
+			Secret:  siteapi.NewOptString(httpSecret),
 		}),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
@@ -48,18 +50,20 @@ func TestSiteHTTPStepIsMaskedOnReadKeptOnEditAndAbsentFromTheAuditLog(t *testing
 	assert.True(t, step.HasSecret)
 	raw, err := json.Marshal(read)
 	require.NoError(t, err)
-	assert.NotContains(t, string(raw), `"url"`, "the url is never returned")
-	assert.NotContains(t, string(raw), `"secret"`)
-	headerNames := lo.Map(step.Headers, func(h siteapi.AutomationHttpHeader, _ int) string { return h.Name })
-	require.Equal(t, []string{"Authorization"}, headerNames)
-	assert.False(t, step.Headers[0].Value.Set, "header values are never returned")
+	assert.NotContains(t, string(raw), "SECRETPATH", "the url is never read back")
+	assert.NotContains(t, string(raw), "hunter2", "a header value is never read back")
+	assert.Equal(t, []siteapi.AutomationHttpHeader{{Name: "Authorization", Value: ""}}, step.Headers)
+	assert.Empty(t, step.URL)
+	assert.Empty(t, step.Secret)
 
-	// Editing the body and resending the step id and the header names keeps the stored secrets.
+	// The step sent back as it was read, its body edited and its secrets blank, keeps them.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(siteapi.HttpStepInput{
-			Name: "notify",
-			ID:   siteapi.NewOptStepId(step.ID), Body: `{"text":"edited"}`,
-			Headers: []siteapi.AutomationHttpHeaderInput{{Name: step.Headers[0].Name}},
+			Name: step.Name, ID: siteapi.NewOptStepId(step.ID), Body: `{"text":"edited"}`,
+			URL: siteapi.NewOptString(step.URL), Secret: siteapi.NewOptString(step.Secret),
+			Headers: lo.Map(step.Headers, func(h siteapi.AutomationHttpHeader, _ int) siteapi.AutomationHttpHeaderInput {
+				return siteapi.AutomationHttpHeaderInput{Name: h.Name, Value: siteapi.NewOptString(h.Value)}
+			}),
 		})},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)

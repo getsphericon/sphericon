@@ -192,25 +192,25 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 		Name: "Authored", Trigger: testhelper.ExternalTrigger("authored.signup"),
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
 			Subject: "Hi",
-			Doc:     externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}")),
+			Doc:     externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}")),
 		}),
 	})
 	require.NoError(t, err)
 	step := res.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, step.Body, "Hello {{ first_name }}")
-	assert.True(t, step.Doc.Set, "the step carries its document")
+	assert.False(t, step.Doc.Null, "the step carries its document")
 	assert.Equal(t, emaildoc.EditorVersion(), step.EditorVersion.Value)
 
 	// Read, change the document, write it back (without the body).
 	written := resendEmailStep(t, step)
 	written.Body = externalapi.OptString{}
-	written.Doc = externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Second"))
+	written.Doc = externalapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Second"))
 	upd, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(written)},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 	require.NoError(t, err)
 	second := upd.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, second.Body, "Second")
-	assert.True(t, second.Doc.Set)
+	assert.False(t, second.Doc.Null)
 
 	// Writing the body with the document is refused, naming the step.
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(resendEmailStep(t, second))},
@@ -221,7 +221,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	// An invalid document refuses the save; the stored step is unchanged.
 	bad := resendEmailStep(t, second)
 	bad.Body = externalapi.OptString{}
-	bad.Doc = externalapi.NewOptEditorDocument(badHeadingDoc())
+	bad.Doc = externalapi.NewOptNilEditorDocument(badHeadingDoc())
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))), Steps: testhelper.ExternalPathEdit(bad)},
 		externalapi.AutomationsUpdateParams{ID: res.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)

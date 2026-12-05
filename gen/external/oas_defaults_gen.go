@@ -9,8 +9,8 @@ func (s *EventTriggerInput) setDefaults() {
 		s.EntryPolicy.SetTo(val)
 	}
 	{
-		val := int32(3600)
-		s.Cooldown.SetTo(val)
+		val := int32(1)
+		s.CooldownHours.SetTo(val)
 	}
 }
 

@@ -13228,7 +13228,7 @@
       },
       "AutomationHttpHeader": {
         "type": "object",
-        "required": ["name"],
+        "required": ["name", "value"],
         "properties": {
           "name": {
             "type": "string",
@@ -13236,10 +13236,10 @@
           },
           "value": {
             "type": "string",
-            "description": "Header value. Omit it when editing to keep the stored value of the header with this name."
+            "description": "Header value: blank on a read"
           }
         },
-        "description": "One request header of an HTTP step. The value is a secret: it is never returned."
+        "description": "One request header of an HTTP step. The value is a secret: it is never read back, and reads\nblank."
       },
       "AutomationHttpHeaderInput": {
         "type": "object",
@@ -13251,10 +13251,10 @@
           },
           "value": {
             "type": "string",
-            "description": "Header value. Omit it when editing to keep the stored value of the header with this name."
+            "description": "Header value. Omitted or blank, the header keeps the stored value of the header with this name."
           }
         },
-        "description": "One request header of an HTTP step. The value is a secret: it is never returned.",
+        "description": "One request header of an HTTP step, as a request writes it",
         "additionalProperties": false
       },
       "AutomationPath": {
@@ -18098,7 +18098,7 @@
       },
       "EmailStep": {
         "type": "object",
-        "required": ["id", "type", "subject", "body"],
+        "required": ["id", "type", "subject", "body", "doc", "integrationId"],
         "properties": {
           "id": {
             "allOf": [
@@ -18123,12 +18123,14 @@
             "x-untrusted": true
           },
           "doc": {
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EditorDocument"
               }
             ],
-            "description": "The editor's JSON document the body was built from; absent when the body was written as HTML",
+            "nullable": true,
+            "description": "The editor's JSON document the body was built from; null when the body was written as HTML",
             "x-untrusted": true
           },
           "editorVersion": {
@@ -18136,12 +18138,14 @@
             "description": "Version of the editor that rendered the document; absent with it"
           },
           "integrationId": {
+            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "The Integration the Step sends through, of the email Channel; absent is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081)."
+            "nullable": true,
+            "description": "The Integration the Step sends through, of the email Channel; null is the Channel's default. Each send step names its own, so one automation may send through several (ADR 0081)."
           }
         },
         "description": "A Step that sends an email through the Integration it names"
@@ -18168,15 +18172,17 @@
           },
           "body": {
             "type": "string",
-            "description": "Email body as HTML, bound as on a stored email Step. Write it or `doc`, not both (both is a 422). Writing only a body clears the Step's document."
+            "description": "Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document. On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a document, which the body is rendered from."
           },
           "doc": {
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EditorDocument"
               }
             ],
-            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step."
+            "nullable": true,
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the body from it in the same save, and a document that cannot be rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its body."
           },
           "integrationId": {
             "type": "string",
@@ -18683,11 +18689,12 @@
         "format": "int64",
         "description": "A primary key, written as a decimal string so JavaScript never rounds it. The format\nmakes the Go servers parse it into an int64: a malformed id is refused as a 400 before\na handler runs. The pattern says the same in the contract, so a client (or a fuzzer) can\ntell a malformed id from a valid one without trying it: a key is positive and written\nwithout leading zeros, and eighteen digits is the most it reaches, so every id the schema\nadmits fits an int64."
       },
-      "EntryCooldown": {
+      "EntryCooldownHours": {
         "type": "integer",
         "format": "int32",
-        "minimum": 3600,
-        "description": "The least time, in whole seconds, from the beginning of a contact's previous enrollment in an\nautomation to the beginning of the next, under the `again` entry policy: at least one hour"
+        "minimum": 1,
+        "maximum": 596523,
+        "description": "The least time, in whole hours, from the beginning of a contact's previous enrollment in an\nautomation to the beginning of the next, under the `again` entry policy: at least one hour"
       },
       "EntryPolicy": {
         "type": "string",
@@ -18934,7 +18941,7 @@
       },
       "EventTrigger": {
         "type": "object",
-        "required": ["kind", "action", "entryPolicy", "cooldown"],
+        "required": ["kind", "action", "entryPolicy", "cooldownHours", "enrollmentKey"],
         "properties": {
           "kind": {
             "type": "string",
@@ -18960,17 +18967,17 @@
             ],
             "description": "Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a\nrule's enroll action"
           },
-          "cooldown": {
+          "cooldownHours": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EntryCooldown"
+                "$ref": "#/components/schemas/EntryCooldownHours"
               }
             ],
-            "description": "Under `again`, the least time in seconds from the beginning of a contact's previous\nenrollment to the next; an entry sooner is skipped as `cooldown`"
+            "description": "Under `again`, the least time in hours from the beginning of a contact's previous enrollment\nto the next; an entry sooner is skipped as `cooldown`"
           },
           "enrollmentKey": {
             "type": "string",
-            "description": "The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by\nwhose value a contact may have several active enrollments at once, one per value; the entry\npolicy and the cooldown count per value. An Event without the property enrolls no one and is\nskipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a\nday, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the\nproperty ends only the enrollment of its value. Absent, a contact has one active enrollment."
+            "description": "The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by\nwhose value a contact may have several active enrollments at once, one per value; the entry\npolicy and the cooldown count per value. An Event without the property enrolls no one and is\nskipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a\nday, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the\nproperty ends only the enrollment of its value. Empty, a contact has one active enrollment."
           }
         },
         "description": "A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on\nthat Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders\nonly. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry."
@@ -19004,18 +19011,18 @@
             "description": "Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a\nrule's enroll action; omitted is `once`",
             "default": "once"
           },
-          "cooldown": {
+          "cooldownHours": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/EntryCooldown"
+                "$ref": "#/components/schemas/EntryCooldownHours"
               }
             ],
-            "description": "Under `again`, the least time in seconds from the beginning of a contact's previous\nenrollment to the next, at least 3600; omitted is 3600",
-            "default": 3600
+            "description": "Under `again`, the least time in hours from the beginning of a contact's previous enrollment\nto the next, at least one; omitted is one",
+            "default": 1
           },
           "enrollmentKey": {
             "type": "string",
-            "description": "The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as\n`order_id`, by whose value a contact may have several active enrollments at once, one per\nvalue; a property name, checked for form only. Omitted, a contact has one active enrollment."
+            "description": "The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as\n`order_id`, by whose value a contact may have several active enrollments at once, one per\nvalue; a property name, checked for form only, and trimmed. Omitted or blank, a contact has one\nactive enrollment."
           }
         },
         "description": "A Trigger that enrolls a Contact on an Event (ADR 0133), as a request writes it",
@@ -19373,7 +19380,7 @@
       },
       "HttpStep": {
         "type": "object",
-        "required": ["id", "type", "name", "body", "headers", "hasSecret"],
+        "required": ["id", "type", "name", "body", "url", "headers", "secret", "hasSecret"],
         "properties": {
           "id": {
             "allOf": [
@@ -19399,19 +19406,27 @@
             "type": "string",
             "description": "The Liquid JSON request body, bound as an email Step's body is"
           },
+          "url": {
+            "type": "string",
+            "description": "Hook URL to POST to: a secret, blank on a read"
+          },
           "headers": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AutomationHttpHeader"
             },
-            "description": "The request headers, by name only"
+            "description": "The request headers, each with its value blank"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret: a secret, blank on a read"
           },
           "hasSecret": {
             "type": "boolean",
             "description": "Whether a signing secret is stored"
           }
         },
-        "description": "A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never returned."
+        "description": "A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never read back, they read blank, and a blank one written keeps the stored one."
       },
       "HttpStepInput": {
         "type": "object",
@@ -19443,7 +19458,7 @@
           },
           "url": {
             "type": "string",
-            "description": "Hook URL to POST to. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https."
+            "description": "Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB, http or https."
           },
           "headers": {
             "type": "array",
@@ -19454,19 +19469,15 @@
             "description": "Up to 5 request headers"
           },
           "secret": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SigningSecret"
-              }
-            ],
-            "description": "Signing secret: when set, the request is signed with Standard Webhooks. Omit it when editing to keep the stored secret."
+            "type": "string",
+            "description": "Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret."
           },
           "clearSecret": {
             "type": "boolean",
             "description": "Remove the signing secret on save"
           }
         },
-        "description": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted keeps the stored value of the Step with the same id.",
+        "description": "A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.",
         "additionalProperties": false
       },
       "ImageUrl": {
@@ -32754,7 +32765,7 @@
       },
       "SmsStep": {
         "type": "object",
-        "required": ["id", "type", "text", "linkTracking"],
+        "required": ["id", "type", "text", "linkTracking", "integrationId"],
         "properties": {
           "id": {
             "allOf": [
@@ -32778,12 +32789,14 @@
             "description": "Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR 0083)"
           },
           "integrationId": {
+            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "The Integration the Step sends through, of the SMS Channel; absent is the Channel's default"
+            "nullable": true,
+            "description": "The Integration the Step sends through, of the SMS Channel; null is the Channel's default"
           }
         },
         "description": "A Step that sends an SMS through the Integration it names"
@@ -33523,7 +33536,16 @@
       },
       "TelegramStep": {
         "type": "object",
-        "required": ["id", "type", "text", "buttons", "linkPreview"],
+        "required": [
+          "id",
+          "type",
+          "text",
+          "unsubscribeButton",
+          "imageUrl",
+          "buttons",
+          "linkPreview",
+          "integrationId"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -33544,12 +33566,12 @@
           },
           "unsubscribeButton": {
             "type": "string",
-            "description": "The label of an unsubscribe button under the message; absent for none",
+            "description": "The label of an unsubscribe button under the message; empty for none",
             "x-untrusted": true
           },
           "imageUrl": {
             "type": "string",
-            "description": "The https image sent with the message; absent for a text message",
+            "description": "The https image sent with the message; empty for a text message",
             "x-untrusted": true
           },
           "buttons": {
@@ -33564,12 +33586,14 @@
             "description": "Whether a link in the text unfolds a preview; no effect with an image"
           },
           "integrationId": {
+            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "The Integration the Step sends through, of the Telegram Channel; absent is the Channel's default"
+            "nullable": true,
+            "description": "The Integration the Step sends through, of the Telegram Channel; null is the Channel's default"
           }
         },
         "description": "A Step that sends a Telegram message through the Integration it names"

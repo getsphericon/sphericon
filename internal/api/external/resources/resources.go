@@ -304,10 +304,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 	return ev, nil
 }
 
-func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
-	return convert.OptObject[externalapi.OptEditorDocument](convert.DocObject[externalapi.EditorDocument](doc))
-}
-
 // Converter maps ent entities to external API resources. goverter generates the
 // implementation; the extends below cover the conversions it can't infer.
 //
@@ -360,7 +356,6 @@ func optEditorDocument(doc json.RawMessage) externalapi.OptEditorDocument {
 // goverter:extend optTimestamp
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewOptStringFromPtr
-// goverter:extend optEditorDocument
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
 // goverter:extend nilMailboxProvider
@@ -596,6 +591,8 @@ type Converter interface {
 	// goverter:map IntegrationID IntegrationId
 	EmailStepToResource(source automations.EmailView) externalapi.EmailStep
 	// goverter:map IntegrationID IntegrationId
+	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
+	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) externalapi.TelegramStep
 	// goverter:map IntegrationID IntegrationId
 	SmsStepToResource(source automations.SMSView) externalapi.SmsStep
@@ -608,6 +605,8 @@ type Converter interface {
 	WeekdayToResource(source localcalendar.Weekday) externalapi.Weekday
 	ApplyTagStepToResource(source automations.TagView) externalapi.ApplyTagStep
 	RemoveTagStepToResource(source automations.TagView) externalapi.RemoveTagStep
+	// The URL and the signing secret are never read back: they read blank (ADR 0206).
+	// goverter:ignore URL Secret
 	HttpStepToResource(source automations.HTTPView) externalapi.HttpStep
 	EndStepToResource(source automations.EndView) externalapi.EndStep
 	BranchStepToResource(source automations.BranchView) (externalapi.BranchStep, error)
@@ -626,6 +625,8 @@ type Converter interface {
 	SplitStepToResource(source automations.SplitView) (externalapi.SplitStep, error)
 	WaitForEventStepToResource(source automations.WaitForEventView) (externalapi.WaitForEventStep, error)
 	SplitPathToResource(source automations.SplitPathView) (externalapi.SplitPath, error)
+	// goverter:ignore Value
+	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:ignore Value
 	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHttpHeader
 	TelegramButtonToResource(source telegramrender.Button) externalapi.TelegramButton
@@ -1208,8 +1209,8 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.Autom
 	case automations.EventTrigger:
 		ev := externalapi.EventTrigger{
 			Kind: externalapi.EventTriggerKindEvent, Action: t.Matcher.Action,
-			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), Cooldown: externalapi.EntryCooldown(narrow.Int32(v.CooldownSeconds)),
-			EnrollmentKey: externalapi.NewOptStringFromPtr(v.EnrollmentKey),
+			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
+			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}
 		if t.Matcher.Filter != nil {
 			f, err := convert.Document[externalapi.EventFilter](*t.Matcher.Filter)

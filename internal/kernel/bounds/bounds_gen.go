@@ -422,16 +422,17 @@ const (
 	RuleTriggerEventsMinItems = 1
 )
 
-// EntryCooldown is the least time in seconds from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).
-// From site EntryCooldown.
+// EntryCooldownHours is the least time in hours from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).
+// From site EntryCooldownHours.
 const (
-	EntryCooldownMin = 3600
+	EntryCooldownHoursMin = 1
+	EntryCooldownHoursMax = 596523
 )
 
-// TriggerCooldown is the cooldown of an Event Trigger written without one (ADR 0127).
-// From site EventTriggerInput.cooldown.
+// TriggerCooldownHours is the cooldown in hours of an Event Trigger written without one (ADR 0127).
+// From site EventTriggerInput.cooldownHours.
 const (
-	TriggerCooldownDefault = 3600
+	TriggerCooldownHoursDefault = 1
 )
 
 // BranchPaths are the listed paths of a Branch, `otherwise` and `unknown` aside (ADR 0124).
@@ -631,8 +632,9 @@ var Owners = map[string][]string{
 	"IdentifyLocaleMaxLength":               {"internal/usecase/visitoridentification"},
 	"ConsentDestinationMaxLength":           {"Confirmation", "Suppression", "Unsubscribe", "EngagementTrackingConsent"},
 	"RuleTriggerEventsMinItems":             {"Rule"},
-	"EntryCooldownMin":                      {"AutomationVersion"},
-	"TriggerCooldownDefault":                {"AutomationVersion"},
+	"EntryCooldownHoursMin":                 {"AutomationVersion"},
+	"EntryCooldownHoursMax":                 {"AutomationVersion"},
+	"TriggerCooldownHoursDefault":           {"AutomationVersion"},
 	"BranchPathsMinItems":                   {"AutomationVersion"},
 	"BranchPathsMaxItems":                   {"AutomationVersion"},
 	"DateOffsetDaysMin":                     {"internal/kernel/localcalendar"},

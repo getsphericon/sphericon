@@ -153,7 +153,7 @@ func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
 	refused := call(t, s, "automations_create", map[string]any{"name": "Misplaced", "trigger": misplaced})
 
-	readBack := strings.TrimSuffix(trigger, "}") + `,"entryPolicy":"once","cooldown":3600}`
+	readBack := strings.TrimSuffix(trigger, "}") + `,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`
 	assert.JSONEq(t, readBack, string(made.Draft.Trigger))
 	assert.True(t, refused.IsError)
 	assert.Contains(t, refused.Text, "trigger.filter.entries[0]")

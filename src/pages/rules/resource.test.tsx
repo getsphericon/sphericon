@@ -244,7 +244,13 @@ const automation = (id: string, name: string): SiteAutomationResource => ({
   status: 'active',
   live: {
     number: 1,
-    trigger: { kind: 'event', action: 'signed_up', entryPolicy: 'once', cooldown: 3600 },
+    trigger: {
+      kind: 'event',
+      action: 'signed_up',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },

@@ -34,7 +34,8 @@ const EVENT: AutomationTrigger = {
   kind: 'event',
   action: 'order.paid',
   entryPolicy: 'once',
-  cooldown: 3600,
+  cooldownHours: 1,
+  enrollmentKey: '',
 }
 
 // A Custom field of the catalogue, of the type given.
@@ -85,7 +86,10 @@ async function pick(screen: Screen, input: ReturnType<typeof select>, option: st
 }
 
 test('switching the Trigger to a date hides the Entry policy, cooldown and key, and saves the date alone', async () => {
-  const { screen, saved } = await editing({ ...EVENT, entryPolicy: 'again', cooldown: 7200 }, [TAG])
+  const { screen, saved } = await editing(
+    { ...EVENT, entryPolicy: 'again', cooldownHours: 2, enrollmentKey: '' },
+    [TAG],
+  )
 
   await nodeButton(screen, 'Trigger').click()
   const trigger = panelOf(screen, 'Trigger')

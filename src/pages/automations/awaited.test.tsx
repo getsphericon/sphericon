@@ -30,13 +30,9 @@ function purchase(arrived: AutomationStep[] = []): AutomationStep {
   }
 }
 
-// An SMS as stored; a save sends it with its link tracking left at the server's default.
+// An SMS as stored, which a save sends as it was read.
 function sms(id: number, text: string): AutomationStep {
-  return { id: stepId(id), type: 'sms', text, linkTracking: true }
-}
-
-function sentSms(id: number, text: string) {
-  return { id: stepId(id), type: 'sms', text }
+  return { id: stepId(id), type: 'sms', text, linkTracking: true, integrationId: null }
 }
 
 const VIP: BranchCondition = {
@@ -97,7 +93,7 @@ test("a property of the awaited Event is inserted by the Wait for event's name a
         ...purchase(),
         arrived: {
           id: stepId(21),
-          steps: [sentSms(30, '{{ awaited.purchase.properties.product }}')],
+          steps: [sms(30, '{{ awaited.purchase.properties.product }}')],
         },
       },
     ],
@@ -120,7 +116,7 @@ test('a Step using awaited.purchase after a Branch path that skips the wait is w
     .toBeVisible()
   await save(screen)
 
-  await expect.poll(saved).toEqual([[branch([purchase()]), sentSms(50, text)]])
+  await expect.poll(saved).toEqual([[branch([purchase()]), sms(50, text)]])
 })
 
 test('a Step using awaited.purchase after the wait on every path is not warned of', async () => {

@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -20,14 +19,14 @@ func keyedTrigger(action, key string) siteapi.AutomationTriggerInput {
 	})}
 }
 
-// An Event Trigger's Enrollment key is stored as sent and read back on the version; a Trigger
-// written without it removes it.
+// An Event Trigger's Enrollment key is stored as typed, trimmed, and read back on the version; a
+// Trigger written without it removes it, and reads it empty.
 func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: keyedTrigger("order.completed", "order_id")},
+	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Post-purchase", Trigger: keyedTrigger("order.completed", " order_id ")},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
@@ -38,22 +37,23 @@ func TestSiteEnrollmentKeyRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 
 	keyed := testhelper.JSONOf(t, &read.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600,"enrollmentKey":"order_id"}`, keyed)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, keyed)
 	replaced := testhelper.JSONOf(t, &unkeyed.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldown":3600}`, replaced,
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, replaced,
 		"a Trigger replaces its Enrollment key with it")
 }
 
-// An empty Enrollment key is no property name: the save refuses it.
-func TestSiteRefusesAnEmptyEnrollmentKey(t *testing.T) {
+// A blank Enrollment key, as the console's input leaves it, is none (ADR 0206): it reads back empty.
+func TestSiteTakesABlankEnrollmentKeyAsNone(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Keyless", Trigger: keyedTrigger("order.completed", "")},
+	created, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Keyless", Trigger: keyedTrigger("order.completed", "  ")},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Contains(t, problem.Detail.Value, "enrollment key")
+	trigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","action":"order.completed","entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, trigger)
 }
 
 // Each of a Contact's Enrollments in a keyed Automation shows its key value (fixture Order series:

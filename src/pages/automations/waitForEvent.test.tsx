@@ -165,9 +165,24 @@ const WELCOME: AutomationStep = {
   type: 'email',
   subject: 'Welcome',
   body: '<p></p>',
+  integrationId: null,
+  doc: null,
 }
-const NUDGE: AutomationStep = { id: stepId(31), type: 'sms', text: 'Hi', linkTracking: false }
-const LATER: AutomationStep = { id: stepId(32), type: 'email', subject: 'Later', body: '<p></p>' }
+const NUDGE: AutomationStep = {
+  id: stepId(31),
+  type: 'sms',
+  text: 'Hi',
+  linkTracking: false,
+  integrationId: null,
+}
+const LATER: AutomationStep = {
+  id: stepId(32),
+  type: 'email',
+  subject: 'Later',
+  body: '<p></p>',
+  integrationId: null,
+  doc: null,
+}
 
 // A stored Wait for event on an open of the welcome email, its unknown path holding the Steps.
 function opened(unknown: AutomationStep[] | null = []): AutomationStep {

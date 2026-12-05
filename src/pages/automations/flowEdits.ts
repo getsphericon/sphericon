@@ -51,13 +51,13 @@ function newEditedStep(kind: EditedKind): EditedStep {
   const id = newId()
   switch (kind) {
     case 'email':
-      return { id, kind, draft: { integrationId: '', subject: '', body: '', doc: null } }
+      return { id, kind, draft: { integrationId: null, subject: '', body: '', doc: null } }
     case 'telegram':
       return {
         id,
         kind,
         draft: {
-          integrationId: '',
+          integrationId: null,
           text: '',
           unsubscribeButton: '',
           imageUrl: '',
@@ -66,7 +66,7 @@ function newEditedStep(kind: EditedKind): EditedStep {
         },
       }
     case 'sms':
-      return { id, kind, draft: { integrationId: '', text: '', linkTracking: true } }
+      return { id, kind, draft: { integrationId: null, text: '', linkTracking: true } }
     case 'http':
       return {
         id,

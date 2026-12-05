@@ -165,6 +165,8 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 		return InvalidError{Field: field, Reason: what + " " + fmt.Sprintf(format, a...)}
 	}
 	out := httpspec.Call{Body: in.Body, URL: prev.URL, Secret: prev.Secret}
+	// A URL and a header name are taken as typed: trimmed here, and a blank URL is one not resent.
+	in.URL = strings.TrimSpace(in.URL)
 	var err error
 	if in.URL != "" {
 		if len(in.URL) > MaxURLBytes {
@@ -195,6 +197,7 @@ func Seal(c *secrets.Cipher, in, prev httpspec.Call, what string) (httpspec.Call
 	}
 	names := map[string]bool{}
 	for i, h := range in.Headers {
+		h.Name = strings.TrimSpace(h.Name)
 		key := strings.ToLower(h.Name)
 		if !httpguts.ValidHeaderFieldName(h.Name) || reservedHeaders[key] || names[key] {
 			return out, invalid(fmt.Sprintf("headers[%d].name", i), "header %q is not allowed", h.Name)

@@ -13,8 +13,22 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, stepId, testId } from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 
-const FIRST: EmailStep = { id: stepId(11), type: 'email', subject: 'Hi', body: '<p>Hi</p>' }
-const SECOND: EmailStep = { id: stepId(12), type: 'email', subject: 'Bye', body: '<p>Bye</p>' }
+const FIRST: EmailStep = {
+  id: stepId(11),
+  type: 'email',
+  subject: 'Hi',
+  body: '<p>Hi</p>',
+  integrationId: null,
+  doc: null,
+}
+const SECOND: EmailStep = {
+  id: stepId(12),
+  type: 'email',
+  subject: 'Bye',
+  body: '<p>Bye</p>',
+  integrationId: null,
+  doc: null,
+}
 
 const INTEGRATIONS = [
   emailIntegration(testId(1), 'Primary SMTP', { isDefault: true }),

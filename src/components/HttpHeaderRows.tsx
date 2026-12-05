@@ -52,7 +52,7 @@ export function HttpHeaderRows({ headers, saved, onChange, inputProps }: HttpHea
               label={t(($) => $.httpHeaders.valueLabel)}
               description={saved && !header.value ? t(($) => $.httpHeaders.keepHint) : undefined}
               {...inputProps(`${index}.value`)}
-              value={header.value ?? ''}
+              value={header.value}
             />
             <ActionIcon
               variant="subtle"
@@ -70,7 +70,7 @@ export function HttpHeaderRows({ headers, saved, onChange, inputProps }: HttpHea
           <Button
             variant="light"
             size="compact-sm"
-            onClick={() => onChange([...headers, { name: '' }])}
+            onClick={() => onChange([...headers, { name: '', value: '' }])}
           >
             {t(($) => $.httpHeaders.add)}
           </Button>

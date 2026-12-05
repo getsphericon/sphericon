@@ -51,7 +51,7 @@ export const AUTOMATION_EDIT = routeMount(automationsEditRoute, {
 
 // An Event trigger that enrolls a Contact once, then not again for an hour.
 export function eventTrigger(action: string): AutomationTrigger {
-  return { kind: 'event', action, entryPolicy: 'once', cooldown: 3600 }
+  return { kind: 'event', action, entryPolicy: 'once', cooldownHours: 1, enrollmentKey: '' }
 }
 
 // The Automation as the API returns it before it was ever published: a draft over `steps`.

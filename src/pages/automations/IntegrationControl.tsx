@@ -18,8 +18,9 @@ export function IntegrationControl({
   onChange,
 }: {
   channel: IntegrationChannel
-  value: string
-  onChange: (integrationId: string) => void
+  // The Integration picked, null for the Channel's default.
+  value: string | null
+  onChange: (integrationId: string | null) => void
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -35,10 +36,8 @@ export function IntegrationControl({
           .map((integration) => ({ value: integration.id, label: integration.name })),
       ]}
       allowDeselect={false}
-      value={value === '' ? DEFAULT_INTEGRATION : value}
-      onChange={(picked) =>
-        onChange(picked === null || picked === DEFAULT_INTEGRATION ? '' : picked)
-      }
+      value={value ?? DEFAULT_INTEGRATION}
+      onChange={(picked) => onChange(picked === DEFAULT_INTEGRATION ? null : picked)}
     />
   )
 }

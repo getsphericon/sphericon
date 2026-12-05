@@ -273,15 +273,16 @@ export const zAuthorKind = z.enum([
 export const zAutomationHttpErrorKind = z.enum(['invalid_body']);
 
 /**
- * One request header of an HTTP step. The value is a secret: it is never returned.
+ * One request header of an HTTP step. The value is a secret: it is never read back, and reads
+ * blank.
  */
 export const zAutomationHttpHeader = z.object({
   name: z.string(),
-  value: z.string().exactOptional()
+  value: z.string()
 });
 
 /**
- * One request header of an HTTP step. The value is a secret: it is never returned.
+ * One request header of an HTTP step, as a request writes it
  */
 export const zAutomationHttpHeaderInput = z.strictObject({
   name: z.string(),
@@ -1162,10 +1163,10 @@ export const zDryRunRuleInput = z.strictObject({
 });
 
 /**
- * The least time, in whole seconds, from the beginning of a contact's previous enrollment in an
+ * The least time, in whole hours, from the beginning of a contact's previous enrollment in an
  * automation to the beginning of the next, under the `again` entry policy: at least one hour
  */
-export const zEntryCooldown = z.int().gte(3600).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' });
+export const zEntryCooldownHours = z.int().gte(1).lte(596523);
 
 /**
  * Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,
@@ -4566,9 +4567,9 @@ export const zEmailStep = z.object({
   type: z.enum(['email']),
   subject: z.string(),
   body: z.string(),
-  doc: zEditorDocument.exactOptional(),
+  doc: zEditorDocument.nullable(),
   editorVersion: z.string().exactOptional(),
-  integrationId: zEntityId.exactOptional()
+  integrationId: zEntityId.nullable()
 });
 
 /**
@@ -4579,7 +4580,7 @@ export const zEmailStepInput = z.strictObject({
   type: z.enum(['email']),
   subject: z.string(),
   body: z.string().exactOptional(),
-  doc: zEditorDocument.exactOptional(),
+  doc: zEditorDocument.nullable().exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
 });
 
@@ -4627,7 +4628,7 @@ export const zSmsStep = z.object({
   type: z.enum(['sms']),
   text: z.string(),
   linkTracking: z.boolean(),
-  integrationId: zEntityId.exactOptional()
+  integrationId: zEntityId.nullable()
 });
 
 /**
@@ -4724,19 +4725,21 @@ export const zHttpSourceInput = z.strictObject({
 });
 
 /**
- * A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never returned.
+ * A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret are secrets: never read back, they read blank, and a blank one written keeps the stored one.
  */
 export const zHttpStep = z.object({
   id: zStepId,
   type: z.enum(['http']),
   name: zStepName,
   body: z.string(),
+  url: z.string(),
   headers: z.array(zAutomationHttpHeader),
+  secret: z.string(),
   hasSecret: z.boolean()
 });
 
 /**
- * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted keeps the stored value of the Step with the same id.
+ * A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps the stored value of the Step with the same id.
  */
 export const zHttpStepInput = z.strictObject({
   id: zStepId.exactOptional(),
@@ -4745,7 +4748,7 @@ export const zHttpStepInput = z.strictObject({
   body: z.string(),
   url: z.string().exactOptional(),
   headers: z.array(zAutomationHttpHeaderInput).max(5).exactOptional(),
-  secret: zSigningSecret.exactOptional(),
+  secret: z.string().exactOptional(),
   clearSecret: z.boolean().exactOptional()
 });
 
@@ -5023,11 +5026,11 @@ export const zTelegramStep = z.object({
   id: zStepId,
   type: z.enum(['telegram']),
   text: z.string(),
-  unsubscribeButton: z.string().exactOptional(),
-  imageUrl: z.string().exactOptional(),
+  unsubscribeButton: z.string(),
+  imageUrl: z.string(),
   buttons: z.array(zTelegramButton),
   linkPreview: z.boolean(),
-  integrationId: zEntityId.exactOptional()
+  integrationId: zEntityId.nullable()
 });
 
 /**
@@ -7903,8 +7906,8 @@ export const zEventTrigger = z.object({
   action: z.string(),
   filter: zEventFilter.exactOptional(),
   entryPolicy: zEntryPolicy,
-  cooldown: zEntryCooldown,
-  enrollmentKey: z.string().exactOptional()
+  cooldownHours: zEntryCooldownHours,
+  enrollmentKey: z.string()
 });
 
 /**
@@ -7915,7 +7918,7 @@ export const zEventTriggerInput = z.strictObject({
   action: z.string(),
   filter: zEventFilterInput.exactOptional(),
   entryPolicy: zEntryPolicy.optional().default('once'),
-  cooldown: zEntryCooldown.optional().default(3600),
+  cooldownHours: zEntryCooldownHours.optional().default(1),
   enrollmentKey: z.string().exactOptional()
 });
 

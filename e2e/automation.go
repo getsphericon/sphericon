@@ -79,7 +79,7 @@ func (w *Workspace) PublishAuthoredAutomation(a AuthoredAutomation) {
 		Trigger: eventTrigger(a.TriggerEvent),
 		Steps: rootPath(emailStep(externalapi.EmailStepInput{
 			Subject: a.Subject,
-			Doc:     externalapi.NewOptEditorDocument(editorDocument(w.t, doc)),
+			Doc:     externalapi.NewOptNilEditorDocument(editorDocument(w.t, doc)),
 		})),
 	})
 }
@@ -106,7 +106,7 @@ func (w *Workspace) PublishHTTPAutomation(a HTTPAutomation) {
 		Body: a.Body,
 	}
 	if a.Hook.Secret != "" {
-		httpStep.Secret = externalapi.NewOptSigningSecret(externalapi.SigningSecret(a.Hook.Secret))
+		httpStep.Secret = externalapi.NewOptString(a.Hook.Secret)
 	}
 	w.publishAutomation("http", externalapi.CreateAutomationInput{
 		Trigger: eventTrigger(a.TriggerEvent),

@@ -872,46 +872,56 @@ func normalizeGoal(goal *eventmatcher.Matcher) *eventmatcher.Matcher {
 }
 
 // Entry is how a version's Event Trigger enrolls (ADR 0127, ADR 0165): Policy, `once` (the
-// default, empty) or `again`; CooldownSeconds, under `again` the least time from the beginning of a
-// Contact's previous Enrollment to the next, nil for the default and at least an hour; and Key, the
-// Enrollment key, the name of a property of the triggering Event by whose value a Contact may have
-// several active Enrollments, nil for none.
+// default, empty) or `again`; CooldownHours, under `again` the least time in whole hours from the
+// beginning of a Contact's previous Enrollment to the next, nil for the default and at least one;
+// and Key, the Enrollment key, the name of a property of the triggering Event by whose value a
+// Contact may have several active Enrollments, nil or blank for none.
 type Entry struct {
-	Policy          automationversion.EntryPolicy
-	CooldownSeconds *int
-	Key             *string
+	Policy        automationversion.EntryPolicy
+	CooldownHours *int
+	Key           *string
 }
 
 // given reports whether the Entry sets anything, which only an Event Trigger takes.
 func (e Entry) given() bool {
-	return e.Policy != "" || e.CooldownSeconds != nil || e.Key != nil
+	return e.Policy != "" || e.CooldownHours != nil || e.Key != nil
 }
+
+// secondsPerHour turns a cooldown written in hours into the seconds a version stores it in.
+const secondsPerHour = 3600
 
 // defaultEntry is the Entry settings a version stores with no Entry given: `once`, the default
 // cooldown and no Enrollment key. A date Trigger stores them.
-var defaultEntry = entrySettings{policy: automationversion.DefaultEntryPolicy, cooldown: bounds.TriggerCooldownDefault}
+var defaultEntry = entrySettings{
+	policy: automationversion.DefaultEntryPolicy, cooldown: bounds.TriggerCooldownHoursDefault * secondsPerHour,
+}
 
 // normalizeEntry turns an Entry into its stored form, the defaults filled in, and refuses a
-// cooldown under the floor (bounds.EntryCooldown) and an Enrollment key that is no property name
-// (condition.CheckPropertyKey, the form a filter's keys have).
+// cooldown out of its bounds (bounds.EntryCooldownHours). The Enrollment key is trimmed, and a
+// blank one is none (ADR 0206): any other text is a property name, as a filter's keys are.
 func normalizeEntry(e Entry) (entrySettings, error) {
 	policy := cmp.Or(e.Policy, automationversion.DefaultEntryPolicy)
 	if err := automationversion.EntryPolicyValidator(policy); err != nil {
 		return entrySettings{}, ErrInvalidTrigger.With(fmt.Sprintf("%q is not an entry policy", policy))
 	}
-	cooldown := bounds.TriggerCooldownDefault
-	if e.CooldownSeconds != nil {
-		cooldown = *e.CooldownSeconds
+	hours := bounds.TriggerCooldownHoursDefault
+	if e.CooldownHours != nil {
+		hours = *e.CooldownHours
 	}
-	if err := validation.Min(fieldname.Cooldown, cooldown, bounds.EntryCooldownMin); err != nil {
+	if err := validation.Range(fieldname.CooldownHours, hours, bounds.EntryCooldownHoursMin, bounds.EntryCooldownHoursMax); err != nil {
 		return entrySettings{}, err
 	}
-	if e.Key != nil {
-		if err := condition.CheckPropertyKey(*e.Key); err != nil {
-			return entrySettings{}, ErrInvalidTrigger.With("the enrollment key: " + err.Error())
-		}
+	var key *string
+	if e.Key != nil && strings.TrimSpace(*e.Key) != "" {
+		key = new(strings.TrimSpace(*e.Key))
 	}
-	return entrySettings{policy: policy, cooldown: cooldown, key: e.Key}, nil
+	return entrySettings{policy: policy, cooldown: hours * secondsPerHour, key: key}, nil
+}
+
+// CooldownHours is the cooldown of the version in whole hours, as a write gives it: one stored in
+// seconds that is no whole number of hours reads as the next whole hour.
+func CooldownHours(v *ent.AutomationVersion) int {
+	return (v.CooldownSeconds + secondsPerHour - 1) / secondsPerHour
 }
 
 // entrySettings is an Entry as a version stores it: the policy, the cooldown in seconds and the

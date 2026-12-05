@@ -110,15 +110,36 @@ test('an HTTP step and an email step inserted on the canvas are edited in their 
         body: '{}',
         headers: [],
         url: 'https://hooks.example.com/x',
+        secret: '',
       },
-      { id: expect.stringMatching(UUID), type: 'email', subject: 'Welcome', body: '' },
+      {
+        id: expect.stringMatching(UUID),
+        type: 'email',
+        subject: 'Welcome',
+        body: '',
+        integrationId: null,
+        doc: null,
+      },
     ],
   ])
 })
 
 test("a send Step's node shows what it sent and skipped by its id, none of them zero", async () => {
-  const email: AutomationStep = { id: stepId(14), type: 'email', subject: 'Welcome', body: '' }
-  const sms: AutomationStep = { id: stepId(15), type: 'sms', text: 'Hi', linkTracking: true }
+  const email: AutomationStep = {
+    id: stepId(14),
+    type: 'email',
+    subject: 'Welcome',
+    body: '',
+    integrationId: null,
+    doc: null,
+  }
+  const sms: AutomationStep = {
+    id: stepId(15),
+    type: 'sms',
+    text: 'Hi',
+    linkTracking: true,
+    integrationId: null,
+  }
   // The figures follow a Step by its id, whatever its place: the SMS sent from an earlier version
   // where it stood first, and a Step since removed sent too.
   const { screen } = await editing([email, WAIT, sms], {

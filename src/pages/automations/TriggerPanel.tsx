@@ -80,8 +80,8 @@ export function TriggerPanel({
           {/* The cooldown applies under `again` alone (ADR 0127). */}
           {trigger.entryPolicy === 'again' && (
             <CooldownControl
-              value={trigger.cooldown}
-              onChange={(cooldown) => onEdit({ cooldown })}
+              value={trigger.cooldownHours}
+              onChange={(cooldownHours) => onEdit({ cooldownHours })}
             />
           )}
           <EnrollmentKeyControl

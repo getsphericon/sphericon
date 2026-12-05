@@ -2666,13 +2666,13 @@ func (s *AutomationHttpErrorKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// One request header of an HTTP step. The value is a secret: it is never returned.
+// One request header of an HTTP step. The value is a secret: it is never read back, and reads blank.
 // Ref: #/components/schemas/AutomationHttpHeader
 type AutomationHttpHeader struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
 	Name string `json:"name"`
-	// Header value. Omit it when editing to keep the stored value of the header with this name.
-	Value OptString `json:"value"`
+	// Header value: blank on a read.
+	Value string `json:"value"`
 }
 
 // GetName returns the value of Name.
@@ -2681,7 +2681,7 @@ func (s *AutomationHttpHeader) GetName() string {
 }
 
 // GetValue returns the value of Value.
-func (s *AutomationHttpHeader) GetValue() OptString {
+func (s *AutomationHttpHeader) GetValue() string {
 	return s.Value
 }
 
@@ -2691,16 +2691,16 @@ func (s *AutomationHttpHeader) SetName(val string) {
 }
 
 // SetValue sets the value of Value.
-func (s *AutomationHttpHeader) SetValue(val OptString) {
+func (s *AutomationHttpHeader) SetValue(val string) {
 	s.Value = val
 }
 
-// One request header of an HTTP step. The value is a secret: it is never returned.
+// One request header of an HTTP step, as a request writes it.
 // Ref: #/components/schemas/AutomationHttpHeaderInput
 type AutomationHttpHeaderInput struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
 	Name string `json:"name"`
-	// Header value. Omit it when editing to keep the stored value of the header with this name.
+	// Header value. Omitted or blank, the header keeps the stored value of the header with this name.
 	Value OptString `json:"value"`
 }
 
@@ -14416,13 +14416,13 @@ type EmailStep struct {
 	// the Enrollment began on (the one a Rule fired on, when a Rule enrolled), copied when it began; empty
 	// when no Event began it.
 	Body string `json:"body"`
-	// The editor's JSON document the body was built from; absent when the body was written as HTML.
-	Doc OptEditorDocument `json:"doc"`
+	// The editor's JSON document the body was built from; null when the body was written as HTML.
+	Doc NilEditorDocument `json:"doc"`
 	// Version of the editor that rendered the document; absent with it.
 	EditorVersion OptString `json:"editorVersion"`
-	// The Integration the Step sends through, of the email Channel; absent is the Channel's default. Each
+	// The Integration the Step sends through, of the email Channel; null is the Channel's default. Each
 	// send step names its own, so one automation may send through several (ADR 0081).
-	IntegrationId OptEntityId `json:"integrationId"`
+	IntegrationId NilEntityId `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
@@ -14446,7 +14446,7 @@ func (s *EmailStep) GetBody() string {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStep) GetDoc() OptEditorDocument {
+func (s *EmailStep) GetDoc() NilEditorDocument {
 	return s.Doc
 }
 
@@ -14456,7 +14456,7 @@ func (s *EmailStep) GetEditorVersion() OptString {
 }
 
 // GetIntegrationId returns the value of IntegrationId.
-func (s *EmailStep) GetIntegrationId() OptEntityId {
+func (s *EmailStep) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
 }
 
@@ -14481,7 +14481,7 @@ func (s *EmailStep) SetBody(val string) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStep) SetDoc(val OptEditorDocument) {
+func (s *EmailStep) SetDoc(val NilEditorDocument) {
 	s.Doc = val
 }
 
@@ -14491,7 +14491,7 @@ func (s *EmailStep) SetEditorVersion(val OptString) {
 }
 
 // SetIntegrationId sets the value of IntegrationId.
-func (s *EmailStep) SetIntegrationId(val OptEntityId) {
+func (s *EmailStep) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
 }
 
@@ -14503,13 +14503,15 @@ type EmailStepInput struct {
 	Type EmailStepInputType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
-	// Email body as HTML, bound as on a stored email Step. Write it or `doc`, not both (both is a 422).
-	// Writing only a body clears the Step's document.
+	// Email body as HTML, bound as on a stored email Step. Writing only a body clears the Step's document.
+	// On /api, write it or `doc`, not both (both is a 422); /site ignores a body written beside a
+	// document, which the body is rendered from.
 	Body OptString `json:"body"`
 	// The editor's JSON document, an opaque object checked by the server against the schema `email_schema`
 	// returns. The server renders the body from it in the same save, and a document that cannot be
-	// rendered refuses the whole save, naming the Step.
-	Doc OptEditorDocument `json:"doc"`
+	// rendered refuses the whole save, naming the Step. Null or omitted is a Step written as HTML, its
+	// body.
+	Doc OptNilEditorDocument `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
 	// default.
 	IntegrationId OptNilEntityId `json:"integrationId"`
@@ -14536,7 +14538,7 @@ func (s *EmailStepInput) GetBody() OptString {
 }
 
 // GetDoc returns the value of Doc.
-func (s *EmailStepInput) GetDoc() OptEditorDocument {
+func (s *EmailStepInput) GetDoc() OptNilEditorDocument {
 	return s.Doc
 }
 
@@ -14566,7 +14568,7 @@ func (s *EmailStepInput) SetBody(val OptString) {
 }
 
 // SetDoc sets the value of Doc.
-func (s *EmailStepInput) SetDoc(val OptEditorDocument) {
+func (s *EmailStepInput) SetDoc(val OptNilEditorDocument) {
 	s.Doc = val
 }
 
@@ -16213,7 +16215,7 @@ func (s *EnrollmentsListOK) SetTotalPages(val int32) {
 
 type EntityId int64
 
-type EntryCooldown int32
+type EntryCooldownHours int32
 
 // Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,
 // ever; `again` enrolls it again once its previous enrollment ended, however it ended, and the
@@ -17284,16 +17286,16 @@ type EventTrigger struct {
 	// Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a rule's
 	// enroll action.
 	EntryPolicy EntryPolicy `json:"entryPolicy"`
-	// Under `again`, the least time in seconds from the beginning of a contact's previous enrollment to
-	// the next; an entry sooner is skipped as `cooldown`.
-	Cooldown EntryCooldown `json:"cooldown"`
+	// Under `again`, the least time in hours from the beginning of a contact's previous enrollment to the
+	// next; an entry sooner is skipped as `cooldown`.
+	CooldownHours EntryCooldownHours `json:"cooldownHours"`
 	// The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by whose
 	// value a contact may have several active enrollments at once, one per value; the entry policy and the
 	// cooldown count per value. An Event without the property enrolls no one and is skipped as
 	// `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a day, past which
 	// an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the property ends only
-	// the enrollment of its value. Absent, a contact has one active enrollment.
-	EnrollmentKey OptString `json:"enrollmentKey"`
+	// the enrollment of its value. Empty, a contact has one active enrollment.
+	EnrollmentKey string `json:"enrollmentKey"`
 }
 
 // GetKind returns the value of Kind.
@@ -17316,13 +17318,13 @@ func (s *EventTrigger) GetEntryPolicy() EntryPolicy {
 	return s.EntryPolicy
 }
 
-// GetCooldown returns the value of Cooldown.
-func (s *EventTrigger) GetCooldown() EntryCooldown {
-	return s.Cooldown
+// GetCooldownHours returns the value of CooldownHours.
+func (s *EventTrigger) GetCooldownHours() EntryCooldownHours {
+	return s.CooldownHours
 }
 
 // GetEnrollmentKey returns the value of EnrollmentKey.
-func (s *EventTrigger) GetEnrollmentKey() OptString {
+func (s *EventTrigger) GetEnrollmentKey() string {
 	return s.EnrollmentKey
 }
 
@@ -17346,13 +17348,13 @@ func (s *EventTrigger) SetEntryPolicy(val EntryPolicy) {
 	s.EntryPolicy = val
 }
 
-// SetCooldown sets the value of Cooldown.
-func (s *EventTrigger) SetCooldown(val EntryCooldown) {
-	s.Cooldown = val
+// SetCooldownHours sets the value of CooldownHours.
+func (s *EventTrigger) SetCooldownHours(val EntryCooldownHours) {
+	s.CooldownHours = val
 }
 
 // SetEnrollmentKey sets the value of EnrollmentKey.
-func (s *EventTrigger) SetEnrollmentKey(val OptString) {
+func (s *EventTrigger) SetEnrollmentKey(val string) {
 	s.EnrollmentKey = val
 }
 
@@ -17371,12 +17373,12 @@ type EventTriggerInput struct {
 	// Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a rule's
 	// enroll action; omitted is `once`.
 	EntryPolicy OptEventTriggerInputEntryPolicy `json:"entryPolicy"`
-	// Under `again`, the least time in seconds from the beginning of a contact's previous enrollment to
-	// the next, at least 3600; omitted is 3600.
-	Cooldown OptInt32 `json:"cooldown"`
+	// Under `again`, the least time in hours from the beginning of a contact's previous enrollment to the
+	// next, at least one; omitted is one.
+	CooldownHours OptInt32 `json:"cooldownHours"`
 	// The Enrollment key (ADR 0165): the name of a property of the triggering Event, such as `order_id`,
 	// by whose value a contact may have several active enrollments at once, one per value; a property
-	// name, checked for form only. Omitted, a contact has one active enrollment.
+	// name, checked for form only, and trimmed. Omitted or blank, a contact has one active enrollment.
 	EnrollmentKey OptString `json:"enrollmentKey"`
 }
 
@@ -17400,9 +17402,9 @@ func (s *EventTriggerInput) GetEntryPolicy() OptEventTriggerInputEntryPolicy {
 	return s.EntryPolicy
 }
 
-// GetCooldown returns the value of Cooldown.
-func (s *EventTriggerInput) GetCooldown() OptInt32 {
-	return s.Cooldown
+// GetCooldownHours returns the value of CooldownHours.
+func (s *EventTriggerInput) GetCooldownHours() OptInt32 {
+	return s.CooldownHours
 }
 
 // GetEnrollmentKey returns the value of EnrollmentKey.
@@ -17430,9 +17432,9 @@ func (s *EventTriggerInput) SetEntryPolicy(val OptEventTriggerInputEntryPolicy) 
 	s.EntryPolicy = val
 }
 
-// SetCooldown sets the value of Cooldown.
-func (s *EventTriggerInput) SetCooldown(val OptInt32) {
-	s.Cooldown = val
+// SetCooldownHours sets the value of CooldownHours.
+func (s *EventTriggerInput) SetCooldownHours(val OptInt32) {
+	s.CooldownHours = val
 }
 
 // SetEnrollmentKey sets the value of EnrollmentKey.
@@ -18405,7 +18407,7 @@ func (s *HttpSourceKind) UnmarshalText(data []byte) error {
 }
 
 // A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret
-// are secrets: never returned.
+// are secrets: never read back, they read blank, and a blank one written keeps the stored one.
 // Ref: #/components/schemas/HttpStep
 type HttpStep struct {
 	// The Step's id: send it back on edit so the Step keeps its secrets.
@@ -18416,8 +18418,12 @@ type HttpStep struct {
 	Name StepName `json:"name"`
 	// The Liquid JSON request body, bound as an email Step's body is.
 	Body string `json:"body"`
-	// The request headers, by name only.
+	// Hook URL to POST to: a secret, blank on a read.
+	URL string `json:"url"`
+	// The request headers, each with its value blank.
 	Headers []AutomationHttpHeader `json:"headers"`
+	// Signing secret: a secret, blank on a read.
+	Secret string `json:"secret"`
 	// Whether a signing secret is stored.
 	HasSecret bool `json:"hasSecret"`
 }
@@ -18442,9 +18448,19 @@ func (s *HttpStep) GetBody() string {
 	return s.Body
 }
 
+// GetURL returns the value of URL.
+func (s *HttpStep) GetURL() string {
+	return s.URL
+}
+
 // GetHeaders returns the value of Headers.
 func (s *HttpStep) GetHeaders() []AutomationHttpHeader {
 	return s.Headers
+}
+
+// GetSecret returns the value of Secret.
+func (s *HttpStep) GetSecret() string {
+	return s.Secret
 }
 
 // GetHasSecret returns the value of HasSecret.
@@ -18472,9 +18488,19 @@ func (s *HttpStep) SetBody(val string) {
 	s.Body = val
 }
 
+// SetURL sets the value of URL.
+func (s *HttpStep) SetURL(val string) {
+	s.URL = val
+}
+
 // SetHeaders sets the value of Headers.
 func (s *HttpStep) SetHeaders(val []AutomationHttpHeader) {
 	s.Headers = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *HttpStep) SetSecret(val string) {
+	s.Secret = val
 }
 
 // SetHasSecret sets the value of HasSecret.
@@ -18482,8 +18508,8 @@ func (s *HttpStep) SetHasSecret(val bool) {
 	s.HasSecret = val
 }
 
-// A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted keeps the
-// stored value of the Step with the same id.
+// A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps
+// the stored value of the Step with the same id.
 // Ref: #/components/schemas/HttpStepInput
 type HttpStepInput struct {
 	// The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its
@@ -18497,13 +18523,14 @@ type HttpStepInput struct {
 	// The Liquid JSON request body: strings JSON-escaped, up to 64 KiB, must render to valid JSON, also
 	// with every tag empty.
 	Body string `json:"body"`
-	// Hook URL to POST to. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https.
+	// Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB,
+	// http or https.
 	URL OptString `json:"url"`
 	// Up to 5 request headers.
 	Headers []AutomationHttpHeaderInput `json:"headers"`
-	// Signing secret: when set, the request is signed with Standard Webhooks. Omit it when editing to keep
-	// the stored secret.
-	Secret OptSigningSecret `json:"secret"`
+	// Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the
+	// request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret.
+	Secret OptString `json:"secret"`
 	// Remove the signing secret on save.
 	ClearSecret OptBool `json:"clearSecret"`
 }
@@ -18539,7 +18566,7 @@ func (s *HttpStepInput) GetHeaders() []AutomationHttpHeaderInput {
 }
 
 // GetSecret returns the value of Secret.
-func (s *HttpStepInput) GetSecret() OptSigningSecret {
+func (s *HttpStepInput) GetSecret() OptString {
 	return s.Secret
 }
 
@@ -18579,7 +18606,7 @@ func (s *HttpStepInput) SetHeaders(val []AutomationHttpHeaderInput) {
 }
 
 // SetSecret sets the value of Secret.
-func (s *HttpStepInput) SetSecret(val OptSigningSecret) {
+func (s *HttpStepInput) SetSecret(val OptString) {
 	s.Secret = val
 }
 
@@ -25929,6 +25956,97 @@ func NewOptNilDateFromPtr(v *time.Time) OptNilDate {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilDate) Ptr() *time.Time {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilEditorDocument returns new OptNilEditorDocument with value set to v.
+func NewOptNilEditorDocument(v EditorDocument) OptNilEditorDocument {
+	return OptNilEditorDocument{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilEditorDocument is optional nullable EditorDocument.
+type OptNilEditorDocument struct {
+	Value EditorDocument
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilEditorDocument was set.
+func (o OptNilEditorDocument) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilEditorDocument) Reset() {
+	var v EditorDocument
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilEditorDocument) SetTo(v EditorDocument) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilEditorDocument) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilEditorDocument) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v EditorDocument
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilEditorDocument) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilEditorDocument) Get() (v EditorDocument, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilEditorDocument) Or(d EditorDocument) EditorDocument {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilEditorDocumentFromPtr returns new OptNilEditorDocument with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilEditorDocument for a value omitted from the payload.
+func NewOptNilEditorDocumentFromPtr(v *EditorDocument) OptNilEditorDocument {
+	if v == nil {
+		return OptNilEditorDocument{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilEditorDocument(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilEditorDocument) Ptr() *EditorDocument {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -35894,8 +36012,8 @@ type SmsStep struct {
 	// Whether the links of the text go out as short tracked links, whose clicks record `sms.clicked` (ADR
 	// 0083).
 	LinkTracking bool `json:"linkTracking"`
-	// The Integration the Step sends through, of the SMS Channel; absent is the Channel's default.
-	IntegrationId OptEntityId `json:"integrationId"`
+	// The Integration the Step sends through, of the SMS Channel; null is the Channel's default.
+	IntegrationId NilEntityId `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
@@ -35919,7 +36037,7 @@ func (s *SmsStep) GetLinkTracking() bool {
 }
 
 // GetIntegrationId returns the value of IntegrationId.
-func (s *SmsStep) GetIntegrationId() OptEntityId {
+func (s *SmsStep) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
 }
 
@@ -35944,7 +36062,7 @@ func (s *SmsStep) SetLinkTracking(val bool) {
 }
 
 // SetIntegrationId sets the value of IntegrationId.
-func (s *SmsStep) SetIntegrationId(val OptEntityId) {
+func (s *SmsStep) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
 }
 
@@ -38574,16 +38692,16 @@ type TelegramStep struct {
 	// href, code, pre, tg-spoiler, blockquote) with Liquid merge tags, whose values are escaped. With an
 	// image, its caption.
 	Text string `json:"text"`
-	// The label of an unsubscribe button under the message; absent for none.
-	UnsubscribeButton OptString `json:"unsubscribeButton"`
-	// The https image sent with the message; absent for a text message.
-	ImageUrl OptString `json:"imageUrl"`
+	// The label of an unsubscribe button under the message; empty for none.
+	UnsubscribeButton string `json:"unsubscribeButton"`
+	// The https image sent with the message; empty for a text message.
+	ImageUrl string `json:"imageUrl"`
 	// The link buttons under the message, one per row, in order.
 	Buttons []TelegramButton `json:"buttons"`
 	// Whether a link in the text unfolds a preview; no effect with an image.
 	LinkPreview bool `json:"linkPreview"`
-	// The Integration the Step sends through, of the Telegram Channel; absent is the Channel's default.
-	IntegrationId OptEntityId `json:"integrationId"`
+	// The Integration the Step sends through, of the Telegram Channel; null is the Channel's default.
+	IntegrationId NilEntityId `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
@@ -38602,12 +38720,12 @@ func (s *TelegramStep) GetText() string {
 }
 
 // GetUnsubscribeButton returns the value of UnsubscribeButton.
-func (s *TelegramStep) GetUnsubscribeButton() OptString {
+func (s *TelegramStep) GetUnsubscribeButton() string {
 	return s.UnsubscribeButton
 }
 
 // GetImageUrl returns the value of ImageUrl.
-func (s *TelegramStep) GetImageUrl() OptString {
+func (s *TelegramStep) GetImageUrl() string {
 	return s.ImageUrl
 }
 
@@ -38622,7 +38740,7 @@ func (s *TelegramStep) GetLinkPreview() bool {
 }
 
 // GetIntegrationId returns the value of IntegrationId.
-func (s *TelegramStep) GetIntegrationId() OptEntityId {
+func (s *TelegramStep) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
 }
 
@@ -38642,12 +38760,12 @@ func (s *TelegramStep) SetText(val string) {
 }
 
 // SetUnsubscribeButton sets the value of UnsubscribeButton.
-func (s *TelegramStep) SetUnsubscribeButton(val OptString) {
+func (s *TelegramStep) SetUnsubscribeButton(val string) {
 	s.UnsubscribeButton = val
 }
 
 // SetImageUrl sets the value of ImageUrl.
-func (s *TelegramStep) SetImageUrl(val OptString) {
+func (s *TelegramStep) SetImageUrl(val string) {
 	s.ImageUrl = val
 }
 
@@ -38662,7 +38780,7 @@ func (s *TelegramStep) SetLinkPreview(val bool) {
 }
 
 // SetIntegrationId sets the value of IntegrationId.
-func (s *TelegramStep) SetIntegrationId(val OptEntityId) {
+func (s *TelegramStep) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
 }
 

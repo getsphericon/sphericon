@@ -336,12 +336,12 @@ var Bounds = []Bound{
 	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
 	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
 	{
-		Name: "EntryCooldown", Doc: "is the least time in seconds from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).",
-		Spec: site, Schema: "EntryCooldown", Owners: []string{automationVersion},
+		Name: "EntryCooldownHours", Doc: "is the least time in hours from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).",
+		Spec: site, Schema: "EntryCooldownHours", Owners: []string{automationVersion},
 	},
 	{
-		Name: "TriggerCooldown", Doc: "is the cooldown of an Event Trigger written without one (ADR 0127).",
-		Spec: site, Schema: "EventTriggerInput", Property: "cooldown", Owners: []string{automationVersion},
+		Name: "TriggerCooldownHours", Doc: "is the cooldown in hours of an Event Trigger written without one (ADR 0127).",
+		Spec: site, Schema: "EventTriggerInput", Property: "cooldownHours", Owners: []string{automationVersion},
 	},
 	{
 		Name: "BranchPaths", Doc: "are the listed paths of a Branch, `otherwise` and `unknown` aside (ADR 0124).",

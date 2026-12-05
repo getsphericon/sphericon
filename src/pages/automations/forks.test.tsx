@@ -383,8 +383,16 @@ test("a Branch path's Condition tests whether the message of a send Step before 
     type: 'email',
     subject: 'Welcome',
     body: '<p></p>',
+    integrationId: null,
+    doc: null,
   }
-  const sms: AutomationStep = { id: stepId(30), type: 'sms', text: 'Hi', linkTracking: true }
+  const sms: AutomationStep = {
+    id: stepId(30),
+    type: 'sms',
+    text: 'Hi',
+    linkTracking: true,
+    integrationId: null,
+  }
   const branch: AutomationStep = {
     id: stepId(20),
     type: 'branch',
@@ -411,7 +419,7 @@ test("a Branch path's Condition tests whether the message of a send Step before 
 
   await expect.poll(saved).toEqual([
     [
-      expect.objectContaining({ id: stepId(10), type: 'email' }),
+      expect.objectContaining({ id: stepId(10), type: 'email', integrationId: null, doc: null }),
       {
         ...branch,
         paths: [
@@ -429,7 +437,7 @@ test("a Branch path's Condition tests whether the message of a send Step before 
         ],
         unknown: { id: anyId, steps: [] },
       },
-      expect.objectContaining({ id: stepId(30), type: 'sms' }),
+      expect.objectContaining({ id: stepId(30), type: 'sms', integrationId: null }),
     ],
   ])
 })

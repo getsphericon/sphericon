@@ -72,7 +72,7 @@ func TestExternalDateTriggerRefusesWhatItDoesNotTakeByItsPath(t *testing.T) {
 		value any
 	}{
 		{"an Entry policy", "entryPolicy", "again"},
-		{"a cooldown", "cooldown", 7200},
+		{"a cooldown", "cooldownHours", 2},
 		{"an Enrollment key", "enrollmentKey", "order_id"},
 		{"an offset beyond a year", "offsetDays", 366},
 		{"a local time not in HH:MM", "localTime", "9:00"},
