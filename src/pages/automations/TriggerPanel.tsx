@@ -70,8 +70,8 @@ export function TriggerPanel({
           <TriggerControl value={trigger.action} onChange={(action) => onEdit({ action })} />
           <TriggerFilterControl
             action={trigger.action}
-            text={trigger.filterText}
-            onChange={(filterText) => onEdit({ filterText })}
+            value={trigger.filter}
+            onChange={(filter) => onEdit({ filter })}
           />
           <EntryPolicyControl
             value={trigger.entryPolicy}

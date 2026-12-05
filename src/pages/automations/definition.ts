@@ -1,8 +1,7 @@
 import { omit } from 'es-toolkit'
 import type * as z from 'zod'
 
-import { emptyGroup, testsNothing, zConditionDraft } from '../../components/conditions/condition.ts'
-import type { AnyCondition, ConditionDraft } from '../../components/conditions/condition.ts'
+import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
 import type {
   AutomationHttpHeader,
   AutomationPath,
@@ -18,7 +17,6 @@ import type {
   DateRecurrence,
   EditorDocument,
   EntryPolicy,
-  EventFilterInput,
   EventMatcher,
   EventMatcherInput,
   MessageEngagement,
@@ -39,7 +37,6 @@ import {
   zWaitForEventConditionInput,
   zWaitUntilTimeOfDayInput,
 } from '../../generated/site/zod.gen.ts'
-import { jsonText } from '../../utils/jsonText.ts'
 
 // The editor's model is the version's Step tree (ADR 0122): the Trigger with its exit and goal
 // events, and the root path of Steps, each Step with the id it keeps across versions. The canvas
@@ -207,10 +204,14 @@ export type FlowStep = EditedStep | ForkStep | EndStep | KeptStep
 // The kinds a person puts on the canvas.
 export type InsertedKind = EditedKind | ForkStep['kind'] | EndStep['kind']
 
+// An Event filter as a panel holds it (ADR 0133): the builder's draft (the empty group for none,
+// complete or still being typed), typed as the contract's input, whose type stops at its entries as
+// a Condition's does (BranchConditionDraft).
+export type EventFilterDraft = z.input<typeof zEventFilterInput>
+
 // An Event matcher as a panel holds it (ADR 0133): an exit or goal event of the Trigger node, or one a
-// Wait for event awaits. Its action, and its filter's text as the builder leaves it (filterText: ''
-// for none, complete or still being typed).
-export type EndingDraft = Pick<EventMatcherInput, 'action'> & { filterText: string }
+// Wait for event awaits. Its action, and its filter as the builder leaves it.
+export type EndingDraft = Pick<EventMatcherInput, 'action'> & { filter: EventFilterDraft }
 
 // The Trigger as its panel edits it, by kind: an Event matcher that enrolls a Contact (ADR 0133),
 // with its Entry policy and cooldown in hours (ADR 0127, null while blank, the server's default)
@@ -220,7 +221,7 @@ export type EndingDraft = Pick<EventMatcherInput, 'action'> & { filterText: stri
 export interface TriggerDraft {
   kind: AutomationTriggerInput['kind']
   action: string
-  filterText: string
+  filter: EventFilterDraft
   entryPolicy: EntryPolicy
   cooldownHours: number | null
   enrollmentKey: string
@@ -332,7 +333,7 @@ export function newAwaitedDrafts(): Pick<
   'matchers' | 'condition' | 'messageStep' | 'engagement'
 > {
   return {
-    matchers: [{ action: '', filterText: '' }],
+    matchers: [{ action: '', filter: emptyGroup }],
     condition: emptyGroup,
     messageStep: '',
     engagement: 'opened',
@@ -433,7 +434,7 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
     return {
       kind: 'date',
       action: '',
-      filterText: '',
+      filter: emptyGroup,
       entryPolicy: 'once',
       cooldownHours: null,
       enrollmentKey: '',
@@ -444,7 +445,7 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
   return {
     kind: 'event',
     action: trigger.action,
-    filterText: trigger.filter ? filterText(trigger.filter) : '',
+    filter: trigger.filter ?? emptyGroup,
     entryPolicy: trigger.entryPolicy,
     cooldownHours: trigger.cooldownHours,
     enrollmentKey: trigger.enrollmentKey,
@@ -547,29 +548,7 @@ export function holdsKept(flow: Flow): boolean {
 
 // endingDraft is the draft of a stored exit or goal event.
 function endingDraft(matcher: EventMatcher): EndingDraft {
-  return { action: matcher.action, filterText: matcher.filter ? filterText(matcher.filter) : '' }
-}
-
-// filterText is the text of a filter as the builder edits it (complete or not): '' for an empty
-// group, which tests nothing and is no filter, else its JSON.
-export function filterText(filter: AnyCondition | ConditionDraft): string {
-  return filter.entries.length === 0 && filter.not !== true ? '' : JSON.stringify(filter)
-}
-
-// draftOf is the Condition a text holds as the builder handed it out (filterText's reverse),
-// complete or still being typed: the builder shows it, and '' is the empty group.
-export function draftOf(text: string): ConditionDraft {
-  const parsed = jsonText.pipe(zConditionDraft).safeParse(text)
-  return parsed.success ? parsed.data : emptyGroup
-}
-
-// The filter a text holds when it is complete: none for '' and for a filter still being typed.
-export function filterOf(text: string): EventFilterInput | undefined {
-  if (text === '') {
-    return undefined
-  }
-  const parsed = jsonText.pipe(zEventFilterInput).safeParse(text)
-  return parsed.success ? parsed.data : undefined
+  return { action: matcher.action, filter: matcher.filter ?? emptyGroup }
 }
 
 // entryPolicyOf reads an Entry policy off a picker's value: `once` for anything that is none.
@@ -578,26 +557,18 @@ export function entryPolicyOf(value: unknown): EntryPolicy {
   return parsed.success ? parsed.data : 'once'
 }
 
-// withoutHalfTypedFilter is the draft with a filter still being typed dropped: the builder loads
-// only a complete filter, so the panel drops the rest too when it opens again.
-export function withoutHalfTypedFilter(draft: EndingDraft): EndingDraft {
-  return draft.filterText !== '' && filterOf(draft.filterText) === undefined
-    ? { ...draft, filterText: '' }
-    : draft
-}
-
-// matcherOf reads an Event matcher off its action, as typed (the server trims it), and its filter's
-// text: when the text holds a complete filter, that filter. incomplete says the text holds a filter
-// still being typed (a blank key or number), which is no filter to save.
+// matcherOf reads an Event matcher off its action, as typed (the server trims it), and its filter:
+// none for a group that tests nothing, and the filter when it is complete. incomplete says the
+// filter is still being typed (a blank key or number), which is no filter to save.
 function matcherOf(
   action: string,
-  text: string,
+  filter: EventFilterDraft,
 ): { matcher: EventMatcherInput; incomplete: boolean } {
   const matcher: EventMatcherInput = { action }
-  if (text === '') {
+  if (testsNothing(filter)) {
     return { matcher, incomplete: false }
   }
-  const parsed = jsonText.pipe(zEventFilterInput).safeParse(text)
+  const parsed = zEventFilterInput.safeParse(filter)
   if (!parsed.success) {
     return { matcher, incomplete: true }
   }
@@ -609,9 +580,7 @@ function matcherOf(
 function endingRead(
   draft: EndingDraft | null,
 ): { matcher: EventMatcherInput; incomplete: boolean }[] {
-  return draft === null || draft.action.trim() === ''
-    ? []
-    : [matcherOf(draft.action, draft.filterText)]
+  return draft === null || draft.action.trim() === '' ? [] : [matcherOf(draft.action, draft.filter)]
 }
 
 // triggerOf reads the Trigger off its draft. An Event Trigger is its matcher (matcherOf), its
@@ -626,7 +595,7 @@ function triggerOf(draft: TriggerDraft): {
     const date = dateOccurrenceOf(draft.date)
     return { trigger: date === null ? null : { kind: 'date', ...date }, incomplete: false }
   }
-  const { matcher, incomplete } = matcherOf(draft.action, draft.filterText)
+  const { matcher, incomplete } = matcherOf(draft.action, draft.filter)
   const trigger: AutomationTriggerInput = {
     kind: 'event',
     ...matcher,

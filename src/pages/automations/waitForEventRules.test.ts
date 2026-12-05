@@ -12,7 +12,7 @@ const PURCHASE: WaitForEventDraft = {
   name: 'purchase',
   timeoutSeconds: 86_400,
   form: 'event',
-  matchers: [{ action: 'order.created', filterText: '' }],
+  matchers: [{ action: 'order.created', filter: emptyGroup }],
   condition: emptyGroup,
   messageStep: '',
   engagement: 'opened',
@@ -67,7 +67,7 @@ test('a wait for an Event names one', async () => {
   const schema = await schemaOf()
 
   expect(
-    refusals(schema.safeParse({ ...PURCHASE, matchers: [{ action: '', filterText: '' }] })),
+    refusals(schema.safeParse({ ...PURCHASE, matchers: [{ action: '', filter: emptyGroup }] })),
   ).toEqual([{ path: ['matchers'], message: 'Name an event to wait for' }])
 })
 
