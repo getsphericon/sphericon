@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { emptyGroup } from '../../components/conditions/condition.ts'
 import type {
   AutomationStep,
   AutomationVersion,
@@ -7,15 +8,8 @@ import type {
   EventFilterInput,
 } from '../../generated/site/types.gen.ts'
 import { stepId, testId } from '../../test/payloads.ts'
-import {
-  definitionOf,
-  flowOf,
-  holdsKept,
-  pathInputOf,
-  stepsBefore,
-  withoutHalfTypedFilter,
-} from './definition.ts'
-import type { Flow, FlowStep, TriggerDraft } from './definition.ts'
+import { definitionOf, flowOf, holdsKept, pathInputOf, stepsBefore } from './definition.ts'
+import type { EventFilterDraft, Flow, FlowStep, TriggerDraft } from './definition.ts'
 import { automationSnapshot } from './submission.ts'
 
 const ROOT = stepId(1)
@@ -569,10 +563,11 @@ const CANCELLED: EventFilterInput = {
     { kind: 'property', key: 'status', test: { kind: 'text', operator: 'eq', value: 'cancelled' } },
   ],
 }
-const BLANK_KEY = JSON.stringify({
+// A filter still being typed: its property test has no key yet.
+const BLANK_KEY: EventFilterDraft = {
   ...PAID,
   entries: [{ kind: 'property', test: { kind: 'text', operator: 'eq', value: 'paid' } }],
-})
+}
 
 test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip", () => {
   const stored: AutomationVersion = {
@@ -588,7 +583,7 @@ test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip
   }
 
   expect(flowOf(stored).trigger).toMatchObject({
-    filterText: JSON.stringify(PAID),
+    filter: PAID,
     entryPolicy: 'again',
     cooldownHours: 2,
     enrollmentKey: 'order_id',
@@ -601,7 +596,7 @@ test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip
 
 test('a Trigger with no filter or a blank cooldown leaves them to the server', () => {
   const { trigger } = definitionOf(
-    triggered({ filterText: '', cooldownHours: null, enrollmentKey: '  ' }),
+    triggered({ filter: emptyGroup, cooldownHours: null, enrollmentKey: '  ' }),
   )
 
   expect(trigger).toEqual({
@@ -610,7 +605,7 @@ test('a Trigger with no filter or a blank cooldown leaves them to the server', (
 })
 
 test('a filter still being typed is flagged and left out of the saved Trigger', () => {
-  const saved = definitionOf(triggered({ filterText: BLANK_KEY }))
+  const saved = definitionOf(triggered({ filter: BLANK_KEY }))
 
   expect(saved.filterIncomplete).toBe(true)
   expect(saved.trigger).toEqual({
@@ -633,10 +628,10 @@ test('the exit and goal events round-trip as matchers', () => {
 
   expect(flowOf(stored).trigger).toMatchObject({
     exits: [
-      { action: 'account_closed', filterText: '' },
-      { action: 'order.closed', filterText: JSON.stringify(CANCELLED) },
+      { action: 'account_closed', filter: emptyGroup },
+      { action: 'order.closed', filter: CANCELLED },
     ],
-    goal: { action: 'order.closed', filterText: JSON.stringify(PAID) },
+    goal: { action: 'order.closed', filter: PAID },
   })
   expect(definitionOf(flowOf(stored))).toMatchObject({
     exitEvents: stored.exitEvents,
@@ -647,10 +642,10 @@ test('the exit and goal events round-trip as matchers', () => {
 test('an exit with a blank action is dropped, and a goal with one is none', () => {
   const flow = triggered({
     exits: [
-      { action: ' refunded ', filterText: '' },
-      { action: '  ', filterText: '' },
+      { action: ' refunded ', filter: emptyGroup },
+      { action: '  ', filter: emptyGroup },
     ],
-    goal: { action: ' ', filterText: '' },
+    goal: { action: ' ', filter: emptyGroup },
   })
 
   expect(definitionOf(flow)).toMatchObject({
@@ -660,8 +655,8 @@ test('an exit with a blank action is dropped, and a goal with one is none', () =
 })
 
 test("an exit's or the goal's filter still being typed is flagged and left out of what is saved", () => {
-  const exitTyping = triggered({ exits: [{ action: 'order.closed', filterText: BLANK_KEY }] })
-  const goalTyping = triggered({ goal: { action: 'order.closed', filterText: BLANK_KEY } })
+  const exitTyping = triggered({ exits: [{ action: 'order.closed', filter: BLANK_KEY }] })
+  const goalTyping = triggered({ goal: { action: 'order.closed', filter: BLANK_KEY } })
 
   expect(definitionOf(exitTyping)).toMatchObject({
     filterIncomplete: true,
@@ -673,21 +668,13 @@ test("an exit's or the goal's filter still being typed is flagged and left out o
   })
 })
 
-test('a half-typed filter of an exit or goal is dropped, a complete one kept', () => {
-  const halfTyped = { action: 'order.closed', filterText: '{"kind":"group","entries":[{}' }
-  const complete = { action: 'order.closed', filterText: JSON.stringify(PAID) }
-
-  expect(withoutHalfTypedFilter(halfTyped)).toEqual({ action: 'order.closed', filterText: '' })
-  expect(withoutHalfTypedFilter(complete)).toEqual(complete)
-})
-
 // A Trigger switched to a date saves the date alone: the Event's action, its filter (complete or
 // half-typed), its Entry policy, cooldown and Enrollment key stay in the draft, unsent.
 test('a Trigger switched to a date saves no Event matcher or entry settings', () => {
   const saved = definitionOf(
     triggered({
       kind: 'date',
-      filterText: BLANK_KEY,
+      filter: BLANK_KEY,
       entryPolicy: 'again',
       cooldownHours: 2,
       enrollmentKey: 'order_id',

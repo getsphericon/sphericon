@@ -9,19 +9,18 @@ import {
   Stack,
 } from '@mantine/core'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
-import { useMount } from 'ahooks'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
-import { withoutHalfTypedFilter } from './definition.ts'
 import type { EndingDraft } from './definition.ts'
 import { EventFilterField } from './EventFilterField.tsx'
 import { TRIGGER_EVENTS } from './triggerEvents.ts'
 
-const NO_ENDING: EndingDraft = { action: '', filterText: '' }
+const NO_ENDING: EndingDraft = { action: '', filter: emptyGroup }
 
 // One exit or goal event (ADR 0133): its action, any Event action with the built-in events as
 // suggestions, and its filter on the Event's own properties, the editor the Trigger's filter uses.
@@ -68,8 +67,8 @@ function EndingEditor({
             <EventFilterField
               label={t(($) => $.automations.triggerFilterLabel)}
               action={draft.action}
-              text={draft.filterText}
-              onChange={(filterText) => onChange({ ...draft, filterText })}
+              value={draft.filter}
+              onChange={(filter) => onChange({ ...draft, filter })}
             />
           </Input.Wrapper>
         </Stack>
@@ -102,12 +101,6 @@ export function MatcherListControl({
   // Each row keeps its key while the panel is open, so removing one never hands its builder to
   // the next.
   const [keys, setKeys] = useState(() => drafts.map(() => crypto.randomUUID()))
-  useMount(() => {
-    const loaded = drafts.map((draft) => withoutHalfTypedFilter(draft))
-    if (loaded.some((draft, i) => draft !== drafts[i])) {
-      write(loaded)
-    }
-  })
 
   return (
     <Input.Wrapper label={label} description={description} error={error}>
@@ -170,11 +163,6 @@ export function GoalEventControl({
   onChange: (draft: EndingDraft | null) => void
 }) {
   const { t } = useTranslation()
-  useMount(() => {
-    if (draft !== null && withoutHalfTypedFilter(draft) !== draft) {
-      write(withoutHalfTypedFilter(draft))
-    }
-  })
 
   return (
     <Input.Wrapper

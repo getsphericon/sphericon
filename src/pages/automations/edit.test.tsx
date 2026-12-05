@@ -13,7 +13,11 @@ import {
   handleSiteTagsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
-import type { AutomationStep, SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationStep,
+  EventFilter,
+  SiteAutomationResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
 import {
   AUTOMATION_EDIT,
@@ -152,28 +156,89 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
     ])
 })
 
-test('a filter left half-typed is dropped when the Trigger is opened again, and the Save sends none', async () => {
+// A filter the panel holds as the builder leaves it: half-typed, it shows as it was left when the
+// Trigger opens again, and the Save stops on it, sending nothing, until it is complete.
+test('a filter left half-typed shows as it was left when the Trigger opens again, and the Save stops on it', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await nodeButton(screen, 'Wait').click()
   await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
   await nodeButton(screen, 'Trigger').click()
-  await expect.element(screen.getByLabelText('Event property name')).not.toBeInTheDocument()
+
+  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('paid')
+  await expect.element(screen.getByLabelText('Event property name')).toHaveValue('')
+  await save(screen)
+
+  await expect.element(screen.getByText('Filter incomplete')).toBeInTheDocument()
+  expect(bodies).toEqual([])
+})
+
+// An exit event's filter is held the same way: half-typed, it is still there when the Trigger opens
+// again.
+test("an exit event's filter left half-typed shows as it was left when the Trigger opens again", async () => {
+  const { screen } = await renderEditor(STORED)
+  await nodeButton(screen, 'Trigger').click()
+  await screen.getByRole('button', { name: 'Add exit event' }).click()
+  const exit = screen.getByRole('group', { name: 'Exit event 1' })
+  await exit.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
+  await exit.getByRole('button', { name: /Rule/ }).click()
+  await exit.getByRole('textbox', { name: 'Value' }).fill('cancelled')
+  await nodeButton(screen, 'Wait').click()
+  await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
+  await nodeButton(screen, 'Trigger').click()
+
+  await expect.element(exit.getByRole('textbox', { name: 'Value' })).toHaveValue('cancelled')
+  await expect.element(exit.getByLabelText('Event property name')).toHaveValue('')
+})
+
+// An Event filter the way the server stores it: a property test of the Event's status.
+function statusIs(value: string): EventFilter {
+  return {
+    kind: 'group',
+    combinator: 'and',
+    entries: [{ kind: 'property', key: 'status', test: { kind: 'text', operator: 'eq', value } }],
+  }
+}
+
+test('the stored filters of the Trigger and of an exit event show in their builders, and a Save sends them as they were', async () => {
+  const automation = draftAutomation([{ id: stepId(11), type: 'wait', seconds: 60 }], {
+    trigger: {
+      kind: 'event',
+      action: 'order.completed',
+      filter: statusIs('paid'),
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
+  })
+  const withExit: SiteAutomationResource = {
+    ...automation,
+    draft: automation.draft && {
+      ...automation.draft,
+      exitEvents: [{ action: 'order.closed', filter: statusIs('cancelled') }],
+    },
+  }
+  const { screen, bodies } = await renderEditor(withExit)
+  await nodeButton(screen, 'Trigger').click()
+
+  await expect.element(screen.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('paid')
+  await expect
+    .element(
+      screen.getByRole('group', { name: 'Exit event 1' }).getByRole('textbox', { name: 'Value' }),
+    )
+    .toHaveValue('cancelled')
+  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Renamed')
   await save(screen)
 
   await expect
     .poll(() => bodies)
-    .toEqual([
-      expect.objectContaining({
-        trigger: {
-          kind: 'event',
-          action: 'email.clicked',
-          entryPolicy: 'once',
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-      }),
+    .toMatchObject([
+      {
+        trigger: { kind: 'event', action: 'order.completed', filter: statusIs('paid') },
+        exitEvents: [{ action: 'order.closed', filter: statusIs('cancelled') }],
+      },
     ])
 })
 

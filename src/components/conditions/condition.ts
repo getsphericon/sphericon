@@ -221,7 +221,7 @@ const presetBounds = new Map<string, Pick<EventLeaf, 'operator' | 'times'>>([
 ])
 
 // A Condition as the builder hands it out, complete or still being typed.
-export const zConditionDraft = z.custom<ConditionDraft>(
+const zConditionDraft = z.custom<ConditionDraft>(
   (value) => typeof value === 'object' && value !== null && 'entries' in value,
 )
 
