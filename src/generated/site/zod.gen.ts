@@ -4461,7 +4461,7 @@ export const zApplyTagStep = z.object({
 export const zApplyTagStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['apply_tag']),
-  tag: z.string()
+  tag: z.string().min(1)
 });
 
 /**
@@ -4583,7 +4583,7 @@ export const zRemoveTagStep = z.object({
 export const zRemoveTagStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['remove_tag']),
-  tag: z.string()
+  tag: z.string().min(1)
 });
 
 /**
@@ -7089,7 +7089,7 @@ export const zWaitStep = z.object({
 export const zWaitStepInput = z.strictObject({
   id: zStepId.exactOptional(),
   type: z.enum(['wait']),
-  seconds: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+  seconds: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**

@@ -221,7 +221,8 @@ model WaitStepInput {
 
   type: "wait";
 
-  /** Delay before the next Step, in seconds; a negative one is refused */
+  /** Delay before the next Step, in seconds */
+  @minValue(0)
   seconds: int32;
 }
 
@@ -322,7 +323,8 @@ model ApplyTagStepInput {
 
   type: "apply_tag";
 
-  /** The Tag's name; a blank one is refused */
+  /** The Tag's name, trimmed: a name blank once trimmed is refused */
+  @minLength(1)
   tag: string;
 }
 
@@ -344,7 +346,8 @@ model RemoveTagStepInput {
 
   type: "remove_tag";
 
-  /** The Tag's name; a blank one is refused */
+  /** The Tag's name, trimmed: a name blank once trimmed is refused */
+  @minLength(1)
   tag: string;
 }
 

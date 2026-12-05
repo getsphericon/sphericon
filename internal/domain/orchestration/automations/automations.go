@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/samber/lo"
 
@@ -229,15 +230,15 @@ func validateStep(st *automationstep.Step, linkLength int) error {
 			return err
 		}
 	case automationstep.Wait:
-		if s.Seconds < 0 {
-			return refuse(st, "a wait cannot be negative")
+		if s.Seconds < bounds.WaitSecondsMin {
+			return refuse(st, fmt.Sprintf("a wait lasts at least %d seconds", bounds.WaitSecondsMin))
 		}
 	case automationstep.WaitUntil:
 		if err := checkUntil(s.Until); err != nil {
 			return refusePart(st, fieldname.Until, err)
 		}
 	case automationstep.Tagging:
-		if strings.TrimSpace(s.TagName()) == "" {
+		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < bounds.TagStepTagMinLength {
 			return refuse(st, "a tag step needs a tag name")
 		}
 	case automationstep.End:

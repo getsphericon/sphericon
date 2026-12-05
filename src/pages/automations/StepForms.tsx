@@ -21,8 +21,12 @@ import { TelegramContentEditor } from '../../components/telegram/TelegramContent
 import { shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
-import { zHttpStepInput, zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
-import { maxItemsOf } from '../../utils/bounds.ts'
+import {
+  zHttpStepInput,
+  zWaitStepInput,
+  zWaitUntilMomentInput,
+} from '../../generated/site/zod.gen.ts'
+import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
@@ -277,6 +281,9 @@ export function HttpForm({
   )
 }
 
+// The range of a Wait's delay, as the contract bounds it.
+const WAIT_SECONDS = boundsOf(zWaitStepInput.shape.seconds)
+
 function WaitForm({ step, onEdit, validatorRef, checked }: StepFormProps<'wait'>) {
   const { t } = useTranslation()
   const form = useAppForm({
@@ -291,7 +298,7 @@ function WaitForm({ step, onEdit, validatorRef, checked }: StepFormProps<'wait'>
       {(field) => (
         <field.NumberField
           label={t(($) => $.automations.waitSecondsLabel)}
-          min={1}
+          min={WAIT_SECONDS.min}
           allowDecimal={false}
           allowNegative={false}
         />
@@ -309,7 +316,7 @@ function TagForm({
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: step.draft,
-    validators: { onChange: stepSchemas.apply_tag },
+    validators: { onChange: stepSchemas[step.kind] },
     listeners: panelListeners((draft: typeof step.draft) => onEdit({ ...step, draft }), checked),
   })
   useValidator(form, validatorRef)

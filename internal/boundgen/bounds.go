@@ -386,6 +386,15 @@ var Bounds = []Bound{
 		Spec: site, Schema: "WaitForEventStepInput", Property: "timeoutSeconds", Owners: []string{automationVersion},
 	},
 	{
+		Name: "WaitSeconds", Doc: "is the delay of a Wait step, in seconds before the next Step.",
+		Spec: site, Schema: "WaitStepInput", Property: "seconds", Owners: []string{automationVersion},
+	},
+	{
+		Name: "TagStepTag", Doc: "is the name of the Tag a tag step applies or removes, trimmed.",
+		Spec: site, Schema: "ApplyTagStepInput", Property: "tag", Owners: []string{automationVersion},
+	},
+	{Name: "TagStepTag", Spec: site, Schema: "RemoveTagStepInput", Property: "tag"},
+	{
 		Name: "AwaitedMatchers", Doc: "are the Event matchers a Wait for event waits for (ADR 0124, ADR 0180).",
 		Spec: site, Schema: "AwaitedEventInput", Property: "matchers", Owners: []string{automationVersion},
 	},

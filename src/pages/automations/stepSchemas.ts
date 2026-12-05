@@ -1,6 +1,13 @@
 import * as z from 'zod'
 
-import { zAutomationHttpHeader, zSigningSecret, zStepName } from '../../generated/site/zod.gen.ts'
+import {
+  zApplyTagStepInput,
+  zAutomationHttpHeader,
+  zRemoveTagStepInput,
+  zSigningSecret,
+  zStepName,
+  zWaitStepInput,
+} from '../../generated/site/zod.gen.ts'
 import { i18n } from '../../i18n.ts'
 import type { EditedKind, StepDrafts } from './definition.ts'
 
@@ -35,9 +42,12 @@ export const stepSchemas = {
         context.addIssue({ code: 'custom', path: ['url'], input: '' })
       }
     }),
-  wait: z.object({ seconds: z.union([z.null(), z.number()]).pipe(z.int().min(1)) }),
-  apply_tag: z.object({ tag: z.string().trim().min(1) }),
-  remove_tag: z.object({ tag: z.string().trim().min(1) }),
+  // A Wait's and a tag Step's rules are the contract's fields as generated; the Wait's blank input
+  // is null (a NumberInput's blank, ADR 0206), which the field refuses as missing. A tag blank once
+  // trimmed is the server's to refuse (ADR 0206): its refusal lands on the node.
+  wait: z.object({ seconds: z.union([z.null(), z.number()]).pipe(zWaitStepInput.shape.seconds) }),
+  apply_tag: zApplyTagStepInput.pick({ tag: true }),
+  remove_tag: zRemoveTagStepInput.pick({ tag: true }),
 } satisfies { [K in EditedKind]?: z.ZodType<unknown, StepDrafts[K]> }
 
 // The kinds of Step whose panel has rules of its own here.

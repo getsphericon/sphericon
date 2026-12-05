@@ -495,7 +495,7 @@ type ApplyTagStepInput struct {
 	// The Step's id; omitted, the Step is given one.
 	ID   OptStepId             `json:"id"`
 	Type ApplyTagStepInputType `json:"type"`
-	// The Tag's name; a blank one is refused.
+	// The Tag's name, trimmed: a name blank once trimmed is refused.
 	Tag string `json:"tag"`
 }
 
@@ -30484,7 +30484,7 @@ type RemoveTagStepInput struct {
 	// The Step's id; omitted, the Step is given one.
 	ID   OptStepId              `json:"id"`
 	Type RemoveTagStepInputType `json:"type"`
-	// The Tag's name; a blank one is refused.
+	// The Tag's name, trimmed: a name blank once trimmed is refused.
 	Tag string `json:"tag"`
 }
 
@@ -42870,7 +42870,7 @@ type WaitStepInput struct {
 	// The Step's id; omitted, the Step is given one.
 	ID   OptStepId         `json:"id"`
 	Type WaitStepInputType `json:"type"`
-	// Delay before the next Step, in seconds; a negative one is refused.
+	// Delay before the next Step, in seconds.
 	Seconds int32 `json:"seconds"`
 }
 

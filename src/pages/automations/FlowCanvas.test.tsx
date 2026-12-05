@@ -1,16 +1,22 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAutomationReportsGet } from '../../generated/site/msw.gen.ts'
+import {
+  handleSiteAutomationReportsGet,
+  handleSiteAutomationsUpdate,
+} from '../../generated/site/msw.gen.ts'
 import type { AutomationReport, AutomationStep } from '../../generated/site/types.gen.ts'
 import {
   draftAutomation,
   eventTrigger,
   nodeButton,
+  panelOf,
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { NO_AUTOMATION_REPORT, NO_REVENUE_PER_RECIPIENT, stepId } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
+import { worker } from '../../test/worker.ts'
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
@@ -85,6 +91,54 @@ test("a Step's field is checked when it loses focus, and the Save stops on it", 
   // The Save sends nothing, and the Step's node says what is wrong beside its field.
   await expect.element(screen.getByText('Tag is required')).toBeVisible()
   expect(saved()).toEqual([])
+})
+
+// The contract bounds a wait below at zero seconds: no wait at all is a wait the server takes.
+test('a wait of zero seconds is saved', async () => {
+  const { screen, saved } = await editing([WAIT])
+
+  await nodeButton(screen, 'Wait').click()
+  await screen.getByRole('textbox', { name: 'Wait (seconds)' }).fill('0')
+  await save(screen)
+
+  await expect.poll(saved).toEqual([[{ ...WAIT, seconds: 0 }]])
+})
+
+test('a wait left blank stops the Save, its node saying so', async () => {
+  const { screen, saved } = await editing([WAIT])
+
+  await nodeButton(screen, 'Wait').click()
+  await screen.getByRole('textbox', { name: 'Wait (seconds)' }).clear()
+  await save(screen)
+
+  await expect.element(nodeButton(screen, 'Wait', 'is required')).toBeVisible()
+  expect(saved()).toEqual([])
+})
+
+// The server trims a tag (ADR 0206): a tag of spaces is sent as typed, and its refusal shows on the
+// Step's node and in its panel.
+test("a tag of spaces is sent as typed, and the server's refusal shows on its node", async () => {
+  const refusal = 'a tag step needs a tag name'
+  const sent: unknown[] = []
+  const { screen } = await editing([TAG])
+  worker.use(
+    handleSiteAutomationsUpdate(async ({ request }) => {
+      sent.push(await request.json())
+      return problem(422, {
+        title: 'Unprocessable Entity',
+        detail: 'The request is not valid.',
+        errors: { 'steps.steps[0]': [refusal] },
+      })
+    }),
+  )
+
+  await nodeButton(screen, 'Apply tag').click()
+  await screen.getByRole('textbox', { name: 'Tag' }).fill('   ')
+  await save(screen)
+
+  await expect.element(nodeButton(screen, 'Apply tag', refusal)).toBeVisible()
+  await expect.element(panelOf(screen, 'Apply tag').getByText(refusal)).toBeVisible()
+  expect(sent).toMatchObject([{ steps: { steps: [{ ...TAG, tag: '   ' }] } }])
 })
 
 test('an HTTP step and an email step inserted on the canvas are edited in their panels and saved', async () => {

@@ -105,7 +105,8 @@ func TestExternalAutomationsCreateUpdateDelete(t *testing.T) {
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Revision: externalapi.Revision(env.AutomationRevision(ctx, t, int64(a.ID))),
 		Steps: testhelper.ExternalPathEdit(externalapi.WaitStepInput{Seconds: -1}),
 	}, externalapi.AutomationsUpdateParams{ID: a.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	// A negative wait is out of the contract's bound, refused as the body is read.
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{ID: a.ID})
 	require.NoError(t, err, "a never-published automation is archived")
