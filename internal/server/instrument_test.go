@@ -44,5 +44,8 @@ func TestTheEdgeMeasuresARefusalUnderTheInstancesAddressAndSkipsTheProbes(t *tes
 	})
 	assert.InDelta(t, 1, refused, 0)
 	assert.NotContains(t, string(scrape), "tenant.example")
-	assert.NotContains(t, string(scrape), "8443")
+	// The port is read from the label: a duration in the body may hold the same digits.
+	ports := scrape.LabelValues(t, "server_port")
+	require.NotEmpty(t, ports)
+	assert.NotContains(t, ports, "8443")
 }
