@@ -30,7 +30,7 @@ export function ReviewBlock({
       <Section
         title={t(($) => $.review.authors)}
         items={authors.map((author, index) => (
-          // The ids of a deleted User or a revoked token are gone: the list is the server's order.
+          // oxlint-disable-next-line react/no-array-index-key -- the ids of a deleted User or a revoked token are gone; the list is the server's order
           <List.Item key={`${author.kind}-${index}`}>
             <AuthorLine author={author} />
           </List.Item>
@@ -49,7 +49,7 @@ export function ReviewBlock({
       <Section
         title={t(($) => $.review.hosts)}
         items={hosts.map((host, index) => (
-          // A per-recipient URL may be listed twice: the list is the server's order.
+          // oxlint-disable-next-line react/no-array-index-key -- a per-recipient URL may be listed twice; the list is the server's order
           <List.Item key={`${host.host ?? host.url}-${index}`}>
             <HostLine host={host} />
           </List.Item>

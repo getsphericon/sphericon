@@ -1,5 +1,4 @@
-import { Button, Group, Stack, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Button, Group, Stack } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -8,30 +7,43 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { UserMenu } from '../../components/UserMenu.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteWorkspacesCreateMutation,
   siteWorkspacesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteCreateWorkspaceInput } from '../../generated/site/types.gen.ts'
+import { zSiteCreateWorkspaceInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 
 // CreateWorkspacePage is the one create flow: reached from the workspace switcher, and the
-// page a User with no Workspace lands on. A name is all it asks (ADR 0043).
+// page a User with no Workspace lands on. A name is all it asks (ADR 0043), sent as typed: the
+// server trims it (ADR 0206).
 export function CreateWorkspacePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const workspaces = useQuery(siteWorkspacesListOptions())
   const hasWorkspaces = (workspaces.data?.length ?? 0) > 0
-  const form = useForm({ initialValues: { name: '' } })
-
+  const form = useAppForm({
+    defaultValues: { name: '' },
+    validators: { onChange: zSiteCreateWorkspaceInput },
+    onSubmit: ({ value }) => save(value),
+  })
   const createMutation = useResourceMutation({
     mutation: siteWorkspacesCreateMutation(),
     errorTitle: t(($) => $.createWorkspace.errorTitle),
-    forbiddenMessage: t(($) => $.createWorkspace.verifyFirst),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: async (created) =>
       navigate({ to: overviewRoute.to, params: { workspaceId: created.id } }),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SiteCreateWorkspaceInput) {
+    createMutation.mutate({ body })
+  }
 
   return (
     <CenteredLayout maw={420}>
@@ -39,19 +51,18 @@ export function CreateWorkspacePage() {
         <UserMenu />
       </Group>
       <PageHeader title={t(($) => $.createWorkspace.title)} />
-      <form
-        onSubmit={form.onSubmit((values) =>
-          createMutation.mutate({ body: { name: values.name.trim() } }),
-        )}
-      >
+      <SaveForm form={form} pending={createMutation.isPending}>
         <Stack>
-          <TextInput
-            label={t(($) => $.createWorkspace.nameLabel)}
-            description={t(($) => $.createWorkspace.nameDescription)}
-            required
-            data-autofocus
-            {...form.getInputProps('name')}
-          />
+          <form.AppField name="name">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.createWorkspace.nameLabel)}
+                description={t(($) => $.createWorkspace.nameDescription)}
+                withAsterisk
+                data-autofocus
+              />
+            )}
+          </form.AppField>
           <Group justify="flex-end">
             {hasWorkspaces ? (
               <ButtonLink variant="default" to={indexRoute.to}>
@@ -63,7 +74,7 @@ export function CreateWorkspacePage() {
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
     </CenteredLayout>
   )
 }

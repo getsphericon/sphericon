@@ -13,10 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setLinkIdentity(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteWorkspaceResource, error) {
+func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetLinkIdentity(t.Context(),
-		&siteapi.SiteSetLinkIdentityInput{Revision: acmeRevision(t, env), LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
+		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
 		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -44,7 +44,7 @@ func TestLinkIdentityTokensAreOffUntilTurnedOn(t *testing.T) {
 func TestAnOwnerTurnsOnLinkIdentityTokensForTheWorkspacesSites(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	set, err := setLinkIdentity(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), true, " Shop.Example.COM. ", "example.com", "shop.example.com")
+	set, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true, " Shop.Example.COM. ", "example.com", "shop.example.com")
 
 	require.NoError(t, err)
 	assert.True(t, set.LinkIdentityEnabled)
@@ -59,10 +59,10 @@ func TestAnOwnerTurnsOnLinkIdentityTokensForTheWorkspacesSites(t *testing.T) {
 func TestTurningLinkIdentityTokensOffKeepsTheSites(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := setLinkIdentity(t, env, owner, true, "example.com")
+	_, err := setLinkIdentity(t, owner, true, "example.com")
 	require.NoError(t, err)
 
-	set, err := setLinkIdentity(t, env, owner, false, "example.com")
+	set, err := setLinkIdentity(t, owner, false, "example.com")
 
 	require.NoError(t, err)
 	assert.False(t, set.LinkIdentityEnabled)
@@ -73,7 +73,7 @@ func TestTurningLinkIdentityTokensOffKeepsTheSites(t *testing.T) {
 func TestLinkIdentityTokensCannotBeOnWithoutASite(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := setLinkIdentity(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), true)
+	_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true)
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
@@ -84,7 +84,7 @@ func TestALinkIdentityHostMustBeADomainName(t *testing.T) {
 
 	for _, host := range []string{"localhost", "203.0.113.7", "https://example.com/"} {
 		t.Run(host, func(t *testing.T) {
-			_, err := setLinkIdentity(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), true, host)
+			_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true, host)
 
 			testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 		})
@@ -95,7 +95,7 @@ func TestALinkIdentityHostMustBeADomainName(t *testing.T) {
 func TestAMemberCannotSetLinkIdentityTokens(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := setLinkIdentity(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), true, "example.com")
+	_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.MemberMaryEmail), true, "example.com")
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

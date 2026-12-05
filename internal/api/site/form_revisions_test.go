@@ -18,50 +18,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Two renames of a Custom field made on one revision: the second is a 409 revision_changed, and the
-// field keeps the first's name (ADR 0119).
-func TestSiteCustomFieldUpdateOnAStaleRevisionIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	field := fieldByKey(t, c, fixtures.AcmeID, "plan")
-
-	first, err := updateField(c, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("First")})
-	require.NoError(t, err)
-	_, err = updateField(c, fixtures.AcmeID, field.ID, &siteapi.UpdateCustomFieldInput{Revision: field.Revision, Name: siteapi.NewOptName("Second")})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
-	stored := env.DB.CustomField.GetX(t.Context(), int64(field.ID))
-	assert.Equal(t, "First", stored.Name)
-	assert.EqualValues(t, first.Revision, stored.Revision)
-}
-
-// Two saves of a Webhook made on one revision: the second is a 409 revision_changed, and the endpoint
-// keeps the first's URL.
-func TestSiteWebhookUpdateOnAStaleRevisionIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWebhooksUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.WebhookCodebasicsID)}
-	read, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
-	require.NoError(t, err)
-
-	first, err := c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: read.Revision, URL: siteapi.NewOptString("https://hooks.example.com/first")}, params)
-	require.NoError(t, err)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: read.Revision, URL: siteapi.NewOptString("https://hooks.example.com/second")}, params)
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
-	stored := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
-	assert.Equal(t, "https://hooks.example.com/first", stored.URL)
-	assert.EqualValues(t, first.Revision, stored.Revision)
-}
-
 // A delivery that fails while the Webhook's editor is open writes its failure beside the endpoint
 // (ADR 0168): the endpoint's row is left as it was, the Webhook shows the failure, and the save goes
-// through. One that turns the endpoint off changes what the editor sends (enabled): the save, which
-// would turn it back on, is refused, and the endpoint stays off.
-func TestSiteWebhookSaveSurvivesAFailureRecordButNotATurnOff(t *testing.T) {
+// through. One that turns the endpoint off changes what the editor sends (enabled): the save, made on
+// the revision read before and not compared (ADR 0205), is written and turns it back on.
+func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -78,46 +39,23 @@ func TestSiteWebhookSaveSurvivesAFailureRecordButNotATurnOff(t *testing.T) {
 	assert.Equal(t, read.Revision, failed.Revision)
 	afterFailure := env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
 	assert.Equal(t, before.UpdatedAt, afterFailure.UpdatedAt, "the failure leaves the endpoint's row")
-	saved, err := c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: read.Revision, URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
-	require.NoError(t, err, "a failure record leaves the revision")
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
+	require.NoError(t, err)
 
 	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
 		SetDisabledAt(time.Now()).SetDisabledReason(webhookendpoint.DisabledReasonPersistentFailure).ExecX(ctx)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: saved.Revision, Enabled: siteapi.NewOptBool(true)}, params)
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), Enabled: siteapi.NewOptBool(true)}, params)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
-	assert.NotNil(t, env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID).DisabledAt, "the endpoint stays off")
-}
-
-// Two saves of the Brand kit made on one revision: the second is a 409 revision_changed, and the kit
-// keeps the first's values (ADR 0119).
-func TestSiteBrandKitSaveOnAStaleRevisionIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	ctx := t.Context()
-	read := getBrandKit(t, c, fixtures.InitechID)
-	first, second := brandKitInput(), brandKitInput()
-	first.Revision, first.AccentColor = read.Revision, "#111111"
-	second.Revision, second.AccentColor = read.Revision, "#222222"
-
-	saved, err := c.SiteBrandKitSave(ctx, first, siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.InitechID})
 	require.NoError(t, err)
-	_, err = c.SiteBrandKitSave(ctx, second, siteapi.SiteBrandKitSaveParams{WorkspaceId: fixtures.InitechID})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
-	stored := env.DB.BrandKit.GetX(ctx, fixtures.BrandKitInitechID)
-	assert.Equal(t, "#111111", stored.AccentColor)
-	assert.EqualValues(t, saved.Revision, stored.Revision)
+	assert.Nil(t, env.DB.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID).DisabledAt, "the save turned the endpoint back on")
 }
 
-// Two renames of an Integration made on one revision: the second is a 409 revision_changed, and the
-// Integration keeps the first's name (ADR 0119). The quota read every credentials save schedules
-// writes the provider's reading beside the Integration (ADR 0168): run between the load and a save,
-// it leaves the Integration's row as it was, so it does not refuse that save, and the Integration
-// still shows the limit it read.
-func TestSiteIntegrationUpdateOnAStaleRevisionIsRefusedButNotOverAQuotaRead(t *testing.T) {
+// Two renames of an Integration made on one revision: the revision is not compared, so the second
+// is written over the first (ADR 0205). The quota read every credentials save schedules writes the
+// provider's reading beside the Integration (ADR 0168): run between the load and a save, it leaves
+// the Integration's row and its revision as they were, and the Integration still shows the limit it
+// read.
+func TestSiteIntegrationRenamesOnOneRevisionAreWrittenOverAQuotaRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -136,20 +74,20 @@ func TestSiteIntegrationUpdateOnAStaleRevisionIsRefusedButNotOverAQuotaRead(t *t
 	assert.Equal(t, created.Revision, read.Revision)
 	afterRead := env.DB.Integration.GetX(ctx, int64(created.ID))
 	assert.Equal(t, before.UpdatedAt, afterRead.UpdatedAt, "the quota read leaves the Integration's row")
-	first, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: created.Revision, Name: siteapi.NewOptName("First")}, params)
-	require.NoError(t, err, "the quota read leaves the revision the editor loaded")
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: created.Revision, Name: siteapi.NewOptName("Second")}, params)
+	first, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("First")}, params)
+	require.NoError(t, err)
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Second")}, params)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
+	require.NoError(t, err)
 	stored := env.DB.Integration.GetX(ctx, int64(created.ID))
-	assert.Equal(t, "First", stored.Name)
-	assert.EqualValues(t, first.Revision, stored.Revision)
+	assert.Equal(t, "Second", stored.Name)
+	assert.EqualValues(t, first.Revision+1, stored.Revision)
 }
 
-// A new ingest key is a write of the Integration (its own POST, no revision named): an edit made on
-// the revision read before it is refused, so a form that kept the old revision learns of it.
-func TestSiteIntegrationRegeneratedKeyMovesTheRevision(t *testing.T) {
+// A new ingest key is a write of the Integration (its own POST, no revision named) and moves its
+// revision. An edit made on the revision read before it is not compared (ADR 0205): it is written,
+// and the new key stays, since the edit does not write the key.
+func TestSiteIntegrationRegeneratedKeyMovesTheRevisionAndOutlivesAnOlderEdit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -160,9 +98,12 @@ func TestSiteIntegrationRegeneratedKeyMovesTheRevision(t *testing.T) {
 	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision+1, regenerated.Revision)
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: read.Revision, Name: siteapi.NewOptName("Stale")},
+	key := env.DB.Integration.GetX(ctx, int64(id)).IngestKey
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Renamed")},
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
+	require.NoError(t, err)
+	stored := env.DB.Integration.GetX(ctx, int64(id))
+	assert.Equal(t, "Renamed", stored.Name)
+	assert.Equal(t, key, stored.IngestKey)
 }

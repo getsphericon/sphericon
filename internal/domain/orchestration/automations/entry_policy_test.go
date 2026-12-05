@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
@@ -248,7 +249,7 @@ func TestTheEntryPolicyDefaultsToOnceAndACooldownUnderAnHourIsRefused(t *testing
 		Entry: automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownSeconds: new(1800)},
 	})
 
-	_, draft := automations.LiveAndDraft(plain)
+	_, draft := versioneddefinition.LiveAndDraft(plain)
 	require.NotNil(t, draft)
 	assert.Equal(t, automationversion.EntryPolicyOnce, draft.EntryPolicy)
 	assert.Equal(t, 3600, draft.CooldownSeconds)
@@ -267,13 +268,13 @@ func TestAnEditOfTheEntryPolicyAloneWritesTheDraft(t *testing.T) {
 	automationID := againAutomation(t, env)
 
 	edited, err := m.Update(ctx, s, automationID, automations.UpdateInput{
-		Revision: testhelper.AutomationRevisionIn(ctx, t, s, automationID),
+		Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, automationID)),
 		Trigger:  automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: repeatTrigger}},
 		Entry:    &automations.Entry{Policy: automationversion.EntryPolicyAgain, CooldownSeconds: new(7200)},
 	})
 
 	require.NoError(t, err)
-	live, draft := automations.LiveAndDraft(edited)
+	live, draft := versioneddefinition.LiveAndDraft(edited)
 	require.NotNil(t, draft)
 	assert.Equal(t, 3600, live.CooldownSeconds)
 	assert.Equal(t, 7200, draft.CooldownSeconds)

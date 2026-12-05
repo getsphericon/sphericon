@@ -38,7 +38,13 @@ model SiteInvitationResource {
 
 /** Invite an email address to the workspace */
 model SiteCreateInvitationInput {
-  email: EmailAddress;
+  /**
+   * The address to invite, as typed. The schema checks no format: the server trims and lowercases
+   * it, and refuses it (422) unless it is a single plain address.
+   */
+  @maxLength(320)
+  email: string;
+
   role: SiteInvitableRole;
 }
 
@@ -108,10 +114,11 @@ model SiteAcceptInvitationInput {
   password?: string;
 
   /** The answers to the Sign-up items in effect, read only when the accept sets up the account
-   * (ADR 0062). Every required acceptance must be answered ticked at its current version, or the
-   * field `signupItems.<key>` is refused; an optional consent left out is not recorded. Each
+   * (ADR 0062). Every required acceptance must be answered ticked at its current version: one
+   * answered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),
+   * one not answered on `signupItems`; an optional consent left out is not recorded. Each
    * answered item is recorded as accepted or declined, and each notice in effect as shown, with
-   * the source Invitation. Absent with no items in effect. */
+   * the source Invitation. Absent or empty with no items in effect. */
   signupItems?: SiteSignupItemAnswer[];
 }
 

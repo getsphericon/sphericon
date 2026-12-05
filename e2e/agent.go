@@ -24,11 +24,7 @@ import (
 func (w *Workspace) SaveBrandKit() {
 	w.t.Helper()
 	ctx := w.t.Context()
-	// A save names the revision it was made on (ADR 0119), so the person's app read the kit first.
-	read, err := w.site.SiteBrandKitGet(ctx, siteapi.SiteBrandKitGetParams{WorkspaceId: w.workspaceID})
-	require.NoError(w.t, err, "read the Brand kit")
-	_, err = w.site.SiteBrandKitSave(ctx, &siteapi.SiteSaveBrandKitInput{
-		Revision:        read.Revision,
+	_, err := w.site.SiteBrandKitSave(ctx, &siteapi.SiteSaveBrandKitInput{
 		AccentColor:     "#0a7d5a",
 		TextColor:       "#1d1d1f",
 		BackgroundColor: "#fafafa",

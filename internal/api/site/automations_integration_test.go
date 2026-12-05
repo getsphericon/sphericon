@@ -36,10 +36,10 @@ func TestSiteAutomationStepsNameTheirIntegration(t *testing.T) {
 	require.NoError(t, err)
 	res := created
 	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID}
-	renamed, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID))), Name: siteapi.NewOptName("Renamed")}, params)
+	renamed, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")}, params)
 	require.NoError(t, err)
 	kept := renamed
-	rewritten, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(params.ID))),
+	rewritten, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(siteEmailStepVia(siteapi.OptNilEntityId{})),
 	}, params)
 	require.NoError(t, err)
@@ -69,7 +69,7 @@ func TestSiteAutomationsRefuseAStepsUnknownIntegration(t *testing.T) {
 
 	_, create := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger("signup"), Steps: steps},
 		siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
-	_, update := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(idStr(fixtures.AutomationWelcomeSeriesID)))), Steps: steps},
+	_, update := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: steps},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: idStr(fixtures.AutomationWelcomeSeriesID)})
 
 	testhelper.SiteRefusal(t, create, http.StatusUnprocessableEntity)

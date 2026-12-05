@@ -36,9 +36,8 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 	created, err := createWaitUntil(t, c, written)
 	require.NoError(t, err)
 
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: created.Revision,
-		Steps:    siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
@@ -82,9 +81,8 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	created, err := createWaitUntil(t, c, written)
 	require.NoError(t, err)
 
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: created.Revision,
-		Steps:    siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
@@ -102,5 +100,5 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	assert.Contains(t, detail, waitUntilStepID)
 	assert.Contains(t, detail, "renews_on")
 	// Placed at the Step, where the console shows it.
-	assert.Equal(t, map[string][]string{"steps.steps.0": {detail}}, map[string][]string(refused.Errors.Or(nil)))
+	assert.Equal(t, map[string][]string{"steps.steps[0]": {detail}}, map[string][]string(refused.Errors.Or(nil)))
 }

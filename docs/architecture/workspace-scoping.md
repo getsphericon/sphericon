@@ -24,12 +24,13 @@ but a Versioned definition gets `EditAt(id, revision)` (ADR 0119): an update by 
 the revision, whose miss is a typed `<N>Miss` read again in the same transaction; its `Refuse`
 gives the owner's refusal, gone, then the owner's state guards, then stale, and the owner names
 those refusals once on the edit (`Refusing`), which then returns the refusal in place of the miss.
-An edit that sets nothing writes nothing: it checks the revision alone. The scoped update
+A nil revision names none, the console's last write wins (ADR 0205), and the miss is still told
+through `Refusing`. An edit that sets nothing writes nothing: it checks the revision alone. The scoped update
 wrappers have no `SetRevision` or `AddRevision`: only `entclient.Revision` moves a revision on an
 update. A Versioned definition
 (`VersionedMixin` on the object, `VersionMixin` on its versions: the Automation and the Rule, ADR 0065)
 also gets `<N>Pointers` (`ent/template/scoped_versioned.tmpl`, `ent.VersionedStore`), the moves of its
-live and draft pointers and its status. `internal/domain/content/versioneddefinition` declares their
+live and draft pointers and its status. `internal/domain/orchestration/versioneddefinition` declares their
 activity transitions with `lifecycle`: active and inactive. Versions and deletion markers are
 guards and transition data. Edit, Revert and Publish of an already active object use stateless
 `InternalTransition`, so they run no activity exit or entry callbacks. These actions explicitly call

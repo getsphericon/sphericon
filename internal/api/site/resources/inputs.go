@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/go-faster/jx"
+
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
@@ -49,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -76,6 +79,7 @@ import (
 // goverter:useZeroValueOnPointerInconsistency
 // goverter:extend stringPatch
 // goverter:extend revisionIn
+// goverter:extend noRevision
 // goverter:extend namePatch
 // goverter:extend dateFieldIn
 // goverter:extend dateOffsetDaysIn
@@ -104,21 +108,19 @@ import (
 // goverter:extend currencyCodePtrIn
 // goverter:extend attributionWindowDaysPtrIn
 // goverter:extend controlGroupSharePtrIn
+// goverter:extend personalTokenLifetimeDaysPtrIn
 // goverter:extend nilCountryIn
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
-// goverter:extend minuteOfDayIn
 // goverter:extend integrationConfigIn
 // goverter:extend integrationConfigPatch
 // goverter:extend int32ToInt
-// goverter:extend listPtrIn
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
 // goverter:extend automationStepsIn
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
 // goverter:extend documentIn
-// goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
 // goverter:extend signupSourcePtrIn
@@ -179,8 +181,7 @@ type Inputs interface {
 	// The whole of the Workspace's sending rules (ADR 0134, ADR 0137).
 	SendingRulesReplace(source *siteapi.SiteReplaceSendingRulesInput) workspaces.ReplaceSendingRulesInput
 	FrequencyCapIn(source siteapi.FrequencyCapInput) workspaces.FrequencyCap
-	SendingWindowIn(source siteapi.SendingWindowInput) workspaces.SendingWindow
-	SendingWindowHoursIn(source siteapi.SendingWindowHoursInput) workspaces.OpenHours
+	SendingWindowIn(source siteapi.SendingWindowInput) workspaces.SendingWindowInput
 	// goverter:enum:transform value
 	FrequencyCapChannelIn(source siteapi.FrequencyCapChannel) channels.Channel
 	// goverter:enum:transform value
@@ -191,9 +192,8 @@ type Inputs interface {
 	// goverter:map Enabled On
 	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
 	// Switching the requirement on: the caller sets Required.
-	// goverter:map Revision | revisionPtrIn
 	// goverter:ignore Required
-	SecondFactorRequire(source *siteapi.RevisionInput) workspaceview.SetSecondFactorRequirementInput
+	SecondFactorRequire(source *siteapi.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput
 	// The Sign-up browser is the request's cookie, a parameter the handler assigns.
 	// goverter:ignore Browser
 	VerifyEmailLink(source *siteapi.SiteVerifyEmailInput) signup.VerifyEmailLinkInput
@@ -203,8 +203,14 @@ type Inputs interface {
 	// goverter:ignore Flow Session
 	SigninCallback(source siteapi.SiteAuthSigninCallbackParams) signup.ProviderSignInInput
 
-	TemplateCreate(source *siteapi.CreateTemplateInput) emailtemplates.CreateInput
-	TemplateUpdate(source *siteapi.UpdateTemplateInput) emailtemplates.UpdateInput
+	// A Template's body and document, as a create and an update carry them both (ADR 0206): while
+	// the document is set the server renders the body from it, so the body beside it is not read.
+	// goverter:map . Body | siteTemplateBodyIn
+	// goverter:map Doc | nilDocumentIn
+	TemplateCreate(source *siteapi.SiteCreateTemplateInput) emailtemplates.CreateInput
+	// goverter:map . Body | siteTemplateBodyPatch
+	// goverter:map Doc | nilDocumentPatch
+	TemplateUpdate(source *siteapi.SiteUpdateTemplateInput) emailtemplates.UpdateInput
 
 	// The app records SMS consent as given now: it states no time.
 	// goverter:ignore OccurredAt
@@ -254,11 +260,16 @@ type Inputs interface {
 	// goverter:map Status Statuses
 	// goverter:ignore Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
-	BroadcastSchedule(source *siteapi.ScheduleBroadcastInput) broadcasts.ScheduleInput
+	// Schedule's time is a local date and time, the moment it names in the Workspace time zone
+	// (ADR 0206).
+	// goverter:context zone
+	// goverter:map ScheduledAt | localMomentIn
+	BroadcastSchedule(source *siteapi.SiteScheduleBroadcastInput, zone *time.Location) (broadcasts.ScheduleInput, error)
+	// goverter:context zone
 	// goverter:map Condition | windowConditionIn
 	// goverter:map IntegrationId IntegrationID
-	// goverter:map ScheduledAt At
-	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
+	// goverter:map ScheduledAt At | windowMomentIn
+	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput, zone *time.Location) (broadcasts.WindowInput, error)
 	// goverter:enum:map SiteTransactionalEmailStatusSent StatusSent
 	// goverter:enum:map SiteTransactionalEmailStatusFailed StatusFailed
 	// goverter:enum:map SiteTransactionalEmailStatusPending StatusPending
@@ -289,7 +300,7 @@ type Inputs interface {
 	ContactCsvExportFollow(source siteapi.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput
 
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
-	WebhookUpdate(source *siteapi.UpdateWebhookInput) webhookendpoints.UpdateInput
+	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector
 	SendingDomainCreate(source *siteapi.CreateSendingDomainInput) sendingdomains.CreateInput
@@ -327,15 +338,15 @@ type Inputs interface {
 	// goverter:map Birthday | nilDateSet
 	ContactCore(source siteapi.SiteUpdateContactInput) contacts.Core
 
-	CustomFieldUpdate(source *siteapi.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput
+	CustomFieldUpdate(source *siteapi.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput
 
 	IntegrationCreate(source *siteapi.CreateIntegrationInput) (integrations.CreateInput, error)
-	IntegrationUpdate(source *siteapi.UpdateIntegrationInput) (integrations.UpdateInput, error)
+	IntegrationUpdate(source *siteapi.SiteUpdateIntegrationInput) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
 	SegmentCreate(source *siteapi.CreateSegmentInput) (segments.CreateInput, error)
 	// goverter:map Condition | segmentConditionPatch
-	SegmentUpdate(source *siteapi.UpdateSegmentInput) (segments.UpdateInput, error)
+	SegmentUpdate(source *siteapi.SiteUpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
@@ -380,15 +391,23 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
-	AutomationUpdate(source *siteapi.UpdateAutomationInput) (automations.UpdateInput, error)
+	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
-	RuleActions(source []siteapi.RuleActionInput) []ruleaction.Action
+	// An Action carries the fields of every kind; the rules module reads its kind's (ADR 0206).
+	RuleActions(source []siteapi.SiteRuleActionInput) []ruleaction.Action
 	// goverter:map . Call
-	RuleAction(source siteapi.RuleActionInput) ruleaction.Action
+	// goverter:map AutomationId AutomationID | ruleAutomationIn
+	RuleAction(source siteapi.SiteRuleActionInput) ruleaction.Action
+	RuleEditActions(source []siteapi.SiteRuleActionEdit) []ruleaction.Action
+	// goverter:map . Call
+	// goverter:map AutomationId AutomationID | ruleAutomationEditIn
+	RuleEditAction(source siteapi.SiteRuleActionEdit) ruleaction.Action
 	// goverter:map Condition | ruleConditionIn
-	RuleCreate(source *siteapi.CreateRuleInput) (rules.CreateInput, error)
-	// goverter:map Condition | ruleConditionIn
-	RuleUpdate(source *siteapi.UpdateRuleInput) (rules.UpdateInput, error)
+	RuleCreate(source *siteapi.SiteCreateRuleInput) (rules.CreateInput, error)
+	// An update replaces the name and the draft's definition (ADR 0203).
+	// goverter:map TriggerEvents | ruleTriggersSetIn
+	// goverter:map Condition | ruleConditionSetIn
+	RuleUpdate(source *siteapi.SiteUpdateRuleInput) (rules.UpdateInput, error)
 
 	TokenCreate(source *siteapi.SiteCreateTokenInput) apitokens.Input
 	PersonalTokenCreate(source *siteapi.SiteCreatePersonalTokenInput) apitokens.PersonalInput
@@ -525,26 +544,24 @@ func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
-func minuteOfDayIn(v siteapi.MinuteOfDay) int          { return int(v) }
 func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return (*int64)(o.Ptr()) }
 
-func boolIn(o siteapi.OptBool) bool                                      { return o.Or(false) }
-func boolPtrIn(o siteapi.OptBool) *bool                                  { return o.Ptr() }
-func entityIDIn(o siteapi.OptEntityId) int64                             { return int64(o.Or(0)) }
-func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int                { return intPtr(o) }
-func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int                      { return intPtr(o) }
-func currencyCodePtrIn(o siteapi.OptCurrencyCode) *string                { return (*string)(o.Ptr()) }
+func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
+func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }
+func entityIDIn(o siteapi.OptEntityId) int64              { return int64(o.Or(0)) }
+func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int { return intPtr(o) }
+func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int       { return intPtr(o) }
+
+// currencyCodePtrIn is the Reporting currency an update sets, or nil to keep it: absent, or null as
+// a read gives it before one is chosen (ADR 0206).
+func currencyCodePtrIn(o siteapi.OptNilCurrencyCode) *string { return (*string)(o.Ptr()) }
+
 func attributionWindowDaysPtrIn(o siteapi.OptAttributionWindowDays) *int { return intPtr(o) }
 func controlGroupSharePtrIn(o siteapi.OptControlGroupShare) *int         { return intPtr(o) }
-func int32ToInt(v int32) int                                             { return int(v) }
-
-// listPtrIn is a list an update replaces: an omitted list (nil) keeps the stored one.
-func listPtrIn(list []string) *[]string {
-	if list == nil {
-		return nil
-	}
-	return &list
+func personalTokenLifetimeDaysPtrIn(o siteapi.OptNilPersonalTokenLifetimeDays) *int {
+	return intPtr(o)
 }
+func int32ToInt(v int32) int { return int(v) }
 
 // buttonsPtrIn is the link buttons a Telegram Broadcast's update replaces: an omitted list (nil)
 // keeps the stored ones, an empty list removes them.
@@ -566,8 +583,9 @@ func timestampPtrIn(o siteapi.OptNilTimestamp) *time.Time {
 	return convert.PtrVia(o, timeIn)
 }
 
-// signupSourcePtrIn is where the User heard about the product, nil when the request does not say.
-func signupSourcePtrIn(c Inputs, o siteapi.OptSignupSource) *signupsurveyresponse.HeardFrom {
+// signupSourcePtrIn is where the User heard about the product, nil when the request does not say
+// (absent or null).
+func signupSourcePtrIn(c Inputs, o siteapi.OptNilSignupSource) *signupsurveyresponse.HeardFrom {
 	return convert.PtrVia(o, c.SignupSource)
 }
 
@@ -786,14 +804,24 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 	return automationstep.AwaitedEvent{Matchers: matchers, Condition: cond}, nil
 }
 
-// ruleActionsPtrIn is the Actions an update replaces: omitted (nil) keeps the stored ones.
-func ruleActionsPtrIn(c Inputs, actions []siteapi.RuleActionInput) *[]ruleaction.Action {
-	if actions == nil {
-		return nil
+// ruleActionsPtrIn is the Actions an update replaces, all of them: none removes every one.
+func ruleActionsPtrIn(c Inputs, actions []siteapi.SiteRuleActionEdit) *[]ruleaction.Action {
+	out := c.RuleEditActions(actions)
+	if out == nil {
+		out = []ruleaction.Action{}
 	}
-	out := c.RuleActions(actions)
 	return &out
 }
+
+// ruleTriggersSetIn is the Trigger events an update replaces.
+func ruleTriggersSetIn(triggers []string) *[]string { return new(triggers) }
+
+// ruleAutomationIn is the Automation an enroll Action names; 0, none, while the request names
+// none, which the rules module refuses for an enroll Action and ignores for another kind.
+func ruleAutomationIn(o siteapi.OptNilStringInt64) int64 { return o.Or(0) }
+
+// ruleAutomationEditIn is the Automation an updated enroll Action names; 0, none, while it is null.
+func ruleAutomationEditIn(o siteapi.NilEntityId) int64 { return int64(o.Or(0)) }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.
 // branchConditionIn is a Branch path's Condition as the place's typed tree.
@@ -950,14 +978,18 @@ func ruleConditionIn(o siteapi.OptRuleConditionInput) (*conditiontree.Rule, erro
 	return condition.FromOptionalDTO[conditiontree.Rule](o)
 }
 
+// ruleConditionSetIn is the Condition an update replaces.
+func ruleConditionSetIn(in siteapi.RuleConditionInput) (*conditiontree.Rule, error) {
+	cond, err := condition.FromDTO[conditiontree.Rule](&in)
+	if err != nil {
+		return nil, err
+	}
+	return &cond, nil
+}
+
 // documentIn is the editor document of a write as the JSON the modules render; nil when the
 // request names none.
 func documentIn(o siteapi.OptEditorDocument) json.RawMessage { return convert.DocJSON(o.Value, o.Set) }
-
-// documentPatch is the editor document of an update: an absent key keeps the stored document.
-func documentPatch(o siteapi.OptEditorDocument) patch.Field[json.RawMessage] {
-	return convert.DocPatch(o)
-}
 
 // objectIn is an opaque object of a write as plain values; nil when absent.
 func objectIn(o siteapi.OptJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
@@ -1081,6 +1113,35 @@ func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]tele
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
 }
 
+// siteTemplateBodyIn and siteTemplateBodyPatch are a Template's body: read beside a null or absent
+// document, and not read beside a document, which the server renders the body from.
+func siteTemplateBodyIn(in *siteapi.SiteCreateTemplateInput) *string {
+	if in.Doc.IsSet() && !in.Doc.IsNull() {
+		return nil
+	}
+	return in.Body.Ptr()
+}
+
+func siteTemplateBodyPatch(in *siteapi.SiteUpdateTemplateInput) patch.Field[string] {
+	if in.Doc.IsSet() && !in.Doc.IsNull() {
+		return patch.Keep[string]()
+	}
+	return stringPatch(in.Body)
+}
+
+// nilDocumentIn and nilDocumentPatch are a Template's document: null, as absent, is a Template
+// written as HTML, whose body says what it holds.
+func nilDocumentIn(o siteapi.OptNilEditorDocument) json.RawMessage {
+	return convert.DocJSON(o.Value, o.Set && !o.Null)
+}
+
+func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessage] {
+	if !o.Set || o.Null {
+		return patch.Keep[json.RawMessage]()
+	}
+	return patch.Set(convert.DocJSON(o.Value, true))
+}
+
 // siteBodyPatch and siteDocPatch are an email's body and document: while the document is set the
 // server renders the body from it, so the body beside it is not written.
 func siteBodyPatch(e siteapi.SiteEmailBroadcastContentInput) patch.Field[string] {
@@ -1103,6 +1164,24 @@ func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }
 // nilEntityIDSet is a reference of a write that takes it whole: null clears it.
 func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
 	return patch.Of(int64(n.Value), true, n.Null)
+}
+
+// localMomentIn is the local date and time a console write schedules at: the moment it names in
+// the Workspace time zone (ADR 0206).
+// goverter:context zone
+func localMomentIn(v siteapi.LocalDateTime, zone *time.Location) (time.Time, error) {
+	return localcalendar.Moment(fieldname.ScheduledAt, string(v), zone)
+}
+
+// windowMomentIn is the moment a Sending window is asked about: a local date and time as Schedule
+// reads it, or none for now, which the module reads as the zero time.
+// goverter:context zone
+func windowMomentIn(o siteapi.OptLocalDateTime, zone *time.Location) (time.Time, error) {
+	v, ok := o.Get()
+	if !ok {
+		return time.Time{}, nil
+	}
+	return localMomentIn(v, zone)
 }
 
 // broadcastChannelPtrIn is the Channel a list is narrowed to: nil for every Channel.
@@ -1161,10 +1240,11 @@ func revisionIn(v siteapi.Revision) int64 {
 	return int64(v)
 }
 
-// revisionPtrIn is the revision an optional-revision input names (ADR 0119).
-func revisionPtrIn(v siteapi.Revision) *int64 {
-	r := int64(v)
-	return &r
+// noRevision is the revision of a console write, as the module takes it: none. A /site write
+// names no revision and the server compares none, so the last write wins (ADR 0205); a body that
+// is the resource as read carries its revision, which is ignored (ADR 0206).
+func noRevision(jx.Raw) *int64 {
+	return nil
 }
 
 // limitIn is a page's size, 0 when the request names none.

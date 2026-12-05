@@ -39,7 +39,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -62,6 +61,9 @@ var (
 	ErrAlreadyActive = validation.Conflict("secondfactor: second factor already active", i18n.ErrorsSecondFactorAlreadyActive)
 	// ErrNoPending: there is no pending enrollment to confirm.
 	ErrNoPending = validation.Conflict("secondfactor: no pending enrollment", i18n.ErrorsSecondFactorNoPending)
+	// ErrEnrollmentChanged: the enrollment a confirmation names is no longer the pending one (it
+	// was started again meanwhile), so its code is for a secret the User no longer enrolls.
+	ErrEnrollmentChanged = validation.Conflict("secondfactor: the enrollment changed", i18n.ErrorsSecondFactorEnrollmentChanged)
 	// ErrBindingMoved: the challenge binding a second step was started under has
 	// moved (another second step, an epoch bump or a password change got there
 	// first), so the challenge is spent.
@@ -115,21 +117,14 @@ func snapshotIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, er
 	return snapshot{User: u, Factor: f}, err
 }
 
-// lockedActiveIn locks the User row, then reads its factor (the lock order every change keeps):
-// ErrNotActive without an active one.
-func (m *Module) lockedActiveIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
+// lockedIn locks the User row, then reads its factor (the lock order every change keeps).
+func (m *Module) lockedIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
 	u, err := m.users.LockIn(ctx, tx, userID)
 	if err != nil {
 		return snapshot{}, err
 	}
 	f, err := factorOf(ctx, tx, userID)
-	if err != nil {
-		return snapshot{}, err
-	}
-	if !active(f) {
-		return snapshot{}, ErrNotActive
-	}
-	return snapshot{User: u, Factor: f}, nil
+	return snapshot{User: u, Factor: f}, err
 }
 
 // Active reports whether the User has a confirmed Second factor. A pending enrollment is not one.
@@ -191,9 +186,6 @@ func (m *Module) StartEnrollment(ctx context.Context, u *ent.User, proof users.I
 		if err != nil {
 			return err
 		}
-		if active(before.Factor) {
-			return ErrAlreadyActive
-		}
 		key, err := totp.New(users.Issuer, before.User.Email)
 		if err != nil {
 			return err
@@ -224,7 +216,8 @@ type ConfirmInput struct {
 // with in.Proof (users.Module.ProveIdentity), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
 // records `user.second_factor_enroll`, all in one transaction, and returns the
 // stored User for reissuing the acting session with the codes. ErrNoPending without a pending
-// enrollment, ErrInvalidCode on a wrong code.
+// enrollment, ErrAlreadyActive with an active factor, ErrEnrollmentChanged when in.EnrollmentID is
+// not the pending one, ErrInvalidCode on a wrong code.
 func (m *Module) ConfirmEnrollment(ctx context.Context, u *ent.User, in ConfirmInput) (*CodesIssued, error) {
 	if err := m.users.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
@@ -236,21 +229,15 @@ func (m *Module) ConfirmEnrollment(ctx context.Context, u *ent.User, in ConfirmI
 		if err != nil {
 			return err
 		}
-		switch stateOf(before.Factor) {
-		case factorActive:
-			return ErrAlreadyActive
-		case factorNone:
-			return ErrNoPending
-		case factorPending:
+		c := change{trigger: factorConfirm, stale: before.Factor != nil && before.Factor.Generation != in.EnrollmentID, at: m.now()}
+		if err := decide(ctx, before.Factor, c); err != nil {
+			return err
 		}
-		if before.Factor.Generation != in.EnrollmentID {
-			return lifecycle.ErrInvalidTransition
-		}
-		step, err := m.totpStep(before.Factor, in.Code)
+		c.step, err = m.totpStep(before.Factor, in.Code)
 		if err != nil {
 			return err
 		}
-		moved, err := m.move(ctx, tx, before, change{trigger: factorConfirm, step: step, at: m.now()})
+		moved, err := m.move(ctx, tx, before, c)
 		if err != nil {
 			return err
 		}
@@ -277,9 +264,6 @@ func (m *Module) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, proof
 		before, err := snapshotIn(ctx, tx, userID)
 		if err != nil {
 			return err
-		}
-		if !active(before.Factor) {
-			return ErrNotActive
 		}
 		moved, err := m.move(ctx, tx, before, change{trigger: factorRegenerate, at: m.now()})
 		if err != nil {
@@ -315,15 +299,18 @@ func (m *Module) Disable(ctx context.Context, u *ent.User, in DisableInput) (*en
 	userID := u.ID
 	var saved *ent.User
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := m.lockedActiveIn(ctx, tx, userID)
+		before, err := m.lockedIn(ctx, tx, userID)
 		if err != nil {
+			return err
+		}
+		if err := decide(ctx, before.Factor, change{trigger: factorDisable}); err != nil {
 			return err
 		}
 		_, verified, err := m.verify(ctx, tx, before, in.Code)
 		if err != nil {
 			return err
 		}
-		removed, err := m.remove(ctx, tx, verified, factorDisable)
+		removed, err := m.remove(ctx, tx, verified, change{trigger: factorDisable})
 		if err != nil {
 			return err
 		}
@@ -348,8 +335,11 @@ func (m *Module) Verify(ctx context.Context, pending login.Pending[*ent.User], c
 	binding := pending.Binding
 	var method Method
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := m.lockedActiveIn(ctx, tx, pending.Principal.ID)
+		before, err := m.lockedIn(ctx, tx, pending.Principal.ID)
 		if err != nil {
+			return err
+		}
+		if err := decide(ctx, before.Factor, change{trigger: factorVerify}); err != nil {
 			return err
 		}
 		current, err := challengeBinding(ctx, tx, before.User, before.Factor)
@@ -412,7 +402,8 @@ func challengeBinding(ctx context.Context, client *ent.Client, u *ent.User, f *e
 
 // verify fences the factor before touching Recovery codes, keeping the same lock order as
 // enrollment, regeneration, removal and the login challenge check: the User row, the factor row,
-// then the codes.
+// then the codes. The caller has the table decide the move first (decide), since the code is
+// matched against the secret of an active factor.
 func (m *Module) verify(ctx context.Context, tx *ent.Client, before snapshot, code string) (Method, snapshot, error) {
 	step := int64(0)
 	if totp.IsCode(code) {
@@ -457,10 +448,10 @@ func (m *Module) totpStep(f *ent.SecondFactor, code string) (int64, error) {
 	return step, nil
 }
 
-// remove clears the factor by t (disabling it, or a Second factor reset) before its Recovery codes
+// remove clears the factor by c (disabling it, or a Second factor reset) before its Recovery codes
 // go, and bumps the epoch in the same transaction.
-func (m *Module) remove(ctx context.Context, tx *ent.Client, before snapshot, t trigger) (snapshot, error) {
-	moved, err := m.move(ctx, tx, before, change{trigger: t})
+func (m *Module) remove(ctx context.Context, tx *ent.Client, before snapshot, c change) (snapshot, error) {
+	moved, err := m.move(ctx, tx, before, c)
 	if err != nil {
 		return snapshot{}, err
 	}

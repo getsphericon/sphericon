@@ -33,9 +33,8 @@ func TestSiteAutomationKeepsAWaitForEventThroughASaveOfWhatWasRead(t *testing.T)
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 
-	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: created.Revision,
-		Steps:    siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
+	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, ID: created.ID})
@@ -67,7 +66,7 @@ func TestSiteAutomationRefusesAWaitForEventConditionTestingTheEnrollmentsOwnMess
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"steps.steps.0.awaits.condition.entries.1.entries.1"}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
+	assert.Equal(t, []string{"steps.steps[0].awaits.condition.entries[1].entries[1]"}, slices.Collect(maps.Keys(refused.Errors.Or(nil))))
 }
 
 // A property test of `awaited` (ADR 0136, ADR 0181) names the Wait for event and the key each in a

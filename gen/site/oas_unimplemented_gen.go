@@ -307,10 +307,10 @@ func (UnimplementedHandler) SiteAuthSigninPendingDecline(ctx context.Context, re
 // Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 // email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 // from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-// A required acceptance not ticked answers 422 under `signupItems.<key>` and keeps the pending
-// sign-up; an item not in effect or a stale version answers 422 under `signupItems`. An expired,
-// completed, declined or forged token answers 400, and so does one whose address or provider account
-// was taken meanwhile.
+// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
+// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+// address or provider account was taken meanwhile.
 //
 // POST /auth/signin-pending
 func (UnimplementedHandler) SiteAuthSigninPendingSubmit(ctx context.Context, req *SiteSigninPendingSubmitInput) (r *SiteAuthSigninPendingSubmitNoContent, _ error) {
@@ -435,9 +435,9 @@ func (UnimplementedHandler) SiteAutomationsList(ctx context.Context, params Site
 // SiteAutomationsPublish implements SiteAutomations_publish operation.
 //
 // Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-// default for the step's channel): a draft may name such an integration, only publishing it is
+// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+// no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (ADR 0156).
 //
@@ -448,11 +448,11 @@ func (UnimplementedHandler) SiteAutomationsPublish(ctx context.Context, req *Rev
 
 // SiteAutomationsRevert implements SiteAutomations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-// 409 when the automation is archived.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+// or when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *RevisionInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
+func (UnimplementedHandler) SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -493,7 +493,7 @@ func (UnimplementedHandler) SiteAutomationsUnknownPath(ctx context.Context, req 
 // archived.
 //
 // PUT /workspaces/{workspaceId}/automations/{id}
-func (UnimplementedHandler) SiteAutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params SiteAutomationsUpdateParams) (r *SiteAutomationResource, _ error) {
+func (UnimplementedHandler) SiteAutomationsUpdate(ctx context.Context, req *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (r *SiteAutomationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -615,16 +615,17 @@ func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params Sit
 
 // SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 //
-// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it
-// would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are
-// resolved at send time from that copy, so a later edit of the segment changes nothing for it, and
-// rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through
-// cannot send (disabled or archived, or no default): a draft may name such an integration, only
-// scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the
-// Workspace has no postal address (postal_address_required, ADR 0156).
+// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
+// (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149).
+// A draft copies its segment's condition: recipients are resolved at send time from that copy, so a
+// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
+// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
+// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
+// is a 409 too, and so is an email broadcast while the Workspace has no postal address
+// (postal_address_required, ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -813,12 +814,12 @@ func (UnimplementedHandler) SiteContactImportsReportLink(ctx context.Context, pa
 // SiteContactImportsRun implements SiteContactImports_run operation.
 //
 // Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
-// starts nothing (its Events are history). A date column without a format is refused (422), and a
-// refusal column recording a Suppression without `suppressions:manage` (403). The new Custom fields
-// its mapping names are created first, which needs `custom_fields:manage` again (403); a key the
-// Workspace has taken since the mapping was saved is refused (409); so is a run while another import
-// of the Workspace runs (409): one runs at a time. A run resumes from its last batch after a restart,
-// and ends `failed` when its job's tries are spent.
+// starts nothing (its Events are history). An import with no mapping saved is refused (409), and so is
+// one that started: an import runs once. A mapping whose refusal column records a Suppression needs
+// `suppressions:manage` (403). The new Custom fields its mapping names are created first, which needs
+// `custom_fields:manage` again (403); a key the Workspace has taken since the mapping was saved is
+// refused (409); so is a run while another import of the Workspace runs (409): one runs at a time. A
+// run resumes from its last batch after a restart, and ends `failed` when its job's tries are spent.
 //
 // POST /workspaces/{workspaceId}/contact-imports/{importId}/run
 func (UnimplementedHandler) SiteContactImportsRun(ctx context.Context, params SiteContactImportsRunParams) (r *SiteContactImport, _ error) {
@@ -952,7 +953,7 @@ func (UnimplementedHandler) SiteCustomFieldsList(ctx context.Context, params Sit
 // and admins only.
 //
 // PUT /workspaces/{workspaceId}/custom-fields/{id}
-func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (r *SiteCustomFieldResource, _ error) {
+func (UnimplementedHandler) SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (r *SiteCustomFieldResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1172,7 +1173,7 @@ func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, p
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/integrations/{id}
-func (UnimplementedHandler) SiteIntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (r *SiteIntegrationResource, _ error) {
+func (UnimplementedHandler) SiteIntegrationsUpdate(ctx context.Context, req *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1296,9 +1297,10 @@ func (UnimplementedHandler) SiteMembershipsList(ctx context.Context, params Site
 // Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
 // right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 // and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
-// them. The acting session is untouched. 422 when the member has neither an active or pending Second
-// factor nor a Passkey, is the caller (who disables their own with a password and a code), or belongs
-// to another Workspace where the caller may not reset it (the refusal names no Workspace).
+// them. The acting session is untouched. 409 when the member has neither an active or pending Second
+// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
+// Workspace).
 //
 // POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
 func (UnimplementedHandler) SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error {
@@ -1610,7 +1612,7 @@ func (UnimplementedHandler) SiteRuleFiringsList(ctx context.Context, params Site
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/rules
-func (UnimplementedHandler) SiteRulesCreate(ctx context.Context, req *CreateRuleInput, params SiteRulesCreateParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesCreate(ctx context.Context, req *SiteCreateRuleInput, params SiteRulesCreateParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1663,7 +1665,7 @@ func (UnimplementedHandler) SiteRulesList(ctx context.Context, params SiteRulesL
 // SiteRulesPublish implements SiteRules_publish operation.
 //
 // Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/publish
@@ -1673,10 +1675,10 @@ func (UnimplementedHandler) SiteRulesPublish(ctx context.Context, req *RevisionI
 
 // SiteRulesRevert implements SiteRules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1696,7 +1698,7 @@ func (UnimplementedHandler) SiteRulesReview(ctx context.Context, params SiteRule
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/rules/{id}
-func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *UpdateRuleInput, params SiteRulesUpdateParams) (r *SiteRuleResource, _ error) {
+func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (r *SiteRuleResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1841,7 +1843,7 @@ func (UnimplementedHandler) SiteSegmentsUnarchive(ctx context.Context, params Si
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/segments/{id}
-func (UnimplementedHandler) SiteSegmentsUpdate(ctx context.Context, req *UpdateSegmentInput, params SiteSegmentsUpdateParams) (r *SiteSegmentResource, _ error) {
+func (UnimplementedHandler) SiteSegmentsUpdate(ctx context.Context, req *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (r *SiteSegmentResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1908,9 +1910,8 @@ func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params Si
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 // survey: it was answered already, or the User was never asked (the Instance has it off, or the User
-// joined by an Invitation). 422 for a missing required answer, a value outside the lists, an
-// `…Other` text over its length or without its `other` choice. Nothing is stored for a refused
-// request.
+// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
+// `…Other` text over its length. Nothing is stored for a refused request.
 //
 // POST /me/signup-survey
 func (UnimplementedHandler) SiteSignupSurveySubmit(ctx context.Context, req *SiteSignupSurveyInput) error {
@@ -2053,7 +2054,7 @@ func (UnimplementedHandler) SiteTelegramListBindings(ctx context.Context, params
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/templates
-func (UnimplementedHandler) SiteTemplatesCreate(ctx context.Context, req *CreateTemplateInput, params SiteTemplatesCreateParams) (r *SiteEmailTemplateResource, _ error) {
+func (UnimplementedHandler) SiteTemplatesCreate(ctx context.Context, req *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (r *SiteEmailTemplateResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2089,7 +2090,7 @@ func (UnimplementedHandler) SiteTemplatesList(ctx context.Context, params SiteTe
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/templates/{id}
-func (UnimplementedHandler) SiteTemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params SiteTemplatesUpdateParams) (r *SiteEmailTemplateResource, _ error) {
+func (UnimplementedHandler) SiteTemplatesUpdate(ctx context.Context, req *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (r *SiteEmailTemplateResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2315,7 +2316,7 @@ func (UnimplementedHandler) SiteWebhooksTest(ctx context.Context, req *TestWebho
 // Update a webhook endpoint. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
-func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
+func (UnimplementedHandler) SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (r *SiteWebhookEndpointResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2456,10 +2457,10 @@ func (UnimplementedHandler) SiteWorkspacesListDeleted(ctx context.Context) (r []
 //
 // Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
 // Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
-// that never opens in a week, a window on a Channel that has none, a country on a Channel other than a
-// phone's, a cap with a maximum and no period or the reverse, or two caps or windows for one Channel
-// and country. A change is recorded as an Audit entry; a replacement that changes nothing records
-// none.
+// that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
+// none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
+// reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
+// a replacement that changes nothing records none.
 //
 // PUT /workspaces/{workspaceId}/sending-rules
 func (UnimplementedHandler) SiteWorkspacesReplaceSendingRules(ctx context.Context, req *SiteReplaceSendingRulesInput, params SiteWorkspacesReplaceSendingRulesParams) (r *SiteSendingRulesResource, _ error) {
@@ -2473,7 +2474,7 @@ func (UnimplementedHandler) SiteWorkspacesReplaceSendingRules(ctx context.Contex
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (r *SiteWorkspaceResource, _ error) {
+func (UnimplementedHandler) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (r *SiteWorkspaceResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

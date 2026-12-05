@@ -88,6 +88,30 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	assert.Empty(t, connected, "a Personal token is not a Connection")
 }
 
+// The mint form offers a lifetime in days, which the contract takes as it is: the server sets the
+// expiry that many days from the minting, and a token minted without one never expires (ADR 0206).
+func TestAPersonalTokenLastsTheDaysItIsMintedFor(t *testing.T) {
+	now := time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SitePersonalTokensCreateParams{WorkspaceId: fixtures.AcmeID}
+	scopes := []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}
+
+	monthly, err := mary.SitePersonalTokensCreate(t.Context(), &siteapi.SiteCreatePersonalTokenInput{
+		Name: "monthly", Scopes: scopes, LifetimeDays: siteapi.NewOptNilPersonalTokenLifetimeDays(30),
+	}, params)
+	require.NoError(t, err)
+	lasting, err := mary.SitePersonalTokensCreate(t.Context(), &siteapi.SiteCreatePersonalTokenInput{
+		Name: "lasting", Scopes: scopes, LifetimeDays: siteapi.OptNilPersonalTokenLifetimeDays{Set: true, Null: true},
+	}, params)
+	require.NoError(t, err)
+
+	expiry, ok := monthly.Resource.ExpiresAt.Get()
+	require.True(t, ok)
+	assert.Equal(t, now.AddDate(0, 0, 30), time.Time(expiry).UTC())
+	assert.True(t, lasting.Resource.ExpiresAt.IsNull(), "a token minted for no days never expires")
+}
+
 // A Personal token can do no more than its scopes: a call that needs another one is refused.
 func TestAPersonalTokenIsBoundedByItsScopes(t *testing.T) {
 	env := testhelper.Setup(t)

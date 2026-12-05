@@ -13,8 +13,8 @@
   rebuild the tree by hand. Route guards read the workspaces list through `requireWorkspaces`
   (`src/guards.ts`, the shared query cache) and redirect to `/login` on 401. Tests mount a page with
   `renderWithRouter(ui, routeMount(Route, params))`, which mirrors the route's ancestry.
-- Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `editing`, `hooks`,
-  `layouts`, `resources` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
+- Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `editing`, `forms`,
+  `hooks`, `layouts`, `resources` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
   only `*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports
   another feature's (what two features share, such as the Condition builder, lives in
   `src/components`); `src/generated` imports nothing of ours. Something a route's search schema
@@ -23,6 +23,10 @@
 - How a screen behaves (delete confirmations, form validation, tables, empty states, loading,
   error messages, wording) is `docs/standards/ui.md`, after Cloudscape (ADR 0091); read it before
   you add or change a screen, and look a component up through the Mantine MCP before you write one.
+- A form is `@tanstack/react-form` through `src/forms` (`useAppForm`, the bound Mantine fields,
+  `SaveForm`, `showFieldErrors`; ADR 0205), written in the open on its page as `docs/standards/ui.md`
+  ("Forms and validation") says. The forms on `@mantine/form` (`useSchemaForm`, `defineResource`) are
+  being moved; a new form is never one of them.
 - A library comes before a hand-written helper: `@mantine/hooks` and `ahooks` for hooks, `es-toolkit`
   for utilities, `@mantine/charts` for charts, dates through `src/utils/datetime.ts` (dayjs, which
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
@@ -31,7 +35,9 @@
   `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
   record with `preload` (`src/utils/preload.ts`).
 - Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) invalidates every
-  query after each successful mutation, before the mutation's own `onSuccess`, and a read stays
+  query after each mutation, and every query that holds data after a refused one (`rereadShown`),
+  before the mutation's own `onSuccess` or `onError`, so a refusal needs no reread of its own (the
+  next attempt is made on what is stored), and a read stays
   fresh for 30 seconds otherwise, guards included. A mutation never lists keys to invalidate and
   sets no cache by hand; one that stores nothing (a dry run, a preview, an
   export) sets `meta: { invalidates: false }` (`invalidate: false` in `useResourceMutation`). A
@@ -67,6 +73,7 @@
   non-English text goes into the repo. A key no code reads fails `check:i18n` and `mise run fix`
   deletes it; a key looked up by a value from the API (`$.rules.firingStatus[status]`) is invisible
   to the extractor, so its family goes into `preservePatterns` in `i18next.config.ts`.
-- Lint is **oxlint** (all plugins, type-aware via oxlint-tsgolint; `oxlint.config.ts`) and format is **oxfmt** (`oxfmt.config.ts`; also formats Markdown/YAML/JSON). Single quotes, no semicolons, generated dirs ignored. Never disable a lint rule (`CODING_STANDARDS.md`).
+- Lint is **oxlint** (all plugins, type-aware via oxlint-tsgolint, and TanStack's Query and Router
+  ESLint plugins through `jsPlugins`; `oxlint.config.ts`) and format is **oxfmt** (`oxfmt.config.ts`; also formats Markdown/YAML/JSON). Single quotes, no semicolons, generated dirs ignored. A finding is fixed, not silenced; one line opts out only with a reason (`CODING_STANDARDS.md`, "Project checks").
 - Unused deps/files/exports are caught by **knip** (`knip.ts`); secrets by **betterleaks** (`.betterleaks.toml`); workflows by **jactionlint** + **zizmor**; Go vulns by **govulncheck** (`mise run check:vulns`, nightly).
   Type-check is **tsc** (TypeScript 7, the native compiler).

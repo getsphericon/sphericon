@@ -67,8 +67,13 @@ func sentPerDay(ov *analyticsreport.Overview) map[string]int {
 
 func overview(t *testing.T, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
 	t.Helper()
-	env := testhelper.Setup(t)
-	ov, err := newReport(env, time.Now).Overview(t.Context(), env.DB.Scoped(ws), w)
+	return overviewIn(t, testhelper.Setup(t), ws, w)
+}
+
+// overviewIn is the Workspace's overview over env, for a test that reads several Workspaces.
+func overviewIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
+	t.Helper()
+	ov, err := newReport(env, env.FixturesNow).Overview(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return ov
 }
@@ -143,35 +148,27 @@ func TestAnAutomationMessageIsCountedAndATransactionalOneIsNot(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	read := func() *analyticsreport.Overview {
-		ov, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window7Days)
-		require.NoError(t, err)
-		return ov
-	}
-	before := read()
-
 	out := testhelper.Module[*outboundmessages.Module](env)
 	for _, id := range []int64{fixtures.OutboundMessageAutomationSentRecentlyID, fixtures.OutboundMessageWelcomeID} {
 		for _, record := range []func(context.Context, *ent.Scoped, int64, time.Time) (bool, error){out.StampOpened, out.StampClicked} {
-			set, err := record(ctx, acme, id, time.Now())
+			set, err := record(ctx, acme, id, env.FixturesNow())
 			require.NoError(t, err)
 			require.True(t, set)
 		}
 	}
-	after := read()
+	after := overviewIn(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
 
-	assert.Equal(t, before.Current.Email.Sent, after.Current.Email.Sent)
-	assert.Equal(t, before.Current.Email.Opened+1, after.Current.Email.Opened, "only the Automation open")
-	assert.Equal(t, before.Current.Email.Clicked+1, after.Current.Email.Clicked, "only the Automation click")
-	assert.LessOrEqual(t, after.Current.Email.OpenRate, float32(1))
-
-	opened, clicked := 0, 0
-	for i, p := range after.Series {
-		opened += p.Opened - before.Series[i].Opened
-		clicked += p.Clicked - before.Series[i].Clicked
-	}
-	assert.Equal(t, 1, opened, "the series carries the Automation open")
-	assert.Equal(t, 1, clicked, "the series carries the Automation click")
+	// The week's cohort is 15 messages, 5 opened and 2 clicked (the fixtures above
+	// TestEngagementIsCountedOverTheSendCohortOfTheWindow): the Automation's open and click are
+	// added, the Transactional one's are not.
+	email := after.Current.Email
+	assert.Equal(t, 15, email.Sent)
+	assert.Equal(t, 6, email.Opened, "only the Automation open")
+	assert.Equal(t, 3, email.Clicked, "only the Automation click")
+	seriesOpened := lo.SumBy(after.Series, func(p analyticsreport.Point) int { return p.Opened })
+	seriesClicked := lo.SumBy(after.Series, func(p analyticsreport.Point) int { return p.Clicked })
+	assert.Equal(t, 6, seriesOpened, "the series carries the Automation open")
+	assert.Equal(t, 3, seriesClicked, "the series carries the Automation click")
 }
 
 func TestSeriesLengthFollowsTheWindow(t *testing.T) {
@@ -189,46 +186,62 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 	assert.Equal(t, wantQuarter, quarterDates)
 }
 
+// A Contact counts as unsubscribed when its address is suppressed or opted out of everything
+// (eligibility.GloballyOptedOut): Initech's Erin is suppressed after a bounce, while Globex's Pat
+// opted out of Broadcasts only, and its Suppression is of another address, so Pat is still active.
 func TestContactsSplitByTheGlobalOptOutPredicate(t *testing.T) {
-	ov := overview(t, fixtures.AcmeID, analyticsreport.Window30Days)
-	assert.Positive(t, ov.Contacts.Total)
-	assert.Positive(t, ov.Contacts.Unsubscribed, "suppressed and opted-out contacts are non-mailable")
-	assert.Equal(t, ov.Contacts.Total, ov.Contacts.Active+ov.Contacts.Unsubscribed)
-	assert.LessOrEqual(t, ov.Current.NewContacts, ov.Contacts.Total)
+	env := testhelper.Setup(t)
+	initech := overviewIn(t, env, fixtures.InitechID, analyticsreport.Window30Days)
+	globex := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Contacts{Total: 2, Active: 1, Unsubscribed: 1}, initech.Contacts)
+	assert.Equal(t, analyticsreport.Contacts{Total: 2, Active: 2, Unsubscribed: 0}, globex.Contacts,
+		"an opt-out of one source leaves the Contact active")
 }
 
+// The snapshot counts the Automations, the active ones among them, and the runs still active or
+// completed: Duff has one active Automation of three, and Gotham's one Automation has a run in
+// every state, of which one is active and three completed.
 func TestAutomationsSnapshot(t *testing.T) {
-	ov := overview(t, fixtures.AcmeID, analyticsreport.Window30Days)
-	assert.Positive(t, ov.Automations.Total)
-	assert.LessOrEqual(t, ov.Automations.Active, ov.Automations.Total)
+	env := testhelper.Setup(t)
+	duff := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+	gotham := overviewIn(t, env, fixtures.GothamID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Automations{Total: 3, Active: 1}, duff.Automations)
+	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0, RunsActive: 1, RunsCompleted: 3}, gotham.Automations,
+		"a run that reached its goal, exited or failed is not counted")
 }
 
-func TestAnEmptyCohortHasZeroRates(t *testing.T) {
-	ov := overview(t, fixtures.AcmeID, analyticsreport.Window7Days)
-	empty := ov.Series[0]
-	require.Zero(t, empty.Sent)
+// A cohort with nothing sent, or nothing opened, has zero rates: Tyrell sent nothing in the
+// window, and Globex's one marketing message in it (a usage fixture) was never opened.
+func TestACohortWithNothingSentOrOpenedHasZeroRates(t *testing.T) {
+	env := testhelper.Setup(t)
+	empty := overviewIn(t, env, fixtures.TyrellID, analyticsreport.Window7Days).Current.Email
+	unopened := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window7Days).Current.Email
 
-	// Globex has one marketing message in the window (a usage fixture) and none of it engaged.
-	other := overview(t, fixtures.GlobexID, analyticsreport.Window7Days)
-	assert.Equal(t, 1, other.Current.Email.Sent)
-	assert.Zero(t, other.Current.Email.Opened)
-	assert.Zero(t, other.Current.Email.OpenRate)
-	assert.Zero(t, other.Current.Email.ClickToOpenRate)
+	assert.Zero(t, empty.Sent)
+	assert.Zero(t, empty.OpenRate)
+	assert.Zero(t, empty.ClickRate)
+	assert.Zero(t, empty.ClickToOpenRate)
+	assert.Equal(t, 1, unopened.Sent)
+	assert.Zero(t, unopened.Opened)
+	assert.Zero(t, unopened.OpenRate)
+	assert.Zero(t, unopened.ClickToOpenRate)
 }
 
-// An archived Automation is out of the counts, active or not.
+// An archived Automation is out of the counts, active or not: of Duff's three (automations.yml:
+// AutomationDuffDraft, AutomationDuffActive, AutomationDuffInactive), the active one and the
+// inactive one are archived, and only the draft is left.
 func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
-	before, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window30Days)
-	require.NoError(t, err)
-	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWelcomeSeriesID, time.Now()))
+	duff := env.DB.Scoped(fixtures.DuffID)
+	require.NoError(t, duff.Automation().Archive(ctx, fixtures.AutomationDuffActiveID, env.FixturesNow()))
+	require.NoError(t, duff.Automation().Archive(ctx, fixtures.AutomationDuffInactiveID, env.FixturesNow()))
 
-	after, err := newReport(env, time.Now).Overview(ctx, acme, analyticsreport.Window30Days)
-	require.NoError(t, err)
-	assert.Equal(t, before.Automations.Total-1, after.Automations.Total)
-	assert.Equal(t, before.Automations.Active-1, after.Automations.Active)
+	after := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0}, after.Automations)
 }
 
 // Fixtures (Gotham, America/New_York): sends at 2026-03-08 04:59Z (23:59 EST on 7 March), 05:00Z
@@ -361,4 +374,17 @@ func TestEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *testing
 	}
 	assert.Equal(t, 2, untracked, "the series reconciles with the cards")
 	assert.Equal(t, 1, sent)
+}
+
+// A confirmation email is no surface of the Workspace's own: Lumon's one, delivered two days ago
+// (OutboundMessageLumonConfirmation), counts only in what became of its messages and is in no send
+// cohort.
+func TestAConfirmationEmailCountsOnlyInWhatBecameOfIt(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	lumon := overviewIn(t, env, fixtures.LumonID, analyticsreport.Window7Days)
+
+	assert.Equal(t, analyticsreport.Sending{Delivered: 1}, lumon.Current.Sending)
+	assert.Zero(t, lumon.Current.Email.Sent)
+	assert.Zero(t, lumon.Current.Email.Untracked, "untracked, and still no marketing message")
 }

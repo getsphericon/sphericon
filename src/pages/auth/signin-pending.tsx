@@ -1,106 +1,117 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteAuthSigninPendingDeclineMutation,
   siteAuthSigninPendingOptions,
   siteAuthSigninPendingSubmitMutation,
   siteLegalDocumentsSignupItemsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
+import type { SitePendingSignup } from '../../generated/site/types.gen.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/signin-pending.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
-import { signupItemAnswers, signupItemTicks } from '../../utils/signupItems.ts'
+import { blankAnswers } from '../../utils/signupItems.ts'
 
 // A pending sign-up answers 400 once it expired, was completed or declined.
 function isGone(error: unknown) {
   return hasErrorStatus(error, [400])
 }
 
-// The answers to the Sign-up items: the boxes the person ticked.
-const answersSchema = z.object({ signupItems: signupItemTicks })
+// What the page shows once the pending sign-up is gone: the way to start again.
+function Gone() {
+  const { t } = useTranslation()
+  return (
+    <AuthLayout maw={460}>
+      <Card withBorder padding="xl">
+        <Stack align="center" gap="sm">
+          <PageHeader title={t(($) => $.signinPending.goneTitle)} />
+          <Text c="dimmed" ta="center">
+            {t(($) => $.signinPending.goneBody)}
+          </Text>
+          <AnchorLink to={signUpRoute.to} size="sm" mt="md">
+            {t(($) => $.signinPending.startAgain)}
+          </AnchorLink>
+        </Stack>
+      </Card>
+    </AuthLayout>
+  )
+}
 
 // The screen a Sign-in provider's sign-up lands on while the Instance asks Sign-up items (ADR
 // 0062): no account exists until the person answers them; declining creates nothing.
 export function SigninPendingPage() {
   const { t } = useTranslation()
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
-  const navigate = useNavigate()
-  const { token = '', redirect } = signinPendingRoute.useSearch()
+  const { token = '' } = signinPendingRoute.useSearch()
   const pendingQuery = useQuery({
     ...siteAuthSigninPendingOptions({ query: { token } }),
     retry: false,
   })
-  const itemsQuery = useQuery(siteLegalDocumentsSignupItemsOptions())
-  const items = itemsQuery.data?.items ?? []
-  const form = useSchemaForm(answersSchema, { signupItems: {} })
 
-  const submitMutation = useMutation({
-    ...siteAuthSigninPendingSubmitMutation(),
-    onSuccess: async () =>
-      redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to }),
-    onError: (error) => {
-      // An expired sign-up says so on the page; a refused box shows under it.
-      if (isGone(error) || !form.showFieldErrors(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.signinPending.errorTitle),
-        message: apiErrorMessage(
-          error,
-          t(($) => $.signinPending.errorMessage),
-        ),
-      })
-    },
+  if (isGone(pendingQuery.error)) {
+    return <Gone />
+  }
+
+  const loading = (
+    <AuthLayout maw={460}>
+      <Loader />
+    </AuthLayout>
+  )
+  const pending = pendingQuery.data
+  if (!pending) {
+    return loading
+  }
+
+  return (
+    <QueryBoundary fallback={loading} errorTitle={t(($) => $.signinPending.errorTitle)}>
+      <PendingSignup pending={pending} />
+    </QueryBoundary>
+  )
+}
+
+// Who signs up, the answers to the Sign-up items in effect, unticked at first, and the two ways
+// out. A submit that finds the sign-up gone shows that in place of the whole page.
+function PendingSignup({ pending }: { pending: SitePendingSignup }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { token = '', redirect } = signinPendingRoute.useSearch()
+  const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
+  const form = useAppForm({
+    defaultValues: { signupItems: blankAnswers(items) },
+    onSubmit: ({ value }) => save(value.signupItems),
   })
+
+  const submitMutation = useResourceMutation({
+    mutation: siteAuthSigninPendingSubmitMutation(),
+    errorTitle: t(($) => $.signinPending.errorTitle),
+    // An expired sign-up says so on the page; a refused box shows under it.
+    handleError: isGone,
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: async () => (redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to })),
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(signupItems: typeof form.state.values.signupItems) {
+    submitMutation.mutate({ body: { token, signupItems } })
+  }
   const declineMutation = useMutation({
     ...siteAuthSigninPendingDeclineMutation(),
     onSuccess: async () => navigate({ to: signUpRoute.to }),
   })
 
-  if (isGone(pendingQuery.error) || isGone(submitMutation.error)) {
-    return (
-      <AuthLayout maw={460}>
-        <Card withBorder padding="xl">
-          <Stack align="center" gap="sm">
-            <PageHeader title={t(($) => $.signinPending.goneTitle)} />
-            <Text c="dimmed" ta="center">
-              {t(($) => $.signinPending.goneBody)}
-            </Text>
-            <AnchorLink to={signUpRoute.to} size="sm" mt="md">
-              {t(($) => $.signinPending.startAgain)}
-            </AnchorLink>
-          </Stack>
-        </Card>
-      </AuthLayout>
-    )
-  }
-
-  const pending = pendingQuery.data
-  if (!pending) {
-    return (
-      <AuthLayout maw={460}>
-        <Loader />
-      </AuthLayout>
-    )
-  }
-
-  const handleSubmit = (values: z.output<typeof answersSchema>) => {
-    const signupItems = signupItemAnswers(items, values.signupItems)
-    submitMutation.mutate({ body: { token, ...(signupItems && { signupItems }) } })
+  if (isGone(submitMutation.error)) {
+    return <Gone />
   }
 
   return (
@@ -109,9 +120,9 @@ export function SigninPendingPage() {
       <Text c="dimmed">
         {t(($) => $.signinPending.body, { email: pending.email, provider: pending.provider })}
       </Text>
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <SaveForm form={form} pending={submitMutation.isPending}>
         <Stack mt="md">
-          <SignupItemFields items={items} getInputProps={form.getInputProps} />
+          <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
           <Group justify="space-between" align="center">
             <Button
               variant="default"
@@ -125,7 +136,7 @@ export function SigninPendingPage() {
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
     </AuthLayout>
   )
 }

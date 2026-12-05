@@ -91,7 +91,7 @@ func TestSubmittingStoresTheAnswersOfTheUser(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
 	in := validAnswers()
-	in.HeardFrom = siteapi.NewOptSignupSource(siteapi.SignupSourceOther)
+	in.HeardFrom = siteapi.NewOptNilSignupSource(siteapi.SignupSourceOther)
 	in.HeardFromOther = siteapi.NewOptString("a podcast")
 
 	err := submitSurvey(t, newcomer, in)
@@ -114,6 +114,31 @@ func TestTheWhereDidYouHearAnswerIsOptional(t *testing.T) {
 
 	row := responseOf(t, env, surveyEmail)
 	assert.Nil(t, row.HeardFrom)
+}
+
+// The form sends every field it holds (ADR 0206): a skipped question as null, the texts of the
+// choices that are not `other` as typed.
+func TestTheFormsAnswersAreStoredAsTheyMean(t *testing.T) {
+	env := surveyOn(t)
+	newcomer := signUpForSurvey(t, env)
+	in := validAnswers()
+	in.Role = siteapi.SignupRoleOther
+	in.RoleOther = siteapi.NewOptString("  Designer ")
+	in.CompanySizeOther = siteapi.NewOptString("typed before another choice")
+	in.MainGoalOther = siteapi.NewOptString("")
+	in.HeardFrom.SetToNull()
+	in.HeardFromOther = siteapi.NewOptString("")
+
+	err := submitSurvey(t, newcomer, in)
+	require.NoError(t, err)
+
+	row := responseOf(t, env, surveyEmail)
+	assert.Equal(t, signupsurveyresponse.RoleOther, row.Role)
+	assert.Equal(t, "Designer", *row.RoleOtherText)
+	assert.Nil(t, row.CompanySizeOtherText)
+	assert.Nil(t, row.MainGoalOtherText)
+	assert.Nil(t, row.HeardFrom)
+	assert.Nil(t, row.HeardFromOtherText)
 }
 
 func TestASecondSubmitIsRefusedAndKeepsTheFirstAnswers(t *testing.T) {
@@ -209,7 +234,7 @@ func TestASubmitOutsideTheContractStoresNothingAndKeepsTheSurveyDue(t *testing.T
 		"missing goal":         {Role: siteapi.SignupRoleFounder, CompanySize: siteapi.SignupCompanySize210},
 		"unknown source": {
 			Role: siteapi.SignupRoleFounder, CompanySize: siteapi.SignupCompanySize210, MainGoal: siteapi.SignupGoalTracking,
-			HeardFrom: siteapi.NewOptSignupSource("tv"),
+			HeardFrom: siteapi.NewOptNilSignupSource("tv"),
 		},
 		"over-long other": {
 			Role: siteapi.SignupRoleOther, RoleOther: siteapi.NewOptString(strings.Repeat("x", 101)),
@@ -232,19 +257,18 @@ func TestASubmitOutsideTheContractStoresNothingAndKeepsTheSurveyDue(t *testing.T
 	}
 }
 
-func TestAnOtherTextWithoutItsOtherChoiceIsRefusedAndStoresNothing(t *testing.T) {
+func TestAnOtherTextWithoutItsOtherChoiceIsNotStored(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
 	in := validAnswers()
 	in.RoleOther = siteapi.NewOptString("something")
 
 	err := submitSurvey(t, newcomer, in)
+	require.NoError(t, err)
 
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	answered := hasResponse(t, env, surveyEmail)
-	assert.False(t, answered)
-	due := surveyDue(t, newcomer)
-	assert.True(t, due)
+	row := responseOf(t, env, surveyEmail)
+	assert.Equal(t, signupsurveyresponse.RoleMarketer, row.Role)
+	assert.Nil(t, row.RoleOtherText)
 }
 
 func TestDeletingTheUserRemovesTheirSurveyAnswers(t *testing.T) {
@@ -307,7 +331,7 @@ func TestASubmitIsRefusedWhenTheInstanceNoLongerAsks(t *testing.T) {
 	assert.False(t, answered)
 }
 
-func TestABlankOtherTextIsRefusedAndStoresNothing(t *testing.T) {
+func TestABlankOtherTextIsNone(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
 	in := validAnswers()
@@ -315,10 +339,9 @@ func TestABlankOtherTextIsRefusedAndStoresNothing(t *testing.T) {
 	in.RoleOther = siteapi.NewOptString("   ")
 
 	err := submitSurvey(t, newcomer, in)
+	require.NoError(t, err)
 
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	answered := hasResponse(t, env, surveyEmail)
-	assert.False(t, answered)
-	due := surveyDue(t, newcomer)
-	assert.True(t, due)
+	row := responseOf(t, env, surveyEmail)
+	assert.Equal(t, signupsurveyresponse.RoleOther, row.Role)
+	assert.Nil(t, row.RoleOtherText)
 }

@@ -38,7 +38,10 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
   worker.use(
     handleSiteContactCsvExportsCreate(async ({ request }) => {
       sent.push(await request.json())
-      return problem(403, { detail: 'contacts:export required' })
+      return problem(403, {
+        code: 'permission_required',
+        detail: 'your role in this workspace does not allow exporting contacts',
+      })
     }),
   )
   const screen = await renderWithProviders(
@@ -54,6 +57,6 @@ test("exports a Segment's Contacts with the columns chosen, and says when it is 
   await expect.poll(() => sent[0]?.segmentId).toBe(testId(42))
   expect(sent[0]?.columns).not.toContain('avatar')
   await expect
-    .element(screen.getByText('You need the contacts:export permission to export contacts'))
+    .element(screen.getByText('your role in this workspace does not allow exporting contacts'))
     .toBeVisible()
 })

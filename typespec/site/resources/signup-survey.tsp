@@ -5,8 +5,9 @@ using TypeSpec.Http;
 namespace Sphericon;
 
 /** The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
- * and `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only
- * with its question's `other` choice. */
+ * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
+ * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
+ * trimmed, and a blank one is none (ADR 0206). */
 model SiteSignupSurveyInput {
   /** What the User does */
   role: SignupRole;
@@ -29,8 +30,8 @@ model SiteSignupSurveyInput {
   @maxLength(100)
   mainGoalOther?: string;
 
-  /** Where the User heard about the product */
-  heardFrom?: SignupSource;
+  /** Where the User heard about the product, `null` when the question was skipped */
+  heardFrom?: SignupSource | null;
 
   /** Where the User heard about the product, when `heardFrom` is `other` */
   @maxLength(100)
@@ -43,9 +44,9 @@ namespace SiteSignupSurvey {
   /** Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers
    * are stored and the User stops owing the survey in one transaction (204). 409 when the User
    * does not owe the survey: it was answered already, or the User was never asked (the
-   * Instance has it off, or the User joined by an Invitation). 422 for a missing required
-   * answer, a value outside the lists, an `…Other` text over its length or without its
-   * `other` choice. Nothing is stored for a refused request. */
+   * Instance has it off, or the User joined by an Invitation). 400 for a missing required
+   * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
+   * a refused request. */
   @post
   op submit(@body body: SiteSignupSurveyInput): NoContentResponse | Problem;
 }

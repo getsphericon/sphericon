@@ -51,7 +51,7 @@ model SiteWorkspaceResource {
   /** Physical postal address printed in the marketing email footer (CAN-SPAM
    * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
    * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156). */
-  postalAddress: PostalAddress | null;
+  postalAddress: SitePostalAddress | null;
 
   /** The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it. */
@@ -154,7 +154,7 @@ model SiteWorkspaceResource {
   /** Creation timestamp */
   createdAt: Timestamp;
 
-  /** The revision of the Workspace this answer shows (ADR 0119): a change of its settings names it. What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it */
+  /** The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it */
   revision: Revision;
 }
 
@@ -173,27 +173,53 @@ model SiteAccountLinkResource {
   expiresAt: Timestamp;
 }
 
-/** A replacement postal address. Its country determines the required fields. */
-model PostalAddressInput is OptionalProperties<PostalAddress>;
+/** The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * the layout, a field its country does not use or the Workspace left blank read as `''`. */
+model SitePostalAddress {
+  /** ISO 3166-1 alpha-2 country code */
+  country: string;
+
+  /** First address line */
+  line1: string;
+
+  /** Second address line */
+  line2: string;
+
+  /** Third address line */
+  line3: string;
+
+  /** District or neighborhood */
+  sublocality: string;
+
+  /** City or town */
+  locality: string;
+
+  /** Region code where the country lists regions, otherwise its name */
+  region: string;
+
+  /** Postal code */
+  postalCode: string;
+}
+
+/** A replacement postal address. Its country determines the required fields; a blank field is
+ * none. An address equal to the one stored is kept as it is and not checked again, so a rename
+ * saves an address its country's layout now asks more of. */
+model PostalAddressInput is OptionalProperties<SitePostalAddress>;
 
 /** Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change. */
+@takesTheRead(SiteWorkspaceResource)
 model SiteUpdateWorkspaceInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** New display name */
   name: Name;
 
-  /** Omit to keep the address, send null to clear it, or replace its fields. Clearing an address
-   * while marketing email is armed is refused (ADR 0156). */
+  /** Omit or send the address as read to keep it, send null to clear it, or replace its fields.
+   * Clearing an address while marketing email is armed is refused (ADR 0156). */
   postalAddress?: PostalAddressInput | null;
 }
 
 /** Turn confirmed opt-in on or off (ADR 0013) */
+@takesTheRead(SiteWorkspaceResource)
 model SiteSetConfirmedOptInInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
    * for every address mailable now; off keeps every Confirmation. */
@@ -201,10 +227,8 @@ model SiteSetConfirmedOptInInput {
 }
 
 /** Set the Engagement tracking default (ADR 0120) */
+@takesTheRead(SiteWorkspaceResource)
 model SiteSetEngagementTrackingDefaultInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
    * once it grants its consent. It decides every message rendered from then on, and every open or
    * click recorded from then on. */
@@ -212,10 +236,8 @@ model SiteSetEngagementTrackingDefaultInput {
 }
 
 /** Set the Link identity token settings (ADR 0160) */
+@takesTheRead(SiteWorkspaceResource)
 model SiteSetLinkIdentityInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** On: the click of a tracked link adds the recipient's Link identity token to an `https`
    * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (422). */
   linkIdentityEnabled: boolean;
@@ -250,31 +272,29 @@ model SiteConfirmationEmailDefaults {
  * subject and introductory paragraph; the Confirm button, the line that nothing happens if the
  * person did not ask, and the postal address when there is one are fixed. */
 model SiteConfirmationEmailResource {
-  /** The From address, on a verified Sending domain when it was saved; null until the email is
+  /** The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before */
-  fromEmail: EmailAddress | null;
+  fromEmail: string;
 
-  /** The From name; null while it is the default */
-  fromName: string | null;
+  /** The From name; `''` while it is the default */
+  fromName: string;
 
-  /** The subject; null while it is the default */
-  subject: string | null;
+  /** The subject; `''` while it is the default */
+  subject: string;
 
-  /** The introductory paragraph; null while it is the default */
-  intro: string | null;
+  /** The introductory paragraph; `''` while it is the default */
+  intro: string;
 
-  /** What a null name, subject or intro goes out as */
+  /** What a blank name, subject or intro goes out as */
   defaults: SiteConfirmationEmailDefaults;
 
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email names it */
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
 
 /** Set up the confirmation email */
+@takesTheRead(SiteConfirmationEmailResource)
 model SiteUpdateConfirmationEmailInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** The From address: 422 unless its domain is a verified Sending domain of the Workspace */
   fromEmail: EmailAddress;
 
@@ -321,10 +341,8 @@ model SiteDeletedWorkspaceResource {
 }
 
 /** Set the Workspace time zone */
+@takesTheRead(SiteWorkspaceResource)
 model SiteWorkspaceTimezoneInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid */
   timezone: TimeZoneName;
 }
@@ -345,17 +363,16 @@ model SiteRevenueSettingsResource {
    * arrive afterwards. */
   attributionWindowDays: AttributionWindowDays;
 
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings names it */
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
 
 /** Change the revenue settings; a field left out stays as it is */
+@takesTheRead(SiteRevenueSettingsResource)
 model SiteUpdateRevenueSettingsInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
-  /** The Reporting currency, an ISO 4217 code */
-  reportingCurrency?: CurrencyCode;
+  /** The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,
+   * keeps it as it is */
+  reportingCurrency?: CurrencyCode | null;
 
   /** The Attribution window in whole days */
   attributionWindowDays?: AttributionWindowDays;
@@ -375,17 +392,15 @@ model SiteControlGroupResource {
   /** When the running period began; null while the group is off */
   startedAt: Timestamp | null;
 
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it */
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the Control group may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
 
 /** Change the Control group; a field left out stays as it is. Turning it on starts a period, and
  * turning it off, changing its share or resetting it ends the running one: each period keeps its
  * own figures in the report. */
+@takesTheRead(SiteControlGroupResource)
 model SiteUpdateControlGroupInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** Turn the Control group on or off */
   enabled?: boolean;
 
@@ -397,20 +412,74 @@ model SiteUpdateControlGroupInput {
   reset?: boolean;
 }
 
+/** One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * day, and the hours it opens between, in the recipient's local time. A day it does not open on
+ * reads with the hours a new window opens between, 08:00 to 20:00. */
+model SendingWindowDay {
+  /** Whether the window opens on the day */
+  open: boolean;
+
+  /** The local time it opens */
+  opens: LocalTime;
+
+  /** The local time it closes, after it opens; `00:00` is the end of the day */
+  closes: LocalTime;
+}
+
+/** The days of a Sending window's week, each by its name */
+model SendingWindowWeek {
+  monday: SendingWindowDay;
+  tuesday: SendingWindowDay;
+  wednesday: SendingWindowDay;
+  thursday: SendingWindowDay;
+  friday: SendingWindowDay;
+  saturday: SendingWindowDay;
+  sunday: SendingWindowDay;
+}
+
+/** One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * of the week, open or not, with its hours */
+model SiteSendingWindow {
+  /** The Channel it holds */
+  channel: SendingWindowChannel;
+
+  /** The country of the numbers it is for; null for every number on the Channel */
+  country: CountryCode | null;
+
+  /** The days of the week; it opens on at least one */
+  days: SendingWindowWeek;
+}
+
 /** The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's
  * revision. Every member reads them. */
 model SiteSendingRulesResource {
-  ...SendingRules;
+  /** The Frequency caps */
+  frequencyCaps: FrequencyCap[];
 
-  /** The Workspace's revision this answer shows (ADR 0119): a replacement of the rules names it */
+  /** The Sending windows */
+  sendingWindows: SiteSendingWindow[];
+
+  /** The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
 
 /** A Frequency cap as a replacement of the rules names it */
 model FrequencyCapInput is FrequencyCap;
 
-/** A day's hours of a Sending window as a replacement of the rules names them */
-model SendingWindowHoursInput is SendingWindowHours;
+/** A day of a Sending window as a replacement of the rules names it: the hours of a day it does
+ * not open on are not read */
+model SendingWindowDayInput is SendingWindowDay;
+
+/** The days of a Sending window's week as a replacement of the rules names them */
+model SendingWindowWeekInput {
+  monday: SendingWindowDayInput;
+  tuesday: SendingWindowDayInput;
+  wednesday: SendingWindowDayInput;
+  thursday: SendingWindowDayInput;
+  friday: SendingWindowDayInput;
+  saturday: SendingWindowDayInput;
+  sunday: SendingWindowDayInput;
+}
 
 /** A Sending window as a replacement of the rules names it */
 model SendingWindowInput {
@@ -420,16 +489,13 @@ model SendingWindowInput {
   /** The country of the numbers it is for; null for every number on the Channel */
   country: CountryCode | null;
 
-  /** The hours it is open, at most one entry per day; it must open at least once a week */
-  @maxItems(7)
-  hours: SendingWindowHoursInput[];
+  /** The days of the week; it must open on at least one */
+  days: SendingWindowWeekInput;
 }
 
 /** Replace the Workspace's sending rules as a whole: a cap or a window left out is removed */
+@takesTheRead(SiteSendingRulesResource)
 model SiteReplaceSendingRulesInput {
-  /** The Workspace's `revision` the change was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   /** Every Frequency cap, at most one per Channel and country */
   @maxItems(300)
   frequencyCaps: FrequencyCapInput[];
@@ -438,6 +504,10 @@ model SiteReplaceSendingRulesInput {
   @maxItems(300)
   sendingWindows: SendingWindowInput[];
 }
+
+/** Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206) */
+@takesTheRead(SiteWorkspaceResource)
+model SiteRequireSecondFactorInput {}
 
 @route("/workspaces")
 @tag("Site Workspaces")
@@ -585,7 +655,7 @@ namespace SiteWorkspaces {
   @requiresPermissions(#[Permission.secondFactorManage])
   op requireSecondFactor(
     @path workspaceId: EntityId,
-    @body body: RevisionInput,
+    @body body: SiteRequireSecondFactorInput,
   ): SiteWorkspaceResource | Problem;
 
   /** Switch the Two-factor requirement off (owner and admin only). It is the one operation a
@@ -684,9 +754,9 @@ namespace SiteWorkspaces {
 
   /** Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
    * its Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a
-   * window that never opens in a week, a window on a Channel that has none, a country on a Channel
-   * other than a phone's, a cap with a maximum and no period or the reverse, or two caps or windows
-   * for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
+   * window that never opens in a week or closes on a day no later than it opens, a window on a
+   * Channel that has none, a country on a Channel other than a phone's, a cap with a maximum and no
+   * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
    * nothing records none. */
   @put
   @route("/{workspaceId}/sending-rules")

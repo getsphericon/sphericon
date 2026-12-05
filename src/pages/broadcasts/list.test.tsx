@@ -45,15 +45,18 @@ test('lists broadcasts with status, hold badge and counters', async () => {
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
 
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
+  const draft = screen.getByRole('row', { name: /Spring launch/ })
+  const held = screen.getByRole('row', { name: /Autumn digest/ })
+  await expect.element(draft).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('Autumn digest')).toBeInTheDocument()
-  await expect.element(screen.getByText('Low confidence', { exact: true }).first()).toBeVisible()
-  const table = screen.getByRole('table')
-  await expect.element(table.getByText('Draft')).toBeInTheDocument()
-  await expect.element(table.getByText('Sending', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('On hold')).toBeInTheDocument()
-  await expect.element(screen.getByText('45').first()).toBeInTheDocument()
+  await expect.element(held).toBeInTheDocument()
+  await expect.element(draft.getByText('Low confidence', { exact: true })).toBeVisible()
+  await expect.element(held.getByText('Low confidence', { exact: true })).toBeVisible()
+  await expect.element(draft.getByText('Draft')).toBeInTheDocument()
+  await expect.element(held.getByText('Sending', { exact: true })).toBeInTheDocument()
+  await expect.element(held.getByText('On hold')).toBeInTheDocument()
+  await expect.element(draft.getByText('45')).toBeInTheDocument()
+  await expect.element(held.getByText('45')).toBeInTheDocument()
 })
 
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {
@@ -62,12 +65,18 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).nth(1).click()
+  const heldActions = screen
+    .getByRole('row', { name: /Autumn digest/ })
+    .getByRole('button', { name: 'More actions' })
+  await heldActions.click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('data-disabled')
-  await screen.getByRole('button', { name: 'More actions' }).nth(1).click()
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await heldActions.click()
+  await screen
+    .getByRole('row', { name: /Spring launch/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/report`)
@@ -79,13 +88,15 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {
   const archived: string[] = []
   const listRequests: string[] = []
+  let listed = [DRAFT, HELD]
   worker.use(
     handleSiteBroadcastsList(({ request }) => {
       listRequests.push(requestTarget(request))
-      return HttpResponse.json(page(archived.length > 0 ? [HELD] : [DRAFT, HELD], 2))
+      return HttpResponse.json(page(listed, 2))
     }),
     handleSiteBroadcastsArchive(({ params }) => {
       archived.push(params.id)
+      listed = [HELD]
       return HttpResponse.json({ ...DRAFT, archivedAt: '2026-01-01T00:00:00Z' })
     }),
   )
@@ -93,7 +104,10 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen
+    .getByRole('row', { name: /Spring launch/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await expect.element(screen.getByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
@@ -107,7 +121,7 @@ test('a sending broadcast is work in flight and offers no Archive', async () => 
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([HELD]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
 
   await expect.element(screen.getByRole('menuitem', { name: 'Report' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
@@ -144,7 +158,7 @@ test('a failed archive shows the error toast and keeps the broadcast', async () 
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
   await expect.element(screen.getByText('Failed to archive broadcast')).toBeInTheDocument()
@@ -176,7 +190,7 @@ test('the archived view lists archived broadcasts and restores one', async () =>
   const { screen } = await renderWithRouter(<BroadcastsListPage />, ARCHIVED_ROUTE)
   await expect.poll(() => flags).toEqual(['true'])
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
 
   await expect.poll(() => restored).toEqual([testId(3)])
@@ -198,7 +212,7 @@ test('archiving a sent broadcast calls archive and refreshes the list', async ()
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
   await expect.poll(() => archived).toEqual([testId(3)])

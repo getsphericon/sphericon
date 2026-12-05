@@ -1,12 +1,12 @@
 import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
-import { OneTimeCodeInput } from '../../components/OneTimeCodeInput.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthSecondFactorMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -25,7 +25,10 @@ export function SecondFactorPage() {
     select: (location) => location.state,
   })
   const challenge = providerChallenge ?? secondFactorChallenge
-  const codeForm = useForm({ initialValues: { code: '' } })
+  const codeForm = useAppForm({
+    defaultValues: { code: '' },
+    onSubmit: ({ value }) => submitCode(value.code),
+  })
   const signedIn = async () =>
     redirect ? router.history.replace(redirect) : navigate({ to: indexRoute.to, replace: true })
   const showError = (error: unknown) =>
@@ -45,7 +48,7 @@ export function SecondFactorPage() {
     ...siteAuthSecondFactorMutation(),
     onSuccess: signedIn,
   })
-  const submitCode = (code: string) => {
+  function submitCode(code: string) {
     if (!challenge) {
       return
     }
@@ -77,24 +80,26 @@ export function SecondFactorPage() {
         {t(($) => $.login.secondStepDescription)}
       </Text>
 
-      <form onSubmit={codeForm.onSubmit((values) => submitCode(values.code.trim()))}>
+      <SaveForm form={codeForm} pending={secondStepMutation.isPending}>
         <Stack>
-          <OneTimeCodeInput
-            label={t(($) => $.login.codeLabel)}
-            recovery
-            data-autofocus
-            {...codeForm.getInputProps('code')}
-          />
-          <Group justify="space-between" align="center">
-            <Anchor component="button" type="button" size="sm" onClick={startOver}>
-              {t(($) => $.login.startOver)}
-            </Anchor>
+          <codeForm.AppField name="code">
+            {(field) => (
+              <field.OneTimeCodeField label={t(($) => $.login.codeLabel)} recovery data-autofocus />
+            )}
+          </codeForm.AppField>
+          <Group justify="flex-end">
             <Button type="submit" loading={secondStepMutation.isPending}>
               {t(($) => $.login.verifyButton)}
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
+      {/* Outside the form, which its pending step blocks: Start over abandons that step. */}
+      <Group>
+        <Anchor component="button" type="button" size="sm" onClick={startOver}>
+          {t(($) => $.login.startOver)}
+        </Anchor>
+      </Group>
     </AuthLayout>
   )
 }

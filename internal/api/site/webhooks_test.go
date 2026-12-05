@@ -42,7 +42,7 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	// Update: disable and broaden to all events.
-	updRes, err := c.SiteWebhooksUpdate(ctx, &siteapi.UpdateWebhookInput{Revision: siteapi.Revision(env.WebhookRevision(ctx, t, int64(res.ID))),
+	updRes, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		Enabled:    siteapi.NewOptBool(false),
 		EventTypes: []string{},
 	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
@@ -57,4 +57,23 @@ func TestSiteWebhooksCRUD(t *testing.T) {
 
 	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: workspaceID, ID: res.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// The console sends an endpoint's URL as typed: the server trims it on a create and on an update
+// (ADR 0206).
+func TestSiteWebhooksTakeTheURLAsTyped(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	workspaceID := siteapi.EntityId(fixtures.AcmeID)
+
+	created, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "  https://example.com/hook  "},
+		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com/hook", created.URL)
+
+	updated, err := c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString(" https://example.com/other\t")},
+		siteapi.SiteWebhooksUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
+	require.NoError(t, err)
+	assert.Equal(t, "https://example.com/other", updated.URL)
 }

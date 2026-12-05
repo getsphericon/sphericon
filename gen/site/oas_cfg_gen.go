@@ -18,6 +18,8 @@ import (
 )
 
 var regexMap = map[string]ogenregex.Regexp{
+	"^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$": ogenregex.MustCompile("^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$"),
+	"^#[0-9a-fA-F]{6}$":              ogenregex.MustCompile("^#[0-9a-fA-F]{6}$"),
 	"^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$": ogenregex.MustCompile("^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$"),
 	"^([01]\\d|2[0-3]):[0-5]\\d$": ogenregex.MustCompile("^([01]\\d|2[0-3]):[0-5]\\d$"),
 	"^[1-9][0-9]{0,17}$":          ogenregex.MustCompile("^[1-9][0-9]{0,17}$"),
@@ -26,6 +28,7 @@ var regexMap = map[string]ogenregex.Regexp{
 	"^[A-Za-z0-9_-]+$":            ogenregex.MustCompile("^[A-Za-z0-9_-]+$"),
 	"^[a-z0-9]+(-[a-z0-9]+)*$":    ogenregex.MustCompile("^[a-z0-9]+(-[a-z0-9]+)*$"),
 	"^[a-z][a-z0-9_]*$":           ogenregex.MustCompile("^[a-z][a-z0-9_]*$"),
+	"^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$": ogenregex.MustCompile("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$"),
 }
 var (
 	// Allocate option closure once.

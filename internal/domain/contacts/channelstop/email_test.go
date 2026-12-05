@@ -125,3 +125,23 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	observations := lo.Map(history, eventProperties)
 	assert.Equal(t, []map[string]any{{"channel": "email", "observation": "stop", "via": events.UnsubscribedByImported}}, observations)
 }
+
+// A repeated email opt-out finds the opt-out written, so it publishes no second email.unsubscribed.
+func TestARepeatedEmailOptOutPublishesNoSecondUnsubscribe(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	stops := testhelper.Module[*channelstop.Module](env)
+	stop := channelstop.HandStop{
+		Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceBroadcasts, Via: events.UnsubscribedByManual, At: env.FixturesNow(),
+	}
+
+	_, err := stops.EmailUnsubscribe(ctx, acme, stop)
+	require.NoError(t, err)
+	_, err = stops.EmailUnsubscribe(ctx, acme, stop)
+	require.NoError(t, err)
+	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
+
+	emails := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) string { return e.Email })
+	assert.Equal(t, []string{fixtures.ContactAliceEmail}, emails)
+}

@@ -132,10 +132,10 @@ func (w *Workspace) RequireConfirmedOptIn(subject string) {
 	w.t.Helper()
 	ctx := w.t.Context()
 	_, err := w.site.SiteWorkspacesUpdateConfirmationEmail(ctx, &siteapi.SiteUpdateConfirmationEmailInput{
-		Revision: w.readWorkspace().Revision, FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
+		FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
 	}, siteapi.SiteWorkspacesUpdateConfirmationEmailParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "set up the confirmation email")
-	_, err = w.site.SiteWorkspacesSetConfirmedOptIn(ctx, &siteapi.SiteSetConfirmedOptInInput{Revision: w.readWorkspace().Revision, Enabled: true},
+	_, err = w.site.SiteWorkspacesSetConfirmedOptIn(ctx, &siteapi.SiteSetConfirmedOptInInput{Enabled: true},
 		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: w.workspaceID})
 	require.NoError(w.t, err, "turn confirmed opt-in on")
 }

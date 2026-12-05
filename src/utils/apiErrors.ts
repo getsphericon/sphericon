@@ -118,9 +118,29 @@ export function getSoleOwnedWorkspaces(error: unknown) {
 
 // Every message a problem lists, by field (its `errors` member); undefined when it lists none. A
 // 422 lists the inputs a rule refused, a 409 the field whose value the subject's state refuses (a
-// taken key, ADR 0106).
-export function getFieldErrors(error: unknown) {
+// taken key, ADR 0106). The keys are the paths as the server writes them, an index in brackets
+// (`entries[1].name`, ADR 0206): a TanStack form names its fields the same way (ADR 0205).
+export function getProblemFieldErrors(error: unknown) {
   return asProblem(error)?.errors
+}
+
+// getProblemFieldErrors with the keys in the dotted form `@mantine/form` names a field by
+// (`entries.1.name`), for the forms not moved to TanStack Form yet. It goes with the last of them
+// (ADR 0205).
+export function getFieldErrors(error: unknown) {
+  const errors = getProblemFieldErrors(error)
+  return (
+    errors &&
+    Object.fromEntries(
+      Object.entries(errors).map(([path, messages]) => [dottedPath(path), messages]),
+    )
+  )
+}
+
+// dottedPath is a problem's field path with each bracketed index written as a dotted segment
+// (`entries[1].name` -> `entries.1.name`), the name `@mantine/form` gives the field.
+function dottedPath(path: string) {
+  return path.replace(/\[(\d+)\]/g, '.$1').replace(/^\./, '')
 }
 
 // A 409 problem with code postal_address_required: marketing email was not armed because the

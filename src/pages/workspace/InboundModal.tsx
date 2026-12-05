@@ -57,7 +57,7 @@ function LoadedInbound({
 }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(siteIntegrationsGetOptions({ path: { workspaceId, id } }))
-  const gone = useIntegrationGone(workspaceId, onClose)
+  const gone = useIntegrationGone(onClose)
   const errorTitle = t(($) => $.settings.integrations.inbound.saveError)
   return (
     <InboundEditForm

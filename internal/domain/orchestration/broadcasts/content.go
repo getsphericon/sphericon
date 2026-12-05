@@ -89,22 +89,25 @@ type EmailContentPatch struct {
 func (EmailContentPatch) Channel() channels.Channel { return channels.Email }
 
 // update resolves a written body or document as create does; a From set to a new value must be on
-// a verified Sending domain, an unchanged one is not checked again.
+// a verified Sending domain, an unchanged one is not checked again. The From is read trimmed, and a
+// blank one goes back to the Integration's default (ADR 0206): the editor sends it as typed.
 func (c EmailContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, cur *ent.Broadcast, u *ent.BroadcastScopedUpdateOne) error {
 	doc, _ := c.Doc.Get()
 	resolved, err := emailrender.ResolveContent(ctx, m.renderer, c.Subject.Ptr(), c.Body.Ptr(), doc, ErrBodyAndDoc)
 	if err != nil {
 		return err
 	}
-	if from, ok := c.FromEmail.Get(); ok && setsFrom(&from, cur.FromEmail) {
+	fromName := blankToClear(c.FromName.Map(strings.TrimSpace))
+	fromEmail := blankToClear(c.FromEmail.Map(strings.TrimSpace))
+	if from, ok := fromEmail.Get(); ok && setsFrom(&from, cur.FromEmail) {
 		if err := checkFrom(ctx, s, from); err != nil {
 			return err
 		}
 	}
 	u.SetNillableBody(resolved.Body)
 	c.Subject.ApplySet(u.SetSubject)
-	c.FromName.Apply(u.SetFromName, u.ClearFromName)
-	c.FromEmail.Apply(u.SetFromEmail, u.ClearFromEmail)
+	fromName.Apply(u.SetFromName, u.ClearFromName)
+	fromEmail.Apply(u.SetFromEmail, u.ClearFromEmail)
 	switch {
 	case resolved.Authored != nil:
 		u.SetDoc(doc).SetEditorVersion(resolved.Authored.EditorVersion)

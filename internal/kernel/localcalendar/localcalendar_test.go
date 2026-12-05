@@ -413,3 +413,37 @@ func TestAMinuteOfADayIsItsWallClockTimeInTheZone(t *testing.T) {
 	assert.WithinDuration(t, utc(2027, time.March, 14, 12, 0), eight, 0)
 	assert.WithinDuration(t, utc(2027, time.March, 14, 7, 0), skipped, 0)
 }
+
+// A local date and time is the moment its wall clock reads in the zone, by the package's calendar
+// rules: a time a daylight-saving change skips is the first moment after the gap, one it repeats
+// the first of the two.
+func TestALocalDateAndTimeIsItsWallClockMomentInTheZone(t *testing.T) {
+	ny := zone(t, "America/New_York")
+	cases := []struct {
+		name, value string
+		want        time.Time
+	}{
+		{"winter", "2027-01-15T09:30", utc(2027, time.January, 15, 14, 30)},
+		{"summer", "2027-07-15T09:30", utc(2027, time.July, 15, 13, 30)},
+		{"skipped by the spring change", "2027-03-14T02:30", utc(2027, time.March, 14, 7, 0)},
+		{"repeated by the autumn change", "2027-11-07T01:30", utc(2027, time.November, 7, 5, 30)},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := localcalendar.Moment("scheduledAt", c.value, ny)
+
+			require.NoError(t, err)
+			assert.WithinDuration(t, c.want, got, 0)
+		})
+	}
+}
+
+func TestALocalDateAndTimeOfAnotherShapeIsRefusedOnItsField(t *testing.T) {
+	for _, value := range []string{"2027-01-15", "2027-01-15T09:30:00", "2027-01-15T24:00", "2027-01-15T09:30Z", "2027-02-30T09:30"} {
+		t.Run(value, func(t *testing.T) {
+			_, err := localcalendar.Moment("scheduledAt", value, time.UTC)
+
+			require.ErrorIs(t, err, validation.ErrPatternMismatch)
+		})
+	}
+}

@@ -130,8 +130,9 @@ type CreateInput struct {
 type UpdateInput struct {
 	Core
 
-	// Revision is the Contact's revision the edit was made on (ADR 0119).
-	Revision int64
+	// Revision is the Contact's revision the edit was made on (ADR 0119); nil names none, and the
+	// last write wins (ADR 0205).
+	Revision *int64
 
 	SubjectID, Email, Phone patch.Field[string]
 	CustomFields            patch.Field[map[string]any]
@@ -263,7 +264,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		before := locked.Contact()
-		if before.Revision != in.Revision {
+		if in.Revision != nil && before.Revision != *in.Revision {
 			return ErrRevisionChanged
 		}
 		phone, err := patchedPhone(in, before.Country)

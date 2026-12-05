@@ -375,8 +375,8 @@ export const staffSignupItemsListOptions = (options?: Options<StaffSignupItemsLi
 export const staffSignupItemsCreateMutationKey = (options?: Partial<Options<StaffSignupItemsCreateData>>) => createMutationKey('staffSignupItemsCreate', options, ['StaffMember Signup Items']);
 
 /**
- * Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused
- * (422); a taken key and a second mailings consent are refused (409).
+ * Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
+ * a taken key and a second mailings consent are refused (409).
  */
 export const staffSignupItemsCreateMutation = (options?: Partial<Options<StaffSignupItemsCreateData>>): UseMutationOptions<StaffSignupItemsCreateResponse, StaffSignupItemsCreateError, Options<StaffSignupItemsCreateData>> => {
   const mutationOptions: UseMutationOptions<StaffSignupItemsCreateResponse, StaffSignupItemsCreateError, Options<StaffSignupItemsCreateData>> = {

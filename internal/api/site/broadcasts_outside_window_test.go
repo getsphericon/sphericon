@@ -29,7 +29,7 @@ func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *te
 	got, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsOutsideWindow(ctx, &siteapi.SiteBroadcastOutsideWindowInput{
 		Condition:   testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:     siteapi.BroadcastChannelSMS,
-		ScheduledAt: siteapi.Timestamp(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork)),
+		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.LacunaID})
 	require.NoError(t, err)
 
@@ -46,7 +46,7 @@ func TestSiteOutsideWindowHoldsNoneOfAnEmailBroadcast(t *testing.T) {
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsOutsideWindow(t.Context(), &siteapi.SiteBroadcastOutsideWindowInput{
 		Condition:   testhelper.ConditionInput[siteapi.SegmentConditionInput](t, everyone),
 		Channel:     siteapi.BroadcastChannelEmail,
-		ScheduledAt: siteapi.Timestamp(time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC)),
+		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC))),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
@@ -63,7 +63,7 @@ func TestSiteOutsideWindowRefusesAConditionThatDoesNotCompile(t *testing.T) {
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"seats","test":{"kind":"text","operator":"contains","value":"1"}}]}`),
 		Channel:     siteapi.BroadcastChannelSMS,
-		ScheduledAt: siteapi.Timestamp(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC)),
+		ScheduledAt: siteapi.NewOptLocalDateTime(testhelper.SiteLocal(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC))),
 	}, siteapi.SiteBroadcastsOutsideWindowParams{WorkspaceId: fixtures.DunderID})
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)

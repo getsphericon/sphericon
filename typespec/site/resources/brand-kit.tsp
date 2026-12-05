@@ -3,26 +3,33 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** A color written `#rrggbb` */
+@pattern("^#[0-9a-fA-F]{6}$")
+scalar HexColor extends string;
+
+/** A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206). */
+@pattern("^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$")
+@maxLength(200)
+scalar FontFamily extends string;
+
 /** Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
- * its values. */
+ * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206). */
+@takesTheRead(BrandKitResource)
 model SiteSaveBrandKitInput {
-  /** The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the first save */
-  revision: Revision;
+  /** Brand color of buttons and links */
+  accentColor: HexColor;
 
-  /** Brand color of buttons and links, `#rrggbb` */
-  accentColor: string;
+  /** Color of text */
+  textColor: HexColor;
 
-  /** Color of text, `#rrggbb` */
-  textColor: string;
+  /** Color of the message background */
+  backgroundColor: HexColor;
 
-  /** Color of the message background, `#rrggbb` */
-  backgroundColor: string;
+  /** Font of headings */
+  headingFont: FontFamily;
 
-  /** Font of headings: letters, digits, spaces, commas and hyphens only */
-  headingFont: string;
-
-  /** Font of body text: letters, digits, spaces, commas and hyphens only */
-  bodyFont: string;
+  /** Font of body text */
+  bodyFont: FontFamily;
 
   /** Address (http or https) of the logo image; empty for none */
   @maxLength(2048)
@@ -32,8 +39,8 @@ model SiteSaveBrandKitInput {
   @maxLength(2048)
   websiteUrl: string;
 
-  /** Color of the text on a button, `#rrggbb` */
-  buttonTextColor: string;
+  /** Color of the text on a button */
+  buttonTextColor: HexColor;
 
   /** Corner radius of a button in pixels, 0 to 32 */
   @minValue(0)

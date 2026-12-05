@@ -106,7 +106,7 @@ func UnverifiedConfirmationFrom(domain string) error {
 // FromEmail is required; a FromName, Subject or Intro that is nil or blank goes back to the
 // default.
 type SetConfirmationEmailInput struct {
-	Revision  int64
+	Revision  *int64
 	FromEmail string
 	FromName  *string
 	Subject   *string
@@ -116,13 +116,13 @@ type SetConfirmationEmailInput struct {
 // ConfirmedOptInSwitch decides a switch of ws's confirmed opt-in to on, made on revision (ADR
 // 0013, ADR 0119), before anything is written for it: whether it changes the Workspace (a switch to
 // the state it is in changes nothing), refused with ErrRevisionChanged on a revision the Workspace
-// has moved past, and turning it on with ErrConfirmationEmailRequired while the Workspace has no
-// confirmation email set up.
-func ConfirmedOptInSwitch(ws *ent.Workspace, revision int64, on bool) (changes bool, err error) {
+// has moved past (a nil revision names none, ADR 0205), and turning it on with
+// ErrConfirmationEmailRequired while the Workspace has no confirmation email set up.
+func ConfirmedOptInSwitch(ws *ent.Workspace, revision *int64, on bool) (changes bool, err error) {
 	switch {
 	case ws.RequireConfirmedOptIn == on:
 		return false, nil
-	case ws.Revision != revision:
+	case revision != nil && ws.Revision != *revision:
 		return false, ErrRevisionChanged
 	case on && !HasConfirmationEmail(ws):
 		return false, ErrConfirmationEmailRequired

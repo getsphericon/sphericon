@@ -18,12 +18,22 @@ export default defineConfig({
     'nextjs',
     'vue',
   ],
+  // ESLint plugins oxlint has no native rules for, through its ESLint-compatible plugin API: TanStack's
+  // own for Query (keys, property order, queryOptions) and Router (the order inference depends on),
+  // and eslint-plugin-regexp for the patterns that backtrack without bound (ReDoS).
+  jsPlugins: [
+    '@tanstack/eslint-plugin-query',
+    '@tanstack/eslint-plugin-router',
+    'eslint-plugin-regexp',
+  ],
   categories: {
     correctness: 'error',
     suspicious: 'error',
   },
   options: {
     typeAware: true,
+    // A line that opts out of a rule (CODING_STANDARDS.md) and no longer needs to fails.
+    reportUnusedDisableDirectives: 'error',
   },
   env: {
     browser: true,
@@ -147,6 +157,19 @@ export default defineConfig({
     'react/unsupported-syntax': 'error',
     'react/invariant': 'error',
     'react/rule-suppression': 'error',
+    '@tanstack/query/exhaustive-deps': 'error',
+    '@tanstack/query/stable-query-client': 'error',
+    '@tanstack/query/no-rest-destructuring': 'error',
+    '@tanstack/query/no-unstable-deps': 'error',
+    '@tanstack/query/infinite-query-property-order': 'error',
+    '@tanstack/query/no-void-query-fn': 'error',
+    '@tanstack/query/mutation-property-order': 'error',
+    '@tanstack/query/prefer-query-options': 'error',
+    '@tanstack/router/create-route-property-order': 'error',
+    '@tanstack/router/route-param-names': 'error',
+    'regexp/no-super-linear-backtracking': 'error',
+    'regexp/no-super-linear-move': 'error',
+    'react/no-array-index-key': 'error',
     'eslint/no-restricted-imports': [
       'error',
       {

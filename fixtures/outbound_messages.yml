@@ -5532,7 +5532,7 @@
   workspace_id: 76
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
-- id: 7242
+- id: 7242 # fixture: OutboundEmporiumLaterWinsAutomation
   kind: automation
   idempotency_key: 'automation:revenue:7242'
   channel: email
@@ -5695,6 +5695,37 @@
   workspace_id: 76
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# The Broadcast email the no-message clicker clicked before the click that names no message.
+- id: 7256 # fixture: OutboundEmporiumNoMessageClicker
+  kind: broadcast
+  idempotency_key: 'broadcast:revenue:7256'
+  channel: email
+  destination: 'no-message@emporium.test'
+  contact_id: 7225
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  broadcast_id: 7201
+  workspace_id: 76
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# A Transactional send to the software clicker: its click names the message, but neither a
+# Broadcast nor an Automation, so it credits no Order (outboundmessages.LastClick).
+- id: 7255 # fixture: OutboundEmporiumSoftwareTransactional
+  kind: transactional
+  idempotency_key: 'transactional:revenue:7255'
+  channel: email
+  destination: 'software@emporium.test'
+  contact_id: 7214
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  workspace_id: 76
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 # The messages whose clicks earned the credited Orders of orders.yml, and Souk's click.
 - id: 7270 # fixture: OutboundBazaar
   kind: broadcast
@@ -5892,3 +5923,22 @@
   workspace_id: 61
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 20}}'
+
+# Lumon's confirmation email (ADR 0013) to its confirmed Contact, delivered: a kind of its own that
+# no surface of the Workspace sends, for the reports and the message retention. It sits in Lumon,
+# the Workspace with the confirmation gate on and this Contact's Confirmation, whose reports and
+# retention no other suite reads.
+- id: 5530 # fixture: OutboundMessageLumonConfirmation
+  kind: confirmation
+  idempotency_key: 'confirmation:fixture-lumon-5530'
+  channel: email
+  destination: confirmed@lumon.test
+  contact_id: 5525
+  status: sent
+  tracked: false
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  delivered_at: '{{daysAgo 2}}'
+  workspace_id: 55
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

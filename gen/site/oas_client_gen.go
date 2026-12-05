@@ -242,10 +242,10 @@ type Invoker interface {
 	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-	// A required acceptance not ticked answers 422 under `signupItems.<key>` and keeps the pending
-	// sign-up; an item not in effect or a stale version answers 422 under `signupItems`. An expired,
-	// completed, declined or forged token answers 400, and so does one whose address or provider account
-	// was taken meanwhile.
+	// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
+	// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+	// address or provider account was taken meanwhile.
 	//
 	// POST /auth/signin-pending
 	SiteAuthSigninPendingSubmit(ctx context.Context, request *SiteSigninPendingSubmitInput) (*SiteAuthSigninPendingSubmitNoContent, error)
@@ -334,9 +334,9 @@ type Invoker interface {
 	// SiteAutomationsPublish invokes SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-	// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-	// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-	// default for the step's channel): a draft may name such an integration, only publishing it is
+	// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+	// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+	// no default for the step's channel): a draft may name such an integration, only publishing it is
 	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 	// email send step and the Workspace has no postal address (ADR 0156).
 	//
@@ -344,11 +344,11 @@ type Invoker interface {
 	SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
 	// SiteAutomationsRevert invokes SiteAutomations_revert operation.
 	//
-	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-	// 409 when the automation is archived.
+	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+	// or when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, request *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview invokes SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -377,7 +377,7 @@ type Invoker interface {
 	// archived.
 	//
 	// PUT /workspaces/{workspaceId}/automations/{id}
-	SiteAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
+	SiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
 	// SiteBrandKitGet invokes SiteBrandKit_get operation.
 	//
 	// Read the Brand kit. Every member may read it.
@@ -463,16 +463,17 @@ type Invoker interface {
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
 	// SiteBroadcastsSchedule invokes SiteBroadcasts_schedule operation.
 	//
-	// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it
-	// would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are
-	// resolved at send time from that copy, so a later edit of the segment changes nothing for it, and
-	// rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through
-	// cannot send (disabled or archived, or no default): a draft may name such an integration, only
-	// scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the
-	// Workspace has no postal address (postal_address_required, ADR 0156).
+	// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
+	// (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149).
+	// A draft copies its segment's condition: recipients are resolved at send time from that copy, so a
+	// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
+	// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
+	// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
+	// is a 409 too, and so is an email broadcast while the Workspace has no postal address
+	// (postal_address_required, ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-	SiteBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
 	// SiteBroadcastsSend invokes SiteBroadcasts_send operation.
 	//
 	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
@@ -604,12 +605,12 @@ type Invoker interface {
 	// SiteContactImportsRun invokes SiteContactImports_run operation.
 	//
 	// Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
-	// starts nothing (its Events are history). A date column without a format is refused (422), and a
-	// refusal column recording a Suppression without `suppressions:manage` (403). The new Custom fields
-	// its mapping names are created first, which needs `custom_fields:manage` again (403); a key the
-	// Workspace has taken since the mapping was saved is refused (409); so is a run while another import
-	// of the Workspace runs (409): one runs at a time. A run resumes from its last batch after a restart,
-	// and ends `failed` when its job's tries are spent.
+	// starts nothing (its Events are history). An import with no mapping saved is refused (409), and so is
+	// one that started: an import runs once. A mapping whose refusal column records a Suppression needs
+	// `suppressions:manage` (403). The new Custom fields its mapping names are created first, which needs
+	// `custom_fields:manage` again (403); a key the Workspace has taken since the mapping was saved is
+	// refused (409); so is a run while another import of the Workspace runs (409): one runs at a time. A
+	// run resumes from its last batch after a restart, and ends `failed` when its job's tries are spent.
 	//
 	// POST /workspaces/{workspaceId}/contact-imports/{importId}/run
 	SiteContactImportsRun(ctx context.Context, params SiteContactImportsRunParams) (*SiteContactImport, error)
@@ -704,7 +705,7 @@ type Invoker interface {
 	// and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/custom-fields/{id}
-	SiteCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
+	SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDomainJoinGet invokes SiteDomainJoin_get operation.
 	//
 	// Read the domain join switch (owner and admin only).
@@ -858,7 +859,7 @@ type Invoker interface {
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{id}
-	SiteIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
+	SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate invokes SiteInvitations_create operation.
 	//
 	// Invite an email address; the accept link is returned once.
@@ -943,9 +944,10 @@ type Invoker interface {
 	// Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
 	// right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 	// and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
-	// them. The acting session is untouched. 422 when the member has neither an active or pending Second
-	// factor nor a Passkey, is the caller (who disables their own with a password and a code), or belongs
-	// to another Workspace where the caller may not reset it (the refusal names no Workspace).
+	// them. The acting session is untouched. 409 when the member has neither an active or pending Second
+	// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+	// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
+	// Workspace).
 	//
 	// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
 	SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error
@@ -1170,7 +1172,7 @@ type Invoker interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/rules
-	SiteRulesCreate(ctx context.Context, request *CreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
+	SiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
 	// SiteRulesDeactivate invokes SiteRules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing.
@@ -1205,17 +1207,17 @@ type Invoker interface {
 	// SiteRulesPublish invokes SiteRules_publish operation.
 	//
 	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 	// neither draft nor live version.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/publish
 	SiteRulesPublish(ctx context.Context, request *RevisionInput, params SiteRulesPublishParams) (*SiteRuleResource, error)
 	// SiteRulesRevert invokes SiteRules_revert operation.
 	//
-	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, request *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview invokes SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -1229,7 +1231,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/rules/{id}
-	SiteRulesUpdate(ctx context.Context, request *UpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
+	SiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
 	// SiteSchemaApplyMigrations invokes SiteSchema_applyMigrations operation.
 	//
 	// Run the migrations the database has not run, the button of the error page. Only a development build
@@ -1332,7 +1334,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/segments/{id}
-	SiteSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
+	SiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
 	// SiteSendingDomainsCreate invokes SiteSendingDomains_create operation.
 	//
 	// Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only.
@@ -1378,9 +1380,8 @@ type Invoker interface {
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 	// survey: it was answered already, or the User was never asked (the Instance has it off, or the User
-	// joined by an Invitation). 422 for a missing required answer, a value outside the lists, an
-	// `…Other` text over its length or without its `other` choice. Nothing is stored for a refused
-	// request.
+	// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
+	// `…Other` text over its length. Nothing is stored for a refused request.
 	//
 	// POST /me/signup-survey
 	SiteSignupSurveySubmit(ctx context.Context, request *SiteSignupSurveyInput) error
@@ -1478,7 +1479,7 @@ type Invoker interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/templates
-	SiteTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesCreate(ctx context.Context, request *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
 	// SiteTemplatesDelete invokes SiteTemplates_delete operation.
 	//
 	// Delete a resource from the site UI.
@@ -1502,7 +1503,7 @@ type Invoker interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/templates/{id}
-	SiteTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
 	// SiteTokensCreate invokes SiteTokens_create operation.
 	//
 	// Create an API token; the full secret is returned once. Owners and admins only.
@@ -1662,7 +1663,7 @@ type Invoker interface {
 	// Update a webhook endpoint. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{id}
-	SiteWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
 	// SiteWorkspacesAccountLink invokes SiteWorkspaces_accountLink operation.
 	//
 	// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
@@ -1761,10 +1762,10 @@ type Invoker interface {
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
 	// Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
-	// that never opens in a week, a window on a Channel that has none, a country on a Channel other than a
-	// phone's, a cap with a maximum and no period or the reverse, or two caps or windows for one Channel
-	// and country. A change is recorded as an Audit entry; a replacement that changes nothing records
-	// none.
+	// that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
+	// none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
+	// reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
+	// a replacement that changes nothing records none.
 	//
 	// PUT /workspaces/{workspaceId}/sending-rules
 	SiteWorkspacesReplaceSendingRules(ctx context.Context, request *SiteReplaceSendingRulesInput, params SiteWorkspacesReplaceSendingRulesParams) (*SiteSendingRulesResource, error)
@@ -1775,7 +1776,7 @@ type Invoker interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesRestore invokes SiteWorkspaces_restore operation.
 	//
 	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion
@@ -5679,10 +5680,10 @@ func (c *Client) sendSiteAuthSigninPendingDecline(ctx context.Context, request *
 // Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 // email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 // from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-// A required acceptance not ticked answers 422 under `signupItems.<key>` and keeps the pending
-// sign-up; an item not in effect or a stale version answers 422 under `signupItems`. An expired,
-// completed, declined or forged token answers 400, and so does one whose address or provider account
-// was taken meanwhile.
+// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
+// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+// address or provider account was taken meanwhile.
 //
 // POST /auth/signin-pending
 func (c *Client) SiteAuthSigninPendingSubmit(ctx context.Context, request *SiteSigninPendingSubmitInput) (*SiteAuthSigninPendingSubmitNoContent, error) {
@@ -7366,9 +7367,9 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 // SiteAutomationsPublish invokes SiteAutomations_publish operation.
 //
 // Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-// default for the step's channel): a draft may name such an integration, only publishing it is
+// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+// no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (ADR 0156).
 //
@@ -7530,16 +7531,16 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 
 // SiteAutomationsRevert invokes SiteAutomations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-// 409 when the automation is archived.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+// or when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (c *Client) SiteAutomationsRevert(ctx context.Context, request *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
+func (c *Client) SiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsRevert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *RevisionInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
+func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -8151,12 +8152,12 @@ func (c *Client) sendSiteAutomationsUnknownPath(ctx context.Context, request *Br
 // archived.
 //
 // PUT /workspaces/{workspaceId}/automations/{id}
-func (c *Client) SiteAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error) {
+func (c *Client) SiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error) {
 	res, err := c.sendSiteAutomationsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params SiteAutomationsUpdateParams) (res *SiteAutomationResource, err error) {
+func (c *Client) sendSiteAutomationsUpdate(ctx context.Context, request *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (res *SiteAutomationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -10059,21 +10060,22 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 
 // SiteBroadcastsSchedule invokes SiteBroadcasts_schedule operation.
 //
-// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it
-// would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are
-// resolved at send time from that copy, so a later edit of the segment changes nothing for it, and
-// rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through
-// cannot send (disabled or archived, or no default): a draft may name such an integration, only
-// scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the
-// Workspace has no postal address (postal_address_required, ADR 0156).
+// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
+// (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149).
+// A draft copies its segment's condition: recipients are resolved at send time from that copy, so a
+// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
+// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
+// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
+// is a 409 too, and so is an email broadcast while the Workspace has no postal address
+// (postal_address_required, ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error) {
+func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error) {
 	res, err := c.sendSiteBroadcastsSchedule(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (res *SiteBroadcastResource, err error) {
+func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (res *SiteBroadcastResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcasts_schedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -13060,12 +13062,12 @@ func (c *Client) sendSiteContactImportsReportLink(ctx context.Context, params Si
 // SiteContactImportsRun invokes SiteContactImports_run operation.
 //
 // Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
-// starts nothing (its Events are history). A date column without a format is refused (422), and a
-// refusal column recording a Suppression without `suppressions:manage` (403). The new Custom fields
-// its mapping names are created first, which needs `custom_fields:manage` again (403); a key the
-// Workspace has taken since the mapping was saved is refused (409); so is a run while another import
-// of the Workspace runs (409): one runs at a time. A run resumes from its last batch after a restart,
-// and ends `failed` when its job's tries are spent.
+// starts nothing (its Events are history). An import with no mapping saved is refused (409), and so is
+// one that started: an import runs once. A mapping whose refusal column records a Suppression needs
+// `suppressions:manage` (403). The new Custom fields its mapping names are created first, which needs
+// `custom_fields:manage` again (403); a key the Workspace has taken since the mapping was saved is
+// refused (409); so is a run while another import of the Workspace runs (409): one runs at a time. A
+// run resumes from its last batch after a restart, and ends `failed` when its job's tries are spent.
 //
 // POST /workspaces/{workspaceId}/contact-imports/{importId}/run
 func (c *Client) SiteContactImportsRun(ctx context.Context, params SiteContactImportsRunParams) (*SiteContactImport, error) {
@@ -15163,12 +15165,12 @@ func (c *Client) sendSiteCustomFieldsList(ctx context.Context, params SiteCustom
 // and admins only.
 //
 // PUT /workspaces/{workspaceId}/custom-fields/{id}
-func (c *Client) SiteCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error) {
+func (c *Client) SiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error) {
 	res, err := c.sendSiteCustomFieldsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (res *SiteCustomFieldResource, err error) {
+func (c *Client) sendSiteCustomFieldsUpdate(ctx context.Context, request *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (res *SiteCustomFieldResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteCustomFields_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -18517,12 +18519,12 @@ func (c *Client) sendSiteIntegrationsRegenerateKey(ctx context.Context, params S
 // Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/integrations/{id}
-func (c *Client) SiteIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error) {
+func (c *Client) SiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error) {
 	res, err := c.sendSiteIntegrationsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (res *SiteIntegrationResource, err error) {
+func (c *Client) sendSiteIntegrationsUpdate(ctx context.Context, request *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (res *SiteIntegrationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIntegrations_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -20411,9 +20413,10 @@ func (c *Client) sendSiteMembershipsList(ctx context.Context, params SiteMembers
 // Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
 // right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 // and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
-// them. The acting session is untouched. 422 when the member has neither an active or pending Second
-// factor nor a Passkey, is the caller (who disables their own with a password and a code), or belongs
-// to another Workspace where the caller may not reset it (the refusal names no Workspace).
+// them. The acting session is untouched. 409 when the member has neither an active or pending Second
+// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
+// Workspace).
 //
 // POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
 func (c *Client) SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error {
@@ -24119,12 +24122,12 @@ func (c *Client) sendSiteRuleFiringsList(ctx context.Context, params SiteRuleFir
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/rules
-func (c *Client) SiteRulesCreate(ctx context.Context, request *CreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesCreate(ctx context.Context, request *CreateRuleInput, params SiteRulesCreateParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesCreate(ctx context.Context, request *SiteCreateRuleInput, params SiteRulesCreateParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25075,7 +25078,7 @@ func (c *Client) sendSiteRulesList(ctx context.Context, params SiteRulesListPara
 // SiteRulesPublish invokes SiteRules_publish operation.
 //
 // Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/publish
@@ -25236,15 +25239,15 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 
 // SiteRulesRevert invokes SiteRules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (c *Client) SiteRulesRevert(ctx context.Context, request *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesRevert(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesRevert(ctx context.Context, request *RevisionInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25558,12 +25561,12 @@ func (c *Client) sendSiteRulesReview(ctx context.Context, params SiteRulesReview
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/rules/{id}
-func (c *Client) SiteRulesUpdate(ctx context.Context, request *UpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error) {
+func (c *Client) SiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error) {
 	res, err := c.sendSiteRulesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesUpdate(ctx context.Context, request *UpdateRuleInput, params SiteRulesUpdateParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesUpdate(ctx context.Context, request *SiteUpdateRuleInput, params SiteRulesUpdateParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -27541,12 +27544,12 @@ func (c *Client) sendSiteSegmentsUnarchive(ctx context.Context, params SiteSegme
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/segments/{id}
-func (c *Client) SiteSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error) {
+func (c *Client) SiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error) {
 	res, err := c.sendSiteSegmentsUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteSegmentsUpdate(ctx context.Context, request *UpdateSegmentInput, params SiteSegmentsUpdateParams) (res *SiteSegmentResource, err error) {
+func (c *Client) sendSiteSegmentsUpdate(ctx context.Context, request *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (res *SiteSegmentResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteSegments_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -28619,9 +28622,8 @@ func (c *Client) sendSiteSetupChecklistGet(ctx context.Context, params SiteSetup
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 // survey: it was answered already, or the User was never asked (the Instance has it off, or the User
-// joined by an Invitation). 422 for a missing required answer, a value outside the lists, an
-// `…Other` text over its length or without its `other` choice. Nothing is stored for a refused
-// request.
+// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
+// `…Other` text over its length. Nothing is stored for a refused request.
 //
 // POST /me/signup-survey
 func (c *Client) SiteSignupSurveySubmit(ctx context.Context, request *SiteSignupSurveyInput) error {
@@ -31128,12 +31130,12 @@ func (c *Client) sendSiteTelegramListBindings(ctx context.Context, params SiteTe
 // Create a resource from the site UI.
 //
 // POST /workspaces/{workspaceId}/templates
-func (c *Client) SiteTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error) {
+func (c *Client) SiteTemplatesCreate(ctx context.Context, request *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error) {
 	res, err := c.sendSiteTemplatesCreate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteTemplatesCreate(ctx context.Context, request *CreateTemplateInput, params SiteTemplatesCreateParams) (res *SiteEmailTemplateResource, err error) {
+func (c *Client) sendSiteTemplatesCreate(ctx context.Context, request *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (res *SiteEmailTemplateResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -31768,12 +31770,12 @@ func (c *Client) sendSiteTemplatesList(ctx context.Context, params SiteTemplates
 // Update a resource from the site UI.
 //
 // PUT /workspaces/{workspaceId}/templates/{id}
-func (c *Client) SiteTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error) {
+func (c *Client) SiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error) {
 	res, err := c.sendSiteTemplatesUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteTemplatesUpdate(ctx context.Context, request *UpdateTemplateInput, params SiteTemplatesUpdateParams) (res *SiteEmailTemplateResource, err error) {
+func (c *Client) sendSiteTemplatesUpdate(ctx context.Context, request *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (res *SiteEmailTemplateResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTemplates_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -34966,12 +34968,12 @@ func (c *Client) sendSiteWebhooksTest(ctx context.Context, request *TestWebhookI
 // Update a webhook endpoint. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/webhooks/{id}
-func (c *Client) SiteWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error) {
+func (c *Client) SiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error) {
 	res, err := c.sendSiteWebhooksUpdate(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params SiteWebhooksUpdateParams) (res *SiteWebhookEndpointResource, err error) {
+func (c *Client) sendSiteWebhooksUpdate(ctx context.Context, request *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (res *SiteWebhookEndpointResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWebhooks_update"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -36834,10 +36836,10 @@ func (c *Client) sendSiteWorkspacesListDeleted(ctx context.Context) (res []SiteD
 //
 // Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
 // Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
-// that never opens in a week, a window on a Channel that has none, a country on a Channel other than a
-// phone's, a cap with a maximum and no period or the reverse, or two caps or windows for one Channel
-// and country. A change is recorded as an Audit entry; a replacement that changes nothing records
-// none.
+// that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
+// none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
+// reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
+// a replacement that changes nothing records none.
 //
 // PUT /workspaces/{workspaceId}/sending-rules
 func (c *Client) SiteWorkspacesReplaceSendingRules(ctx context.Context, request *SiteReplaceSendingRulesInput, params SiteWorkspacesReplaceSendingRulesParams) (*SiteSendingRulesResource, error) {
@@ -36980,12 +36982,12 @@ func (c *Client) sendSiteWorkspacesReplaceSendingRules(ctx context.Context, requ
 // grace restarts. A change is recorded as an Audit entry.
 //
 // PUT /workspaces/{workspaceId}/second-factor-requirement
-func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
+func (c *Client) SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error) {
 	res, err := c.sendSiteWorkspacesRequireSecondFactor(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
+func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (res *SiteWorkspaceResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteWorkspaces_requireSecondFactor"),
 		semconv.HTTPRequestMethodKey.String("PUT"),

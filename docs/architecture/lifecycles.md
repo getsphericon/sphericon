@@ -66,7 +66,7 @@ the lock does not compile:
 
 - the readers of Live use and Definition use: the Removal check's methods, the `<module>use`
   readers (`UsingTag`, `UnfitForCustomFieldType`, `LiveSends`) and `rules.Module.ActiveEnrollingInto`,
-  which an Automation's Archive reads through `versioneddefinition.Definition.Archivable`;
+  which an Automation's Archive reads through `versioneddefinition.Archiving.Archivable`;
 - the unchecked removals behind their check, opened on their row: `tagsunchecked.Module.DeletionIn`,
   `contactsunchecked.Module.CustomFieldUpdateIn`, `integrationsunchecked.Module.DeletionIn` and
   `sendingdomainsunchecked.Module.DeletionIn`. An Integration's deletion gives up its default in the

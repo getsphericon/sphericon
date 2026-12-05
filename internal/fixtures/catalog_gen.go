@@ -1419,6 +1419,10 @@ const (
 	ContactClickerLaterWinsEmail = "later@emporium.test"
 	// ContactClickerLaterWinsID is from fixtures/contacts.
 	ContactClickerLaterWinsID = 7212
+	// ContactClickerNoMessageEmail is from fixtures/contacts.
+	ContactClickerNoMessageEmail = "no-message@emporium.test"
+	// ContactClickerNoMessageID is from fixtures/contacts.
+	ContactClickerNoMessageID = 7225
 	// ContactClickerNoneEmail is from fixtures/contacts.
 	ContactClickerNoneEmail = "none@emporium.test"
 	// ContactClickerNoneID is from fixtures/contacts.
@@ -1881,6 +1885,10 @@ const (
 	EmporiumID = 76
 	// EmporiumName is from fixtures/workspaces.
 	EmporiumName = "Emporium"
+	// EventAcmeReportViewNewestAction is from fixtures/events.
+	EventAcmeReportViewNewestAction = "report_view"
+	// EventAcmeReportViewNewestID is from fixtures/events.
+	EventAcmeReportViewNewestID = 5602
 	// EventAnonymousFirstAction is from fixtures/events.
 	EventAnonymousFirstAction = "page_view"
 	// EventAnonymousFirstID is from fixtures/events.
@@ -3387,10 +3395,18 @@ const (
 	OutboundEmporiumEmailBeforeTelegramMachineDestination = "tg-machine@emporium.test"
 	// OutboundEmporiumEmailBeforeTelegramMachineID is from fixtures/outbound_messages.
 	OutboundEmporiumEmailBeforeTelegramMachineID = 7221
+	// OutboundEmporiumLaterWinsAutomationDestination is from fixtures/outbound_messages.
+	OutboundEmporiumLaterWinsAutomationDestination = "later@emporium.test"
+	// OutboundEmporiumLaterWinsAutomationID is from fixtures/outbound_messages.
+	OutboundEmporiumLaterWinsAutomationID = 7242
 	// OutboundEmporiumLaterWinsDestination is from fixtures/outbound_messages.
 	OutboundEmporiumLaterWinsDestination = "later@emporium.test"
 	// OutboundEmporiumLaterWinsID is from fixtures/outbound_messages.
 	OutboundEmporiumLaterWinsID = 7212
+	// OutboundEmporiumNoMessageClickerDestination is from fixtures/outbound_messages.
+	OutboundEmporiumNoMessageClickerDestination = "no-message@emporium.test"
+	// OutboundEmporiumNoMessageClickerID is from fixtures/outbound_messages.
+	OutboundEmporiumNoMessageClickerID = 7256
 	// OutboundEmporiumPrunedDestination is from fixtures/outbound_messages.
 	OutboundEmporiumPrunedDestination = "pruned@emporium.test"
 	// OutboundEmporiumPrunedID is from fixtures/outbound_messages.
@@ -3409,6 +3425,10 @@ const (
 	OutboundEmporiumSoftwareAutomationDestination = "software@emporium.test"
 	// OutboundEmporiumSoftwareAutomationID is from fixtures/outbound_messages.
 	OutboundEmporiumSoftwareAutomationID = 7244
+	// OutboundEmporiumSoftwareTransactionalDestination is from fixtures/outbound_messages.
+	OutboundEmporiumSoftwareTransactionalDestination = "software@emporium.test"
+	// OutboundEmporiumSoftwareTransactionalID is from fixtures/outbound_messages.
+	OutboundEmporiumSoftwareTransactionalID = 7255
 	// OutboundEmporiumTelegramClickDestination is from fixtures/outbound_messages.
 	OutboundEmporiumTelegramClickDestination = "9007219"
 	// OutboundEmporiumTelegramClickID is from fixtures/outbound_messages.
@@ -3481,6 +3501,10 @@ const (
 	OutboundMessageGothamYahooComplainedDestination = "cat@hosted-by-yahoo.test"
 	// OutboundMessageGothamYahooComplainedID is from fixtures/outbound_messages.
 	OutboundMessageGothamYahooComplainedID = 18532
+	// OutboundMessageLumonConfirmationDestination is from fixtures/outbound_messages.
+	OutboundMessageLumonConfirmationDestination = "confirmed@lumon.test"
+	// OutboundMessageLumonConfirmationID is from fixtures/outbound_messages.
+	OutboundMessageLumonConfirmationID = 5530
 	// OutboundMessageMailgunAliceDestination is from fixtures/outbound_messages.
 	OutboundMessageMailgunAliceDestination = "alice@example.com"
 	// OutboundMessageMailgunAliceID is from fixtures/outbound_messages.
@@ -4215,6 +4239,8 @@ const (
 	SendingDomainCodebasicsDomain = "codebasics.dev"
 	// SendingDomainCodebasicsID is from fixtures/sending_domains.
 	SendingDomainCodebasicsID = 3
+	// SendingDomainEnvelopeGlobexSesID is from fixtures/sending_domain_envelopes.
+	SendingDomainEnvelopeGlobexSesID = 2
 	// SendingDomainGlobexDomain is from fixtures/sending_domains.
 	SendingDomainGlobexDomain = "mail.globex.test"
 	// SendingDomainGlobexID is from fixtures/sending_domains.

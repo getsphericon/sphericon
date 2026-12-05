@@ -15,9 +15,10 @@ model SiteSignUpInput {
   password?: string;
 
   /** The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be
-   * answered ticked at its current version, or the field `signupItems.<key>` is refused; an
+   * answered ticked at its current version: one answered unticked is refused on its box
+   * (`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an
    * optional consent left out is not recorded. Each answered item is recorded as accepted or
-   * declined, and each notice in effect as shown. Absent with no items in effect. */
+   * declined, and each notice in effect as shown. Absent or empty with no items in effect. */
   signupItems?: SiteSignupItemAnswer[];
 }
 
@@ -342,7 +343,7 @@ namespace SiteAuth {
    * Verified email, its Linked identity, its first Workspace (and the Membership of the
    * Invitation the flow began from) and the Consent records (source `provider_screen`) in one
    * transaction, and starts the session. A required acceptance not ticked answers 422 under
-   * `signupItems.<key>` and keeps the pending sign-up; an item not in effect or a stale version
+   * the box of its answer (`signupItems[0].accepted`) and keeps the pending sign-up; an item not in effect or a stale version
    * answers 422 under `signupItems`. An expired, completed, declined or forged token answers 400,
    * and so does one whose address or provider account was taken meanwhile. */
   @useAuth(NoAuth)

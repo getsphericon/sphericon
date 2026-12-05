@@ -2,7 +2,7 @@
 The storage half of a Versioned definition (ADR 0065, GLOSSARY: Versioned definition). Every
 entity of the Versioned kind (VersionedMixin's marker, internal/entgen) gets
 <N>Pointers on its scoped wrapper: the operations on its live and draft pointers and on its
-state, written through the scoped, audited builders. internal/domain/content/versioneddefinition, the lifecycle shared by
+state, written through the scoped, audited builders. internal/domain/orchestration/versioneddefinition, the lifecycle shared by
 every Versioned definition, is written against VersionedStore and is their one caller; nothing
 is hand-written per entity.
 */}}
@@ -62,6 +62,7 @@ type VersionState[O, V any] struct {
 type VersionedStore[O, V any] interface {
     Load(ctx context.Context, id int64) (*O, error)
     Read(ctx context.Context, id int64) (VersionState[O, V], error)
+    Position(ctx context.Context, id int64) (VersionState[O, V], error)
     CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
     Newest(ctx context.Context, id int64) (int, error)
     DeleteVersion(ctx context.Context, id, versionID int64) error
@@ -78,6 +79,7 @@ const (
 	EntityOf_VersionedStore              = ""
 	RoleOf_VersionedStore_Load           = RoleRead
 	RoleOf_VersionedStore_Read           = RoleRead
+	RoleOf_VersionedStore_Position       = RoleRead
 	RoleOf_VersionedStore_Newest         = RoleRead
 	RoleOf_VersionedStore_CompareAndSwap = RoleStep
 	RoleOf_VersionedStore_DeleteVersion  = RoleStep
@@ -122,7 +124,7 @@ func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.N
 const RoleOf_{{ $N }}_VersionState = RoleNone
 
 // {{ $N }}Pointers are the operations on the live and draft pointers and the state of the
-// Workspace's {{ $N }} rows, a Versioned definition. internal/domain/content/versioneddefinition is their one caller.
+// Workspace's {{ $N }} rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
 type {{ $N }}Pointers struct {
 	t    *{{ $N }}Scoped
 	with []func(*{{ $V.Name }}Query)
@@ -141,6 +143,7 @@ const (
 	RoleOf_{{ $N }}Scoped_Pointers        = RoleStart
 	RoleOf_{{ $N }}Pointers_Load           = RoleRead
 	RoleOf_{{ $N }}Pointers_Read           = RoleRead
+	RoleOf_{{ $N }}Pointers_Position       = RoleRead
 	RoleOf_{{ $N }}Pointers_Newest         = RoleRead
 	RoleOf_{{ $N }}Pointers_CompareAndSwap = RoleStart
 	RoleOf_{{ $N }}Pointers_DeleteVersion  = RoleStart
@@ -158,6 +161,16 @@ func (p *{{ $N }}Pointers) Load(ctx context.Context, id int64) (*{{ $N }}, error
 // Read loads the position without taking a row lock; CompareAndSwap decides a race.
 func (p *{{ $N }}Pointers) Read(ctx context.Context, id int64) (VersionState[{{ $N }}, {{ $V.Name }}], error) {
     row, err := p.Load(ctx, id)
+    if err != nil {
+        return VersionState[{{ $N }}, {{ $V.Name }}]{}, err
+    }
+    return row.VersionState(), nil
+}
+
+// Position loads the position like Read, without the versions: for a move that writes the
+// position and reads no definition.
+func (p *{{ $N }}Pointers) Position(ctx context.Context, id int64) (VersionState[{{ $N }}, {{ $V.Name }}], error) {
+    row, err := p.t.all().Where({{ $P }}.ID(id)).Only(ctx)
     if err != nil {
         return VersionState[{{ $N }}, {{ $V.Name }}]{}, err
     }
@@ -253,14 +266,13 @@ func (p *{{ $N }}Pointers) Newest(ctx context.Context, id int64) (int, error) {
 	newest, err := p.t.s.{{ $V.Name }}().Query().
 		Where({{ $VP }}.{{ $of.StructField }}(id)).
 		Order(Desc({{ $VP }}.FieldVersion)).
-		First(ctx)
-	if IsNotFound(err) {
-		return 0, nil
-	}
-	if err != nil {
+		Limit(1).
+		Select({{ $VP }}.FieldVersion).
+		Ints(ctx)
+	if err != nil || len(newest) == 0 {
 		return 0, err
 	}
-	return newest.Version, nil
+	return newest[0], nil
 }
 
 // DeleteVersion removes the {{ $N }}'s version with the versionID.

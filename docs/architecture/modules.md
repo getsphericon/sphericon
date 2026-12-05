@@ -128,8 +128,7 @@ row lock (`contactlock`) and the order of Consent observations (`consentstamps`,
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
-`internal/domain/content`): `emailtemplates`, `brandkits` and `versioneddefinition`, the lifecycle every Versioned
-definition shares. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
+`internal/domain/content`): `emailtemplates` and `brandkits`. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
 `brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
@@ -144,7 +143,9 @@ and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
 `automations`, `rules`, `webhookendpoints` or a use case.
 Orchestration, above sending, is `broadcasts`, `automations`, `rules` and
-`webhookendpoints` (the spec's list), with three packages placed by the same rule: `liveuse`, the one shape of a
+`webhookendpoints` (the spec's list), with four packages placed by the same rule: `versioneddefinition`, the
+lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
+of sending (ADR 0207), `liveuse`, the one shape of a
 refused removal (ADR 0049), a leaf below `broadcasts` and `automations`, which return it,
 `messagesenders`, which tells the Broadcasts and Automations an Event filter's sent-by test names
 (ADR 0153) from ids the Workspace lacks, a leaf `rules`, `automations` and the segment saving use

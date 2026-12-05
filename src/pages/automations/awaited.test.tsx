@@ -63,7 +63,7 @@ async function editing(steps: AutomationStep[]) {
 test('the merge tag picker offers awaited.purchase after the Wait for event purchase, and not before it', async () => {
   const { screen } = await editing([sms(10, 'Hi'), purchase([sms(30, 'Thanks')])])
 
-  await nodeButton(screen, 'Send SMS', 0).click()
+  await nodeButton(screen, 'Send SMS', 'Hi').click()
   await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
   await expect.element(screen.getByRole('menuitem', { name: 'event.action' })).toBeVisible()
   await expectAccessible()
@@ -72,7 +72,7 @@ test('the merge tag picker offers awaited.purchase after the Wait for event purc
     .not.toBeInTheDocument()
   await userEvent.keyboard('{Escape}')
 
-  await nodeButton(screen, 'Send SMS', 1).click()
+  await nodeButton(screen, 'Send SMS', 'Thanks').click()
   await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'awaited.purchase.action' }))
@@ -85,7 +85,7 @@ test("a property of the awaited Event is inserted by the Wait for event's name a
   await nodeButton(screen, 'Send SMS').click()
   const panel = panelOf(screen, 'Send SMS')
   await panel.getByRole('button', { name: 'Insert event property' }).click()
-  await screen.getByLabelText('Event', { exact: true }).first().click()
+  await screen.getByRole('combobox', { name: 'Event', exact: true }).click()
   await screen.getByRole('option', { name: 'awaited.purchase' }).click()
   await screen.getByRole('textbox', { name: 'Property name' }).fill('product')
   await screen.getByRole('button', { name: 'Insert', exact: true }).click()
@@ -129,7 +129,7 @@ test('a Step using awaited.purchase after the wait on every path is not warned o
     sms(50, 'Your {{ awaited.purchase.properties.product }}'),
   ])
 
-  await nodeButton(screen, 'Send SMS', 1).click()
+  await nodeButton(screen, 'Send SMS', 'Your').click()
   await expect.element(panelOf(screen, 'Send SMS')).toBeVisible()
   await expect.element(screen.getByText('Not every path', { exact: false })).not.toBeInTheDocument()
 })
@@ -139,11 +139,13 @@ test("the Branch's builder offers a test of the awaited Event by the Wait for ev
 
   await nodeButton(screen, 'Branch').click()
   const panel = panelOf(screen, 'Branch')
-  await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByRole('combobox', { name: 'Field' }).last().click()
+  await panel.getByRole('button', { name: /Rule/ }).click()
+  // The rule just added follows the stored one.
+  const added = panel.getByRole('group', { name: 'Rule 2', exact: true })
+  await added.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
-  await panel.getByLabelText('Event property name').last().fill('plan')
-  await panel.getByRole('textbox', { name: 'Value' }).last().fill('gold')
+  await added.getByLabelText('Event property name').fill('plan')
+  await added.getByRole('textbox', { name: 'Value' }).fill('gold')
   await save(screen)
 
   const tested: BranchCondition = {

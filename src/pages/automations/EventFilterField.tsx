@@ -11,10 +11,13 @@ import { filterOf, filterText } from './definition.ts'
 // loads the filter's text once (a complete filter, or none for one still being typed) and hands
 // back the text of what the builder holds (filterText).
 export function EventFilterField({
+  label,
   action,
   text,
   onChange,
 }: {
+  // The filter's name to assistive technology, the label its form shows above it.
+  label: string
   action: string
   text: string
   onChange: (text: string) => void
@@ -27,6 +30,7 @@ export function EventFilterField({
       <WeakOpenWarning test={{ action }} />
       <EventFilterBuilder
         workspaceId={workspaceId}
+        label={label}
         action={action}
         initialValue={initial}
         onChange={(draft) => onChange(filterText(draft))}

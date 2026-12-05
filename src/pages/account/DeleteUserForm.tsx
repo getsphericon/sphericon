@@ -1,17 +1,17 @@
-import { Alert, Button, Divider, Group, Stack, Text, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Alert, Button, Divider, Group, Stack, Text } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { PasswordField } from '../../components/PasswordField.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteSecondFactorGetStatusOptions,
   siteUserDeleteUserLinkMutation,
   siteUserDeleteUserMutation,
   siteWorkspacesListDeletedOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteDeleteUserInput } from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -39,70 +39,69 @@ function SoleOwnedWindowAlert() {
 // DeleteUserForm finishes the deletion of the signed-in User: the typed email, the proof (the
 // password, or the `token` of the mailed link of a User with no password) and, with a Second
 // factor, a code, under the warning that nothing comes back. It lands on the login screen once
-// the User is gone. onCancel, when given, adds a Cancel button.
+// the User is gone. onCancel, when given, adds a Cancel button. The fields it does not show go
+// blank, which the server reads as not given.
 export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?: () => void }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const statusQuery = useQuery(siteSecondFactorGetStatusOptions())
-  const form = useForm({ initialValues: { email: '', currentPassword: '', code: '' } })
+  const form = useAppForm({
+    defaultValues: { email: '', currentPassword: '', code: '' },
+    onSubmit: ({ value }) => save(value),
+  })
 
   const deleteUser = useResourceMutation({
     mutation: siteUserDeleteUserMutation(),
     // The session ends: nothing of it is refreshed, the cache is cleared below.
     invalidate: false,
     errorTitle: t(($) => $.profile.deleteUserErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: async () => {
       queryClient.clear()
       await navigate({ to: loginRoute.to })
     },
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: typeof form.state.values) {
+    deleteUser.mutate({ body: { ...value, ...(token === undefined ? {} : { token }) } })
+  }
 
   const status = statusQuery.data
   if (!status) {
     return null
   }
 
-  const handleSubmit = (values: typeof form.values) => {
-    const body: SiteDeleteUserInput = { email: values.email.trim() }
-    if (token === undefined) {
-      body.currentPassword = values.currentPassword
-    } else {
-      body.token = token
-    }
-    if (status.enabled) {
-      body.code = values.code.trim()
-    }
-    deleteUser.mutate({ body })
-  }
-
   return (
-    <form onSubmit={form.onSubmit(handleSubmit)}>
+    <SaveForm form={form} pending={deleteUser.isPending}>
       <Stack>
         <Alert color="red" variant="light">
           {t(($) => $.profile.deleteUserConfirm)}
         </Alert>
         <SoleOwnedWindowAlert />
-        <TextInput
-          label={t(($) => $.profile.deleteUserEmailLabel)}
-          type="email"
-          required
-          data-autofocus
-          {...form.getInputProps('email')}
-        />
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.profile.deleteUserEmailLabel)}
+              type="email"
+              required
+              data-autofocus
+            />
+          )}
+        </form.AppField>
         {token === undefined ? (
-          <PasswordField
-            label={t(($) => $.profile.deleteUserPasswordLabel)}
-            required
-            {...form.getInputProps('currentPassword')}
-          />
+          <form.AppField name="currentPassword">
+            {(field) => (
+              <field.PasswordField label={t(($) => $.profile.deleteUserPasswordLabel)} required />
+            )}
+          </form.AppField>
         ) : null}
         {status.enabled ? (
-          <TextInput
-            label={t(($) => $.profile.deleteUserCodeLabel)}
-            required
-            {...form.getInputProps('code')}
-          />
+          <form.AppField name="code">
+            {(field) => (
+              <field.TextField label={t(($) => $.profile.deleteUserCodeLabel)} required />
+            )}
+          </form.AppField>
         ) : null}
         <FormActions
           submitLabel={t(($) => $.profile.deleteUserButton)}
@@ -111,7 +110,7 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
           onCancel={onCancel}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -119,30 +118,36 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
 // email that finishes the deletion on the confirm page.
 function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent: () => void }) {
   const { t } = useTranslation()
-  const form = useForm({ initialValues: { email: '' } })
+  const form = useAppForm({
+    defaultValues: { email: '' },
+    onSubmit: ({ value }) => save(value),
+  })
 
   const requestLink = useResourceMutation({
     mutation: siteUserDeleteUserLinkMutation(),
     errorTitle: t(($) => $.profile.deleteUserLinkErrorTitle),
     successMessage: t(($) => $.profile.deleteUserLinkSent),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
     onDone: onSent,
   })
+  function save(body: typeof form.state.values) {
+    requestLink.mutate({ body })
+  }
 
   return (
-    <form
-      onSubmit={form.onSubmit((values) =>
-        requestLink.mutate({ body: { email: values.email.trim() } }),
-      )}
-    >
+    <SaveForm form={form} pending={requestLink.isPending}>
       <Stack>
         <SoleOwnedWindowAlert />
-        <TextInput
-          label={t(($) => $.profile.deleteUserEmailLabel)}
-          type="email"
-          required
-          data-autofocus
-          {...form.getInputProps('email')}
-        />
+        <form.AppField name="email">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.profile.deleteUserEmailLabel)}
+              type="email"
+              required
+              data-autofocus
+            />
+          )}
+        </form.AppField>
         <FormActions
           submitLabel={t(($) => $.profile.deleteUserLinkButton)}
           loading={requestLink.isPending}
@@ -150,7 +155,7 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
           onCancel={onCancel}
         />
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 

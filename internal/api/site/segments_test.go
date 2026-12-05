@@ -52,9 +52,8 @@ func TestSiteSegmentsScopedToWorkspace(t *testing.T) {
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	// Update changes mutable fields.
-	updRes, err := c.SiteSegmentsUpdate(ctx, &siteapi.UpdateSegmentInput{
-		Revision: res.Revision,
-		Name:     siteapi.NewOptName("VIP renamed"),
+	updRes, err := c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
+		Name: siteapi.NewOptName("VIP renamed"),
 	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "VIP renamed", updRes.Name)

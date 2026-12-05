@@ -42,11 +42,11 @@ func newRetypeRace(t *testing.T) *retypeRace {
 	retyping := testhelper.Module[*customfieldretyping.UseCase](env)
 	r := &retypeRace{env: env, scope: s, savedID: new(int64)}
 	r.rename = testhelper.Writer{Name: "rename", Run: func() error {
-		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID), Name: patch.Set("Has it since")})
+		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Name: patch.Set("Has it since")})
 		return err
 	}}
 	r.retype = testhelper.Writer{Name: "retype", Run: func() error {
-		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID), Type: patch.Set(string(customfield.TypeString))})
+		_, err := retyping.Update(ctx, s, fixtures.CustomFieldDuffHasItID, contacts.CustomFieldUpdateInput{Revision: new(testhelper.CustomFieldRevisionIn(ctx, t, s, fixtures.CustomFieldDuffHasItID)), Type: patch.Set(string(customfield.TypeString))})
 		return err
 	}}
 	r.saveSegment = testhelper.Writer{Name: "save", Run: func() error {

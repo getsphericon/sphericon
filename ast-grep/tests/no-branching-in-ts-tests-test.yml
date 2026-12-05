@@ -1,0 +1,52 @@
+id: no-branching-in-ts-tests
+valid:
+  - |
+    test('asserts', async () => {
+      expect(value).toBe(1)
+    })
+  - |
+    function label(node: Node) {
+      return node.type === 'insert' ? `+${node.at}` : node.id
+    }
+    test('a named helper may branch', () => {
+      expect(nodes.map(label)).toEqual(['a'])
+    })
+  - |
+    test('a fake answers from the state a change set', async () => {
+      let current = DRAFT
+      worker.use(
+        handleGet(() => HttpResponse.json(current)),
+        handlePublish(() => {
+          current = LIVE
+          return HttpResponse.json(LIVE)
+        }),
+      )
+    })
+  - |
+    const testId = (n: number) => (n > 0 ? String(n) : '0')
+invalid:
+  - |
+    test('branches', async () => {
+      if (x) {
+        expect(a).toBe(1)
+      }
+    })
+  - |
+    test('a handler branches', async () => {
+      worker.use(handleGet(() => HttpResponse.json(published.length > 0 ? LIVE : DRAFT)))
+    })
+  - |
+    test('switches', () => {
+      switch (kind) {
+        case 'a':
+          expect(a).toBe(1)
+      }
+    })
+  - |
+    test.each(['a', 'b'])('%s branches', (editor) => {
+      const name = editor === 'a' ? 'A' : 'B'
+    })
+  - |
+    it('branches in a callback', () => {
+      expect(items.map((item) => (item.ok ? 1 : 0))).toEqual([1])
+    })

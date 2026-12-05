@@ -24,15 +24,14 @@ func TestSiteStoresBodiesAsWritten(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	created, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	created, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "As written", Body: siteapi.NewOptString(writtenBody),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
 	assert.Equal(t, writtenBody, created.Body)
 
-	updated, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{
-		Revision: created.Revision,
-		Body:     siteapi.NewOptString(`<img src="https://example.com/a.png" onerror="fallback()">{{ first_name }}`),
+	updated, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Body: siteapi.NewOptString(`<img src="https://example.com/a.png" onerror="fallback()">{{ first_name }}`),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, `<img src="https://example.com/a.png" onerror="fallback()">{{ first_name }}`, updated.Body)

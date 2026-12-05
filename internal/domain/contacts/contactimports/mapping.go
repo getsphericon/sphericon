@@ -3,7 +3,6 @@ package contactimports
 import (
 	"context"
 	"errors"
-	"strconv"
 	"strings"
 
 	"github.com/samber/lo"
@@ -69,8 +68,8 @@ type MappingInput struct {
 // custom_fields:manage of the Member's Role), Tags, or nothing; no two writing the same value; a date column (the
 // birthday, a datetime Custom field) with its format and no other column with one. The decimal
 // separator is a point or a comma, the default country a country code or none, the Tag for every
-// row a Tag's name or none. An import that runs or ran keeps its mapping (lifecycle's
-// ErrInvalidTransition).
+// row a Tag's name or none. An import that runs or ran keeps its mapping
+// (ErrStarted).
 func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in MappingInput) (View, error) {
 	imp, err := load(ctx, s, id)
 	if err != nil {
@@ -130,7 +129,7 @@ func checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, 
 	out := mapping
 	out.Columns = make([]csvimport.Column, len(mapping.Columns))
 	for i, col := range mapping.Columns {
-		at := validation.Nested(fieldname.Columns, strconv.Itoa(i))
+		at := validation.Index(fieldname.Columns, i)
 		checked, target, err := checkedColumn(col, fields)
 		if err != nil {
 			return csvimport.Mapping{}, refusalAt(err, at)

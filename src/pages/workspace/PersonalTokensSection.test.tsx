@@ -13,6 +13,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { PersonalTokensSection } from './PersonalTokensSection.tsx'
@@ -77,6 +78,28 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   await expectAccessible()
   await expect.element(screen.getByRole('cell', { name: 'Nightly sync' })).toBeInTheDocument()
   await expect.element(screen.getByText('1 scope')).toBeInTheDocument()
+})
+
+test('mints a token that lasts the days chosen', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSitePersonalTokensList({ body: [] }),
+    handleSitePersonalTokensGrantableScopes({ body: ['contacts:read'] }),
+    handleSitePersonalTokensCreate(
+      recording(bodies, { token: 'omtk_pt12_supersecret', resource: token }, 201),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
+
+  await screen.getByRole('button', { name: 'Add personal token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
+  await dialog.getByRole('combobox', { name: 'Expires' }).click()
+  await screen.getByRole('option', { name: 'In 90 days' }).click()
+  await dialog.getByRole('button', { name: 'Create personal token' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ name: 'Nightly sync', scopes: [], lifetimeDays: 90 }])
 })
 
 test('revokes a token after confirmation', async () => {

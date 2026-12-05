@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+@takesTheRead(SiteIntegrationResource)
+model SiteUpdateIntegrationInput {
+  ...OmitProperties<UpdateIntegrationInput, "revision">;
+}
+
 // --- Output config (secrets redacted; never echo passwords/keys) ---
 
 // The input config (carries secrets; write-only) is common/integrations.tsp.
@@ -62,7 +68,7 @@ model SiteIntegrationResource {
   /** When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks (a Telegram bot's webhook is removed, so Telegram sends it none). */
   discardedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it */
   revision: Revision;
 
   /** Creation timestamp */
@@ -119,7 +125,7 @@ namespace SiteIntegrations {
   @requiresPermissions(#[Permission.integrationsManage])
   op update(
     ...ResourceParameters<SiteIntegrationResource>,
-    @body body: UpdateIntegrationInput,
+    @body body: SiteUpdateIntegrationInput,
   ): SiteIntegrationResource | Problem;
 
   /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404. Owners and admins only. */

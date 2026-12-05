@@ -5,7 +5,8 @@ status: accepted
 > **Amended by [[0168-state-written-by-jobs-lives-beside-the-edited-row]]:** the bookkeeping
 > exemption goes; job-written state moves to tables of its own. And by
 > [[0169-definition-documents-are-typed-jsonb-values]]: secret rotation is a compare-and-swap on the
-> revision.
+> revision. And by [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]]: a `/site`
+> write names no revision, and the last write wins; `/api` and MCP keep this ADR.
 
 # An edit names the revision it was made on
 

@@ -12,7 +12,7 @@ import type {
   AutomationReport,
   AutomationStep,
   BranchCondition,
-  UpdateAutomationInput,
+  SiteUpdateAutomationInput,
 } from '../../generated/site/types.gen.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -74,25 +74,34 @@ async function editing(steps: AutomationStep[], report: AutomationReport = NO_AU
   )
 }
 
-// Gives the nth path's Condition (0 first) the property test plan = value, in the builder.
-async function setPlan(screen: Screen, nth: number, value: string) {
-  const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).nth(nth).click()
-  await panel.getByRole('combobox', { name: 'Field' }).nth(nth).click()
+// Gives the empty Condition of the path named (`Path 1`) the property test plan = value, in the
+// builder.
+async function setPlan(screen: Screen, name: string, value: string) {
+  const path = screen
+    .getByRole('region', { name: 'Branch' })
+    .getByRole('group', { name, exact: true })
+  await path.getByRole('button', { name: /Rule/ }).click()
+  await path.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
-  await panel.getByLabelText('Event property name').nth(nth).fill('plan')
-  await panel.getByRole('textbox', { name: 'Value' }).nth(nth).fill(value)
+  await path.getByLabelText('Event property name').fill('plan')
+  await path.getByRole('textbox', { name: 'Value' }).fill(value)
 }
 
 test('a Branch added on the canvas, its paths added and reordered, saves the tree in that order', async () => {
   const { screen, saved } = await editing([TAG])
 
-  await screen.getByRole('button', { name: 'Add a step here' }).first().click()
+  await screen.getByRole('button', { name: 'Add a step before Apply tag' }).click()
   await screen.getByRole('menuitem', { name: 'Branch' }).click()
-  await setPlan(screen, 0, 'pro')
-  await screen.getByRole('button', { name: 'Add path' }).last().click()
-  await setPlan(screen, 1, 'free')
-  await screen.getByRole('button', { name: 'Move path up' }).nth(1).click()
+  await setPlan(screen, 'Path 1', 'pro')
+  await screen
+    .getByRole('region', { name: 'Branch' })
+    .getByRole('button', { name: 'Add path' })
+    .click()
+  await setPlan(screen, 'Path 2', 'free')
+  await screen
+    .getByRole('group', { name: 'Path 2', exact: true })
+    .getByRole('button', { name: 'Move path up' })
+    .click()
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -121,8 +130,7 @@ test("a Step inserted into a fork's empty path goes there", async () => {
   const { screen, saved } = await editing([branch, TAG])
   await expect.element(screen.getByRole('button', { name: /^Otherwise/ })).toBeVisible()
 
-  // The places in the canvas's order: the root's first, path 1's two, then `otherwise`'s one.
-  await screen.getByRole('button', { name: 'Add a step here' }).nth(3).click()
+  await screen.getByRole('button', { name: 'Add a step at the end of Otherwise' }).click()
   await screen.getByRole('menuitem', { name: 'End' }).click()
   await save(screen)
 
@@ -142,7 +150,10 @@ test('removing a Branch whose paths hold Steps asks first, naming how many go wi
   }
   const { screen, saved } = await editing([branch, TAG])
 
-  await screen.getByRole('button', { name: 'Remove step' }).first().click()
+  await screen
+    .getByRole('group', { name: 'Branch', exact: true })
+    .getByRole('button', { name: 'Remove step' })
+    .click()
   await expect
     .element(screen.getByText('Removing this Branch also removes the 2 steps it holds'))
     .toBeVisible()
@@ -166,7 +177,11 @@ test('removing an empty path asks nothing', async () => {
   const { screen, saved } = await editing([branch])
 
   await nodeButton(screen, 'Branch').click()
-  await screen.getByRole('button', { name: 'Remove path' }).nth(1).click()
+  // The second path is the empty one.
+  await screen
+    .getByRole('group', { name: 'Path 2', exact: true })
+    .getByRole('button', { name: 'Remove path' })
+    .click()
   await save(screen)
 
   await expect.poll(saved).toEqual([[{ ...branch, paths: [branch.paths[0]] }]])
@@ -224,11 +239,13 @@ test("a Branch path's Condition tests a property of the Event the Enrollment beg
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByRole('combobox', { name: 'Field' }).last().click()
+  await panel.getByRole('button', { name: /Rule/ }).click()
+  // The rule just added follows the stored one.
+  const added = panel.getByRole('group', { name: 'Rule 2', exact: true })
+  await added.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
-  await panel.getByLabelText('Event property name').fill('plan')
-  await panel.getByRole('textbox', { name: 'Value' }).last().fill('pro')
+  await added.getByLabelText('Event property name').fill('plan')
+  await added.getByRole('textbox', { name: 'Value' }).fill('pro')
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -250,7 +267,7 @@ test("a Branch path's Condition tests a property of the Event the Enrollment beg
 test('a Save stopped on a fork whose panel is closed opens it, showing the error', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step here' }).click()
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
   await screen.getByRole('menuitem', { name: 'Branch' }).click()
   await screen.getByRole('button', { name: 'Close panel' }).click()
   await save(screen)
@@ -265,7 +282,7 @@ test('a Save stopped on a fork whose panel is closed opens it, showing the error
 // The next Save is answered as a write over a change the editor had not seen, so the page offers to
 // save over it; returns the bodies that Save and any later one sent.
 function conflictOnNextSave() {
-  const bodies: UpdateAutomationInput[] = []
+  const bodies: SiteUpdateAutomationInput[] = []
   worker.use(
     handleSiteAutomationsUpdate(async ({ request }) => {
       bodies.push(await request.json())
@@ -331,8 +348,12 @@ test('an open test added to a Condition adds the unknown path', async () => {
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByRole('combobox', { name: 'Field' }).last().click()
+  await panel.getByRole('button', { name: /Rule/ }).click()
+  // The rule just added follows the stored one.
+  await panel
+    .getByRole('group', { name: 'Rule 2', exact: true })
+    .getByRole('combobox', { name: 'Field' })
+    .click()
   await screen.getByRole('option', { name: 'Opened an email' }).click()
   await expect.element(screen.getByRole('button', { name: /^Unknown/ })).toBeVisible()
   await save(screen)
@@ -374,8 +395,12 @@ test("a Branch path's Condition tests whether the message of a send Step before 
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).first().click()
-  await panel.getByRole('combobox', { name: 'Field' }).last().click()
+  await panel.getByRole('button', { name: /Rule/ }).click()
+  // The rule just added follows the stored one.
+  await panel
+    .getByRole('group', { name: 'Rule 2', exact: true })
+    .getByRole('combobox', { name: 'Field' })
+    .click()
   await expect
     .element(screen.getByRole('option', { name: /^Message of .*SMS/ }))
     .not.toBeInTheDocument()
@@ -427,7 +452,8 @@ test('removing the last open test removes the unknown path, asking first while i
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByTitle('Remove rule').last().click()
+  // The open test is the second rule, after the Tag's.
+  await panel.getByRole('group', { name: 'Rule 2', exact: true }).getByTitle('Remove rule').click()
   await expect
     .element(screen.getByText('Removing it also removes the step it holds.', { exact: false }))
     .toBeVisible()

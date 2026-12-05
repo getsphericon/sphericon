@@ -77,7 +77,7 @@ func TestASignUpWithoutARequiredAcceptanceIsRefusedNamingItAndCostsNothing(t *te
 	_, err := r.signUpAnswering(t, "grace@example.com", newsTicked)
 
 	fields := refusedFields(t, err)
-	assert.Equal(t, []string{"signupItems." + fixtures.ServiceTermsKey}, fields)
+	assert.Equal(t, []string{"signupItems"}, fields)
 	exists, err := r.db.User.Query().Where(user.Email("grace@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists)
@@ -94,7 +94,7 @@ func TestTheItemsAreRefusedTogetherWithTheOtherFields(t *testing.T) {
 	_, err := r.module.SignUp(t.Context(), signup.SignUpInput{Name: " ", Email: "grace@example.com", Password: password})
 
 	fields := refusedFields(t, err)
-	assert.Equal(t, []string{"name", "signupItems." + fixtures.ServiceTermsKey}, fields)
+	assert.Equal(t, []string{"name", "signupItems"}, fields)
 }
 
 func TestASignUpRecordsEveryAnswerAndEveryNoticeShownOnTheNewUser(t *testing.T) {

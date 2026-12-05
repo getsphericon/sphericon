@@ -86,6 +86,13 @@ export function formatDay(day: string, locale: string): string {
   return dateFormat(locale, 'UTC', SHORT_DATE).format(new Date(`${day}T12:00:00Z`))
 }
 
+// A local date and time ("2030-05-06T07:08", a time a Broadcast is scheduled at on the Workspace's
+// clock) written in the locale as its wall clock reads it, whatever zone the User or the browser
+// is in.
+export function formatLocalDateTime(value: string, locale: string): string {
+  return formatDateTime(`${value}:00Z`, locale, 'UTC')
+}
+
 export function formatDate(value: DateInput, locale: string, timeZone?: string): string {
   if (isCalendarDay(value)) {
     return formatDay(value, locale)
@@ -114,12 +121,6 @@ export function nextDay(day: string): string {
 // The calendar day count days before day.
 export function daysBefore(day: string, count: number): string {
   return dayjs.utc(day).subtract(count, 'day').format('YYYY-MM-DD')
-}
-
-// The instant count days from now, as an ISO timestamp: the same time of day count calendar days
-// on, in the browser's zone.
-export function daysFromNow(count: number): string {
-  return dayjs().add(count, 'day').toISOString()
 }
 
 // The instant count seconds from now, as an ISO timestamp.

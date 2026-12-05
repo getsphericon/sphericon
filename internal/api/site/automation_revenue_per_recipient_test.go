@@ -8,11 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 )
@@ -54,15 +53,23 @@ func lacunaAutomationFigures(t *testing.T, env *testhelper.TestEnv, id int64) (s
 	return report.RevenuePerRecipient, report.Revenue
 }
 
-// pruneLacuna runs message retention over Lacuna as it runs at the moment at, keeping the messages
-// created in the window before it, and returns how many Automation messages it deleted.
-func pruneLacuna(t *testing.T, env *testhelper.TestEnv, at time.Time, window time.Duration) int {
+// setupRetainingAnHour is an Instance that keeps messages an hour, by a clock the test moves. The
+// texts a test sends are created on the wall clock, after the clock starts: moving it an hour past
+// a moment puts every text created before that moment past the window.
+func setupRetainingAnHour(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 	t.Helper()
-	retention := messageretention.New(env.DB, env.Bus, testhelper.Module[*broadcasts.Module](env), window,
-		drain.Size, func() time.Time { return at })
-	pruned, err := retention.Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now),
+		testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = time.Hour }))
+	return env, clock
+}
+
+// pruneLacuna runs the Instance's message retention over Lacuna and returns what it deleted.
+func pruneLacuna(t *testing.T, env *testhelper.TestEnv) messageretention.Pruned {
+	t.Helper()
+	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.LacunaID, messageretention.Budget)
 	require.NoError(t, err)
-	return pruned.Automation
+	return pruned
 }
 
 // Bea's Order of 20.00 over the four tracked texts of the cart Automation is 500 cents per
@@ -146,7 +153,7 @@ func TestWithoutAReportingCurrencyAnAutomationsRevenuePerRecipientHasNoValue(t *
 // first Ada's tracked text and Cyd's untracked one, then Bea's and Dot's. The figure reads the same
 // after each prune, its tracked messages and the close of its credit kept.
 func TestAnAutomationsRevenuePerRecipientReadsTheSameAfterRetentionPrunesItsTexts(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetainingAnHour(t)
 	env.LacunaTwilio(t)
 	refuseLacunaTracking(t, env, fixtures.ContactLacunaCydPhone)
 	textCarts(t, env, "cart_abandoned", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaCydPhone)
@@ -155,11 +162,12 @@ func TestAnAutomationsRevenuePerRecipientReadsTheSameAfterRetentionPrunesItsText
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
 	fresh := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
-	later := time.Now().Add(500 * 24 * time.Hour)
 
-	first := pruneLacuna(t, env, later, later.Sub(between))
+	clock.Set(between.Add(time.Hour))
+	first := pruneLacuna(t, env).Automation
 	partly := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
-	rest := pruneLacuna(t, env, later, 400*24*time.Hour)
+	clock.Advance(time.Hour)
+	rest := pruneLacuna(t, env).Automation
 	wholly := lacunaAutomationPerRecipient(t, env, fixtures.AutomationLacunaSmsCartID)
 
 	assert.EqualValues(t, 3, fresh.TrackedMessages, "Cyd's untracked text is not in it")
@@ -200,7 +208,7 @@ func TestADefaultsWithdrawalTakesACreditedAutomationTextOutOfBothSides(t *testin
 // the figure reads as it did after the withdrawal, and Bea's later Order, inside the window of her
 // kept click, is credited to nothing, since a click of a withdrawn text earns no credit.
 func TestAWithdrawnAutomationTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, clock := setupRetainingAnHour(t)
 	env.LacunaTwilio(t)
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	textCarts(t, env, "cart_abandoned",
@@ -209,9 +217,13 @@ func TestAWithdrawnAutomationTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
+	// The texts were created on the wall clock: the default changes after them.
+	clock.Set(time.Now())
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn, _ := lacunaAutomationFigures(t, env, fixtures.AutomationLacunaSmsCartID)
-	pruned := pruneLacuna(t, env, time.Now().Add(500*24*time.Hour), 400*24*time.Hour)
+	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
+	clock.Advance(2 * time.Hour)
+	pruned := pruneLacuna(t, env).Automation
 
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 

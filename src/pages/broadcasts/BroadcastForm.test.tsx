@@ -8,6 +8,7 @@ import {
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
   handleSiteSendingDomainsList,
+  handleSiteTemplatesGet,
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
@@ -143,6 +144,10 @@ function serve(
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
     handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
+    // A Template is copied as it is stored when it is picked (ADR 0003).
+    handleSiteTemplatesGet(({ params }) =>
+      HttpResponse.json(templates.find((tpl) => tpl.id === params.id)),
+    ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
   )
@@ -230,12 +235,17 @@ test('without a Send cap nothing is warned about and the audience is not counted
 // Each Segment is counted by its condition, all contacts' as any other.
 test('the chosen Segment is counted by its condition', async () => {
   const previews: unknown[] = []
+  // The count of each condition by its number of entries: all contacts' has none.
+  const counts = new Map([
+    [EVERYONE.condition.entries.length, 3000],
+    [VIPS.entries.length, 20_000],
+  ])
   serve([], [], { perDay: 5000, sentLast24h: 0 })
   worker.use(
     handleSiteSegmentsPreview(async ({ request }) => {
       const body = await request.json()
       previews.push(body)
-      return HttpResponse.json({ count: body.condition?.entries.length ? 20_000 : 3000 })
+      return HttpResponse.json({ count: counts.get(body.condition?.entries.length ?? 0) })
     }),
   )
   const screen = await openEditor()
@@ -354,13 +364,21 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
 // recipients the preview counts for the Channel and Integration, not with every matching Contact.
 test('a Telegram broadcast is warned about by its recipients, not by every contact', async () => {
   const previews: unknown[] = []
+  // The recipients counted for each Integration: none chosen yet, then the News bot.
+  const recipients = new Map([
+    ['', 100],
+    [TELEGRAM_INTEGRATION.id, 12_000],
+  ])
   serve([], [], { perDay: 5000, sentLast24h: 0 })
   worker.use(
     handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }),
     handleSiteSegmentsPreview(async ({ request }) => {
       const body = await request.json()
       previews.push(body)
-      return HttpResponse.json({ count: 50_000, recipients: body.integrationId ? 12_000 : 100 })
+      return HttpResponse.json({
+        count: 50_000,
+        recipients: recipients.get(body.integrationId ?? ''),
+      })
     }),
   )
   const screen = await openEditor('telegram')

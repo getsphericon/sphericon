@@ -21,14 +21,14 @@ func TestTheMessageRetentionTickFansOutAPrunePerWorkspace(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
 	ctx := t.Context()
 	left := env.DB.OutboundMessage.Query().Where(
-		outboundmessage.KindIn(outboundmessage.KindAutomation, outboundmessage.KindTransactional),
+		outboundmessage.KindIn(outboundmessage.KindAutomation, outboundmessage.KindTransactional, outboundmessage.KindConfirmation),
 		outboundmessage.StatusNEQ(outboundmessage.StatusPending),
 	)
 	var withExpired []int64
 	require.NoError(t, left.Clone().Unique(true).Select(outboundmessage.FieldWorkspaceID).Scan(ctx, &withExpired))
 	require.ElementsMatch(t, []int64{
 		fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.HooliID, fixtures.KramericaID,
-		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID,
+		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID, fixtures.LumonID,
 	}, withExpired, "the fixtures hold messages that left pending in several Workspaces")
 
 	env.EnqueueJob(t, jobs.PruneMessagesArgs{})
@@ -39,12 +39,12 @@ func TestTheMessageRetentionTickFansOutAPrunePerWorkspace(t *testing.T) {
 	// Those Workspaces, and the ones whose finished Broadcasts alone are past the window.
 	assert.ElementsMatch(t, []int64{
 		fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.HooliID, fixtures.KramericaID,
-		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID,
+		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID, fixtures.LumonID,
 		fixtures.UmbrellaID, fixtures.DunderID, fixtures.BazaarID, fixtures.MercadoID, fixtures.SoukID,
 		fixtures.MeridianID, fixtures.PinewoodID,
 	}, pruned, "one prune per Workspace with expired messages")
 
 	env.PerformEnqueuedJobs(t, jobs.PruneWorkspaceMessagesArgs{})
 	gone := left.Clone().IDsX(ctx)
-	assert.Empty(t, gone, "every Automation and Transactional message that left pending is past the window and gone")
+	assert.Empty(t, gone, "every Automation, Transactional and confirmation message that left pending is past the window and gone")
 }

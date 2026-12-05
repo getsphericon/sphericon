@@ -46,7 +46,7 @@ func TestSiteSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testin
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
 
-	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastProSegmentID)))), ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
+	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(idStr(fixtures.BroadcastProSegmentID)))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastProSegmentID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
@@ -62,7 +62,7 @@ func TestSiteArchivedSegmentIsReadOnlyUntilUnarchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	rename := func() (*siteapi.SiteSegmentResource, error) {
-		return c.SiteSegmentsUpdate(t.Context(), &siteapi.UpdateSegmentInput{Revision: siteapi.Revision(env.SegmentRevision(t.Context(), t, fixtures.SegmentArchivedID)), Name: siteapi.NewOptName("Renamed")},
+		return c.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")},
 			siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.SegmentArchivedID)})
 	}
 

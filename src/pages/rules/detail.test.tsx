@@ -18,6 +18,8 @@ import {
   inAppAuthor,
   NO_DRAFT_REVIEW,
   page,
+  ruleAction,
+  ruleRead,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
@@ -32,7 +34,7 @@ const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: '101', ruleId: 
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
-const RULE: SiteRuleResource = {
+const RULE: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
   id: testId(7),
@@ -43,29 +45,29 @@ const RULE: SiteRuleResource = {
     number: 1,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
-    actions: [{ type: 'apply_tag', tag: 'new' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
   ...TIMESTAMPS,
-}
+})
 
 // Published as version 1, with a draft above it that applies another Tag.
-const EDITED: SiteRuleResource = {
+const EDITED: SiteRuleResource = ruleRead({
   ...RULE,
   status: 'active',
   live: {
     number: 1,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
-    actions: [{ type: 'apply_tag', tag: 'new' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   draft: {
     number: 2,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
-    actions: [{ type: 'apply_tag', tag: 'newer' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'newer' })],
   },
-}
+})
 
 const RUNNING: RuleFiringResource = {
   id: testId(70),
@@ -116,15 +118,15 @@ test('a Firing whose Actions are still running is marked in progress', async () 
 
 test('publishing the rule calls publish and shows it active', async () => {
   const published: string[] = []
+  let current = RULE
   worker.use(
-    handleSiteRulesGet(() =>
-      HttpResponse.json(published.length > 0 ? { ...RULE, status: 'active' } : RULE),
-    ),
+    handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json({ ...RULE, status: 'active' })
+      current = { ...RULE, status: 'active' }
+      return HttpResponse.json(current)
     }),
   )
 
@@ -141,9 +143,10 @@ test('publishing the rule calls publish and shows it active', async () => {
 // URL it adds, by its host alone. Cancel publishes nothing; Publish in the dialog does.
 test('Publish confirms with the draft review and publishes only once confirmed', async () => {
   const published: string[] = []
-  const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
+  const afterPublish = ruleRead({ ...EDITED, live: EDITED.draft, draft: null })
+  let current = EDITED
   worker.use(
-    handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
+    handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({
       body: {
@@ -154,7 +157,8 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json(afterPublish)
+      current = afterPublish
+      return HttpResponse.json(current)
     }),
   )
 
@@ -201,14 +205,16 @@ test('a deleted rule is shown as deleted with its firings and offers no change',
 
 test('a live rule with a draft shows the live version and the pending changes, and publishes them', async () => {
   const published: string[] = []
-  const afterPublish = { ...EDITED, live: EDITED.draft, draft: null }
+  const afterPublish = ruleRead({ ...EDITED, live: EDITED.draft, draft: null })
+  let current = EDITED
   worker.use(
-    handleSiteRulesGet(() => HttpResponse.json(published.length > 0 ? afterPublish : EDITED)),
+    handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesReview({ body: NO_DRAFT_REVIEW }),
     handleSiteRulesPublish(({ params }) => {
       published.push(params.id)
-      return HttpResponse.json(afterPublish)
+      current = afterPublish
+      return HttpResponse.json(current)
     }),
   )
 
@@ -227,13 +233,15 @@ test('a live rule with a draft shows the live version and the pending changes, a
 
 test('reverting drops the draft', async () => {
   const reverted: string[] = []
-  const afterRevert = { ...EDITED, draft: null }
+  const afterRevert = ruleRead({ ...EDITED, draft: null })
+  let current = EDITED
   worker.use(
-    handleSiteRulesGet(() => HttpResponse.json(reverted.length > 0 ? afterRevert : EDITED)),
+    handleSiteRulesGet(() => HttpResponse.json(current)),
     handleSiteRuleFiringsList({ body: page([]) }),
     handleSiteRulesRevert(({ params }) => {
       reverted.push(params.id)
-      return HttpResponse.json(afterRevert)
+      current = afterRevert
+      return HttpResponse.json(current)
     }),
   )
 
@@ -249,7 +257,7 @@ test('a refused revert shows the reason', async () => {
   worker.use(
     handleSiteRulesGet({ body: EDITED }),
     handleSiteRuleFiringsList({ body: page([]) }),
-    handleSiteRulesRevert(() => problem(422, { detail: 'no unpublished changes to revert' })),
+    handleSiteRulesRevert(() => problem(409, { detail: 'no unpublished changes to revert' })),
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)

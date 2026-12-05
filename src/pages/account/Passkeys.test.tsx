@@ -111,7 +111,10 @@ test('a User with no password adds one after a fresh provider login, with no pas
   await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
   await screen.getByRole('button', { name: 'Continue' }).click()
 
-  await expect.poll(() => finished).toEqual([{ name: 'My laptop', credential: ATTESTATION }])
+  // A User with no password sends the password blank, which the server reads as none.
+  await expect
+    .poll(() => finished)
+    .toEqual([{ name: 'My laptop', currentPassword: '', credential: ATTESTATION }])
 })
 
 test('a User with no password and no fresh provider login is sent to sign in again', async () => {

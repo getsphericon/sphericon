@@ -220,17 +220,18 @@ func cutTo(body []byte, at span, items []span, n int) []byte {
 	return slices.Concat(body[:keep], body[closing:])
 }
 
-// joinPath is path as the key of the problem's errors: its segments joined by dots, an index as
-// its number (`entries.1.name`, the path a form names its field by), a key as segment quotes it.
+// joinPath is path as the key of the problem's errors, the path a form names its field by (ADR
+// 0206): its keys joined by dots, each as segment quotes it, and an index in brackets after the
+// list it is an item of (`entries[1].name`).
 func joinPath(path []step) string {
 	var b bytes.Buffer
 	for i, s := range path {
-		if i > 0 {
-			b.WriteByte('.')
-		}
-		if s.item {
-			b.WriteString(strconv.Itoa(s.index))
-		} else {
+		switch {
+		case s.item:
+			b.WriteString("[" + strconv.Itoa(s.index) + "]")
+		case i > 0:
+			b.WriteString("." + segment(s.key))
+		default:
 			b.WriteString(segment(s.key))
 		}
 	}

@@ -39,8 +39,8 @@ type PublishedRule struct {
 func (w *Workspace) PublishRule(r Rule) PublishedRule {
 	w.t.Helper()
 	ctx := w.t.Context()
-	res, err := w.site.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-		Name:          siteapi.Name("e2e rule " + uniq()),
+	res, err := w.site.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+		Name:          siteapi.NewOptString("e2e rule " + uniq()),
 		TriggerEvents: []string{r.TriggerEvent},
 		Condition:     w.ruleCondition(r.Condition),
 		Actions:       ruleActions(r),
@@ -53,18 +53,18 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 }
 
 // EditRuleCondition is a person changing a published Rule's Condition in the console: the edit
-// is a draft, on the revision they read, and they publish it.
+// is a draft, and they publish it.
 func (w *Workspace) EditRuleCondition(p PublishedRule, condition string) {
 	w.t.Helper()
 	ctx := w.t.Context()
 	read, err := w.site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: w.workspaceID, ID: p.ID})
-	current := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
-	res, err := w.site.SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
-		Revision:      current.Revision,
-		TriggerEvents: []string{p.Rule.TriggerEvent},
-		Condition:     w.ruleCondition(condition),
-		Actions:       ruleActions(p.Rule),
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: w.workspaceID, ID: p.ID})
+	rule := ok[siteapi.SiteRuleResource](w.t, "read rule", read, err)
+	// The console sends the Rule as it read it, with the Condition it changed.
+	raw, err := rule.MarshalJSON()
+	require.NoError(w.t, err)
+	edit := conditionOf[siteapi.SiteUpdateRuleInput](w.t, string(raw))
+	edit.Condition = conditionOf[siteapi.RuleConditionInput](w.t, condition)
+	res, err := w.site.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: w.workspaceID, ID: p.ID})
 	edited := ok[siteapi.SiteRuleResource](w.t, "edit rule", res, err)
 	w.requireRuleCondition(condition, edited.Draft)
 
@@ -82,12 +82,12 @@ func (w *Workspace) publishRule(r *siteapi.SiteRuleResource) {
 
 // ruleActions are the Rule's Actions: apply its Tag, then enroll the Contact if it names an
 // Automation.
-func ruleActions(r Rule) []siteapi.RuleActionInput {
-	actions := []siteapi.RuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString(r.Tag)}}
+func ruleActions(r Rule) []siteapi.SiteRuleActionInput {
+	actions := []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString(r.Tag)}}
 	if r.EnrollIn != 0 {
-		actions = append(actions, siteapi.RuleActionInput{
+		actions = append(actions, siteapi.SiteRuleActionInput{
 			Type:         siteapi.RuleActionTypeEnrollAutomation,
-			AutomationId: siteapi.NewOptEntityId(siteapi.EntityId(r.EnrollIn)),
+			AutomationId: siteapi.NewOptNilStringInt64(int64(r.EnrollIn)),
 		})
 	}
 	return actions
@@ -103,7 +103,7 @@ func (w *Workspace) ruleCondition(condition string) siteapi.OptRuleConditionInpu
 }
 
 // requireRuleCondition checks that the draft a write left holds the Condition it sent.
-func (w *Workspace) requireRuleCondition(condition string, draft siteapi.NilRuleVersion) {
+func (w *Workspace) requireRuleCondition(condition string, draft siteapi.NilSiteRuleVersion) {
 	w.t.Helper()
 	if condition == "" {
 		return

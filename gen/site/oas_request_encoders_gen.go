@@ -235,7 +235,7 @@ func encodeSiteAutomationsPublishRequest(
 }
 
 func encodeSiteAutomationsRevertRequest(
-	req *RevisionInput,
+	req *SiteRevertAutomationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -263,7 +263,7 @@ func encodeSiteAutomationsUnknownPathRequest(
 }
 
 func encodeSiteAutomationsUpdateRequest(
-	req *UpdateAutomationInput,
+	req *SiteUpdateAutomationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -319,7 +319,7 @@ func encodeSiteBroadcastsOutsideWindowRequest(
 }
 
 func encodeSiteBroadcastsScheduleRequest(
-	req *ScheduleBroadcastInput,
+	req *SiteScheduleBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -441,7 +441,7 @@ func encodeSiteContactsUpdateRequest(
 }
 
 func encodeSiteCustomFieldsUpdateRequest(
-	req *UpdateCustomFieldInput,
+	req *SiteUpdateCustomFieldInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -511,7 +511,7 @@ func encodeSiteIntegrationsCreateRequest(
 }
 
 func encodeSiteIntegrationsUpdateRequest(
-	req *UpdateIntegrationInput,
+	req *SiteUpdateIntegrationInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -693,7 +693,7 @@ func encodeSitePublicInvitationsAcceptRequest(
 }
 
 func encodeSiteRulesCreateRequest(
-	req *CreateRuleInput,
+	req *SiteCreateRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -735,7 +735,7 @@ func encodeSiteRulesPublishRequest(
 }
 
 func encodeSiteRulesRevertRequest(
-	req *RevisionInput,
+	req *SiteRevertRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -749,7 +749,7 @@ func encodeSiteRulesRevertRequest(
 }
 
 func encodeSiteRulesUpdateRequest(
-	req *UpdateRuleInput,
+	req *SiteUpdateRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -847,7 +847,7 @@ func encodeSiteSegmentsPreviewRequest(
 }
 
 func encodeSiteSegmentsUpdateRequest(
-	req *UpdateSegmentInput,
+	req *SiteUpdateSegmentInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -945,7 +945,7 @@ func encodeSiteTelegramIssueStartLinkRequest(
 }
 
 func encodeSiteTemplatesCreateRequest(
-	req *CreateTemplateInput,
+	req *SiteCreateTemplateInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -959,7 +959,7 @@ func encodeSiteTemplatesCreateRequest(
 }
 
 func encodeSiteTemplatesUpdateRequest(
-	req *UpdateTemplateInput,
+	req *SiteUpdateTemplateInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1099,7 +1099,7 @@ func encodeSiteWebhooksTestRequest(
 }
 
 func encodeSiteWebhooksUpdateRequest(
-	req *UpdateWebhookInput,
+	req *SiteUpdateWebhookInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1155,7 +1155,7 @@ func encodeSiteWorkspacesReplaceSendingRulesRequest(
 }
 
 func encodeSiteWorkspacesRequireSecondFactorRequest(
-	req *RevisionInput,
+	req *SiteRequireSecondFactorInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

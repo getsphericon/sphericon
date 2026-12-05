@@ -3,6 +3,7 @@ package unsubscriberecording_test
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -55,7 +56,8 @@ func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 
 // An opt-out the API records is `manual` and of now.
 func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
-	env := testhelper.Setup(t)
+	at := time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).OptOut(t.Context(), acme, unsubscriberecording.OptOutInput{
@@ -67,6 +69,7 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 	emails := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) string { return e.Email })
 	require.Equal(t, []string{"by-hand@example.com"}, emails)
 	assert.Equal(t, events.UnsubscribedByManual, unsubscribed[0].Via)
+	assert.Equal(t, at, unsubscribed[0].ObservedAt)
 }
 
 // An opt-out by hand of an Automation's source names that Automation on email.unsubscribed, as the

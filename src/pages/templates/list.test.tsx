@@ -53,13 +53,15 @@ test('lists the workspace templates', async () => {
 test('deleting a template asks for confirmation, deletes it and refreshes the list', async () => {
   const deleted: string[] = []
   const listRequests: string[] = []
+  let listed = [WELCOME, RECEIPT]
   worker.use(
     handleSiteTemplatesList(({ request }) => {
       listRequests.push(requestTarget(request))
-      return HttpResponse.json(page(deleted.length > 0 ? [RECEIPT] : [WELCOME, RECEIPT], 2))
+      return HttpResponse.json(page(listed, 2))
     }),
     handleSiteTemplatesDelete(({ params }) => {
       deleted.push(params.id)
+      listed = [RECEIPT]
       return new HttpResponse(null, { status: 204 })
     }),
   )
@@ -67,7 +69,10 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
   const { screen } = await renderWithRouter(<TemplatesListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Welcome')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen
+    .getByRole('row', { name: /^Welcome/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
   await expect.element(screen.getByRole('dialog')).toBeVisible()

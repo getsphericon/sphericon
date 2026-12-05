@@ -1,20 +1,14 @@
 import type * as z from 'zod'
 
 import { zSiteCreateContactInput, zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
-import { resourceAsItIs } from '../../resources/resourceFormSchema.ts'
 
-// The Contact the form edits is the /site Contact as it is (ADR 0203): its update takes the fields
-// the console edits, and a new one starts from the create model's defaults.
-const contactUpdate = zSiteUpdateContactInput.omit({ revision: true })
+// The Contact the form edits is the /site Contact as it is (ADR 0203, ADR 0206): an edit starts
+// from the read Contact and a create from the create model's defaults, and Save sends the values as
+// they are. The update's schema checks them: it takes the read's members the form does not edit
+// (the id, the subject id, the custom fields, the revision, the timestamps) and the server ignores
+// them, the revision aside, which it compares.
+export const contactUpdate = zSiteUpdateContactInput
 export type ContactValues = z.input<typeof contactUpdate>
-export type ContactBody = z.output<typeof contactUpdate>
 
-export const contactSchema = {
-  ...resourceAsItIs(contactUpdate),
-  create: zSiteCreateContactInput.required(),
-  // The generator drops the `null` default of a nullable scalar reference (the time zone and the
-  // country), so the two are given here; every other default is the contract's.
-  blank: zSiteCreateContactInput
-    .required({ timeZone: true, country: true })
-    .parse({ timeZone: null, country: null }),
-}
+// A new Contact starts from the create model's defaults, as the contract declares them.
+export const blankContact: ContactValues = zSiteCreateContactInput.parse({})

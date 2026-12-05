@@ -46,8 +46,6 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   value)**, keyed by the ent field constant (`membership.FieldRole`), or by a named constant when no
   column holds the value (`workspaces.DiffDeleted`), never a literal (ast-grep
   `audit-diff-key-is-a-constant`).
-- **A linter is off only when it is harmful here, and the reason is in `.golangci.yml`.** An
-  exclusion there is scoped to the files it concerns and says why; there is no `//nolint`.
 
 ## Project checks
 
@@ -66,6 +64,22 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   (`tools/analyzers/rule`), never by hand.
 - **A check is on at once.** Run it over the repository and fix every finding in the same change; there
   is no baseline of known violations and no ignore list.
+- **A finding is fixed, not silenced, whatever the linter.** Fix the code; configure a rule's own
+  options when it has them. A linter's config turns a rule off only where it cannot apply, scoped
+  to the paths it concerns, with the reason beside it: the exclusions of `.golangci.yml`, an
+  ast-grep rule's `ignores`, `oxlint.config.ts` (`react/react-in-jsx-scope` under the automatic JSX
+  runtime), `_typos.toml`, `lychee.toml`, `.betterleaks.toml`, `knip.ts`. Where a rule is wrong for
+  one line (an index key on a list only read, in the server's order, where two items may be alike),
+  that line alone opts out with the linter's own comment and says why; never a whole file. Where
+  the linter can tell, an opt-out that silences nothing fails the check.
+
+  | Linter        | One line opts out                                                 | A stale opt-out fails                      |
+  | ------------- | ----------------------------------------------------------------- | ------------------------------------------ |
+  | oxlint        | `// oxlint-disable-next-line <rule> -- <why>`                     | `reportUnusedDisableDirectives`            |
+  | golangci-lint | `//nolint:<linter> // <why>`                                      | `nolintlint` (it also requires both parts) |
+  | ast-grep      | `// ast-grep-ignore: <rule>`, under a comment that says why       | `--error=unused-suppression` (`check:ast`) |
+  | Squawk        | `-- squawk-ignore <rule>` on the line before, under a comment why | not checked (`ent/schema/AGENTS.md`)       |
+
 - **Rule 1, `handmapper`.** A function that takes an ent entity and returns a type of a `gen/*` package
   must map through a goverter converter (it calls a `...Converter`/`...ConverterImpl` method, directly or
   through a package function that does) or be registered in the converter (`goverter:extend`, or named in
@@ -154,7 +168,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   figure's `value` in `src/` outside `RevenuePerRecipientFigure`, which formats it in the Reporting
   currency, shows a dash for null and says while the figure still accrues. Both read the same
   words, which a test of `typespec/lib` keeps in step.
-- **Rule 7, a state is moved by a conditional write.** Each state-shaped field in `ent/schema` carries `schema.Machine()`, `schema.Latch()` or `schema.Attribute(reason)`, a `schema.State` (`ent/schema/state.go`, ADR 0109); the generation (`internal/entgen`) fails on a `_at` field, a `status` or `state` enum or a bool without one. It generates the machine and latch fields into `ent/stateform.go`, with the methods of the update and upsert builders that set or clear each (`SetsState_<Type>_<Method>`, `ClearsState_<Type>_<Method>`, the manifest of roles), and the analyzer `statemoment` reads them, never a method's name: a machine field is set or cleared only inside the `Write` of a `lifecycle.Storage{...}` literal, with a `.Where(...)` on the state it leaves (a machine constructor takes the `lifecycle.Storage` from its caller, as `newMachine` of `secondfactors` does), and a latch only inside the closure passed to `lifecycle.Latch`, conditioned on `<Field>IsNil()`, and never cleared. A lost race is `lifecycle.ErrInvalidTransition`, which the caller handles. Creation, the generated `ent` package and test code (the harness included) are not checked.
+- **Rule 7, a state is moved by a conditional write.** Each state-shaped field in `ent/schema` carries `schema.Machine()`, `schema.Latch()` or `schema.Attribute(reason)`, a `schema.State` (`ent/schema/state.go`, ADR 0109); the generation (`internal/entgen`) fails on a `_at` field, a `status` or `state` enum or a bool without one. It generates the machine and latch fields into `ent/stateform.go`, with the methods of the update and upsert builders that set or clear each (`SetsState_<Type>_<Method>`, `ClearsState_<Type>_<Method>`, the manifest of roles), and the analyzer `statemoment` reads them, never a method's name: a machine field is set or cleared only inside the `Write` of a `lifecycle.Storage{...}` literal, with a `.Where(...)` on the state it leaves (a machine constructor takes the `lifecycle.Storage` from its caller, as `newMachine` of `secondfactors` does), and a latch only inside the closure passed to `lifecycle.Latch`, conditioned on `<Field>IsNil()`, and never cleared. A lost race is `lifecycle.ErrInvalidTransition`, which the caller handles. A refusal of the state is named in the table, beside its condition (`lifecycle.Refusing(m).Unless(refused, refusal)`, or `Ignore(trigger, Refuse(refusal))` for a trigger the state has no move for, ADR 0208), and a module checks nothing the table decides; work that must run before the write decides by firing the table over a write that stores nothing. The machines move to it one module at a time: a new machine starts there, an older one moves when its module is next changed. Creation, the generated `ent` package and test code (the harness included) are not checked.
 - **Rule 10, `testwrites`.** A call that starts a create through ent (`Create`, `CreateBulk`, `MapCreateBulk` of the
   raw client, a transaction's client or a scoped wrapper: a method the manifest of roles gives the role Start
   and that returns a create builder) in a `_test.go` file, `e2e/` included (the lint run sets the `e2e` tag), needs
@@ -175,7 +189,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   whose kind builds a write writes that type's entity where it is instantiated. The one writer besides the owner is the
   Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110), which may delete or purge a
   Workspace-owned table's rows through its scoped wrapper and write nothing else. The moves of `ent.VersionedStore` are not
-  read as writes: the store is the owner's `Pointers`, which counts in the owner, handed to `internal/domain/content/versioneddefinition`. Not
+  read as writes: the store is the owner's `Pointers`, which counts in the owner, handed to `internal/domain/orchestration/versioneddefinition`. Not
   read: `ent/`, test files, `internal/testhelper` and `e2e/` (test code). The fix of a finding is a
   function of the owner that makes the write, which the writer calls. An entry point (a driver of
   `tools/analyzers/tier`) does not write through ent at all: there every write is a finding worded for the
@@ -422,8 +436,6 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 
 ## Frontend
 
-- **Never disable a lint rule** (no `off`, no `oxlint-disable`/ignore comments): fix the code;
-  configure a rule's own options only when it has them.
 - **No custom CSS, but for a third-party component Mantine cannot style.** Style the frontend
   through Mantine — components, style props (`p`, `c`, `w`, responsive object syntax), the color
   system, the theme, and the configured breakpoints. Do not add `.css` files, inline
@@ -443,6 +455,13 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   request, sharded over three runners, with the coverage floor (`test:frontend:shard`, then
   `test:frontend:merge`). `mise run test:frontend` runs both locally, and
   `mise run test:frontend:logic` only the Node ones, in about a second.
+- **A test has no branching (rule 14, `no-branching-in-ts-tests`).** No `if`, `switch` or `?:`
+  anywhere inside a `test(...)` or `it(...)` call, the MSW handlers it installs included. A fake
+  that answers after a change reads a variable the change's handler sets; one that answers by a
+  request's parameter takes `answerOf(map, key)`, and one that answers attempts in order takes
+  `inTurn(...)` (`src/test/answers.ts`): a request with no planned answer fails the test, never
+  gets an empty fallback (`?? []`, `?.()`). A fake with rules of its own (a revision check) is
+  `revisioned()` (`src/test/revisioned.ts`). A table whose rows need different steps is split.
 - **A page or modal test checks accessibility (rule 17).** The test of each page and each modal calls
   `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
   "Project checks".

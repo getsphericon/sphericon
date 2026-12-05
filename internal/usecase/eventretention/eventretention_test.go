@@ -1,17 +1,21 @@
 package eventretention_test
 
 import (
+	"context"
+	"errors"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,11 +44,18 @@ var (
 	}
 )
 
-func pruneEvents(t *testing.T, env *testhelper.TestEnv, retention time.Duration) {
+// setupRetaining is the env of an Instance configured to keep Events for retention, with opts.
+func setupRetaining(t *testing.T, retention time.Duration, opts ...testhelper.Option) *testhelper.TestEnv {
 	t.Helper()
-	u := eventretention.New(env.DB, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), retention, time.Now)
-	_, err := u.Prune(t.Context())
+	return testhelper.Setup(t, append(opts, testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = retention }))...)
+}
+
+// pruneEvents runs the Instance's Event retention once, and returns what it deleted.
+func pruneEvents(t *testing.T, env *testhelper.TestEnv) eventretention.Pruned {
+	t.Helper()
+	p, err := testhelper.Module[*eventretention.UseCase](env).Prune(t.Context())
 	require.NoError(t, err)
+	return p
 }
 
 // presentEvents are the Events of ids still stored.
@@ -54,9 +65,9 @@ func presentEvents(t *testing.T, env *testhelper.TestEnv, ids []int64) []int64 {
 }
 
 func TestPruneEventsDeletesAnalyticalPastWindowOnly(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	expired := presentEvents(t, env, expiring)
 	assert.Empty(t, expired, "analytical Events past the window are deleted")
@@ -65,30 +76,30 @@ func TestPruneEventsDeletesAnalyticalPastWindowOnly(t *testing.T) {
 }
 
 func TestPruneEventsKeepsEvidentiaryRegardlessOfAge(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	kept := presentEvents(t, env, evidentiary)
 	assert.ElementsMatch(t, evidentiary, kept)
 }
 
 func TestPruneEventsDisabledByZeroRetention(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, 0)
 	before := env.DB.Event.Query().IDsX(t.Context())
 
-	pruneEvents(t, env, 0)
+	pruneEvents(t, env)
 
 	after := env.DB.Event.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, before, after)
 }
 
 func TestPruneEventsIsIdempotent(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 	afterFirst := env.DB.Event.Query().IDsX(t.Context())
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	afterSecond := env.DB.Event.Query().IDsX(t.Context())
 	assert.ElementsMatch(t, afterFirst, afterSecond)
@@ -98,10 +109,9 @@ func TestPruneEventsDeletesInBoundedBatches(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// A batch of one forces several rounds; every expired row still goes.
-	deleted, err := events.PruneEvents(t.Context(), env.DB, eventsRetention, 1, time.Now())
+	_, err := events.PruneEvents(t.Context(), env.DB, eventsRetention, 1, time.Now())
 
 	require.NoError(t, err)
-	assert.GreaterOrEqual(t, deleted, int64(len(expiring)))
 	expired := presentEvents(t, env, expiring)
 	assert.Empty(t, expired)
 	kept := presentEvents(t, env, evidentiary)
@@ -115,9 +125,9 @@ func firingPresent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 
 // Firings expire with the analytical window (ADR 0019): the same use case, the same cutoff.
 func TestPruneEventsDeletesRuleFiringsPastTheWindowOnly(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, eventsRetention)
 
-	pruneEvents(t, env, eventsRetention)
+	pruneEvents(t, env)
 
 	expired := firingPresent(t, env, fixtures.RuleFiringExpiredID)
 	assert.False(t, expired, "a Firing past the window is deleted")
@@ -126,9 +136,9 @@ func TestPruneEventsDeletesRuleFiringsPastTheWindowOnly(t *testing.T) {
 }
 
 func TestPruneEventsKeepsRuleFiringsWhenRetentionIsZero(t *testing.T) {
-	env := testhelper.Setup(t)
+	env := setupRetaining(t, 0)
 
-	pruneEvents(t, env, 0)
+	pruneEvents(t, env)
 
 	expired := firingPresent(t, env, fixtures.RuleFiringExpiredID)
 	assert.True(t, expired)
@@ -145,14 +155,55 @@ func TestPruneEventsDeletesReceiptsPastTheWindow(t *testing.T) {
 		"disabled":        {0, []int64{fixtures.EventReceiptOldID, fixtures.EventReceiptRecentID}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
+			env := setupRetaining(t, tc.retention)
 
-			pruneEvents(t, env, tc.retention)
+			pruneEvents(t, env)
 
 			left := env.DB.EventReceipt.Query().
 				Where(eventreceipt.IDIn(fixtures.EventReceiptOldID, fixtures.EventReceiptRecentID)).
 				Order(eventreceipt.ByID()).IDsX(t.Context())
 			assert.Equal(t, tc.left, left)
+		})
+	}
+}
+
+// tombstoneWorkspaces is the Workspace of every withdrawal tombstone still stored, in id order.
+func tombstoneWorkspaces(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	tombstones := env.DB.WithdrawalTombstone.Query().Order(withdrawaltombstone.ByID()).AllX(t.Context())
+	return lo.Map(tombstones, func(w *ent.WithdrawalTombstone, _ int) int64 { return w.WorkspaceID })
+}
+
+// A run whose Event delete fails stops there, so a withdrawal tombstone never goes before the
+// Events of its age (ADR 0120): while the Event delete fails, the fixtures' two-day-old tombstones stay
+// though a one-day window has them due, and the next run, which succeeds, deletes them.
+func TestARunWhoseEventPruneFailsKeepsTheTombstones(t *testing.T) {
+	env := setupRetaining(t, 24*time.Hour)
+	down := errors.New("events down")
+	failing := true
+	env.DB.Event.Use(failingDeletes(down, &failing))
+	retention := testhelper.Module[*eventretention.UseCase](env)
+
+	_, err := retention.Prune(t.Context())
+	require.ErrorIs(t, err, down)
+	kept := tombstoneWorkspaces(t, env)
+	assert.Equal(t, []int64{fixtures.AcmeID, fixtures.GlobexID}, kept)
+
+	failing = false
+	_, err = retention.Prune(t.Context())
+	require.NoError(t, err)
+	left := tombstoneWorkspaces(t, env)
+	assert.Empty(t, left)
+}
+
+// failingDeletes is an ent hook that fails every delete with err while *failing is true.
+func failingDeletes(err error, failing *bool) ent.Hook {
+	return func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if *failing && m.Op().Is(ent.OpDelete|ent.OpDeleteOne) {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
 		})
 	}
 }

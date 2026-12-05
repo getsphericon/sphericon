@@ -54,3 +54,22 @@ func TestAnInvitationIsStoredLowerCased(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"newuser@example.com"}, emails, "the same address in another case renews the one invitation")
 }
+
+// An Owner invites an address as typed in the console, spaces around it included: the server trims
+// it and stores it lower-cased (ADR 0206), and a padded address that is no address is refused on
+// its field.
+func TestAnInvitationTakesTheAddressAsTyped(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteInvitationsCreateParams{WorkspaceId: fixtures.AcmeID}
+
+	created, err := owner.SiteInvitationsCreate(t.Context(),
+		&siteapi.SiteCreateInvitationInput{Email: "  NewUser@Example.com ", Role: siteapi.SiteInvitableRoleMember}, params)
+	require.NoError(t, err)
+	assert.Equal(t, "newuser@example.com", string(created.Resource.Email))
+
+	_, err = owner.SiteInvitationsCreate(t.Context(),
+		&siteapi.SiteCreateInvitationInput{Email: "  newuser ", Role: siteapi.SiteInvitableRoleMember}, params)
+	problem := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	assert.Contains(t, problem.Errors.Value, "email")
+}

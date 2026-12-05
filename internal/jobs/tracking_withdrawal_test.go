@@ -43,7 +43,6 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision:                  siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.LacunaID)),
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.LacunaID})
 	require.NoError(t, err)
@@ -72,7 +71,6 @@ func sendToLacunasChatsThenStopTracking(t *testing.T, env *testhelper.TestEnv, g
 	require.Zero(t, before.UntrackedCount, "every message went out tracked")
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	_, err := lena.SiteWorkspacesSetEngagementTrackingDefault(ctx, &siteapi.SiteSetEngagementTrackingDefaultInput{
-		Revision:                  siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.LacunaID)),
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
 	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.LacunaID})
 	require.NoError(t, err)

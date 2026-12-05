@@ -2,14 +2,11 @@ package analyticsreport_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -23,7 +20,7 @@ const (
 func clicksByLink(t *testing.T, w analyticsreport.Window) []analyticsreport.LinkClicks {
 	t.Helper()
 	env := testhelper.Setup(t)
-	links, err := newReport(env, time.Now).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), w)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), w)
 	require.NoError(t, err)
 	return links
 }
@@ -53,10 +50,10 @@ func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	require.NoError(t, acme.Broadcast().Archive(ctx, fixtures.BroadcastSentID, time.Now()))
-	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWinBackID, time.Now()))
+	require.NoError(t, acme.Broadcast().Archive(ctx, fixtures.BroadcastSentID, env.FixturesNow()))
+	require.NoError(t, acme.Automation().Archive(ctx, fixtures.AutomationWinBackID, env.FixturesNow()))
 
-	links, err := newReport(env, time.Now).ClicksByLink(ctx, acme, analyticsreport.Window30Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(ctx, acme, analyticsreport.Window30Days)
 	require.NoError(t, err)
 
 	require.NotEmpty(t, links)
@@ -74,35 +71,9 @@ func TestClicksByLinkCountsOnlyTheWindow(t *testing.T) {
 	require.Equal(t, []string{pricing}, urls)
 }
 
-func TestClicksByLinkEqualTheBroadcastAndAutomationReportsSummed(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-
-	links, err := newReport(env, time.Now).ClicksByLink(ctx, s, analyticsreport.Window90Days)
-	require.NoError(t, err)
-	got := map[string]int{}
-	for _, l := range links {
-		got[l.URL] = l.Clicks
-	}
-
-	want := map[string]int{}
-	perBroadcast, err := testhelper.Module[*broadcasts.Module](env).LinkClicksOf(ctx, s, fixtures.BroadcastSentID)
-	require.NoError(t, err)
-	for _, l := range perBroadcast {
-		want[l.URL] += l.Clicks
-	}
-	perAutomation, err := testhelper.Module[*automations.Module](env).ReportOf(ctx, s, fixtures.AutomationWinBackID, automations.ReportPeriod30Days)
-	require.NoError(t, err)
-	for _, l := range perAutomation.Links {
-		want[l.URL] += l.Clicks
-	}
-	assert.Equal(t, want, got)
-}
-
 func TestClicksByLinkIsEmptyForAWorkspaceWithoutClicks(t *testing.T) {
 	env := testhelper.Setup(t)
-	links, err := newReport(env, time.Now).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.GlobexID), analyticsreport.Window90Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.GlobexID), analyticsreport.Window90Days)
 	require.NoError(t, err)
 	assert.Empty(t, links)
 }

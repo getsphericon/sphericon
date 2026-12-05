@@ -100,7 +100,8 @@ test('adds a domain', async () => {
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Add domain' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ domain: 'mail.acme.com' }])
+  // The domain goes as typed: the server trims it.
+  await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ' }])
 })
 
 test('waits for the check, then says the domain is verified', async () => {
@@ -222,20 +223,19 @@ test.each([
 })
 
 test('shows the records of a domain right after it is added', async () => {
-  let created = false
+  let items: SendingDomainResource[] = []
   worker.use(
-    handleSiteSendingDomainsList(() => {
-      const items = created ? [domain()] : []
-      return HttpResponse.json({
+    handleSiteSendingDomainsList(() =>
+      HttpResponse.json({
         items,
         page: 1,
         pageSize: 20,
         totalItems: items.length,
         totalPages: 1,
-      })
-    }),
+      }),
+    ),
     handleSiteSendingDomainsCreate(() => {
-      created = true
+      items = [domain()]
       return HttpResponse.json(domain(), { status: 201 })
     }),
   )

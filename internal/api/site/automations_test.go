@@ -64,7 +64,7 @@ func TestSiteAutomationsCRUDPublishAndDeactivate(t *testing.T) {
 	assert.Equal(t, res.ID, gotRes.ID)
 
 	// Update renames.
-	upd, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(res.ID))),
+	upd, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name: siteapi.NewOptName("Onboarding"),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)

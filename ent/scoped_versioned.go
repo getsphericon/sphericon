@@ -53,6 +53,7 @@ type VersionState[O, V any] struct {
 type VersionedStore[O, V any] interface {
 	Load(ctx context.Context, id int64) (*O, error)
 	Read(ctx context.Context, id int64) (VersionState[O, V], error)
+	Position(ctx context.Context, id int64) (VersionState[O, V], error)
 	CompareAndSwap(ctx context.Context, before VersionState[O, V], after VersionPosition, at time.Time) (bool, error)
 	Newest(ctx context.Context, id int64) (int, error)
 	DeleteVersion(ctx context.Context, id, versionID int64) error
@@ -69,6 +70,7 @@ const (
 	EntityOf_VersionedStore              = ""
 	RoleOf_VersionedStore_Load           = RoleRead
 	RoleOf_VersionedStore_Read           = RoleRead
+	RoleOf_VersionedStore_Position       = RoleRead
 	RoleOf_VersionedStore_Newest         = RoleRead
 	RoleOf_VersionedStore_CompareAndSwap = RoleStep
 	RoleOf_VersionedStore_DeleteVersion  = RoleStep
@@ -101,7 +103,7 @@ func (_m *Automation) VersionState() VersionState[Automation, AutomationVersion]
 const RoleOf_Automation_VersionState = RoleNone
 
 // AutomationPointers are the operations on the live and draft pointers and the state of the
-// Workspace's Automation rows, a Versioned definition. internal/domain/content/versioneddefinition is their one caller.
+// Workspace's Automation rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
 type AutomationPointers struct {
 	t    *AutomationScoped
 	with []func(*AutomationVersionQuery)
@@ -120,6 +122,7 @@ const (
 	RoleOf_AutomationScoped_Pointers         = RoleStart
 	RoleOf_AutomationPointers_Load           = RoleRead
 	RoleOf_AutomationPointers_Read           = RoleRead
+	RoleOf_AutomationPointers_Position       = RoleRead
 	RoleOf_AutomationPointers_Newest         = RoleRead
 	RoleOf_AutomationPointers_CompareAndSwap = RoleStart
 	RoleOf_AutomationPointers_DeleteVersion  = RoleStart
@@ -137,6 +140,16 @@ func (p *AutomationPointers) Load(ctx context.Context, id int64) (*Automation, e
 // Read loads the position without taking a row lock; CompareAndSwap decides a race.
 func (p *AutomationPointers) Read(ctx context.Context, id int64) (VersionState[Automation, AutomationVersion], error) {
 	row, err := p.Load(ctx, id)
+	if err != nil {
+		return VersionState[Automation, AutomationVersion]{}, err
+	}
+	return row.VersionState(), nil
+}
+
+// Position loads the position like Read, without the versions: for a move that writes the
+// position and reads no definition.
+func (p *AutomationPointers) Position(ctx context.Context, id int64) (VersionState[Automation, AutomationVersion], error) {
+	row, err := p.t.all().Where(automation.ID(id)).Only(ctx)
 	if err != nil {
 		return VersionState[Automation, AutomationVersion]{}, err
 	}
@@ -214,14 +227,13 @@ func (p *AutomationPointers) Newest(ctx context.Context, id int64) (int, error) 
 	newest, err := p.t.s.AutomationVersion().Query().
 		Where(automationversion.AutomationID(id)).
 		Order(Desc(automationversion.FieldVersion)).
-		First(ctx)
-	if IsNotFound(err) {
-		return 0, nil
-	}
-	if err != nil {
+		Limit(1).
+		Select(automationversion.FieldVersion).
+		Ints(ctx)
+	if err != nil || len(newest) == 0 {
 		return 0, err
 	}
-	return newest.Version, nil
+	return newest[0], nil
 }
 
 // DeleteVersion removes the Automation's version with the versionID.
@@ -256,7 +268,7 @@ func (_m *Rule) VersionState() VersionState[Rule, RuleVersion] {
 const RoleOf_Rule_VersionState = RoleNone
 
 // RulePointers are the operations on the live and draft pointers and the state of the
-// Workspace's Rule rows, a Versioned definition. internal/domain/content/versioneddefinition is their one caller.
+// Workspace's Rule rows, a Versioned definition. internal/domain/orchestration/versioneddefinition is their one caller.
 type RulePointers struct {
 	t    *RuleScoped
 	with []func(*RuleVersionQuery)
@@ -275,6 +287,7 @@ const (
 	RoleOf_RuleScoped_Pointers         = RoleStart
 	RoleOf_RulePointers_Load           = RoleRead
 	RoleOf_RulePointers_Read           = RoleRead
+	RoleOf_RulePointers_Position       = RoleRead
 	RoleOf_RulePointers_Newest         = RoleRead
 	RoleOf_RulePointers_CompareAndSwap = RoleStart
 	RoleOf_RulePointers_DeleteVersion  = RoleStart
@@ -292,6 +305,16 @@ func (p *RulePointers) Load(ctx context.Context, id int64) (*Rule, error) {
 // Read loads the position without taking a row lock; CompareAndSwap decides a race.
 func (p *RulePointers) Read(ctx context.Context, id int64) (VersionState[Rule, RuleVersion], error) {
 	row, err := p.Load(ctx, id)
+	if err != nil {
+		return VersionState[Rule, RuleVersion]{}, err
+	}
+	return row.VersionState(), nil
+}
+
+// Position loads the position like Read, without the versions: for a move that writes the
+// position and reads no definition.
+func (p *RulePointers) Position(ctx context.Context, id int64) (VersionState[Rule, RuleVersion], error) {
+	row, err := p.t.all().Where(rule.ID(id)).Only(ctx)
 	if err != nil {
 		return VersionState[Rule, RuleVersion]{}, err
 	}
@@ -364,14 +387,13 @@ func (p *RulePointers) Newest(ctx context.Context, id int64) (int, error) {
 	newest, err := p.t.s.RuleVersion().Query().
 		Where(ruleversion.RuleID(id)).
 		Order(Desc(ruleversion.FieldVersion)).
-		First(ctx)
-	if IsNotFound(err) {
-		return 0, nil
-	}
-	if err != nil {
+		Limit(1).
+		Select(ruleversion.FieldVersion).
+		Ints(ctx)
+	if err != nil || len(newest) == 0 {
 		return 0, err
 	}
-	return newest.Version, nil
+	return newest[0], nil
 }
 
 // DeleteVersion removes the Rule's version with the versionID.

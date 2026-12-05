@@ -39,9 +39,19 @@ export type PathRole =
   | { kind: 'timedOut' }
 // The head of a fork's path: a click opens the fork; it shows the path's figures.
 export type PathNode = Node<{ fork: ForkStep; pathId: string; role: PathRole }, 'path'>
+// A fork's path as its head names it: the fork, and the path's role among its paths.
+interface PathHead {
+  fork: ForkStep
+  role: PathRole
+}
 // An insertion point puts a new Step at `at` of the path of the id: 0 is its start. `end` says it
-// is the path's last place, the one place an End may go.
-export type InsertNode = Node<{ path: string; at: number; end: boolean }, 'insert'>
+// is the path's last place, the one place an End may go. `before` is the Step it puts the new one
+// before (none at the end) and `head` the fork's path it is in (none in the root path): what its
+// name says of its place.
+export type InsertNode = Node<
+  { path: string; at: number; end: boolean; before: FlowStep | null; head: PathHead | null },
+  'insert'
+>
 export type FlowNode = TriggerNode | StepNode | PathNode | InsertNode
 
 const unplaced = { position: { x: 0, y: 0 } }
@@ -83,20 +93,27 @@ function pathRoles(step: ForkStep): { path: FlowPath; role: PathRole }[] {
   ]
 }
 
-function insertNode(path: string, at: number, end: boolean): InsertNode {
+function insertNode(path: FlowPath, at: number, head: PathHead | null): InsertNode {
   return {
     ...unplaced,
-    id: `insert-${path}-${at}`,
+    id: `insert-${path.id}-${at}`,
     type: 'insert',
-    data: { path, at, end },
+    data: {
+      path: path.id,
+      at,
+      end: at === path.steps.length,
+      before: path.steps[at] ?? null,
+      head,
+    },
     width: INSERT_SIZE,
     height: INSERT_SIZE,
   }
 }
 
 // drawPath draws a path's Steps from the node `from`: an insertion point before each Step and
-// after the last, but none after an End, which finishes the path.
-function drawPath(path: FlowPath, from: string): Drawn {
+// after the last, but none after an End, which finishes the path. `head` is the fork's path it is,
+// none for the root path.
+function drawPath(path: FlowPath, from: string, head: PathHead | null): Drawn {
   const nodes: FlowNode[] = []
   const edges: Edge[] = []
   let exits = [from]
@@ -104,7 +121,7 @@ function drawPath(path: FlowPath, from: string): Drawn {
     edges.push(...exits.map((source) => edge(source, target)))
   }
   const place = (at: number) => {
-    const node = insertNode(path.id, at, at === path.steps.length)
+    const node = insertNode(path, at, head)
     link(node.id)
     nodes.push(node)
     exits = [node.id]
@@ -149,7 +166,7 @@ function drawStep(step: FlowStep): Drawn {
       width: PATH_WIDTH,
       height: PATH_HEIGHT,
     }
-    const inner = drawPath(path, head.id)
+    const inner = drawPath(path, head.id, { fork: step, role })
     drawn.nodes.push(head, ...inner.nodes)
     drawn.edges.push(edge(step.id, head.id), ...inner.edges)
     drawn.exits.push(...inner.exits)
@@ -171,7 +188,7 @@ export function layoutFlow(flow: Flow): { nodes: FlowNode[]; edges: Edge[] } {
     width: NODE_WIDTH,
     height: NODE_HEIGHT,
   }
-  const root = drawPath(flow.path, TRIGGER_NODE_ID)
+  const root = drawPath(flow.path, TRIGGER_NODE_ID, null)
   const chain: FlowNode[] = [trigger, ...root.nodes]
   const { edges } = root
 

@@ -264,10 +264,12 @@ func CanonicalHost(raw string) (string, bool) {
 // once (the old one is retired when it ever served, deleted otherwise). A host the Workspace
 // already uses is returned as it is; a retired one is brought back in the same way as a new one,
 // keeping its state, so a host that still serves takes over at once. It returns the row of host.
+// The host is read trimmed: spaces alone are no host.
 func (m *Module) Set(ctx context.Context, s *ent.Scoped, raw string) (*ent.TrackingDomain, error) {
 	if m.check == nil {
 		return nil, ErrOff
 	}
+	raw = strings.TrimSpace(raw)
 	if err := validation.MinLength("host", raw, bounds.TrackingDomainHostMinLength); err != nil {
 		return nil, err
 	}

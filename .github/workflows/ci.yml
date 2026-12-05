@@ -356,6 +356,16 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+      # ...and a Playwright trace of each (vite.config.ts), to open on trace.playwright.dev.
+      - name: Upload the shard's failure traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-traces-${{ matrix.shard }}
+          path: .vitest/traces/*.trace.zip
+          retention-days: 7
+          if-no-files-found: ignore
+
   test-frontend-coverage:
     needs: test-frontend
     runs-on: ubuntu-latest

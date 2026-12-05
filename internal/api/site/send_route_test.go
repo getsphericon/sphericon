@@ -22,7 +22,7 @@ func TestSiteAutomationPublishIsAConflictWhileAStepsIntegrationCannotSend(t *tes
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 	id := idStr(fixtures.AutomationHoldDemoID)
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id))),
+	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(
 			siteEmailStepVia(siteapi.OptNilEntityId{}),
 			siteEmailStepVia(siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationAcmeSesID))),
@@ -49,8 +49,8 @@ func TestSiteBroadcastScheduleIsAConflictWhileItsIntegrationCannotSend(t *testin
 	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: id})
 	require.NoError(t, err)
 
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))),
-		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))),
+		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspaceID, ID: id})
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)

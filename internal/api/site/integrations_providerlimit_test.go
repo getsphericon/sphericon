@@ -26,7 +26,7 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	assert.True(t, def.MaxPerDay.Null)
 
 	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: def.ID}
-	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(upd.ID))),
+	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(50000),
 	}, upd)
@@ -36,7 +36,7 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	assert.Equal(t, int32(50000), res.MaxPerDay.Or(0))
 
 	// Omitting a limit keeps it; null clears it.
-	partial, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(upd.ID))),
+	partial, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
 	}, upd)
 	require.NoError(t, err)
@@ -61,7 +61,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 	ctx := t.Context()
 	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1}
 
-	for name, in := range map[string]*siteapi.UpdateIntegrationInput{
+	for name, in := range map[string]*siteapi.SiteUpdateIntegrationInput{
 		"zero per second":   {MaxPerSecond: siteapi.NewOptNilMaxPerSecond(0)},
 		"negative per day":  {MaxPerDay: siteapi.NewOptNilMaxPerDay(-5)},
 		"too fast":          {MaxPerSecond: siteapi.NewOptNilMaxPerSecond(10001)},
@@ -77,7 +77,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, got.MaxPerSecond.Null, "a rejected update changed nothing")
 
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(upd.ID))),
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(10000),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(100000000),
 	}, upd)
@@ -102,7 +102,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Equal(t, int32(2), status.SentLast24h)
 
 	// A manual limit is the effective one, sourced "manual", and the warning goes.
-	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(1))),
+	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: 1})
 	require.NoError(t, err)
@@ -189,26 +189,26 @@ func TestSiteIntegrationsSesCompatibleKeepsTheProviderLimit(t *testing.T) {
 	// The fixture's AWS SES Integration has no endpoint and no limit.
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeSesID}
 
-	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
+	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Config: siteapi.NewOptIntegrationConfigInput(postboxInput()),
 	}, params)
 	bothMissing := refusedFields(t, err)
 	assert.Equal(t, []string{"maxPerDay", "maxPerSecond"}, bothMissing)
 
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Config:       siteapi.NewOptIntegrationConfigInput(postboxInput()),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
 	}, params)
 	require.NoError(t, err)
 
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
 	}, params)
 	dayMissing := refusedFields(t, err)
 	assert.Equal(t, []string{"maxPerDay"}, dayMissing)
 
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.UpdateIntegrationInput{Revision: siteapi.Revision(env.IntegrationRevision(ctx, t, int64(params.ID))),
+	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Name: siteapi.NewOptName("Postbox (prod)"),
 	}, params)
 	require.NoError(t, err, "the stored values still apply")

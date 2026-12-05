@@ -1,4 +1,4 @@
-import { Button, Group, Modal, NumberInput, Stack, Table, Text, Title } from '@mantine/core'
+import { Button, Group, Modal, Stack, Table, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,9 @@ import * as z from 'zod'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
+import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteWorkspacesGetControlGroupOptions,
   siteWorkspacesGetControlGroupReportOptions,
@@ -23,7 +26,6 @@ import { zControlGroupShare } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { useSchemaForm } from '../../../resources/schemaForm.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { minutesUntil } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -34,61 +36,79 @@ const shareBounds = boundsOf(zControlGroupShare)
 const advisedPeriodMinutes = 30 * 24 * 60
 
 // The form of the share a period holds back, in a modal: the share to turn the group on with, or a
-// new share, which starts a new period (description says so). The contract's bounds judge it.
+// new share, which starts a new period (description says so). The contract's bounds judge it, with
+// one message for each way a share can miss them, a blank input included.
 function ShareForm({
-  share,
+  workspaceId,
+  group,
   description,
   submitLabel,
-  pending,
-  onSubmit,
-  onCancel,
+  onDone,
 }: {
-  share: number
+  workspaceId: string
+  group: SiteControlGroupResource
   description: string
   submitLabel: string
-  pending: boolean
-  onSubmit: (share: number) => void
-  onCancel: () => void
+  onDone: () => void
 }) {
   const { t } = useTranslation()
+  const error = t(($) => $.settings.controlGroup.shareInvalid, shareBounds)
   const schema = z.object({
-    share: z
-      .union([z.number(), z.literal('')])
-      .refine((value) => zControlGroupShare.safeParse(value).success, {
-        error: t(($) => $.settings.controlGroup.shareInvalid, shareBounds),
-      })
-      .transform(Number),
+    share: z.int({ error }).gte(shareBounds.min, { error }).lte(shareBounds.max, { error }),
   })
-  const form = useSchemaForm(schema, { share })
+  const form = useAppForm({
+    defaultValues: { share: group.share },
+    validators: { onChange: schema },
+    onSubmit: ({ value }) => save(value.share),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteWorkspacesUpdateControlGroupMutation(),
+    successMessage: t(($) => $.settings.controlGroup.saved),
+    errorTitle: t(($) => $.settings.controlGroup.errorTitle),
+    form: { showFieldErrors: (refusal) => showFieldErrors(form, refusal) },
+    onDone,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  // It names no revision: the last write wins (ADR 0205).
+  function save(share: number) {
+    mutation.mutate({
+      path: { workspaceId },
+      body: group.enabled ? { share } : { enabled: true, share },
+    })
+  }
+
   return (
-    <form onSubmit={form.onSubmit((values) => onSubmit(values.share))}>
+    <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <Text size="sm" c="dimmed">
           {description}
         </Text>
-        <NumberInput
-          label={t(($) => $.settings.controlGroup.shareLabel)}
-          description={t(($) => $.settings.controlGroup.shareDescription, shareBounds)}
-          withAsterisk
-          data-autofocus
-          suffix="%"
-          allowDecimal={false}
-          allowNegative={false}
-          min={shareBounds.min}
-          max={shareBounds.max}
-          clampBehavior="none"
-          {...form.getInputProps('share')}
-        />
+        <form.AppField name="share">
+          {(field) => (
+            <field.NumberField
+              label={t(($) => $.settings.controlGroup.shareLabel)}
+              description={t(($) => $.settings.controlGroup.shareDescription, shareBounds)}
+              withAsterisk
+              data-autofocus
+              suffix="%"
+              allowDecimal={false}
+              allowNegative={false}
+              min={shareBounds.min}
+              max={shareBounds.max}
+              clampBehavior="none"
+            />
+          )}
+        </form.AppField>
         <Group justify="flex-end">
-          <Button variant="default" onClick={onCancel}>
+          <Button variant="default" onClick={onDone}>
             {t(($) => $.actions.cancel)}
           </Button>
-          <Button type="submit" loading={pending}>
+          <Button type="submit" loading={mutation.isPending}>
             {submitLabel}
           </Button>
         </Group>
       </Stack>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -125,9 +145,6 @@ function ControlGroupSettings({
     mutation: siteWorkspacesUpdateControlGroupMutation(),
     successMessage: t(($) => $.settings.controlGroup.saved),
     errorTitle: t(($) => $.settings.controlGroup.errorTitle),
-    forbiddenMessage: t(($) => $.settings.controlGroup.forbidden),
-    rereadOnError: true,
-    onDone: close,
   })
   const change = (body: Omit<SiteUpdateControlGroupInput, 'revision'>) =>
     mutation.mutate({
@@ -192,7 +209,8 @@ function ControlGroupSettings({
         }
       >
         <ShareForm
-          share={group.share}
+          workspaceId={workspace.id}
+          group={group}
           description={
             group.enabled ? newPeriod : t(($) => $.settings.controlGroup.turnOnDescription)
           }
@@ -201,9 +219,7 @@ function ControlGroupSettings({
               ? t(($) => $.settings.controlGroup.changeShare)
               : t(($) => $.settings.controlGroup.turnOn)
           }
-          pending={mutation.isPending}
-          onSubmit={(share) => change(group.enabled ? { share } : { enabled: true, share })}
-          onCancel={close}
+          onDone={close}
         />
       </Modal>
     </Stack>

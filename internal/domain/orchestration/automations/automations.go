@@ -27,11 +27,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
@@ -83,10 +82,10 @@ var (
 	ErrIntegrationNotFound = validation.Refuse("automations: integration not found", i18n.ErrorsAutomationIntegrationNotFound)
 
 	// ErrNothingToPublish: the Automation has neither a draft nor a live version.
-	ErrNothingToPublish = validation.Refuse("automations: nothing to publish", i18n.ErrorsAutomationNothingToPublish)
+	ErrNothingToPublish = validation.Conflict("automations: nothing to publish", i18n.ErrorsAutomationNothingToPublish)
 	// ErrNothingToRevert: the Automation has no draft above a live version. A never-published
 	// Automation's draft is its whole definition, so it is not reverted either.
-	ErrNothingToRevert = validation.Refuse("automations: nothing to revert", i18n.ErrorsAutomationNothingToRevert)
+	ErrNothingToRevert = validation.Conflict("automations: nothing to revert", i18n.ErrorsAutomationNothingToRevert)
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Automation has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("automations: automation changed since it was read", i18n.ErrorsAutomationRevisionChanged).Coded(validation.CodeRevisionChanged)
@@ -177,7 +176,7 @@ func refusePart(st *automationstep.Step, within string, err error) error {
 }
 
 // placeStep places a refusal of one of the steps a save writes at the Step's location in the
-// request (`steps.steps.1`), where a client shows it beside the Step; any other error is as it is.
+// request (`steps.steps[1]`), where a client shows it beside the Step; any other error is as it is.
 func placeStep(err error, steps automationstep.Path) error {
 	refused, ok := errors.AsType[*stepRefusalError](err)
 	if !ok {
@@ -496,9 +495,7 @@ type Module struct {
 	senders *messagesenders.Module
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
-	// approval is how a Publish approves what it makes live (ADR 0132).
-	approval *approval.Approval[ent.Automation, ent.AutomationVersion]
-	life     *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
+	life  *versioneddefinition.Lifecycle[ent.Automation, ent.AutomationVersion, edit, definition]
 	// now is the Instance clock a report's period ends by, an activation is dated by and an
 	// Enrollment's exit is.
 	now func() time.Time
@@ -508,7 +505,7 @@ type Module struct {
 
 // New builds the automations module. It holds no client: every call takes the
 // Workspace's scoped client (ADR 0017). The cipher seals an HTTP step's secrets; the bus
-// opens the transaction of each move of the definition (internal/domain/content/versioneddefinition)
+// opens the transaction of each move of the definition (internal/domain/orchestration/versioneddefinition)
 // and records an Enrollment's exit in the transaction Exit is given; the renderer builds an email
 // step's body from its document; out is Outbound send, whose Send route Publish asks whether the
 // Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
@@ -518,8 +515,7 @@ func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, o
 	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now, eventsRetention: eventsRetention,
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
-	m.approval = approvalOf(m)
-	m.life = versioneddefinition.NewActivating(bus, versioned{m: m}, versioneddefinition.Errors{
+	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,
 		NothingToPublish: ErrNothingToPublish,
@@ -952,8 +948,9 @@ type CreateInput struct {
 // UpdateInput changes an Automation; nil fields are left alone. The name is the Automation's own;
 // the rest is the definition, written to the draft (ADR 0065).
 type UpdateInput struct {
-	// Revision is the one the edit was made on (ADR 0119).
-	Revision int64
+	// Revision is the one the edit was made on (ADR 0119); nil names none, and the last write wins
+	// (ADR 0205).
+	Revision *int64
 	Name     *string
 	// Trigger replaces the Trigger, its filter with it; nil leaves it alone.
 	Trigger Trigger
@@ -966,12 +963,6 @@ type UpdateInput struct {
 	GoalEvent patch.Field[eventmatcher.Matcher]
 	// Steps replaces the root path; nil leaves it alone.
 	Steps *automationstep.Path
-}
-
-// LiveAndDraft returns the Automation's live version and its draft, each nil when it has none.
-// The Automations this module returns carry both.
-func LiveAndDraft(a *ent.Automation) (live, draft *ent.AutomationVersion) {
-	return versioneddefinition.LiveAndDraft(a)
 }
 
 // withVersions loads the live version and the draft of the Automations a query returns.
@@ -1029,7 +1020,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 }
 
 // Update renames the Automation and writes its definition to the draft (ADR 0065,
-// internal/domain/content/versioneddefinition): the fields left out keep the draft's, or the live version's when
+// internal/domain/orchestration/versioneddefinition): the fields left out keep the draft's, or the live version's when
 // there is no draft. The live version is never rewritten: the first edit above it creates the
 // draft, the next ones rewrite the draft in place. A definition equal to the draft's (or, with no
 // draft, the live version's) stores nothing. An edit of the Trigger, exit or goal events checks
@@ -1451,10 +1442,6 @@ func (m *Module) activeSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Autom
 	return senders, nil
 }
 
-// Editable never refuses: the lifecycle itself refuses an archived Automation (ErrArchived), and
-// an Automation is never discarded.
-func (versioned) Editable(*ent.Automation) error { return nil }
-
 // Archivable refuses to archive an Automation while it is Live use (ADR 0099): an active Rule
 // enrolls Contacts in it through its live version, or it has active Enrollments. The *liveuse.Error
 // names them. A Rule that is not active does not hold it: its Publish refuses an archived
@@ -1536,7 +1523,7 @@ func (m *Module) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmat
 	return nil
 }
 
-// Archive puts an Automation aside (ADR 0100, internal/domain/content/versioneddefinition): it leaves the lists
+// Archive puts an Automation aside (ADR 0100, internal/domain/orchestration/versioneddefinition): it leaves the lists
 // and enrolls nobody, and its Enrollments stay. An Automation is archived, never deleted, a
 // never-published one too. Archive also makes the Automation inactive, so Unarchive never re-arms
 // it without a Publish. An Automation with active Enrollments, or one an active Rule enrolls
@@ -1552,7 +1539,7 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 	return m.life.Unarchive(ctx, s, id)
 }
 
-// Publish makes the draft live and the Automation active (internal/domain/content/versioneddefinition): new
+// Publish makes the draft live and the Automation active (internal/domain/orchestration/versioneddefinition): new
 // Enrollments begin on the draft's definition, and the old live version stays as history; the
 // Enrollments already on it finish there. With no draft it makes an inactive live version active
 // again and leaves an active one as it is; with neither it is refused. The Trigger, exit and goal
@@ -1567,7 +1554,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // Revert drops the draft: the live version is again the Automation's latest. It is refused
 // unless there is a draft above a live version, since a never-published Automation's draft is
 // its whole definition. Revert is authoring. An archived Automation is read-only: ErrArchived.
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
+func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Automation, error) {
 	return m.life.Revert(ctx, s, id, revision)
 }
 

@@ -43,6 +43,7 @@ function AwaitedEventFields({ form, draft }: { form: WaitForEventForm; draft: Wa
       <Box onBlur={checkOnLeaving('matchers')}>
         <MatcherListControl
           label={t(($) => $.automations.waitForEvent.matchersLabel)}
+          itemLabel={(number) => t(($) => $.automations.waitForEvent.matcherNumbered, { number })}
           description={t(($) => $.automations.waitForEvent.matchersHint)}
           addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
           error={form.errors.matchers}
@@ -58,6 +59,7 @@ function AwaitedEventFields({ form, draft }: { form: WaitForEventForm; draft: Wa
         <Box mt="xs" onBlur={checkOnLeaving('conditionText')}>
           <ConditionBuilder
             workspaceId={workspaceId}
+            label={t(($) => $.automations.waitForEvent.conditionLabel)}
             place="waitForEvent"
             initialValue={waitForEventConditionOf(draft.conditionText) ?? emptyGroup}
             onChange={(condition) => form.setFieldValue('conditionText', filterText(condition))}

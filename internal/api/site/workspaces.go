@@ -91,7 +91,7 @@ func (h *Handlers) SiteWorkspacesAccountLink(ctx context.Context, _ siteapi.Site
 
 // SiteWorkspacesRequireSecondFactor switches the Workspace's Two-factor requirement on (Permission
 // second_factor:manage).
-func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *siteapi.RevisionInput, _ siteapi.SiteWorkspacesRequireSecondFactorParams) (*siteapi.SiteWorkspaceResource, error) {
+func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *siteapi.SiteRequireSecondFactorInput, _ siteapi.SiteWorkspacesRequireSecondFactorParams) (*siteapi.SiteWorkspaceResource, error) {
 	in := inputs.SecondFactorRequire(req)
 	in.Required = true
 	r, err := h.switchSecondFactorRequirement(ctx, in)
@@ -117,8 +117,8 @@ func (h *Handlers) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context
 
 // switchSecondFactorRequirement switches the requirement of the Workspace the operation addresses
 // on or off and answers its Workspace as the caller now sees it. Switching it on tells the Users
-// without a Second factor (workspaces.Module.SetSecondFactorRequirement publishes it). Switching it
-// on names the revision it was made on; lifting it names none.
+// without a Second factor (workspaces.Module.SetSecondFactorRequirement publishes it). Neither names
+// a revision (ADR 0205).
 func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspaceview.SetSecondFactorRequirementInput) (siteapi.SiteWorkspaceResource, error) {
 	v, err := h.workspaceView.SetSecondFactorRequirement(ctx, workspaceScope(ctx), h.viewCaller(ctx), in)
 	if err != nil {

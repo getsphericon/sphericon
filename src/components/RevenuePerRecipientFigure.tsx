@@ -1,4 +1,5 @@
 import { Card, Text } from '@mantine/core'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { RevenuePerRecipient } from '../generated/site/types.gen.ts'
@@ -31,6 +32,7 @@ export function RevenuePerRecipientFigure({ figure }: { figure: RevenuePerRecipi
 
 // The figure on a report, as a card beside its revenue (StatCard's look). A period's card names its
 // basis in its label and, like a StatCard's comparison, shows the previous period's figure under it.
+// Like a StatCard, it is an article named by its label.
 export function RevenuePerRecipientCard({
   figure,
   label,
@@ -41,9 +43,10 @@ export function RevenuePerRecipientCard({
   comparison?: { label: string; figure: RevenuePerRecipient }
 }) {
   const { t } = useTranslation()
+  const labelId = useId()
   return (
-    <Card withBorder padding="md">
-      <Text size="xs" c="dimmed" tt="uppercase">
+    <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
+      <Text id={labelId} size="xs" c="dimmed" tt="uppercase">
         {label ?? t(($) => $.messageRevenue.perRecipient)}
       </Text>
       <Text component="div" fw={700} size="xl">

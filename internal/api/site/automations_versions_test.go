@@ -14,7 +14,7 @@ import (
 
 // The resource reads the live version and the draft side by side (ADR 0065). An Update writes the
 // draft only; Publish makes it live, and with no draft it resumes the live version as it was; a
-// Revert with no draft above a live version is a 422.
+// Revert with no draft above a live version is a 409.
 func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -33,7 +33,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.EqualValues(t, 1, before.Live.Value.Number)
 	assert.True(t, before.Draft.Null, "a published Automation with no edit has no draft")
 
-	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id))),
+	_, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name:    siteapi.NewOptName("Hold demo, edited"),
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("hold_demo_v2")),
 		Steps:   testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
@@ -63,7 +63,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)
 	assert.Equal(t, published.Live.Value, resumed.Live.Value, "Publish without a draft resumes the live version")
 
-	_, err = c.SiteAutomationsRevert(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(id)))}, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})
-	unprocessable := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	assert.Equal(t, "no unpublished changes to revert", unprocessable.Detail.Or(""))
+	_, err = c.SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{}, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
 }

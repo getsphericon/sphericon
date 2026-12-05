@@ -28,7 +28,7 @@ func refusal(t *testing.T, err error) (field, text string) {
 // edit applies in to the Acme Integration id, on its current revision.
 func edit(t *testing.T, env *testhelper.TestEnv, id int64, in integrations.UpdateInput) (integrations.View, error) {
 	t.Helper()
-	in.Revision = env.DB.Integration.GetX(t.Context(), id).Revision
+	in.Revision = new(env.DB.Integration.GetX(t.Context(), id).Revision)
 	return testhelper.Module[*integrations.Module](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), id, in)
 }
 

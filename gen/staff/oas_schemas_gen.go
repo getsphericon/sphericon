@@ -1336,7 +1336,8 @@ type ProblemDetails struct {
 	Detail OptString `json:"detail"`
 	// A URI reference that identifies the specific occurrence.
 	Instance OptString `json:"instance"`
-	// Validation errors grouped by field.
+	// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
+	// by dots and an array item's index in brackets (`entries[1].name`).
 	Errors OptProblemDetailsErrors `json:"errors"`
 	// Form-level validation error.
 	Form OptString `json:"form"`
@@ -1484,7 +1485,8 @@ func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
 }
 
-// Validation errors grouped by field.
+// Validation errors grouped by field, each keyed by the field's path in the request: its keys joined
+// by dots and an array item's index in brackets (`entries[1].name`).
 type ProblemDetailsErrors map[string][]string
 
 func (s *ProblemDetailsErrors) init() ProblemDetailsErrors {
@@ -2033,7 +2035,8 @@ func (s *StaffLegalDocumentDraftInput) SetMarkdown(val LegalDocumentMarkdown) {
 // Publish the draft as a new version.
 // Ref: #/components/schemas/StaffLegalDocumentPublishInput
 type StaffLegalDocumentPublishInput struct {
-	// Unique among the item's versions.
+	// Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty then is
+	// refused (422).
 	Label LegalDocumentLabel `json:"label"`
 }
 
@@ -2309,8 +2312,8 @@ type StaffSignupItemInput struct {
 	Title SignupItemTitle `json:"title"`
 	// Never changed.
 	Kind SignupItemKind `json:"kind"`
-	// Mark the item as consent to the operator's mailings: only an optional consent, and only one item of
-	// the Instance.
+	// Mark the item as consent to the operator's mailings: only one item of the Instance. It is read of an
+	// optional consent only, and an item of another kind is added without it.
 	MailingsConsent OptBool `json:"mailingsConsent"`
 }
 

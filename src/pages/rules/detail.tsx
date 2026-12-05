@@ -18,7 +18,7 @@ import {
   siteRulesGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
-import type { RuleVersion } from '../../generated/site/types.gen.ts'
+import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -37,7 +37,7 @@ const resultColor = {
 }
 
 // What the live version does: its number, its Trigger events and its Actions in order.
-function RuleVersionSummary({ version }: { version: RuleVersion }) {
+function RuleVersionSummary({ version }: { version: SiteRuleVersion }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
@@ -55,6 +55,7 @@ function RuleVersionSummary({ version }: { version: RuleVersion }) {
           {t(($) => $.rules.actionsLabel)}
         </Text>
         {version.actions.map((action, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a version's actions are only read, in their order, and two may be alike
           <Badge key={index} variant="light">
             {action.tag
               ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
@@ -169,6 +170,7 @@ function RuleDetail() {
             render: (record) => (
               <Stack gap={4}>
                 {record.results.map((result, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- a firing's results are only read, in their order, and two may be alike
                   <Group key={index} gap="xs">
                     <Text size="sm">{t(($) => $.rules.actionType[result.type])}</Text>
                     <DetailsBadge

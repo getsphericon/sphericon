@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Button,
+  Fieldset,
   Group,
   Select,
   SimpleGrid,
@@ -114,6 +115,7 @@ export function FactColumnEditor({
       <Stack gap="xs">
         {channelSelect}
         {fact.refusals.map((v, at) => (
+          // oxlint-disable-next-line react/no-array-index-key -- a row holds only controlled fields, and the values carry no id
           <Group key={at} align="end" wrap="nowrap">
             <TextInput
               flex={1}
@@ -135,7 +137,7 @@ export function FactColumnEditor({
             <ActionIcon
               variant="subtle"
               color="gray"
-              aria-label={t(($) => $.contactImports.facts.removeValue)}
+              aria-label={t(($) => $.contactImports.facts.removeValueOf, { column, at: at + 1 })}
               disabled={fact.refusals.length === 1}
               onClick={() => set({ refusals: fact.refusals.filter((_, i) => i !== at) })}
             >
@@ -182,30 +184,34 @@ export function FactColumnEditor({
   const ev = fact.evidence
   const setEvidence = (patch: Partial<ContactImportConsentEvidenceInput>) =>
     set({ evidence: { ...ev, ...patch } })
-  // A part of the evidence: its text given once, or the column that holds it on each row.
+  // A part of the evidence: its text given once, or the column that holds it on each row. The
+  // part is a fieldset named as its text field, so its column picker is told apart from the
+  // others'.
   const part = (name: 'wording' | 'source' | 'brand', label: string) => {
     const from = ev[`${name}Column`]
     return (
-      <Group grow align="end">
-        <TextInput
-          label={label}
-          value={ev[name] ?? ''}
-          disabled={from !== null}
-          onChange={(event) =>
-            setEvidence({ [name]: event.currentTarget.value, [`${name}Column`]: null })
-          }
-        />
-        <Select
-          label={t(($) => $.contactImports.facts.fromColumn)}
-          placeholder={t(($) => $.contactImports.facts.givenOnce)}
-          data={columns}
-          value={from === null ? null : String(from)}
-          clearable
-          onChange={(at) =>
-            setEvidence({ [name]: null, [`${name}Column`]: at === null ? null : Number(at) })
-          }
-        />
-      </Group>
+      <Fieldset variant="unstyled" m={0} aria-label={label}>
+        <Group grow align="end">
+          <TextInput
+            label={label}
+            value={ev[name] ?? ''}
+            disabled={from !== null}
+            onChange={(event) =>
+              setEvidence({ [name]: event.currentTarget.value, [`${name}Column`]: null })
+            }
+          />
+          <Select
+            label={t(($) => $.contactImports.facts.fromColumn)}
+            placeholder={t(($) => $.contactImports.facts.givenOnce)}
+            data={columns}
+            value={from === null ? null : String(from)}
+            clearable
+            onChange={(at) =>
+              setEvidence({ [name]: null, [`${name}Column`]: at === null ? null : Number(at) })
+            }
+          />
+        </Group>
+      </Fieldset>
     )
   }
   return (

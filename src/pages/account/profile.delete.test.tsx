@@ -91,7 +91,7 @@ test('deleting the user sends the typed email and password, then lands on the lo
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass' }])
+    .toEqual([{ email: 'info@getsphericon.com', currentPassword: 'secret-pass', code: '' }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 

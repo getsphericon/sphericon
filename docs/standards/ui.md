@@ -148,19 +148,48 @@ a Webhook endpoint) takes the typed one.
 
 [Validation](https://cloudscape.design/patterns/general/errors/validation/).
 
-- A field is not validated when the page opens. It is validated when it loses focus after a value
-  was entered, or left empty if required; once an error shows, it is re-checked on each keystroke.
-  Everything is validated again on submit.
+A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
+`src/forms`, where the form's validation timing is the library's. The forms built by `useSchemaForm`
+are being moved to it; until the last one goes, they keep the rules marked **old way**.
+
+- A field is not validated when the page opens. The form's schema runs on every change, and a field
+  shows its error once it is touched or a submit was tried (the bound fields of
+  `src/forms/fields.tsx` do it, the page writes nothing for it). Everything is validated again on
+  submit. **Old way** (`useSchemaForm`): a field is validated when it loses focus after a value was
+  entered, or left empty if required, and once an error shows it is re-checked on each keystroke.
 - An error about one field, from the browser or from the server (a name already taken), shows under
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button.
   No "fix all errors" banner.
-- On submit the page scrolls to the first error and focuses its field. A field inside a closed
-  section (an accordion row) opens it first.
+- A failed submit focuses nothing and scrolls nowhere: each error shows under its field. **Old way**
+  (`useSchemaForm`): on submit the page scrolls to the first error and focuses its field, and a field
+  inside a closed section (an accordion row) opens it first.
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, or in a confirmation modal.
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
   (Mantine `description`); the error says which requirement failed.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
+
+A page writes its query, its form, its mutation and its buttons in the open, without an engine
+(ADR 0205; the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
+
+- **The form.** `useAppForm` with the schema as its `onChange` validator, a field as
+  `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`, and the
+  values of the contract's write as they are (ADR 0206). A part of the form that two pages share
+  takes the form through `withForm`. A component reads the form's values through `useSelector` or
+  `form.Subscribe`, never `form.state`, which does not re-render it.
+- **The Save.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`: the
+  form's `handleSubmit` with the server's last refusal taken off the fields, so that a Save of the
+  same values is sent again. The form's `onSubmit` calls the mutation's `mutate`, never
+  `mutateAsync`, which `handleSubmit` would throw again. While the write is pending, `SaveForm`'s
+  fieldset disables the form; once it succeeds, the page resets the form to the resource the server
+  answered (`form.reset`), which is clean then and shows what the server normalized. The form's
+  defaults are read from the query, which holds the answer by then (`src/queryClient.ts`): no copy
+  in state, no cache set by hand.
+- **A refusal** reaches its fields through `showFieldErrors(form, error)`, handed to
+  `useResourceMutation` as its `form`: each message of a field the form renders shows under it, at
+  the path the server wrote (`entries[1].name`), and only what no field shows is the toast.
+- **Leaving.** `LeaveDialog` asks while the form is not at its defaults (`!isDefaultValue`; `isDirty`
+  stays once a field changed, even typed back) and no Save is pending.
 
 An editor whose content is delivered (a Broadcast) shows its settings above the content as a
 checklist: a Mantine `Accordion` with one row per setting (Name, To, From, Subject, Send), one row
@@ -178,13 +207,14 @@ menu over the selected text formats it and inserts links, and `/` adds a block. 
 it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
 draws no toolbar of its own over the editor's.
 
-A form built by `useSchemaForm` (`src/resources/schemaForm.ts`, the one place a schema form is
-made) gets the blur and keystroke validation and the focus on the first invalid field from the hook;
-a form needs no code of its own for them. A form on a bare `useForm` has to be moved to
-`useSchemaForm` to get them; a field outside `getInputProps` gets no focus. A refusal from the
-server reaches its fields the same way: the mutation's `onError` hands the error to
-`form.showFieldErrors`, which shows each message under its field and focuses the first one, and
-returns what no field of the form could show, for the page to show as an `ApiErrorAlert` or a toast.
+**Old way.** A form built by `useSchemaForm` (`src/resources/schemaForm.ts`, the one place a schema
+form is made) gets the blur and keystroke validation and the focus on the first invalid field from
+the hook; a form needs no code of its own for them. A form on a bare `useForm` is moved to TanStack
+Form; a field outside `getInputProps` gets no focus. A refusal from the server reaches its fields
+the same way: the form is handed to `useResourceMutation` (`form`), whose refusal goes to
+`form.showFieldErrors`, which shows each message under its field and focuses the first one; only
+what no field of the form could show is the toast. A page that shows that rest
+otherwise (an `ApiErrorAlert`) calls `form.showFieldErrors` itself and gets it back.
 
 ## Disabled actions
 
@@ -353,6 +383,9 @@ changes are saved.
 
 ## Editor sessions
 
+A page moved to TanStack Form (ADR 0205) has no editor session: its Save blocks the form ("Forms and
+validation").
+
 An editor of a saved resource runs an editor session (`src/editing/editorSession.ts`, through
 `useEditorSession`). The page hands it the mounted editor's current content to read and write; its
 kind of resource supplies an adapter: how to fingerprint content, build a submission or refuse an
@@ -405,8 +438,9 @@ reads the list again.
   content and asks first over unsaved edits in the leave dialog's words, and **Save mine over it**,
   which sends the same content on the newer revision. Nothing is merged.
 - **The acknowledgement is the write's success.** The cache write and the toast follow it; the
-  invalidation of every other query starts after it and is not part of the operation, so a failed
-  refetch never reads as a failed Save.
+  invalidation of every other query starts after it (after a refusal, of every query that holds
+  data), and is not part of the
+  operation, so a failed refetch never reads as a failed Save.
 - **A write outlives its editor.** Leaving does not cancel a pending Save or operation: its
   request is never aborted, and its acknowledgement still writes the cache and invalidates the
   other queries. Nothing else happens once the editor closed: no toast, no change of content.

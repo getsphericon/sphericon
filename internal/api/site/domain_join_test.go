@@ -21,14 +21,8 @@ import (
 const joinerPassword = "joiner-password-1"
 
 // setDomainJoin switches Acme's domain join as c and returns the answer.
-// The switch names the revision it was made on (ADR 0119), so the client reads it first; a caller
-// refused the read is refused the switch alike.
 func setDomainJoin(c *siteapi.Client, enabled bool) (*siteapi.SiteDomainJoinResource, error) {
-	read, err := c.SiteDomainJoinGet(context.Background(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.AcmeID})
-	if err != nil {
-		return nil, err
-	}
-	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Revision: read.Revision, Enabled: enabled},
+	return c.SiteDomainJoinSet(context.Background(), &siteapi.SiteSetDomainJoinInput{Enabled: enabled},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -240,9 +234,7 @@ func TestADomainHandedOverJoinsItsNewHolderOnly(t *testing.T) {
 
 func setGlobexJoin(t *testing.T, c *siteapi.Client) *siteapi.SiteDomainJoinResource {
 	t.Helper()
-	read, err := c.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceId: fixtures.GlobexID})
-	require.NoError(t, err)
-	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Revision: read.Revision, Enabled: true},
+	res, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{Enabled: true},
 		siteapi.SiteDomainJoinSetParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
 	return res

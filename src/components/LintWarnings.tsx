@@ -30,7 +30,7 @@ export function LintWarnings({
     >
       <List size="sm" spacing="xs">
         {warnings.map((warning, index) => (
-          // A message may hold two findings alike: the list is the server's, in its order.
+          // oxlint-disable-next-line react/no-array-index-key -- a message may hold two findings alike; the list is the server's, in its order
           <List.Item key={`${warning.code}-${index}`}>
             <Text size="sm">{warning.message}</Text>
             {(warning.element !== undefined || warning.detail !== undefined) && (

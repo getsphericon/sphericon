@@ -27,9 +27,9 @@ func TestSiteRuleReadsItsLiveVersionAndItsDraft(t *testing.T) {
 	require.True(t, isLive)
 	require.True(t, drafted)
 	assert.EqualValues(t, 1, live.Number)
-	assert.Equal(t, "rule-clicked", live.Actions[0].Tag.Or(""))
+	assert.Equal(t, "rule-clicked", live.Actions[0].Tag)
 	assert.EqualValues(t, 2, draft.Number)
-	assert.Equal(t, "rule-clicked-v2", draft.Actions[0].Tag.Or(""))
+	assert.Equal(t, "rule-clicked-v2", draft.Actions[0].Tag)
 	assert.Equal(t, []string{"rule_click"}, draft.TriggerEvents)
 }
 
@@ -39,13 +39,13 @@ func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	updated, err := c.SiteRulesUpdate(t.Context(), &siteapi.UpdateRuleInput{Revision: siteapi.Revision(env.RuleRevision(t.Context(), t, int64(siteapi.EntityId(fixtures.RuleMultiTriggerID)))),
-		Name:          siteapi.NewOptName("Either of two events"),
+	updated, err := c.SiteRulesUpdate(t.Context(), &siteapi.SiteUpdateRuleInput{
+		Name:          "Either of two events",
 		TriggerEvents: []string{"rule_multi_a", "rule_multi_b"},
-		Condition:     siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)),
-		Actions: []siteapi.RuleActionInput{
-			tagAction(siteapi.RuleActionTypeApplyTag, "rule-multi"),
-			tagAction(siteapi.RuleActionTypeRemoveTag, "vip"),
+		Condition:     testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
+		Actions: []siteapi.SiteRuleActionEdit{
+			actionEdit(tagAction(siteapi.RuleActionTypeApplyTag, "rule-multi")),
+			actionEdit(tagAction(siteapi.RuleActionTypeRemoveTag, "vip")),
 		},
 	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleMultiTriggerID)})
 
@@ -58,10 +58,10 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteRulesRevert(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(t.Context(), t, int64(siteapi.EntityId(fixtures.RuleInactiveID))))}, siteapi.SiteRulesRevertParams{
+	_, err := c.SiteRulesRevert(t.Context(), &siteapi.SiteRevertRuleInput{}, siteapi.SiteRulesRevertParams{
 		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleInactiveID),
 	})
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
 }

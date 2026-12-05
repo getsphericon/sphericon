@@ -888,7 +888,7 @@
                 "type": "string"
               }
             },
-            "description": "Validation errors grouped by field"
+            "description": "Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)"
           },
           "form": {
             "type": "string",

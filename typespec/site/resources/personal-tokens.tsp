@@ -43,6 +43,11 @@ model SitePersonalTokenResource {
   createdAt: Timestamp;
 }
 
+/** How many days a Personal token lasts from its minting: 1 to 3650 */
+@minValue(1)
+@maxValue(3650)
+scalar PersonalTokenLifetimeDays extends int32;
+
 /** Mint a Personal token of the caller's own */
 model SiteCreatePersonalTokenInput {
   name: Name;
@@ -50,7 +55,9 @@ model SiteCreatePersonalTokenInput {
   /** Each one a scope the caller's Role may grant (`grantableScopes`) */
   scopes: PersonalScope[];
 
-  expiresAt?: Timestamp | null;
+  /** How many days the token lasts from now, its expiry the server sets; null or absent, it never
+   * expires */
+  lifetimeDays?: PersonalTokenLifetimeDays | null;
 }
 
 /** Personal token creation result: `token` is the full secret, shown only once */

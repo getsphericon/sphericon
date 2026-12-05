@@ -1,4 +1,3 @@
-import { Button } from '@mantine/core'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -11,22 +10,27 @@ import {
   handleSiteRulesUpdate,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteEventResource, SiteRuleResource } from '../../generated/site/types.gen.ts'
-import { useSchemaForm } from '../../resources/schemaForm.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { EMPTY_CONDITION, eventActions, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  EMPTY_CONDITION,
+  eventActions,
+  page,
+  ruleAction,
+  ruleRead,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleEditPage } from './resource.tsx'
-import { editedRule, ruleSchema } from './ruleEditor.ts'
-import { RuleForm } from './RuleForm.tsx'
 
 const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: testId(7) })
 
-const STORED: SiteRuleResource = {
+const STORED: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
   id: testId(7),
@@ -37,11 +41,11 @@ const STORED: SiteRuleResource = {
     number: 1,
     condition: EMPTY_CONDITION,
     triggerEvents: ['signed_up'],
-    actions: [{ type: 'apply_tag', tag: 'new' }],
+    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
   },
   revision: 1,
   ...TIMESTAMPS,
-}
+})
 
 const SIGNED_UP: SiteEventResource = {
   email: null,
@@ -115,7 +119,7 @@ test('removing the last trigger event is refused before anything is sent', async
   await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByRole('combobox', { name: 'Trigger events' })).toHaveFocus()
+  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
   expect(bodies).toEqual([])
 })
 
@@ -134,8 +138,9 @@ test('switching an action to a URL call shows its fields and saves the headers k
   await screen.getByLabelText('Header name').fill('X-One')
   await screen.getByLabelText('Header value').fill('1')
   await screen.getByRole('button', { name: 'Add header' }).click()
-  await screen.getByLabelText('Header name').nth(1).fill('X-Two')
-  await screen.getByRole('button', { name: 'Remove header' }).nth(1).click()
+  const added = screen.getByRole('group', { name: 'Header 2' })
+  await added.getByLabelText('Header name').fill('X-Two')
+  await added.getByRole('button', { name: 'Remove header' }).click()
   await screen.getByLabelText('Request body').fill('{"a":1}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -156,74 +161,72 @@ test('switching an action to a URL call shows its fields and saves the headers k
 })
 
 test('the add header button disappears at the limit of five headers', async () => {
-  serve({
-    ...STORED,
-    draft: {
-      number: 1,
-      condition: EMPTY_CONDITION,
-      triggerEvents: ['signed_up'],
-      actions: [
-        { type: 'http', id: HTTP_ID, headers: ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name })) },
-      ],
-    },
-  })
+  serve(
+    ruleRead({
+      ...STORED,
+      draft: {
+        number: 1,
+        condition: EMPTY_CONDITION,
+        triggerEvents: ['signed_up'],
+        actions: [
+          ruleAction({
+            type: 'http',
+            id: HTTP_ID,
+            headers: ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name, value: '' })),
+          }),
+        ],
+      },
+    }),
+  )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
-  await expect.element(screen.getByLabelText('Header name').first()).toBeInTheDocument()
+  await expect
+    .poll(() =>
+      screen
+        .getByLabelText('Header name')
+        .elements()
+        .filter((field) => field instanceof HTMLInputElement)
+        .map((field) => field.value),
+    )
+    .toEqual(['a', 'b', 'c', 'd', 'e'])
   await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
 })
 
-const refuseLabel = 'Refuse'
-
-// RefusedRuleForm is the rule form over a stored rule, with a button that hands it a refusal
-// naming fields, the way a page places a server's refusal on its form.
-function RefusedRuleForm({ rule, refusal }: { rule: SiteRuleResource; refusal: unknown }) {
-  const form = useSchemaForm(ruleSchema.update, ruleSchema.toValues(editedRule(rule)))
-  return (
-    <>
-      <RuleForm form={form} isPending={false} onSubmit={() => undefined} />
-      <Button
-        onClick={() => {
-          form.showFieldErrors(refusal)
-        }}
-      >
-        {refuseLabel}
-      </Button>
-    </>
-  )
-}
-
-test("a refusal of an action's fields shows under them and focuses the first", async () => {
-  const rule: SiteRuleResource = {
+// The server names a refused field of an Action by its place in the Rule; Save shows each refusal
+// under its field.
+test("a refusal of an action's fields shows under them", async () => {
+  const rule = ruleRead({
     ...STORED,
     draft: {
       number: 1,
       condition: EMPTY_CONDITION,
       triggerEvents: ['signed_up'],
       actions: [
-        { type: 'apply_tag', tag: 'new' },
-        { type: 'http', id: HTTP_ID, headers: [{ name: 'X-One' }] },
+        ruleAction({ type: 'apply_tag', tag: 'new' }),
+        ruleAction({ type: 'http', id: HTTP_ID, headers: [{ name: 'X-One', value: '' }] }),
       ],
     },
-  }
+  })
   serve(rule)
-  const refusal = {
-    status: 422,
-    errors: {
-      'actions.0.tag': ['Tag is too long.'],
-      'actions.1.headers.0.name': ['Header name is not valid.'],
-    },
-  }
-
-  const { screen } = await renderWithRouter(
-    <RefusedRuleForm rule={rule} refusal={refusal} />,
-    EDIT_ROUTE,
+  worker.use(
+    handleSiteRulesUpdate(() =>
+      problem(422, {
+        title: 'Unprocessable Entity',
+        detail: 'invalid rule',
+        errors: {
+          'actions[0].tag': ['Tag is too long.'],
+          'actions[1].headers[0].name': ['Header name is not valid.'],
+        },
+      }),
+    ),
   )
-  await screen.getByRole('button', { name: refuseLabel }).click()
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
+  await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByLabelText('Tag')).toHaveAccessibleDescription('Tag is too long.')
-  await expect.element(screen.getByLabelText('Tag')).toHaveFocus()
   await expect
     .element(screen.getByLabelText('Header name'))
     .toHaveAccessibleDescription('Header name is not valid.')

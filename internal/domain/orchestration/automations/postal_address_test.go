@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -28,7 +29,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAPostalAddress(t *testing.T) {
 	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
 	after, err := m.Get(t.Context(), s, fixtures.AutomationWinBackID)
 	require.NoError(t, err)
-	live, draft := automations.LiveAndDraft(after)
+	live, draft := versioneddefinition.LiveAndDraft(after)
 	assert.Equal(t, automation.StatusInactive, after.Status)
 	assert.Nil(t, live, "nothing went live")
 	assert.Equal(t, int64(fixtures.AutomationWinBackVersionID), draft.ID, "the draft stays")
@@ -58,7 +59,7 @@ func TestAnSMSOnlyAutomationIsPublishedWithoutAPostalAddress(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	twilio := int64(env.AcmeTwilio(t).Integration.ID)
-	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID),
+	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(automationstep.Wait{Seconds: 60}, smsVia(&twilio, "Hi")),
 	})
 	require.NoError(t, err)

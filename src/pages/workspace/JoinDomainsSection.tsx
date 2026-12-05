@@ -10,9 +10,7 @@ import {
   Stack,
   Switch,
   Text,
-  TextInput,
 } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import { IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
@@ -23,6 +21,9 @@ import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteDomainJoinGetOptions,
   siteDomainJoinSetMutation,
@@ -31,13 +32,13 @@ import {
   siteJoinDomainsRemoveMutation,
   siteJoinDomainsVerifyMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteJoinDomainResource } from '../../generated/site/types.gen.ts'
+import type {
+  SiteAddJoinDomainInput,
+  SiteJoinDomainResource,
+} from '../../generated/site/types.gen.ts'
+import { zSiteAddJoinDomainInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-
-interface DomainFormValues {
-  domain: string
-}
 
 // JoinDomainRow shows one Join domain with its state, the TXT record still to publish while it
 // is pending, a Verify button and Remove in the row's menu.
@@ -151,36 +152,22 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
   const confirmDelete = useConfirmation()
   const joinQuery = useQuery(siteDomainJoinGetOptions({ path: { workspaceId } }))
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
-  const form = useForm<DomainFormValues>({ initialValues: { domain: '' } })
 
-  // The switch is made on the revision it shows (ADR 0119): a refusal says why and reads it again.
+  // The switch is made on the revision it shows (ADR 0119): a refusal says why, and the QueryClient
+  // reads it again.
   const joinMutation = useResourceMutation({
     mutation: siteDomainJoinSetMutation(),
     successMessage: t(($) => $.joinDomains.switchSaved),
     errorTitle: t(($) => $.joinDomains.switchError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
-    rereadOnError: true,
-  })
-  const addMutation = useResourceMutation({
-    mutation: siteJoinDomainsAddMutation(),
-    successMessage: t(($) => $.joinDomains.added),
-    errorTitle: t(($) => $.joinDomains.addError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
-    onDone: () => {
-      form.reset()
-      closeAdd()
-    },
   })
   const verifyMutation = useResourceMutation({
     mutation: siteJoinDomainsVerifyMutation(),
     successMessage: t(($) => $.joinDomains.verifiedToast),
     errorTitle: t(($) => $.joinDomains.verifyError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
   })
   const removeMutation = useResourceMutation({
     mutation: siteJoinDomainsRemoveMutation(),
     errorTitle: t(($) => $.joinDomains.removeError),
-    forbiddenMessage: t(($) => $.joinDomains.forbidden),
   })
 
   const onRemove = (id: string) => {
@@ -224,25 +211,49 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
       </Stack>
 
       <Modal opened={addOpened} onClose={closeAdd} title={t(($) => $.joinDomains.add)}>
-        <form
-          onSubmit={form.onSubmit((values) =>
-            addMutation.mutate({ path: { workspaceId }, body: { domain: values.domain.trim() } }),
-          )}
-        >
-          <Stack>
-            <TextInput
-              label={t(($) => $.joinDomains.domainLabel)}
-              placeholder="acme.com"
-              required
-              data-autofocus
-              {...form.getInputProps('domain')}
-            />
-            <Button type="submit" loading={addMutation.isPending}>
-              {t(($) => $.joinDomains.add)}
-            </Button>
-          </Stack>
-        </form>
+        <JoinDomainAdd workspaceId={workspaceId} onDone={closeAdd} />
       </Modal>
     </Box>
+  )
+}
+
+// JoinDomainAdd claims a domain, sent as typed: the server trims and canonicalizes it (ADR 0206).
+function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: { domain: '' },
+    validators: { onChange: zSiteAddJoinDomainInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteJoinDomainsAddMutation(),
+    successMessage: t(($) => $.joinDomains.added),
+    errorTitle: t(($) => $.joinDomains.addError),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SiteAddJoinDomainInput) {
+    mutation.mutate({ path: { workspaceId }, body })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <form.AppField name="domain">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.joinDomains.domainLabel)}
+              placeholder="acme.com"
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
+        <Button type="submit" loading={mutation.isPending}>
+          {t(($) => $.joinDomains.add)}
+        </Button>
+      </Stack>
+    </SaveForm>
   )
 }

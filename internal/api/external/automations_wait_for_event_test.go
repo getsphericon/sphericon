@@ -173,19 +173,19 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 		edit func(step map[string]any)
 		path string
 	}{
-		{"a missing timeout", func(step map[string]any) { delete(step, "timeoutSeconds") }, "steps.steps.0"},
-		{"a timeout of zero", func(step map[string]any) { step["timeoutSeconds"] = 0 }, "steps.steps.0.timeoutSeconds"},
-		{"a name of the wrong form", func(step map[string]any) { step["name"] = "1st Purchase" }, "steps.steps.0.name"},
-		{"no awaited matcher", func(step map[string]any) { step["awaits"].(map[string]any)["matchers"] = []any{} }, "steps.steps.0.awaits.matchers"},
-		{"an unknown field", func(step map[string]any) { step["seconds"] = 3 }, "steps.steps.0.seconds"},
+		{"a missing timeout", func(step map[string]any) { delete(step, "timeoutSeconds") }, "steps.steps[0]"},
+		{"a timeout of zero", func(step map[string]any) { step["timeoutSeconds"] = 0 }, "steps.steps[0].timeoutSeconds"},
+		{"a name of the wrong form", func(step map[string]any) { step["name"] = "1st Purchase" }, "steps.steps[0].name"},
+		{"no awaited matcher", func(step map[string]any) { step["awaits"].(map[string]any)["matchers"] = []any{} }, "steps.steps[0].awaits.matchers"},
+		{"an unknown field", func(step map[string]any) { step["seconds"] = 3 }, "steps.steps[0].seconds"},
 		{"a test of the enrollment's own message", func(step map[string]any) {
 			step["awaits"].(map[string]any)["condition"] = testhelper.NestedCondition(t,
 				`{"kind":"stepMessage","step":"`+thankedID+`","engagement":"opened"}`)
-		}, "steps.steps.0.awaits.condition.entries.1.entries.1"},
+		}, "steps.steps[0].awaits.condition.entries[1].entries[1]"},
 		{"a test of an http step's response", func(step map[string]any) {
 			step["awaits"].(map[string]any)["condition"] = testhelper.NestedCondition(t,
 				`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`)
-		}, "steps.steps.0.awaits.condition.entries.1.entries.1.of"},
+		}, "steps.steps[0].awaits.condition.entries[1].entries[1].of"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)

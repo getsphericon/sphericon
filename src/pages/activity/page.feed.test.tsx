@@ -119,5 +119,5 @@ test('shows an error alert when the feed fails to load', async () => {
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
-  await expect.element(screen.getByText('Failed to load activity').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to load activity')).toBeInTheDocument()
 })

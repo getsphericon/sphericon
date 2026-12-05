@@ -1,36 +1,25 @@
-import {
-  Button,
-  ColorInput,
-  Fieldset,
-  Group,
-  NumberInput,
-  SimpleGrid,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-} from '@mantine/core'
+import { Button, Fieldset, Group, SimpleGrid, Stack, Text } from '@mantine/core'
 import { modals } from '@mantine/modals'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
+import type * as z from 'zod'
 
+import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteBrandKitGetOptions,
   siteBrandKitRecreateStarterTemplatesMutation,
+  siteBrandKitSaveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteBrandKitSave } from '../../generated/site/sdk.gen.ts'
 import type { BrandKitResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveBrandKitInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { defineEditForm } from '../../resources/defineResource.tsx'
-import type { ResourceFormProps } from '../../resources/defineResource.tsx'
-import { withRevision } from '../../resources/resourceEditor.ts'
-import type { ResourceFormSchema } from '../../resources/resourceFormSchema.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { can } from '../../utils/permissions.ts'
@@ -40,187 +29,28 @@ import { workspaceOptions } from '../../utils/workspace.ts'
 const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
 const FOOTER = zSiteSaveBrandKitInput.shape.footerText
 
-// A save is the whole kit: every value, an empty logo, website or footer meaning none. The revision is the
-// session's to add (withRevision).
-const zBrandKitBody = zSiteSaveBrandKitInput.omit({ revision: true })
-type BrandKitValues = z.output<typeof zBrandKitBody>
-
-function valuesOf(kit: BrandKitResource): BrandKitValues {
-  return {
-    accentColor: kit.accentColor,
-    textColor: kit.textColor,
-    backgroundColor: kit.backgroundColor,
-    headingFont: kit.headingFont,
-    bodyFont: kit.bodyFont,
-    logoUrl: kit.logoUrl,
-    websiteUrl: kit.websiteUrl,
-    buttonTextColor: kit.buttonTextColor,
-    buttonRadius: kit.buttonRadius,
-    footerText: kit.footerText,
-  }
-}
-
-// Unlike resourceFormSchema, an emptied text stays empty rather than leaving the field out: a save
-// replaces every value. The fonts, the logo and the website are trimmed.
-const brandKitBody = z
-  .custom<BrandKitValues>((value) => typeof value === 'object' && value !== null)
-  .transform((values) => ({
-    ...values,
-    logoUrl: values.logoUrl.trim(),
-    websiteUrl: values.websiteUrl.trim(),
-    headingFont: values.headingFont.trim(),
-    bodyFont: values.bodyFont.trim(),
-  }))
-  .pipe(zBrandKitBody)
-
-const brandKitSchema: ResourceFormSchema<BrandKitValues, BrandKitValues> = {
-  blank: {
-    accentColor: '',
-    textColor: '',
-    backgroundColor: '',
-    headingFont: '',
-    bodyFont: '',
-    logoUrl: '',
-    websiteUrl: '',
-    buttonTextColor: '',
-    buttonRadius: 0,
-    footerText: '',
-  },
-  create: brandKitBody,
-  update: brandKitBody,
-  toValues: (kit) => ({
-    accentColor: kit.accentColor ?? '',
-    textColor: kit.textColor ?? '',
-    backgroundColor: kit.backgroundColor ?? '',
-    headingFont: kit.headingFont ?? '',
-    bodyFont: kit.bodyFont ?? '',
-    logoUrl: kit.logoUrl ?? '',
-    websiteUrl: kit.websiteUrl ?? '',
-    buttonTextColor: kit.buttonTextColor ?? '',
-    buttonRadius: kit.buttonRadius ?? 0,
-    footerText: kit.footerText ?? '',
-  }),
-}
-
-// Whether the person may save the kit: the form offers Save only then, as the API refuses everyone
-// else (brand_kit:manage).
-const CanChange = createContext(false)
-
-function BrandKitFields({
-  form,
-  isPending,
-  onSubmit,
-}: ResourceFormProps<BrandKitValues, BrandKitValues>) {
-  const { t } = useTranslation()
-  return (
-    <form onSubmit={form.onSubmit(onSubmit)}>
-      <Stack>
-        <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <ColorInput
-            label={t(($) => $.brandKit.accentColorLabel)}
-            format="hex"
-            {...form.getInputProps('accentColor')}
-          />
-          <ColorInput
-            label={t(($) => $.brandKit.buttonTextColorLabel)}
-            format="hex"
-            {...form.getInputProps('buttonTextColor')}
-          />
-          <ColorInput
-            label={t(($) => $.brandKit.textColorLabel)}
-            format="hex"
-            {...form.getInputProps('textColor')}
-          />
-          <ColorInput
-            label={t(($) => $.brandKit.backgroundColorLabel)}
-            format="hex"
-            {...form.getInputProps('backgroundColor')}
-          />
-          <TextInput
-            label={t(($) => $.brandKit.headingFontLabel)}
-            description={t(($) => $.brandKit.fontDescription)}
-            {...form.getInputProps('headingFont')}
-          />
-          <TextInput
-            label={t(($) => $.brandKit.bodyFontLabel)}
-            description={t(($) => $.brandKit.fontDescription)}
-            {...form.getInputProps('bodyFont')}
-          />
-          <NumberInput
-            label={t(($) => $.brandKit.buttonRadiusLabel)}
-            min={RADIUS.min}
-            max={RADIUS.max}
-            allowDecimal={false}
-            {...form.getInputProps('buttonRadius')}
-          />
-          <TextInput
-            label={t(($) => $.brandKit.logoUrlLabel)}
-            description={t(($) => $.brandKit.logoUrlDescription)}
-            {...form.getInputProps('logoUrl')}
-          />
-          <TextInput
-            label={t(($) => $.brandKit.websiteUrlLabel)}
-            description={t(($) => $.brandKit.websiteUrlDescription)}
-            {...form.getInputProps('websiteUrl')}
-          />
-        </SimpleGrid>
-        <Textarea
-          label={t(($) => $.brandKit.footerTextLabel)}
-          description={t(($) => $.brandKit.footerTextDescription)}
-          autosize
-          minRows={2}
-          maxLength={FOOTER.maxLength ?? undefined}
-          {...form.getInputProps('footerText')}
-        />
-        {use(CanChange) && (
-          <Group justify="flex-end">
-            <Button type="submit" loading={isPending}>
-              {t(($) => $.actions.save)}
-            </Button>
-          </Group>
-        )}
-      </Stack>
-    </form>
-  )
-}
-
-// The Brand kit is the Workspace's own, addressed by the Workspace alone: its edit runs the editor
-// session of every edit (ADR 0119), with the path's id unused.
-const BrandKitEditForm = defineEditForm({
-  editorId: 'brandKitEditor',
-  schema: brandKitSchema,
-  Form: BrandKitFields,
-  getOptions: ({ path }) => siteBrandKitGetOptions({ path: { workspaceId: path.workspaceId } }),
-  update: withRevision(async ({ path, body, throwOnError }) =>
-    siteBrandKitSave({ path: { workspaceId: path.workspaceId }, body, throwOnError }),
-  ),
-  operations: {},
-  editedValues: valuesOf,
-  texts: (t) => ({
-    editTitle: t(($) => $.brandKit.title),
-    updated: t(($) => $.brandKit.saved),
-    loadErrorTitle: t(($) => $.brandKit.loadErrorTitle),
-    saveErrorTitle: t(($) => $.brandKit.errorTitle),
-  }),
-})
+// The kit as the form holds it: the save's input, which the read is.
+type BrandKitValues = z.input<typeof zSiteSaveBrandKitInput>
 
 // What the page shows of the stored kit under its form: the first save's hint, the recreation of
-// the starter Templates once it is saved, or that the person may only read it.
+// the starter Templates once it is saved, or that the person may only read it. The recreation acts
+// on the stored kit, so it waits while the form holds a change or saves one.
 function BrandKitActions({
   workspaceId,
   kit,
   canChange,
+  busy,
 }: {
   workspaceId: string
   kit: BrandKitResource
   canChange: boolean
+  busy: boolean
 }) {
   const { t } = useTranslation()
   const recreateMutation = useResourceMutation({
     mutation: siteBrandKitRecreateStarterTemplatesMutation(),
     successMessage: t(($) => $.brandKit.recreated),
     errorTitle: t(($) => $.brandKit.recreateErrorTitle),
-    forbiddenMessage: t(($) => $.brandKit.forbidden),
   })
 
   const confirmRecreate = () => {
@@ -251,7 +81,12 @@ function BrandKitActions({
   }
   return (
     <Group justify="flex-end">
-      <Button variant="default" loading={recreateMutation.isPending} onClick={confirmRecreate}>
+      <Button
+        variant="default"
+        loading={recreateMutation.isPending}
+        disabled={busy}
+        onClick={confirmRecreate}
+      >
         {t(($) => $.brandKit.recreateButton)}
       </Button>
     </Group>
@@ -276,26 +111,143 @@ export function BrandKitPage() {
 }
 
 // BrandKit reads the kit and the caller's Workspace; the page's boundary shows the load and its
-// failure.
+// failure. The form edits the kit as read (ADR 0206): Save sends it whole with the edits, the server
+// ignores what it does not take (whether it is saved, when, its revision) and the last save wins
+// (ADR 0205). The kit the server answered is the form's new start, so the form is clean once saved.
 function BrandKit({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
   const [{ data: workspace }, { data: kit }] = useSuspenseQueries({
     queries: [workspaceOptions(workspaceId), siteBrandKitGetOptions({ path: { workspaceId } })],
   })
+  const values: BrandKitValues = kit
+  const form = useAppForm({
+    defaultValues: values,
+    validators: { onChange: zSiteSaveBrandKitInput },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteBrandKitSaveMutation(),
+    successMessage: t(($) => $.brandKit.saved),
+    errorTitle: t(($) => $.brandKit.errorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (saved) => form.reset(saved),
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: BrandKitValues) {
+    mutation.mutate({ path: { workspaceId }, body: value })
+  }
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   if (!workspace) {
     return null
   }
-  const canChange = can(workspace, 'brand_kit:manage')
   // Read only without brand_kit:manage: the API refuses the save of everyone else.
+  const canChange = can(workspace, 'brand_kit:manage')
   return (
-    <CanChange value={canChange}>
-      <Fieldset variant="unstyled" disabled={!canChange}>
-        <BrandKitEditForm workspaceId={workspaceId} id="brand-kit" loaded={kit} titled={false}>
-          {(stored) => (
-            <BrandKitActions workspaceId={workspaceId} kit={stored} canChange={canChange} />
-          )}
-        </BrandKitEditForm>
-      </Fieldset>
-    </CanChange>
+    <Stack>
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Fieldset variant="unstyled" disabled={!canChange}>
+          <Stack>
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              <form.AppField name="accentColor">
+                {(field) => (
+                  <field.ColorField label={t(($) => $.brandKit.accentColorLabel)} format="hex" />
+                )}
+              </form.AppField>
+              <form.AppField name="buttonTextColor">
+                {(field) => (
+                  <field.ColorField
+                    label={t(($) => $.brandKit.buttonTextColorLabel)}
+                    format="hex"
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="textColor">
+                {(field) => (
+                  <field.ColorField label={t(($) => $.brandKit.textColorLabel)} format="hex" />
+                )}
+              </form.AppField>
+              <form.AppField name="backgroundColor">
+                {(field) => (
+                  <field.ColorField
+                    label={t(($) => $.brandKit.backgroundColorLabel)}
+                    format="hex"
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="headingFont">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.brandKit.headingFontLabel)}
+                    description={t(($) => $.brandKit.fontDescription)}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="bodyFont">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.brandKit.bodyFontLabel)}
+                    description={t(($) => $.brandKit.fontDescription)}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="buttonRadius">
+                {(field) => (
+                  <field.NumberField
+                    label={t(($) => $.brandKit.buttonRadiusLabel)}
+                    min={RADIUS.min}
+                    max={RADIUS.max}
+                    allowDecimal={false}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="logoUrl">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.brandKit.logoUrlLabel)}
+                    description={t(($) => $.brandKit.logoUrlDescription)}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="websiteUrl">
+                {(field) => (
+                  <field.TextField
+                    label={t(($) => $.brandKit.websiteUrlLabel)}
+                    description={t(($) => $.brandKit.websiteUrlDescription)}
+                  />
+                )}
+              </form.AppField>
+            </SimpleGrid>
+            <form.AppField name="footerText">
+              {(field) => (
+                <field.TextareaField
+                  label={t(($) => $.brandKit.footerTextLabel)}
+                  description={t(($) => $.brandKit.footerTextDescription)}
+                  autosize
+                  minRows={2}
+                  maxLength={FOOTER.maxLength ?? undefined}
+                />
+              )}
+            </form.AppField>
+            {canChange && (
+              <Group justify="flex-end">
+                <Button type="submit" loading={mutation.isPending}>
+                  {t(($) => $.actions.save)}
+                </Button>
+              </Group>
+            )}
+          </Stack>
+        </Fieldset>
+      </SaveForm>
+      <BrandKitActions
+        workspaceId={workspaceId}
+        kit={kit}
+        canChange={canChange}
+        busy={changed || mutation.isPending}
+      />
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+    </Stack>
   )
 }

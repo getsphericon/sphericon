@@ -21,8 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/kernel/channels"
-	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
 // IntegrationUpdate is the builder for updating Integration entities.
@@ -110,34 +108,6 @@ func (_u *IntegrationUpdate) SetName(v string) *IntegrationUpdate {
 func (_u *IntegrationUpdate) SetNillableName(v *string) *IntegrationUpdate {
 	if v != nil {
 		_u.SetName(*v)
-	}
-	return _u
-}
-
-// SetChannel sets the "channel" field.
-func (_u *IntegrationUpdate) SetChannel(v channels.Channel) *IntegrationUpdate {
-	_u.mutation.SetChannel(v)
-	return _u
-}
-
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableChannel(v *channels.Channel) *IntegrationUpdate {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
-// SetProvider sets the "provider" field.
-func (_u *IntegrationUpdate) SetProvider(v providers.Provider) *IntegrationUpdate {
-	_u.mutation.SetProvider(v)
-	return _u
-}
-
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableProvider(v *providers.Provider) *IntegrationUpdate {
-	if v != nil {
-		_u.SetProvider(*v)
 	}
 	return _u
 }
@@ -586,16 +556,6 @@ func (_u *IntegrationUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Integration.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Channel(); ok {
-		if err := integration.ChannelValidator(v); err != nil {
-			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "Integration.channel": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Provider(); ok {
-		if err := integration.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "Integration.provider": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Preset(); ok {
 		if err := integration.PresetValidator(v); err != nil {
 			return &ValidationError{Name: "preset", err: fmt.Errorf(`ent: validator failed for field "Integration.preset": %w`, err)}
@@ -657,12 +617,6 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(integration.FieldName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Channel(); ok {
-		_spec.SetField(integration.FieldChannel, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.Provider(); ok {
-		_spec.SetField(integration.FieldProvider, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ConfigEncrypted(); ok {
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)
@@ -1111,34 +1065,6 @@ func (_u *IntegrationUpdateOne) SetName(v string) *IntegrationUpdateOne {
 func (_u *IntegrationUpdateOne) SetNillableName(v *string) *IntegrationUpdateOne {
 	if v != nil {
 		_u.SetName(*v)
-	}
-	return _u
-}
-
-// SetChannel sets the "channel" field.
-func (_u *IntegrationUpdateOne) SetChannel(v channels.Channel) *IntegrationUpdateOne {
-	_u.mutation.SetChannel(v)
-	return _u
-}
-
-// SetNillableChannel sets the "channel" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableChannel(v *channels.Channel) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetChannel(*v)
-	}
-	return _u
-}
-
-// SetProvider sets the "provider" field.
-func (_u *IntegrationUpdateOne) SetProvider(v providers.Provider) *IntegrationUpdateOne {
-	_u.mutation.SetProvider(v)
-	return _u
-}
-
-// SetNillableProvider sets the "provider" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableProvider(v *providers.Provider) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetProvider(*v)
 	}
 	return _u
 }
@@ -1600,16 +1526,6 @@ func (_u *IntegrationUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Integration.name": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Channel(); ok {
-		if err := integration.ChannelValidator(v); err != nil {
-			return &ValidationError{Name: "channel", err: fmt.Errorf(`ent: validator failed for field "Integration.channel": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Provider(); ok {
-		if err := integration.ProviderValidator(v); err != nil {
-			return &ValidationError{Name: "provider", err: fmt.Errorf(`ent: validator failed for field "Integration.provider": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Preset(); ok {
 		if err := integration.PresetValidator(v); err != nil {
 			return &ValidationError{Name: "preset", err: fmt.Errorf(`ent: validator failed for field "Integration.preset": %w`, err)}
@@ -1688,12 +1604,6 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(integration.FieldName, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Channel(); ok {
-		_spec.SetField(integration.FieldChannel, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.Provider(); ok {
-		_spec.SetField(integration.FieldProvider, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ConfigEncrypted(); ok {
 		_spec.SetField(integration.FieldConfigEncrypted, field.TypeString, value)

@@ -66,12 +66,11 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			require.NoError(t, u.RecordLink(t.Context(), s, target))
 			r := env.DB.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 			assert.Nil(t, r.UnsubscribedAt, "the opt-out commits before its report projection")
-			for _, args := range env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind()) {
-				encoded, err := json.Marshal(args)
-				require.NoError(t, err)
-				assert.NotContains(t, string(encoded), fixtures.ContactErasableEmail)
-				assert.NotContains(t, string(encoded), "contactId")
-			}
+			queued := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())
+			want := jobArgs(t, jobs.BroadcastUnsubscribeEventArgs{
+				WorkspaceID: fixtures.InitechID, MessageID: fixtures.OutboundMessageErasableBroadcastID, ObservedAt: at,
+			})
+			assert.Equal(t, []map[string]any{want}, queued, "one job, with no address and no Contact")
 			beforeErasure(t, env)
 			client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeContactsErase))
 			err := client.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactErasableID)})
@@ -107,4 +106,14 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 	assert.Nil(t, row)
 	recorded := env.QueuedEvents(t, events.NameSmsOptOutRecorded)
 	assert.Empty(t, recorded)
+}
+
+// jobArgs is args as the queue stores them: its JSON, read back into a map.
+func jobArgs(t *testing.T, args any) map[string]any {
+	t.Helper()
+	encoded, err := json.Marshal(args)
+	require.NoError(t, err)
+	var decoded map[string]any
+	require.NoError(t, json.Unmarshal(encoded, &decoded))
+	return decoded
 }

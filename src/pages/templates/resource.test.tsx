@@ -15,7 +15,8 @@ import {
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId } from '../../test/payloads.ts'
+import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -30,6 +31,19 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
   templateId: testId(7),
 })
 
+// A Template written as HTML, as /site reads it.
+const STORED = {
+  id: testId(7),
+  name: 'Welcome',
+  subject: 'Hi',
+  body: '<p>x</p>',
+  doc: null,
+  editorVersion: null,
+  authors: [],
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
 const LIST_REQUEST = 'GET /site/workspaces/101/templates'
 const DETAIL_REQUEST = `GET /site/workspaces/101/templates/${testId(7)}`
 
@@ -43,7 +57,7 @@ function DetailProbe() {
   return null
 }
 
-test('creating a template sends the filled keys, refreshes the list and opens the edit page', async () => {
+test('creating a template sends the form as it is, refreshes the list and opens the edit page', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []
   worker.use(
@@ -67,7 +81,7 @@ test('creating a template sends the filled keys, refreshes the list and opens th
   await screen.getByLabelText('Subject').fill('Hi')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi' }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi', body: '', doc: null }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
@@ -78,24 +92,35 @@ test('creating a template sends the filled keys, refreshes the list and opens th
     )
 })
 
-test('a blank required name is rejected with a readable message before anything is sent', async () => {
+// A blank name is the server's to refuse (it trims a name first): its message shows under the field.
+test('a blank name is refused under its field, and nothing is created', async () => {
   const bodies: unknown[] = []
-  worker.use(handleSiteTemplatesCreate(recording(bodies, { id: testId(1) }, 201)))
+  worker.use(
+    handleSiteTemplatesCreate(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(422, { title: 'Unprocessable', errors: { name: ['Name is required'] } })
+    }),
+  )
 
-  const { screen } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  const { screen, router } = await renderWithRouter(<TemplateCreatePage />, CREATE_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('  ')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByText('This field is required')).toBeVisible()
-  expect(bodies).toEqual([])
+  await expect.element(screen.getByText('Name is required')).toBeVisible()
+  await expect
+    .element(screen.getByLabelText('Name', { exact: false }))
+    .toHaveAttribute('aria-invalid', 'true')
+  expect(bodies).toEqual([{ name: '  ', subject: '', body: '', doc: null }])
+  expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })
 
-test('editing shows a loader, then existing values; cleared fields are sent as empty strings', async () => {
+test('editing shows a loader, then the Template as read; a cleared field is sent as an empty text', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []
   const detailRequests: string[] = []
   const detailGate = requestGate()
   worker.use(
-    handleSiteTemplatesUpdate(recording(bodies, { id: testId(7), name: 'Welcome', revision: 2 })),
+    handleSiteTemplatesUpdate(recording(bodies, { ...STORED, subject: '', revision: 2 })),
     handleSiteTemplatesList(({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
@@ -103,13 +128,7 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
     handleSiteTemplatesGet(async ({ request }) => {
       detailRequests.push(requestTarget(request))
       await detailGate.hold()
-      return HttpResponse.json({
-        id: testId(7),
-        name: 'Welcome',
-        subject: 'Hi',
-        body: '<p>x</p>',
-        revision: 1,
-      })
+      return HttpResponse.json(STORED)
     }),
   )
 
@@ -131,9 +150,7 @@ test('editing shows a loader, then existing values; cleared fields are sent as e
   await screen.getByLabelText('Subject').fill('')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ name: 'Welcome', subject: '', body: '<p>x</p>', revision: 1 }])
+  await expect.poll(() => bodies).toEqual([{ ...STORED, subject: '' }])
   await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
@@ -147,18 +164,15 @@ const missingAlt = {
 }
 
 test('a save shows the warnings it answers, each with its message and element', async () => {
-  let saved = false
-  const stored = { id: testId(7), name: 'Welcome', subject: 'Hi', body: '<p>x</p>' }
+  const before = STORED
+  const after = { ...STORED, revision: 2, warnings: [missingAlt] }
+  let current: typeof before | typeof after = before
   worker.use(
     handleSiteTemplatesUpdate(() => {
-      saved = true
-      return HttpResponse.json({ ...stored, revision: 2, warnings: [missingAlt] })
+      current = after
+      return HttpResponse.json(after)
     }),
-    handleSiteTemplatesGet(() =>
-      HttpResponse.json(
-        saved ? { ...stored, revision: 2, warnings: [missingAlt] } : { ...stored, revision: 1 },
-      ),
-    ),
+    handleSiteTemplatesGet(() => HttpResponse.json(current)),
   )
 
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
@@ -170,4 +184,26 @@ test('a save shows the warnings it answers, each with its message and element', 
   await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
   await expect.element(screen.getByText('Image has no alt text')).toBeVisible()
   await expect.element(screen.getByText(missingAlt.element)).toBeVisible()
+})
+
+test('leaving with changes asks, and after a Save leaving asks nothing', async () => {
+  let current = STORED
+  worker.use(
+    handleSiteTemplatesGet(() => HttpResponse.json(current)),
+    handleSiteTemplatesUpdate(async ({ request }) => {
+      current = { ...STORED, ...((await request.json()) as object), revision: 2 }
+      return HttpResponse.json(current)
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await screen.getByLabelText('Body').fill('<p>Rewritten</p>')
+  await screen.getByRole('link', { name: 'Cancel' }).click()
+
+  await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
+  await screen.getByRole('button', { name: 'Keep editing' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.element(screen.getByText('Template updated')).toBeInTheDocument()
+  await screen.getByRole('link', { name: 'Cancel' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/templates')
 })

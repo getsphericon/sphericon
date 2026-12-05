@@ -25,7 +25,7 @@ var (
 )
 
 // undecodedProperty is the path of the request body property a decoding error is about, its
-// segments joined by dots (`content.subjct`, `condition.entries.1.name`), and the reason it is
+// keys joined by dots and its indexes in brackets (`content.subjct`, `condition.entries[1].name`), and the reason it is
 // refused: UnknownProperty for a property the contract does not declare, the decoder's own message
 // for a value it cannot read (a wrong type). The path is empty when err is no request decoding
 // error or names no property. The decoders name the object keys only; the item of each array on
@@ -81,11 +81,11 @@ func propertyOf(err error, segments []string) (keys []string, reason string, fou
 	return segments, own, len(segments) > 0
 }
 
-// segment is a key as a segment of the path: as it is, or Go-quoted when it is empty, holds a dot
-// or a quote, or is a number, so that a refused key a client chose (`""`, `a.b`, `1`) cannot read
-// as another path or as the index of an item.
+// segment is a key as a segment of the path: as it is, or Go-quoted when it is empty, holds a dot,
+// a bracket or a quote, or is a number, so that a refused key a client chose (`""`, `a.b`, `a[1]`,
+// `1`) cannot read as another path or as the index of an item.
 func segment(key string) string {
-	if key == "" || strings.ContainsAny(key, `."`) || !strconv.CanBackquote(key) || isIndex(key) {
+	if key == "" || strings.ContainsAny(key, `."[]`) || !strconv.CanBackquote(key) || isIndex(key) {
 		return strconv.Quote(key)
 	}
 	return key
@@ -120,7 +120,7 @@ var itemName = regexp.MustCompile(`^\[(\d+)\]$`)
 
 // invalidProperties is the path and the reason of each property of a decoded request body the
 // contract's validation refuses (a value outside an enum, a range or a pattern), its segments joined by dots
-// as undecodedProperty joins them (`condition.entries.1.test.operator`). Unlike a decoding error,
+// as undecodedProperty joins them (`condition.entries[1].test.operator`). Unlike a decoding error,
 // ogen's validators name every key and every array item on the way, so the body is not decoded
 // again. It is empty when err is no validation of a request body.
 func invalidProperties(err error) map[string][]string {

@@ -145,6 +145,7 @@ test('Add contact opens the create form in a modal', async () => {
   )
 
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  // The header's Add, first of the two: the empty list's state repeats it.
   await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
 
   await expect.element(screen.getByRole('dialog')).toBeVisible()
@@ -163,7 +164,7 @@ test('offers no other ways to add when the member cannot import contacts', async
   await expect
     .element(screen.getByRole('button', { name: 'More ways to add contacts' }))
     .not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
+  await screen.getByRole('button', { name: 'Add contact', exact: true }).click()
   await expect.element(screen.getByLabelText('Email')).toBeVisible()
 })
 
@@ -173,7 +174,7 @@ test('offers view, edit and export per contact, and no erase without contacts:er
   const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'View' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Edit' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Export data' })).toBeInTheDocument()
@@ -192,7 +193,7 @@ test('a row erases its contact after a confirmation that names it, and the list 
   )
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('button', { name: 'More actions' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Export data' }))
     .not.toBeInTheDocument()
@@ -465,8 +466,8 @@ test('a filter that matches nothing offers to clear it, not to create the first 
   await expect.element(screen.getByText('No contacts yet')).not.toBeInTheDocument()
   // The header's Add is the one Add contact: the empty state offers none of its own.
   await expect
-    .element(screen.getByRole('button', { name: 'Add contact', exact: true }).nth(1))
-    .not.toBeInTheDocument()
+    .element(screen.getByRole('button', { name: 'Add contact', exact: true }))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Clear filter', exact: true }))
     .toBeInTheDocument()

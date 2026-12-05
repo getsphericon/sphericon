@@ -75,8 +75,9 @@ type CreateInput struct {
 // UpdateInput is a patch of an endpoint: a field that keeps is left alone. None of the fields can
 // be cleared; an empty EventTypes receives every event.
 type UpdateInput struct {
-	// Revision is the endpoint's revision the edit was made on (ADR 0119).
-	Revision   int64
+	// Revision is the endpoint's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision   *int64
 	URL        patch.Field[string]
 	EventTypes patch.Field[[]string]
 	Enabled    patch.Field[bool]
@@ -262,9 +263,10 @@ var _ = db.Declare(
 	db.Fault("webhook_endpoint_health_webhook_endpoint_id_key", "a health row is made once, with its endpoint (Create)"),
 )
 
-// Create validates the URL and the event filter, generates the signing secret and
+// Create validates the URL, trimmed, and the event filter, generates the signing secret and
 // stores it sealed, with the endpoint's health beside it (ADR 0168).
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (Endpoint, error) {
+	in.URL = strings.TrimSpace(in.URL)
 	if !httpcall.ValidURL(in.URL) {
 		return Endpoint{}, ErrInvalidURL
 	}
@@ -297,12 +299,16 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 	return m.open(ctx, s, e)
 }
 
-// Update applies the set fields, conditional on the revision the edit was made on (ADR 0119): an
-// endpoint that moved past it is ErrRevisionChanged. An unknown id is ErrNotFound. A set Enabled
-// adds the owner's move of the endpoint's health to the edit (toggle).
+// Update applies the set fields, a URL trimmed, conditional on the revision the edit was made on
+// (ADR 0119): an endpoint that moved past it is ErrRevisionChanged. An unknown id is ErrNotFound.
+// A set Enabled adds the owner's move of the endpoint's health to the edit (toggle).
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (Endpoint, error) {
-	if u, ok := in.URL.Get(); ok && !httpcall.ValidURL(u) {
-		return Endpoint{}, ErrInvalidURL
+	if u, ok := in.URL.Get(); ok {
+		u = strings.TrimSpace(u)
+		if !httpcall.ValidURL(u) {
+			return Endpoint{}, ErrInvalidURL
+		}
+		in.URL = patch.Set(u)
 	}
 	types, retypes := in.EventTypes.Get()
 	if err := m.checkTypes(types); err != nil {

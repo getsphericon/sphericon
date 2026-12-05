@@ -1,12 +1,12 @@
 import { Button, Group, Stack } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthResetPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -19,12 +19,17 @@ export function ResetPasswordPage() {
   const navigate = useNavigate()
   const { token = '' } = resetPasswordRoute.useSearch()
 
-  const form = useForm({
-    initialValues: { password: '', confirm: '' },
-    validate: {
-      confirm: (value, values) =>
-        value === values.password ? null : t(($) => $.resetPassword.mismatch),
+  // The confirmation is the form's own: the request takes the password once. It is checked with
+  // the form, so a change of the password checks it again and leaves the password's own error.
+  const form = useAppForm({
+    defaultValues: { password: '', confirm: '' },
+    validators: {
+      onChange: ({ value }) =>
+        value.confirm === value.password
+          ? undefined
+          : { fields: { confirm: t(($) => $.resetPassword.mismatch) } },
     },
+    onSubmit: ({ value }) => save(value.password),
   })
 
   const mutation = useMutation({
@@ -38,7 +43,7 @@ export function ResetPasswordPage() {
       void navigate({ to: loginRoute.to })
     },
     onError: (error) => {
-      form.setValues({ password: '', confirm: '' })
+      form.reset()
       notify({
         outcome: 'error',
         title: t(($) => $.resetPassword.errorTitle),
@@ -50,33 +55,37 @@ export function ResetPasswordPage() {
     },
   })
 
-  const handleSubmit = (values: { password: string }) => {
-    mutation.mutate({ body: { token, password: values.password } })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(password: string) {
+    mutation.mutate({ body: { token, password } })
   }
 
   return (
     <AuthLayout maw={420}>
       <PageHeader title={t(($) => $.resetPassword.title)} />
 
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <PasswordField
-            label={t(($) => $.resetPassword.newPasswordLabel)}
-            required
-            {...form.getInputProps('password')}
-          />
-          <PasswordField
-            label={t(($) => $.resetPassword.confirmPasswordLabel)}
-            required
-            {...form.getInputProps('confirm')}
-          />
+          <form.AppField name="password">
+            {(field) => (
+              <field.PasswordField label={t(($) => $.resetPassword.newPasswordLabel)} required />
+            )}
+          </form.AppField>
+          <form.AppField name="confirm">
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.resetPassword.confirmPasswordLabel)}
+                required
+              />
+            )}
+          </form.AppField>
           <Group justify="flex-end">
             <Button type="submit" loading={mutation.isPending}>
               {t(($) => $.resetPassword.submitButton)}
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
     </AuthLayout>
   )
 }

@@ -63,7 +63,7 @@ func TestReencryptRacingARuleEditKeepsTheEdit(t *testing.T) {
 	draft := env.DB.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
 	rotation, retired := rotated(t)
 	env.DB.RuleVersion.Intercept(raceOnRead(func(v *ent.RuleVersion) int64 { return v.ID }, draft.ID, func() {
-		_, err := module.Update(ctx, acme, fixtures.RuleSealedDraftID, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleSealedDraftID), Actions: &[]ruleaction.Action{{
+		_, err := module.Update(ctx, acme, fixtures.RuleSealedDraftID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleSealedDraftID)), Actions: &[]ruleaction.Action{{
 			Type: ruleaction.HTTP, ID: draft.Actions[0].ID, Body: `{"v":2}`,
 		}}})
 		require.NoError(t, err)
@@ -91,7 +91,7 @@ func TestReencryptRacingAnAutomationEditKeepsTheEdit(t *testing.T) {
 	draft := env.DB.AutomationVersion.GetX(ctx, fixtures.AutomationSealedDraftVersionID)
 	rotation, retired := rotated(t)
 	env.DB.AutomationVersion.Intercept(raceOnRead(func(v *ent.AutomationVersion) int64 { return v.ID }, draft.ID, func() {
-		_, err := module.Update(ctx, acme, fixtures.AutomationSealedDraftID, automations.UpdateInput{Revision: env.AutomationRevision(ctx, t, fixtures.AutomationSealedDraftID), Steps: new(automationstep.Root(automationstep.Step{
+		_, err := module.Update(ctx, acme, fixtures.AutomationSealedDraftID, automations.UpdateInput{Revision: new(env.AutomationRevision(ctx, t, fixtures.AutomationSealedDraftID)), Steps: new(automationstep.Root(automationstep.Step{
 			ID: draft.Steps.Steps[0].ID, Payload: automationstep.HTTP{Name: "notify", Body: `{"v":2}`},
 		}))})
 		require.NoError(t, err)
@@ -121,7 +121,7 @@ func TestReencryptGoesOnPastADraftRevertedMeanwhile(t *testing.T) {
 	module := testhelper.Module[*rules.Module](env)
 	rotation, retired := rotated(t)
 	env.DB.Rule.Intercept(raceOnRead(func(r *ent.Rule) int64 { return r.ID }, fixtures.RuleTagClickedID, func() {
-		_, err := module.Revert(ctx, acme, fixtures.RuleTagClickedID, testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleTagClickedID))
+		_, err := module.Revert(ctx, acme, fixtures.RuleTagClickedID, new(testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleTagClickedID)))
 		require.NoError(t, err)
 	}))
 
@@ -162,7 +162,7 @@ func TestReencryptDuringAnEditLeavesTheDraftToTheNextRun(t *testing.T) {
 		})
 	})
 
-	_, err := module.Update(ctx, acme, fixtures.RuleSealedDraftID, rules.UpdateInput{Revision: revision, Actions: &[]ruleaction.Action{{
+	_, err := module.Update(ctx, acme, fixtures.RuleSealedDraftID, rules.UpdateInput{Revision: new(revision), Actions: &[]ruleaction.Action{{
 		Type: ruleaction.HTTP, ID: draft.Actions[0].ID, Body: `{"v":2}`,
 	}}})
 	require.NoError(t, err)

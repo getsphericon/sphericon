@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+@takesTheRead(SiteWebhookEndpointResource)
+model SiteUpdateWebhookInput {
+  ...OmitProperties<UpdateWebhookInput, "revision">;
+}
+
 /** The outcome of one request, including a repeated or test delivery. */
 model SiteWebhookAttempt {
   id: EntityId;
@@ -46,7 +52,7 @@ model SiteWebhookEndpointResource {
   /** Present while deliveries are failing; cleared by the next 2xx */
   failure?: WebhookFailure;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** The latest 100 requests, newest first. Only included by the detail operation. */
@@ -68,7 +74,7 @@ interface SiteWebhooks
   extends WorkspaceCrud<
       SiteWebhookEndpointResource,
       CreateWebhookInput,
-      UpdateWebhookInput,
+      SiteUpdateWebhookInput,
       #[Permission.webhooksManage],
       #[Permission.webhooksManage],
       #[Permission.webhooksManage]

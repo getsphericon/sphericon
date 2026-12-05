@@ -198,7 +198,7 @@ func TestLifecycleConfirmationNamesTheEnrollmentNotJustAValidCode(t *testing.T) 
 
 	_, err = testhelper.Module[*secondfactors.Module](env).ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.ConfirmInput{EnrollmentID: first.ID, Code: code, Proof: users.IdentityProof{Password: fixtures.OwnerJohnPassword}})
 
-	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+	require.ErrorIs(t, err, secondfactors.ErrEnrollmentChanged)
 	status, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.OwnerJohnID)
 	require.NoError(t, err)
 	assert.True(t, status.Pending)
@@ -273,4 +273,38 @@ func TestLifecycleTOTPAndRecoveryCodeCannotBothSpendOneChallenge(t *testing.T) {
 	status, err := r.factors.Status(t.Context(), fixtures.SecondFactorSamID)
 	require.NoError(t, err)
 	assert.Equal(t, 1, status.RecoveryCodesRemaining, "the losing challenge does not spend a recovery code")
+}
+
+// A confirmation is refused for the factor's state before its enrollment, and for a stale
+// enrollment before its code is matched: the table names each refusal in that order.
+func TestLifecycleAConfirmationIsRefusedByStateThenEnrollmentThenCode(t *testing.T) {
+	env, _ := setup(t)
+	factors := testhelper.Module[*secondfactors.Module](env)
+	proof := users.IdentityProof{Password: fixtures.OwnerJohnPassword}
+	confirm := func(userID, enrollment int64, password string) error {
+		_, err := factors.ConfirmEnrollment(t.Context(), env.DB.User.GetX(t.Context(), userID), secondfactors.ConfirmInput{EnrollmentID: enrollment, Code: "000000", Proof: users.IdentityProof{Password: password}})
+		return err
+	}
+
+	none := confirm(fixtures.OwnerJohnID, 1, fixtures.OwnerJohnPassword)
+	active := confirm(fixtures.SecondFactorSamID, 0, fixtures.SecondFactorSamPassword)
+	enrollment, err := factors.StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), proof)
+	require.NoError(t, err)
+	stale := confirm(fixtures.OwnerJohnID, enrollment.ID+1, fixtures.OwnerJohnPassword)
+	wrongCode := confirm(fixtures.OwnerJohnID, enrollment.ID, fixtures.OwnerJohnPassword)
+
+	require.ErrorIs(t, none, secondfactors.ErrNoPending)
+	require.ErrorIs(t, active, secondfactors.ErrAlreadyActive)
+	require.ErrorIs(t, stale, secondfactors.ErrEnrollmentChanged)
+	require.ErrorIs(t, wrongCode, secondfactors.ErrInvalidCode)
+}
+
+// Starting an enrollment while a Second factor is active is refused: replacing it takes disabling
+// it first.
+func TestLifecycleAnActiveFactorRefusesANewEnrollment(t *testing.T) {
+	env, _ := setup(t)
+
+	_, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID), users.IdentityProof{Password: fixtures.SecondFactorSamPassword})
+
+	require.ErrorIs(t, err, secondfactors.ErrAlreadyActive)
 }

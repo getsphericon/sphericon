@@ -21,7 +21,7 @@ import type {
   AutomationStep,
   AutomationTrigger,
   SiteAutomationResource,
-  UpdateAutomationInput,
+  SiteUpdateAutomationInput,
 } from '../generated/site/types.gen.ts'
 import { AutomationEditPage } from '../pages/automations/edit.tsx'
 import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
@@ -95,7 +95,7 @@ function emptyReads() {
 // `holdSaves` makes the saves after it wait at a gate the test releases. The handlers a test
 // passes are installed over the empty reads and the server.
 export async function renderEditor(stored: SiteAutomationResource, ...handlers: RequestHandler[]) {
-  const bodies: UpdateAutomationInput[] = []
+  const bodies: SiteUpdateAutomationInput[] = []
   let current = stored
   let gate: ReturnType<typeof requestGate> | undefined
   worker.use(
@@ -128,10 +128,11 @@ export async function renderEditor(stored: SiteAutomationResource, ...handlers: 
   return { screen, bodies, saved, holdSaves }
 }
 
-// The button of the canvas's `index`th node whose kind is `label`. Its name starts with the
-// kind and goes on with what the Step does.
-export function nodeButton(screen: Screen, label: string, index = 0) {
-  return screen.getByRole('button', { name: new RegExp(`^${label}`) }).nth(index)
+// The button of the canvas's node whose kind is `label`. Its name starts with the kind and goes
+// on with what the Step says (an email's subject, a message's text): `detail`, a word of it, tells
+// apart two nodes of one kind.
+export function nodeButton(screen: Screen, label: string, detail = '') {
+  return screen.getByRole('button', { name: new RegExp(`^${label}.*${detail}`) })
 }
 
 // The side panel of the open node, named by its kind.

@@ -287,7 +287,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesCreate(ctx, &siteapi.SiteCreateWorkspaceInput{Name: "Acme Three"}) // workspace.create
 	require.NoError(t, err)
-	_, err = owner.SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.AcmeID)), Name: "Acme Two"}, // workspace.update
+	_, err = owner.SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: "Acme Two"}, // workspace.update
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	_, err = owner.SiteWorkspacesDelete(ctx, &siteapi.SiteDeleteWorkspaceInput{Name: "Acme Two"}, // workspace.delete
@@ -307,12 +307,12 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesReplaceSendingRules(ctx, &siteapi.SiteReplaceSendingRulesInput{ // workspace.sending_rules_change
-		Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.AcmeID)), FrequencyCaps: []siteapi.FrequencyCapInput{},
+		FrequencyCaps:  []siteapi.FrequencyCapInput{},
 		SendingWindows: []siteapi.SendingWindowInput{}}, siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	_, err = owner.SiteWorkspacesUpdateControlGroup(ctx, &siteapi.SiteUpdateControlGroupInput{ // workspace.control_group_change
-		Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.AcmeID)), Enabled: siteapi.NewOptBool(true)},
+		Enabled: siteapi.NewOptBool(true)},
 		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 

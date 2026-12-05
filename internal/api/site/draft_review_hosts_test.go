@@ -43,8 +43,8 @@ func editSlackSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	t.Helper()
 	ctx := t.Context()
 	id := int64(fixtures.AutomationNotifySlackID)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Steps: testhelper.SitePathEdit(steps...),
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Steps: testhelper.SitePathEdit(steps...),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
@@ -90,18 +90,19 @@ func TestAnHTTPStepWhoseURLTheDraftChangesIsListed(t *testing.T) {
 }
 
 // editRuleActions writes the Actions of the Acme Rule id's draft in the app, as its Owner.
-func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ...siteapi.RuleActionInput) {
+func editRuleActions(t *testing.T, env *testhelper.TestEnv, id int64, actions ...siteapi.SiteRuleActionInput) {
 	t.Helper()
 	ctx := t.Context()
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteRulesUpdate(ctx, &siteapi.UpdateRuleInput{
-		Revision: siteapi.Revision(env.RuleRevision(ctx, t, id)), Actions: actions,
-	}, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	edit := ruleEdit(t, c, siteapi.EntityId(id))
+	edit.Actions = lo.Map(actions, func(a siteapi.SiteRuleActionInput, _ int) siteapi.SiteRuleActionEdit { return actionEdit(a) })
+	_, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
 // liveHookAction is the HTTP Execution Rule's live http Action as an edit keeps it: its id resent,
 // its URL left to the stored one.
-var liveHookAction = siteapi.RuleActionInput{
+var liveHookAction = siteapi.SiteRuleActionInput{
 	Type: siteapi.RuleActionTypeHTTP, ID: siteapi.NewOptString("01J00000000000000000000001"), Body: siteapi.NewOptString("{}"),
 }
 
@@ -111,7 +112,7 @@ var liveHookAction = siteapi.RuleActionInput{
 func TestAnHTTPActionTheRuleDraftAddsShowsOnlyItsHost(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.RuleHTTPExecutionID)
-	editRuleActions(t, env, id, liveHookAction, siteapi.RuleActionInput{
+	editRuleActions(t, env, id, liveHookAction, siteapi.SiteRuleActionInput{
 		Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"),
 		URL: siteapi.NewOptString("https://crm.shopfront.io/hooks/contacts?token=s3cret"),
 	})
@@ -126,8 +127,8 @@ func editWelcomeSteps(t *testing.T, env *testhelper.TestEnv, steps ...any) {
 	t.Helper()
 	ctx := t.Context()
 	id := int64(fixtures.AutomationWelcomeSeriesID)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.UpdateAutomationInput{
-		Revision: siteapi.Revision(env.AutomationRevision(ctx, t, id)), Steps: testhelper.SitePathEdit(steps...),
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
+		Steps: testhelper.SitePathEdit(steps...),
 	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
@@ -268,7 +269,7 @@ func TestPublishOfARuleInTheAppMakesItsHTTPHostKnown(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	id := int64(fixtures.RuleHTTPExecutionID)
-	editRuleActions(t, env, id, liveHookAction, siteapi.RuleActionInput{
+	editRuleActions(t, env, id, liveHookAction, siteapi.SiteRuleActionInput{
 		Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString("{}"), URL: siteapi.NewOptString("https://crm.shopfront.io/hooks"),
 	})
 

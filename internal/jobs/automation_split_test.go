@@ -174,7 +174,7 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 	alice, err := env.DB.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	_, err = testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), alice.ID, contacts.UpdateInput{
-		Revision: alice.Revision, Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
+		Revision: new(alice.Revision), Birthday: patch.Set(time.Date(1990, time.March, 14, 0, 0, 0, 0, time.UTC)),
 	})
 	require.NoError(t, err)
 	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
@@ -251,7 +251,7 @@ func TestASplitInAOnceDateTriggeredAutomationDrawsOnTheOrdinal(t *testing.T) {
 	alice, err := c.env.DB.Contact.Get(t.Context(), fixtures.ContactAliceID)
 	require.NoError(t, err)
 	_, err = testhelper.Module[*contacts.Module](c.env).Update(t.Context(), c.env.DB.Scoped(fixtures.AcmeID), alice.ID, contacts.UpdateInput{
-		Revision: alice.Revision, CustomFields: patch.Set(map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2030-03-14T00:00:00Z"}),
+		Revision: new(alice.Revision), CustomFields: patch.Set(map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2030-03-14T00:00:00Z"}),
 	})
 	require.NoError(t, err)
 	split := fiftyFifty()

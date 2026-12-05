@@ -27,7 +27,11 @@ type {{ $N }}ScopedUpdateOne struct {
 	s     *Scoped
 	where []predicate.{{ $N }}
 	set   []func(*{{ $N }}UpdateOne)
-	// at is the revision an edit was made on (EditWorkspaceAt), nil for an update alone.
+	// edit is whether it is an edit (Edit{{ $N }}At): a miss is told as the owner refuses it, and
+	// an edit that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (Edit{{ $N }}At), nil for an edit that names none and
+	// for an update alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*{{ $N }}Miss) error
@@ -45,10 +49,11 @@ const (
 
 // Edit{{ $N }}At is the edit of the scope's {{ $N }} made on revision (ADR 0119): it writes only
 // while the row is at that revision, and the write moves the revision unless it changes nothing.
-// When it matches no row, Save re-reads the row in the same transaction and returns a *{{ $N }}Miss
-// carrying it, or the owner's refusal of it (Refusing).
-func (s *Scoped) Edit{{ $N }}At(revision int64) *{{ $N }}ScopedUpdateOne {
-	return &{{ $N }}ScopedUpdateOne{s: s, at: &revision}
+// A nil revision names none: the edit writes over whatever revision the row is at, and the last
+// write wins (a console's write, ADR 0205). When it matches no row, Save re-reads the row in the
+// same transaction and returns a *{{ $N }}Miss carrying it, or the owner's refusal of it (Refusing).
+func (s *Scoped) Edit{{ $N }}At(revision *int64) *{{ $N }}ScopedUpdateOne {
+	return &{{ $N }}ScopedUpdateOne{s: s, edit: true, at: revision}
 }
 
 // Where appends predicates the row must also match: a write conditioned on a state of the row (ADR
@@ -63,13 +68,19 @@ func (x *{{ $N }}ScopedUpdateOne) get(ctx context.Context, s *Scoped) (*{{ $N }}
 	return s.c.{{ $N }}.Get(ctx, s.ws)
 }
 
-// atRevision is the scope's {{ $N }} while it is at the revision of the edit.
+// atRevision is the scope's {{ $N }} while it is at the revision of the edit, when the edit names
+// one.
 func (x *{{ $N }}ScopedUpdateOne) atRevision(s *Scoped) *{{ $N }}Query {
-	return s.c.{{ $N }}.Query().Where(x.where...).Where({{ $P }}.ID(s.ws), {{ $P }}.Revision(*x.at))
+	q := s.c.{{ $N }}.Query().Where(x.where...).Where({{ $P }}.ID(s.ws))
+	if x.at != nil {
+		q.Where({{ $P }}.Revision(*x.at))
+	}
+	return q
 }
 
 // Update{{ $N }} is an update of the scope's {{ $N }} that names no revision, for a write that
-// writes over nothing an editor shows: lifting the Two-factor requirement takes a demand away.
+// writes over nothing an editor shows: adopting the reporting currency sets it only while none is
+// set. An edit that names no revision is Edit{{ $N }}At(nil), which still tells a miss.
 func (s *Scoped) Update{{ $N }}() *{{ $N }}ScopedUpdateOne {
 	return &{{ $N }}ScopedUpdateOne{s: s}
 }
@@ -80,7 +91,7 @@ func (s *Scoped) Update{{ $N }}() *{{ $N }}ScopedUpdateOne {
 
 // Save updates the {{ $N }}{{ with auditOf $n }}, recorded as its {{ .Action }}.update Audit entry when its audited fields change{{ end }}.
 func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := append([]predicate.{{ $N }}{ {{ $P }}.ID(x.s.ws)}, x.where...)
@@ -95,7 +106,7 @@ func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
 		}
 		var err error
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[{{ $N }}]{}, x.missed(ctx, s)
 		}
 		return wrote[{{ $N }}]{rows: []*{{ $N }}{updated}}, err

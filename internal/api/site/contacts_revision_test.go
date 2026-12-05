@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -14,10 +13,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Contact form loaded before an Automation's Tag step added a Tag: its Save is a 409
-// revision_changed, and the Tag stays (ADR 0119). The step applies the Tag with ApplyTagIn, which
-// ApplyTag runs in a transaction of its own.
-func TestSiteContactSaveAfterATagWasAppliedIsRefusedAndTheTagStays(t *testing.T) {
+// A Contact form loaded before an Automation's Tag step added a Tag: its Save is not compared with
+// the revision the step moved, so it is written, and the Tags it sends, which lack the one the step
+// applied, are the Contact's (ADR 0205: the last write wins). The step applies the Tag with
+// ApplyTagIn, which ApplyTag runs in a transaction of its own.
+func TestSiteContactSaveAfterATagWasAppliedWinsAndDropsTheTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -26,18 +26,14 @@ func TestSiteContactSaveAfterATagWasAppliedIsRefusedAndTheTagStays(t *testing.T)
 	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Renamed"
 	})
-	before := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
-
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, "from-automation")
 	require.NoError(t, err)
 
 	_, err = c.SiteContactsUpdate(ctx, form, params)
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
+	require.NoError(t, err)
 	stored := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
-	assert.Equal(t, before.FirstName, stored.FirstName, "nothing of the Save is written")
+	assert.Equal(t, "Renamed", *stored.FirstName)
 	names := env.DB.Contact.QueryTags(stored).Select(tag.FieldName).StringsX(ctx)
-	assert.Contains(t, names, "from-automation")
-	assert.Equal(t, before.Revision+1, stored.Revision, "the Tag moved the revision once")
+	assert.NotContains(t, names, "from-automation")
 }

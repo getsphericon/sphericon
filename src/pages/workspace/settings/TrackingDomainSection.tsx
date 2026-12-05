@@ -1,24 +1,15 @@
-import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  Code,
-  Group,
-  Modal,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core'
+import { Badge, Box, Button, Card, Code, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
 
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
   siteTrackingDomainsListOptions,
   siteTrackingDomainsRemoveMutation,
@@ -26,6 +17,7 @@ import {
   siteTrackingDomainsVerifyMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  SetTrackingDomainInput,
   TrackingDomainResource,
   TrackingState as TrackingStateValue,
   SiteWorkspaceResource,
@@ -33,7 +25,6 @@ import type {
 import { zSetTrackingDomainInput } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { trimmed, useSchemaForm } from '../../../resources/schemaForm.ts'
 import { can } from '../../../utils/permissions.ts'
 
 const stateColor: Record<TrackingStateValue, string> = {
@@ -129,10 +120,9 @@ function DnsRecords({ domain }: { domain: TrackingDomainResource }) {
   )
 }
 
-const hostSchema = z.object({ host: trimmed(zSetTrackingDomainInput.shape.host) })
-
-// HostForm sets a host: the Workspace's first, or another one that replaces the current host. A
-// host the API refuses (not a host below a domain, or one of the Instance's own) shows on the field.
+// HostForm sets a host: the Workspace's first, or another one that replaces the current host. The
+// host is sent as typed: the server trims it, and a host it refuses (spaces alone, not a host below
+// a domain, or one of the Instance's own) shows on the field (ADR 0206).
 function HostForm({
   workspaceId,
   submitLabel,
@@ -143,38 +133,47 @@ function HostForm({
   onDone?: () => void
 }) {
   const { t } = useTranslation()
-  const form = useSchemaForm(hostSchema, { host: '' })
+  const form = useAppForm({
+    defaultValues: { host: '' },
+    validators: { onChange: zSetTrackingDomainInput },
+    onSubmit: ({ value }) => save(value),
+  })
   const setMutation = useResourceMutation({
     mutation: siteTrackingDomainsSetMutation(),
     successMessage: t(($) => $.settings.trackingDomain.setDone),
     errorTitle: t(($) => $.settings.trackingDomain.setError),
-    forbiddenMessage: t(($) => $.settings.trackingDomain.forbidden),
-    handleError: (error) => form.showFieldErrors(error) === undefined,
-    onDone: () => {
-      form.reset()
-      onDone?.()
-    },
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    // The host set becomes the current one or its replacement, and the form leaves with its modal
+    // or with the empty state it stood in.
+    onDone: () => onDone?.(),
   })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(body: SetTrackingDomainInput) {
+    setMutation.mutate({ path: { workspaceId }, body })
+  }
 
   return (
-    <form onSubmit={form.onSubmit((body) => setMutation.mutate({ path: { workspaceId }, body }))}>
+    <SaveForm form={form} pending={setMutation.isPending}>
       <Group align="flex-end" gap="sm">
-        <TextInput
-          flex={1}
-          miw={220}
-          maw={420}
-          label={t(($) => $.settings.trackingDomain.hostLabel)}
-          description={t(($) => $.settings.trackingDomain.hostDescription)}
-          placeholder="t.example.com"
-          withAsterisk
-          data-autofocus
-          {...form.getInputProps('host')}
-        />
+        <form.AppField name="host">
+          {(field) => (
+            <field.TextField
+              flex={1}
+              miw={220}
+              maw={420}
+              label={t(($) => $.settings.trackingDomain.hostLabel)}
+              description={t(($) => $.settings.trackingDomain.hostDescription)}
+              placeholder="t.example.com"
+              withAsterisk
+              data-autofocus
+            />
+          )}
+        </form.AppField>
         <Button type="submit" loading={setMutation.isPending}>
           {submitLabel}
         </Button>
       </Group>
-    </form>
+    </SaveForm>
   )
 }
 
@@ -183,6 +182,7 @@ function HostForm({
 function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canManage: boolean }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
+  const replacementTitleId = useId()
   const [changeOpened, { open: openChange, close: closeChange }] = useDisclosure(false)
   const domains = useSuspenseQuery(siteTrackingDomainsListOptions({ path: { workspaceId } })).data
   const current = domains.find((domain) => domain.role === 'current')
@@ -193,12 +193,10 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
     mutation: siteTrackingDomainsVerifyMutation(),
     successMessage: t(($) => $.settings.trackingDomain.verifyDone),
     errorTitle: t(($) => $.settings.trackingDomain.verifyError),
-    forbiddenMessage: t(($) => $.settings.trackingDomain.forbidden),
   })
   const removeMutation = useResourceMutation({
     mutation: siteTrackingDomainsRemoveMutation(),
     errorTitle: t(($) => $.settings.trackingDomain.removeError),
-    forbiddenMessage: t(($) => $.settings.trackingDomain.forbidden),
   })
   const verifyingId = verifyMutation.isPending ? verifyMutation.variables.path.id : null
   const remove = (id: string) => removeMutation.mutate({ path: { workspaceId, id } })
@@ -244,7 +242,14 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   return (
     <Stack gap="md">
       {current ? (
-        <Card withBorder padding="sm">
+        // The current host and its replacement are sections named for their part, so their DNS
+        // records, which point at the same edge, are told apart.
+        <Card
+          component="section"
+          withBorder
+          padding="sm"
+          aria-label={t(($) => $.settings.trackingDomain.currentTitle)}
+        >
           <Stack gap="xs">
             <Group justify="space-between">
               <TrackingState domain={current} />
@@ -278,9 +283,9 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       ) : null}
 
       {replacement ? (
-        <Card withBorder padding="sm">
+        <Card component="section" withBorder padding="sm" aria-labelledby={replacementTitleId}>
           <Stack gap="xs">
-            <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
+            <Text id={replacementTitleId} size="xs" c="dimmed" tt="uppercase" fw={600}>
               {t(($) => $.settings.trackingDomain.replacementTitle)}
             </Text>
             <Group justify="space-between">

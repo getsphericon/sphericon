@@ -24,7 +24,8 @@ type WindowInput struct {
 	Condition     conditiontree.Segment
 	Channel       channels.Channel
 	IntegrationID *int64
-	At            time.Time
+	// At is the moment; the zero time is now.
+	At time.Time
 }
 
 // OutsideWindow is the share of an audience the Sending window would hold at a moment (ADR 0134).
@@ -58,6 +59,10 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	if err != nil {
 		return OutsideWindow{}, err
 	}
+	at := in.At
+	if at.IsZero() {
+		at = m.out.Now()
+	}
 	var after int64
 	for {
 		page, err := audience.Clone().
@@ -70,7 +75,7 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 			return OutsideWindow{}, err
 		}
 		for _, c := range page {
-			j, err := rule.Judge(*c.Phone, c.TimeZone, in.At)
+			j, err := rule.Judge(*c.Phone, c.TimeZone, at)
 			if err != nil {
 				return OutsideWindow{}, err
 			}

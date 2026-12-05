@@ -31,9 +31,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/content/versioneddefinition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -74,10 +73,10 @@ var (
 	// ErrEventNotFound: no such Event in this Workspace (a dry run reads a stored Event).
 	ErrEventNotFound = validation.NotFound("rules: event not found", i18n.ErrorsEventNotFound)
 	// ErrNothingToPublish: the Rule has neither a draft nor a live version.
-	ErrNothingToPublish = validation.Refuse("rules: nothing to publish", i18n.ErrorsRuleNothingToPublish)
+	ErrNothingToPublish = validation.Conflict("rules: nothing to publish", i18n.ErrorsRuleNothingToPublish)
 	// ErrNothingToRevert: the Rule has no draft above a live version. A Rule never published has
 	// only its draft, which is its whole definition, so it has nothing to revert either.
-	ErrNothingToRevert = validation.Refuse("rules: nothing to revert", i18n.ErrorsRuleNothingToRevert)
+	ErrNothingToRevert = validation.Conflict("rules: nothing to revert", i18n.ErrorsRuleNothingToRevert)
 	// ErrRevisionChanged is an edit, Publish or Revert made on a revision the Rule has moved past
 	// (ADR 0119): someone changed it since the editor read it. Nothing is written.
 	ErrRevisionChanged = validation.Conflict("rules: rule changed since it was read", i18n.ErrorsRuleRevisionChanged).Coded(validation.CodeRevisionChanged)
@@ -124,8 +123,6 @@ type Module struct {
 	client webhook.Doer
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
-	// approval is how a Publish approves what it makes live (ADR 0132).
-	approval *approval.Approval[ent.Rule, ent.RuleVersion]
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -133,17 +130,14 @@ type Module struct {
 
 // New builds the Rules module. The cipher seals an http Action's secrets; the bus runs a Firing
 // and the job that executes it in one transaction, and each move of a Rule's definition
-// (internal/domain/content/versioneddefinition); tags is the Contacts module a tag Action changes a
+// (internal/domain/orchestration/versioneddefinition); tags is the Contacts module a tag Action changes a
 // Contact's Tags through; client is the protected HTTP client an http Action calls through (ADR
 // 0039). now is the Instance clock.
 func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, client webhook.Doer, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
 		hosts: knownhosts.New()}
-	m.approval = approvalOf(m)
-	m.life = versioneddefinition.New(bus, versioned{m: m}, versioneddefinition.Errors{
-		NotFound: ErrNotFound,
-		// A Rule is discarded, never archived (ADR 0100): the lifecycle never finds one archived.
-		Archived:         ErrNotFound,
+	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
+		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,
 		NothingToRevert:  ErrNothingToRevert,
 		RevisionChanged:  ErrRevisionChanged,
@@ -164,8 +158,9 @@ type CreateInput struct {
 // Trigger events, Condition and Actions write the draft, and the ones left out keep the draft's,
 // else the live version's.
 type UpdateInput struct {
-	// Revision is the one the edit was made on (ADR 0119).
-	Revision      int64
+	// Revision is the one the edit was made on (ADR 0119); nil names none, and the last write wins
+	// (ADR 0205).
+	Revision      *int64
 	Name          *string
 	TriggerEvents *[]string
 	Condition     *conditiontree.Rule
@@ -208,7 +203,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 }
 
 // Update changes a Rule's name, and writes its Trigger events, Condition and Actions to the draft
-// (ADR 0065, internal/domain/content/versioneddefinition), validated as Create validates: the live version is
+// (ADR 0065, internal/domain/orchestration/versioneddefinition), validated as Create validates: the live version is
 // never rewritten, so an edit changes what the Rule does only once it is published. The draft is
 // rewritten in place; a Rule with none gets one, the version above the newest. A definition equal
 // to the one it starts from stores nothing. The status is untouched.
@@ -239,17 +234,6 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 		return 0, err
 	}
 	return v.ID, nil
-}
-
-// Archivable never refuses: a Rule is discarded, never archived (ADR 0100), so it is never asked.
-func (versioned) Archivable(context.Context, *ent.WorkspaceLocked, *ent.Rule) error { return nil }
-
-// Editable refuses a deleted Rule: it is kept for its Firings and changes no more.
-func (versioned) Editable(r *ent.Rule) error {
-	if r.DiscardedAt != nil {
-		return ErrNotFound
-	}
-	return nil
 }
 
 // Merge lays the fields of an edit over the version it starts from (nil for a new Rule) and
@@ -348,19 +332,12 @@ func withVersions(q *ent.RuleQuery) *ent.RuleQuery {
 
 func withTriggers(q *ent.RuleVersionQuery) { q.WithTriggers(byAction) }
 
-// LiveAndDraft returns the Rule's live version (what it does; nil until first published) and its
-// draft (the unpublished changes above live; nil when there are none), as Get and List load them.
-func LiveAndDraft(r *ent.Rule) (live, draft *ent.RuleVersion) {
-	return versioneddefinition.LiveAndDraft(r)
-}
-
 // Delete discards a Rule, whether or not it has fired (ADR 0098, ADR 0100), through
-// internal/domain/content/versioneddefinition: its conditional write deactivates it and discards it, so it
+// internal/domain/orchestration/versioneddefinition: its conditional write deactivates it and discards it, so it
 // never fires again, and it leaves the lists for good with its versions and Firings kept; Get still
 // reads it. Deleting a deleted Rule changes nothing.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	_, err := m.life.Discard(ctx, s, id)
-	return err
+	return m.life.Discard(ctx, s, id)
 }
 
 // Publish makes the Rule's draft its live version and the Rule active (ADR 0065); with no draft,
@@ -386,7 +363,7 @@ func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, v *ent
 // Revert drops the Rule's draft: its live version is again the latest (ADR 0065). It is
 // authoring, and an audited write of the Rule. A Rule with no draft, or one never published
 // (whose draft is its whole definition), has nothing to revert (ErrNothingToRevert).
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Rule, error) {
+func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Rule, error) {
 	return m.life.Revert(ctx, s, id, revision)
 }
 
@@ -479,12 +456,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		case ruleaction.ApplyTag, ruleaction.RemoveTag:
 			tag := strings.TrimSpace(a.Tag)
 			if tag == "" {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: a tag action needs a tag", i+1))
+				return nil, ErrInvalid.On(actionField(i, "tag")).With(fmt.Sprintf("action %d: a tag action needs a tag", i+1))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, Tag: tag})
 		case ruleaction.Enroll:
 			if a.AutomationID <= 0 {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: an enroll action needs an automation", i+1))
+				return nil, ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: an enroll action needs an automation", i+1))
 			}
 			out = append(out, ruleaction.Action{Type: a.Type, AutomationID: a.AutomationID})
 		case ruleaction.HTTP:
@@ -493,7 +470,7 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 			}
 			sealed, err := m.sealHTTP(*a, prev)
 			if bad, ok := errors.AsType[httpcall.InvalidError](err); ok {
-				return nil, ErrInvalid.With(fmt.Sprintf("action %d: %s", i+1, bad))
+				return nil, ErrInvalid.On(actionField(i, bad.Field)).With(fmt.Sprintf("action %d: %s", i+1, bad))
 			}
 			if err != nil {
 				return nil, err
@@ -508,6 +485,12 @@ func (m *Module) storedActions(actions, stored []ruleaction.Action) ([]ruleactio
 		}
 	}
 	return out, nil
+}
+
+// actionField is the request field of the Action at index i that a refusal is about: field is the
+// Action's own (`tag`, `secret`, `headers[0].name`), as every surface's write names it.
+func actionField(i int, field string) string {
+	return fmt.Sprintf("actions[%d].%s", i, field)
 }
 
 // sealHTTP turns an http Action being saved into its stored form. An Action that names a stored
@@ -866,10 +849,10 @@ func requireAutomations(ctx context.Context, l *ent.WorkspaceLocked, actions []r
 		}
 		target, ok := kept[a.AutomationID]
 		if !ok {
-			return ErrInvalid.With(fmt.Sprintf("action %d: automation %d not found", i+1, a.AutomationID))
+			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %d not found", i+1, a.AutomationID))
 		}
 		if live := target.Edges.LiveVersion; live != nil && live.TriggerDate != nil {
-			return ErrInvalid.With(fmt.Sprintf("action %d: automation %q starts on a date, and a rule cannot enroll into it", i+1, target.Name))
+			return ErrInvalid.On(actionField(i, "automationId")).With(fmt.Sprintf("action %d: automation %q starts on a date, and a rule cannot enroll into it", i+1, target.Name))
 		}
 	}
 	return nil

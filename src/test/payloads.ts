@@ -16,6 +16,8 @@ import type {
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
+  SiteRuleAction,
+  SiteRuleResource,
   SiteWorkspaceResource,
 } from '../generated/site/types.gen.ts'
 
@@ -84,6 +86,39 @@ export const EMPTY_CONDITION = {
   entries: [],
 } satisfies SegmentCondition & RuleCondition
 
+// A Rule as /site reads it (ADR 0206): its Trigger events, Condition and Actions are those an edit
+// starts from, its draft's, else its live version's. A payload gives the versions; this fills them.
+export function ruleRead(
+  rule: Omit<SiteRuleResource, 'triggerEvents' | 'condition' | 'actions'>,
+): SiteRuleResource {
+  const edited = rule.draft ?? rule.live
+  return {
+    ...rule,
+    triggerEvents: edited?.triggerEvents ?? [],
+    condition: edited?.condition ?? EMPTY_CONDITION,
+    actions: edited?.actions ?? [],
+  }
+}
+
+// A Rule's Action as /site reads it (ADR 0206): the fields of every kind, blank but for the ones
+// given. Its URL, header values and secret always read blank.
+export function ruleAction(
+  action: Pick<SiteRuleAction, 'type'> & Partial<SiteRuleAction>,
+): SiteRuleAction {
+  return {
+    tag: '',
+    automationId: null,
+    id: '',
+    url: '',
+    headers: [],
+    body: '',
+    secret: '',
+    clearSecret: false,
+    hasSecret: false,
+    ...action,
+  }
+}
+
 // The event actions a Workspace has seen, as the pickers read them: none of them a message's
 // System event or one retention keeps, unless the test says otherwise.
 export function eventActions(
@@ -134,7 +169,11 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     postalAddress: {
       country: 'DE',
       line1: '1 Test Street',
+      line2: '',
+      line3: '',
+      sublocality: '',
       locality: 'Berlin',
+      region: '',
       postalCode: '10115',
     },
     requireConfirmedOptIn: false,

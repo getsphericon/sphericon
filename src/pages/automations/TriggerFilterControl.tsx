@@ -31,7 +31,12 @@ export function TriggerFilterControl({
       label={t(($) => $.automations.triggerFilterLabel)}
       description={t(($) => $.automations.triggerFilterHint)}
     >
-      <EventFilterField action={action} text={text} onChange={onChange} />
+      <EventFilterField
+        label={t(($) => $.automations.triggerFilterLabel)}
+        action={action}
+        text={text}
+        onChange={onChange}
+      />
     </Input.Wrapper>
   )
 }

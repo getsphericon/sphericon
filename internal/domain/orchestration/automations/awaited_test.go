@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -82,7 +83,7 @@ func awaitThenOn(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock,
 	require.NoError(t, err)
 	live, err := m.Get(ctx, s, a.ID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	return awaitedFlow{env: env, clock: clock, automationID: a.ID, wait: version.Steps.Steps[0].ID}
 }
 
@@ -279,7 +280,7 @@ func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 	t.Helper()
 	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.AcmeID), f.automationID)
 	require.NoError(t, err)
-	version, _ := automations.LiveAndDraft(live)
+	version, _ := versioneddefinition.LiveAndDraft(live)
 	return version.Steps.Steps[0].Payload.(automationstep.WaitForEvent).Arrived.ID
 }
 

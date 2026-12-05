@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep/steptest"
 
 	"github.com/samber/lo"
@@ -70,7 +71,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	assert.EqualValues(t, fixtures.AcmeID, a.WorkspaceID)
 	createdSteps := draftSteps(t, a)
 	assert.Equal(t, []automationstep.Payload{automationstep.ApplyTag{Tag: "new"}, automationstep.Wait{Seconds: 5}}, createdSteps)
-	live, draft := automations.LiveAndDraft(a)
+	live, draft := versioneddefinition.LiveAndDraft(a)
 	assert.Nil(t, live, "nothing is live until it is published")
 	assert.Equal(t, "signup", draft.TriggerAction)
 
@@ -120,7 +121,7 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 		require.ErrorIs(t, err, automations.ErrInvalidStep, name)
 		require.ErrorContains(t, err, c.names, name)
 
-		_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID), Steps: c.refused})
+		_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)), Steps: c.refused})
 		require.ErrorIs(t, err, automations.ErrInvalidStep, "update: "+name)
 	}
 
@@ -151,17 +152,17 @@ func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {
 	before, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 
-	renamed, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID), Name: new("Renamed"), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "new.trigger"}}})
+	renamed, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID)), Name: new("Renamed"), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "new.trigger"}}})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", renamed.Name)
-	_, draft := automations.LiveAndDraft(renamed)
+	_, draft := versioneddefinition.LiveAndDraft(renamed)
 	assert.Equal(t, "new.trigger", draft.TriggerAction)
 	stepsBefore := draftSteps(t, before)
 	stepsAfter := draftSteps(t, renamed)
 	assert.Equal(t, stepsBefore, stepsAfter, "steps untouched when not given")
 	assert.Equal(t, before.Status, renamed.Status)
 
-	resteps, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID), Steps: steps(automationstep.Wait{Seconds: 1})})
+	resteps, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID)), Steps: steps(automationstep.Wait{Seconds: 1})})
 	require.NoError(t, err)
 	restepped := draftSteps(t, resteps)
 	assert.Equal(t, []automationstep.Payload{automationstep.Wait{Seconds: 1}}, restepped)
@@ -214,13 +215,13 @@ func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {
 
 	_, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID), Name: new("hijacked")})
+	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID)), Name: new("hijacked")})
 	require.ErrorIs(t, err, automations.ErrNotFound)
 	_, err = m.Publish(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID))
 	require.ErrorIs(t, err, automations.ErrNotFound)
 	_, err = m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Revert(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID))
+	_, err = m.Revert(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID)))
 	require.ErrorIs(t, err, automations.ErrNotFound)
 	_, err = m.Archive(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
@@ -276,7 +277,7 @@ func TestUsingTagCountsTheLiveVersionAndTheDraftOfKeptAutomations(t *testing.T) 
 	assert.Equal(t, []string{fixtures.AutomationTagOnEngagementName}, live, "its live version removes the Tag")
 
 	tagging := steps(automationstep.ApplyTag{Tag: fixtures.TagVipName})
-	_, err := m.Update(ctx, acme, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationWinBackID), Steps: tagging})
+	_, err := m.Update(ctx, acme, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationWinBackID)), Steps: tagging})
 	require.NoError(t, err)
 	drafted := using()
 	assert.ElementsMatch(t, []string{fixtures.AutomationWinBackName, fixtures.AutomationTagOnEngagementName}, drafted, "a draft names it too")
@@ -305,11 +306,11 @@ func TestEachEmailStepSavesTheIntegrationItSendsThrough(t *testing.T) {
 	require.NoError(t, err)
 	created := draftIntegrations(t, a)
 
-	renamed, err := m.Update(ctx, acme, a.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, a.ID), Name: new("Renamed")})
+	renamed, err := m.Update(ctx, acme, a.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, a.ID)), Name: new("Renamed")})
 	require.NoError(t, err)
 	kept := draftIntegrations(t, renamed)
 
-	moved, err := m.Update(ctx, acme, a.ID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, a.ID), Steps: steps(emailVia(nil), emailVia(&smtp))})
+	moved, err := m.Update(ctx, acme, a.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, a.ID)), Steps: steps(emailVia(nil), emailVia(&smtp))})
 	require.NoError(t, err)
 	rewritten := draftIntegrations(t, moved)
 
@@ -331,7 +332,7 @@ func TestAnAutomationRefusesAStepIntegrationThatIsMissingOrArchived(t *testing.T
 		_, err := m.Create(ctx, acme, automations.CreateInput{Name: "X", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}}, Steps: sending})
 		require.ErrorIs(t, err, automations.ErrIntegrationNotFound, name)
 
-		_, err = m.Update(ctx, acme, fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationWelcomeSeriesID), Steps: sending})
+		_, err = m.Update(ctx, acme, fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationWelcomeSeriesID)), Steps: sending})
 		require.ErrorIs(t, err, automations.ErrIntegrationNotFound, name)
 	}
 	after := automationNames(t, env)
@@ -350,7 +351,7 @@ func stepIntegrations(v *ent.AutomationVersion) []*int64 {
 // draftIntegrations is the Integration each step of the Automation's draft names, nil for none.
 func draftIntegrations(t *testing.T, a *ent.Automation) []*int64 {
 	t.Helper()
-	_, draft := automations.LiveAndDraft(a)
+	_, draft := versioneddefinition.LiveAndDraft(a)
 	require.NotNil(t, draft)
 	return stepIntegrations(draft)
 }

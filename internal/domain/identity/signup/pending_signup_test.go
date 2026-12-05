@@ -56,7 +56,7 @@ func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *test
 	_, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{newsUnticked})
 
 	fields := refusedFields(t, err)
-	assert.Equal(t, []string{"signupItems." + fixtures.ServiceTermsKey}, fields)
+	assert.Equal(t, []string{"signupItems"}, fields)
 	assert.False(t, r.db.User.Query().Where(user.Email(fixtures.PendingSignupOpenEmail)).ExistX(t.Context()))
 	_, err = r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentrecords.Answer{termsAccepted})
 	require.NoError(t, err, "the corrected answers complete it")

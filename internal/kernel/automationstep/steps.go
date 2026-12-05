@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"strconv"
 	"strings"
 	"uuid"
 
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // Kind is the kind of a Step: the `type` it is stored and shown under.
@@ -258,7 +258,7 @@ type Fork interface {
 	WithForks(paths []Path) Fork
 }
 
-// PlacedPath is a path of a fork and where it lies in its Step's document (`paths.0`,
+// PlacedPath is a path of a fork and where it lies in its Step's document (`paths[0]`,
 // `otherwise`): a refusal of a Step in it is placed through it (Locations).
 type PlacedPath struct {
 	Place string
@@ -266,7 +266,7 @@ type PlacedPath struct {
 }
 
 // listedPlace is where the i-th listed path of a fork lies in its Step's document.
-func listedPlace(i int) string { return "paths." + strconv.Itoa(i) }
+func listedPlace(i int) string { return validation.Index("paths", i) }
 
 func (b Branch) Forks() []PlacedPath {
 	out := make([]PlacedPath, 0, len(b.Paths)+2)

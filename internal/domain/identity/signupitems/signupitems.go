@@ -246,8 +246,10 @@ func lockItems(ctx context.Context, tx *ent.Client) error {
 }
 
 // Add makes a Sign-up item after the existing ones. ErrKeyTaken when another item has the key,
-// ErrTitleBlank for a blank title, ErrMailingsKind and ErrMailingsTaken for a mailings consent the
-// item cannot hold. A lost race answers as the refusal it lost to.
+// ErrTitleBlank for a blank title, ErrMailingsTaken for a second mailings consent. The mailings
+// consent is read of an optional consent only: the form that adds an item keeps the box it ticked
+// before its kind changed, and an item of another kind never stands for it (ADR 0206). A lost
+// race answers as the refusal it lost to.
 func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error) {
 	title, err := checkedTitle(in.Title)
 	if err != nil {
@@ -256,9 +258,7 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 	if err := checkKey(in.Key); err != nil {
 		return Item{}, err
 	}
-	if err := mailingsKind(in.Kind, in.MailingsConsent); err != nil {
-		return Item{}, err
-	}
+	mailings := in.MailingsConsent && in.Kind == signupitem.KindOptionalConsent
 	var row *ent.SignupItem
 	err = m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		if err := lockItems(ctx, tx); err != nil {
@@ -278,7 +278,7 @@ func (m *Module) Add(ctx context.Context, staffID int64, in Input) (Item, error)
 				SetTitle(title).
 				SetKind(in.Kind).
 				SetPosition(position).
-				SetMailingsConsent(in.MailingsConsent).
+				SetMailingsConsent(mailings).
 				Save(ctx)
 			return err
 		})
@@ -649,9 +649,10 @@ type PublishInput struct {
 // Publish makes the item's draft a new version under its label, published by the Staff member
 // staffID now: it takes effect at once and is never changed afterwards. ErrNotFound for an
 // unknown or a deleted id, ErrNoDraft for an item without a draft, ErrLabelTaken for a label the
-// item has. It is recorded in the Instance audit log too, beside the version's own publisher.
+// item has. The label is trimmed first, and one left blank is refused as too short. It is
+// recorded in the Instance audit log too, beside the version's own publisher.
 func (m *Module) Publish(ctx context.Context, staffID int64, in PublishInput) (Item, error) {
-	id, label := in.ID, in.Label
+	id, label := in.ID, strings.TrimSpace(in.Label)
 	if err := validation.Length(fieldname.Label, label, bounds.LegalDocumentLabelMinLength, bounds.LegalDocumentLabelMaxLength); err != nil {
 		return Item{}, err
 	}

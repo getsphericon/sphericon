@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { SignupItemKind } from '../generated/site/types.gen.ts'
 import type { SiteSignupItem } from '../generated/site/types.gen.ts'
-import { signupItemAnswers } from './signupItems.ts'
+import { blankAnswers } from './signupItems.ts'
 
 const terms: SiteSignupItem = {
   key: 'terms',
@@ -23,16 +23,10 @@ const notice: SiteSignupItem = {
   version: 'v1',
 }
 
-test('answers every item shown at its version, a box unticked unless the person ticked it', () => {
-  const answers = signupItemAnswers([terms, news, notice], { terms: true })
-
-  expect(answers).toEqual([
-    { key: 'terms', version: 'v2', accepted: true },
+test('answers every item shown at its version, each box unticked and each notice only named', () => {
+  expect(blankAnswers([terms, news, notice])).toEqual([
+    { key: 'terms', version: 'v2', accepted: false },
     { key: 'news', version: 'v1', accepted: false },
     { key: 'notice', version: 'v1' },
   ])
-})
-
-test('sends nothing when the Instance has no Sign-up items', () => {
-  expect(signupItemAnswers([], {})).toBeUndefined()
 })

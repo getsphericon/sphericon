@@ -27,9 +27,9 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	require.NoError(t, err)
 	require.True(t, created.SegmentId.IsNull(), "a create that leaves segmentId out chooses no audience")
 	schedule := func(revision siteapi.Revision) error {
-		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
+		_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 			Revision:    revision,
-			ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+			ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 		}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 		return err
 	}
@@ -65,9 +65,9 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, unchosen.SegmentId.Null)
 
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
+	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision:    unchosen.Revision,
-		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: params.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Errors.Or(nil), "segmentId")
@@ -89,9 +89,9 @@ func TestSiteScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	require.Less(t, preview.Recipients.Value, preview.Count, "the suppressed pro Contact is matched but not reached")
 	id := idStr(fixtures.BroadcastProSegmentID)
 
-	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{
+	scheduled, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
 		Revision:    siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastProSegmentID)),
-		ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour)),
+		ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: id})
 
 	require.NoError(t, err)

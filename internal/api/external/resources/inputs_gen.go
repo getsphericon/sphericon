@@ -113,7 +113,7 @@ func (c *InputsImpl) AutomationReportPeriod(source external.AutomationsReportPer
 func (c *InputsImpl) AutomationUpdate(source *external.UpdateAutomationInput) (automations.UpdateInput, error) {
 	var automationsUpdateInput automations.UpdateInput
 	if source != nil {
-		automationsUpdateInput.Revision = revisionIn((*source).Revision)
+		automationsUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		automationsUpdateInput.Name = namePtrIn((*source).Name)
 		automationsTrigger, err := automationTriggerPtrIn(c, (*source).Trigger)
 		if err != nil {
@@ -187,7 +187,7 @@ func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInp
 func (c *InputsImpl) BroadcastUpdate(source *external.UpdateBroadcastInput) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	if source != nil {
-		broadcastsUpdateInput.Revision = revisionIn((*source).Revision)
+		broadcastsUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		broadcastsUpdateInput.Name = namePatch((*source).Name)
 		broadcastsContentPatch, err := broadcastContentPatch(c, (*source).Content)
 		if err != nil {
@@ -303,7 +303,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput) contacts
 	var contactsUpdateInput contacts.UpdateInput
 	if source != nil {
 		contactsUpdateInput.Core = c.externalapiUpdateContactInputToContactsCore((*source))
-		contactsUpdateInput.Revision = revisionIn((*source).Revision)
+		contactsUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectId)
 		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
 		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)
@@ -327,7 +327,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 func (c *InputsImpl) CustomFieldUpdate(source *external.UpdateCustomFieldInput) contacts.CustomFieldUpdateInput {
 	var contactsCustomFieldUpdateInput contacts.CustomFieldUpdateInput
 	if source != nil {
-		contactsCustomFieldUpdateInput.Revision = revisionIn((*source).Revision)
+		contactsCustomFieldUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		contactsCustomFieldUpdateInput.Name = namePatch((*source).Name)
 		contactsCustomFieldUpdateInput.Type = customFieldTypePatch((*source).Type)
 	}
@@ -504,7 +504,7 @@ func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) 
 func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput) (integrations.UpdateInput, error) {
 	var integrationsUpdateInput integrations.UpdateInput
 	if source != nil {
-		integrationsUpdateInput.Revision = revisionIn((*source).Revision)
+		integrationsUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		integrationsUpdateInput.Name = namePatch((*source).Name)
 		integrationsUpdateInput.Enabled = boolPatch((*source).Enabled)
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
@@ -653,7 +653,7 @@ func (c *InputsImpl) RuleCreate(source *external.CreateRuleInput) (rules.CreateI
 func (c *InputsImpl) RuleUpdate(source *external.UpdateRuleInput) (rules.UpdateInput, error) {
 	var rulesUpdateInput rules.UpdateInput
 	if source != nil {
-		rulesUpdateInput.Revision = revisionIn((*source).Revision)
+		rulesUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		rulesUpdateInput.Name = namePtrIn((*source).Name)
 		rulesUpdateInput.TriggerEvents = listPtrIn((*source).TriggerEvents)
 		pConditiontreeRule, err := ruleConditionIn((*source).Condition)
@@ -693,7 +693,7 @@ func (c *InputsImpl) SegmentPreview(source *external.PreviewSegmentInput) (segme
 func (c *InputsImpl) SegmentUpdate(source *external.UpdateSegmentInput) (segments.UpdateInput, error) {
 	var segmentsUpdateInput segments.UpdateInput
 	if source != nil {
-		segmentsUpdateInput.Revision = revisionIn((*source).Revision)
+		segmentsUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		segmentsUpdateInput.Name = namePatch((*source).Name)
 		patchField, err := segmentConditionPatch((*source).Condition)
 		if err != nil {
@@ -858,7 +858,7 @@ func (c *InputsImpl) TemplateCreate(source *external.CreateTemplateInput) emailt
 func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput) emailtemplates.UpdateInput {
 	var emailtemplatesUpdateInput emailtemplates.UpdateInput
 	if source != nil {
-		emailtemplatesUpdateInput.Revision = revisionIn((*source).Revision)
+		emailtemplatesUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		emailtemplatesUpdateInput.Name = namePatch((*source).Name)
 		emailtemplatesUpdateInput.Subject = stringPatch((*source).Subject)
 		emailtemplatesUpdateInput.Body = stringPatch((*source).Body)
@@ -925,7 +925,7 @@ func (c *InputsImpl) WebhookCreate(source *external.CreateWebhookInput) webhooke
 func (c *InputsImpl) WebhookUpdate(source *external.UpdateWebhookInput) webhookendpoints.UpdateInput {
 	var webhookendpointsUpdateInput webhookendpoints.UpdateInput
 	if source != nil {
-		webhookendpointsUpdateInput.Revision = revisionIn((*source).Revision)
+		webhookendpointsUpdateInput.Revision = revisionPtrIn((*source).Revision)
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = listPatch((*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)

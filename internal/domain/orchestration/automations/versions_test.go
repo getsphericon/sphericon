@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
@@ -66,13 +67,13 @@ func steps(payloads ...automationstep.Payload) *automationstep.Path {
 // liveSteps and draftSteps are what the steps of an Automation's live version and of its draft do.
 func liveSteps(t *testing.T, a *ent.Automation) []automationstep.Payload {
 	t.Helper()
-	live, _ := automations.LiveAndDraft(a)
+	live, _ := versioneddefinition.LiveAndDraft(a)
 	return stepsOf(t, live)
 }
 
 func draftSteps(t *testing.T, a *ent.Automation) []automationstep.Payload {
 	t.Helper()
-	_, draft := automations.LiveAndDraft(a)
+	_, draft := versioneddefinition.LiveAndDraft(a)
 	return stepsOf(t, draft)
 }
 
@@ -88,7 +89,7 @@ func versionOfRun(t *testing.T, env *testhelper.TestEnv, runID int64) int {
 }
 
 // The lifecycle the Automation shares with the Rule (edit, Publish, Revert, Archive) is tested once,
-// for both, in internal/domain/content/versioneddefinition. These are what only an Automation has: Enrollments
+// for both, in internal/domain/orchestration/versioneddefinition. These are what only an Automation has: Enrollments
 // on a version, steps, and the Integration.
 
 // Editing a live Automation writes a draft above the live version and never rewrites the live
@@ -103,17 +104,17 @@ func TestEditingALiveAutomationWritesADraftAndEnrollsOnTheLiveVersion(t *testing
 	require.NoError(t, err)
 	published := liveSteps(t, before)
 
-	_, err = m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID), Steps: steps(automationstep.Wait{Seconds: 60}), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo_edited"}}})
+	_, err = m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID)), Steps: steps(automationstep.Wait{Seconds: 60}), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo_edited"}}})
 	require.NoError(t, err)
 	edited := []automationstep.Payload{automationstep.Wait{Seconds: 120}}
-	updated, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID), Steps: steps(edited...)})
+	updated, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID)), Steps: steps(edited...)})
 	require.NoError(t, err)
 
 	draftAfter := draftSteps(t, updated)
 	assert.Equal(t, edited, draftAfter)
 	liveAfter := liveSteps(t, updated)
 	assert.Equal(t, published, liveAfter, "the live version is never rewritten")
-	live, draft := automations.LiveAndDraft(updated)
+	live, draft := versioneddefinition.LiveAndDraft(updated)
 	assert.Equal(t, "hold_demo", live.TriggerAction)
 	assert.Equal(t, "hold_demo_edited", draft.TriggerAction, "the second edit keeps the draft's Trigger")
 	versions := versionsOf(t, env, fixtures.AutomationHoldDemoID)
@@ -136,12 +137,12 @@ func TestSavingUnchangedStepsStoresNothing(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	before, err := m.Get(ctx, acme, fixtures.AutomationHoldDemoID)
 	require.NoError(t, err)
-	live, _ := automations.LiveAndDraft(before)
+	live, _ := versioneddefinition.LiveAndDraft(before)
 	same := pathOf(t, live)
 
-	updated, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID), Steps: &same, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo"}}})
+	updated, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID)), Steps: &same, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "hold_demo"}}})
 	require.NoError(t, err)
-	_, draft := automations.LiveAndDraft(updated)
+	_, draft := versioneddefinition.LiveAndDraft(updated)
 	assert.Nil(t, draft)
 	versions := versionsOf(t, env, fixtures.AutomationHoldDemoID)
 	assert.Equal(t, []int{1}, versions)
@@ -158,7 +159,7 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 	require.NoError(t, err)
 	first := runOf(t, env, fixtures.AutomationHoldDemoID, fixtures.ContactAliceID)
 	edited := []automationstep.Payload{automationstep.Wait{Seconds: 99}}
-	_, err = m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID), Steps: steps(edited...)})
+	_, err = m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID)), Steps: steps(edited...)})
 	require.NoError(t, err)
 
 	published, err := m.Publish(ctx, acme, fixtures.AutomationHoldDemoID, testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID))
@@ -166,7 +167,7 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 	assert.Equal(t, automation.StatusActive, published.Status)
 	liveAfter := liveSteps(t, published)
 	assert.Equal(t, edited, liveAfter)
-	_, draft := automations.LiveAndDraft(published)
+	_, draft := versioneddefinition.LiveAndDraft(published)
 	assert.Nil(t, draft, "the draft became live")
 
 	_, err = enrollNow(t, env, acme, fixtures.AutomationHoldDemoID, fixtures.ContactBobID)
@@ -194,7 +195,7 @@ func TestPublishRefusesADraftWhoseIntegrationIsArchived(t *testing.T) {
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mailgun := int64(fixtures.IntegrationAcmeMailgunID)
-	_, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID), Steps: steps(emailVia(&mailgun))})
+	_, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID)), Steps: steps(emailVia(&mailgun))})
 	require.NoError(t, err)
 	require.NoError(t, acme.Integration().Discard(ctx, fixtures.IntegrationAcmeMailgunID, time.Now()))
 
@@ -202,7 +203,7 @@ func TestPublishRefusesADraftWhoseIntegrationIsArchived(t *testing.T) {
 	require.ErrorIs(t, err, automations.ErrIntegrationNotFound)
 	after, err := m.Get(ctx, acme, fixtures.AutomationHoldDemoID)
 	require.NoError(t, err)
-	live, draft := automations.LiveAndDraft(after)
+	live, draft := versioneddefinition.LiveAndDraft(after)
 	assert.Equal(t, []*int64{nil}, stepIntegrations(live), "the live version still sends through the default")
 	assert.NotNil(t, draft, "the draft stays")
 }

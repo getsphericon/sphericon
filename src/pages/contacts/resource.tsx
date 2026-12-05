@@ -1,46 +1,139 @@
+import { Button, Group, Modal, Stack } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { LeaveDialog } from '../../components/LeaveDialog.tsx'
+import { PageHeader } from '../../components/PageHeader.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ViewLink } from '../../components/ResourceLinks.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
+import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteContactsCreateMutation,
   siteContactsGetOptions,
+  siteContactsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteContactsUpdate } from '../../generated/site/sdk.gen.ts'
-import { defineResource } from '../../resources/defineResource.tsx'
-import { withRevision } from '../../resources/resourceEditor.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
-import { ContactForm } from './ContactForm.tsx'
-import { contactSchema } from './contactSchema.ts'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { ContactFields } from './ContactFields.tsx'
+import { blankContact, contactUpdate } from './contactSchema.ts'
+import type { ContactValues } from './contactSchema.ts'
 
-const contactResource = defineResource({
-  schema: contactSchema,
-  Form: ContactForm,
-  getOptions: siteContactsGetOptions,
-  createMutation: siteContactsCreateMutation,
-  update: withRevision(siteContactsUpdate),
-  operations: {},
-  editRoute: contactsEditRoute,
-  idParam: 'contactId',
-  texts: (t) => ({
-    createTitle: t(($) => $.form.createTitle),
-    editTitle: t(($) => $.form.editTitle),
-    created: t(($) => $.notifications.contactCreated),
-    updated: t(($) => $.notifications.contactUpdated),
-    loadErrorTitle: t(($) => $.alerts.loadErrorTitle),
-    saveErrorTitle: t(($) => $.alerts.saveErrorTitle),
-  }),
-  editTarget: (created, { workspaceId }) => ({
-    to: contactsEditRoute.to,
-    params: { workspaceId, contactId: created.id },
-  }),
-  viewTarget: ({ workspaceId, id }) => ({
-    to: contactsDetailRoute.to,
-    params: { workspaceId, contactId: id },
-  }),
-})
+// The create form in a modal over the list: a success closes it, and the list reads the new
+// Contact again (src/queryClient.ts). The body mounts with the modal, so every opening starts blank.
+export function ContactCreateModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <Modal opened={opened} onClose={onClose} title={t(($) => $.form.createTitle)}>
+      <ContactCreate onClose={onClose} />
+    </Modal>
+  )
+}
 
-export function ContactCreateModal(props: { opened: boolean; onClose: () => void }) {
-  return <contactResource.CreateModal {...props} />
+function ContactCreate({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const { workspaceId } = workspaceRoute.useParams()
+  const form = useAppForm({
+    defaultValues: blankContact,
+    validators: { onChange: contactUpdate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteContactsCreateMutation(),
+    successMessage: t(($) => $.notifications.contactCreated),
+    errorTitle: t(($) => $.alerts.saveErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: onClose,
+  })
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function save(value: ContactValues) {
+    mutation.mutate({ path: { workspaceId }, body: value })
+  }
+
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Stack>
+        <ContactFields form={form} />
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>
+            {t(($) => $.actions.cancel)}
+          </Button>
+          <Button type="submit" loading={mutation.isPending}>
+            {t(($) => $.actions.save)}
+          </Button>
+        </Group>
+      </Stack>
+    </SaveForm>
+  )
 }
 
 export function ContactEditPage() {
-  return <contactResource.EditPage />
+  const { t } = useTranslation()
+  const { contactId } = contactsEditRoute.useParams()
+  return (
+    <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.alerts.loadErrorTitle)}>
+      {/* Another Contact's edit is a form of its own, not this one with other values. */}
+      <ContactEdit key={contactId} />
+    </QueryBoundary>
+  )
+}
+
+// The edit of a read Contact (ADR 0205): its Save blocks the form and sends the form's values, and
+// the Contact the server answered is the form's new start, so the form is clean once it is saved.
+// The defaults are read from the query on every render; by the time the answer resets the form,
+// the query holds it too (the QueryClient reads every query again first).
+function ContactEdit() {
+  const { t } = useTranslation()
+  const { workspaceId, contactId } = contactsEditRoute.useParams()
+  const path = { workspaceId, id: contactId }
+  const { data } = useSuspenseQuery(siteContactsGetOptions({ path }))
+  // The read Contact is the form's values as it is; it is typed as the values its fields edit.
+  const contact: ContactValues = data
+  const form = useAppForm({
+    defaultValues: contact,
+    validators: { onChange: contactUpdate },
+    onSubmit: ({ value }) => save(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteContactsUpdateMutation(),
+    successMessage: t(($) => $.notifications.contactUpdated),
+    errorTitle: t(($) => $.alerts.saveErrorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (updated) => form.reset(updated),
+  })
+  function save(value: ContactValues) {
+    mutation.mutate({ path, body: value })
+  }
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+
+  return (
+    <Stack>
+      <PageHeader title={t(($) => $.form.editTitle)}>
+        <ViewLink target={{ to: contactsDetailRoute.to, params: { workspaceId, contactId } }} />
+      </PageHeader>
+      <SaveForm form={form} pending={mutation.isPending}>
+        <Stack>
+          <ContactFields form={form} />
+          <Group justify="flex-end">
+            <ButtonLink variant="default" to={contactsRoute.to} params={{ workspaceId }}>
+              {t(($) => $.actions.cancel)}
+            </ButtonLink>
+            <Button type="submit" loading={mutation.isPending}>
+              {t(($) => $.actions.save)}
+            </Button>
+          </Group>
+        </Stack>
+      </SaveForm>
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+    </Stack>
+  )
 }

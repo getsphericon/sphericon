@@ -345,6 +345,38 @@ func TestASecondImportIsNotRunWhileOneRuns(t *testing.T) {
 	require.ErrorIs(t, err, contactimports.ErrAlreadyRunning)
 }
 
+// An import runs once its mapping is saved, and once only: before, its run is refused for the
+// mapping it lacks; after it started, its mapping and its run are refused, whether it still runs
+// or ended.
+func TestAnImportRunsOnceAfterItsMappingIsSaved(t *testing.T) {
+	env := testhelper.Setup(t)
+	imports := testhelper.Module[*contactimports.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	mapping := contactimports.MappingInput{Mapping: csvimport.Mapping{
+		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
+		DecimalSeparator: csvimport.DecimalPoint,
+	}}
+	uploaded, err := imports.Upload(t.Context(), acme, contactimports.UploadInput{File: strings.NewReader("email\nann@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
+	require.NoError(t, err)
+	id := uploaded.Import.ID
+
+	_, unmapped := imports.Run(t.Context(), acme, id, membership.RoleOwner)
+	_, err = imports.SaveMapping(t.Context(), acme, id, mapping)
+	require.NoError(t, err)
+	_, err = imports.Run(t.Context(), acme, id, membership.RoleOwner)
+	require.NoError(t, err)
+	_, remapRunning := imports.SaveMapping(t.Context(), acme, id, mapping)
+	_, rerunRunning := imports.Run(t.Context(), acme, id, membership.RoleOwner)
+	env.PerformEnqueuedJobs(t)
+	_, remapEnded := imports.SaveMapping(t.Context(), acme, id, mapping)
+	_, rerunEnded := imports.Run(t.Context(), acme, id, membership.RoleOwner)
+
+	require.ErrorIs(t, unmapped, contactimports.ErrNoMapping)
+	for _, err := range []error{remapRunning, rerunRunning, remapEnded, rerunEnded} {
+		require.ErrorIs(t, err, contactimports.ErrStarted)
+	}
+}
+
 // contactEmails are the addresses of the Contacts of Acme that have address: one per Contact.
 func contactEmails(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()

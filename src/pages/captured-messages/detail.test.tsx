@@ -47,11 +47,10 @@ test('renders the message in a frame with no same-origin allowance and no script
   serve()
   const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
 
-  await expect.element(screen.getByText('Welcome aboard').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Welcome aboard')).toBeInTheDocument()
   await expectAccessible()
   const frame = screen.getByTitle('Rendered message')
-  await expect.element(frame).toBeInTheDocument()
-  expect(frame.element().getAttribute('sandbox')).toBe('')
+  await expect.element(frame).toHaveAttribute('sandbox', '')
 })
 
 // A sandboxed frame's requests never reach the test's service worker, so the frame is held to
@@ -65,13 +64,12 @@ test('keeps the images of the message from loading until they are shown', async 
 
   const frame = screen.getByTitle('Rendered message')
   await expect.element(frame).toBeInTheDocument()
-  const srcdoc = frame.element().getAttribute('srcdoc') ?? ''
   const policy = frameDocument(frame.element())
     .querySelector('head meta[http-equiv="Content-Security-Policy"]')
     ?.getAttribute('content')
   expect(policy).toBe("default-src 'none'; img-src data:; style-src 'unsafe-inline'")
   // The doctype stays first, or the message renders in quirks mode.
-  expect(srcdoc.startsWith('<!DOCTYPE html>')).toBe(true)
+  await expect.element(frame).toHaveAttribute('srcdoc', expect.stringMatching(/^<!DOCTYPE html>/))
   expect(frameDocument(frame.element()).querySelector('img')?.getAttribute('src')).toBe(
     'https://t.test/e/o/abc.gif',
   )
@@ -88,10 +86,10 @@ test('opens a link of the message in a new tab without an opener or a referrer',
 
   await screen.getByRole('tab', { name: 'Links' }).click()
 
-  const link = screen.getByRole('link', { name: 'https://t.test/e/c/abc' }).element()
-  expect(link.getAttribute('href')).toBe('https://t.test/e/c/abc')
-  expect(link.getAttribute('target')).toBe('_blank')
-  expect(link.getAttribute('rel')).toContain('noreferrer')
+  const link = screen.getByRole('link', { name: 'https://t.test/e/c/abc' })
+  await expect.element(link).toHaveAttribute('href', 'https://t.test/e/c/abc')
+  await expect.element(link).toHaveAttribute('target', '_blank')
+  await expect.element(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
   await expect
     .element(screen.getByRole('link', { name: 'https://t.test/e/confirm/def' }))
     .toBeInTheDocument()

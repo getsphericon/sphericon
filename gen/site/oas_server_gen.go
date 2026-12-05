@@ -221,10 +221,10 @@ type Handler interface {
 	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 	// email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 	// from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-	// A required acceptance not ticked answers 422 under `signupItems.<key>` and keeps the pending
-	// sign-up; an item not in effect or a stale version answers 422 under `signupItems`. An expired,
-	// completed, declined or forged token answers 400, and so does one whose address or provider account
-	// was taken meanwhile.
+	// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
+	// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+	// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+	// address or provider account was taken meanwhile.
 	//
 	// POST /auth/signin-pending
 	SiteAuthSigninPendingSubmit(ctx context.Context, req *SiteSigninPendingSubmitInput) (*SiteAuthSigninPendingSubmitNoContent, error)
@@ -313,9 +313,9 @@ type Handler interface {
 	// SiteAutomationsPublish implements SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-	// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-	// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-	// default for the step's channel): a draft may name such an integration, only publishing it is
+	// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+	// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+	// no default for the step's channel): a draft may name such an integration, only publishing it is
 	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 	// email send step and the Workspace has no postal address (ADR 0156).
 	//
@@ -323,11 +323,11 @@ type Handler interface {
 	SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
 	// SiteAutomationsRevert implements SiteAutomations_revert operation.
 	//
-	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-	// 409 when the automation is archived.
+	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+	// or when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, req *RevisionInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, req *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview implements SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -356,7 +356,7 @@ type Handler interface {
 	// archived.
 	//
 	// PUT /workspaces/{workspaceId}/automations/{id}
-	SiteAutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
+	SiteAutomationsUpdate(ctx context.Context, req *SiteUpdateAutomationInput, params SiteAutomationsUpdateParams) (*SiteAutomationResource, error)
 	// SiteBrandKitGet implements SiteBrandKit_get operation.
 	//
 	// Read the Brand kit. Every member may read it.
@@ -442,16 +442,17 @@ type Handler interface {
 	SiteBroadcastsReview(ctx context.Context, params SiteBroadcastsReviewParams) (*BroadcastReview, error)
 	// SiteBroadcastsSchedule implements SiteBroadcasts_schedule operation.
 	//
-	// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it
-	// would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are
-	// resolved at send time from that copy, so a later edit of the segment changes nothing for it, and
-	// rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through
-	// cannot send (disabled or archived, or no default): a draft may name such an integration, only
-	// scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the
-	// Workspace has no postal address (postal_address_required, ADR 0156).
+	// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
+	// (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149).
+	// A draft copies its segment's condition: recipients are resolved at send time from that copy, so a
+	// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
+	// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
+	// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
+	// is a 409 too, and so is an email broadcast while the Workspace has no postal address
+	// (postal_address_required, ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-	SiteBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
 	// SiteBroadcastsSend implements SiteBroadcasts_send operation.
 	//
 	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
@@ -583,12 +584,12 @@ type Handler interface {
 	// SiteContactImportsRun implements SiteContactImports_run operation.
 	//
 	// Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
-	// starts nothing (its Events are history). A date column without a format is refused (422), and a
-	// refusal column recording a Suppression without `suppressions:manage` (403). The new Custom fields
-	// its mapping names are created first, which needs `custom_fields:manage` again (403); a key the
-	// Workspace has taken since the mapping was saved is refused (409); so is a run while another import
-	// of the Workspace runs (409): one runs at a time. A run resumes from its last batch after a restart,
-	// and ends `failed` when its job's tries are spent.
+	// starts nothing (its Events are history). An import with no mapping saved is refused (409), and so is
+	// one that started: an import runs once. A mapping whose refusal column records a Suppression needs
+	// `suppressions:manage` (403). The new Custom fields its mapping names are created first, which needs
+	// `custom_fields:manage` again (403); a key the Workspace has taken since the mapping was saved is
+	// refused (409); so is a run while another import of the Workspace runs (409): one runs at a time. A
+	// run resumes from its last batch after a restart, and ends `failed` when its job's tries are spent.
 	//
 	// POST /workspaces/{workspaceId}/contact-imports/{importId}/run
 	SiteContactImportsRun(ctx context.Context, params SiteContactImportsRunParams) (*SiteContactImport, error)
@@ -683,7 +684,7 @@ type Handler interface {
 	// and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/custom-fields/{id}
-	SiteCustomFieldsUpdate(ctx context.Context, req *UpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
+	SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDomainJoinGet implements SiteDomainJoin_get operation.
 	//
 	// Read the domain join switch (owner and admin only).
@@ -837,7 +838,7 @@ type Handler interface {
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{id}
-	SiteIntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
+	SiteIntegrationsUpdate(ctx context.Context, req *SiteUpdateIntegrationInput, params SiteIntegrationsUpdateParams) (*SiteIntegrationResource, error)
 	// SiteInvitationsCreate implements SiteInvitations_create operation.
 	//
 	// Invite an email address; the accept link is returned once.
@@ -922,9 +923,10 @@ type Handler interface {
 	// Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
 	// right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 	// and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
-	// them. The acting session is untouched. 422 when the member has neither an active or pending Second
-	// factor nor a Passkey, is the caller (who disables their own with a password and a code), or belongs
-	// to another Workspace where the caller may not reset it (the refusal names no Workspace).
+	// them. The acting session is untouched. 409 when the member has neither an active or pending Second
+	// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+	// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
+	// Workspace).
 	//
 	// POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
 	SiteMembershipsResetSecondFactor(ctx context.Context, params SiteMembershipsResetSecondFactorParams) error
@@ -1149,7 +1151,7 @@ type Handler interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/rules
-	SiteRulesCreate(ctx context.Context, req *CreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
+	SiteRulesCreate(ctx context.Context, req *SiteCreateRuleInput, params SiteRulesCreateParams) (*SiteRuleResource, error)
 	// SiteRulesDeactivate implements SiteRules_deactivate operation.
 	//
 	// Deactivate a Rule: it stops firing.
@@ -1184,17 +1186,17 @@ type Handler interface {
 	// SiteRulesPublish implements SiteRules_publish operation.
 	//
 	// Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+	// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 	// neither draft nor live version.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/publish
 	SiteRulesPublish(ctx context.Context, req *RevisionInput, params SiteRulesPublishParams) (*SiteRuleResource, error)
 	// SiteRulesRevert implements SiteRules_revert operation.
 	//
-	// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, req *RevisionInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, req *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview implements SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -1208,7 +1210,7 @@ type Handler interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/rules/{id}
-	SiteRulesUpdate(ctx context.Context, req *UpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
+	SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
 	// SiteSchemaApplyMigrations implements SiteSchema_applyMigrations operation.
 	//
 	// Run the migrations the database has not run, the button of the error page. Only a development build
@@ -1311,7 +1313,7 @@ type Handler interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/segments/{id}
-	SiteSegmentsUpdate(ctx context.Context, req *UpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
+	SiteSegmentsUpdate(ctx context.Context, req *SiteUpdateSegmentInput, params SiteSegmentsUpdateParams) (*SiteSegmentResource, error)
 	// SiteSendingDomainsCreate implements SiteSendingDomains_create operation.
 	//
 	// Add a sending domain; mints the DKIM keypair and returns the DNS records. Owners and admins only.
@@ -1357,9 +1359,8 @@ type Handler interface {
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 	// survey: it was answered already, or the User was never asked (the Instance has it off, or the User
-	// joined by an Invitation). 422 for a missing required answer, a value outside the lists, an
-	// `…Other` text over its length or without its `other` choice. Nothing is stored for a refused
-	// request.
+	// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
+	// `…Other` text over its length. Nothing is stored for a refused request.
 	//
 	// POST /me/signup-survey
 	SiteSignupSurveySubmit(ctx context.Context, req *SiteSignupSurveyInput) error
@@ -1457,7 +1458,7 @@ type Handler interface {
 	// Create a resource from the site UI.
 	//
 	// POST /workspaces/{workspaceId}/templates
-	SiteTemplatesCreate(ctx context.Context, req *CreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesCreate(ctx context.Context, req *SiteCreateTemplateInput, params SiteTemplatesCreateParams) (*SiteEmailTemplateResource, error)
 	// SiteTemplatesDelete implements SiteTemplates_delete operation.
 	//
 	// Delete a resource from the site UI.
@@ -1481,7 +1482,7 @@ type Handler interface {
 	// Update a resource from the site UI.
 	//
 	// PUT /workspaces/{workspaceId}/templates/{id}
-	SiteTemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
+	SiteTemplatesUpdate(ctx context.Context, req *SiteUpdateTemplateInput, params SiteTemplatesUpdateParams) (*SiteEmailTemplateResource, error)
 	// SiteTokensCreate implements SiteTokens_create operation.
 	//
 	// Create an API token; the full secret is returned once. Owners and admins only.
@@ -1641,7 +1642,7 @@ type Handler interface {
 	// Update a webhook endpoint. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{id}
-	SiteWebhooksUpdate(ctx context.Context, req *UpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
 	// SiteWorkspacesAccountLink implements SiteWorkspaces_accountLink operation.
 	//
 	// Mint an Account link token (Owner only). Answers 404 when the installation has no Account link
@@ -1740,10 +1741,10 @@ type Handler interface {
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
 	// Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
-	// that never opens in a week, a window on a Channel that has none, a country on a Channel other than a
-	// phone's, a cap with a maximum and no period or the reverse, or two caps or windows for one Channel
-	// and country. A change is recorded as an Audit entry; a replacement that changes nothing records
-	// none.
+	// that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
+	// none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
+	// reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
+	// a replacement that changes nothing records none.
 	//
 	// PUT /workspaces/{workspaceId}/sending-rules
 	SiteWorkspacesReplaceSendingRules(ctx context.Context, req *SiteReplaceSendingRulesInput, params SiteWorkspacesReplaceSendingRulesParams) (*SiteSendingRulesResource, error)
@@ -1754,7 +1755,7 @@ type Handler interface {
 	// grace restarts. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
-	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *RevisionInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
+	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteWorkspaceResource, error)
 	// SiteWorkspacesRestore implements SiteWorkspaces_restore operation.
 	//
 	// Restore a Workspace in its deletion window (Owner only). It removes only the pending-deletion

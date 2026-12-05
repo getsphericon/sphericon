@@ -258,8 +258,8 @@ export const staffSignupItemsList = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused
- * (422); a taken key and a second mailings consent are refused (409).
+ * Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
+ * a taken key and a second mailings consent are refused (409).
  */
 export const staffSignupItemsCreate = <ThrowOnError extends boolean = false>(options: Options<StaffSignupItemsCreateData, ThrowOnError>): RequestResult<StaffSignupItemsCreateResponses, StaffSignupItemsCreateErrors, ThrowOnError> => (options.client ?? client).post<StaffSignupItemsCreateResponses, StaffSignupItemsCreateErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

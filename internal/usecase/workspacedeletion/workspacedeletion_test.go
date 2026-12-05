@@ -2,9 +2,11 @@ package workspacedeletion_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -82,4 +84,58 @@ func TestAnEraseThatLosesToARestoreIsFinishedWithoutATombstone(t *testing.T) {
 	got := initech(t, env)
 	assert.Nil(t, got.ErasedAt)
 	assert.Equal(t, name, got.Name)
+}
+
+// A Workspace whose erase fails does not stop the others: Initech, listed before Umbrella (by id,
+// workspaces.Module.DueForErase), fails on its Contacts, Umbrella is erased still, and the run
+// counts the one it tombstoned and reports the failure.
+func TestAWorkspaceWhoseEraseFailsDoesNotStopTheOthers(t *testing.T) {
+	env, m := setup(t)
+	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
+	env.DeleteWorkspace(t, fixtures.UmbrellaID, now.Add(-testhelper.DeletionWindow-time.Hour))
+	down := errors.New("contacts down")
+	env.Bus.Use(failingDeleteOf(fixtures.ContactErasableID, down))
+
+	erased, err := m.EraseDue(t.Context())
+
+	require.ErrorIs(t, err, down)
+	assert.Equal(t, 1, erased)
+	failed := initech(t, env)
+	assert.Nil(t, failed.ErasedAt)
+	umbrella := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	assert.NotNil(t, umbrella.ErasedAt)
+}
+
+// failingDeleteOf is an ent hook that fails with err every delete of Contacts that takes the
+// Contact id.
+func failingDeleteOf(id int64, err error) ent.Hook {
+	return hook.If(func(next ent.Mutator) ent.Mutator {
+		return hook.ContactFunc(func(ctx context.Context, m *ent.ContactMutation) (ent.Value, error) {
+			ids, idsErr := m.IDs(ctx)
+			if idsErr != nil {
+				return nil, idsErr
+			}
+			if lo.Contains(ids, id) {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}, deletesOf(ent.TypeContact))
+}
+
+// An erase whose deletes keep writing rows gives up after its passes: each delete of Initech's
+// Events writes another, so no pass finds nothing left, and the Workspace gets no tombstone.
+func TestAnEraseThatNeverSettlesWritesNoTombstone(t *testing.T) {
+	env, m := setup(t)
+	deletedAgo(t, env, testhelper.DeletionWindow+time.Hour)
+	var written []int64
+	env.Bus.Use(writeEventAfterEventDelete(&written))
+
+	erased, err := m.EraseDue(t.Context())
+
+	require.ErrorContains(t, err, "rows are still being written")
+	require.NotEmpty(t, written, "deleting Initech's Events wrote more")
+	assert.Zero(t, erased)
+	unsettled := initech(t, env)
+	assert.Nil(t, unsettled.ErasedAt)
 }

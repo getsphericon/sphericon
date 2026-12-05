@@ -133,15 +133,21 @@ await test('@grantable lists every member with its @grantedWith, only in a @gran
  * its one version, as /api is emitted from a versioned copy of every type).
  */
 async function emittedAdditionalProperties(program: Program): Promise<(name: string) => unknown> {
+  const schema = await emittedSchema(program)
+  return (name) => schema(name).additionalProperties
+}
+
+/** A component schema of the fixture's emitted OpenAPI document, of its one version. */
+async function emittedSchema(program: Program) {
   const [record] = await getOpenAPI3(program)
   assert.ok(record, 'no service emitted')
   const document = record.versioned ? record.versions[0]?.document : record.document
   assert.ok(document, 'no document emitted')
   const schemas = new Map(Object.entries(document.components?.schemas ?? {}))
-  return (name) => {
+  return (name: string) => {
     const schema = schemas.get(name)
     assert.ok(schema !== undefined && !('$ref' in schema), `no schema ${name}`)
-    return schema.additionalProperties
+    return schema
   }
 }
 
@@ -157,6 +163,21 @@ await test('every model of a request body is closed at every depth, an @openMap 
   }
   assert.deepEqual(additionalProperties('Properties'), {})
   assert.equal(additionalProperties('Output'), undefined, 'a response model is closed')
+})
+
+await test('@takesTheRead takes the read members an update does not declare, of any value, and stays closed', async () => {
+  const program = await assertDiagnostics('bodies.tsp')
+  const schema = await emittedSchema(program)
+  const update = schema('UpdateThing')
+  assert.equal(update.additionalProperties, false)
+  assert.deepEqual(update.required, ['name'])
+  assert.deepEqual(Object.keys(update.properties ?? {}), ['name', 'id', 'detail'])
+  assert.deepEqual(
+    Object.keys(update.properties?.['detail'] ?? {}),
+    [],
+    'a read member takes any value',
+  )
+  assert.equal(schema('Detail').additionalProperties, undefined, 'a response model is closed')
 })
 
 await test('an operation declares its effect consistently with its method and scopes', async () => {

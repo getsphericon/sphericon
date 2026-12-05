@@ -4689,6 +4689,11 @@ export type FilterPropertyLeafInput = {
 };
 
 /**
+ * A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206).
+ */
+export type FontFamily = string;
+
+/**
  * One of the Workspace's Frequency caps (ADR 0137): at most `maxMessages` marketing messages to one
  * Destination on the Channel per rolling `periodMinutes`. A cap with a country is for the numbers of
  * that country and outranks the Channel's own; one with no maximum removes the cap there. Every
@@ -4809,6 +4814,11 @@ export const HasOperator = { HAS: 'has', DOES_NOT_HAVE: 'doesNotHave' } as const
  * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
  */
 export type HasOperator = typeof HasOperator[keyof typeof HasOperator];
+
+/**
+ * A color written `#rrggbb`
+ */
+export type HexColor = string;
 
 /**
  * Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
@@ -5168,6 +5178,13 @@ export type LintFinding = {
    */
   detail?: string;
 };
+
+/**
+ * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * at (ADR 0206)
+ */
+export type LocalDateTime = string;
 
 /**
  * A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the
@@ -5632,6 +5649,11 @@ export const PersonalScope = {
 export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
 
 /**
+ * How many days a Personal token lasts from its minting: 1 to 3650
+ */
+export type PersonalTokenLifetimeDays = number;
+
+/**
  * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
  */
 export type PostalAddress = {
@@ -5725,7 +5747,9 @@ export type PostalAddressFormat = {
 };
 
 /**
- * A replacement postal address. Its country determines the required fields.
+ * A replacement postal address. Its country determines the required fields; a blank field is
+ * none. An address equal to the one stored is kept as it is and not checked again, so a rename
+ * saves an address its country's layout now asks more of.
  */
 export type PostalAddressInput = {
   /**
@@ -5894,7 +5918,7 @@ export type ProblemDetails = {
    */
   instance?: string;
   /**
-   * Validation errors grouped by field
+   * Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
    */
   errors?: {
     [key: string]: Array<string>;
@@ -6902,27 +6926,48 @@ export const SendingWindowChannel = { SMS: 'sms' } as const;
 export type SendingWindowChannel = typeof SendingWindowChannel[keyof typeof SendingWindowChannel];
 
 /**
- * The hours a Sending window is open on one day of the week, in the recipient's local time
+ * One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the
+ * day, and the hours it opens between, in the recipient's local time. A day it does not open on
+ * reads with the hours a new window opens between, 08:00 to 20:00.
  */
-export type SendingWindowHours = {
+export type SendingWindowDay = {
   /**
-   * The day, in the recipient's local time
+   * Whether the window opens on the day
    */
-  day: Weekday;
+  open: boolean;
   /**
-   * The minute of the day it opens
+   * The local time it opens
    */
-  startMinute: MinuteOfDay;
+  opens: LocalTime;
   /**
-   * The minute of the day it closes, after it opens
+   * The local time it closes, after it opens; `00:00` is the end of the day
    */
-  endMinute: MinuteOfDay;
+  closes: LocalTime;
 };
 
 /**
- * A day's hours of a Sending window as a replacement of the rules names them
+ * A day of a Sending window as a replacement of the rules names it: the hours of a day it does
+ * not open on are not read
  */
-export type SendingWindowHoursInput = {
+export type SendingWindowDayInput = {
+  /**
+   * Whether the window opens on the day
+   */
+  open: boolean;
+  /**
+   * The local time it opens
+   */
+  opens: LocalTime;
+  /**
+   * The local time it closes, after it opens; `00:00` is the end of the day
+   */
+  closes: LocalTime;
+};
+
+/**
+ * The hours a Sending window is open on one day of the week, in the recipient's local time
+ */
+export type SendingWindowHours = {
   /**
    * The day, in the recipient's local time
    */
@@ -6950,9 +6995,35 @@ export type SendingWindowInput = {
    */
   country: CountryCode | null;
   /**
-   * The hours it is open, at most one entry per day; it must open at least once a week
+   * The days of the week; it must open on at least one
    */
-  hours: Array<SendingWindowHoursInput>;
+  days: SendingWindowWeekInput;
+};
+
+/**
+ * The days of a Sending window's week, each by its name
+ */
+export type SendingWindowWeek = {
+  monday: SendingWindowDay;
+  tuesday: SendingWindowDay;
+  wednesday: SendingWindowDay;
+  thursday: SendingWindowDay;
+  friday: SendingWindowDay;
+  saturday: SendingWindowDay;
+  sunday: SendingWindowDay;
+};
+
+/**
+ * The days of a Sending window's week as a replacement of the rules names them
+ */
+export type SendingWindowWeekInput = {
+  monday: SendingWindowDayInput;
+  tuesday: SendingWindowDayInput;
+  wednesday: SendingWindowDayInput;
+  thursday: SendingWindowDayInput;
+  friday: SendingWindowDayInput;
+  saturday: SendingWindowDayInput;
+  sunday: SendingWindowDayInput;
 };
 
 /**
@@ -7185,10 +7256,11 @@ export type SiteAcceptInvitationInput = {
   password?: string;
   /**
    * The answers to the Sign-up items in effect, read only when the accept sets up the account
-   * (ADR 0062). Every required acceptance must be answered ticked at its current version, or the
-   * field `signupItems.<key>` is refused; an optional consent left out is not recorded. Each
+   * (ADR 0062). Every required acceptance must be answered ticked at its current version: one
+   * answered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),
+   * one not answered on `signupItems`; an optional consent left out is not recorded. Each
    * answered item is recorded as accepted or declined, and each notice in effect as shown, with
-   * the source Invitation. Absent with no items in effect.
+   * the source Invitation. Absent or empty with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
 };
@@ -7828,7 +7900,7 @@ export type SiteAuditRetention = {
 };
 
 /**
- * How long the Audit log is kept; the Enterprise advanced-retention control
+ * A change of how long the Audit log is kept
  */
 export type SiteAuditRetentionInput = {
   /**
@@ -7836,9 +7908,9 @@ export type SiteAuditRetentionInput = {
    */
   retentionDays: RetentionDays | null;
   /**
-   * The Workspace's revision (ADR 0119): what a read answers and a change names, the one it was read with
+   * The resource's `revision` as read: taken and ignored
    */
-  revision: Revision;
+  revision?: unknown;
 };
 
 /**
@@ -7876,7 +7948,7 @@ export type SiteAutomationResource = {
    */
   warnings?: Array<AutomationStepWarnings>;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+   * The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -8044,7 +8116,7 @@ export type SiteBroadcastDetail = {
    */
   archivedAt: Timestamp | null;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it
+   * The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -8217,9 +8289,9 @@ export type SiteBroadcastOutsideWindowInput = {
    */
   integrationId?: EntityId | null;
   /**
-   * The moment the broadcast would be scheduled at
+   * The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now
    */
-  scheduledAt: Timestamp;
+  scheduledAt?: LocalDateTime;
 };
 
 /**
@@ -8345,7 +8417,7 @@ export type SiteBroadcastResource = {
    */
   archivedAt: Timestamp | null;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it
+   * The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -8683,28 +8755,28 @@ export type SiteConfirmationEmailDefaults = {
  */
 export type SiteConfirmationEmailResource = {
   /**
-   * The From address, on a verified Sending domain when it was saved; null until the email is
+   * The From address, on a verified Sending domain when it was saved; `''` until the email is
    * set up, and confirmed opt-in cannot be turned on before
    */
-  fromEmail: EmailAddress | null;
+  fromEmail: string;
   /**
-   * The From name; null while it is the default
+   * The From name; `''` while it is the default
    */
-  fromName: string | null;
+  fromName: string;
   /**
-   * The subject; null while it is the default
+   * The subject; `''` while it is the default
    */
-  subject: string | null;
+  subject: string;
   /**
-   * The introductory paragraph; null while it is the default
+   * The introductory paragraph; `''` while it is the default
    */
-  intro: string | null;
+  intro: string;
   /**
-   * What a null name, subject or intro goes out as
+   * What a blank name, subject or intro goes out as
    */
   defaults: SiteConfirmationEmailDefaults;
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email names it
+   * The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
 };
@@ -9079,7 +9151,7 @@ export type SiteContactResource = {
    */
   customFields: JsonObject | null;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed
    */
   revision: Revision;
   /**
@@ -9126,7 +9198,7 @@ export type SiteControlGroupResource = {
    */
   startedAt: Timestamp | null;
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it
+   * The Workspace's revision this answer shows (ADR 0119): a change of the Control group may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
 };
@@ -9188,7 +9260,11 @@ export type SiteCreateContactInput = {
  * Invite an email address to the workspace
  */
 export type SiteCreateInvitationInput = {
-  email: EmailAddress;
+  /**
+   * The address to invite, as typed. The schema checks no format: the server trims and lowercases
+   * it, and refuses it (422) unless it is a single plain address.
+   */
+  email: string;
   role: SiteInvitableRole;
 };
 
@@ -9210,7 +9286,11 @@ export type SiteCreatePersonalTokenInput = {
    * Each one a scope the caller's Role may grant (`grantableScopes`)
    */
   scopes: Array<PersonalScope>;
-  expiresAt?: Timestamp | null;
+  /**
+   * How many days the token lasts from now, its expiry the server sets; null or absent, it never
+   * expires
+   */
+  lifetimeDays?: PersonalTokenLifetimeDays | null;
 };
 
 /**
@@ -9219,6 +9299,28 @@ export type SiteCreatePersonalTokenInput = {
 export type SiteCreatePersonalTokenResponse = {
   token: string;
   resource: SitePersonalTokenResource;
+};
+
+/**
+ * Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.
+ */
+export type SiteCreateRuleInput = {
+  /**
+   * Rule name
+   */
+  name?: Name;
+  /**
+   * The Event actions that make the Rule fire; at least one
+   */
+  triggerEvents?: Array<string>;
+  /**
+   * The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object.
+   */
+  condition?: RuleConditionInput;
+  /**
+   * The Actions to run, in order
+   */
+  actions?: Array<SiteRuleActionInput>;
 };
 
 /**
@@ -9233,6 +9335,30 @@ export type SiteCreateSuppressionInput = {
    * The destination to suppress: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164)
    */
   destination: string;
+};
+
+/**
+ * Request body for creating a template from the console: the fields its form holds, a blank text
+ * `''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML
+ * (`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.
+ */
+export type SiteCreateTemplateInput = {
+  /**
+   * Template name
+   */
+  name: Name;
+  /**
+   * Default subject line
+   */
+  subject?: string;
+  /**
+   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one.
+   */
+  body?: string;
+  /**
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   */
+  doc?: EditorDocument | null;
 };
 
 /**
@@ -9288,7 +9414,7 @@ export type SiteCustomFieldResource = {
    */
   conditionTests: CustomFieldConditionTests;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update names it
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -9383,7 +9509,7 @@ export type SiteDomainJoinResource = {
    */
   enabled: boolean;
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a change of the switch names it
+   * The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
 };
@@ -9502,7 +9628,7 @@ export type SiteEmailTemplateResource = {
    */
   warnings?: Array<LintFinding>;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update names it
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -9638,8 +9764,8 @@ export type SiteIdentityLinkInput = {
    */
   provider: string;
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -9740,7 +9866,7 @@ export type SiteIntegrationResource = {
    */
   discardedAt: Timestamp | null;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it
    */
   revision: Revision;
   /**
@@ -10372,8 +10498,8 @@ export type SitePasskeyRegistrationBegun = {
  */
 export type SitePasskeyRegistrationInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
   /**
@@ -10410,8 +10536,8 @@ export type SitePasskeyRelyingParty = {
  */
 export type SitePasskeyRemoveInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -10527,6 +10653,45 @@ export type SitePersonalTokenResource = {
    * Creation timestamp
    */
   createdAt: Timestamp;
+};
+
+/**
+ * The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of
+ * the layout, a field its country does not use or the Workspace left blank read as `''`.
+ */
+export type SitePostalAddress = {
+  /**
+   * ISO 3166-1 alpha-2 country code
+   */
+  country: string;
+  /**
+   * First address line
+   */
+  line1: string;
+  /**
+   * Second address line
+   */
+  line2: string;
+  /**
+   * Third address line
+   */
+  line3: string;
+  /**
+   * District or neighborhood
+   */
+  sublocality: string;
+  /**
+   * City or town
+   */
+  locality: string;
+  /**
+   * Region code where the country lists regions, otherwise its name
+   */
+  region: string;
+  /**
+   * Postal code
+   */
+  postalCode: string;
 };
 
 /**
@@ -10658,8 +10823,8 @@ export type SiteRecoveryCodes = {
  */
 export type SiteRecoveryCodesInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -10669,10 +10834,6 @@ export type SiteRecoveryCodesInput = {
  */
 export type SiteReplaceSendingRulesInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
    * Every Frequency cap, at most one per Channel and country
    */
   frequencyCaps: Array<FrequencyCapInput>;
@@ -10680,6 +10841,10 @@ export type SiteReplaceSendingRulesInput = {
    * Every Sending window, at most one per Channel and country
    */
   sendingWindows: Array<SendingWindowInput>;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -10694,6 +10859,124 @@ export type SiteReportPeriod = {
    * The period's last Report day, included
    */
   to: string;
+};
+
+/**
+ * Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)
+ */
+export type SiteRequireSecondFactorInput = {
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `postalAddress` as read: taken and ignored
+   */
+  postalAddress?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -10748,13 +11031,381 @@ export type SiteRevenueSettingsResource = {
    */
   attributionWindowDays: AttributionWindowDays;
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings names it
+   * The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
 };
 
 /**
- * Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive.
+ * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
+ * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
+ */
+export type SiteRevertAutomationInput = {
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `live` as read: taken and ignored
+   */
+  live?: unknown;
+  /**
+   * The resource's `draft` as read: taken and ignored
+   */
+  draft?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
+ * Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)
+ */
+export type SiteRevertRuleInput = {
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `triggerEvents` as read: taken and ignored
+   */
+  triggerEvents?: unknown;
+  /**
+   * The resource's `condition` as read: taken and ignored
+   */
+  condition?: unknown;
+  /**
+   * The resource's `actions` as read: taken and ignored
+   */
+  actions?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `live` as read: taken and ignored
+   */
+  live?: unknown;
+  /**
+   * The resource's `draft` as read: taken and ignored
+   */
+  draft?: unknown;
+  /**
+   * The resource's `activatedAt` as read: taken and ignored
+   */
+  activatedAt?: unknown;
+  /**
+   * The resource's `discardedAt` as read: taken and ignored
+   */
+  discardedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
+ * One Action of a Rule as the console reads it: every field given
+ */
+export type SiteRuleAction = {
+  /**
+   * Action kind
+   */
+  type: RuleActionType;
+  /**
+   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
+   */
+  tag: string;
+  /**
+   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   */
+  automationId: EntityId | null;
+  /**
+   * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
+   */
+  id: string;
+  /**
+   * URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.
+   */
+  url: string;
+  /**
+   * Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
+   */
+  body: string;
+  /**
+   * Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+   */
+  secret: string;
+  /**
+   * Remove the signing secret on save (http); false on a read
+   */
+  clearSecret: boolean;
+  /**
+   * Whether a signing secret is stored (http); taken and ignored on a write
+   */
+  hasSecret: boolean;
+  /**
+   * Up to 5 request headers (http), each with its value blank
+   */
+  headers: Array<SiteRuleHttpHeader>;
+};
+
+/**
+ * One Action of a Rule's update: every field given, as a read gives them
+ */
+export type SiteRuleActionEdit = {
+  /**
+   * Action kind
+   */
+  type: RuleActionType;
+  /**
+   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
+   */
+  tag: string;
+  /**
+   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   */
+  automationId: EntityId | null;
+  /**
+   * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
+   */
+  id: string;
+  /**
+   * URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.
+   */
+  url: string;
+  /**
+   * Up to 5 request headers (http)
+   */
+  headers: Array<SiteRuleHttpHeaderInput>;
+  /**
+   * Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
+   */
+  body: string;
+  /**
+   * Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+   */
+  secret: string;
+  /**
+   * Remove the signing secret on save (http); false on a read
+   */
+  clearSecret: boolean;
+  /**
+   * Whether a signing secret is stored (http); taken and ignored on a write
+   */
+  hasSecret: boolean;
+};
+
+/**
+ * One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every
+ * kind, each as its input holds it. A write reads the fields of its `type` and ignores the others,
+ * so an Action switched to another kind may carry what it held as the kind it was. The URL, the
+ * header values and the signing secret are secrets: never read back, they read blank, and a blank
+ * one written keeps the stored one of the Action with the same `id`. Besides its kind, they are a
+ * new Action's defaults.
+ */
+export type SiteRuleActionFields = {
+  /**
+   * Action kind
+   */
+  type: RuleActionType;
+  /**
+   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
+   */
+  tag: string;
+  /**
+   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   */
+  automationId: EntityId | null;
+  /**
+   * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
+   */
+  id: string;
+  /**
+   * URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.
+   */
+  url: string;
+  /**
+   * Up to 5 request headers (http)
+   */
+  headers: Array<SiteRuleHttpHeaderInput>;
+  /**
+   * Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
+   */
+  body: string;
+  /**
+   * Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+   */
+  secret: string;
+  /**
+   * Remove the signing secret on save (http); false on a read
+   */
+  clearSecret: boolean;
+  /**
+   * Whether a signing secret is stored (http); taken and ignored on a write
+   */
+  hasSecret: boolean;
+};
+
+/**
+ * One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default
+ */
+export type SiteRuleActionInput = {
+  /**
+   * Action kind
+   */
+  type: RuleActionType;
+  /**
+   * Tag name to apply to or remove from the Contact (apply_tag and remove_tag)
+   */
+  tag?: string;
+  /**
+   * Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen
+   */
+  automationId?: EntityId | null;
+  /**
+   * Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.
+   */
+  id?: string;
+  /**
+   * URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.
+   */
+  url?: string;
+  /**
+   * Up to 5 request headers (http)
+   */
+  headers?: Array<SiteRuleHttpHeaderInput>;
+  /**
+   * Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON
+   */
+  body?: string;
+  /**
+   * Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.
+   */
+  secret?: string;
+  /**
+   * Remove the signing secret on save (http); false on a read
+   */
+  clearSecret?: boolean;
+  /**
+   * Whether a signing secret is stored (http); taken and ignored on a write
+   */
+  hasSecret?: boolean;
+};
+
+/**
+ * The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to
+ * its draft, with a new Rule's defaults.
+ */
+export type SiteRuleFields = {
+  /**
+   * Rule name
+   */
+  name: Name;
+  /**
+   * The Event actions that make the Rule fire; at least one
+   */
+  triggerEvents: Array<string>;
+  /**
+   * The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object.
+   */
+  condition: RuleConditionInput;
+  /**
+   * The Actions to run, in order
+   */
+  actions: Array<SiteRuleActionInput>;
+};
+
+/**
+ * The fields of a Rule as the console reads them: its draft's definition, else its live version's
+ */
+export type SiteRuleFieldsAsIs = {
+  /**
+   * Rule name
+   */
+  name: Name;
+  /**
+   * The Event actions that make the Rule fire; any one of them does
+   */
+  triggerEvents: Array<string>;
+  /**
+   * The Contact must match this condition for the Rule to fire; an empty group matches every Contact
+   */
+  condition: RuleCondition;
+  /**
+   * The Actions to run, in order
+   */
+  actions: Array<SiteRuleAction>;
+};
+
+/**
+ * A request header of an http Action as the console reads it. Its value is a secret and is never
+ * read back: it reads blank, which a write takes as the stored value of the header of this name.
+ */
+export type SiteRuleHttpHeader = {
+  /**
+   * Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
+   */
+  name: string;
+  /**
+   * Header value: blank on a read, and a blank value written keeps the stored value of the header with this name
+   */
+  value: string;
+};
+
+/**
+ * A request header of an http Action as the console writes it
+ */
+export type SiteRuleHttpHeaderInput = {
+  /**
+   * Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
+   */
+  name: string;
+  /**
+   * Header value; blank keeps the stored value of the header with this name
+   */
+  value: string;
+};
+
+/**
+ * Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's.
  */
 export type SiteRuleResource = {
   /**
@@ -10764,7 +11415,19 @@ export type SiteRuleResource = {
   /**
    * Rule name
    */
-  name: string;
+  name: Name;
+  /**
+   * The Event actions that make the Rule fire; any one of them does
+   */
+  triggerEvents: Array<string>;
+  /**
+   * The Contact must match this condition for the Rule to fire; an empty group matches every Contact
+   */
+  condition: RuleCondition;
+  /**
+   * The Actions to run, in order
+   */
+  actions: Array<SiteRuleAction>;
   /**
    * Lifecycle status
    */
@@ -10772,11 +11435,11 @@ export type SiteRuleResource = {
   /**
    * What the Rule does now; null until it is first published
    */
-  live: RuleVersion | null;
+  live: SiteRuleVersion | null;
   /**
    * Unpublished changes, the one version above live; null when there are none
    */
-  draft: RuleVersion | null;
+  draft: SiteRuleVersion | null;
   /**
    * When the Rule last became active by Publish. It acts only on Events recorded after it.
    */
@@ -10786,7 +11449,7 @@ export type SiteRuleResource = {
    */
   discardedAt: Timestamp | null;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it
+   * The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -10800,34 +11463,52 @@ export type SiteRuleResource = {
 };
 
 /**
+ * One version of a Rule's definition as the console reads it (ADR 0065)
+ */
+export type SiteRuleVersion = {
+  /**
+   * 1 for the first version, plus one per version after it
+   */
+  number: number;
+  /**
+   * The Event actions that make the Rule fire; any one of them does
+   */
+  triggerEvents: Array<string>;
+  /**
+   * The Contact must match this condition for the Rule to fire; an empty group matches every Contact
+   */
+  condition: RuleCondition;
+  /**
+   * The Rule's ordered Actions
+   */
+  actions: Array<SiteRuleAction>;
+};
+
+/**
  * Save the Brand kit: the first save creates it and the starter Templates, a later one replaces
- * its values.
+ * its values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
  */
 export type SiteSaveBrandKitInput = {
   /**
-   * The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the first save
+   * Brand color of buttons and links
    */
-  revision: Revision;
+  accentColor: HexColor;
   /**
-   * Brand color of buttons and links, `#rrggbb`
+   * Color of text
    */
-  accentColor: string;
+  textColor: HexColor;
   /**
-   * Color of text, `#rrggbb`
+   * Color of the message background
    */
-  textColor: string;
+  backgroundColor: HexColor;
   /**
-   * Color of the message background, `#rrggbb`
+   * Font of headings
    */
-  backgroundColor: string;
+  headingFont: FontFamily;
   /**
-   * Font of headings: letters, digits, spaces, commas and hyphens only
+   * Font of body text
    */
-  headingFont: string;
-  /**
-   * Font of body text: letters, digits, spaces, commas and hyphens only
-   */
-  bodyFont: string;
+  bodyFont: FontFamily;
   /**
    * Address (http or https) of the logo image; empty for none
    */
@@ -10837,9 +11518,9 @@ export type SiteSaveBrandKitInput = {
    */
   websiteUrl: string;
   /**
-   * Color of the text on a button, `#rrggbb`
+   * Color of the text on a button
    */
-  buttonTextColor: string;
+  buttonTextColor: HexColor;
   /**
    * Corner radius of a button in pixels, 0 to 32
    */
@@ -10848,6 +11529,32 @@ export type SiteSaveBrandKitInput = {
    * Plain text printed under the starter messages, at most 500 characters; empty for none
    */
   footerText: string;
+  /**
+   * The resource's `saved` as read: taken and ignored
+   */
+  saved?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+};
+
+/**
+ * Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)
+ */
+export type SiteScheduleBroadcastInput = {
+  /**
+   * The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled
+   */
+  revision: Revision;
+  /**
+   * The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two.
+   */
+  scheduledAt: LocalDateTime;
 };
 
 /**
@@ -10859,8 +11566,8 @@ export type SiteSecondFactorConfirmInput = {
    */
   enrollmentId: EntityId;
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
   /**
@@ -10874,8 +11581,8 @@ export type SiteSecondFactorConfirmInput = {
  */
 export type SiteSecondFactorDisableInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
   /**
@@ -10911,8 +11618,8 @@ export type SiteSecondFactorEnrollment = {
  */
 export type SiteSecondFactorStartInput = {
   /**
-   * Current password. Left out by a User with no password, who proves a provider or Passkey
-   * sign-in of the last few minutes instead (ADR 0048).
+   * Current password. Left out or blank for a User with no password, who proves a provider or
+   * Passkey sign-in of the last few minutes instead (ADR 0048).
    */
   currentPassword?: string;
 };
@@ -10984,7 +11691,7 @@ export type SiteSegmentResource = {
    */
   authors: Array<Author>;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update names it
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -11037,11 +11744,30 @@ export type SiteSendingRulesResource = {
   /**
    * The Sending windows
    */
-  sendingWindows: Array<SendingWindow>;
+  sendingWindows: Array<SiteSendingWindow>;
   /**
-   * The Workspace's revision this answer shows (ADR 0119): a replacement of the rules names it
+   * The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
+};
+
+/**
+ * One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day
+ * of the week, open or not, with its hours
+ */
+export type SiteSendingWindow = {
+  /**
+   * The Channel it holds
+   */
+  channel: SendingWindowChannel;
+  /**
+   * The country of the numbers it is for; null for every number on the Channel
+   */
+  country: CountryCode | null;
+  /**
+   * The days of the week; it opens on at least one
+   */
+  days: SendingWindowWeek;
 };
 
 /**
@@ -11049,15 +11775,123 @@ export type SiteSendingRulesResource = {
  */
 export type SiteSetConfirmedOptInInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
    * On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
    * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
    * for every address mailable now; off keeps every Confirmation.
    */
   enabled: boolean;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `postalAddress` as read: taken and ignored
+   */
+  postalAddress?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -11065,13 +11899,13 @@ export type SiteSetConfirmedOptInInput = {
  */
 export type SiteSetDomainJoinInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
    * Whether to admit Users by Join domain from now on
    */
   enabled: boolean;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -11079,25 +11913,125 @@ export type SiteSetDomainJoinInput = {
  */
 export type SiteSetEngagementTrackingDefaultInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
    * `track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only
    * once it grants its consent. It decides every message rendered from then on, and every open or
    * click recorded from then on.
    */
   engagementTrackingDefault: EngagementTrackingDecision;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `postalAddress` as read: taken and ignored
+   */
+  postalAddress?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
  * Set the Link identity token settings (ADR 0160)
  */
 export type SiteSetLinkIdentityInput = {
-  /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
   /**
    * On: the click of a tracked link adds the recipient's Link identity token to an `https`
    * destination on one of `linkIdentityHosts`. It cannot be on with no host listed (422).
@@ -11109,6 +12043,110 @@ export type SiteSetLinkIdentityInput = {
    * domain name is refused with 422. The list replaces the one stored.
    */
   linkIdentityHosts: Array<LinkIdentityHost>;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `postalAddress` as read: taken and ignored
+   */
+  postalAddress?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -11174,9 +12212,10 @@ export type SiteSignUpInput = {
   password?: string;
   /**
    * The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be
-   * answered ticked at its current version, or the field `signupItems.<key>` is refused; an
+   * answered ticked at its current version: one answered unticked is refused on its box
+   * (`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an
    * optional consent left out is not recorded. Each answered item is recorded as accepted or
-   * declined, and each notice in effect as shown. Absent with no items in effect.
+   * declined, and each notice in effect as shown. Absent or empty with no items in effect.
    */
   signupItems?: Array<SiteSignupItemAnswer>;
 };
@@ -11300,8 +12339,9 @@ export type SiteSignupItemList = {
 
 /**
  * The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
- * and `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only
- * with its question's `other` choice.
+ * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
+ * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
+ * trimmed, and a blank one is none (ADR 0206).
  */
 export type SiteSignupSurveyInput = {
   /**
@@ -11329,9 +12369,9 @@ export type SiteSignupSurveyInput = {
    */
   mainGoalOther?: string;
   /**
-   * Where the User heard about the product
+   * Where the User heard about the product, `null` when the question was skipped
    */
-  heardFrom?: SignupSource;
+  heardFrom?: SignupSource | null;
   /**
    * Where the User heard about the product, when `heardFrom` is `other`
    */
@@ -11629,13 +12669,70 @@ export type SiteUndoEmailChangeInput = {
 };
 
 /**
+ * Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export type SiteUpdateAutomationInput = {
+  name?: Name;
+  /**
+   * What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and
+   * Enrollment key with it, and omitted keeps it
+   */
+  trigger?: AutomationTriggerInput;
+  /**
+   * The Event matchers that end an active enrollment early; replaces the list, omitted keeps it
+   */
+  exitEvents?: Array<EventMatcherInput>;
+  /**
+   * The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted
+   * keeps it
+   */
+  goalEvent?: EventMatcherInput | null;
+  /**
+   * The version's Steps: its root path
+   */
+  steps?: AutomationPathInput;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `live` as read: taken and ignored
+   */
+  live?: unknown;
+  /**
+   * The resource's `draft` as read: taken and ignored
+   */
+  draft?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
  * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
  */
 export type SiteUpdateBroadcastInput = {
-  /**
-   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
   /**
    * Internal broadcast name
    */
@@ -11656,16 +12753,80 @@ export type SiteUpdateBroadcastInput = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `channel` as read: taken and ignored
+   */
+  channel?: unknown;
+  /**
+   * The resource's `editorVersion` as read: taken and ignored
+   */
+  editorVersion?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `holdReason` as read: taken and ignored
+   */
+  holdReason?: unknown;
+  /**
+   * The resource's `scheduledAt` as read: taken and ignored
+   */
+  scheduledAt?: unknown;
+  /**
+   * The resource's `recipients` as read: taken and ignored
+   */
+  recipients?: unknown;
+  /**
+   * The resource's `unsent` as read: taken and ignored
+   */
+  unsent?: unknown;
+  /**
+   * The resource's `sentAt` as read: taken and ignored
+   */
+  sentAt?: unknown;
+  /**
+   * The resource's `failedAt` as read: taken and ignored
+   */
+  failedAt?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
+  /**
+   * The resource's `progress` as read: taken and ignored
+   */
+  progress?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
  * Set up the confirmation email
  */
 export type SiteUpdateConfirmationEmailInput = {
-  /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
   /**
    * The From address: 422 unless its domain is a verified Sending domain of the Workspace
    */
@@ -11682,19 +12843,23 @@ export type SiteUpdateConfirmationEmailInput = {
    * The introductory paragraph, trimmed; omitted or blank, the default
    */
   intro?: string;
+  /**
+   * The resource's `defaults` as read: taken and ignored
+   */
+  defaults?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
- * them.
+ * them. The read's other members are taken and ignored (ADR 0206).
  */
 export type SiteUpdateContactInput = {
-  /**
-   * The contact's `revision` the edit was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
   /**
    * Email address, an alias key
    */
@@ -11740,6 +12905,30 @@ export type SiteUpdateContactInput = {
    * The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use
    */
   tags: Array<string>;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `subjectId` as read: taken and ignored
+   */
+  subjectId?: unknown;
+  /**
+   * The resource's `customFields` as read: taken and ignored
+   */
+  customFields?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11748,10 +12937,6 @@ export type SiteUpdateContactInput = {
  * own figures in the report.
  */
 export type SiteUpdateControlGroupInput = {
-  /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
   /**
    * Turn the Control group on or off
    */
@@ -11765,6 +12950,122 @@ export type SiteUpdateControlGroupInput = {
    * Draw a new group and start a new period, the share staying as it is; only while the group is on
    */
   reset?: boolean;
+  /**
+   * The resource's `startedAt` as read: taken and ignored
+   */
+  startedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+};
+
+/**
+ * Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export type SiteUpdateCustomFieldInput = {
+  /**
+   * Display name
+   */
+  name?: Name;
+  /**
+   * Value type. Stored values are not rewritten: the leaves of the new type read them as they are
+   */
+  type?: CustomFieldType;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `key` as read: taken and ignored
+   */
+  key?: unknown;
+  /**
+   * The resource's `conditionTests` as read: taken and ignored
+   */
+  conditionTests?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
+ * Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export type SiteUpdateIntegrationInput = {
+  name?: Name;
+  enabled?: boolean;
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
+   */
+  maxPerDay?: MaxPerDay | null;
+  config?: IntegrationConfigInput;
+  /**
+   * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
+   */
+  preset?: string | null;
+  /**
+   * The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none
+   */
+  params?: JsonObject;
+  /**
+   * Stop accepting the retiring value of every rotating secret
+   */
+  retireSecrets?: boolean;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `channel` as read: taken and ignored
+   */
+  channel?: unknown;
+  /**
+   * The resource's `provider` as read: taken and ignored
+   */
+  provider?: unknown;
+  /**
+   * The resource's `providerLimit` as read: taken and ignored
+   */
+  providerLimit?: unknown;
+  /**
+   * The resource's `secretsRetiring` as read: taken and ignored
+   */
+  secretsRetiring?: unknown;
+  /**
+   * The resource's `hookUrl` as read: taken and ignored
+   */
+  hookUrl?: unknown;
+  /**
+   * The resource's `discardedAt` as read: taken and ignored
+   */
+  discardedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11794,6 +13095,26 @@ export type SiteUpdateMeInput = {
    * New password
    */
   newPassword?: string;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `email` as read: taken and ignored
+   */
+  email?: unknown;
+  /**
+   * The resource's `emailVerified` as read: taken and ignored
+   */
+  emailVerified?: unknown;
+  /**
+   * The resource's `signupSurveyDue` as read: taken and ignored
+   */
+  signupSurveyDue?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
 };
 
 /**
@@ -11801,6 +13122,30 @@ export type SiteUpdateMeInput = {
  */
 export type SiteUpdateMembershipInput = {
   role: SiteMembershipRole;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `userId` as read: taken and ignored
+   */
+  userId?: unknown;
+  /**
+   * The resource's `email` as read: taken and ignored
+   */
+  email?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `source` as read: taken and ignored
+   */
+  source?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
 };
 
 /**
@@ -11808,17 +13153,166 @@ export type SiteUpdateMembershipInput = {
  */
 export type SiteUpdateRevenueSettingsInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
+   * The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,
+   * keeps it as it is
    */
-  revision: Revision;
-  /**
-   * The Reporting currency, an ISO 4217 code
-   */
-  reportingCurrency?: CurrencyCode;
+  reportingCurrency?: CurrencyCode | null;
   /**
    * The Attribution window in whole days
    */
   attributionWindowDays?: AttributionWindowDays;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+};
+
+/**
+ * Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).
+ */
+export type SiteUpdateRuleInput = {
+  /**
+   * Rule name
+   */
+  name: Name;
+  /**
+   * The Event actions that make the Rule fire; at least one
+   */
+  triggerEvents: Array<string>;
+  /**
+   * The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object.
+   */
+  condition: RuleConditionInput;
+  /**
+   * The Actions to run, in order
+   */
+  actions: Array<SiteRuleActionEdit>;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `live` as read: taken and ignored
+   */
+  live?: unknown;
+  /**
+   * The resource's `draft` as read: taken and ignored
+   */
+  draft?: unknown;
+  /**
+   * The resource's `activatedAt` as read: taken and ignored
+   */
+  activatedAt?: unknown;
+  /**
+   * The resource's `discardedAt` as read: taken and ignored
+   */
+  discardedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
+ * Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export type SiteUpdateSegmentInput = {
+  /**
+   * Segment name
+   */
+  name?: Name;
+  /**
+   * Segment condition: the tree of tests; an empty group matches all contacts
+   */
+  condition?: SegmentConditionInput;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `authors` as read: taken and ignored
+   */
+  authors?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
+ * Request body for updating a template from the console: a field left out keeps its value, and a
+ * console write names no `revision` (ADR 0205). It takes what a create takes, and the read's other
+ * members are taken and ignored (ADR 0206).
+ */
+export type SiteUpdateTemplateInput = {
+  /**
+   * Template name
+   */
+  name?: Name;
+  /**
+   * Default subject line
+   */
+  subject?: string;
+  /**
+   * HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one; written beside a null or absent `doc`, it clears the stored document.
+   */
+  body?: string;
+  /**
+   * The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
+   */
+  doc?: EditorDocument | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `editorVersion` as read: taken and ignored
+   */
+  editorVersion?: unknown;
+  /**
+   * The resource's `authors` as read: taken and ignored
+   */
+  authors?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11826,6 +13320,89 @@ export type SiteUpdateRevenueSettingsInput = {
  */
 export type SiteUpdateTokenInput = {
   name: Name;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `prefix` as read: taken and ignored
+   */
+  prefix?: unknown;
+  /**
+   * The resource's `scopes` as read: taken and ignored
+   */
+  scopes?: unknown;
+  /**
+   * The resource's `lastUsedAt` as read: taken and ignored
+   */
+  lastUsedAt?: unknown;
+  /**
+   * The resource's `expiresAt` as read: taken and ignored
+   */
+  expiresAt?: unknown;
+  /**
+   * The resource's `revokedAt` as read: taken and ignored
+   */
+  revokedAt?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+};
+
+/**
+ * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ */
+export type SiteUpdateWebhookInput = {
+  /**
+   * Destination URL (absolute http or https)
+   */
+  url?: string;
+  /**
+   * Event names to receive. An empty filter receives all Workspace Events.
+   * `audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named.
+   */
+  eventTypes?: Array<string>;
+  /**
+   * Whether the endpoint receives deliveries
+   */
+  enabled?: boolean;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `secret` as read: taken and ignored
+   */
+  secret?: unknown;
+  /**
+   * The resource's `disabledAt` as read: taken and ignored
+   */
+  disabledAt?: unknown;
+  /**
+   * The resource's `disabledReason` as read: taken and ignored
+   */
+  disabledReason?: unknown;
+  /**
+   * The resource's `failure` as read: taken and ignored
+   */
+  failure?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `recentAttempts` as read: taken and ignored
+   */
+  recentAttempts?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
 };
 
 /**
@@ -11833,18 +13410,118 @@ export type SiteUpdateTokenInput = {
  */
 export type SiteUpdateWorkspaceInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
    * New display name
    */
   name: Name;
   /**
-   * Omit to keep the address, send null to clear it, or replace its fields. Clearing an address
-   * while marketing email is armed is refused (ADR 0156).
+   * Omit or send the address as read to keep it, send null to clear it, or replace its fields.
+   * Clearing an address while marketing email is armed is refused (ADR 0156).
    */
   postalAddress?: PostalAddressInput | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `timezone` as read: taken and ignored
+   */
+  timezone?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -11964,7 +13641,7 @@ export type SiteWebhookEndpointResource = {
    */
   failure?: WebhookFailure;
   /**
-   * The revision of the state this answer shows (ADR 0119): an update names it
+   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
    */
   revision: Revision;
   /**
@@ -12031,7 +13708,7 @@ export type SiteWorkspaceResource = {
    * 15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email
    * cannot be scheduled, sent or published (409 postal_address_required, ADR 0156).
    */
-  postalAddress: PostalAddress | null;
+  postalAddress: SitePostalAddress | null;
   /**
    * The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days
    * in. UTC until an Owner or Admin sets it.
@@ -12157,7 +13834,7 @@ export type SiteWorkspaceResource = {
    */
   createdAt: Timestamp;
   /**
-   * The revision of the Workspace this answer shows (ADR 0119): a change of its settings names it. What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it
+   * The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it
    */
   revision: Revision;
 };
@@ -12167,13 +13844,117 @@ export type SiteWorkspaceResource = {
  */
 export type SiteWorkspaceTimezoneInput = {
   /**
-   * The Workspace's `revision` the change was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
    * An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid
    */
   timezone: TimeZoneName;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `collectKey` as read: taken and ignored
+   */
+  collectKey?: unknown;
+  /**
+   * The resource's `postalAddress` as read: taken and ignored
+   */
+  postalAddress?: unknown;
+  /**
+   * The resource's `requireConfirmedOptIn` as read: taken and ignored
+   */
+  requireConfirmedOptIn?: unknown;
+  /**
+   * The resource's `engagementTrackingDefault` as read: taken and ignored
+   */
+  engagementTrackingDefault?: unknown;
+  /**
+   * The resource's `linkIdentityEnabled` as read: taken and ignored
+   */
+  linkIdentityEnabled?: unknown;
+  /**
+   * The resource's `linkIdentityHosts` as read: taken and ignored
+   */
+  linkIdentityHosts?: unknown;
+  /**
+   * The resource's `role` as read: taken and ignored
+   */
+  role?: unknown;
+  /**
+   * The resource's `permissions` as read: taken and ignored
+   */
+  permissions?: unknown;
+  /**
+   * The resource's `suspendedAt` as read: taken and ignored
+   */
+  suspendedAt?: unknown;
+  /**
+   * The resource's `suspensionReason` as read: taken and ignored
+   */
+  suspensionReason?: unknown;
+  /**
+   * The resource's `supportEmail` as read: taken and ignored
+   */
+  supportEmail?: unknown;
+  /**
+   * The resource's `mcpUrl` as read: taken and ignored
+   */
+  mcpUrl?: unknown;
+  /**
+   * The resource's `trackerUrl` as read: taken and ignored
+   */
+  trackerUrl?: unknown;
+  /**
+   * The resource's `trackingTarget` as read: taken and ignored
+   */
+  trackingTarget?: unknown;
+  /**
+   * The resource's `shortLinkLength` as read: taken and ignored
+   */
+  shortLinkLength?: unknown;
+  /**
+   * The resource's `smsMaxLength` as read: taken and ignored
+   */
+  smsMaxLength?: unknown;
+  /**
+   * The resource's `holds` as read: taken and ignored
+   */
+  holds?: unknown;
+  /**
+   * The resource's `secondFactorRequiredAt` as read: taken and ignored
+   */
+  secondFactorRequiredAt?: unknown;
+  /**
+   * The resource's `secondFactorGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorGraceEndsAt?: unknown;
+  /**
+   * The resource's `secondFactorWithheld` as read: taken and ignored
+   */
+  secondFactorWithheld?: unknown;
+  /**
+   * The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored
+   */
+  secondFactorRequirementGraceEndsAt?: unknown;
+  /**
+   * The resource's `sendCap` as read: taken and ignored
+   */
+  sendCap?: unknown;
+  /**
+   * The resource's `accountLinkAvailable` as read: taken and ignored
+   */
+  accountLinkAvailable?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
 };
 
 /**
@@ -17697,7 +19478,7 @@ export type SiteAutomationsGetResponses = {
 export type SiteAutomationsGetResponse = SiteAutomationsGetResponses[keyof SiteAutomationsGetResponses];
 
 export type SiteAutomationsUpdateData = {
-  body: UpdateAutomationInput;
+  body: SiteUpdateAutomationInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -17857,7 +19638,7 @@ export type SiteAutomationsPublishResponses = {
 export type SiteAutomationsPublishResponse = SiteAutomationsPublishResponses[keyof SiteAutomationsPublishResponses];
 
 export type SiteAutomationsRevertData = {
-  body: RevisionInput;
+  body: SiteRevertAutomationInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -18464,7 +20245,7 @@ export type SiteBroadcastsReviewResponses = {
 export type SiteBroadcastsReviewResponse = SiteBroadcastsReviewResponses[keyof SiteBroadcastsReviewResponses];
 
 export type SiteBroadcastsScheduleData = {
-  body: ScheduleBroadcastInput;
+  body: SiteScheduleBroadcastInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -20268,7 +22049,7 @@ export type SiteCustomFieldsGetResponses = {
 export type SiteCustomFieldsGetResponse = SiteCustomFieldsGetResponses[keyof SiteCustomFieldsGetResponses];
 
 export type SiteCustomFieldsUpdateData = {
-  body: UpdateCustomFieldInput;
+  body: SiteUpdateCustomFieldInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -20850,7 +22631,7 @@ export type SiteIntegrationsGetResponses = {
 export type SiteIntegrationsGetResponse = SiteIntegrationsGetResponses[keyof SiteIntegrationsGetResponses];
 
 export type SiteIntegrationsUpdateData = {
-  body: UpdateIntegrationInput;
+  body: SiteUpdateIntegrationInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -21736,7 +23517,7 @@ export type SiteRulesListResponses = {
 export type SiteRulesListResponse = SiteRulesListResponses[keyof SiteRulesListResponses];
 
 export type SiteRulesCreateData = {
-  body: CreateRuleInput;
+  body: SiteCreateRuleInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -21852,7 +23633,7 @@ export type SiteRulesGetResponses = {
 export type SiteRulesGetResponse = SiteRulesGetResponses[keyof SiteRulesGetResponses];
 
 export type SiteRulesUpdateData = {
-  body: UpdateRuleInput;
+  body: SiteUpdateRuleInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -22012,7 +23793,7 @@ export type SiteRulesPublishResponses = {
 export type SiteRulesPublishResponse = SiteRulesPublishResponses[keyof SiteRulesPublishResponses];
 
 export type SiteRulesRevertData = {
-  body: RevisionInput;
+  body: SiteRevertRuleInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -22187,7 +23968,7 @@ export type SiteWorkspacesLiftSecondFactorRequirementResponses = {
 export type SiteWorkspacesLiftSecondFactorRequirementResponse = SiteWorkspacesLiftSecondFactorRequirementResponses[keyof SiteWorkspacesLiftSecondFactorRequirementResponses];
 
 export type SiteWorkspacesRequireSecondFactorData = {
-  body: RevisionInput;
+  body: SiteRequireSecondFactorInput;
   path: {
     workspaceId: EntityId;
   };
@@ -22405,7 +24186,7 @@ export type SiteSegmentsGetResponses = {
 export type SiteSegmentsGetResponse = SiteSegmentsGetResponses[keyof SiteSegmentsGetResponses];
 
 export type SiteSegmentsUpdateData = {
-  body: UpdateSegmentInput;
+  body: SiteUpdateSegmentInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -23204,7 +24985,7 @@ export type SiteTemplatesListResponses = {
 export type SiteTemplatesListResponse = SiteTemplatesListResponses[keyof SiteTemplatesListResponses];
 
 export type SiteTemplatesCreateData = {
-  body: CreateTemplateInput;
+  body: SiteCreateTemplateInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -23320,7 +25101,7 @@ export type SiteTemplatesGetResponses = {
 export type SiteTemplatesGetResponse = SiteTemplatesGetResponses[keyof SiteTemplatesGetResponses];
 
 export type SiteTemplatesUpdateData = {
-  body: UpdateTemplateInput;
+  body: SiteUpdateTemplateInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -23930,7 +25711,7 @@ export type SiteWebhooksGetResponses = {
 export type SiteWebhooksGetResponse = SiteWebhooksGetResponses[keyof SiteWebhooksGetResponses];
 
 export type SiteWebhooksUpdateData = {
-  body: UpdateWebhookInput;
+  body: SiteUpdateWebhookInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested

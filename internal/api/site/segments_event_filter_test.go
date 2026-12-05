@@ -27,13 +27,18 @@ func clickedIn(id int64, extra string) string {
 
 const pricingLink = `,{"kind":"property","key":"url","test":{"kind":"text","operator":"contains","value":"/PRICING"}}`
 
+// oneLeaf is a Segment's Condition of one leaf.
+func oneLeaf(t *testing.T, leaf string) siteapi.SegmentConditionInput {
+	t.Helper()
+	return testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)
+}
+
 // createDunderSegment saves, in Dunder, a Segment of one leaf.
 func createDunderSegment(t *testing.T, c *siteapi.Client, name, leaf string) (*siteapi.SiteSegmentResource, error) {
 	t.Helper()
-	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
 	return c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      siteapi.Name(name),
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def),
+		Condition: oneLeaf(t, leaf),
 	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: fixtures.DunderID})
 }
 
@@ -96,6 +101,24 @@ func TestSiteSegmentNamesAnArchivedBroadcast(t *testing.T) {
 	assert.Equal(t, []string{fixtures.DunderArchivedClickerEmail}, archivedMembers)
 }
 
+// A changed Condition is checked as a new one is: naming a Broadcast the Workspace does not have is
+// refused, and the Segment keeps the Condition it had.
+func TestSiteSegmentUpdateRefusesASenderItCannotName(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	seg, err := createDunderSegment(t, c, "Pricing in the newsletter", clickedIn(fixtures.BroadcastDunderNewsletterID, pricingLink))
+	require.NoError(t, err)
+
+	_, updateErr := c.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(oneLeaf(t, clickedIn(fixtures.BroadcastArchivedID, ""))),
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: fixtures.DunderID, ID: seg.ID})
+	members := dunderMembers(t, c, seg)
+
+	refused := testhelper.SiteRefusal(t, updateErr, http.StatusBadRequest)
+	assert.Contains(t, refused.Detail.Or(""), "entry 0: filter: entry 0:", "the refusal names the path of the test")
+	assert.Equal(t, []string{fixtures.DunderPricingClickerEmail}, members, "the stored Condition is kept")
+}
+
 // A Broadcast or Automation the Workspace does not have is refused when the Segment is saved, and so
 // is a sent-by test of an action that no message sends.
 func TestSiteSegmentRefusesASenderItCannotName(t *testing.T) {
@@ -139,7 +162,7 @@ func TestSiteCustomFieldRetypeRefusedWhileAnEventFilterNamesIt(t *testing.T) {
 	require.NoError(t, err)
 	plan := fieldByKey(t, c, fixtures.DunderID, "plan")
 
-	_, retypeErr := updateField(c, fixtures.DunderID, plan.ID, &siteapi.UpdateCustomFieldInput{Revision: plan.Revision, Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
+	_, retypeErr := updateField(c, fixtures.DunderID, plan.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeNumber)})
 
 	refused := testhelper.SiteRefusal(t, retypeErr, http.StatusConflict)
 	assert.Equal(t, map[siteapi.UsedByKind][]string{siteapi.UsedByKindSegment: {"Changed plan"}}, usedBy(refused))
@@ -168,10 +191,10 @@ func TestSiteRulesAndAutomationsNameWhatSentAMessage(t *testing.T) {
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
 	ctx := t.Context()
 	rule := func(leaf string) error {
-		_, err := c.SiteRulesCreate(ctx, &siteapi.CreateRuleInput{
-			Name: "Clickers", TriggerEvents: []string{"signed_up"},
+		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
+			Name: siteapi.NewOptString("Clickers"), TriggerEvents: []string{"signed_up"},
 			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)),
-			Actions:   []siteapi.RuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
+			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker")},
 		}, siteapi.SiteRulesCreateParams{WorkspaceId: fixtures.DunderID})
 		return err
 	}

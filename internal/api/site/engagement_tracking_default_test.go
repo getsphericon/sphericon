@@ -13,10 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setEngagementTrackingDefault(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteWorkspaceResource, error) {
+func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.EngagementTrackingDecision) (*siteapi.SiteWorkspaceResource, error) {
 	t.Helper()
 	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),
-		&siteapi.SiteSetEngagementTrackingDefaultInput{Revision: acmeRevision(t, env), EngagementTrackingDefault: d},
+		&siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: d},
 		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: fixtures.AcmeID})
 }
 
@@ -34,7 +34,7 @@ func TestAWorkspaceTracksByDefault(t *testing.T) {
 func TestAnOwnerSetsTheEngagementTrackingDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	set, err := setEngagementTrackingDefault(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.EngagementTrackingDecisionDontTrack)
+	set, err := setEngagementTrackingDefault(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.EngagementTrackingDecisionDontTrack)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionDontTrack, set.EngagementTrackingDefault)
@@ -47,7 +47,7 @@ func TestAnOwnerSetsTheEngagementTrackingDefault(t *testing.T) {
 func TestAMemberCannotSetTheEngagementTrackingDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := setEngagementTrackingDefault(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.EngagementTrackingDecisionDontTrack)
+	_, err := setEngagementTrackingDefault(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.EngagementTrackingDecisionDontTrack)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

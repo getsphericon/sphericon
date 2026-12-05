@@ -3,7 +3,7 @@ package brandkits
 import (
 	"context"
 	"net/url"
-	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -34,9 +34,10 @@ func New() *Module {
 	return &Module{}
 }
 
-// Input is the whole of a save: every value of the kit, and the revision it was made on (ADR 0119).
+// Input is the whole of a save: every value of the kit, and the revision it was made on (ADR 0119);
+// a nil Revision names none, and the last write wins (ADR 0205).
 type Input struct {
-	Revision        int64
+	Revision        *int64
 	AccentColor     string
 	TextColor       string
 	BackgroundColor string
@@ -104,10 +105,11 @@ var _ = db.Declare(
 // inserts the values ON CONFLICT DO NOTHING at revision 2, the revision one save after the
 // defaults, and reports First. Any other save, and a first save a concurrent one beat to the row,
 // updates the row conditional on its revision: the loser of two first saves made on revision 1
-// finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First.
+// finds revision 2 and is ErrRevisionChanged, not a silent overwrite, so only one save is First. A
+// save that names no revision may be the first too, and one a save beat to the row writes over it.
 func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSave) (SaveResult, error) {
 	in := prepared.input
-	if in.Revision == Defaults().Revision {
+	if in.Revision == nil || *in.Revision == Defaults().Revision {
 		id, err := ts.BrandKit().Create().
 			SetAccentColor(in.AccentColor).
 			SetTextColor(in.TextColor).
@@ -137,11 +139,8 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 	}
 	// The Brand kit is there, or the save names a revision of a saved one.
 	row, err := ts.BrandKit().Query().Only(ctx)
-	if ent.IsNotFound(err) {
-		return SaveResult{}, ErrRevisionChanged
-	}
 	if err != nil {
-		return SaveResult{}, err
+		return SaveResult{}, db.NotFoundAs(err, ErrRevisionChanged)
 	}
 	// A Brand kit is never deleted but with its Workspace: one gone since it was read is a change
 	// too, as a first save the loser read as not saved is.
@@ -197,47 +196,49 @@ func kitOf(row *ent.BrandKit) Kit {
 	}
 }
 
-var (
-	hexColor   = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
-	fontFamily = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9 ,-]{0,199}$`)
-)
-
-// validate checks every value and returns the input with its colors in lower case. The values go
-// into style attributes and attribute values of a document, so each is held to a tight charset
-// rather than escaped.
+// validate checks every value and returns the input with its colors in lower case and its fonts,
+// logo and website trimmed: the console sends them as typed (ADR 0206). The values go into style
+// attributes and attribute values of a document, so each is held to a tight charset rather than
+// escaped.
 func validate(in Input) (Input, error) {
+	for _, text := range []*string{&in.HeadingFont, &in.BodyFont, &in.LogoURL, &in.WebsiteURL} {
+		*text = strings.TrimSpace(*text)
+	}
 	for _, c := range []struct {
 		field string
 		value *string
 	}{
-		{"accentColor", &in.AccentColor},
-		{"textColor", &in.TextColor},
-		{"backgroundColor", &in.BackgroundColor},
-		{"buttonTextColor", &in.ButtonTextColor},
+		{fieldname.AccentColor, &in.AccentColor},
+		{fieldname.TextColor, &in.TextColor},
+		{fieldname.BackgroundColor, &in.BackgroundColor},
+		{fieldname.ButtonTextColor, &in.ButtonTextColor},
 	} {
-		if !hexColor.MatchString(*c.value) {
-			return in, ErrInvalidColor.On(c.field).Args(map[string]any{"Field": c.field})
+		if err := validation.Pattern(c.field, *c.value, bounds.HexColorPattern); err != nil {
+			return in, err
 		}
 		*c.value = strings.ToLower(*c.value)
 	}
 	for _, f := range []struct {
 		field string
 		value string
-	}{{"headingFont", in.HeadingFont}, {"bodyFont", in.BodyFont}} {
-		if !fontFamily.MatchString(f.value) {
-			return in, ErrInvalidFont.On(f.field).Args(map[string]any{"Field": f.field})
+	}{{fieldname.HeadingFont, in.HeadingFont}, {fieldname.BodyFont, in.BodyFont}} {
+		if err := validation.MaxLength(f.field, f.value, bounds.FontFamilyMaxLength); err != nil {
+			return in, err
+		}
+		if err := validation.Pattern(f.field, f.value, bounds.FontFamilyPattern); err != nil {
+			return in, err
 		}
 	}
 	if err := validation.MaxLength(fieldname.LogoURL, in.LogoURL, bounds.BrandKitLogoURLMaxLength); err != nil {
 		return in, err
 	}
-	if !validLogo(in.LogoURL) {
+	if !validURL(in.LogoURL, "http", "https") {
 		return in, ErrInvalidLogo
 	}
 	if err := validation.MaxLength(fieldname.WebsiteURL, in.WebsiteURL, bounds.BrandKitWebsiteURLMaxLength); err != nil {
 		return in, err
 	}
-	if !validWebsite(in.WebsiteURL) {
+	if !validURL(in.WebsiteURL, "https") {
 		return in, ErrInvalidWebsite
 	}
 	if err := validation.Range(fieldname.ButtonRadius, in.ButtonRadius,
@@ -255,31 +256,20 @@ func validate(in Input) (Input, error) {
 
 // The refusals of a Brand kit's values.
 var (
-	ErrInvalidColor   = validation.Refuse("brandkits: invalid color", i18n.ErrorsBrandkitColor)
-	ErrInvalidFont    = validation.Refuse("brandkits: invalid font", i18n.ErrorsBrandkitFont)
 	ErrInvalidLogo    = validation.RefuseField(fieldname.LogoURL, "brandkits: invalid logo", i18n.ErrorsBrandkitLogo)
 	ErrInvalidWebsite = validation.RefuseField(fieldname.WebsiteURL, "brandkits: invalid website", i18n.ErrorsBrandkitWebsite)
 	ErrInvalidFooter  = validation.RefuseField(fieldname.FooterText, "brandkits: invalid footer", i18n.ErrorsBrandkitFooter)
 )
 
-// validLogo accepts no logo, or an absolute http(s) URL that can be written into an attribute
-// (attributeURL).
-func validLogo(raw string) bool {
+// validURL accepts no URL, or an absolute URL of one of schemes that can be written into an
+// attribute (attributeURL): the logo is http(s), the website, where the starter Templates link
+// their buttons, https.
+func validURL(raw string, schemes ...string) bool {
 	if raw == "" {
 		return true
 	}
 	u, ok := attributeURL(raw)
-	return ok && (u.Scheme == "http" || u.Scheme == "https")
-}
-
-// validWebsite accepts no website, or an absolute https URL that can be written into an attribute
-// (attributeURL): the starter Templates link their buttons to it.
-func validWebsite(raw string) bool {
-	if raw == "" {
-		return true
-	}
-	u, ok := attributeURL(raw)
-	return ok && u.Scheme == "https"
+	return ok && slices.Contains(schemes, u.Scheme)
 }
 
 // attributeURL parses an absolute URL with a host and no character that could leave the attribute

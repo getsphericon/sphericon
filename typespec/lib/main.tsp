@@ -60,3 +60,10 @@ extern dec closedRequestBodies(target: Reflection.Namespace);
  * such as the email editor's or a WebAuthn response. A request body may carry any key in it.
  */
 extern dec openMap(target: Reflection.Model);
+
+/**
+ * A /site update takes the resource as read (ADR 0206): every member of `read` the update does not
+ * declare (its id, revision, timestamps, what the server derives) is taken, of any value, and
+ * ignored. A member the read does not have is still refused (ADR 0148).
+ */
+extern dec takesTheRead(target: Reflection.Model, read: Reflection.Model);

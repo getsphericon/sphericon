@@ -135,8 +135,6 @@ var (
 	ErrorsAutomationTriggerInvalid                        = ID{key: "errors.automation_trigger_invalid"}
 	ErrorsBodyAndDoc                                      = ID{key: "errors.body_and_doc"}
 	ErrorsBootstrapTokenInvalid                           = ID{key: "errors.bootstrap_token_invalid"}
-	ErrorsBrandkitColor                                   = ID{key: "errors.brandkit_color"}
-	ErrorsBrandkitFont                                    = ID{key: "errors.brandkit_font"}
 	ErrorsBrandkitFooter                                  = ID{key: "errors.brandkit_footer"}
 	ErrorsBrandkitLogo                                    = ID{key: "errors.brandkit_logo"}
 	ErrorsBrandkitNotSaved                                = ID{key: "errors.brandkit_not_saved"}
@@ -188,12 +186,14 @@ var (
 	ErrorsContactImportDefaultCountry                     = ID{key: "errors.contact_import_default_country"}
 	ErrorsContactImportEvidencePart                       = ID{key: "errors.contact_import_evidence_part"}
 	ErrorsContactImportNoHeader                           = ID{key: "errors.contact_import_no_header"}
+	ErrorsContactImportNoMapping                          = ID{key: "errors.contact_import_no_mapping"}
 	ErrorsContactImportNoReport                           = ID{key: "errors.contact_import_no_report"}
 	ErrorsContactImportNotFound                           = ID{key: "errors.contact_import_not_found"}
 	ErrorsContactImportNotRunning                         = ID{key: "errors.contact_import_not_running"}
 	ErrorsContactImportNotUtf8                            = ID{key: "errors.contact_import_not_utf8"}
 	ErrorsContactImportReportPending                      = ID{key: "errors.contact_import_report_pending"}
 	ErrorsContactImportRunning                            = ID{key: "errors.contact_import_running"}
+	ErrorsContactImportStarted                            = ID{key: "errors.contact_import_started"}
 	ErrorsContactImportTargetRepeated                     = ID{key: "errors.contact_import_target_repeated"}
 	ErrorsContactImportTimeOf                             = ID{key: "errors.contact_import_time_of"}
 	ErrorsContactImportTooManyColumns                     = ID{key: "errors.contact_import_too_many_columns"}
@@ -381,6 +381,7 @@ var (
 	ErrorsRuleSenderUnknown                               = ID{key: "errors.rule_sender_unknown"}
 	ErrorsSecondFactorAlreadyActive                       = ID{key: "errors.second_factor_already_active"}
 	ErrorsSecondFactorCodeInvalid                         = ID{key: "errors.second_factor_code_invalid"}
+	ErrorsSecondFactorEnrollmentChanged                   = ID{key: "errors.second_factor_enrollment_changed"}
 	ErrorsSecondFactorNoPending                           = ID{key: "errors.second_factor_no_pending"}
 	ErrorsSecondFactorNotActive                           = ID{key: "errors.second_factor_not_active"}
 	ErrorsSecondFactorRequired                            = ID{key: "errors.second_factor_required"}
@@ -411,7 +412,6 @@ var (
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}
 	ErrorsSendingSourceTelegram                           = ID{key: "errors.sending_source_telegram"}
 	ErrorsSendingWindowChannel                            = ID{key: "errors.sending_window_channel"}
-	ErrorsSendingWindowDayRepeated                        = ID{key: "errors.sending_window_day_repeated"}
 	ErrorsSendingWindowHours                              = ID{key: "errors.sending_window_hours"}
 	ErrorsSendingWindowNeverOpens                         = ID{key: "errors.sending_window_never_opens"}
 	ErrorsServiceCredentialForbidden                      = ID{key: "errors.service_credential_forbidden"}
@@ -431,8 +431,6 @@ var (
 	ErrorsSignupItemTitleBlank                            = ID{key: "errors.signup_item_title_blank"}
 	ErrorsSignupItemsStale                                = ID{key: "errors.signup_items_stale"}
 	ErrorsSignupSurveyNotDue                              = ID{key: "errors.signup_survey_not_due"}
-	ErrorsSignupSurveyOtherBlank                          = ID{key: "errors.signup_survey_other_blank"}
-	ErrorsSignupSurveyOtherText                           = ID{key: "errors.signup_survey_other_text"}
 	ErrorsSignupSurveyResponseNotFound                    = ID{key: "errors.signup_survey_response_not_found"}
 	ErrorsStaffNotFound                                   = ID{key: "errors.staff_not_found"}
 	ErrorsStaffNotLicensed                                = ID{key: "errors.staff_not_licensed"}

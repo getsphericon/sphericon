@@ -259,10 +259,8 @@ model SiteBroadcastFieldsOf<Content> {
 }
 
 /** Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
+@takesTheRead(SiteBroadcastResource)
 model SiteUpdateBroadcastInput {
-  /** The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   ...SiteBroadcastFieldsOf<SiteBroadcastContentInput>;
 }
 
@@ -321,7 +319,7 @@ model SiteBroadcastOf<Stats> {
   /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
   archivedAt: Timestamp | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it */
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */
@@ -358,8 +356,23 @@ model SiteBroadcastOutsideWindowInput {
   /** The Integration the broadcast routes through; null or absent is the Channel's default */
   integrationId?: EntityId | null;
 
-  /** The moment the broadcast would be scheduled at */
-  scheduledAt: Timestamp;
+  /** The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now */
+  scheduledAt?: LocalDateTime;
+}
+
+/** A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
+ * (`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules
+ * at (ADR 0206) */
+@pattern("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$")
+scalar LocalDateTime extends string;
+
+/** Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206) */
+model SiteScheduleBroadcastInput {
+  /** The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled */
+  revision: Revision;
+
+  /** The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two. */
+  scheduledAt: LocalDateTime;
 }
 
 /** How many of a broadcast's recipients the Sending window would hold at a moment (ADR 0134) */
@@ -429,13 +442,13 @@ interface SiteBroadcasts
     @body body: RevisionInput,
   ): SiteBroadcastResource | Problem;
 
-  /** Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156). */
+  /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156). */
   @action("schedule")
   @autoRoute
   @requiresPermissions(#[])
   schedule(
     ...ResourceParameters<SiteBroadcastResource>,
-    @body body: ScheduleBroadcastInput,
+    @body body: SiteScheduleBroadcastInput,
   ): SiteBroadcastResource | Problem;
 
   /**

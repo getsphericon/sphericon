@@ -5,7 +5,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
-	"strconv"
+	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
 
@@ -76,17 +76,100 @@ type OpenHours struct {
 	EndMinute   int                   `json:"endMinute"`
 }
 
+// WindowWeek is a Sending window's week as a person edits it (ADR 0206): each day, open or not,
+// with its hours.
+type WindowWeek struct {
+	Monday    WindowDay
+	Tuesday   WindowDay
+	Wednesday WindowDay
+	Thursday  WindowDay
+	Friday    WindowDay
+	Saturday  WindowDay
+	Sunday    WindowDay
+}
+
+// WindowDay is one day of a WindowWeek: whether the window opens on it, and the local times it
+// opens and closes at (HH:MM, a close at 00:00 being the day's end). A day it does not open on
+// holds the hours a new window opens between, which a replacement does not read.
+type WindowDay struct {
+	Open   bool
+	Opens  string
+	Closes string
+}
+
+// The hours a closed day of a WindowWeek reads with: those of a new window (startingWindow).
+const (
+	closedDayOpens  = 8 * 60
+	closedDayCloses = 20 * 60
+)
+
+// minutesPerDay is the minute a window closes at to stay open to the day's end.
+const minutesPerDay = 24 * 60
+
+// days is the week's days, Monday first, each with its name.
+func (w WindowWeek) days() []struct {
+	day   localcalendar.Weekday
+	hours WindowDay
+} {
+	return []struct {
+		day   localcalendar.Weekday
+		hours WindowDay
+	}{
+		{localcalendar.Monday, w.Monday},
+		{localcalendar.Tuesday, w.Tuesday},
+		{localcalendar.Wednesday, w.Wednesday},
+		{localcalendar.Thursday, w.Thursday},
+		{localcalendar.Friday, w.Friday},
+		{localcalendar.Saturday, w.Saturday},
+		{localcalendar.Sunday, w.Sunday},
+	}
+}
+
+// Days is the window's week: each day it lists open with its hours, every other day closed.
+func (w SendingWindow) Days() WindowWeek {
+	open := map[localcalendar.Weekday]OpenHours{}
+	for _, h := range w.Hours {
+		open[h.Day] = h
+	}
+	day := func(d localcalendar.Weekday) WindowDay {
+		h, ok := open[d]
+		if !ok {
+			return WindowDay{Opens: localTime(closedDayOpens), Closes: localTime(closedDayCloses)}
+		}
+		return WindowDay{Open: true, Opens: localTime(h.StartMinute), Closes: localTime(h.EndMinute % minutesPerDay)}
+	}
+	return WindowWeek{
+		Monday: day(localcalendar.Monday), Tuesday: day(localcalendar.Tuesday),
+		Wednesday: day(localcalendar.Wednesday), Thursday: day(localcalendar.Thursday),
+		Friday: day(localcalendar.Friday), Saturday: day(localcalendar.Saturday),
+		Sunday: day(localcalendar.Sunday),
+	}
+}
+
+// localTime is the minute of the day as HH:MM.
+func localTime(minute int) string {
+	return fmt.Sprintf("%02d:%02d", minute/60, minute%60)
+}
+
+// SendingWindowInput is a Sending window as a replacement of the rules names it: its Channel, its
+// country (nil for every number on the Channel) and its week.
+type SendingWindowInput struct {
+	Channel channels.Channel
+	Country *string
+	Days    WindowWeek
+}
+
 // ReplaceSendingRulesInput is the whole of the Workspace's sending rules, made on Revision (ADR
 // 0119): a cap or a window it leaves out is removed.
 type ReplaceSendingRulesInput struct {
-	Revision       int64
+	Revision       *int64
 	FrequencyCaps  []FrequencyCap
-	SendingWindows []SendingWindow
+	SendingWindows []SendingWindowInput
 }
 
 // The refusals of a replacement of the sending rules, each reported against the field of the cap or
-// window it is about, as the request names it (frequencyCaps.<i>.country,
-// sendingWindows.<i>.hours.<j>.endMinute).
+// window it is about, as the request names it (frequencyCaps[<i>].country,
+// sendingWindows[<i>].hours[<j>].endMinute).
 var (
 	// ErrSendingRuleChannel refuses a Channel that is none.
 	ErrSendingRuleChannel = validation.RefuseField(fieldname.FrequencyCaps,
@@ -110,9 +193,6 @@ var (
 	// ErrSendingWindowHours refuses a day whose window does not close after it opens.
 	ErrSendingWindowHours = validation.RefuseField(fieldname.SendingWindows,
 		"workspaces: a sending window closes after it opens", i18n.ErrorsSendingWindowHours)
-	// ErrSendingWindowDayRepeated refuses a day listed twice in one window, or one that is no day.
-	ErrSendingWindowDayRepeated = validation.RefuseField(fieldname.SendingWindows,
-		"workspaces: a day is listed twice in a sending window", i18n.ErrorsSendingWindowDayRepeated)
 )
 
 // TakesCountry reports whether rules of the Channel may be set for a country, by the number's
@@ -212,8 +292,8 @@ func (m *Module) SendingRulesWith(ctx context.Context, s *ent.Scoped, ws *ent.Wo
 // outside the contract's form (bounds.CountryCode), two caps or two windows for one Channel and
 // country (ErrSendingRuleRepeated), a cap with a maximum and no period or the reverse
 // (ErrFrequencyCapPeriod) or either outside its bounds, a window on a Channel that has none
-// (ErrSendingWindowChannel), one that never opens (ErrSendingWindowNeverOpens), a day listed twice
-// (ErrSendingWindowDayRepeated), and hours outside the day or that do not close after they open
+// (ErrSendingWindowChannel), one that opens on no day (ErrSendingWindowNeverOpens), and an open
+// day whose local times are not HH:MM (bounds.LocalTime) or that does not close after it opens
 // (ErrSendingWindowHours). It is an edit made on in.Revision, as every edit of the Workspace's
 // settings is (ADR 0119): a change moves the Workspace's revision and is recorded as one
 // `workspace.sending_rules_change` Audit entry of the scope's actor naming each list that changed;
@@ -317,7 +397,7 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 	out := make([]FrequencyCap, 0, len(caps))
 	seen := map[ruleKey]bool{}
 	for i, c := range caps {
-		at := validation.Nested(fieldname.FrequencyCaps, strconv.Itoa(i))
+		at := validation.Index(fieldname.FrequencyCaps, i)
 		key, err := checkRuleKey(at, c.Channel, c.Country)
 		if err != nil {
 			return nil, err
@@ -351,14 +431,15 @@ func checkFrequencyCaps(caps []FrequencyCap) ([]FrequencyCap, error) {
 
 // checkSendingWindows checks every window and answers them in the order the rows are read in,
 // each one's hours Monday first.
-func checkSendingWindows(windows []SendingWindow) ([]SendingWindow, error) {
+func checkSendingWindows(windows []SendingWindowInput) ([]SendingWindow, error) {
 	if err := validation.Items(fieldname.SendingWindows, len(windows), 0, bounds.SendingWindowsMaxItems); err != nil {
 		return nil, err
 	}
 	out := make([]SendingWindow, 0, len(windows))
 	seen := map[ruleKey]bool{}
-	for i, w := range windows {
-		at := validation.Nested(fieldname.SendingWindows, strconv.Itoa(i))
+	for i := range windows {
+		w := &windows[i]
+		at := validation.Index(fieldname.SendingWindows, i)
 		key, err := checkRuleKey(at, w.Channel, w.Country)
 		if err != nil {
 			return nil, err
@@ -370,7 +451,7 @@ func checkSendingWindows(windows []SendingWindow) ([]SendingWindow, error) {
 			return nil, ErrSendingRuleRepeated.On(key.field(at))
 		}
 		seen[key] = true
-		hours, err := checkHours(at, w.Hours)
+		hours, err := checkWeek(validation.Nested(at, fieldname.Days), w.Days)
 		if err != nil {
 			return nil, err
 		}
@@ -380,40 +461,49 @@ func checkSendingWindows(windows []SendingWindow) ([]SendingWindow, error) {
 	return out, nil
 }
 
-// checkHours checks the hours of the window at, and answers them Monday first.
-func checkHours(at string, hours []OpenHours) ([]OpenHours, error) {
-	field := validation.Nested(at, fieldname.Hours)
-	if err := validation.Items(field, len(hours), 0, bounds.SendingWindowHoursMaxItems); err != nil {
-		return nil, err
+// checkWeek checks the week of the window whose days are at, and answers the hours of the days it
+// opens on, Monday first. A closed day's hours are not read.
+func checkWeek(at string, week WindowWeek) ([]OpenHours, error) {
+	hours := make([]OpenHours, 0, len(localcalendar.Weekdays))
+	for _, d := range week.days() {
+		if !d.hours.Open {
+			continue
+		}
+		day := validation.Nested(at, string(d.day))
+		start, err := minuteOf(validation.Nested(day, fieldname.Opens), d.hours.Opens)
+		if err != nil {
+			return nil, err
+		}
+		closes := validation.Nested(day, fieldname.Closes)
+		end, err := minuteOf(closes, d.hours.Closes)
+		if err != nil {
+			return nil, err
+		}
+		if end == 0 {
+			end = minutesPerDay
+		}
+		if end <= start {
+			return nil, ErrSendingWindowHours.On(closes)
+		}
+		hours = append(hours, OpenHours{Day: d.day, StartMinute: start, EndMinute: end})
 	}
 	if len(hours) == 0 {
-		return nil, ErrSendingWindowNeverOpens.On(field)
+		return nil, ErrSendingWindowNeverOpens.On(at)
 	}
-	seen := map[localcalendar.Weekday]bool{}
-	for j, h := range hours {
-		day := validation.Nested(field, strconv.Itoa(j))
-		if !slices.Contains(localcalendar.Weekdays, h.Day) || seen[h.Day] {
-			return nil, ErrSendingWindowDayRepeated.On(validation.Nested(day, fieldname.Day))
-		}
-		seen[h.Day] = true
-		for _, minute := range []struct {
-			name  string
-			value int
-		}{{fieldname.StartMinute, h.StartMinute}, {fieldname.EndMinute, h.EndMinute}} {
-			if err := validation.Range(validation.Nested(day, minute.name), minute.value,
-				bounds.MinuteOfDayMin, bounds.MinuteOfDayMax); err != nil {
-				return nil, err
-			}
-		}
-		if h.EndMinute <= h.StartMinute {
-			return nil, ErrSendingWindowHours.On(validation.Nested(day, fieldname.EndMinute))
-		}
+	return hours, nil
+}
+
+// minuteOf is the minute of the day of the local time s (HH:MM), refused on field when it is not
+// one.
+func minuteOf(field, s string) (int, error) {
+	if err := validation.Pattern(field, s, bounds.LocalTimePattern); err != nil {
+		return 0, err
 	}
-	out := slices.Clone(hours)
-	slices.SortFunc(out, func(a, b OpenHours) int {
-		return cmp.Compare(slices.Index(localcalendar.Weekdays, a.Day), slices.Index(localcalendar.Weekdays, b.Day))
-	})
-	return out, nil
+	t, err := time.Parse("15:04", s)
+	if err != nil {
+		return 0, fmt.Errorf("local time %q: %w", s, err)
+	}
+	return t.Hour()*60 + t.Minute(), nil
 }
 
 // ruleKey is what a Workspace has one cap and one window per: a Channel and a country, "" for the

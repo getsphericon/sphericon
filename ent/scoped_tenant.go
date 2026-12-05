@@ -82,7 +82,11 @@ type WorkspaceScopedUpdateOne struct {
 	s     *Scoped
 	where []predicate.Workspace
 	set   []func(*WorkspaceUpdateOne)
-	// at is the revision an edit was made on (EditWorkspaceAt), nil for an update alone.
+	// edit is whether it is an edit (EditWorkspaceAt): a miss is told as the owner refuses it, and
+	// an edit that sets nothing writes nothing.
+	edit bool
+	// at is the revision an edit was made on (EditWorkspaceAt), nil for an edit that names none and
+	// for an update alone.
 	at *int64
 	// refuse is the owner's refusal of a miss (Refusing), nil to return the miss itself.
 	refuse func(*WorkspaceMiss) error
@@ -100,10 +104,11 @@ const (
 
 // EditWorkspaceAt is the edit of the scope's Workspace made on revision (ADR 0119): it writes only
 // while the row is at that revision, and the write moves the revision unless it changes nothing.
-// When it matches no row, Save re-reads the row in the same transaction and returns a *WorkspaceMiss
-// carrying it, or the owner's refusal of it (Refusing).
-func (s *Scoped) EditWorkspaceAt(revision int64) *WorkspaceScopedUpdateOne {
-	return &WorkspaceScopedUpdateOne{s: s, at: &revision}
+// A nil revision names none: the edit writes over whatever revision the row is at, and the last
+// write wins (a console's write, ADR 0205). When it matches no row, Save re-reads the row in the
+// same transaction and returns a *WorkspaceMiss carrying it, or the owner's refusal of it (Refusing).
+func (s *Scoped) EditWorkspaceAt(revision *int64) *WorkspaceScopedUpdateOne {
+	return &WorkspaceScopedUpdateOne{s: s, edit: true, at: revision}
 }
 
 // Where appends predicates the row must also match: a write conditioned on a state of the row (ADR
@@ -118,13 +123,19 @@ func (x *WorkspaceScopedUpdateOne) get(ctx context.Context, s *Scoped) (*Workspa
 	return s.c.Workspace.Get(ctx, s.ws)
 }
 
-// atRevision is the scope's Workspace while it is at the revision of the edit.
+// atRevision is the scope's Workspace while it is at the revision of the edit, when the edit names
+// one.
 func (x *WorkspaceScopedUpdateOne) atRevision(s *Scoped) *WorkspaceQuery {
-	return s.c.Workspace.Query().Where(x.where...).Where(workspace.ID(s.ws), workspace.Revision(*x.at))
+	q := s.c.Workspace.Query().Where(x.where...).Where(workspace.ID(s.ws))
+	if x.at != nil {
+		q.Where(workspace.Revision(*x.at))
+	}
+	return q
 }
 
 // UpdateWorkspace is an update of the scope's Workspace that names no revision, for a write that
-// writes over nothing an editor shows: lifting the Two-factor requirement takes a demand away.
+// writes over nothing an editor shows: adopting the reporting currency sets it only while none is
+// set. An edit that names no revision is EditWorkspaceAt(nil), which still tells a miss.
 func (s *Scoped) UpdateWorkspace() *WorkspaceScopedUpdateOne {
 	return &WorkspaceScopedUpdateOne{s: s}
 }
@@ -965,7 +976,7 @@ const RoleOf_WorkspaceScopedUpdateOne_SetNillableAbuseExempt = RoleStep
 
 // Save updates the Workspace, recorded as its workspace.update Audit entry when its audited fields change.
 func (x *WorkspaceScopedUpdateOne) Save(ctx context.Context) (*Workspace, error) {
-	if x.at != nil && len(x.set) == 0 {
+	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
 	where := append([]predicate.Workspace{workspace.ID(x.s.ws)}, x.where...)
@@ -980,7 +991,7 @@ func (x *WorkspaceScopedUpdateOne) Save(ctx context.Context) (*Workspace, error)
 		}
 		var err error
 		updated, err = b.Save(ctx)
-		if x.at != nil && IsNotFound(err) {
+		if x.edit && IsNotFound(err) {
 			return wrote[Workspace]{}, x.missed(ctx, s)
 		}
 		return wrote[Workspace]{rows: []*Workspace{updated}}, err

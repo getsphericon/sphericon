@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useApiErrorMessage } from '../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../hooks/useNotify.ts'
+import { rereadShown } from '../queryClient.ts'
 import type { EditorEffects } from './editorSession.ts'
 
 // The toasts of an operation's outcome. `failedMessage` stands in when the API gives no detail.
@@ -33,6 +34,9 @@ export function useEditorEffects<TResource, TOperation extends string>(
     },
     invalidate: () => {
       void queryClient.invalidateQueries()
+    },
+    reread: () => {
+      void rereadShown(queryClient)
     },
     accepted: (operation) => {
       notify({

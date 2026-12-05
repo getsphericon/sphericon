@@ -55,7 +55,7 @@ func plan(t *testing.T, env *testhelper.TestEnv) *ent.CustomField {
 func TestApplyingARetypeChangesTheTypeOfTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := plan(t, env)
-	in := contacts.CustomFieldUpdateInput{Revision: before.Revision, Type: patch.Set(string(customfield.TypeNumber))}
+	in := contacts.CustomFieldUpdateInput{Revision: new(before.Revision), Type: patch.Set(string(customfield.TypeNumber))}
 	var key string
 	var retype customfield.Type
 	var retypes bool
@@ -82,8 +82,8 @@ func TestAnEditThatKeepsTheTypeIsNoRetype(t *testing.T) {
 	env := testhelper.Setup(t)
 	revision := plan(t, env).Revision
 	for name, in := range map[string]contacts.CustomFieldUpdateInput{
-		"the same type": {Revision: revision, Type: patch.Set(string(customfield.TypeString))},
-		"a rename":      {Revision: revision, Name: patch.Set("Pricing plan")},
+		"the same type": {Revision: new(revision), Type: patch.Set(string(customfield.TypeString))},
+		"a rename":      {Revision: new(revision), Name: patch.Set("Pricing plan")},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var retypes bool
@@ -104,7 +104,7 @@ func TestAnEditThatKeepsTheTypeIsNoRetype(t *testing.T) {
 func TestAnEditAtARevisionTheFieldMovedPastIsRefusedByItsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := plan(t, env)
-	in := contacts.CustomFieldUpdateInput{Revision: before.Revision - 1, Name: patch.Set("Pricing plan")}
+	in := contacts.CustomFieldUpdateInput{Revision: new(before.Revision - 1), Name: patch.Set("Pricing plan")}
 
 	err := update(t, env, fixtures.CustomFieldAcmePlanID, in, func(e edit) error {
 		_, err := e.apply()
@@ -127,7 +127,7 @@ func TestOpeningAnEditRefusesWhatTheFieldsOwnRulesRefuse(t *testing.T) {
 		in      contacts.CustomFieldUpdateInput
 		refusal error
 	}{
-		{"a blank name", contacts.CustomFieldUpdateInput{Revision: before.Revision, Name: patch.Set("  ")}, validation.ErrNameBlank},
+		{"a blank name", contacts.CustomFieldUpdateInput{Revision: new(before.Revision), Name: patch.Set("  ")}, validation.ErrNameBlank},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			opened := false
@@ -149,7 +149,7 @@ func TestOpeningAnEditRefusesWhatTheFieldsOwnRulesRefuse(t *testing.T) {
 func TestOpeningAnEditOfAnUnknownFieldIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := update(t, env, 999999, contacts.CustomFieldUpdateInput{Revision: 1}, func(edit) error {
+	err := update(t, env, 999999, contacts.CustomFieldUpdateInput{Revision: new(int64(1))}, func(edit) error {
 		return nil
 	})
 

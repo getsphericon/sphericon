@@ -27,7 +27,7 @@ func TestSavingTheSameConditionSpelledOtherwiseChangesNothing(t *testing.T) {
 	require.NoError(t, err)
 	audited := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 
-	saved, err := save.Update(ctx, acting, created.ID, segments.UpdateInput{Revision: created.Revision, Condition: patch.Set(testhelper.SegmentCondition(t,
+	saved, err := save.Update(ctx, acting, created.ID, segments.UpdateInput{Revision: new(created.Revision), Condition: patch.Set(testhelper.SegmentCondition(t,
 		`{ "entries": [ { "operator": "has",  "name": "vip", "kind": "tag" } ], "combinator": "and", "kind": "group" }`))})
 	require.NoError(t, err)
 

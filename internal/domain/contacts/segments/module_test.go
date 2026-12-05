@@ -76,18 +76,18 @@ func TestUpdateValidatesLikeCreate(t *testing.T) {
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
 
-	_, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
+	_, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 
 	// An invalid definition is rejected and leaves the row untouched.
-	_, err = save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
+	_, err = save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Condition: patch.Set(testhelper.SegmentCondition(t, badCondition))})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition)
 	s, err := env.DB.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
 	bad := testhelper.SegmentCondition(t, badCondition)
 	assert.NotEqual(t, bad, s.Condition)
 
-	got, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID), Name: patch.Set("Renamed")})
+	got, err := save.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(env.SegmentRevision(ctx, t, fixtures.SegmentProPlanID)), Name: patch.Set("Renamed")})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", got.Name)
 }
@@ -96,7 +96,7 @@ func TestUpdateIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 
-	_, err := save.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: 1, Name: patch.Set("x")})
+	_, err := save.Update(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.SegmentProPlanID, segments.UpdateInput{Revision: new(int64(1)), Name: patch.Set("x")})
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
 

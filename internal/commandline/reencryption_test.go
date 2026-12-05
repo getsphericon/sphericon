@@ -60,7 +60,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	// An Enrollment stands on the first version of the Slack Automation (fixture), so editing its
 	// steps leaves that version as it was and adds a second: both hold sealed secrets.
 	slack := testhelper.LatestSteps(ctx, t, env.DB, fixtures.AutomationNotifySlackID)
-	_, err = testhelper.Module[*automations.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: env.AutomationRevision(ctx, t, fixtures.AutomationNotifySlackID), Steps: new(automationstep.Root(
+	_, err = testhelper.Module[*automations.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationNotifySlackID, automations.UpdateInput{Revision: new(env.AutomationRevision(ctx, t, fixtures.AutomationNotifySlackID)), Steps: new(automationstep.Root(
 		automationstep.Step{ID: slack.Steps[0].ID, Payload: automationstep.HTTP{Name: "notify", URL: "https://hooks.example.test/v2", Body: `{"v":2}`, Secret: testhelper.SigningSecret("second-version")}},
 	))})
 	require.NoError(t, err)
@@ -191,7 +191,7 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	// deleting it discards it and keeps every version for them.
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
-	_, err = module.Update(ctx, acme, fixtures.RuleHTTPExecutionID, rules.UpdateInput{Revision: testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleHTTPExecutionID), Actions: &[]ruleaction.Action{{
+	_, err = module.Update(ctx, acme, fixtures.RuleHTTPExecutionID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleHTTPExecutionID)), Actions: &[]ruleaction.Action{{
 		Type: ruleaction.HTTP,
 		URL:  "https://hooks.example.test/rule", Body: "{}", Secret: ruleDraftSecret,
 		Headers: []httpspec.Header{{Name: "Authorization", Value: "Bearer rule-draft"}},

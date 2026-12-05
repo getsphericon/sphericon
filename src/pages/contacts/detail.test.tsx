@@ -304,17 +304,17 @@ test('shows an activity error when the events fail to load', async () => {
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await screen.getByRole('tab', { name: 'Events' }).click()
-  await expect.element(screen.getByText('Failed to load activity').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to load activity')).toBeInTheDocument()
 })
 
 test('moving to another contact resets the events page to the first', async () => {
+  const contacts = new Map([
+    [ADA.id, ADA],
+    [testId(10), { ...ADA, id: testId(10), email: 'grace@example.com' }],
+  ])
   const eventRequests: { contactId: string | null; page: string | null }[] = []
   worker.use(
-    handleSiteContactsGet(({ params }) =>
-      HttpResponse.json(
-        params.id === testId(10) ? { ...ADA, id: testId(10), email: 'grace@example.com' } : ADA,
-      ),
-    ),
+    handleSiteContactsGet(({ params }) => HttpResponse.json(contacts.get(params.id))),
     handleSiteEventsList(({ request }) => {
       const { searchParams } = new URL(request.url)
       eventRequests.push({
@@ -651,7 +651,8 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
 
   await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
-  expect(consents).toEqual([{ wording: 'Text me offers', source: 'phone call', brand: 'Acme' }])
+  // The evidence goes as typed: the server trims it.
+  expect(consents).toEqual([{ wording: '  Text me offers  ', source: 'phone call', brand: 'Acme' }])
   expect(optOutRequests).toEqual([`POST /site/workspaces/101/contacts/${testId(9)}/sms-opt-outs`])
 })
 
@@ -783,22 +784,21 @@ test('records a refusal of tracking once the address is typed, saying what it de
 })
 
 test('a grant the server refuses over a refusal recorded meanwhile says why and reads it', async () => {
-  let reads = 0
+  // The refusal is recorded between the page's read and its grant, which the server refuses.
+  let standing: Partial<EngagementTrackingConsent> = {}
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
-    handleSiteEngagementTrackingGet(() => {
-      reads += 1
-      const standing: Partial<EngagementTrackingConsent> =
-        reads === 1 ? {} : { state: 'denied', provenance: 'imported', effective: 'dont_track' }
-      return HttpResponse.json({ destinations: [{ ...ADA_TRACKING, ...standing }] })
-    }),
-    handleSiteEngagementTrackingCreate(() =>
-      problem(409, {
+    handleSiteEngagementTrackingGet(() =>
+      HttpResponse.json({ destinations: [{ ...ADA_TRACKING, ...standing }] }),
+    ),
+    handleSiteEngagementTrackingCreate(() => {
+      standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }
+      return problem(409, {
         title: 'Conflict',
         detail: 'the destination refused tracking, and only the person can lift a refusal',
-      }),
-    ),
+      })
+    }),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)

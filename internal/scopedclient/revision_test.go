@@ -49,7 +49,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.FooterText
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.BrandKit().EditAt(id, revision).Refusing(errGone, errStale).SetNillableFooterText(value).Save(ctx)
+			_, err := s.BrandKit().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableFooterText(value).Save(ctx)
 			return err
 		},
 	},
@@ -60,7 +60,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.Broadcast().EditAt(id, revision).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			_, err := s.Broadcast().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
 	},
@@ -71,7 +71,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), lo.FromPtr(row.FirstName)
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.Contact().EditAt(id, revision).Refusing(errGone, errStale).SetNillableFirstName(value).Save(ctx)
+			_, err := s.Contact().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableFirstName(value).Save(ctx)
 			return err
 		},
 	},
@@ -82,7 +82,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.CustomField().EditAt(id, revision).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			_, err := s.CustomField().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
 	},
@@ -93,7 +93,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.EmailTemplate().EditAt(id, revision).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			_, err := s.EmailTemplate().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
 	},
@@ -104,7 +104,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.Integration().EditAt(id, revision).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			_, err := s.Integration().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
 	},
@@ -115,7 +115,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.Name
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.Segment().EditAt(id, revision).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
+			_, err := s.Segment().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableName(value).Save(ctx)
 			return err
 		},
 	},
@@ -126,7 +126,7 @@ var revised = map[string]edited{
 			return at(row.Revision, row.UpdatedAt), row.URL
 		},
 		edit: func(ctx context.Context, s *ent.Scoped, id, revision int64, value *string) error {
-			_, err := s.WebhookEndpoint().EditAt(id, revision).Refusing(errGone, errStale).SetNillableURL(value).Save(ctx)
+			_, err := s.WebhookEndpoint().EditAt(id, new(revision)).Refusing(errGone, errStale).SetNillableURL(value).Save(ctx)
 			return err
 		},
 	},
@@ -244,7 +244,7 @@ func TestTheTenantEditAtARevision(t *testing.T) {
 
 // renameWorkspace renames the Workspace of s at revision, its miss told as errGone or errStale.
 func renameWorkspace(ctx context.Context, s *ent.Scoped, revision int64, name string) error {
-	_, err := s.EditWorkspaceAt(revision).Refusing(errGone, errStale).SetName(name).Save(ctx)
+	_, err := s.EditWorkspaceAt(new(revision)).Refusing(errGone, errStale).SetName(name).Save(ctx)
 	return err
 }
 
@@ -278,8 +278,8 @@ func TestATenantEditThatSetsNothingWritesNothing(t *testing.T) {
 	s := env.DB.Scoped(acme)
 	before := lo.Must(s.Workspace(ctx))
 
-	_, current := s.EditWorkspaceAt(before.Revision).Refusing(errGone, errStale).Save(ctx)
-	_, stale := s.EditWorkspaceAt(before.Revision-1).Refusing(errGone, errStale).Save(ctx)
+	_, current := s.EditWorkspaceAt(new(before.Revision)).Refusing(errGone, errStale).Save(ctx)
+	_, stale := s.EditWorkspaceAt(new(before.Revision-1)).Refusing(errGone, errStale).Save(ctx)
 	after := lo.Must(s.Workspace(ctx))
 
 	require.NoError(t, current)

@@ -23,7 +23,7 @@ func TestSiteWorkspacesUpdateRenames(t *testing.T) {
 	ctx := t.Context()
 
 	updated, err := c.SiteWorkspacesUpdate(ctx,
-		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.AcmeID)), Name: "Acme Inc"},
+		&siteapi.SiteUpdateWorkspaceInput{Name: "Acme Inc"},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	assert.Equal(t, "Acme Inc", updated.Workspace.Name)
@@ -55,7 +55,7 @@ func TestSiteWorkspacesUpdateResponseListsActiveStaffHolds(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	updated, err := c.SiteWorkspacesUpdate(ctx,
-		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, fixtures.AcmeID)), Name: "Acme Inc"},
+		&siteapi.SiteUpdateWorkspaceInput{Name: "Acme Inc"},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
@@ -68,7 +68,7 @@ func TestSiteWorkspacesUpdateNotOwned(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteWorkspacesUpdate(t.Context(),
-		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, 999999)), Name: "Hijacked"},
+		&siteapi.SiteUpdateWorkspaceInput{Name: "Hijacked"},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: 999999})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -78,7 +78,7 @@ func TestSiteWorkspacesUpdateRejectsBlankName(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	_, err := c.SiteWorkspacesUpdate(t.Context(),
-		&siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID)), Name: "   "},
+		&siteapi.SiteUpdateWorkspaceInput{Name: "   "},
 		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
@@ -241,12 +241,12 @@ func TestSiteWorkspacesUpdateIsForOwnerAndAdminOnly(t *testing.T) {
 	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.InitechID}
 
 	for _, email := range []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechAdminAdaEmail} {
-		renamed, err := env.SiteActor(t, email).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, int64(params.WorkspaceId))), Name: siteapi.Name("Initech " + email)}, params)
+		renamed, err := env.SiteActor(t, email).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: siteapi.Name("Initech " + email)}, params)
 		require.NoError(t, err)
 		assert.EqualValues(t, fixtures.InitechID, renamed.Workspace.ID)
 	}
 
-	_, err := env.SiteActor(t, fixtures.InitechMemberMaxEmail).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Revision: siteapi.Revision(env.WorkspaceRevision(ctx, t, int64(params.WorkspaceId))), Name: "Mine now"}, params)
+	_, err := env.SiteActor(t, fixtures.InitechMemberMaxEmail).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: "Mine now"}, params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	initech := workspaceOf(t, env.SiteActor(t, fixtures.InitechMemberMaxEmail), fixtures.InitechID)
 	assert.Equal(t, "Initech "+fixtures.InitechAdminAdaEmail, initech.Name)

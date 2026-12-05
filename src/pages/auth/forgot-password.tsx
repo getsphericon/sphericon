@@ -1,11 +1,12 @@
-import { Alert, Button, Card, Group, Stack, Text, TextInput } from '@mantine/core'
-import { useForm } from '@mantine/form'
+import { Alert, Button, Card, Group, Stack, Text } from '@mantine/core'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteAuthForgotPasswordMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { Route as loginRoute } from '../../routes/login.tsx'
@@ -14,16 +15,14 @@ export function ForgotPasswordPage() {
   const { t } = useTranslation()
   const apiErrorMessage = useApiErrorMessage()
 
-  const form = useForm({ initialValues: { email: '' } })
-
   // Succeeds (202) whether or not the address exists, or has had its mails for the
   // hour, so a single confirmation state covers all of them — no account
   // enumeration. The one failure a visitor sees is the per-IP 429.
   const mutation = useMutation(siteAuthForgotPasswordMutation())
-
-  const handleSubmit = (values: { email: string }) => {
-    mutation.mutate({ body: { email: values.email.trim() } })
-  }
+  const form = useAppForm({
+    defaultValues: { email: '' },
+    onSubmit: ({ value }) => mutation.mutate({ body: value }),
+  })
 
   if (mutation.isSuccess) {
     return (
@@ -48,7 +47,7 @@ export function ForgotPasswordPage() {
         {t(($) => $.forgotPassword.description)}
       </Text>
 
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           {mutation.isError && (
             <Alert color="red">
@@ -58,12 +57,15 @@ export function ForgotPasswordPage() {
               )}
             </Alert>
           )}
-          <TextInput
-            label={t(($) => $.forgotPassword.emailLabel)}
-            type="email"
-            required
-            {...form.getInputProps('email')}
-          />
+          <form.AppField name="email">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.forgotPassword.emailLabel)}
+                type="email"
+                required
+              />
+            )}
+          </form.AppField>
           <Group justify="space-between" align="center">
             <AnchorLink to={loginRoute.to} size="sm">
               {t(($) => $.forgotPassword.backToLogin)}
@@ -73,7 +75,7 @@ export function ForgotPasswordPage() {
             </Button>
           </Group>
         </Stack>
-      </form>
+      </SaveForm>
     </AuthLayout>
   )
 }

@@ -21,6 +21,8 @@ func TestIntegrationsDueForQuotaRefreshAreTheSESOnes(t *testing.T) {
 	ids := lo.Map(due, func(i *ent.Integration, _ int) int64 { return i.ID })
 	assert.Contains(t, ids, int64(fixtures.IntegrationAcmeSesID))
 	assert.NotContains(t, ids, int64(fixtures.IntegrationAcmeDefaultID))
+	// The Test inbox reports a quota too, but a fixed one: it is read when the Integration is saved.
+	assert.NotContains(t, ids, int64(fixtures.IntegrationGlobexInboxID))
 }
 
 // A deleted Integration is not kept working (ADR 0099): its credential sends nothing, so the

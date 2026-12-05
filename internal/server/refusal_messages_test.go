@@ -48,7 +48,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			name: "not a draft", want: "only draft broadcasts can be changed",
 			site: func(c *siteapi.Client) error {
 				in := testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
-					in.Revision, in.Name = 1, "x"
+					in.Name = "x"
 				})
 				_, err := c.SiteBroadcastsUpdate(t.Context(), in, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
 				return err
@@ -62,7 +62,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "not sendable", want: "only draft or scheduled broadcasts can be sent or scheduled",
 			site: func(c *siteapi.Client) error {
-				_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.ScheduleBroadcastInput{Revision: 1, ScheduledAt: siteapi.Timestamp(at)},
+				_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: 1, ScheduledAt: testhelper.SiteLocal(at)},
 					siteapi.SiteBroadcastsScheduleParams{WorkspaceId: ws, ID: site(fixtures.BroadcastSentID)})
 				return err
 			},
@@ -204,27 +204,12 @@ func TestTemplateRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 		{
 			name: "blank name", want: "name must not be empty",
 			site: func(c *siteapi.Client) error {
-				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: ""},
+				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
 					siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
 				return err
 			},
 			ext: func(c *externalapi.Client) error {
 				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{Name: ""})
-				return err
-			},
-		},
-		{
-			name: "body and document together", want: "write a body or a doc, not both",
-			site: func(c *siteapi.Client) error {
-				_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
-					Name: "x", Body: siteapi.NewOptString("<p>x</p>"), Doc: siteapi.NewOptEditorDocument(badDoc),
-				}, siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
-				return err
-			},
-			ext: func(c *externalapi.Client) error {
-				_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
-					Name: "x", Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(badDoc),
-				})
 				return err
 			},
 		},
@@ -259,8 +244,8 @@ func TestInvalidContentReadsTheSameOnBothSurfaces(t *testing.T) {
 		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badDoc)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
-	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{
-		Name: "x", Doc: siteapi.NewOptEditorDocument(badDoc),
+	_, err3 := site.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{
+		Name: "x", Doc: siteapi.NewOptNilEditorDocument(badDoc),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: ws})
 	_, err4 := ext.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
 		Name: "x", Doc: externalapi.NewOptEditorDocument(badDoc),

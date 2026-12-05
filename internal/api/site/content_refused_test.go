@@ -19,7 +19,7 @@ func TestSiteRefusesContentThatCannotRender(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Broken", Body: siteapi.NewOptString("<p>{% if %}</p>"),
 	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: workspaceID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)

@@ -90,7 +90,7 @@ func (h *Handlers) RulesPublish(ctx context.Context, req *externalapi.RevisionIn
 
 // RulesRevert drops the Rule's draft, which changes nothing the Rule does: automations:write.
 func (h *Handlers) RulesRevert(ctx context.Context, req *externalapi.RevisionInput, params externalapi.RulesRevertParams) (*externalapi.RuleResource, error) {
-	r, err := h.rules.Revert(ctx, auth.TokenScoped(ctx), int64(params.ID), int64(req.Revision))
+	r, err := h.rules.Revert(ctx, auth.TokenScoped(ctx), int64(params.ID), new(int64(req.Revision)))
 	if err != nil {
 		return nil, err
 	}

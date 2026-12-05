@@ -13,6 +13,7 @@ import {
 } from '../generated/staffee/msw.gen.ts'
 import type { StaffWorkspaceDetailResource } from '../generated/staffee/types.gen.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
@@ -76,33 +77,44 @@ beforeEach(() => {
 })
 
 test('lists the audit log with a staff member shown as Sphericon staff, and loads more', async () => {
+  // The answer to each cursor: the first page asks with an empty one.
+  const pages = new Map<string | null, () => Response>([
+    [
+      '',
+      () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: testId(2),
+              occurredAt: '2026-02-01T00:00:00Z',
+              actor: { kind: 'staff', name: 'Sphericon staff' },
+              action: 'workspace.suspend',
+              target: { type: 'workspace', id: testId(5), name: 'Hooli' },
+            },
+          ],
+          nextCursor: '2',
+        }),
+    ],
+    [
+      '2',
+      () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: testId(1),
+              occurredAt: '2026-01-01T00:00:00Z',
+              actor: { kind: 'user', id: testId(9), name: 'Peter' },
+              action: 'tag.create',
+              target: { type: 'tag', id: testId(12), name: 'vip' },
+            },
+          ],
+        }),
+    ],
+  ])
   worker.use(
     handleStaffWorkspacesGet({ body: HOOLI }),
     handleStaffWorkspaceAuditList(({ request }) =>
-      new URL(request.url).searchParams.get('cursor')
-        ? HttpResponse.json({
-            items: [
-              {
-                id: testId(1),
-                occurredAt: '2026-01-01T00:00:00Z',
-                actor: { kind: 'user', id: testId(9), name: 'Peter' },
-                action: 'tag.create',
-                target: { type: 'tag', id: testId(12), name: 'vip' },
-              },
-            ],
-          })
-        : HttpResponse.json({
-            items: [
-              {
-                id: testId(2),
-                occurredAt: '2026-02-01T00:00:00Z',
-                actor: { kind: 'staff', name: 'Sphericon staff' },
-                action: 'workspace.suspend',
-                target: { type: 'workspace', id: testId(5), name: 'Hooli' },
-              },
-            ],
-            nextCursor: '2',
-          }),
+      answerOf(pages, new URL(request.url).searchParams.get('cursor'))(),
     ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
@@ -386,7 +398,8 @@ test('suspending needs a reason, and sends it only after the confirm button', as
   await dialog.getByRole('textbox', { name: /Reason/ }).fill('  abuse report ')
   await dialog.getByRole('button', { name: 'Suspend sending' }).click()
 
-  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: 'abuse report' } }])
+  // The reason goes as it was typed: the server trims it.
+  await expect.poll(() => suspended).toEqual([{ id: '5', body: { reason: '  abuse report ' } }])
 })
 
 test('lifting a suspension asks for confirmation first', async () => {

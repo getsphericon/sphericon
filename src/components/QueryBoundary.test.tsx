@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { expect, test } from 'vitest'
 
@@ -25,7 +25,7 @@ function failingOnce() {
 }
 
 function Loaded({ load }: { load: () => Promise<string> }) {
-  const { data } = useSuspenseQuery({ queryKey: ['boundary-test'], queryFn: load })
+  const { data } = useSuspenseQuery(queryOptions({ queryKey: ['boundary-test'], queryFn: load }))
   return <p>{data}</p>
 }
 
@@ -53,7 +53,7 @@ test('a failed load shows the alert, and the retry fetches it again', async () =
   const source = failingOnce()
   const screen = await renderWithProviders(<Toggled load={source.load} />)
 
-  await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Try again' }).click()
 
   await expect.element(screen.getByText('loaded')).toBeInTheDocument()
@@ -64,7 +64,7 @@ test('a failed load shows the alert, and the retry fetches it again', async () =
 test('a failure still cached is fetched again when the boundary is shown again', async () => {
   const source = failingOnce()
   const screen = await renderWithProviders(<Toggled load={source.load} />)
-  await expect.element(screen.getByText('Failed to load').first()).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
 
   await screen.getByRole('button', { name: 'Toggle' }).click()
   await screen.getByRole('button', { name: 'Toggle' }).click()

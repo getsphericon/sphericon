@@ -15,6 +15,7 @@ const (
 	contactCity        = "ContactCity"
 	city               = "city"
 	contactOwner       = "Contact"
+	brandKitOwner      = "BrandKit"
 	limit              = "limit"
 	telemetryReport    = "TelemetryReport"
 	httpcallOwner      = "internal/infra/httpcall"
@@ -24,6 +25,7 @@ const (
 	workspaceOwner     = "Workspace"
 	contactImportOwner = "ContactImport"
 	emailAddress       = "EmailAddress"
+	email              = "email"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -43,8 +45,9 @@ var Bounds = []Bound{
 		Spec: site, Schema: emailAddress, Owners: []string{"internal/kernel/validation"},
 	},
 	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
-	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: "email"},
-	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: "email"},
+	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: email},
+	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: email},
+	{Name: emailAddress, Spec: site, Schema: "SiteCreateInvitationInput", Property: email},
 	{
 		Name: "HoldReasonCode", Doc: "is the machine code of a Hold's reason.",
 		Spec: service, Schema: "HoldInput", Property: "reasonCode", Owners: []string{"Hold"},
@@ -83,8 +86,10 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "HTTPCallHeaders", Doc: "are the headers of an http Action or step.",
-		Spec: site, Schema: "RuleActionInput", Property: "headers", Owners: []string{httpcallOwner},
+		Spec: site, Schema: "SiteRuleActionInput", Property: "headers", Owners: []string{httpcallOwner},
 	},
+	{Name: "HTTPCallHeaders", Spec: site, Schema: "SiteRuleActionEdit", Property: "headers"},
+	{Name: "HTTPCallHeaders", Spec: external, Schema: "RuleActionInput", Property: "headers"},
 	{Name: "HTTPCallHeaders", Spec: site, Schema: "HttpStepInput", Property: "headers"},
 	{
 		Name: contactCity, Doc: "is a Contact's city.",
@@ -116,20 +121,12 @@ var Bounds = []Bound{
 		Spec: site, Schema: "FrequencyCapPeriodMinutes", Owners: []string{"FrequencyCap"},
 	},
 	{
-		Name: "MinuteOfDay", Doc: "is a minute of the day a Sending window opens or closes at.",
-		Spec: site, Schema: "MinuteOfDay", Owners: []string{"SendingWindow"},
-	},
-	{
 		Name: "FrequencyCaps", Doc: "is how many Frequency caps a Workspace has.",
 		Spec: site, Schema: "SiteReplaceSendingRulesInput", Property: "frequencyCaps", Owners: []string{"FrequencyCap"},
 	},
 	{
 		Name: "SendingWindows", Doc: "is how many Sending windows a Workspace has.",
 		Spec: site, Schema: "SiteReplaceSendingRulesInput", Property: "sendingWindows", Owners: []string{"SendingWindow"},
-	},
-	{
-		Name: "SendingWindowHours", Doc: "is how many days of the week a Sending window lists its hours for.",
-		Spec: site, Schema: "SendingWindowInput", Property: "hours", Owners: []string{"SendingWindow"},
 	},
 	{
 		Name: "ImageURL", Doc: "is the https URL of an image, a Contact's avatar.",
@@ -141,20 +138,28 @@ var Bounds = []Bound{
 	},
 	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},
 	{
+		Name: "HexColor", Doc: "is a color written #rrggbb, a Brand kit's.",
+		Spec: site, Schema: "HexColor", Owners: []string{brandKitOwner},
+	},
+	{
+		Name: "FontFamily", Doc: "is a CSS font-family list of web-safe families, a Brand kit's.",
+		Spec: site, Schema: "FontFamily", Owners: []string{brandKitOwner},
+	},
+	{
 		Name: "BrandKitLogoURL", Doc: "is the URL of a Brand kit's logo.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "logoUrl", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "logoUrl", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "BrandKitWebsiteURL", Doc: "is the URL of a Brand kit's website.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "websiteUrl", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "websiteUrl", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "BrandKitButtonRadius", Doc: "is the corner radius of a Brand kit's buttons, in pixels.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "buttonRadius", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "BrandKitFooterText", Doc: "is the footer text of a Brand kit.",
-		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "footerText", Owners: []string{"BrandKit"},
+		Spec: site, Schema: "SiteSaveBrandKitInput", Property: "footerText", Owners: []string{brandKitOwner},
 	},
 	{
 		Name: "SignupSurveyOther", Doc: "is the text of a Sign-up survey answer's `other` choice.",
@@ -325,9 +330,11 @@ var Bounds = []Bound{
 	{Name: consentDest, Spec: external, Schema: "CreateUnsubscribeInput", Property: destination},
 	{
 		Name: "RuleTriggerEvents", Doc: "are the Event actions that fire a Rule.",
-		Spec: site, Schema: "CreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
+		Spec: site, Schema: "SiteCreateRuleInput", Property: "triggerEvents", Owners: []string{"Rule"},
 	},
-	{Name: "RuleTriggerEvents", Spec: site, Schema: "UpdateRuleInput", Property: "triggerEvents"},
+	{Name: "RuleTriggerEvents", Spec: external, Schema: "CreateRuleInput", Property: "triggerEvents"},
+	{Name: "RuleTriggerEvents", Spec: external, Schema: "UpdateRuleInput", Property: "triggerEvents"},
+	{Name: "RuleTriggerEvents", Spec: site, Schema: "SiteUpdateRuleInput", Property: "triggerEvents"},
 	{
 		Name: "EntryCooldown", Doc: "is the least time in seconds from the beginning of a Contact's previous Enrollment in an Automation to the next (ADR 0127).",
 		Spec: site, Schema: "EntryCooldown", Owners: []string{automationVersion},
@@ -347,7 +354,11 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "LocalTime", Doc: "is a local time of day, HH:MM in whole minutes (ADR 0126).",
-		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar"},
+		Spec: site, Schema: "LocalTime", Owners: []string{"internal/kernel/localcalendar", "SendingWindow"},
+	},
+	{
+		Name: "LocalDateTime", Doc: "is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).",
+		Spec: site, Schema: "LocalDateTime", Owners: []string{"internal/kernel/localcalendar"},
 	},
 	{
 		Name: "SplitPaths", Doc: "are the paths of a Split (ADR 0124).",
@@ -408,8 +419,12 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
 	{Spec: site, Operation: "SiteAudit_list", Parameter: limit, Doc: "is the size of a page of the Audit log a read returns."},
 	{Spec: site, Operation: "SiteSegmentContacts_list", Parameter: limit, Doc: "is the size of a page of a Segment's Contacts a read returns."},
-	{Spec: site, Operation: "SiteContacts_lookup", Parameter: "email", Doc: "is the address a read looks a Contact up by."},
-	{Spec: site, Operation: "SiteContacts_erase", Parameter: "email", Doc: "is the address an erasure finds its Contact by; it writes no address."},
+	{
+		Spec: site, Schema: "PersonalTokenLifetimeDays",
+		Doc: "is how many days a Personal token lasts, a number the module turns into its expiry and never stores.",
+	},
+	{Spec: site, Operation: "SiteContacts_lookup", Parameter: email, Doc: "is the address a read looks a Contact up by."},
+	{Spec: site, Operation: "SiteContacts_erase", Parameter: email, Doc: "is the address an erasure finds its Contact by; it writes no address."},
 	{Spec: service, Parameter: "UsagePeriodQuery", Doc: "is the period a read of the usage covers."},
 	{Spec: service, Operation: "ServiceTrackingHostFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},
 	{Spec: service, Operation: "ServiceUserFeed_list", Parameter: limit, Doc: "is the size of a page of a /changes read."},

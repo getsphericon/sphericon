@@ -5231,10 +5231,10 @@ func (s *Server) handleSiteAuthSigninPendingDeclineRequest(args [0]string, argsE
 // Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
 // email, its Linked identity, its first Workspace (and the Membership of the Invitation the flow began
 // from) and the Consent records (source `provider_screen`) in one transaction, and starts the session.
-// A required acceptance not ticked answers 422 under `signupItems.<key>` and keeps the pending
-// sign-up; an item not in effect or a stale version answers 422 under `signupItems`. An expired,
-// completed, declined or forged token answers 400, and so does one whose address or provider account
-// was taken meanwhile.
+// A required acceptance not ticked answers 422 under the box of its answer (`signupItems[0].accepted`)
+// and keeps the pending sign-up; an item not in effect or a stale version answers 422 under
+// `signupItems`. An expired, completed, declined or forged token answers 400, and so does one whose
+// address or provider account was taken meanwhile.
 //
 // POST /auth/signin-pending
 func (s *Server) handleSiteAuthSigninPendingSubmitRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7565,9 +7565,9 @@ func (s *Server) handleSiteAutomationsListRequest(args [1]string, argsEscaped bo
 // handleSiteAutomationsPublishRequest handles SiteAutomations_publish operation.
 //
 // Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
-// draft, the live version is resumed. 422 with neither. 409 when any send step of the version going
-// live sends through an integration that cannot send (disabled, archived, of another channel, or no
-// default for the step's channel): a draft may name such an integration, only publishing it is
+// draft, the live version is resumed. 409 with neither, and 409 when any send step of the version
+// going live sends through an integration that cannot send (disabled, archived, of another channel, or
+// no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (ADR 0156).
 //
@@ -7794,8 +7794,8 @@ func (s *Server) handleSiteAutomationsPublishRequest(args [2]string, argsEscaped
 
 // handleSiteAutomationsRevertRequest handles SiteAutomations_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live,
-// 409 when the automation is archived.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live,
+// or when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
 func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7972,7 +7972,7 @@ func (s *Server) handleSiteAutomationsRevertRequest(args [2]string, argsEscaped 
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = *SiteRevertAutomationInput
 			Params   = SiteAutomationsRevertParams
 			Response = *SiteAutomationResource
 		)
@@ -8841,7 +8841,7 @@ func (s *Server) handleSiteAutomationsUpdateRequest(args [2]string, argsEscaped 
 		}
 
 		type (
-			Request  = *UpdateAutomationInput
+			Request  = *SiteUpdateAutomationInput
 			Params   = SiteAutomationsUpdateParams
 			Response = *SiteAutomationResource
 		)
@@ -11257,13 +11257,14 @@ func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped b
 
 // handleSiteBroadcastsScheduleRequest handles SiteBroadcasts_schedule operation.
 //
-// Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it
-// would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are
-// resolved at send time from that copy, so a later edit of the segment changes nothing for it, and
-// rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through
-// cannot send (disabled or archived, or no default): a draft may name such an integration, only
-// scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the
-// Workspace has no postal address (postal_address_required, ADR 0156).
+// Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone
+// (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149).
+// A draft copies its segment's condition: recipients are resolved at send time from that copy, so a
+// later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is
+// refused. 409 when the integration it sends through cannot send (disabled or archived, or no
+// default): a draft may name such an integration, only scheduling it is refused. An archived broadcast
+// is a 409 too, and so is an email broadcast while the Workspace has no postal address
+// (postal_address_required, ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
 func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -11440,7 +11441,7 @@ func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped
 		}
 
 		type (
-			Request  = *ScheduleBroadcastInput
+			Request  = *SiteScheduleBroadcastInput
 			Params   = SiteBroadcastsScheduleParams
 			Response = *SiteBroadcastResource
 		)
@@ -15335,12 +15336,12 @@ func (s *Server) handleSiteContactImportsReportLinkRequest(args [2]string, argsE
 // handleSiteContactImportsRunRequest handles SiteContactImports_run operation.
 //
 // Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member, and
-// starts nothing (its Events are history). A date column without a format is refused (422), and a
-// refusal column recording a Suppression without `suppressions:manage` (403). The new Custom fields
-// its mapping names are created first, which needs `custom_fields:manage` again (403); a key the
-// Workspace has taken since the mapping was saved is refused (409); so is a run while another import
-// of the Workspace runs (409): one runs at a time. A run resumes from its last batch after a restart,
-// and ends `failed` when its job's tries are spent.
+// starts nothing (its Events are history). An import with no mapping saved is refused (409), and so is
+// one that started: an import runs once. A mapping whose refusal column records a Suppression needs
+// `suppressions:manage` (403). The new Custom fields its mapping names are created first, which needs
+// `custom_fields:manage` again (403); a key the Workspace has taken since the mapping was saved is
+// refused (409); so is a run while another import of the Workspace runs (409): one runs at a time. A
+// run resumes from its last batch after a restart, and ends `failed` when its job's tries are spent.
 //
 // POST /workspaces/{workspaceId}/contact-imports/{importId}/run
 func (s *Server) handleSiteContactImportsRunRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -18324,7 +18325,7 @@ func (s *Server) handleSiteCustomFieldsUpdateRequest(args [2]string, argsEscaped
 		}
 
 		type (
-			Request  = *UpdateCustomFieldInput
+			Request  = *SiteUpdateCustomFieldInput
 			Params   = SiteCustomFieldsUpdateParams
 			Response = *SiteCustomFieldResource
 		)
@@ -22972,7 +22973,7 @@ func (s *Server) handleSiteIntegrationsUpdateRequest(args [2]string, argsEscaped
 		}
 
 		type (
-			Request  = *UpdateIntegrationInput
+			Request  = *SiteUpdateIntegrationInput
 			Params   = SiteIntegrationsUpdateParams
 			Response = *SiteIntegrationResource
 		)
@@ -25450,9 +25451,10 @@ func (s *Server) handleSiteMembershipsListRequest(args [1]string, argsEscaped bo
 // Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same
 // right in every other Workspace of the member: clears an active or pending factor, its Recovery codes
 // and Passkeys, ends every session of theirs, records the reset in each of their Workspaces and mails
-// them. The acting session is untouched. 422 when the member has neither an active or pending Second
-// factor nor a Passkey, is the caller (who disables their own with a password and a code), or belongs
-// to another Workspace where the caller may not reset it (the refusal names no Workspace).
+// them. The acting session is untouched. 409 when the member has neither an active or pending Second
+// factor nor a Passkey; 422 when the member is the caller (who disables their own with a password and
+// a code), or belongs to another Workspace where the caller may not reset it (the refusal names no
+// Workspace).
 //
 // POST /workspaces/{workspaceId}/memberships/{id}/reset-second-factor
 func (s *Server) handleSiteMembershipsResetSecondFactorRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -31357,7 +31359,7 @@ func (s *Server) handleSiteRulesCreateRequest(args [1]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *CreateRuleInput
+			Request  = *SiteCreateRuleInput
 			Params   = SiteRulesCreateParams
 			Response = *SiteRuleResource
 		)
@@ -32476,7 +32478,7 @@ func (s *Server) handleSiteRulesListRequest(args [1]string, argsEscaped bool, w 
 // handleSiteRulesPublishRequest handles SiteRules_publish operation.
 //
 // Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an
-// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with
+// inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with
 // neither draft nor live version.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/publish
@@ -32702,7 +32704,7 @@ func (s *Server) handleSiteRulesPublishRequest(args [2]string, argsEscaped bool,
 
 // handleSiteRulesRevertRequest handles SiteRules_revert operation.
 //
-// Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.
+// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
 func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -32879,7 +32881,7 @@ func (s *Server) handleSiteRulesRevertRequest(args [2]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = *SiteRevertRuleInput
 			Params   = SiteRulesRevertParams
 			Response = *SiteRuleResource
 		)
@@ -33315,7 +33317,7 @@ func (s *Server) handleSiteRulesUpdateRequest(args [2]string, argsEscaped bool, 
 		}
 
 		type (
-			Request  = *UpdateRuleInput
+			Request  = *SiteUpdateRuleInput
 			Params   = SiteRulesUpdateParams
 			Response = *SiteRuleResource
 		)
@@ -36214,7 +36216,7 @@ func (s *Server) handleSiteSegmentsUpdateRequest(args [2]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *UpdateSegmentInput
+			Request  = *SiteUpdateSegmentInput
 			Params   = SiteSegmentsUpdateParams
 			Response = *SiteSegmentResource
 		)
@@ -37535,9 +37537,8 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 // survey: it was answered already, or the User was never asked (the Instance has it off, or the User
-// joined by an Invitation). 422 for a missing required answer, a value outside the lists, an
-// `…Other` text over its length or without its `other` choice. Nothing is stored for a refused
-// request.
+// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
+// `…Other` text over its length. Nothing is stored for a refused request.
 //
 // POST /me/signup-survey
 func (s *Server) handleSiteSignupSurveySubmitRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -40950,7 +40951,7 @@ func (s *Server) handleSiteTemplatesCreateRequest(args [1]string, argsEscaped bo
 		}
 
 		type (
-			Request  = *CreateTemplateInput
+			Request  = *SiteCreateTemplateInput
 			Params   = SiteTemplatesCreateParams
 			Response = *SiteEmailTemplateResource
 		)
@@ -41810,7 +41811,7 @@ func (s *Server) handleSiteTemplatesUpdateRequest(args [2]string, argsEscaped bo
 		}
 
 		type (
-			Request  = *UpdateTemplateInput
+			Request  = *SiteUpdateTemplateInput
 			Params   = SiteTemplatesUpdateParams
 			Response = *SiteEmailTemplateResource
 		)
@@ -46472,7 +46473,7 @@ func (s *Server) handleSiteWebhooksUpdateRequest(args [2]string, argsEscaped boo
 		}
 
 		type (
-			Request  = *UpdateWebhookInput
+			Request  = *SiteUpdateWebhookInput
 			Params   = SiteWebhooksUpdateParams
 			Response = *SiteWebhookEndpointResource
 		)
@@ -49187,10 +49188,10 @@ func (s *Server) handleSiteWorkspacesListDeletedRequest(args [0]string, argsEsca
 //
 // Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
 // Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a window
-// that never opens in a week, a window on a Channel that has none, a country on a Channel other than a
-// phone's, a cap with a maximum and no period or the reverse, or two caps or windows for one Channel
-// and country. A change is recorded as an Audit entry; a replacement that changes nothing records
-// none.
+// that never opens in a week or closes on a day no later than it opens, a window on a Channel that has
+// none, a country on a Channel other than a phone's, a cap with a maximum and no period or the
+// reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry;
+// a replacement that changes nothing records none.
 //
 // PUT /workspaces/{workspaceId}/sending-rules
 func (s *Server) handleSiteWorkspacesReplaceSendingRulesRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -49586,7 +49587,7 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = *SiteRequireSecondFactorInput
 			Params   = SiteWorkspacesRequireSecondFactorParams
 			Response = *SiteWorkspaceResource
 		)

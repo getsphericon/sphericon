@@ -29,7 +29,8 @@ const quotaTimeout = 15 * time.Second
 // DueForQuotaRefresh returns up to limit Integrations whose provider quota is due a read, each
 // with only its id and its Workspace (the lookup job names both), least-recently-checked first
 // with NULLS FIRST, so a never-checked Integration is reached before already-checked ones. Only
-// SES reports a quota; SMTP has none. A deleted Integration is not kept working (ADR 0099): nobody
+// SES's quota changes over time; the Test inbox's ceiling is fixed and read when it is saved
+// (discoverQuota), and SMTP has none. A deleted Integration is not kept working (ADR 0099): nobody
 // sends with its credential. The read crosses Workspaces, so it takes the job's raw client.
 func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Client, limit int) ([]*ent.Integration, error) {
 	// The moment of the last check is the Integration's provider state (ADR 0168): the read orders

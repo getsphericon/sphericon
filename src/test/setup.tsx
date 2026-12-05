@@ -18,6 +18,7 @@ import { client } from '../generated/site/client.gen.ts'
 import { client as staffClient } from '../generated/staff/client.gen.ts'
 import { client as staffeeClient } from '../generated/staffee/client.gen.ts'
 import { createAppRouter } from '../router.ts'
+import { takeUnplanned } from './answers.ts'
 import { settled } from './queryClients.ts'
 import { worker } from './worker.ts'
 
@@ -98,9 +99,11 @@ afterEach(async () => {
   await fetch(FLUSH_PATH)
   await Promise.all(recording.splice(0))
   worker.resetHandlers()
-  const messages = unhandled.splice(0)
+  const messages = unhandled.splice(0).map((message) => `unmocked request:\n${message}`)
+  // A request a fake planned no answer for (src/test/answers.ts) fails the test the same way.
+  messages.push(...takeUnplanned().map((message) => `unplanned request: ${message}`))
   if (messages.length > 0) {
-    throw new Error(`unmocked request:\n${messages.join('\n')}`)
+    throw new Error(messages.join('\n'))
   }
 })
 

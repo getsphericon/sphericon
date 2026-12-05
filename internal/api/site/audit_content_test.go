@@ -23,12 +23,12 @@ func TestSiteContentChangesAreAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteTemplatesCreate(ctx,
-		&siteapi.CreateTemplateInput{Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
+		&siteapi.SiteCreateTemplateInput{Name: "Audited template", Subject: siteapi.NewOptString("Hi")},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	tmplID := created.ID
 
-	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: created.Revision, Subject: siteapi.NewOptString("Hello")},
+	_, err = c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Subject: siteapi.NewOptString("Hello")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})
 	require.NoError(t, err)
 	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: fixtures.AcmeID, ID: tmplID})

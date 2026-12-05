@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Group, Stack, TextInput } from '@mantine/core'
+import { ActionIcon, Button, Fieldset, Group, Stack, TextInput } from '@mantine/core'
 import type { GetInputPropsReturnType } from '@mantine/form'
 import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
@@ -33,27 +33,37 @@ export function HttpHeaderRows({ headers, saved, onChange, inputProps }: HttpHea
   return (
     <Stack gap="xs">
       {headers.map((header, index) => (
-        <Group key={index} align="flex-end" wrap="nowrap">
-          <TextInput
-            label={t(($) => $.httpHeaders.nameLabel)}
-            {...inputProps(`${index}.name`)}
-            value={header.name}
-          />
-          <PasswordField
-            label={t(($) => $.httpHeaders.valueLabel)}
-            description={saved && !header.value ? t(($) => $.httpHeaders.keepHint) : undefined}
-            {...inputProps(`${index}.value`)}
-            value={header.value ?? ''}
-          />
-          <ActionIcon
-            variant="subtle"
-            color="red"
-            aria-label={t(($) => $.httpHeaders.remove)}
-            onClick={() => onChange(headers.filter((_, at) => at !== index))}
-          >
-            <IconTrash size={16} />
-          </ActionIcon>
-        </Group>
+        // A row is a fieldset named by its place, so its fields and its Remove are told apart
+        // from the other rows'.
+        <Fieldset
+          // oxlint-disable-next-line react/no-array-index-key -- a row holds only controlled fields, and the contract's headers carry no id
+          key={index}
+          variant="unstyled"
+          m={0}
+          aria-label={t(($) => $.httpHeaders.rowNumbered, { number: index + 1 })}
+        >
+          <Group align="flex-end" wrap="nowrap">
+            <TextInput
+              label={t(($) => $.httpHeaders.nameLabel)}
+              {...inputProps(`${index}.name`)}
+              value={header.name}
+            />
+            <PasswordField
+              label={t(($) => $.httpHeaders.valueLabel)}
+              description={saved && !header.value ? t(($) => $.httpHeaders.keepHint) : undefined}
+              {...inputProps(`${index}.value`)}
+              value={header.value ?? ''}
+            />
+            <ActionIcon
+              variant="subtle"
+              color="red"
+              aria-label={t(($) => $.httpHeaders.remove)}
+              onClick={() => onChange(headers.filter((_, at) => at !== index))}
+            >
+              <IconTrash size={16} />
+            </ActionIcon>
+          </Group>
+        </Fieldset>
       ))}
       {headers.length < HTTP_HEADERS_LIMIT ? (
         <Group>

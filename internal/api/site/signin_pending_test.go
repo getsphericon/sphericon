@@ -145,7 +145,7 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 	b := env.NewRedirectBrowser(t)
 	token := pendingToken(t, signInWith(t, fake, b, newcomer, ""))
 
-	refused := submitPending(t, b, token, newsUnticked)
+	refused := submitPending(t, b, token, newsUnticked, termsUnticked)
 
 	require.Equal(t, http.StatusUnprocessableEntity, refused.StatusCode, refused.Body)
 	var problem struct {
@@ -153,7 +153,7 @@ func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testin
 	}
 	require.NoError(t, json.Unmarshal([]byte(refused.Body), &problem))
 	assert.Equal(t, map[string][]string{
-		"signupItems." + fixtures.ServiceTermsKey: {"accept the Terms of service to sign up"},
+		"signupItems[1].accepted": {"accept the Terms of service to sign up"},
 	}, problem.Errors)
 	exists := userExists(t, env, newcomer.Email)
 	assert.False(t, exists)

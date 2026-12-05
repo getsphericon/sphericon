@@ -95,6 +95,19 @@ func TestExternalTemplateBodyOnlyWriteStoresNoDocument(t *testing.T) {
 	assert.Equal(t, "<p>Plain</p>", row.Body)
 }
 
+// /api writes a body or a document, not both: the console's body beside its document is a /site
+// rule (ADR 0206).
+func TestExternalTemplatesRefuseABodyAndADocumentTogether(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
+
+	_, err := c.TemplatesCreate(t.Context(), &externalapi.CreateTemplateInput{
+		Name: "Both", Body: externalapi.NewOptString("<p>x</p>"),
+		Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x")),
+	})
+	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+}
+
 func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)

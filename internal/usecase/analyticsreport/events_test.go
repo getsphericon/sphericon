@@ -2,7 +2,6 @@ package analyticsreport_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -16,7 +15,7 @@ import (
 
 func eventActions(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) []analyticsreport.EventAction {
 	t.Helper()
-	rows, err := newReport(env, time.Now).Events(t.Context(), env.DB.Scoped(ws), w)
+	rows, err := newReport(env, env.FixturesNow).Events(t.Context(), env.DB.Scoped(ws), w)
 	require.NoError(t, err)
 	return rows
 }
@@ -47,7 +46,7 @@ func TestEventsReportLastOccurrenceIsTheNewestOccurredAt(t *testing.T) {
 	env := testhelper.Setup(t)
 	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window7Days)
 
-	newest := env.DB.Event.GetX(t.Context(), 5602)
+	newest := env.DB.Event.GetX(t.Context(), fixtures.EventAcmeReportViewNewestID)
 	view := actionRow(t, rows, "report_view")
 	assert.True(t, newest.OccurredAt.Equal(view.LastAt), "last %s, newest %s", view.LastAt, newest.OccurredAt)
 }
@@ -82,6 +81,10 @@ func TestEventsReportIsOrderedByCountThenAction(t *testing.T) {
 
 	counts := lo.Map(rows, func(r analyticsreport.EventAction, _ int) int { return r.Count })
 	assert.IsNonIncreasing(t, counts)
+	// Four human clicks (events.yml, "Clicks by link") and four report views ("Events report")
+	// tie, so the action orders them.
+	tied := actionNames(lo.Filter(rows, func(r analyticsreport.EventAction, _ int) bool { return r.Count == 4 }))
+	assert.Equal(t, []string{systemevent.EmailClicked, fixtures.EventAcmeReportViewNewestAction}, tied)
 }
 
 func TestEventsReportStaysInItsWorkspace(t *testing.T) {

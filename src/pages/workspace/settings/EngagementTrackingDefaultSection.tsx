@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { siteWorkspacesSetEngagementTrackingDefaultMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useWorkspaceSettingMutation } from '../../../hooks/useWorkspaceSettingMutation.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
 
 // EngagementTrackingDefaultSection holds the Workspace's Engagement tracking default (ADR 0120):
@@ -17,11 +17,10 @@ export function EngagementTrackingDefaultSection({
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const mutation = useWorkspaceSettingMutation({
+  const mutation = useResourceMutation({
     mutation: siteWorkspacesSetEngagementTrackingDefaultMutation(),
     successMessage: t(($) => $.settings.engagementTrackingDefault.saved),
     errorTitle: t(($) => $.settings.engagementTrackingDefault.errorTitle),
-    forbiddenMessage: t(($) => $.settings.engagementTrackingDefault.forbidden),
   })
   const tracks = workspace.engagementTrackingDefault === 'track'
   const change = () =>

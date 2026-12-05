@@ -112,7 +112,7 @@ func TestExternalOpenMapsTakeAnyKey(t *testing.T) {
 }
 
 // A failure inside an array names the item it is in: the index of the item the decoder failed at,
-// counted from 0, as a segment of the path (`condition.entries.1.combinator`). The item is the one
+// counted from 0, as a segment of the path (`condition.entries[1].combinator`). The item is the one
 // that fails, not the first that holds the key: a group's `combinator` is declared, the same key
 // on a leaf is not.
 func TestExternalSegmentNamesTheItemOfAnArrayItFailsAt(t *testing.T) {
@@ -132,24 +132,24 @@ func TestExternalSegmentNamesTheItemOfAnArrayItFailsAt(t *testing.T) {
 		{
 			"a key another variant declares",
 			group(group(leaf(nil)), leaf(map[string]any{"combinator": "or"})),
-			"condition.entries.1.combinator",
+			"condition.entries[1].combinator",
 		},
 		{
 			"a value of the wrong type",
 			group(leaf(nil), leaf(nil), leaf(map[string]any{"name": 3})),
-			"condition.entries.2.name",
+			"condition.entries[2].name",
 		},
 		{
 			"in a nested array",
 			group(group(leaf(nil)), group(leaf(nil), leaf(map[string]any{"bogus": true}))),
-			"condition.entries.1.entries.1.bogus",
+			"condition.entries[1].entries[1].bogus",
 		},
 		{
 			"inside a leaf's test",
 			group(leaf(nil), map[string]any{"kind": "customField", "key": "plan", "test": map[string]any{
 				"kind": "text", "operator": "eq", "value": "pro", "bogus": true,
 			}}),
-			"condition.entries.1.test.bogus",
+			"condition.entries[1].test.bogus",
 		},
 	}
 	for _, tc := range cases {

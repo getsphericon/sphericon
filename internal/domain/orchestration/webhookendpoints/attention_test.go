@@ -33,7 +33,7 @@ func TestAttentionRequiresAnEnabledExplicitSubscription(t *testing.T) {
 		{[]string{"contact.created"}, true, false},
 	} {
 		updated, err := r.mod.Update(ctx, r.scope(), e.ID, webhookendpoints.UpdateInput{
-			Revision: e.Revision, Enabled: patch.Set(step.enabled), EventTypes: patch.Set(step.filter),
+			Revision: new(e.Revision), Enabled: patch.Set(step.enabled), EventTypes: patch.Set(step.filter),
 		})
 		require.NoError(t, err)
 		e = updated.WebhookEndpoint
@@ -48,12 +48,12 @@ func (r *recording) startAttention() {
 	r.t.Helper()
 	e := r.endpoint()
 	_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
-		Revision: e.Revision, EventTypes: patch.Set([]string{}),
+		Revision: new(e.Revision), EventTypes: patch.Set([]string{}),
 	})
 	require.NoError(r.t, err)
 	e = r.endpoint()
 	_, err = r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
-		Revision: e.Revision, EventTypes: patch.Set([]string{"needs_attention.resolved"}),
+		Revision: new(e.Revision), EventTypes: patch.Set([]string{"needs_attention.resolved"}),
 	})
 	require.NoError(r.t, err)
 	r.observeAttention(webhookendpoints.BlockedItem{
@@ -66,7 +66,7 @@ func (r *recording) subscribeToAttention() {
 	ctx := r.t.Context()
 	id := int64(fixtures.WebhookCodebasicsFailingID)
 	_, err := r.mod.Update(ctx, r.scope(), id, webhookendpoints.UpdateInput{
-		Revision: testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id), EventTypes: patch.Set([]string{events.NameAttentionResolved}),
+		Revision: new(testhelper.WebhookRevisionIn(ctx, r.t, r.scope(), id)), EventTypes: patch.Set([]string{events.NameAttentionResolved}),
 	})
 	require.NoError(r.t, err)
 }
@@ -89,14 +89,14 @@ func TestAttentionObservationAfterLosingAnEndpoint(t *testing.T) {
 		{"filter replaced", func(r *recording) error {
 			e := r.endpoint()
 			_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
-				Revision: e.Revision, EventTypes: patch.Set([]string{"contact.created"}),
+				Revision: new(e.Revision), EventTypes: patch.Set([]string{"contact.created"}),
 			})
 			return err
 		}},
 		{"disabled by owner", func(r *recording) error {
 			e := r.endpoint()
 			_, err := r.mod.Update(r.t.Context(), r.scope(), e.ID, webhookendpoints.UpdateInput{
-				Revision: e.Revision, Enabled: patch.Set(false),
+				Revision: new(e.Revision), Enabled: patch.Set(false),
 			})
 			return err
 		}},
@@ -140,7 +140,7 @@ func TestSuccessfulDeliveryCanFinishDuringAttentionObservation(t *testing.T) {
 	e, err := mod.Get(t.Context(), s, fixtures.WebhookCodebasicsID)
 	require.NoError(t, err)
 	e, err = mod.Update(t.Context(), s, e.WebhookEndpoint.ID, webhookendpoints.UpdateInput{
-		Revision: e.WebhookEndpoint.Revision, EventTypes: patch.Set([]string{"needs_attention.opened"}),
+		Revision: new(e.WebhookEndpoint.Revision), EventTypes: patch.Set([]string{"needs_attention.opened"}),
 	})
 	require.NoError(t, err)
 	err = env.RunBesideKey(t, postgres.WorkspaceKey("workspace", fixtures.AcmeID), func() error {

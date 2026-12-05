@@ -63,7 +63,7 @@ func TestMCPRefusesAConditionLeafByItsPath(t *testing.T) {
 	res := call(t, s, "segments_create", map[string]any{"name": "Misplaced", "condition": condition})
 
 	assert.True(t, res.IsError)
-	assert.Contains(t, res.Text, "condition.entries.1.entries.0.test.operator")
+	assert.Contains(t, res.Text, "condition.entries[1].entries[0].test.operator")
 }
 
 // refOf is the ref a property's schema names: its own, or the one of its allOf, which a property
@@ -156,7 +156,7 @@ func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
 	readBack := strings.TrimSuffix(trigger, "}") + `,"entryPolicy":"once","cooldown":3600}`
 	assert.JSONEq(t, readBack, string(made.Draft.Trigger))
 	assert.True(t, refused.IsError)
-	assert.Contains(t, refused.Text, "trigger.filter.entries.0")
+	assert.Contains(t, refused.Text, "trigger.filter.entries[0]")
 }
 
 // An agent writes exit and goal events as Event matchers and reads them back as it wrote them; a
@@ -191,5 +191,5 @@ func TestMCPWritesExitAndGoalEventsAsEventMatchers(t *testing.T) {
 	assert.JSONEq(t, exits, string(made.Draft.ExitEvents))
 	assert.JSONEq(t, goal, string(made.Draft.GoalEvent))
 	assert.True(t, refused.IsError)
-	assert.Contains(t, refused.Text, "goalEvent.filter.entries.0")
+	assert.Contains(t, refused.Text, "goalEvent.filter.entries[0]")
 }

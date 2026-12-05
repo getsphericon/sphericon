@@ -81,7 +81,7 @@ model SiteContactResource {
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them */
   customFields: JsonObject | null;
 
-  /** The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
 
   /** Creation timestamp */
@@ -104,12 +104,10 @@ model SiteCreateContactInput {
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
- * them.
+ * them. The read's other members are taken and ignored (ADR 0206).
  */
+@takesTheRead(SiteContactResource)
 model SiteUpdateContactInput {
-  /** The contact's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
   ...SiteContactFieldsAsIs;
 }
 

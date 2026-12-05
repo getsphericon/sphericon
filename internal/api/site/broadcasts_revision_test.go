@@ -42,39 +42,39 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 	assert.Equal(t, int64(fixtures.SegmentProPlanID), *stored.SegmentID)
 }
 
-// Two Saves of a draft made on one revision: the second is a 409 revision_changed and the draft is
-// the first Save's. A Schedule on the revision before the first Save is refused the same way.
-func TestSiteBroadcastWritesOnAStaleRevisionAreRefused(t *testing.T) {
+// Two Saves of a draft made on one read: the revision a Save carries is not compared, so the second
+// is written over the first (ADR 0205). Schedule names the revision it was made on and is compared
+// (ADR 0119): one on the revision before the Saves is a 409 revision_changed.
+func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	update := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
 	read := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))
+	first := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "First"
+	})
+	second := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+		in.Name = "Second"
+	})
 
-	named := func(name siteapi.Name) *siteapi.SiteUpdateBroadcastInput {
-		return testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
-			in.Revision, in.Name = read, name
-		})
-	}
-	first, err := c.SiteBroadcastsUpdate(ctx, named("First"), update)
-	require.NoError(t, err)
-	_, err = c.SiteBroadcastsUpdate(ctx, named("Second"), update)
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
-
-	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.ScheduleBroadcastInput{Revision: read, ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))},
+	_, firstErr := c.SiteBroadcastsUpdate(ctx, first, update)
+	saved, secondErr := c.SiteBroadcastsUpdate(ctx, second, update)
+	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: read, ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams(update))
-	refused = testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
 
+	require.NoError(t, firstErr)
+	require.NoError(t, secondErr)
+	refused := testhelper.SiteRefusal(t, scheduled, http.StatusConflict)
+	assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
 	stored := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, "First", stored.Name)
+	assert.Equal(t, "Second", stored.Name)
 	assert.Equal(t, broadcast.StatusDraft, stored.Status)
-	assert.EqualValues(t, first.Revision, stored.Revision)
+	assert.EqualValues(t, saved.Revision, stored.Revision)
 }
 
-// A Broadcast past draft is refused for what it is, whatever revision the request names: reading it
-// again would change nothing, so it is not a revision_changed.
+// A Broadcast past draft is refused for what it is, whatever revision the request carries: reading
+// it again would change nothing, so it is not a revision_changed.
 func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -82,7 +82,7 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 	stale := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSentID) + 5)
 
 	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
-		in.Revision, in.Name = stale, "x"
+		in.Revision, in.Name = asRead(stale), "x"
 	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code.Value)

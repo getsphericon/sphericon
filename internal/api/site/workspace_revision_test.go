@@ -1,9 +1,9 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,30 +13,30 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Every settings write of a Workspace names the revision it was made on (ADR 0119): a second change
-// made on the revision the first one read is a 409 revision_changed, and the Workspace keeps the first.
-func TestSiteWorkspaceSettingsOnAStaleRevisionAreRefused(t *testing.T) {
+// A settings write of a Workspace may carry the revision a form read, and it is not compared (ADR
+// 0205): a second change made on the revision the first one read is written over the first.
+func TestSiteWorkspaceSettingsOnAnOldRevisionAreWritten(t *testing.T) {
 	ws := siteapi.EntityId(fixtures.AcmeID)
-	for name, change := range map[string]func(c *siteapi.Client, revision siteapi.Revision, first bool) error{
-		"rename": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
+	for name, change := range map[string]func(c *siteapi.Client, revision jx.Raw, first bool) error{
+		"rename": func(c *siteapi.Client, revision jx.Raw, first bool) error {
 			_, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
 				Revision: revision, Name: siteapi.Name(map[bool]string{true: "First", false: "Second"}[first]),
 			}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: ws})
 			return err
 		},
-		"time zone": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
+		"time zone": func(c *siteapi.Client, revision jx.Raw, first bool) error {
 			_, err := c.SiteWorkspacesSetTimezone(t.Context(), &siteapi.SiteWorkspaceTimezoneInput{
 				Revision: revision, Timezone: siteapi.TimeZoneName(map[bool]string{true: "Europe/Berlin", false: "Asia/Tokyo"}[first]),
 			}, siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: ws})
 			return err
 		},
-		"revenue settings": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
+		"revenue settings": func(c *siteapi.Client, revision jx.Raw, first bool) error {
 			_, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &siteapi.SiteUpdateRevenueSettingsInput{
 				Revision: revision, AttributionWindowDays: siteapi.NewOptAttributionWindowDays(siteapi.AttributionWindowDays(map[bool]int32{true: 7, false: 9}[first])),
 			}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: ws})
 			return err
 		},
-		"domain join": func(c *siteapi.Client, revision siteapi.Revision, first bool) error {
+		"domain join": func(c *siteapi.Client, revision jx.Raw, first bool) error {
 			_, err := c.SiteDomainJoinSet(t.Context(), &siteapi.SiteSetDomainJoinInput{
 				Revision: revision, Enabled: first,
 			}, siteapi.SiteDomainJoinSetParams{WorkspaceId: ws})
@@ -46,16 +46,15 @@ func TestSiteWorkspaceSettingsOnAStaleRevisionAreRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			read := siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
+			read := asRead(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
 			require.NoError(t, change(c, read, true))
 			after := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
 
-			refused := testhelper.SiteRefusal(t, change(c, read, false), http.StatusConflict)
+			err := change(c, read, false)
 
-			assert.Equal(t, siteapi.ProblemCodeRevisionChanged, refused.Code.Value)
+			require.NoError(t, err)
 			now := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
-			assert.Equal(t, after.Revision, now.Revision, "the first change stays")
-			assert.True(t, after.UpdatedAt.Equal(now.UpdatedAt), "nothing is written")
+			assert.Equal(t, after.Revision+1, now.Revision, "the second change is written over the first")
 		})
 	}
 }
@@ -68,7 +67,7 @@ func TestSiteWorkspaceSaveThatChangesNothingKeepsTheRevision(t *testing.T) {
 	require.NoError(t, err)
 
 	saved, err := c.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
-		Revision: before.Revision, Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
+		Name: siteapi.Name(before.Name), PostalAddress: testhelper.Resend[siteapi.OptNilPostalAddressInput](t, &before.PostalAddress),
 	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: fixtures.AcmeID})
 
 	require.NoError(t, err)
@@ -98,8 +97,7 @@ func TestSiteWorkspaceStandingLeavesTheWorkspace(t *testing.T) {
 	require.NotNil(t, moved.AbuseWarningNotifiedAt)
 	assert.Equal(t, before.UpdatedAt, after.UpdatedAt, "the Workspace's row is left as it was")
 	assert.Equal(t, before.Revision, after.Revision)
-	_, err = owner.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{
-		Revision: siteapi.Revision(before.Revision), Timezone: "Europe/Berlin",
-	}, siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID})
+	_, err = owner.SiteWorkspacesSetTimezone(ctx, &siteapi.SiteWorkspaceTimezoneInput{Timezone: "Europe/Berlin"},
+		siteapi.SiteWorkspacesSetTimezoneParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 }

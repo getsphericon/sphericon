@@ -128,7 +128,7 @@ test('a date column without a format is pointed out under it before anything is 
 test('a save refused for a column shows the refusal under the column', async () => {
   const sent: ContactImportMappingInput[] = []
   const { screen } = await renderMapping(sent, {
-    'columns.2': ['Two columns write the same value.'],
+    'columns[2]': ['Two columns write the same value.'],
   })
   await screen.getByRole('combobox', { name: 'Date format of born' }).click()
   await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()

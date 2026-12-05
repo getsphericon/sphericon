@@ -669,7 +669,7 @@
       },
       "post": {
         "operationId": "SiteAuth_signinPendingSubmit",
-        "description": "Complete a pending sign-up with the answers to the Sign-up items: creates the User with its\nVerified email, its Linked identity, its first Workspace (and the Membership of the\nInvitation the flow began from) and the Consent records (source `provider_screen`) in one\ntransaction, and starts the session. A required acceptance not ticked answers 422 under\n`signupItems.<key>` and keeps the pending sign-up; an item not in effect or a stale version\nanswers 422 under `signupItems`. An expired, completed, declined or forged token answers 400,\nand so does one whose address or provider account was taken meanwhile.",
+        "description": "Complete a pending sign-up with the answers to the Sign-up items: creates the User with its\nVerified email, its Linked identity, its first Workspace (and the Membership of the\nInvitation the flow began from) and the Consent records (source `provider_screen`) in one\ntransaction, and starts the session. A required acceptance not ticked answers 422 under\nthe box of its answer (`signupItems[0].accepted`) and keeps the pending sign-up; an item not in effect or a stale version\nanswers 422 under `signupItems`. An expired, completed, declined or forged token answers 400,\nand so does one whose address or provider account was taken meanwhile.",
         "parameters": [],
         "responses": {
           "204": {
@@ -2250,7 +2250,7 @@
     "/me/signup-survey": {
       "post": {
         "operationId": "SiteSignupSurvey_submit",
-        "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 422 for a missing required\nanswer, a value outside the lists, an `…Other` text over its length or without its\n`other` choice. Nothing is stored for a refused request.",
+        "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text over its length. Nothing is stored for\na refused request.",
         "parameters": [],
         "responses": {
           "204": {
@@ -4230,7 +4230,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateAutomationInput"
+                "$ref": "#/components/schemas/SiteUpdateAutomationInput"
               }
             }
           }
@@ -4317,7 +4317,7 @@
     "/workspaces/{workspaceId}/automations/{id}/publish": {
       "post": {
         "operationId": "SiteAutomations_publish",
-        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 422 with neither. 409 when any send step of the version\ngoing live sends through an integration that cannot send (disabled, archived, of another\nchannel, or no default for the step's channel): a draft may name such an integration, only\npublishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156).",
+        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -4365,7 +4365,7 @@
     "/workspaces/{workspaceId}/automations/{id}/revert": {
       "post": {
         "operationId": "SiteAutomations_revert",
-        "description": "Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live, 409 when the automation is archived.",
+        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -4402,7 +4402,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
+                "$ref": "#/components/schemas/SiteRevertAutomationInput"
               }
             }
           }
@@ -5041,7 +5041,7 @@
     "/workspaces/{workspaceId}/broadcasts/{id}/schedule": {
       "post": {
         "operationId": "SiteBroadcasts_schedule",
-        "description": "Schedule a broadcast to send at a future time. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156).",
+        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastResourceKey.workspaceId"
@@ -5078,7 +5078,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScheduleBroadcastInput"
+                "$ref": "#/components/schemas/SiteScheduleBroadcastInput"
               }
             }
           }
@@ -6074,7 +6074,7 @@
     "/workspaces/{workspaceId}/contact-imports/{importId}/run": {
       "post": {
         "operationId": "SiteContactImports_run",
-        "description": "Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member,\nand starts nothing (its Events are history). A date column without a format is refused (422),\nand a refusal column recording a Suppression without `suppressions:manage` (403).\nThe new Custom fields its mapping names are created first, which needs `custom_fields:manage`\nagain (403); a key the Workspace has taken since the mapping was saved is refused (409); so is\na run while another import of the Workspace runs (409): one runs at a time. A run resumes from\nits last batch after a restart, and ends `failed` when its job's tries are spent.",
+        "description": "Run a `ready` import: its job writes the rows through the Contact intake, acting as the Member,\nand starts nothing (its Events are history). An import with no mapping saved is refused\n(409), and so is one that started: an import runs once. A mapping whose refusal column records\na Suppression needs `suppressions:manage` (403).\nThe new Custom fields its mapping names are created first, which needs `custom_fields:manage`\nagain (403); a key the Workspace has taken since the mapping was saved is refused (409); so is\na run while another import of the Workspace runs (409): one runs at a time. A run resumes from\nits last batch after a restart, and ends `failed` when its job's tries are spent.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -7395,7 +7395,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateCustomFieldInput"
+                "$ref": "#/components/schemas/SiteUpdateCustomFieldInput"
               }
             }
           }
@@ -8073,7 +8073,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateIntegrationInput"
+                "$ref": "#/components/schemas/SiteUpdateIntegrationInput"
               }
             }
           }
@@ -8754,7 +8754,7 @@
     "/workspaces/{workspaceId}/memberships/{id}/reset-second-factor": {
       "post": {
         "operationId": "SiteMemberships_resetSecondFactor",
-        "description": "Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in\nevery other Workspace of the member: clears an active or pending factor, its Recovery codes and Passkeys, ends\nevery session of theirs, records the reset in each of their Workspaces and mails them. The acting session is\nuntouched. 422 when the member has neither an active or pending Second factor nor a Passkey, is the caller (who\ndisables their own with a password and a code), or belongs to another Workspace where the caller may not reset\nit (the refusal names no Workspace).",
+        "description": "Reset the member's Second factor (owner/admin only; owner-only for an owner), which needs the same right in\nevery other Workspace of the member: clears an active or pending factor, its Recovery codes and Passkeys, ends\nevery session of theirs, records the reset in each of their Workspaces and mails them. The acting session is\nuntouched. 409 when the member has neither an active or pending Second factor nor a Passkey; 422 when the\nmember is the caller (who disables their own with a password and a code), or belongs to another Workspace where\nthe caller may not reset it (the refusal names no Workspace).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteMembershipResourceKey.workspaceId"
@@ -9135,7 +9135,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateRuleInput"
+                "$ref": "#/components/schemas/SiteCreateRuleInput"
               }
             }
           }
@@ -9219,7 +9219,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateRuleInput"
+                "$ref": "#/components/schemas/SiteUpdateRuleInput"
               }
             }
           }
@@ -9345,7 +9345,7 @@
     "/workspaces/{workspaceId}/rules/{id}/publish": {
       "post": {
         "operationId": "SiteRules_publish",
-        "description": "Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 422 with neither draft nor live version.",
+        "description": "Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
@@ -9393,7 +9393,7 @@
     "/workspaces/{workspaceId}/rules/{id}/revert": {
       "post": {
         "operationId": "SiteRules_revert",
-        "description": "Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live.",
+        "description": "Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
@@ -9430,7 +9430,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
+                "$ref": "#/components/schemas/SiteRevertRuleInput"
               }
             }
           }
@@ -9603,7 +9603,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
+                "$ref": "#/components/schemas/SiteRequireSecondFactorInput"
               }
             }
           }
@@ -9892,7 +9892,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSegmentInput"
+                "$ref": "#/components/schemas/SiteUpdateSegmentInput"
               }
             }
           }
@@ -10309,7 +10309,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_replaceSendingRules",
-        "description": "Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and\nits Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a\nwindow that never opens in a week, a window on a Channel that has none, a country on a Channel\nother than a phone's, a cap with a maximum and no period or the reverse, or two caps or windows\nfor one Channel and country. A change is recorded as an Audit entry; a replacement that changes\nnothing records none.",
+        "description": "Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and\nits Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 422 for a\nwindow that never opens in a week or closes on a day no later than it opens, a window on a\nChannel that has none, a country on a Channel other than a phone's, a cap with a maximum and no\nperiod or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes\nnothing records none.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -10779,7 +10779,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateTemplateInput"
+                "$ref": "#/components/schemas/SiteCreateTemplateInput"
               }
             }
           }
@@ -10863,7 +10863,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateTemplateInput"
+                "$ref": "#/components/schemas/SiteUpdateTemplateInput"
               }
             }
           }
@@ -11571,7 +11571,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateWebhookInput"
+                "$ref": "#/components/schemas/SiteUpdateWebhookInput"
               }
             }
           }
@@ -17331,8 +17331,7 @@
             "description": "The Actions to run, in order"
           }
         },
-        "description": "Request body for creating a Rule: it is created inactive, with its definition as the draft",
-        "additionalProperties": false
+        "description": "Request body for creating a Rule: it is created inactive, with its definition as the draft"
       },
       "CreateSegmentInput": {
         "type": "object",
@@ -17403,8 +17402,7 @@
             "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
-        "description": "Request body for creating a template",
-        "additionalProperties": false
+        "description": "Request body for creating a template"
       },
       "CreateWebhookInput": {
         "type": "object",
@@ -19040,6 +19038,12 @@
         "description": "A test of one property of the Event or line a filter is about, its key in a field of its own,\nso a key holding a dot is one key. It names no subject: a filter tests the one object it is\nabout.",
         "additionalProperties": false
       },
+      "FontFamily": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$",
+        "description": "A CSS font-family list of web-safe families: letters, digits, spaces, commas and hyphens only. Surrounding spaces are trimmed before it is stored (ADR 0206)."
+      },
       "FrequencyCap": {
         "type": "object",
         "required": ["channel", "country", "maxMessages", "periodMinutes"],
@@ -19264,6 +19268,11 @@
         "type": "string",
         "enum": ["has", "doesNotHave"],
         "description": "Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted"
+      },
+      "HexColor": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "A color written `#rrggbb`"
       },
       "HoldReason": {
         "type": "string",
@@ -19685,6 +19694,11 @@
           }
         },
         "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message or the Brand kit and are untrusted data."
+      },
+      "LocalDateTime": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$",
+        "description": "A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone\n(`2027-01-15T09:30`): the value of a browser's `datetime-local` input, which the console schedules\nat (ADR 0206)"
       },
       "LocalTime": {
         "type": "string",
@@ -20207,6 +20221,13 @@
         ],
         "description": "The scopes a User may give a credential of their own: a Connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User's to give. Only /site names it,\nso it is declared here and not with the external vocabulary."
       },
+      "PersonalTokenLifetimeDays": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 3650,
+        "description": "How many days a Personal token lasts from its minting: 1 to 3650"
+      },
       "PostalAddress": {
         "type": "object",
         "required": ["country", "line1"],
@@ -20345,7 +20366,7 @@
             "description": "Postal code"
           }
         },
-        "description": "A replacement postal address. Its country determines the required fields.",
+        "description": "A replacement postal address. Its country determines the required fields; a blank field is\nnone. An address equal to the one stored is kept as it is and not checked again, so a rename\nsaves an address its country's layout now asks more of.",
         "additionalProperties": false
       },
       "PostalAddressRegion": {
@@ -20508,7 +20529,7 @@
                 "type": "string"
               }
             },
-            "description": "Validation errors grouped by field"
+            "description": "Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)"
           },
           "form": {
             "type": "string",
@@ -20968,8 +20989,7 @@
             "description": "Whether a signing secret is stored (http actions, read only)"
           }
         },
-        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call.",
-        "additionalProperties": false
+        "description": "One Action of a Rule, run in order when the Rule fires. A flat shape: tag actions carry the tag name, http actions the call."
       },
       "RuleActionResult": {
         "type": "object",
@@ -21475,8 +21495,7 @@
             "description": "When the broadcast should be sent"
           }
         },
-        "description": "Request body for scheduling a broadcast",
-        "additionalProperties": false
+        "description": "Request body for scheduling a broadcast"
       },
       "SegmentCondition": {
         "type": "object",
@@ -21989,6 +22008,61 @@
         "enum": ["sms"],
         "description": "A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any\nhour"
       },
+      "SendingWindowDay": {
+        "type": "object",
+        "required": ["open", "opens", "closes"],
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the window opens on the day"
+          },
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it opens"
+          },
+          "closes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it closes, after it opens; `00:00` is the end of the day"
+          }
+        },
+        "description": "One day of a Sending window as the console edits it (ADR 0206): whether the window opens on the\nday, and the hours it opens between, in the recipient's local time. A day it does not open on\nreads with the hours a new window opens between, 08:00 to 20:00."
+      },
+      "SendingWindowDayInput": {
+        "type": "object",
+        "required": ["open", "opens", "closes"],
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Whether the window opens on the day"
+          },
+          "opens": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it opens"
+          },
+          "closes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalTime"
+              }
+            ],
+            "description": "The local time it closes, after it opens; `00:00` is the end of the day"
+          }
+        },
+        "description": "A day of a Sending window as a replacement of the rules names it: the hours of a day it does\nnot open on are not read",
+        "additionalProperties": false
+      },
       "SendingWindowHours": {
         "type": "object",
         "required": ["day", "startMinute", "endMinute"],
@@ -22020,41 +22094,9 @@
         },
         "description": "The hours a Sending window is open on one day of the week, in the recipient's local time"
       },
-      "SendingWindowHoursInput": {
-        "type": "object",
-        "required": ["day", "startMinute", "endMinute"],
-        "properties": {
-          "day": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Weekday"
-              }
-            ],
-            "description": "The day, in the recipient's local time"
-          },
-          "startMinute": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MinuteOfDay"
-              }
-            ],
-            "description": "The minute of the day it opens"
-          },
-          "endMinute": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MinuteOfDay"
-              }
-            ],
-            "description": "The minute of the day it closes, after it opens"
-          }
-        },
-        "description": "A day's hours of a Sending window as a replacement of the rules names them",
-        "additionalProperties": false
-      },
       "SendingWindowInput": {
         "type": "object",
-        "required": ["channel", "country", "hours"],
+        "required": ["channel", "country", "days"],
         "properties": {
           "channel": {
             "allOf": [
@@ -22074,16 +22116,73 @@
             "nullable": true,
             "description": "The country of the numbers it is for; null for every number on the Channel"
           },
-          "hours": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SendingWindowHoursInput"
-            },
-            "maxItems": 7,
-            "description": "The hours it is open, at most one entry per day; it must open at least once a week"
+          "days": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingWindowWeekInput"
+              }
+            ],
+            "description": "The days of the week; it must open on at least one"
           }
         },
         "description": "A Sending window as a replacement of the rules names it",
+        "additionalProperties": false
+      },
+      "SendingWindowWeek": {
+        "type": "object",
+        "required": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+        "properties": {
+          "monday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "tuesday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "wednesday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "thursday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "friday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "saturday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          },
+          "sunday": {
+            "$ref": "#/components/schemas/SendingWindowDay"
+          }
+        },
+        "description": "The days of a Sending window's week, each by its name"
+      },
+      "SendingWindowWeekInput": {
+        "type": "object",
+        "required": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+        "properties": {
+          "monday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "tuesday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "wednesday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "thursday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "friday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "saturday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          },
+          "sunday": {
+            "$ref": "#/components/schemas/SendingWindowDayInput"
+          }
+        },
+        "description": "The days of a Sending window's week as a replacement of the rules names them",
         "additionalProperties": false
       },
       "SentByLeaf": {
@@ -22343,7 +22442,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteSignupItemAnswer"
             },
-            "description": "The answers to the Sign-up items in effect, read only when the accept sets up the account\n(ADR 0062). Every required acceptance must be answered ticked at its current version, or the\nfield `signupItems.<key>` is refused; an optional consent left out is not recorded. Each\nanswered item is recorded as accepted or declined, and each notice in effect as shown, with\nthe source Invitation. Absent with no items in effect."
+            "description": "The answers to the Sign-up items in effect, read only when the accept sets up the account\n(ADR 0062). Every required acceptance must be answered ticked at its current version: one\nanswered unticked is refused on its box (`signupItems[0].accepted`, the index of its answer),\none not answered on `signupItems`; an optional consent left out is not recorded. Each\nanswered item is recorded as accepted or declined, and each notice in effect as shown, with\nthe source Invitation. Absent or empty with no items in effect."
           }
         },
         "description": "Accept an invite. For an address with no User or an Unverified User, name + password\nare required (422 otherwise), and the Sign-up items are answered as on the sign-up form. For a\nVerified User the body is not read: the session of that same User is the proof, and consent\nfollows the User, so nothing is asked again (ADR 0062).",
@@ -23267,7 +23366,7 @@
       },
       "SiteAuditRetentionInput": {
         "type": "object",
-        "required": ["retentionDays", "revision"],
+        "required": ["retentionDays"],
         "properties": {
           "retentionDays": {
             "type": "integer",
@@ -23280,15 +23379,10 @@
             "description": "Entries older than this many days are pruned; null keeps them forever"
           },
           "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's revision (ADR 0119): what a read answers and a change names, the one it was read with"
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
-        "description": "How long the Audit log is kept; the Enterprise advanced-retention control",
+        "description": "A change of how long the Audit log is kept",
         "additionalProperties": false
       },
       "SiteAutomationResource": {
@@ -23368,7 +23462,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -23663,7 +23757,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -23927,7 +24021,7 @@
       },
       "SiteBroadcastOutsideWindowInput": {
         "type": "object",
-        "required": ["condition", "channel", "scheduledAt"],
+        "required": ["condition", "channel"],
         "properties": {
           "condition": {
             "allOf": [
@@ -23958,10 +24052,10 @@
           "scheduledAt": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/LocalDateTime"
               }
             ],
-            "description": "The moment the broadcast would be scheduled at"
+            "description": "The local date and time the broadcast would be scheduled at, read in the Workspace time zone as Schedule reads it; absent is now"
           }
         },
         "description": "Request body for the share of a broadcast's audience outside its Sending window: the audience, as the segment preview names it, and a moment",
@@ -24201,7 +24295,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Send now and Schedule name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -24732,28 +24826,19 @@
         "properties": {
           "fromEmail": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EmailAddress"
-              }
-            ],
-            "nullable": true,
-            "description": "The From address, on a verified Sending domain when it was saved; null until the email is\nset up, and confirmed opt-in cannot be turned on before"
+            "description": "The From address, on a verified Sending domain when it was saved; `''` until the email is\nset up, and confirmed opt-in cannot be turned on before"
           },
           "fromName": {
             "type": "string",
-            "nullable": true,
-            "description": "The From name; null while it is the default"
+            "description": "The From name; `''` while it is the default"
           },
           "subject": {
             "type": "string",
-            "nullable": true,
-            "description": "The subject; null while it is the default"
+            "description": "The subject; `''` while it is the default"
           },
           "intro": {
             "type": "string",
-            "nullable": true,
-            "description": "The introductory paragraph; null while it is the default"
+            "description": "The introductory paragraph; `''` while it is the default"
           },
           "defaults": {
             "allOf": [
@@ -24761,7 +24846,7 @@
                 "$ref": "#/components/schemas/SiteConfirmationEmailDefaults"
               }
             ],
-            "description": "What a null name, subject or intro goes out as"
+            "description": "What a blank name, subject or intro goes out as"
           },
           "revision": {
             "allOf": [
@@ -24769,7 +24854,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmation email may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject and introductory paragraph; the Confirm button, the line that nothing happens if the\nperson did not ask, and the postal address when there is one are fixed."
@@ -25420,7 +25505,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
           },
           "createdAt": {
             "allOf": [
@@ -25508,7 +25593,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the Control group names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the Control group may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The Workspace's Control group (ADR 0163): a share of its Contacts, drawn by a hash of the\nperiod's salt and each Contact's id, that receives no marketing message on any Channel while it\nis on. Every member reads it."
@@ -25607,7 +25692,9 @@
         "required": ["email", "role"],
         "properties": {
           "email": {
-            "$ref": "#/components/schemas/EmailAddress"
+            "type": "string",
+            "maxLength": 320,
+            "description": "The address to invite, as typed. The schema checks no format: the server trims and lowercases\nit, and refuses it (422) unless it is a single plain address."
           },
           "role": {
             "$ref": "#/components/schemas/SiteInvitableRole"
@@ -25643,14 +25730,15 @@
             },
             "description": "Each one a scope the caller's Role may grant (`grantableScopes`)"
           },
-          "expiresAt": {
-            "type": "string",
+          "lifetimeDays": {
+            "type": "integer",
             "allOf": [
               {
-                "$ref": "#/components/schemas/Timestamp"
+                "$ref": "#/components/schemas/PersonalTokenLifetimeDays"
               }
             ],
-            "nullable": true
+            "nullable": true,
+            "description": "How many days the token lasts from now, its expiry the server sets; null or absent, it never\nexpires"
           }
         },
         "description": "Mint a Personal token of the caller's own",
@@ -25668,6 +25756,47 @@
           }
         },
         "description": "Personal token creation result: `token` is the full secret, shown only once"
+      },
+      "SiteCreateRuleInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name",
+            "default": ""
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "The Event actions that make the Rule fire; at least one",
+            "default": []
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleConditionInput"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object."
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleActionInput"
+            },
+            "description": "The Actions to run, in order",
+            "default": []
+          }
+        },
+        "description": "Request body for creating a rule from the console: the fields it edits, each from its default. It is created inactive, with its definition as the draft.",
+        "additionalProperties": false
       },
       "SiteCreateSuppressionInput": {
         "type": "object",
@@ -25687,6 +25816,40 @@
           }
         },
         "description": "Site request body for manually suppressing a destination",
+        "additionalProperties": false
+      },
+      "SiteCreateTemplateInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Template name"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Default subject line"
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one."
+          },
+          "doc": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorDocument"
+              }
+            ],
+            "nullable": true,
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+          }
+        },
+        "description": "Request body for creating a template from the console: the fields its form holds, a blank text\n`''` and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML\n(`body`, with a null `doc`); the server reads the one its kind uses and ignores the other.",
         "additionalProperties": false
       },
       "SiteCreateTokenInput": {
@@ -25795,7 +25958,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -25925,7 +26088,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the switch names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the switch may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "Whether the Workspace admits Users by Join domain"
@@ -26110,7 +26273,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -26341,7 +26504,7 @@
           },
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "The provider to link, and the proof of identity a link asks for",
@@ -26504,7 +26667,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it. A provider's reading of the integration (its quota, standing and refusal) does not move it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). A provider's reading of the integration (its quota, standing and refusal) does not move it"
           },
           "createdAt": {
             "allOf": [
@@ -27377,7 +27540,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           },
           "name": {
             "allOf": [
@@ -27423,7 +27586,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "The proof of identity a removal asks for",
@@ -27593,6 +27756,54 @@
           }
         },
         "description": "A Personal token: a User's own bearer credential for the external API in this Workspace, for\nthe scripts and tools they run (ADR 0061: a Connection without the application). It belongs to\nthat User's Membership, can do no more than the User's current Role allows and ends with the\nMembership. Its secret is shown only once, at creation. Personal tokens are neither the\nWorkspace's API tokens nor Connections and are listed with neither."
+      },
+      "SitePostalAddress": {
+        "type": "object",
+        "required": [
+          "country",
+          "line1",
+          "line2",
+          "line3",
+          "sublocality",
+          "locality",
+          "region",
+          "postalCode"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 country code"
+          },
+          "line1": {
+            "type": "string",
+            "description": "First address line"
+          },
+          "line2": {
+            "type": "string",
+            "description": "Second address line"
+          },
+          "line3": {
+            "type": "string",
+            "description": "Third address line"
+          },
+          "sublocality": {
+            "type": "string",
+            "description": "District or neighborhood"
+          },
+          "locality": {
+            "type": "string",
+            "description": "City or town"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region code where the country lists regions, otherwise its name"
+          },
+          "postalCode": {
+            "type": "string",
+            "description": "Postal code"
+          }
+        },
+        "description": "The Workspace's postal address as the console edits it (ADR 0183, ADR 0206): every field of\nthe layout, a field its country does not use or the Workspace left blank read as `''`."
       },
       "SitePreviewSegmentInput": {
         "type": "object",
@@ -27780,7 +27991,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes",
@@ -27788,16 +27999,8 @@
       },
       "SiteReplaceSendingRulesInput": {
         "type": "object",
-        "required": ["revision", "frequencyCaps", "sendingWindows"],
+        "required": ["frequencyCaps", "sendingWindows"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "frequencyCaps": {
             "type": "array",
             "items": {
@@ -27813,6 +28016,9 @@
             },
             "maxItems": 300,
             "description": "Every Sending window, at most one per Channel and country"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Replace the Workspace's sending rules as a whole: a cap or a window left out is removed",
@@ -27832,6 +28038,97 @@
           }
         },
         "description": "The Report days a period of a report runs over, spread into each period model"
+      },
+      "SiteRequireSecondFactorInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Switch the Two-factor requirement on: the body may be the Workspace as read, and nothing in it is read (ADR 0206)",
+        "additionalProperties": false
       },
       "SiteResendVerificationInput": {
         "type": "object",
@@ -27907,16 +28204,507 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them."
+      },
+      "SiteRevertAutomationInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is\nread-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
+        "additionalProperties": false
+      },
+      "SiteRevertRuleInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "triggerEvents": {
+            "description": "The resource's `triggerEvents` as read: taken and ignored"
+          },
+          "condition": {
+            "description": "The resource's `condition` as read: taken and ignored"
+          },
+          "actions": {
+            "description": "The resource's `actions` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "activatedAt": {
+            "description": "The resource's `activatedAt` as read: taken and ignored"
+          },
+          "discardedAt": {
+            "description": "The resource's `discardedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
+        "additionalProperties": false
+      },
+      "SiteRuleAction": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "automationId",
+          "id",
+          "url",
+          "body",
+          "secret",
+          "clearSecret",
+          "hasSecret",
+          "headers"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen"
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL."
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret."
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read"
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeader"
+            },
+            "description": "Up to 5 request headers (http), each with its value blank"
+          }
+        },
+        "description": "One Action of a Rule as the console reads it: every field given"
+      },
+      "SiteRuleActionEdit": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "automationId",
+          "id",
+          "url",
+          "headers",
+          "body",
+          "secret",
+          "clearSecret",
+          "hasSecret"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)"
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen"
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank."
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL."
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers (http)"
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON"
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret."
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read"
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write"
+          }
+        },
+        "description": "One Action of a Rule's update: every field given, as a read gives them",
+        "additionalProperties": false
+      },
+      "SiteRuleActionFields": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "automationId",
+          "id",
+          "url",
+          "headers",
+          "body",
+          "secret",
+          "clearSecret",
+          "hasSecret"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)",
+            "default": ""
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen",
+            "default": null
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.",
+            "default": ""
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers (http)",
+            "default": []
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON",
+            "default": ""
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.",
+            "default": ""
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read",
+            "default": false
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write",
+            "default": false
+          }
+        },
+        "description": "One Action of a Rule as the console edits it (ADR 0206): one flat shape with the fields of every\nkind, each as its input holds it. A write reads the fields of its `type` and ignores the others,\nso an Action switched to another kind may carry what it held as the kind it was. The URL, the\nheader values and the signing secret are secrets: never read back, they read blank, and a blank\none written keeps the stored one of the Action with the same `id`. Besides its kind, they are a\nnew Action's defaults."
+      },
+      "SiteRuleActionInput": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleActionType"
+              }
+            ],
+            "description": "Action kind"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Tag name to apply to or remove from the Contact (apply_tag and remove_tag)",
+            "default": ""
+          },
+          "automationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Automation to enroll the Contact in, once ever (enroll_automation); null while none is chosen",
+            "default": null
+          },
+          "id": {
+            "type": "string",
+            "description": "Action id (http): assigned on save, blank before. An http Action written with the id it was read with keeps the secrets it leaves blank.",
+            "default": ""
+          },
+          "url": {
+            "type": "string",
+            "description": "URL to POST to (http): up to 2 KiB, http or https. A secret: reads blank, and blank keeps the stored URL.",
+            "default": ""
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleHttpHeaderInput"
+            },
+            "maxItems": 5,
+            "description": "Up to 5 request headers (http)",
+            "default": []
+          },
+          "body": {
+            "type": "string",
+            "description": "Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`, strings JSON-escaped, up to 64 KiB, must render to valid JSON",
+            "default": ""
+          },
+          "secret": {
+            "type": "string",
+            "description": "Signing secret (http): when set, the request is signed with Standard Webhooks; a base64 key, optionally prefixed `whsec_`. Reads blank, and blank keeps the stored secret.",
+            "default": ""
+          },
+          "clearSecret": {
+            "type": "boolean",
+            "description": "Remove the signing secret on save (http); false on a read",
+            "default": false
+          },
+          "hasSecret": {
+            "type": "boolean",
+            "description": "Whether a signing secret is stored (http); taken and ignored on a write",
+            "default": false
+          }
+        },
+        "description": "One Action of a Rule as the console writes it: its kind, and the other fields, each left out taking its default",
+        "additionalProperties": false
+      },
+      "SiteRuleFields": {
+        "type": "object",
+        "required": ["name", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name",
+            "default": ""
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "The Event actions that make the Rule fire; at least one",
+            "default": []
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleConditionInput"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object."
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleActionInput"
+            },
+            "description": "The Actions to run, in order",
+            "default": []
+          }
+        },
+        "description": "The fields of a Rule the console edits (ADR 0203): its name, and the definition an edit writes to\nits draft, with a new Rule's defaults."
+      },
+      "SiteRuleFieldsAsIs": {
+        "type": "object",
+        "required": ["name", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The Event actions that make the Rule fire; any one of them does"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleAction"
+            },
+            "description": "The Actions to run, in order"
+          }
+        },
+        "description": "The fields of a Rule as the console reads them: its draft's definition, else its live version's"
+      },
+      "SiteRuleHttpHeader": {
+        "type": "object",
+        "required": ["name", "value"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon."
+          },
+          "value": {
+            "type": "string",
+            "description": "Header value: blank on a read, and a blank value written keeps the stored value of the header with this name"
+          }
+        },
+        "description": "A request header of an http Action as the console reads it. Its value is a secret and is never\nread back: it reads blank, which a write takes as the stored value of the header of this name."
+      },
+      "SiteRuleHttpHeaderInput": {
+        "type": "object",
+        "required": ["name", "value"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon."
+          },
+          "value": {
+            "type": "string",
+            "description": "Header value; blank keeps the stored value of the header with this name"
+          }
+        },
+        "description": "A request header of an http Action as the console writes it",
+        "additionalProperties": false
       },
       "SiteRuleResource": {
         "type": "object",
         "required": [
           "id",
           "name",
+          "triggerEvents",
+          "condition",
+          "actions",
           "status",
           "live",
           "draft",
@@ -27936,8 +28724,34 @@
             "description": "Unique identifier"
           },
           "name": {
-            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
             "description": "Rule name"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The Event actions that make the Rule fire; any one of them does"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleAction"
+            },
+            "description": "The Actions to run, in order"
           },
           "status": {
             "allOf": [
@@ -27951,7 +28765,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/RuleVersion"
+                "$ref": "#/components/schemas/SiteRuleVersion"
               }
             ],
             "nullable": true,
@@ -27961,7 +28775,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/RuleVersion"
+                "$ref": "#/components/schemas/SiteRuleVersion"
               }
             ],
             "nullable": true,
@@ -27993,7 +28807,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it"
+            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -28012,12 +28826,45 @@
             "description": "Last update timestamp"
           }
         },
-        "description": "Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive."
+        "description": "Rule resource used by the site UI: a stateless reaction to an Event. Its definition is versioned (ADR 0065): an edit writes the draft, and Publish makes it live. Created Rules are inactive. Its Trigger events, condition and Actions are the version an edit starts from: the draft's, else the live version's."
+      },
+      "SiteRuleVersion": {
+        "type": "object",
+        "required": ["number", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 for the first version, plus one per version after it"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The Event actions that make the Rule fire; any one of them does"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleCondition"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleAction"
+            },
+            "description": "The Rule's ordered Actions"
+          }
+        },
+        "description": "One version of a Rule's definition as the console reads it (ADR 0065)"
       },
       "SiteSaveBrandKitInput": {
         "type": "object",
         "required": [
-          "revision",
           "accentColor",
           "textColor",
           "backgroundColor",
@@ -28030,33 +28877,45 @@
           "footerText"
         ],
         "properties": {
-          "revision": {
+          "accentColor": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Revision"
+                "$ref": "#/components/schemas/HexColor"
               }
             ],
-            "description": "The Brand kit's `revision` the save was made on (ADR 0119): the one it was read with, 1 for the first save"
-          },
-          "accentColor": {
-            "type": "string",
-            "description": "Brand color of buttons and links, `#rrggbb`"
+            "description": "Brand color of buttons and links"
           },
           "textColor": {
-            "type": "string",
-            "description": "Color of text, `#rrggbb`"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of text"
           },
           "backgroundColor": {
-            "type": "string",
-            "description": "Color of the message background, `#rrggbb`"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of the message background"
           },
           "headingFont": {
-            "type": "string",
-            "description": "Font of headings: letters, digits, spaces, commas and hyphens only"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
+            "description": "Font of headings"
           },
           "bodyFont": {
-            "type": "string",
-            "description": "Font of body text: letters, digits, spaces, commas and hyphens only"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FontFamily"
+              }
+            ],
+            "description": "Font of body text"
           },
           "logoUrl": {
             "type": "string",
@@ -28069,8 +28928,12 @@
             "description": "Absolute https address of the business's website, where the starter Templates' buttons link; empty for none"
           },
           "buttonTextColor": {
-            "type": "string",
-            "description": "Color of the text on a button, `#rrggbb`"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HexColor"
+              }
+            ],
+            "description": "Color of the text on a button"
           },
           "buttonRadius": {
             "type": "integer",
@@ -28083,9 +28946,42 @@
             "type": "string",
             "maxLength": 500,
             "description": "Plain text printed under the starter messages, at most 500 characters; empty for none"
+          },
+          "saved": {
+            "description": "The resource's `saved` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
-        "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values.",
+        "description": "Save the Brand kit: the first save creates it and the starter Templates, a later one replaces\nits values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).",
+        "additionalProperties": false
+      },
+      "SiteScheduleBroadcastInput": {
+        "type": "object",
+        "required": ["revision", "scheduledAt"],
+        "properties": {
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The broadcast's `revision` the schedule was made on (ADR 0119): the one its review approved, so a broadcast changed since is a 409 revision_changed and is not scheduled"
+          },
+          "scheduledAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalDateTime"
+              }
+            ],
+            "description": "The local date and time the broadcast sends at, read in the Workspace time zone (UTC while none is set). A time a daylight-saving change skips is the first moment after the gap; one it repeats is the first of the two."
+          }
+        },
+        "description": "Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)",
         "additionalProperties": false
       },
       "SiteSecondFactorConfirmInput": {
@@ -28102,7 +28998,7 @@
           },
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           },
           "code": {
             "type": "string",
@@ -28118,7 +29014,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           },
           "code": {
             "type": "string",
@@ -28160,7 +29056,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "description": "Current password. Left out by a User with no password, who proves a provider or Passkey\nsign-in of the last few minutes instead (ADR 0048)."
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
           }
         },
         "description": "Proof of the User's password (or a fresh provider login or Passkey check), for starting an enrollment",
@@ -28274,7 +29170,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -28358,7 +29254,7 @@
           "sendingWindows": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SendingWindow"
+              "$ref": "#/components/schemas/SiteSendingWindow"
             },
             "description": "The Sending windows"
           },
@@ -28368,26 +29264,135 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The Workspace's revision this answer shows (ADR 0119): a replacement of the rules names it"
+            "description": "The Workspace's revision this answer shows (ADR 0119): a replacement of the rules may carry it, and it is ignored (ADR 0205)"
           }
         },
         "description": "The Workspace's sending rules as /site shows them (ADR 0134, ADR 0137), with the Workspace's\nrevision. Every member reads them."
       },
-      "SiteSetConfirmedOptInInput": {
+      "SiteSendingWindow": {
         "type": "object",
-        "required": ["revision", "enabled"],
+        "required": ["channel", "country", "days"],
         "properties": {
-          "revision": {
+          "channel": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Revision"
+                "$ref": "#/components/schemas/SendingWindowChannel"
               }
             ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
+            "description": "The Channel it holds"
           },
+          "country": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              }
+            ],
+            "nullable": true,
+            "description": "The country of the numbers it is for; null for every number on the Channel"
+          },
+          "days": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingWindowWeek"
+              }
+            ],
+            "description": "The days of the week; it opens on at least one"
+          }
+        },
+        "description": "One of the Workspace's Sending windows (ADR 0134) as the console reads and replaces it: each day\nof the week, open or not, with its hours"
+      },
+      "SiteSetConfirmedOptInInput": {
+        "type": "object",
+        "required": ["enabled"],
+        "properties": {
           "enabled": {
             "type": "boolean",
             "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Turn confirmed opt-in on or off (ADR 0013)",
@@ -28395,19 +29400,14 @@
       },
       "SiteSetDomainJoinInput": {
         "type": "object",
-        "required": ["revision", "enabled"],
+        "required": ["enabled"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "enabled": {
             "type": "boolean",
             "description": "Whether to admit Users by Join domain from now on"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Switch domain join on or off",
@@ -28415,16 +29415,8 @@
       },
       "SiteSetEngagementTrackingDefaultInput": {
         "type": "object",
-        "required": ["revision", "engagementTrackingDefault"],
+        "required": ["engagementTrackingDefault"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "engagementTrackingDefault": {
             "allOf": [
               {
@@ -28432,6 +29424,87 @@
               }
             ],
             "description": "`track`: a Destination with no consent recorded is tracked; `dont_track`: it is tracked only\nonce it grants its consent. It decides every message rendered from then on, and every open or\nclick recorded from then on."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set the Engagement tracking default (ADR 0120)",
@@ -28439,16 +29512,8 @@
       },
       "SiteSetLinkIdentityInput": {
         "type": "object",
-        "required": ["revision", "linkIdentityEnabled", "linkIdentityHosts"],
+        "required": ["linkIdentityEnabled", "linkIdentityHosts"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "linkIdentityEnabled": {
             "type": "boolean",
             "description": "On: the click of a tracked link adds the recipient's Link identity token to an `https`\ndestination on one of `linkIdentityHosts`. It cannot be on with no host listed (422)."
@@ -28460,6 +29525,84 @@
             },
             "maxItems": 25,
             "description": "The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as\na Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a\ndomain name is refused with 422. The list replaces the one stored."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set the Link identity token settings (ADR 0160)",
@@ -28548,7 +29691,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteSignupItemAnswer"
             },
-            "description": "The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be\nanswered ticked at its current version, or the field `signupItems.<key>` is refused; an\noptional consent left out is not recorded. Each answered item is recorded as accepted or\ndeclined, and each notice in effect as shown. Absent with no items in effect."
+            "description": "The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be\nanswered ticked at its current version: one answered unticked is refused on its box\n(`signupItems[0].accepted`, the index of its answer), one not answered on `signupItems`; an\noptional consent left out is not recorded. Each answered item is recorded as accepted or\ndeclined, and each notice in effect as shown. Absent or empty with no items in effect."
           }
         },
         "description": "Sign up with a name, an email and a password. The User stays Unverified until the\naddress is proven (ADR 0030); the password is trusted only when the verification link\nis opened in the Sign-up browser.",
@@ -28749,7 +29892,8 @@
                 "$ref": "#/components/schemas/SignupSource"
               }
             ],
-            "description": "Where the User heard about the product"
+            "nullable": true,
+            "description": "Where the User heard about the product, `null` when the question was skipped"
           },
           "heardFromOther": {
             "type": "string",
@@ -28757,7 +29901,7 @@
             "description": "Where the User heard about the product, when `heardFrom` is `other`"
           }
         },
-        "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional. Each `…Other` text is allowed only\nwith its question's `other` choice.",
+        "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question's `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206).",
         "additionalProperties": false
       },
       "SiteSmsBroadcastContent": {
@@ -29190,18 +30334,80 @@
         "description": "Restore the login address using the recovery link mailed to the former address.",
         "additionalProperties": false
       },
-      "SiteUpdateBroadcastInput": {
+      "SiteUpdateAutomationInput": {
         "type": "object",
-        "required": ["revision", "name", "content", "segmentId", "integrationId"],
         "properties": {
-          "revision": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "trigger": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Revision"
+                "$ref": "#/components/schemas/AutomationTriggerInput"
               }
             ],
-            "description": "The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with"
+            "description": "What enrolls a contact; replaces the Trigger, its filter, entry policy, cooldown and\nEnrollment key with it, and omitted keeps it"
           },
+          "exitEvents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventMatcherInput"
+            },
+            "description": "The Event matchers that end an active enrollment early; replaces the list, omitted keeps it"
+          },
+          "goalEvent": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventMatcherInput"
+              }
+            ],
+            "nullable": true,
+            "description": "The Event matcher that ends an active enrollment as goal_reached; null removes it, omitted\nkeeps it"
+          },
+          "steps": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationPathInput"
+              }
+            ],
+            "description": "The version's Steps: its root path"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateBroadcastInput": {
+        "type": "object",
+        "required": ["name", "content", "segmentId", "integrationId"],
+        "properties": {
           "name": {
             "allOf": [
               {
@@ -29237,6 +30443,57 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "editorVersion": {
+            "description": "The resource's `editorVersion` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "holdReason": {
+            "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "scheduledAt": {
+            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          },
+          "recipients": {
+            "description": "The resource's `recipients` as read: taken and ignored"
+          },
+          "unsent": {
+            "description": "The resource's `unsent` as read: taken and ignored"
+          },
+          "sentAt": {
+            "description": "The resource's `sentAt` as read: taken and ignored"
+          },
+          "failedAt": {
+            "description": "The resource's `failedAt` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
+          },
+          "progress": {
+            "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
@@ -29244,16 +30501,8 @@
       },
       "SiteUpdateConfirmationEmailInput": {
         "type": "object",
-        "required": ["revision", "fromEmail"],
+        "required": ["fromEmail"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "fromEmail": {
             "allOf": [
               {
@@ -29273,6 +30522,12 @@
           "intro": {
             "type": "string",
             "description": "The introductory paragraph, trimmed; omitted or blank, the default"
+          },
+          "defaults": {
+            "description": "The resource's `defaults` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set up the confirmation email",
@@ -29281,7 +30536,6 @@
       "SiteUpdateContactInput": {
         "type": "object",
         "required": [
-          "revision",
           "email",
           "phone",
           "firstName",
@@ -29295,14 +30549,6 @@
           "tags"
         ],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The contact's `revision` the edit was made on (ADR 0119): the one it was read with"
-          },
           "email": {
             "type": "string",
             "maxLength": 320,
@@ -29373,23 +30619,32 @@
               "type": "string"
             },
             "description": "The labels the contact carries, ordered by name: a write sets the complete set, a new tag created on first use"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "subjectId": {
+            "description": "The resource's `subjectId` as read: taken and ignored"
+          },
+          "customFields": {
+            "description": "The resource's `customFields` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
           }
         },
-        "description": "Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. The subject id and the custom fields are the tracker's and /api's: an update keeps\nthem.",
+        "description": "Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).\nA `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the\ncomplete set. The subject id and the custom fields are the tracker's and /api's: an update keeps\nthem. The read's other members are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateControlGroupInput": {
         "type": "object",
-        "required": ["revision"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "enabled": {
             "type": "boolean",
             "description": "Turn the Control group on or off"
@@ -29405,9 +30660,142 @@
           "reset": {
             "type": "boolean",
             "description": "Draw a new group and start a new period, the share staying as it is; only while the group is on"
+          },
+          "startedAt": {
+            "description": "The resource's `startedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Change the Control group; a field left out stays as it is. Turning it on starts a period, and\nturning it off, changing its share or resetting it ends the running one: each period keeps its\nown figures in the report.",
+        "additionalProperties": false
+      },
+      "SiteUpdateCustomFieldInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Display name"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomFieldType"
+              }
+            ],
+            "description": "Value type. Stored values are not rewritten: the leaves of the new type read them as they are"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "key": {
+            "description": "The resource's `key` as read: taken and ignored"
+          },
+          "conditionTests": {
+            "description": "The resource's `conditionTests` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateIntegrationInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "maxPerSecond": {
+            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              }
+            ],
+            "nullable": true,
+            "description": "Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+          },
+          "maxPerDay": {
+            "type": "integer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              }
+            ],
+            "nullable": true,
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it"
+          },
+          "config": {
+            "$ref": "#/components/schemas/IntegrationConfigInput"
+          },
+          "preset": {
+            "type": "string",
+            "nullable": true,
+            "description": "Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset"
+          },
+          "params": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            ],
+            "description": "The Preset's params. A secret that is blank, omitted or `********` stays as saved; a new value rotates it (the old one stays valid until retired): a Twilio integration's `auth_token` rotates this way, leaving its send credentials as they are. A Telegram integration takes none"
+          },
+          "retireSecrets": {
+            "type": "boolean",
+            "description": "Stop accepting the retiring value of every rotating secret"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "channel": {
+            "description": "The resource's `channel` as read: taken and ignored"
+          },
+          "provider": {
+            "description": "The resource's `provider` as read: taken and ignored"
+          },
+          "providerLimit": {
+            "description": "The resource's `providerLimit` as read: taken and ignored"
+          },
+          "secretsRetiring": {
+            "description": "The resource's `secretsRetiring` as read: taken and ignored"
+          },
+          "hookUrl": {
+            "description": "The resource's `hookUrl` as read: taken and ignored"
+          },
+          "discardedAt": {
+            "description": "The resource's `discardedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
         "additionalProperties": false
       },
       "SiteUpdateMeInput": {
@@ -29448,6 +30836,21 @@
           "newPassword": {
             "type": "string",
             "description": "New password"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "email": {
+            "description": "The resource's `email` as read: taken and ignored"
+          },
+          "emailVerified": {
+            "description": "The resource's `emailVerified` as read: taken and ignored"
+          },
+          "signupSurveyDue": {
+            "description": "The resource's `signupSurveyDue` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Update the authenticated user's profile. To change the password, provide\nboth currentPassword and newPassword.",
@@ -29459,6 +30862,24 @@
         "properties": {
           "role": {
             "$ref": "#/components/schemas/SiteMembershipRole"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "userId": {
+            "description": "The resource's `userId` as read: taken and ignored"
+          },
+          "email": {
+            "description": "The resource's `email` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "source": {
+            "description": "The resource's `source` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Change a member's role. Only an owner may grant/transfer the owner role.",
@@ -29466,23 +30887,16 @@
       },
       "SiteUpdateRevenueSettingsInput": {
         "type": "object",
-        "required": ["revision"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "reportingCurrency": {
+            "type": "string",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CurrencyCode"
               }
             ],
-            "description": "The Reporting currency, an ISO 4217 code"
+            "nullable": true,
+            "description": "The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,\nkeeps it as it is"
           },
           "attributionWindowDays": {
             "allOf": [
@@ -29491,9 +30905,173 @@
               }
             ],
             "description": "The Attribution window in whole days"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Change the revenue settings; a field left out stays as it is",
+        "additionalProperties": false
+      },
+      "SiteUpdateRuleInput": {
+        "type": "object",
+        "required": ["name", "triggerEvents", "condition", "actions"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Rule name"
+          },
+          "triggerEvents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "description": "The Event actions that make the Rule fire; at least one"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleConditionInput"
+              }
+            ],
+            "description": "The Contact must match this condition for the Rule to fire; an empty group matches every Contact, and a new Rule's left out is one. It has no declared default: the server's generator implements none for an object."
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteRuleActionEdit"
+            },
+            "description": "The Actions to run, in order"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "live": {
+            "description": "The resource's `live` as read: taken and ignored"
+          },
+          "draft": {
+            "description": "The resource's `draft` as read: taken and ignored"
+          },
+          "activatedAt": {
+            "description": "The resource's `activatedAt` as read: taken and ignored"
+          },
+          "discardedAt": {
+            "description": "The resource's `discardedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a rule from the console: every field it edits, written whole (ADR 0203). The name is the Rule's own; the Trigger events, condition and Actions write the draft. The read's other members are taken and ignored (ADR 0206).",
+        "additionalProperties": false
+      },
+      "SiteUpdateSegmentInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Segment name"
+          },
+          "condition": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SegmentConditionInput"
+              }
+            ],
+            "description": "Segment condition: the tree of tests; an empty group matches all contacts"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "authors": {
+            "description": "The resource's `authors` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a segment from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateTemplateInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Template name"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Default subject line"
+          },
+          "body": {
+            "type": "string",
+            "description": "HTML body with Liquid merge tags. While `doc` is set the server renders the body from it and does not read this one; written beside a null or absent `doc`, it clears the stored document."
+          },
+          "doc": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EditorDocument"
+              }
+            ],
+            "nullable": true,
+            "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. The server renders the body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "editorVersion": {
+            "description": "The resource's `editorVersion` as read: taken and ignored"
+          },
+          "authors": {
+            "description": "The resource's `authors` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a template from the console: a field left out keeps its value, and a\nconsole write names no `revision` (ADR 0205). It takes what a create takes, and the read's other\nmembers are taken and ignored (ADR 0206).",
         "additionalProperties": false
       },
       "SiteUpdateTokenInput": {
@@ -29502,23 +31080,85 @@
         "properties": {
           "name": {
             "$ref": "#/components/schemas/Name"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "prefix": {
+            "description": "The resource's `prefix` as read: taken and ignored"
+          },
+          "scopes": {
+            "description": "The resource's `scopes` as read: taken and ignored"
+          },
+          "lastUsedAt": {
+            "description": "The resource's `lastUsedAt` as read: taken and ignored"
+          },
+          "expiresAt": {
+            "description": "The resource's `expiresAt` as read: taken and ignored"
+          },
+          "revokedAt": {
+            "description": "The resource's `revokedAt` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
           }
         },
         "description": "Rename an API token",
         "additionalProperties": false
       },
+      "SiteUpdateWebhookInput": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Destination URL (absolute http or https)"
+          },
+          "eventTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Event names to receive. An empty filter receives all Workspace Events.\n`audit.entry`, `needs_attention.opened` and `needs_attention.resolved` are delivered only when named."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the endpoint receives deliveries"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "secret": {
+            "description": "The resource's `secret` as read: taken and ignored"
+          },
+          "disabledAt": {
+            "description": "The resource's `disabledAt` as read: taken and ignored"
+          },
+          "disabledReason": {
+            "description": "The resource's `disabledReason` as read: taken and ignored"
+          },
+          "failure": {
+            "description": "The resource's `failure` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "recentAttempts": {
+            "description": "The resource's `recentAttempts` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "additionalProperties": false
+      },
       "SiteUpdateWorkspaceInput": {
         "type": "object",
-        "required": ["revision", "name"],
+        "required": ["name"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "name": {
             "allOf": [
               {
@@ -29535,7 +31175,85 @@
               }
             ],
             "nullable": true,
-            "description": "Omit to keep the address, send null to clear it, or replace its fields. Clearing an address\nwhile marketing email is armed is refused (ADR 0156)."
+            "description": "Omit or send the address as read to keep it, send null to clear it, or replace its fields.\nClearing an address while marketing email is armed is refused (ADR 0156)."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "timezone": {
+            "description": "The resource's `timezone` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Update a workspace. The id is immutable (it is the route key); the display name and the CAN-SPAM postal address can change.",
@@ -29739,7 +31457,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): an update names it"
+            "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
           "recentAttempts": {
             "type": "array",
@@ -29851,7 +31569,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/PostalAddress"
+                "$ref": "#/components/schemas/SitePostalAddress"
               }
             ],
             "nullable": true,
@@ -30017,23 +31735,15 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the Workspace this answer shows (ADR 0119): a change of its settings names it. What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it"
+            "description": "The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it, and it is ignored (ADR 0205). What the service keeps about it for itself (the service feed's position, the abuse detector's notices, the Setup checklist's completion) lives beside it (ADR 0168) and does not move it"
           }
         },
         "description": "Workspace the current user belongs to"
       },
       "SiteWorkspaceTimezoneInput": {
         "type": "object",
-        "required": ["revision", "timezone"],
+        "required": ["timezone"],
         "properties": {
-          "revision": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Revision"
-              }
-            ],
-            "description": "The Workspace's `revision` the change was made on (ADR 0119): the one it was read with"
-          },
           "timezone": {
             "allOf": [
               {
@@ -30041,6 +31751,87 @@
               }
             ],
             "description": "An IANA time zone name such as `Europe/Berlin`; the zone database decides what is valid"
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "name": {
+            "description": "The resource's `name` as read: taken and ignored"
+          },
+          "collectKey": {
+            "description": "The resource's `collectKey` as read: taken and ignored"
+          },
+          "postalAddress": {
+            "description": "The resource's `postalAddress` as read: taken and ignored"
+          },
+          "requireConfirmedOptIn": {
+            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          },
+          "engagementTrackingDefault": {
+            "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
+          },
+          "linkIdentityEnabled": {
+            "description": "The resource's `linkIdentityEnabled` as read: taken and ignored"
+          },
+          "linkIdentityHosts": {
+            "description": "The resource's `linkIdentityHosts` as read: taken and ignored"
+          },
+          "role": {
+            "description": "The resource's `role` as read: taken and ignored"
+          },
+          "permissions": {
+            "description": "The resource's `permissions` as read: taken and ignored"
+          },
+          "suspendedAt": {
+            "description": "The resource's `suspendedAt` as read: taken and ignored"
+          },
+          "suspensionReason": {
+            "description": "The resource's `suspensionReason` as read: taken and ignored"
+          },
+          "supportEmail": {
+            "description": "The resource's `supportEmail` as read: taken and ignored"
+          },
+          "mcpUrl": {
+            "description": "The resource's `mcpUrl` as read: taken and ignored"
+          },
+          "trackerUrl": {
+            "description": "The resource's `trackerUrl` as read: taken and ignored"
+          },
+          "trackingTarget": {
+            "description": "The resource's `trackingTarget` as read: taken and ignored"
+          },
+          "shortLinkLength": {
+            "description": "The resource's `shortLinkLength` as read: taken and ignored"
+          },
+          "smsMaxLength": {
+            "description": "The resource's `smsMaxLength` as read: taken and ignored"
+          },
+          "holds": {
+            "description": "The resource's `holds` as read: taken and ignored"
+          },
+          "secondFactorRequiredAt": {
+            "description": "The resource's `secondFactorRequiredAt` as read: taken and ignored"
+          },
+          "secondFactorGraceEndsAt": {
+            "description": "The resource's `secondFactorGraceEndsAt` as read: taken and ignored"
+          },
+          "secondFactorWithheld": {
+            "description": "The resource's `secondFactorWithheld` as read: taken and ignored"
+          },
+          "secondFactorRequirementGraceEndsAt": {
+            "description": "The resource's `secondFactorRequirementGraceEndsAt` as read: taken and ignored"
+          },
+          "sendCap": {
+            "description": "The resource's `sendCap` as read: taken and ignored"
+          },
+          "accountLinkAvailable": {
+            "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set the Workspace time zone",
@@ -31615,8 +33406,7 @@
             "description": "The version's Steps: its root path"
           }
         },
-        "description": "Request body for updating an automation. The name changes at once; the trigger, exit and\ngoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live\nversion's, and only publishing makes the draft live.",
-        "additionalProperties": false
+        "description": "Request body for updating an automation. The name changes at once; the trigger, exit and\ngoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live\nversion's, and only publishing makes the draft live."
       },
       "UpdateBroadcastInput": {
         "type": "object",
@@ -31803,8 +33593,7 @@
             "description": "Value type. Stored values are not rewritten: the leaves of the new type read them as they are"
           }
         },
-        "description": "Request body for updating a custom field: its key never changes",
-        "additionalProperties": false
+        "description": "Request body for updating a custom field: its key never changes"
       },
       "UpdateIntegrationInput": {
         "type": "object",
@@ -31868,8 +33657,7 @@
             "description": "Stop accepting the retiring value of every rotating secret"
           }
         },
-        "description": "Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.",
-        "additionalProperties": false
+        "description": "Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret."
       },
       "UpdateRuleInput": {
         "type": "object",
@@ -31905,8 +33693,7 @@
             "description": "The Actions to run, in order"
           }
         },
-        "description": "Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.",
-        "additionalProperties": false
+        "description": "Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's."
       },
       "UpdateSegmentInput": {
         "type": "object",
@@ -31937,8 +33724,7 @@
             "description": "Segment condition: the tree of tests; an empty group matches all contacts"
           }
         },
-        "description": "Request body for updating a segment",
-        "additionalProperties": false
+        "description": "Request body for updating a segment"
       },
       "UpdateTemplateInput": {
         "type": "object",
@@ -31977,8 +33763,7 @@
             "description": "The editor's JSON document, an opaque object checked by the server against the schema `email_schema` returns. The server renders the\nbody from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored."
           }
         },
-        "description": "Request body for updating a template",
-        "additionalProperties": false
+        "description": "Request body for updating a template"
       },
       "UpdateWebhookInput": {
         "type": "object",
@@ -32008,8 +33793,7 @@
             "description": "Whether the endpoint receives deliveries"
           }
         },
-        "description": "Request body for updating a webhook endpoint",
-        "additionalProperties": false
+        "description": "Request body for updating a webhook endpoint"
       },
       "UsedBy": {
         "type": "object",

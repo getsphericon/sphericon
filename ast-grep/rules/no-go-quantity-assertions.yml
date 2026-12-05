@@ -46,7 +46,13 @@ rule:
             - kind: index_expression
             - kind: slice_expression
             - kind: func_literal
+            # A conversion to a number (int64(len(rows))) is a call in Go's grammar but keeps the
+            # quantity, so the search goes on through it to the assertion.
             - kind: call_expression
+              not:
+                has:
+                  field: function
+                  regex: '^(u?int(8|16|32|64)?|float(32|64))$'
         matches: assertion
     - all:
         - any:

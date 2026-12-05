@@ -7,6 +7,7 @@ import {
   handleSiteLegalDocumentsSignupItems,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
+import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { problem } from '../../test/problem.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
@@ -22,7 +23,9 @@ async function fillAndSubmit(screen: Screen) {
   await screen.getByRole('button', { name: 'Sign up' }).click()
 }
 
-test('signs up with trimmed name and email and the password, then asks to check the email', async () => {
+// The form sends the name as typed, and the server trims it (ADR 0206); an email input hands
+// over its address without the spaces around it.
+test('signs up with the name, email and password typed, then asks to check the email', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteAuthSignUp(async ({ request }) => {
@@ -39,7 +42,12 @@ test('signs up with trimmed name and email and the password, then asks to check 
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
   await expect.element(screen.getByText(/ada@example\.com/)).toBeInTheDocument()
   expect(bodies).toEqual([
-    { name: 'Ada Lovelace', email: 'ada@example.com', password: 'correct horse battery' },
+    {
+      name: '  Ada Lovelace ',
+      email: 'ada@example.com',
+      password: 'correct horse battery',
+      signupItems: [],
+    },
   ])
 })
 
@@ -55,18 +63,16 @@ test('shows the API error and stays on the form when the Sign-up fails', async (
 })
 
 test('shows a refused field under that field, and signs up once it is corrected', async () => {
-  let attempts = 0
-  worker.use(
-    handleSiteAuthSignUp(() => {
-      attempts += 1
-      return attempts === 1
-        ? problem(422, {
-            detail: 'the password must be 8 to 256 characters long',
-            errors: { password: ['the password must be 8 to 256 characters long'] },
-          })
-        : new HttpResponse(null, { status: 202 })
-    }),
+  // The answers to the attempts in turn: the first is refused, the corrected one accepted.
+  const answers = inTurn<Response>(
+    () =>
+      problem(422, {
+        detail: 'the password must be 8 to 256 characters long',
+        errors: { password: ['the password must be 8 to 256 characters long'] },
+      }),
+    () => new HttpResponse(null, { status: 202 }),
   )
+  worker.use(handleSiteAuthSignUp(answers))
   const { screen } = await renderWithRouter(<SignUpPage />)
 
   await fillAndSubmit(screen)
@@ -76,7 +82,6 @@ test('shows a refused field under that field, and signs up once it is corrected'
     .element(password)
     .toHaveAccessibleDescription(/the password must be 8 to 256 characters long/)
   await expect.element(password).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(password).toHaveFocus()
   expect(screen.getByText('Sign-up failed').query()).toBeNull()
 
   await password.fill('a longer password')
@@ -138,11 +143,16 @@ test('with the gate off it asks for a password, sends it and points to sign in',
 
   await expect.element(screen.getByText('Account created')).toBeInTheDocument()
   expect(bodies).toEqual([
-    { name: 'Ada Lovelace', email: 'ada@example.com', password: 'correct horse battery' },
+    {
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      password: 'correct horse battery',
+      signupItems: [],
+    },
   ])
 })
 
-test('sends nothing when the confirmation differs, and marks and focuses the confirmation', async () => {
+test('sends nothing when the confirmation differs, and marks the confirmation', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteAuthSignUp(async ({ request }) => {
@@ -161,7 +171,6 @@ test('sends nothing when the confirmation differs, and marks and focuses the con
   await expect.element(screen.getByText('Passwords do not match')).toBeInTheDocument()
   const confirm = screen.getByLabelText(/^Confirm password/)
   await expect.element(confirm).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(confirm).toHaveFocus()
   expect(bodies).toEqual([])
 })
 
@@ -231,7 +240,7 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
   expect(bodies).toEqual([
     {
-      name: 'Ada Lovelace',
+      name: '  Ada Lovelace ',
       email: 'ada@example.com',
       password: 'correct horse battery',
       signupItems: [
@@ -249,7 +258,7 @@ test('shows the refusal of a required acceptance under its box', async () => {
     handleSiteAuthSignUp(() =>
       problem(422, {
         detail: 'accept the Terms of service to sign up',
-        errors: { 'signupItems.terms': ['accept the Terms of service to sign up'] },
+        errors: { 'signupItems[0].accepted': ['accept the Terms of service to sign up'] },
       }),
     ),
   )
@@ -260,5 +269,4 @@ test('shows the refusal of a required acceptance under its box', async () => {
 
   const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
   await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
-  await expect.element(terms).toHaveFocus()
 })

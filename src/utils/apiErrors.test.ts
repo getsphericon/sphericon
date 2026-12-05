@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest'
 
 import {
   getApiErrorMessage,
+  getFieldErrors,
+  getProblemFieldErrors,
   getRateLimitWait,
   isForbiddenError,
   isRateLimitedError,
@@ -62,5 +64,38 @@ describe('isForbiddenError', () => {
     expect(isForbiddenError({ status: 400 })).toBe(false)
     expect(isForbiddenError({ detail: 'no status' })).toBe(false)
     expect(isForbiddenError(null)).toBe(false)
+  })
+})
+
+describe('getProblemFieldErrors', () => {
+  test('keeps the paths as the server wrote them', () => {
+    const problem = {
+      status: 422,
+      errors: { 'entries[1].name': ['written twice'], name: ['too long'] },
+    }
+
+    expect(getProblemFieldErrors(problem)).toEqual({
+      'entries[1].name': ['written twice'],
+      name: ['too long'],
+    })
+  })
+})
+
+describe('getFieldErrors', () => {
+  test('reads a bracketed index as the dotted name of the form field', () => {
+    const problem = {
+      status: 422,
+      errors: {
+        'sendingWindows[0].hours[1].startMinute': ['opens too late'],
+        'columns[2]': ['written twice'],
+        name: ['too long'],
+      },
+    }
+
+    expect(getFieldErrors(problem)).toEqual({
+      'sendingWindows.0.hours.1.startMinute': ['opens too late'],
+      'columns.2': ['written twice'],
+      name: ['too long'],
+    })
   })
 })

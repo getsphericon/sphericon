@@ -19,7 +19,7 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	ctx := t.Context()
 	workspaceID := siteapi.EntityId(fixtures.AcmeID)
 
-	res, err := c.SiteTemplatesCreate(ctx, &siteapi.CreateTemplateInput{
+	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name:    "Welcome",
 		Subject: siteapi.NewOptString("Welcome {{ first_name }}"),
 		Body:    siteapi.NewOptString("<p>Hi</p>"),
@@ -31,9 +31,8 @@ func TestSiteTemplatesCRUD(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, res.ID, gotRes.ID)
 
-	updRes, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{
-		Revision: gotRes.Revision,
-		Name:     siteapi.NewOptName("Welcome v2"),
+	updRes, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{
+		Name: siteapi.NewOptName("Welcome v2"),
 	}, siteapi.SiteTemplatesUpdateParams{WorkspaceId: workspaceID, ID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome v2", updRes.Name)
@@ -65,8 +64,7 @@ func TestSiteTemplatesMapABlankNameTo422(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	welcome := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
-	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.UpdateTemplateInput{Revision: siteapi.Revision(welcome.Revision), Name: siteapi.NewOptName("")},
+	_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Name: siteapi.NewOptName("")},
 		siteapi.SiteTemplatesUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.TemplateWelcomeID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
@@ -76,7 +74,7 @@ func TestSiteTemplatesCreateMapsABlankNameTo422(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.CreateTemplateInput{Name: ""},
+	_, err := c.SiteTemplatesCreate(t.Context(), &siteapi.SiteCreateTemplateInput{Name: ""},
 		siteapi.SiteTemplatesCreateParams{WorkspaceId: fixtures.AcmeID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

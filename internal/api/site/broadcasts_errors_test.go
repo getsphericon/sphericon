@@ -25,7 +25,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	draft := idStr(fixtures.BroadcastDraftID)
 	missing := idStr(99999)
 	// Every Schedule below is refused before its revision is read: foreign, missing or sending.
-	when := siteapi.ScheduleBroadcastInput{Revision: 1, ScheduledAt: siteapi.Timestamp(time.Now().Add(time.Hour))}
+	when := siteapi.SiteScheduleBroadcastInput{Revision: 1, ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))}
 	testSend := siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("preview@example.com")}
 	// A whole update body, the draft's as read, for the updates below that name another broadcast.
 	edit := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)

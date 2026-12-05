@@ -51,7 +51,7 @@ func Document(tb testing.TB, v any) string {
 	return string(b)
 }
 
-// NestedCondition is a Condition as JSON holding leaf at entries.1.entries.1, behind a valid leaf at
+// NestedCondition is a Condition as JSON holding leaf at entries[1].entries[1], behind a valid leaf at
 // each depth: where a refusal of the leaf names its place.
 func NestedCondition(tb testing.TB, leaf string) map[string]any {
 	tb.Helper()

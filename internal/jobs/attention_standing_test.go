@@ -50,7 +50,7 @@ func attentionReceiver(t *testing.T, env *testhelper.TestEnv, beforeSubscribe fu
 	s := env.DB.Scoped(fixtures.AcmeID)
 	mod := testhelper.Module[*webhookendpoints.Module](env)
 	subscribe := func(names []string) {
-		_, err := mod.Update(ctx, s, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: testhelper.WebhookRevisionIn(ctx, t, s, fixtures.WebhookCodebasicsID), EventTypes: patch.Set(names)})
+		_, err := mod.Update(ctx, s, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, s, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(names)})
 		require.NoError(t, err)
 	}
 	subscribe(nil)

@@ -1,38 +1,36 @@
-import { Alert, Button, Divider, Loader, Stack, Text, TextInput } from '@mantine/core'
-import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { Alert, Button, Divider, Loader, Stack, Text } from '@mantine/core'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import * as z from 'zod'
+import type * as z from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { PasswordField } from '../../components/PasswordField.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { SignupItemFields } from '../../components/SignupItemFields.tsx'
+import { SaveForm } from '../../forms/SaveForm.tsx'
+import { showFieldErrors } from '../../forms/showFieldErrors.ts'
+import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteLegalDocumentsSignupItemsOptions,
   sitePublicInvitationsAcceptMutation,
   sitePublicInvitationsLookupOptions,
   siteWorkspacesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteAcceptInvitationInput, zUserName } from '../../generated/site/zod.gen.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
+import { zSiteAcceptInvitationInput } from '../../generated/site/zod.gen.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { trimmed, useSchemaForm } from '../../resources/schemaForm.ts'
+import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/login.tsx'
-import { signupItemAnswers, signupItemTicks } from '../../utils/signupItems.ts'
+import { blankAnswers } from '../../utils/signupItems.ts'
 
-// The accept input as a form: an invitee who sets up an account types a name and a password, and
-// ticks the Sign-up items' boxes, which the submit turns into the answers.
-const acceptSchema = zSiteAcceptInvitationInput.extend({
-  name: trimmed(zUserName),
-  password: zSiteAcceptInvitationInput.shape.password.unwrap(),
-  signupItems: signupItemTicks,
-})
+// The accept input of an invitee who sets up an account, as the form holds it: a name, a password
+// and the answers to the Sign-up items, all of them always there.
+const setUpAccount = zSiteAcceptInvitationInput.required()
+type SetUpValues = z.input<typeof setUpAccount>
 
 // InvitationLoading shows while the invitation is looked up and the session probed.
 function InvitationLoading() {
@@ -69,7 +67,6 @@ export function AcceptInvitationPage() {
 function AcceptInvitation() {
   const { t } = useTranslation()
   const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
   const navigate = useNavigate()
   const { token } = acceptInvitationRoute.useParams()
   const location = useLocation()
@@ -87,15 +84,21 @@ function AcceptInvitation() {
   // refused probe means signed out, not a failure, so it stays out of the boundary.
   const session = useQuery({ ...siteWorkspacesListOptions(), retry: false })
 
-  const form = useSchemaForm(acceptSchema, { name: '', password: '', signupItems: {} })
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.
-  const itemsQuery = useQuery(siteLegalDocumentsSignupItemsOptions())
-  const items = itemsQuery.data?.items ?? []
+  const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
+  const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
+  const form = useAppForm({
+    defaultValues: blank,
+    validators: { onChange: setUpAccount },
+    onSubmit: ({ value }) => accept(value),
+  })
 
-  const mutation = useMutation({
-    ...sitePublicInvitationsAcceptMutation(),
-    onSuccess: (_data, variables) => {
+  const mutation = useResourceMutation({
+    mutation: sitePublicInvitationsAcceptMutation(),
+    errorTitle: t(($) => $.acceptInvitation.errorTitle),
+    form: { showFieldErrors: (error) => showFieldErrors(form, error) },
+    onDone: (_data, variables) => {
       const joined = Object.keys(variables.body).length === 0
       notify({
         outcome: 'success',
@@ -106,40 +109,18 @@ function AcceptInvitation() {
       })
       void navigate({ to: joined ? indexRoute.to : loginRoute.to })
     },
-    onError: (error) => {
-      // Only a refusal the form cannot show under a field is left for the toast.
-      if (!form.showFieldErrors(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.acceptInvitation.errorTitle),
-        message: apiErrorMessage(
-          error,
-          t(($) => $.acceptInvitation.errorMessage),
-        ),
-      })
-    },
   })
+
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  function accept(body: SetUpValues) {
+    mutation.mutate({ path: { token }, body })
+  }
 
   if (session.isLoading) {
     return <InvitationLoading />
   }
 
   const signedIn = session.isSuccess
-
-  const handleSubmit = (values: z.output<typeof acceptSchema>) => {
-    // With no items the form sends no answers at all, as it did before items existed.
-    const signupItems = signupItemAnswers(items, values.signupItems)
-    mutation.mutate({
-      path: { token },
-      body: {
-        name: values.name,
-        password: values.password,
-        ...(signupItems && { signupItems }),
-      },
-    })
-  }
 
   return (
     <CenteredLayout maw={420}>
@@ -157,25 +138,26 @@ function AcceptInvitation() {
 
       <SigninProviders invitation={token} />
 
-      <form onSubmit={form.onSubmit(handleSubmit)}>
+      <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          <TextInput
-            label={t(($) => $.acceptInvitation.nameLabel)}
-            required
-            {...form.getInputProps('name')}
-          />
-          <PasswordField
-            label={t(($) => $.acceptInvitation.passwordLabel)}
-            autoComplete="new-password"
-            required
-            {...form.getInputProps('password')}
-          />
-          <SignupItemFields items={items} getInputProps={form.getInputProps} />
+          <form.AppField name="name">
+            {(field) => <field.TextField label={t(($) => $.acceptInvitation.nameLabel)} required />}
+          </form.AppField>
+          <form.AppField name="password">
+            {(field) => (
+              <field.PasswordField
+                label={t(($) => $.acceptInvitation.passwordLabel)}
+                autoComplete="new-password"
+                required
+              />
+            )}
+          </form.AppField>
+          <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
           <Button type="submit" loading={mutation.isPending}>
             {t(($) => $.acceptInvitation.acceptButton)}
           </Button>
         </Stack>
-      </form>
+      </SaveForm>
 
       <Divider label={t(($) => $.acceptInvitation.haveAccount)} labelPosition="center" />
       {signedIn ? (

@@ -123,7 +123,6 @@ import (
 // goverter:extend nilHoldReason
 // goverter:extend omitEmpty
 // goverter:extend omitEmptyConfigurationSet
-// goverter:extend nilEmailAddress
 // goverter:extend nilEntityID
 // goverter:extend optEntityID
 // goverter:extend optStepID
@@ -135,7 +134,6 @@ import (
 // goverter:extend nilCountryCode
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
-// goverter:extend minuteOfDay
 // goverter:extend workspaceTimezone
 // goverter:extend nilTimestamp
 // goverter:extend jsonObject
@@ -283,13 +281,8 @@ type Converter interface {
 	// goverter:ignore SmsMaxLength
 	// goverter:map . PostalAddress | workspaceAddress
 	WorkspaceToResource(source *ent.Workspace) siteapi.SiteWorkspaceResource
-	// goverter:map Line2 Line2 | optNonEmpty
-	// goverter:map Line3 Line3 | optNonEmpty
-	// goverter:map Sublocality Sublocality | optNonEmpty
-	// goverter:map Locality Locality | optNonEmpty
-	// goverter:map Region Region | optNonEmpty
-	// goverter:map PostalCode PostalCode | optNonEmpty
-	AddressToResource(source postaladdress.Address) siteapi.PostalAddress
+	// Every field of the layout, a blank one as '' (ADR 0206).
+	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
 	// The revenue settings are two columns of the Workspace (ADR 0064).
 	RevenueSettingsToResource(source *ent.Workspace) siteapi.SiteRevenueSettingsResource
@@ -305,9 +298,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source workspaces.SendingRules) siteapi.SiteSendingRulesResource
 	FrequencyCapToResource(source workspaces.FrequencyCap) siteapi.FrequencyCap
-	// goverter:useEmptyOnNil:slice
-	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SendingWindow
-	SendingWindowHoursToResource(source workspaces.OpenHours) siteapi.SendingWindowHours
+	// A window reads as its week, each day open or not (ADR 0206).
+	// goverter:map Days Days
+	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SiteSendingWindow
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) siteapi.FrequencyCapChannel
 	// Only SMS has a Sending window (workspaces.HasSendingWindow).
@@ -316,11 +309,11 @@ type Converter interface {
 	// goverter:enum:map Telegram @panic
 	SendingWindowChannelToResource(source channels.Channel) siteapi.SendingWindowChannel
 	// The confirmation email's settings (ADR 0013): what the Workspace stores beside the defaults,
-	// null where it keeps the default.
-	// goverter:map FromEmail | nilEmailAddress
-	// goverter:map FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map Subject | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map Intro | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// '' where it keeps the default and before the From is set, as its form holds them (ADR 0206).
+	// goverter:map FromEmail | textOf
+	// goverter:map FromName | textOf
+	// goverter:map Subject | textOf
+	// goverter:map Intro | textOf
 	ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) siteapi.SiteConfirmationEmailResource
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:map Currency ReportingCurrency
@@ -774,9 +767,14 @@ type Converter interface {
 	// goverter:map Email | pendingEmail
 	InvitationToLookupResult(source *ent.Invitation) *siteapi.SiteInvitationLookupResult
 
-	// The live version and the draft are the edges the rules module loads (ADR 0065).
+	// The live version and the draft are the edges the rules module loads (ADR 0065). The Trigger
+	// events, Condition and Actions are the version an edit starts from: the draft, else the live
+	// version.
 	// goverter:map Edges.LiveVersion Live | ruleVersionOrNull
 	// goverter:map Edges.DraftVersion Draft | ruleVersionOrNull
+	// goverter:map . TriggerEvents | ruleEditedTriggerEvents
+	// goverter:map . Condition | ruleEditedCondition
+	// goverter:map . Actions | ruleEditedActions
 	RuleToResource(source *ent.Rule) (siteapi.SiteRuleResource, error)
 	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]siteapi.SiteRuleResource, error)
@@ -785,7 +783,7 @@ type Converter interface {
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
 	// goverter:map Version Number
 	// goverter:map . TriggerEvents | ruleTriggerEvents
-	RuleVersionToResource(source *ent.RuleVersion) (siteapi.RuleVersion, error)
+	RuleVersionToResource(source *ent.RuleVersion) (siteapi.SiteRuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceId
@@ -1176,10 +1174,8 @@ func count(n int) int32 { return narrow.Int32(n) }
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
 
-// nilEmailAddress renders an optional address: null when there is none.
-func nilEmailAddress(v *string) siteapi.NilEmailAddress {
-	return siteapi.NewNilEmailAddressFromPtr((*siteapi.EmailAddress)(v))
-}
+// textOf is a text a form edits: ” for one not set (ADR 0206).
+func textOf(v *string) string { return lo.FromPtr(v) }
 
 // nilEntityID renders an optional reference: null when there is none.
 func nilEntityID(v *int64) siteapi.NilEntityId {
@@ -1401,8 +1397,6 @@ func nilFrequencyCapPeriodMinutes(v *int) siteapi.NilFrequencyCapPeriodMinutes {
 		return siteapi.FrequencyCapPeriodMinutes(narrow.Int32(n))
 	})
 }
-
-func minuteOfDay(v int) siteapi.MinuteOfDay { return siteapi.MinuteOfDay(narrow.Int32(v)) }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).
 func nilTimestamp(v *time.Time) siteapi.NilTimestamp {
@@ -1976,15 +1970,37 @@ func webhookEnabled(e ent.WebhookEndpoint) bool { return e.DisabledAt == nil }
 func ruleTriggerEvents(v *ent.RuleVersion) []string { return rules.Triggers(v) }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
-func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilRuleVersion, error) {
+func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (siteapi.NilSiteRuleVersion, error) {
 	if v == nil {
-		return siteapi.NilRuleVersion{Null: true}, nil
+		return siteapi.NilSiteRuleVersion{Null: true}, nil
 	}
 	version, err := c.RuleVersionToResource(v)
 	if err != nil {
-		return siteapi.NilRuleVersion{}, err
+		return siteapi.NilSiteRuleVersion{}, err
 	}
-	return siteapi.NewNilRuleVersion(version), nil
+	return siteapi.NewNilSiteRuleVersion(version), nil
+}
+
+// ruleEdited is the version an edit of the Rule starts from: its draft, else its live version. A
+// Rule always has one of them (its draft from its creation on).
+func ruleEdited(r *ent.Rule) *ent.RuleVersion {
+	if r.Edges.DraftVersion != nil {
+		return r.Edges.DraftVersion
+	}
+	return r.Edges.LiveVersion
+}
+
+// ruleEditedTriggerEvents are the Trigger events of the version an edit of the Rule starts from.
+func ruleEditedTriggerEvents(r *ent.Rule) []string { return rules.Triggers(ruleEdited(r)) }
+
+// ruleEditedCondition is the Condition of the version an edit of the Rule starts from.
+func ruleEditedCondition(r *ent.Rule) (siteapi.RuleCondition, error) {
+	return ruleCondition(ruleEdited(r).Condition)
+}
+
+// ruleEditedActions are the Actions of the version an edit of the Rule starts from.
+func ruleEditedActions(c Converter, r *ent.Rule) []siteapi.SiteRuleAction {
+	return ruleActions(c, ruleEdited(r).Actions)
 }
 
 // optNonEmpty is a text that is absent when empty.
@@ -1992,20 +2008,24 @@ func optNonEmpty(s string) siteapi.OptString {
 	return convert.OptNonZero[siteapi.OptString](s)
 }
 
-// ruleActions maps a Rule's Actions into the typed DTO, an http Action's secrets masked.
-func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.RuleAction {
-	return lo.Map(actions, func(a ruleaction.Action, _ int) siteapi.RuleAction {
-		out := siteapi.RuleAction{Type: c.RuleActionTypeToResource(a.Type), Tag: optNonEmpty(a.Tag)}
+// ruleActions maps a Rule's Actions into the typed DTO, each with the fields of every kind (ADR
+// 0206): those its kind does not use are blank, and so are an http Action's URL, header values and
+// signing secret, which never leave the server.
+func ruleActions(c Converter, actions []ruleaction.Action) []siteapi.SiteRuleAction {
+	return lo.Map(actions, func(a ruleaction.Action, _ int) siteapi.SiteRuleAction {
+		out := siteapi.SiteRuleAction{
+			Type:         c.RuleActionTypeToResource(a.Type),
+			Tag:          a.Tag,
+			AutomationId: siteapi.NilEntityId{Null: true},
+			Headers:      []siteapi.SiteRuleHttpHeader{},
+		}
 		if a.Type == ruleaction.Enroll {
-			out.AutomationId = siteapi.NewOptEntityId(siteapi.EntityId(a.AutomationID))
+			out.AutomationId = siteapi.NewNilEntityId(siteapi.EntityId(a.AutomationID))
 		}
 		if a.Type == ruleaction.HTTP {
-			// Masked: the URL, header values and signing secret never leave the server.
-			out.ID = optNonEmpty(a.ID)
-			out.Body = optNonEmpty(a.Body)
-			out.HasSecret = siteapi.NewOptBool(a.Secret != "")
-			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) siteapi.AutomationHttpHeader {
-				return siteapi.AutomationHttpHeader{Name: h.Name}
+			out.ID, out.Body, out.HasSecret = a.ID, a.Body, a.Secret != ""
+			out.Headers = lo.Map(a.Headers, func(h httpspec.Header, _ int) siteapi.SiteRuleHttpHeader {
+				return siteapi.SiteRuleHttpHeader{Name: h.Name}
 			})
 		}
 		return out
@@ -2124,6 +2144,6 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Aut
 	return c.AuthorsToResources(lo.Map(rows, func(r *ent.EmailTemplateAuthor, _ int) ent.AuthorRecord { return r.Record() }))
 }
 
-func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilPostalAddress {
-	return convert.NilVia[siteapi.NilPostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
+func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddress {
+	return convert.NilVia[siteapi.NilSitePostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
 }

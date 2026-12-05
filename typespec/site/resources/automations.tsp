@@ -5,6 +5,12 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+/** Request body for updating a automation from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
+@takesTheRead(SiteAutomationResource)
+model SiteUpdateAutomationInput {
+  ...OmitProperties<UpdateAutomationInput, "revision">;
+}
+
 /** Automation resource used by the site UI */
 @resource("automations")
 @segment("automations")
@@ -36,7 +42,7 @@ model SiteAutomationResource {
    */
   warnings?: AutomationStepWarnings[];
 
-  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it */
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */
@@ -109,22 +115,26 @@ model BranchUnknownPathResult {
  * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
  * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.
  */
+/** Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206) */
+@takesTheRead(SiteAutomationResource)
+model SiteRevertAutomationInput {}
+
 @tag("Site Automations")
 interface SiteAutomations
   extends WorkspaceCrudArchivable<
       SiteAutomationResource,
       CreateAutomationInput,
-      UpdateAutomationInput,
+      SiteUpdateAutomationInput,
       #[],
       #[],
       SiteAutomationsListFilter
     > {
   /**
    * Publish an automation: the draft becomes live and the automation active, enrolling contacts;
-   * with no draft, the live version is resumed. 422 with neither. 409 when any send step of the version
-   * going live sends through an integration that cannot send (disabled, archived, of another
-   * channel, or no default for the step's channel): a draft may name such an integration, only
-   * publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
+   * with no draft, the live version is resumed. 409 with neither, and 409 when any send step of
+   * the version going live sends through an integration that cannot send (disabled, archived, of
+   * another channel, or no default for the step's channel): a draft may name such an integration,
+   * only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
    * when the version has an email send step and the Workspace has no postal address (ADR 0156).
    */
   @action("publish")
@@ -135,13 +145,13 @@ interface SiteAutomations
     @body body: RevisionInput,
   ): SiteAutomationResource | Problem;
 
-  /** Drop the draft: the live version is again the latest. 422 when there is no draft or nothing is live, 409 when the automation is archived. */
+  /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. */
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
   revert(
     ...ResourceParameters<SiteAutomationResource>,
-    @body body: RevisionInput,
+    @body body: SiteRevertAutomationInput,
   ): SiteAutomationResource | Problem;
 
   /**

@@ -144,7 +144,8 @@ test('creates an endpoint from the form', async () => {
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ url: 'https://example.com/new', eventTypes: [] }])
+  // The URL goes as typed: the server trims it.
+  await expect.poll(() => bodies).toEqual([{ url: '  https://example.com/new  ', eventTypes: [] }])
 })
 
 test('toggles an endpoint off', async () => {

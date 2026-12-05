@@ -111,18 +111,16 @@ function TrackingRow({
   }
 
   // A refused observation, the grant's or the refusal's (a grant over a refusal recorded meanwhile),
-  // reads the consent again, so the row shows what stands; the toast still says why.
+  // says why; the QueryClient reads the consent again, so the row shows what stands.
   const grant = useResourceMutation({
     mutation: siteEngagementTrackingCreateMutation(),
     successMessage: t(($) => $.contacts.trackingGrantedRecorded),
     errorTitle: t(($) => $.contacts.trackingError),
-    rereadOnError: true,
   })
   const refuse = useResourceMutation({
     mutation: siteEngagementTrackingCreateMutation(),
     successMessage: t(($) => $.contacts.trackingRefused),
     errorTitle: t(($) => $.contacts.trackingError),
-    rereadOnError: true,
   })
   const body = (state: EngagementTrackingState) => ({
     channel: consent.channel,

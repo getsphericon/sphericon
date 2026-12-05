@@ -89,8 +89,9 @@ type CreateInput struct {
 // UpdateInput is a patch of a Segment: a field that keeps leaves the stored value. Neither field
 // can be cleared; a Condition with no tests matches all contacts.
 type UpdateInput struct {
-	// Revision is the Segment's revision the edit was made on (ADR 0119).
-	Revision  int64
+	// Revision is the Segment's revision the edit was made on (ADR 0119); nil names none, and
+	// the last write wins (ADR 0205).
+	Revision  *int64
 	Name      patch.Field[string]
 	Condition patch.Field[conditiontree.Segment]
 }

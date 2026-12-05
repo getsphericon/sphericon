@@ -6,7 +6,6 @@ import { credentialsVariant } from './integrationForm.ts'
 import { useIntegrationGone } from './integrationGone.ts'
 
 interface CredentialsModalProps {
-  workspaceId: string
   integration: SiteIntegrationResource | null
   onClose: () => void
 }
@@ -15,9 +14,9 @@ interface CredentialsModalProps {
 // stored ones (a blank secret), which the provider checks anew. A provider that refused them at a
 // send holds the Integration until it accepts them here. Only the config is sent, so the name, the
 // limits and the default stay.
-export function CredentialsModal({ workspaceId, integration, onClose }: CredentialsModalProps) {
+export function CredentialsModal({ integration, onClose }: CredentialsModalProps) {
   const { t } = useTranslation()
-  const gone = useIntegrationGone(workspaceId, onClose)
+  const gone = useIntegrationGone(onClose)
   const errorTitle = t(($) => $.settings.integrations.credentials.saveError)
   const editor = integration ? credentialsEditor(credentialsVariant(integration)) : undefined
   if (!integration || !editor) {

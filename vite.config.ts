@@ -64,7 +64,6 @@ const BROWSER_LOGIC = [
   'src/pages/workspace/settings/sendingRules.test.ts',
   'src/components/conditions/fieldOperators.test.ts',
   'src/console/format.test.ts',
-  'src/pages/rules/ruleEditor.test.ts',
   'src/pages/auth/signupSurveySchema.test.ts',
   'src/instance.test.ts',
   'src/router.test.ts',
@@ -106,6 +105,7 @@ export default defineConfig({
       '@sphericon/analytics > ky',
       '@sphericon/analytics > uuid',
       '@sphericon/analytics > xstate',
+      '@tanstack/react-form',
       '@tiptap/react',
       '@xyflow/react',
       'ahooks',
@@ -220,6 +220,12 @@ export default defineConfig({
             // A locator that finds nothing prints the page's ARIA tree (roles and names), not its
             // HTML too: Mantine's markup buries the tree in a CI log.
             locators: { errorFormat: 'aria' },
+            // A UI test that fails on CI leaves a Playwright trace (its actions, the DOM at each,
+            // the network) in .vitest/traces, which the job uploads; it opens on
+            // trace.playwright.dev. A passing test's trace is dropped.
+            trace: process.env.CI
+              ? { mode: 'retain-on-failure', tracesDir: '.vitest/traces' }
+              : 'off',
             headless: true, // the dev/CI container has no display
           },
         },

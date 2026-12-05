@@ -30,6 +30,7 @@ valid:
 invalid:
   - 'assert.Len(t, contacts, 1)'
   - 'require.Equal(t, 1, len(records))'
+  - 'assert.GreaterOrEqual(t, deleted, int64(len(expiring)))'
   - |
     func check() {
       after := len(records)

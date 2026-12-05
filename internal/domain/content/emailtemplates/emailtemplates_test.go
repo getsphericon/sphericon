@@ -2,6 +2,7 @@ package emailtemplates_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/samber/lo"
@@ -69,27 +70,35 @@ func TestCreateStoresTheTemplate(t *testing.T) {
 }
 
 // Isolated per statement: a failed insert aborts the test transaction, so each
-// blank-name case gets its own environment.
+// blank name gets its own environment.
 func TestCreateRefusesABlankName(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*emailtemplates.Module](env)
-	ctx := t.Context()
+	for _, name := range []string{"", "   "} {
+		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m := testhelper.Module[*emailtemplates.Module](env)
+			ctx := t.Context()
 
-	_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: ""})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-	blank, err := env.DB.EmailTemplate.Query().Where(emailtemplate.Name("")).IDs(ctx)
-	require.NoError(t, err)
-	assert.Empty(t, blank, "nothing persisted")
+			_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: name})
+			require.ErrorIs(t, err, validation.ErrNameBlank)
+			blank, err := env.DB.EmailTemplate.Query().Where(emailtemplate.Name(name)).IDs(ctx)
+			require.NoError(t, err)
+			assert.Empty(t, blank, "nothing persisted")
+		})
+	}
 }
 
 func TestUpdateRefusesABlankNameAndLeavesTheRow(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*emailtemplates.Module](env)
-	ctx := t.Context()
+	for _, name := range []string{"", "  "} {
+		t.Run(fmt.Sprintf("%q", name), func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m := testhelper.Module[*emailtemplates.Module](env)
+			ctx := t.Context()
 
-	_, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set("")})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
+			_, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set(name)})
+			require.ErrorIs(t, err, validation.ErrNameBlank)
+			assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
+		})
+	}
 }
 
 func TestUpdateChangesGivenFieldsOnly(t *testing.T) {
@@ -97,12 +106,12 @@ func TestUpdateChangesGivenFieldsOnly(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	ctx := t.Context()
 
-	got, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Revision: 1, Subject: patch.Set("Changed")})
+	got, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("Changed")})
 	require.NoError(t, err)
 	assert.Equal(t, "Changed", got.Subject)
 	assert.Equal(t, fixtures.TemplateWelcomeName, got.Name)
 
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID, emailtemplates.UpdateInput{Revision: 1, Subject: patch.Set("x")})
+	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID, emailtemplates.UpdateInput{Revision: new(int64(1)), Subject: patch.Set("x")})
 	assert.ErrorIs(t, err, emailtemplates.ErrNotFound)
 }
 
@@ -115,9 +124,9 @@ func TestAnUpdateOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	read := env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID)
 
-	first, err := m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: read.Revision, Subject: patch.Set("First")})
+	first, err := m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: new(read.Revision), Subject: patch.Set("First")})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: read.Revision, Subject: patch.Set("Second")})
+	_, err = m.Update(ctx, s, read.ID, emailtemplates.UpdateInput{Revision: new(read.Revision), Subject: patch.Set("Second")})
 
 	require.ErrorIs(t, err, emailtemplates.ErrRevisionChanged)
 	assert.Equal(t, read.Revision+1, first.Revision)
@@ -163,33 +172,12 @@ func TestDelete(t *testing.T) {
 	assert.ErrorIs(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID), emailtemplates.ErrNotFound)
 }
 
-func TestCreateRefusesAWhitespaceName(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	_, err := testhelper.Module[*emailtemplates.Module](env).Create(ctx, env.DB.Scoped(fixtures.AcmeID), emailtemplates.CreateInput{Name: "   "})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-}
-
-func TestUpdateRefusesAWhitespaceName(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	_, err := testhelper.Module[*emailtemplates.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Name: patch.Set("  ")})
-	require.ErrorIs(t, err, validation.ErrNameBlank)
-	assert.Equal(t, fixtures.TemplateWelcomeName, env.DB.EmailTemplate.GetX(ctx, fixtures.TemplateWelcomeID).Name)
-}
-
 // warnedBody breaks two warning rules against Acme's saved Brand kit (Arial): a font outside it and
 // an image with no alt attribute.
 const warnedBody = `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
 
 func codes(fs []emailrender.Finding) []emailrender.Code {
-	out := make([]emailrender.Code, len(fs))
-	for i, f := range fs {
-		out[i] = f.Code
-	}
-	return out
+	return lo.Map(fs, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 }
 
 // A save stores the body as written and returns its lint against the Workspace's Brand kit
@@ -225,7 +213,7 @@ func TestUpdateOfTheSubjectAloneLintsTheStoredBody(t *testing.T) {
 	created, err := v.Create(ctx, s, emailtemplates.CreateInput{Name: "Warned", Body: new(`<p>Sale</p><img src="https://cdn.acme.co/a.png">`)})
 	require.NoError(t, err)
 
-	saved, err := v.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Revision: created.Template.Revision, Subject: patch.Set("Hello")})
+	saved, err := v.Update(ctx, s, created.Template.ID, emailtemplates.UpdateInput{Revision: new(created.Template.Revision), Subject: patch.Set("Hello")})
 	require.NoError(t, err)
 	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes(saved.Warnings))
 }

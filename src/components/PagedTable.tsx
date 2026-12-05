@@ -97,6 +97,11 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
   )
 }
 
+// Nothing is the table's empty state while it has rows (see `emptyState` below).
+function Nothing() {
+  return null
+}
+
 // The rows of the list, or its empty state.
 function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
   options,
@@ -155,10 +160,18 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
           page={page}
           onPageChange={onPageChange}
           fetching={list.isFetching}
+          // mantine-datatable renders its empty state under the rows too, only faded out, where its
+          // action would still take the keyboard's focus and be read out (and with none of ours, its
+          // own "No records"): a page with rows gives it nothing, and only an empty page (a later
+          // one of a list) its EmptyState.
           emptyState={
-            <EmptyState title={empty.title} description={empty.description}>
-              {emptyActions}
-            </EmptyState>
+            items.length > 0 ? (
+              <Nothing />
+            ) : (
+              <EmptyState title={empty.title} description={empty.description}>
+                {emptyActions}
+              </EmptyState>
+            )
           }
         />
       )}

@@ -20,7 +20,7 @@
   updated_at: '{{daysAgo 1}}'
 # Workspace globex (id 2): mail.globex.test (sending domain 900) through Globex SES (integration
 # 901), whose credentials could not read the identity.
-- id: 2
+- id: 2 # fixture: SendingDomainEnvelopeGlobexSes
   sending_domain_id: 900
   integration_id: 901
   state: unknown

@@ -299,8 +299,12 @@ test('a User with no password enrolls with a fresh provider login and no passwor
 
   await expect.element(screen.getByText('Save your recovery codes')).toBeInTheDocument()
   expect(calls).toEqual([
-    { op: 'start', body: {} },
-    { op: 'confirm', body: { enrollmentId: enrollment.enrollmentId, code: '123456' } },
+    // A User with no password sends the password blank, which the server reads as none.
+    { op: 'start', body: { currentPassword: '' } },
+    {
+      op: 'confirm',
+      body: { currentPassword: '', code: '123456', enrollmentId: enrollment.enrollmentId },
+    },
   ])
 })
 
@@ -319,7 +323,7 @@ test('a User with no password and a Passkey is offered a Passkey check for the S
   const { screen } = await renderPage()
 
   await expect
-    .element(screen.getByRole('button', { name: 'Verify with a passkey' }).first())
+    .element(screen.getByRole('button', { name: 'Verify with a passkey' }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Set up authenticator app' }))

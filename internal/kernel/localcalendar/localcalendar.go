@@ -162,6 +162,24 @@ func parseLocalTime(s string) (hhmm, error) {
 	return hhmm{hour: hour, minute: minute}, nil
 }
 
+// localDateTimeLayout is a local date and time of the contract's shape (LocalDateTime).
+const localDateTimeLayout = "2006-01-02T15:04"
+
+// Moment is the moment a local date and time of the contract's shape (LocalDateTime:
+// YYYY-MM-DDTHH:MM) names in loc, by the calendar rules of the package; a value of another shape, or
+// a date the calendar does not have (30 February), is refused on field (validation.Pattern).
+func Moment(field, value string, loc *time.Location) (time.Time, error) {
+	if err := validation.Pattern(field, value, bounds.LocalDateTimePattern); err != nil {
+		return time.Time{}, err
+	}
+	wall, err := time.Parse(localDateTimeLayout, value)
+	if err != nil {
+		// The pattern admits a day past its month's end, which no instant reads as.
+		return time.Time{}, validation.Pattern(field, "", bounds.LocalDateTimePattern)
+	}
+	return DateOf(wall).At(wall.Hour()*60+wall.Minute(), loc), nil
+}
+
 // on is the moment of the local time on date d in loc, by the calendar rules of the package.
 func (t hhmm) on(d Date, loc *time.Location) time.Time {
 	wall := time.Date(d.year, d.month, d.day, t.hour, t.minute, 0, 0, time.UTC)

@@ -15,7 +15,7 @@ const (
 )
 
 // EmailAddress is a stored email address.
-// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email.
+// From site EmailAddress, site SiteEmailBroadcastContentInput.fromEmail, site SiteCreateContactInput.email, site SiteUpdateContactInput.email, site SiteCreateInvitationInput.email.
 const (
 	EmailAddressMaxLength = 320
 )
@@ -86,7 +86,7 @@ const (
 )
 
 // HTTPCallHeaders are the headers of an http Action or step.
-// From site RuleActionInput.headers, site HttpStepInput.headers.
+// From site SiteRuleActionInput.headers, site SiteRuleActionEdit.headers, external RuleActionInput.headers, site HttpStepInput.headers.
 const (
 	HTTPCallHeadersMaxItems = 5
 )
@@ -130,13 +130,6 @@ const (
 	FrequencyCapPeriodMinutesMax = 10080
 )
 
-// MinuteOfDay is a minute of the day a Sending window opens or closes at.
-// From site MinuteOfDay.
-const (
-	MinuteOfDayMin = 0
-	MinuteOfDayMax = 1440
-)
-
 // FrequencyCaps is how many Frequency caps a Workspace has.
 // From site SiteReplaceSendingRulesInput.frequencyCaps.
 const (
@@ -147,12 +140,6 @@ const (
 // From site SiteReplaceSendingRulesInput.sendingWindows.
 const (
 	SendingWindowsMaxItems = 300
-)
-
-// SendingWindowHours is how many days of the week a Sending window lists its hours for.
-// From site SendingWindowInput.hours.
-const (
-	SendingWindowHoursMaxItems = 7
 )
 
 // ImageURL is the https URL of an image, a Contact's avatar.
@@ -166,6 +153,19 @@ const (
 // From site SiteCreateContactInput.avatar, site SiteUpdateContactInput.avatar.
 const (
 	ContactAvatarMaxLength = 2048
+)
+
+// HexColor is a color written #rrggbb, a Brand kit's.
+// From site HexColor.
+const (
+	HexColorPattern = `^#[0-9a-fA-F]{6}$`
+)
+
+// FontFamily is a CSS font-family list of web-safe families, a Brand kit's.
+// From site FontFamily.
+const (
+	FontFamilyMaxLength = 200
+	FontFamilyPattern   = `^ *[A-Za-z0-9][A-Za-z0-9 ,-]*$`
 )
 
 // BrandKitLogoURL is the URL of a Brand kit's logo.
@@ -417,7 +417,7 @@ const (
 )
 
 // RuleTriggerEvents are the Event actions that fire a Rule.
-// From site CreateRuleInput.triggerEvents, site UpdateRuleInput.triggerEvents.
+// From site SiteCreateRuleInput.triggerEvents, external CreateRuleInput.triggerEvents, external UpdateRuleInput.triggerEvents, site SiteUpdateRuleInput.triggerEvents.
 const (
 	RuleTriggerEventsMinItems = 1
 )
@@ -452,6 +452,12 @@ const (
 // From site LocalTime.
 const (
 	LocalTimePattern = `^([01]\d|2[0-3]):[0-5]\d$`
+)
+
+// LocalDateTime is a local date and time, YYYY-MM-DDTHH:MM in whole minutes, which a console form schedules at in the Workspace time zone (ADR 0206).
+// From site LocalDateTime.
+const (
+	LocalDateTimePattern = `^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d$`
 )
 
 // SplitPaths are the paths of a Split (ADR 0124).
@@ -558,14 +564,14 @@ var Owners = map[string][]string{
 	"FrequencyCapMaxMessagesMax":            {"FrequencyCap"},
 	"FrequencyCapPeriodMinutesMin":          {"FrequencyCap"},
 	"FrequencyCapPeriodMinutesMax":          {"FrequencyCap"},
-	"MinuteOfDayMin":                        {"SendingWindow"},
-	"MinuteOfDayMax":                        {"SendingWindow"},
 	"FrequencyCapsMaxItems":                 {"FrequencyCap"},
 	"SendingWindowsMaxItems":                {"SendingWindow"},
-	"SendingWindowHoursMaxItems":            {"SendingWindow"},
 	"ImageURLMaxLength":                     {"Contact"},
 	"ImageURLPattern":                       {"Contact"},
 	"ContactAvatarMaxLength":                {"Contact"},
+	"HexColorPattern":                       {"BrandKit"},
+	"FontFamilyMaxLength":                   {"BrandKit"},
+	"FontFamilyPattern":                     {"BrandKit"},
 	"BrandKitLogoURLMaxLength":              {"BrandKit"},
 	"BrandKitWebsiteURLMaxLength":           {"BrandKit"},
 	"BrandKitButtonRadiusMin":               {"BrandKit"},
@@ -631,7 +637,8 @@ var Owners = map[string][]string{
 	"BranchPathsMaxItems":                   {"AutomationVersion"},
 	"DateOffsetDaysMin":                     {"internal/kernel/localcalendar"},
 	"DateOffsetDaysMax":                     {"internal/kernel/localcalendar"},
-	"LocalTimePattern":                      {"internal/kernel/localcalendar"},
+	"LocalTimePattern":                      {"internal/kernel/localcalendar", "SendingWindow"},
+	"LocalDateTimePattern":                  {"internal/kernel/localcalendar"},
 	"SplitPathsMinItems":                    {"AutomationVersion"},
 	"SplitPathsMaxItems":                    {"AutomationVersion"},
 	"SplitWeightMin":                        {"AutomationVersion"},

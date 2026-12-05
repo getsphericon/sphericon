@@ -3,6 +3,7 @@ package site_test
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -22,10 +23,9 @@ func sendingRules(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) *siteapi
 	return got
 }
 
-// replaceSendingRules replaces Acme's sending rules on the revision the Workspace is at.
-func replaceSendingRules(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
+// replaceSendingRules replaces Acme's sending rules.
+func replaceSendingRules(t *testing.T, c *siteapi.Client, in siteapi.SiteReplaceSendingRulesInput) (*siteapi.SiteSendingRulesResource, error) {
 	t.Helper()
-	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID))
 	return c.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 }
@@ -38,12 +38,23 @@ func capOf(ch siteapi.FrequencyCapChannel, country string, maxMessages, period i
 	return c
 }
 
-func hoursOf(opens, closes int32, days ...siteapi.Weekday) []siteapi.SendingWindowHours {
-	hours := make([]siteapi.SendingWindowHours, 0, len(days))
-	for _, d := range days {
-		hours = append(hours, siteapi.SendingWindowHours{Day: d, StartMinute: siteapi.MinuteOfDay(opens), EndMinute: siteapi.MinuteOfDay(closes)})
+// closedDay is a day a window does not open on, as it reads: with the hours a new window opens
+// between.
+var closedDay = siteapi.SendingWindowDay{Opens: "08:00", Closes: "20:00"}
+
+// weekOf is a week open on days from opens to closes (HH:MM), every other day closed.
+func weekOf(opens, closes siteapi.LocalTime, days ...siteapi.Weekday) siteapi.SendingWindowWeek {
+	day := func(d siteapi.Weekday) siteapi.SendingWindowDay {
+		if !slices.Contains(days, d) {
+			return closedDay
+		}
+		return siteapi.SendingWindowDay{Open: true, Opens: opens, Closes: closes}
 	}
-	return hours
+	return siteapi.SendingWindowWeek{
+		Monday: day(siteapi.WeekdayMonday), Tuesday: day(siteapi.WeekdayTuesday),
+		Wednesday: day(siteapi.WeekdayWednesday), Thursday: day(siteapi.WeekdayThursday),
+		Friday: day(siteapi.WeekdayFriday), Saturday: day(siteapi.WeekdaySaturday), Sunday: day(siteapi.WeekdaySunday),
+	}
 }
 
 var everyDay = []siteapi.Weekday{siteapi.WeekdayMonday, siteapi.WeekdayTuesday, siteapi.WeekdayWednesday,
@@ -51,14 +62,14 @@ var everyDay = []siteapi.Weekday{siteapi.WeekdayMonday, siteapi.WeekdayTuesday, 
 
 var workdays = everyDay[:5]
 
-func windowOf(country string, hours []siteapi.SendingWindowHours) siteapi.SendingWindow {
-	w := siteapi.SendingWindow{Channel: siteapi.SendingWindowChannelSMS, Country: siteapi.NewNilCountryCode(siteapi.CountryCode(country)), Hours: hours}
+func windowOf(country string, days siteapi.SendingWindowWeek) siteapi.SiteSendingWindow {
+	w := siteapi.SiteSendingWindow{Channel: siteapi.SendingWindowChannelSMS, Country: siteapi.NewNilCountryCode(siteapi.CountryCode(country)), Days: days}
 	w.Country.Null = country == ""
 	return w
 }
 
 // asInput is the sending rules as a replacement names them: what a client read and sends back.
-func asInput(caps []siteapi.FrequencyCap, windows []siteapi.SendingWindow) siteapi.SiteReplaceSendingRulesInput {
+func asInput(caps []siteapi.FrequencyCap, windows []siteapi.SiteSendingWindow) siteapi.SiteReplaceSendingRulesInput {
 	in := siteapi.SiteReplaceSendingRulesInput{
 		FrequencyCaps:  make([]siteapi.FrequencyCapInput, 0, len(caps)),
 		SendingWindows: make([]siteapi.SendingWindowInput, 0, len(windows)),
@@ -66,12 +77,15 @@ func asInput(caps []siteapi.FrequencyCap, windows []siteapi.SendingWindow) sitea
 	for _, c := range caps {
 		in.FrequencyCaps = append(in.FrequencyCaps, siteapi.FrequencyCapInput(c))
 	}
-	for _, w := range windows {
-		hours := make([]siteapi.SendingWindowHoursInput, 0, len(w.Hours))
-		for _, h := range w.Hours {
-			hours = append(hours, siteapi.SendingWindowHoursInput(h))
+	for i := range windows {
+		w, d := &windows[i], &windows[i].Days
+		days := siteapi.SendingWindowWeekInput{
+			Monday: siteapi.SendingWindowDayInput(d.Monday), Tuesday: siteapi.SendingWindowDayInput(d.Tuesday),
+			Wednesday: siteapi.SendingWindowDayInput(d.Wednesday), Thursday: siteapi.SendingWindowDayInput(d.Thursday),
+			Friday: siteapi.SendingWindowDayInput(d.Friday), Saturday: siteapi.SendingWindowDayInput(d.Saturday),
+			Sunday: siteapi.SendingWindowDayInput(d.Sunday),
 		}
-		in.SendingWindows = append(in.SendingWindows, siteapi.SendingWindowInput{Channel: w.Channel, Country: w.Country, Hours: hours})
+		in.SendingWindows = append(in.SendingWindows, siteapi.SendingWindowInput{Channel: w.Channel, Country: w.Country, Days: days})
 	}
 	return in
 }
@@ -80,12 +94,12 @@ func asInput(caps []siteapi.FrequencyCap, windows []siteapi.SendingWindow) sitea
 // every day (ADR 0134, ADR 0137); email and Telegram have neither.
 var (
 	smsDefaultCap    = capOf(siteapi.FrequencyCapChannelSMS, "", 3, 1440)
-	smsDefaultWindow = windowOf("", hoursOf(480, 1200, everyDay...))
+	smsDefaultWindow = windowOf("", weekOf("08:00", "20:00", everyDay...))
 )
 
 // acmeWindow is Acme's SMS window in the fixtures: open all day, so that no test that sends a text
-// is held by the hour it runs at (fixtures/sending_windows.yml).
-var acmeWindow = windowOf("", hoursOf(0, 1440, everyDay...))
+// is held by the hour it runs at (fixtures/sending_windows.yml). A close at 00:00 is the day's end.
+var acmeWindow = windowOf("", weekOf("00:00", "00:00", everyDay...))
 
 func TestAWorkspaceCreatedNowHasTheSMSCapAndWindow(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -96,7 +110,7 @@ func TestAWorkspaceCreatedNowHasTheSMSCapAndWindow(t *testing.T) {
 	got := sendingRules(t, owner, created.ID)
 
 	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, got.FrequencyCaps)
-	assert.Equal(t, []siteapi.SendingWindow{smsDefaultWindow}, got.SendingWindows)
+	assert.Equal(t, []siteapi.SiteSendingWindow{smsDefaultWindow}, got.SendingWindows)
 }
 
 // An Owner caps email too, makes SMS stricter in one country and removes the cap in another, and
@@ -112,13 +126,13 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 		{Channel: siteapi.FrequencyCapChannelSMS, Country: siteapi.NewNilCountryCode("DE"),
 			MaxMessages: siteapi.NilFrequencyCapMaxMessages{Null: true}, PeriodMinutes: siteapi.NilFrequencyCapPeriodMinutes{Null: true}},
 	}
-	windows := []siteapi.SendingWindow{windowOf("US", hoursOf(540, 1080, workdays...)), smsDefaultWindow}
+	windows := []siteapi.SiteSendingWindow{windowOf("US", weekOf("09:00", "18:00", workdays...)), smsDefaultWindow}
 
-	replaced, err := replaceSendingRules(t, env, owner, asInput(caps, windows))
+	replaced, err := replaceSendingRules(t, owner, asInput(caps, windows))
 	require.NoError(t, err)
 
 	wantCaps := []siteapi.FrequencyCap{caps[0], caps[1], caps[3], caps[2]}
-	wantWindows := []siteapi.SendingWindow{smsDefaultWindow, windows[0]}
+	wantWindows := []siteapi.SiteSendingWindow{smsDefaultWindow, windows[0]}
 	assert.Equal(t, wantCaps, replaced.FrequencyCaps)
 	assert.Equal(t, wantWindows, replaced.SendingWindows)
 	assert.Greater(t, replaced.Revision, before.Revision)
@@ -171,8 +185,8 @@ func TestAnAuditEntryNamesOnlyTheListThatChanged(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := replaceSendingRules(t, env, owner, asInput([]siteapi.FrequencyCap{smsDefaultCap},
-		[]siteapi.SendingWindow{windowOf("", hoursOf(480, 1260, everyDay...))}))
+	_, err := replaceSendingRules(t, owner, asInput([]siteapi.FrequencyCap{smsDefaultCap},
+		[]siteapi.SiteSendingWindow{windowOf("", weekOf("08:00", "21:00", everyDay...))}))
 	require.NoError(t, err)
 
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -187,7 +201,7 @@ func TestAReplacementThatChangesNothingIsNotAudited(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	before := sendingRules(t, owner, fixtures.AcmeID)
 
-	after, err := replaceSendingRules(t, env, owner, asInput(before.FrequencyCaps, before.SendingWindows))
+	after, err := replaceSendingRules(t, owner, asInput(before.FrequencyCaps, before.SendingWindows))
 	require.NoError(t, err)
 
 	assert.Equal(t, before, after)
@@ -195,20 +209,22 @@ func TestAReplacementThatChangesNothingIsNotAudited(t *testing.T) {
 	assert.Empty(t, audited)
 }
 
-// A form read before another change is refused rather than saved over it (ADR 0119).
-func TestAReplacementOnAStaleRevisionIsRefused(t *testing.T) {
+// A form read before another change saves over it: the revision it carries is not compared, and
+// the last write wins (ADR 0205).
+func TestAReplacementOnAnOldRevisionIsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	in := asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 2, 1440)}, []siteapi.SendingWindow{smsDefaultWindow})
+	want := capOf(siteapi.FrequencyCapChannelSMS, "", 2, 1440)
+	in := asInput([]siteapi.FrequencyCap{want}, []siteapi.SiteSendingWindow{smsDefaultWindow})
 	// A revision other than the Workspace's: the one a form read before a change since.
-	in.Revision = siteapi.Revision(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) + 1)
+	in.Revision = asRead(env.WorkspaceRevision(t.Context(), t, fixtures.AcmeID) - 1)
 
 	_, err := owner.SiteWorkspacesReplaceSendingRules(t.Context(), &in,
 		siteapi.SiteWorkspacesReplaceSendingRulesParams{WorkspaceId: fixtures.AcmeID})
 
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	require.NoError(t, err)
 	stored := sendingRules(t, owner, fixtures.AcmeID)
-	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, stored.FrequencyCaps)
+	assert.Equal(t, []siteapi.FrequencyCap{want}, stored.FrequencyCaps)
 }
 
 // A window that never opens in a week would hold its messages for ever (ADR 0134), a country's as
@@ -218,15 +234,17 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	caps := []siteapi.FrequencyCap{smsDefaultCap}
 
-	_, channelErr := replaceSendingRules(t, env, owner, asInput(caps, []siteapi.SendingWindow{windowOf("", nil)}))
-	_, countryErr := replaceSendingRules(t, env, owner, asInput(caps, []siteapi.SendingWindow{smsDefaultWindow, windowOf("FR", nil)}))
+	_, channelErr := replaceSendingRules(t, owner, asInput(caps, []siteapi.SiteSendingWindow{windowOf("", weekOf("08:00", "20:00"))}))
+	_, countryErr := replaceSendingRules(t, owner, asInput(caps, []siteapi.SiteSendingWindow{smsDefaultWindow, windowOf("FR", weekOf("08:00", "20:00"))}))
 
 	channel := testhelper.SiteRefusal(t, channelErr, http.StatusUnprocessableEntity)
-	assert.Contains(t, channel.Errors.Value["sendingWindows.0.hours"][0], "never opens")
+	assert.Contains(t, channel.Errors.Value["sendingWindows[0].days"][0], "never opens")
+	// No one input holds the week: the detail, which the console's toast shows, says it.
+	assert.Contains(t, channel.Detail.Value, "never opens")
 	country := testhelper.SiteRefusal(t, countryErr, http.StatusUnprocessableEntity)
-	assert.Contains(t, country.Errors.Value["sendingWindows.1.hours"][0], "never opens")
+	assert.Contains(t, country.Errors.Value["sendingWindows[1].days"][0], "never opens")
 	stored := sendingRules(t, owner, fixtures.AcmeID)
-	assert.Equal(t, []siteapi.SendingWindow{acmeWindow}, stored.SendingWindows)
+	assert.Equal(t, []siteapi.SiteSendingWindow{acmeWindow}, stored.SendingWindows)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audited)
 }
@@ -234,10 +252,10 @@ func TestAWindowThatNeverOpensIsRefused(t *testing.T) {
 func TestACapPeriodOutsideOneMinuteToSevenDaysIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	windows := []siteapi.SendingWindow{smsDefaultWindow}
+	windows := []siteapi.SiteSendingWindow{smsDefaultWindow}
 
-	_, zero := replaceSendingRules(t, env, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 0)}, windows))
-	_, overAWeek := replaceSendingRules(t, env, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 10081)}, windows))
+	_, zero := replaceSendingRules(t, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 0)}, windows))
+	_, overAWeek := replaceSendingRules(t, owner, asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "", 3, 10081)}, windows))
 
 	testhelper.SiteRefusal(t, zero, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, overAWeek, http.StatusBadRequest)
@@ -248,12 +266,11 @@ func TestACapPeriodOutsideOneMinuteToSevenDaysIsRefused(t *testing.T) {
 }
 
 // The rest of what a replacement may not hold: a country off a phone Channel, a maximum without a
-// period, two caps for one Channel and country, a day listed twice, hours that do not close after
-// they open.
+// period, two caps for one Channel and country, a day that does not close after it opens.
 func TestARuleTheChannelOrItsShapeCannotHoldIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	windows := []siteapi.SendingWindow{smsDefaultWindow}
+	windows := []siteapi.SiteSendingWindow{smsDefaultWindow}
 	noPeriod := capOf(siteapi.FrequencyCapChannelSMS, "", 3, 1440)
 	noPeriod.PeriodMinutes.Null = true
 	cases := []struct {
@@ -263,25 +280,28 @@ func TestARuleTheChannelOrItsShapeCannotHoldIsRefused(t *testing.T) {
 		message string
 	}{
 		{"a country on email", asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelEmail, "US", 3, 1440)}, windows),
-			"frequencyCaps.0.country", "only on a phone channel"},
-		{"a maximum without a period", asInput([]siteapi.FrequencyCap{noPeriod}, windows), "frequencyCaps.0.periodMinutes", "both a maximum and a period"},
+			"frequencyCaps[0].country", "only on a phone channel"},
+		{"a maximum without a period", asInput([]siteapi.FrequencyCap{noPeriod}, windows), "frequencyCaps[0].periodMinutes", "both a maximum and a period"},
 		{"two caps for SMS", asInput([]siteapi.FrequencyCap{smsDefaultCap, capOf(siteapi.FrequencyCapChannelSMS, "", 2, 60)}, windows),
-			"frequencyCaps.1.channel", "already have a rule"},
+			"frequencyCaps[1].channel", "already have a rule"},
 		{"two caps for one country", asInput([]siteapi.FrequencyCap{capOf(siteapi.FrequencyCapChannelSMS, "US", 3, 1440), capOf(siteapi.FrequencyCapChannelSMS, "US", 2, 60)}, windows),
-			"frequencyCaps.1.country", "already have a rule"},
-		{"two windows for one country", asInput(nil, []siteapi.SendingWindow{windowOf("US", hoursOf(480, 1200, everyDay...)), windowOf("US", hoursOf(540, 1200, everyDay...))}),
-			"sendingWindows.1.country", "already have a rule"},
-		{"a day listed twice", asInput(nil, []siteapi.SendingWindow{windowOf("", hoursOf(480, 1200, siteapi.WeekdayMonday, siteapi.WeekdayMonday))}),
-			"sendingWindows.0.hours.1.day", "listed twice"},
-		{"a window that closes as it opens", asInput(nil, []siteapi.SendingWindow{windowOf("", hoursOf(600, 600, siteapi.WeekdayMonday))}),
-			"sendingWindows.0.hours.0.endMinute", "closes after it opens"},
+			"frequencyCaps[1].country", "already have a rule"},
+		{"two windows for SMS", asInput(nil, []siteapi.SiteSendingWindow{smsDefaultWindow, smsDefaultWindow}),
+			"sendingWindows[1].channel", "already have a rule"},
+		{"two windows for one country", asInput(nil, []siteapi.SiteSendingWindow{windowOf("US", weekOf("08:00", "20:00", everyDay...)), windowOf("US", weekOf("09:00", "20:00", everyDay...))}),
+			"sendingWindows[1].country", "already have a rule"},
+		{"a window that closes as it opens", asInput(nil, []siteapi.SiteSendingWindow{windowOf("", weekOf("10:00", "10:00", siteapi.WeekdayMonday))}),
+			"sendingWindows[0].days.monday.closes", "closes after it opens"},
+		{"a window that closes before it opens", asInput(nil, []siteapi.SiteSendingWindow{windowOf("", weekOf("20:00", "08:00", siteapi.WeekdaySunday))}),
+			"sendingWindows[0].days.sunday.closes", "closes after it opens"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			_, err := replaceSendingRules(t, env, owner, c.in)
+			_, err := replaceSendingRules(t, owner, c.in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Contains(t, refused.Errors.Value[c.field][0], c.message)
+			assert.Contains(t, refused.Detail.Value, c.message, "the detail a toast shows where no input holds the field")
 		})
 	}
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
@@ -290,10 +310,10 @@ func TestARuleTheChannelOrItsShapeCannotHoldIsRefused(t *testing.T) {
 
 func TestAMemberCannotChangeTheSendingRules(t *testing.T) {
 	env := testhelper.Setup(t)
-	in := asInput(nil, []siteapi.SendingWindow{smsDefaultWindow})
+	in := asInput(nil, []siteapi.SiteSendingWindow{smsDefaultWindow})
 
-	_, member := replaceSendingRules(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), in)
-	_, outsider := replaceSendingRules(t, env, env.SiteActor(t, fixtures.OutsiderOscarEmail), in)
+	_, member := replaceSendingRules(t, env.SiteActor(t, fixtures.MemberMaryEmail), in)
+	_, outsider := replaceSendingRules(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), in)
 
 	testhelper.SiteRefusal(t, member, http.StatusForbidden)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
@@ -301,4 +321,19 @@ func TestAMemberCannotChangeTheSendingRules(t *testing.T) {
 	assert.Equal(t, []siteapi.FrequencyCap{smsDefaultCap}, stored.FrequencyCaps)
 	audited := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audited)
+}
+
+// A window that closes at 00:00 stays open to the day's end, and a closed day's hours are not
+// read: the form keeps what it showed there, whatever it is.
+func TestAWindowOpenToMidnightKeepsAClosedDayAsItReads(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	window := windowOf("", weekOf("18:00", "00:00", workdays...))
+	in := asInput([]siteapi.FrequencyCap{smsDefaultCap}, []siteapi.SiteSendingWindow{window})
+	in.SendingWindows[0].Days.Sunday = siteapi.SendingWindowDayInput{Opens: "22:00", Closes: "06:00"}
+
+	replaced, err := replaceSendingRules(t, owner, in)
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteSendingWindow{window}, replaced.SendingWindows)
 }

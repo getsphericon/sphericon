@@ -99,7 +99,7 @@ func TestExternalAutomationRefusesABranchWithOnlyOtherwise(t *testing.T) {
 	_, err := saveBranch(t, c, `{"id":"`+branchID+`","type":"branch","paths":[],"otherwise":{"steps":[]}}`)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Errors.Or(nil), "steps.steps.0.paths")
+	assert.Contains(t, refused.Errors.Or(nil), "steps.steps[0].paths")
 }
 
 // Each path of a Branch has a Condition that tests something: an empty one is refused, naming the
@@ -198,7 +198,7 @@ func TestExternalAutomationRefusesABranchOfElevenPaths(t *testing.T) {
 
 	require.NoError(t, fits)
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Errors.Or(nil), "steps.steps.0.paths")
+	assert.Contains(t, refused.Errors.Or(nil), "steps.steps[0].paths")
 }
 
 // openedOnce is a Branch path's Condition that counts an open, unknown for a Contact whose address

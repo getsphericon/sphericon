@@ -18,7 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The fixtures hold one entry per Workspace, on 2026-01-01 (Acme) and 2026-01-02 (Globex).
+// Acme's one fixture entry is on 2026-01-01; Globex's oldest is on 2026-01-02 and the rest are
+// from February on.
 var febFirst = time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC)
 
 // retention is the use case under lic, on the clock now, over the env's Audit log.
@@ -116,11 +117,16 @@ func TestForgetClientsClearsTheAddressOfEntriesOlderThanTheWindow(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, 2, n)
 	log := env.DB.Scoped(fixtures.GlobexID).AuditEntry()
-	old := log.Query().Where(auditentry.ID(fixtures.GlobexAuditIntegrationUpdateID)).OnlyX(t.Context())
-	assert.Nil(t, old.IP)
-	assert.Equal(t, "req-a", *old.RequestID, "the rest of the entry stays")
+	update := log.Query().Where(auditentry.ID(fixtures.GlobexAuditIntegrationUpdateID)).OnlyX(t.Context())
+	assert.Nil(t, update.IP)
+	assert.Equal(t, "req-a", *update.RequestID, "the rest of the entry stays")
+	webhook := log.Query().Where(auditentry.ID(fixtures.GlobexAuditWebhookCreateID)).OnlyX(t.Context())
+	assert.Nil(t, webhook.IP)
+	assert.Nil(t, webhook.UserAgent)
+	assert.Equal(t, "req-b", *webhook.RequestID)
 	young := log.Query().Where(auditentry.ID(fixtures.GlobexAuditIntegrationDeleteID)).OnlyX(t.Context())
 	assert.Equal(t, "10.0.0.1", *young.IP)
+	assert.Equal(t, "Mozilla/5.0 (fixture delete)", *young.UserAgent)
 }
 
 // The job fans out over every Workspace: client details are cleared without the license and in a

@@ -459,7 +459,7 @@
       },
       "post": {
         "operationId": "StaffSignupItems_create",
-        "description": "Add a Sign-up item. A mailings consent on an item that is not an optional consent is refused\n(422); a taken key and a second mailings consent are refused (409).",
+        "description": "Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;\na taken key and a second mailings consent are refused (409).",
         "parameters": [],
         "responses": {
           "201": {
@@ -948,7 +948,7 @@
                 "type": "string"
               }
             },
-            "description": "Validation errors grouped by field"
+            "description": "Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)"
           },
           "form": {
             "type": "string",
@@ -1287,7 +1287,7 @@
                 "$ref": "#/components/schemas/LegalDocumentLabel"
               }
             ],
-            "description": "Unique among the item's versions"
+            "description": "Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty\nthen is refused (422)."
           }
         },
         "description": "Publish the draft as a new version",
@@ -1440,7 +1440,7 @@
           },
           "mailingsConsent": {
             "type": "boolean",
-            "description": "Mark the item as consent to the operator's mailings: only an optional consent, and only\none item of the Instance"
+            "description": "Mark the item as consent to the operator's mailings: only one item of the Instance. It is\nread of an optional consent only, and an item of another kind is added without it."
           }
         },
         "description": "Add a Sign-up item. It goes after the existing ones.",

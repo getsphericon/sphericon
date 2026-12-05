@@ -98,59 +98,59 @@ func TestExternalConditionRefusesWhatItsPlaceDoesNotAdmitByItsPath(t *testing.T)
 		{
 			"a property test of the triggering Event in a Segment",
 			`{"kind":"property","of":{"kind":"trigger"},"key":"url","test":{"kind":"text","operator":"eq","value":"x"}}`,
-			"condition.entries.1.entries.1",
+			"condition.entries[1].entries[1]",
 		},
 		{
 			"a property test of the awaited Event in a Segment",
 			`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`,
-			"condition.entries.1.entries.1",
+			"condition.entries[1].entries[1]",
 		},
 		{
 			"a property test of the awaited Event in an Event filter",
 			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}`,
-			"condition.entries.1.entries.1.filter.entries.0.of",
+			"condition.entries[1].entries[1].filter.entries[0].of",
 		},
 		{
 			"a property test of an HTTP step's response in a Segment",
 			`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`,
-			"condition.entries.1.entries.1",
+			"condition.entries[1].entries[1]",
 		},
 		{
 			"a property test of an HTTP step's response in an Event filter",
 			`{"kind":"event","action":"order.created","operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
 				`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}` + `]}}`,
-			"condition.entries.1.entries.1.filter.entries.0.of",
+			"condition.entries[1].entries[1].filter.entries[0].of",
 		},
 		{
 			"a test of an Enrollment's own message in a Segment",
 			`{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"opened"}`,
-			"condition.entries.1.entries.1",
+			"condition.entries[1].entries[1]",
 		},
 		{
 			"a text operator on a number test",
 			`{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"contains","value":1}}`,
-			"condition.entries.1.entries.1.test.operator",
+			"condition.entries[1].entries[1].test.operator",
 		},
 		{
 			"an unknown attribute",
 			`{"kind":"attribute","attribute":"password","test":{"kind":"text","operator":"eq","value":"x"}}`,
-			"condition.entries.1.entries.1.attribute",
+			"condition.entries[1].entries[1].attribute",
 		},
 		{
 			"a number test on an attribute",
 			`{"kind":"attribute","attribute":"email","test":{"kind":"number","operator":"gt","value":1}}`,
-			"condition.entries.1.entries.1.test",
+			"condition.entries[1].entries[1].test",
 		},
 		{
 			"a consent of a Channel that takes none",
 			`{"kind":"engagementTracking","channel":"push","test":{"kind":"presence","operator":"set"}}`,
-			"condition.entries.1.entries.1.channel",
+			"condition.entries[1].entries[1].channel",
 		},
 		{
 			"a number test on a consent",
 			`{"kind":"engagementTracking","channel":"email","test":{"kind":"number","operator":"gt","value":1}}`,
-			"condition.entries.1.entries.1.test",
+			"condition.entries[1].entries[1].test",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -180,17 +180,17 @@ func TestExternalRuleConditionRefusesWhatOnlyAnAutomationAdmitsByItsPath(t *test
 		{
 			"a test of an Enrollment's own message",
 			`{"kind":"stepMessage","step":"5a0f6d2e-8b1c-4e3a-9f7d-000000000002","engagement":"clicked"}`,
-			"condition.entries.1.entries.1",
+			"condition.entries[1].entries[1]",
 		},
 		{
 			"a property test of the awaited Event",
 			`{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`,
-			"condition.entries.1.entries.1.of",
+			"condition.entries[1].entries[1].of",
 		},
 		{
 			"a property test of an HTTP step's response",
 			`{"kind":"property","of":{"kind":"http","name":"coupon"},"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}`,
-			"condition.entries.1.entries.1.of",
+			"condition.entries[1].entries[1].of",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

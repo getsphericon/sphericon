@@ -162,7 +162,7 @@ export type ProblemDetails = {
    */
   instance?: string;
   /**
-   * Validation errors grouped by field
+   * Validation errors grouped by field, each keyed by the field's path in the request: its keys joined by dots and an array item's index in brackets (`entries[1].name`)
    */
   errors?: {
     [key: string]: Array<string>;
@@ -433,7 +433,8 @@ export type StaffLegalDocumentDraftInput = {
  */
 export type StaffLegalDocumentPublishInput = {
   /**
-   * Unique among the item's versions
+   * Unique among the item's versions. Surrounding spaces are trimmed, and a label that is empty
+   * then is refused (422).
    */
   label: LegalDocumentLabel;
 };
@@ -540,8 +541,8 @@ export type StaffSignupItemInput = {
    */
   kind: SignupItemKind;
   /**
-   * Mark the item as consent to the operator's mailings: only an optional consent, and only
-   * one item of the Instance
+   * Mark the item as consent to the operator's mailings: only one item of the Instance. It is
+   * read of an optional consent only, and an item of another kind is added without it.
    */
   mailingsConsent?: boolean;
 };

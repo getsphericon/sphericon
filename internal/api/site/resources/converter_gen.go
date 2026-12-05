@@ -45,10 +45,10 @@ import (
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	approval "github.com/getsphericon/sphericon/internal/domain/orchestration/approval"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	knownhosts "github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -109,17 +109,17 @@ func (c *ConverterImpl) AbuseWarningToResource(source abusewarning.Warning) site
 	siteapiAbuseWarning.Rate = source.Rate
 	return siteapiAbuseWarning
 }
-func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.PostalAddress {
-	var siteapiPostalAddress site.PostalAddress
-	siteapiPostalAddress.Country = source.Country
-	siteapiPostalAddress.Line1 = source.Line1
-	siteapiPostalAddress.Line2 = optNonEmpty(source.Line2)
-	siteapiPostalAddress.Line3 = optNonEmpty(source.Line3)
-	siteapiPostalAddress.Sublocality = optNonEmpty(source.Sublocality)
-	siteapiPostalAddress.Locality = optNonEmpty(source.Locality)
-	siteapiPostalAddress.Region = optNonEmpty(source.Region)
-	siteapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
-	return siteapiPostalAddress
+func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.SitePostalAddress {
+	var siteapiSitePostalAddress site.SitePostalAddress
+	siteapiSitePostalAddress.Country = source.Country
+	siteapiSitePostalAddress.Line1 = source.Line1
+	siteapiSitePostalAddress.Line2 = source.Line2
+	siteapiSitePostalAddress.Line3 = source.Line3
+	siteapiSitePostalAddress.Sublocality = source.Sublocality
+	siteapiSitePostalAddress.Locality = source.Locality
+	siteapiSitePostalAddress.Region = source.Region
+	siteapiSitePostalAddress.PostalCode = source.PostalCode
+	return siteapiSitePostalAddress
 }
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
@@ -467,7 +467,7 @@ func (c *ConverterImpl) AuthorsToResources(source []ent.AuthorRecord) []site.Aut
 	}
 	return siteapiAuthorList
 }
-func (c *ConverterImpl) AutomationDraftReviewToResource(source approval.Review) site.AutomationDraftReview {
+func (c *ConverterImpl) AutomationDraftReviewToResource(source versioneddefinition.Review) site.AutomationDraftReview {
 	var siteapiAutomationDraftReview site.AutomationDraftReview
 	siteapiAutomationDraftReview.Revision = revision(source.Revision)
 	siteapiAutomationDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -1146,10 +1146,10 @@ func (c *ConverterImpl) ConditionTestsToResource(source condition.Tests) site.Cu
 }
 func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.ConfirmationEmailSettings) site.SiteConfirmationEmailResource {
 	var siteapiSiteConfirmationEmailResource site.SiteConfirmationEmailResource
-	siteapiSiteConfirmationEmailResource.FromEmail = nilEmailAddress(source.FromEmail)
-	siteapiSiteConfirmationEmailResource.FromName = site.NewNilStringFromPtr(source.FromName)
-	siteapiSiteConfirmationEmailResource.Subject = site.NewNilStringFromPtr(source.Subject)
-	siteapiSiteConfirmationEmailResource.Intro = site.NewNilStringFromPtr(source.Intro)
+	siteapiSiteConfirmationEmailResource.FromEmail = textOf(source.FromEmail)
+	siteapiSiteConfirmationEmailResource.FromName = textOf(source.FromName)
+	siteapiSiteConfirmationEmailResource.Subject = textOf(source.Subject)
+	siteapiSiteConfirmationEmailResource.Intro = textOf(source.Intro)
 	siteapiSiteConfirmationEmailResource.Defaults = c.workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source.Defaults)
 	siteapiSiteConfirmationEmailResource.Revision = revision(source.Revision)
 	return siteapiSiteConfirmationEmailResource
@@ -3278,7 +3278,7 @@ func (c *ConverterImpl) RuleActionTypeToResource(source ruleaction.Type) site.Ru
 	}
 	return siteapiRuleActionType
 }
-func (c *ConverterImpl) RuleDraftReviewToResource(source approval.Review) site.RuleDraftReview {
+func (c *ConverterImpl) RuleDraftReviewToResource(source versioneddefinition.Review) site.RuleDraftReview {
 	var siteapiRuleDraftReview site.RuleDraftReview
 	siteapiRuleDraftReview.Revision = revision(source.Revision)
 	siteapiRuleDraftReview.Authors = c.AuthorsToResources(source.Authors)
@@ -3372,18 +3372,25 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 	var siteapiSiteRuleResource site.SiteRuleResource
 	if source != nil {
 		siteapiSiteRuleResource.ID = site.EntityId((*source).ID)
-		siteapiSiteRuleResource.Name = (*source).Name
+		siteapiSiteRuleResource.Name = site.Name((*source).Name)
+		siteapiSiteRuleResource.TriggerEvents = ruleEditedTriggerEvents(source)
+		siteapiRuleCondition, err := ruleEditedCondition(source)
+		if err != nil {
+			return siteapiSiteRuleResource, err
+		}
+		siteapiSiteRuleResource.Condition = siteapiRuleCondition
+		siteapiSiteRuleResource.Actions = ruleEditedActions(c, source)
 		siteapiSiteRuleResource.Status = c.RuleStatusToResource((*source).Status)
-		siteapiNilRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
+		siteapiNilSiteRuleVersion, err := ruleVersionOrNull(c, (*source).Edges.LiveVersion)
 		if err != nil {
 			return siteapiSiteRuleResource, err
 		}
-		siteapiSiteRuleResource.Live = siteapiNilRuleVersion
-		siteapiNilRuleVersion2, err := ruleVersionOrNull(c, (*source).Edges.DraftVersion)
+		siteapiSiteRuleResource.Live = siteapiNilSiteRuleVersion
+		siteapiNilSiteRuleVersion2, err := ruleVersionOrNull(c, (*source).Edges.DraftVersion)
 		if err != nil {
 			return siteapiSiteRuleResource, err
 		}
-		siteapiSiteRuleResource.Draft = siteapiNilRuleVersion2
+		siteapiSiteRuleResource.Draft = siteapiNilSiteRuleVersion2
 		siteapiSiteRuleResource.ActivatedAt = nilTimestamp((*source).ActivatedAt)
 		siteapiSiteRuleResource.DiscardedAt = nilTimestamp((*source).DiscardedAt)
 		siteapiSiteRuleResource.Revision = revision((*source).Revision)
@@ -3392,19 +3399,19 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (site.SiteRuleResource,
 	}
 	return siteapiSiteRuleResource, nil
 }
-func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.RuleVersion, error) {
-	var siteapiRuleVersion site.RuleVersion
+func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (site.SiteRuleVersion, error) {
+	var siteapiSiteRuleVersion site.SiteRuleVersion
 	if source != nil {
-		siteapiRuleVersion.Number = count((*source).Version)
-		siteapiRuleVersion.TriggerEvents = ruleTriggerEvents(source)
+		siteapiSiteRuleVersion.Number = count((*source).Version)
+		siteapiSiteRuleVersion.TriggerEvents = ruleTriggerEvents(source)
 		siteapiRuleCondition, err := ruleCondition((*source).Condition)
 		if err != nil {
-			return siteapiRuleVersion, err
+			return siteapiSiteRuleVersion, err
 		}
-		siteapiRuleVersion.Condition = siteapiRuleCondition
-		siteapiRuleVersion.Actions = ruleActions(c, (*source).Actions)
+		siteapiSiteRuleVersion.Condition = siteapiRuleCondition
+		siteapiSiteRuleVersion.Actions = ruleActions(c, (*source).Actions)
 	}
-	return siteapiRuleVersion, nil
+	return siteapiSiteRuleVersion, nil
 }
 func (c *ConverterImpl) RulesListPage(source pagination.Page[*ent.Rule]) (*site.SiteRulesListOK, error) {
 	var siteapiSiteRulesListOK site.SiteRulesListOK
@@ -3562,7 +3569,7 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) s
 	for i := 0; i < len(source.FrequencyCaps); i++ {
 		siteapiSiteSendingRulesResource.FrequencyCaps[i] = c.FrequencyCapToResource(source.FrequencyCaps[i])
 	}
-	siteapiSiteSendingRulesResource.SendingWindows = make([]site.SendingWindow, len(source.SendingWindows))
+	siteapiSiteSendingRulesResource.SendingWindows = make([]site.SiteSendingWindow, len(source.SendingWindows))
 	for j := 0; j < len(source.SendingWindows); j++ {
 		siteapiSiteSendingRulesResource.SendingWindows[j] = c.SendingWindowToResource(source.SendingWindows[j])
 	}
@@ -3583,22 +3590,12 @@ func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) 
 	}
 	return siteapiSendingWindowChannel
 }
-func (c *ConverterImpl) SendingWindowHoursToResource(source workspaces.OpenHours) site.SendingWindowHours {
-	var siteapiSendingWindowHours site.SendingWindowHours
-	siteapiSendingWindowHours.Day = c.WeekdayToResource(source.Day)
-	siteapiSendingWindowHours.StartMinute = minuteOfDay(source.StartMinute)
-	siteapiSendingWindowHours.EndMinute = minuteOfDay(source.EndMinute)
-	return siteapiSendingWindowHours
-}
-func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) site.SendingWindow {
-	var siteapiSendingWindow site.SendingWindow
-	siteapiSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
-	siteapiSendingWindow.Country = nilCountryCode(source.Country)
-	siteapiSendingWindow.Hours = make([]site.SendingWindowHours, len(source.Hours))
-	for i := 0; i < len(source.Hours); i++ {
-		siteapiSendingWindow.Hours[i] = c.SendingWindowHoursToResource(source.Hours[i])
-	}
-	return siteapiSendingWindow
+func (c *ConverterImpl) SendingWindowToResource(source workspaces.SendingWindow) site.SiteSendingWindow {
+	var siteapiSiteSendingWindow site.SiteSendingWindow
+	siteapiSiteSendingWindow.Channel = c.SendingWindowChannelToResource(source.Channel)
+	siteapiSiteSendingWindow.Country = nilCountryCode(source.Country)
+	siteapiSiteSendingWindow.Days = c.workspacesWindowWeekToSiteapiSendingWindowWeek(source.Days())
+	return siteapiSiteSendingWindow
 }
 func (c *ConverterImpl) SesConfigToResource(source integrations.RedactedSES) site.SesConfig {
 	var siteapiSesConfig site.SesConfig
@@ -4726,4 +4723,22 @@ func (c *ConverterImpl) workspacesConfirmationEmailDefaultsToSiteapiSiteConfirma
 	siteapiSiteConfirmationEmailDefaults.Subject = source.Subject
 	siteapiSiteConfirmationEmailDefaults.Intro = source.Intro
 	return siteapiSiteConfirmationEmailDefaults
+}
+func (c *ConverterImpl) workspacesWindowDayToSiteapiSendingWindowDay(source workspaces.WindowDay) site.SendingWindowDay {
+	var siteapiSendingWindowDay site.SendingWindowDay
+	siteapiSendingWindowDay.Open = source.Open
+	siteapiSendingWindowDay.Opens = site.LocalTime(source.Opens)
+	siteapiSendingWindowDay.Closes = site.LocalTime(source.Closes)
+	return siteapiSendingWindowDay
+}
+func (c *ConverterImpl) workspacesWindowWeekToSiteapiSendingWindowWeek(source workspaces.WindowWeek) site.SendingWindowWeek {
+	var siteapiSendingWindowWeek site.SendingWindowWeek
+	siteapiSendingWindowWeek.Monday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Monday)
+	siteapiSendingWindowWeek.Tuesday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Tuesday)
+	siteapiSendingWindowWeek.Wednesday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Wednesday)
+	siteapiSendingWindowWeek.Thursday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Thursday)
+	siteapiSendingWindowWeek.Friday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Friday)
+	siteapiSendingWindowWeek.Saturday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Saturday)
+	siteapiSendingWindowWeek.Sunday = c.workspacesWindowDayToSiteapiSendingWindowDay(source.Sunday)
+	return siteapiSendingWindowWeek
 }

@@ -18,7 +18,8 @@ or a surface gets no wiring of its own in the harness: add its provider to `inte
 and a test reads it with `testhelper.Module[*automations.Module](env)`, not through a new `TestEnv`
 field. A difference a test needs (no System sender, a volume floor) is configuration, set on the
 test's config. A test builds a module with `New` only to hand it a seam of its own (a clock, a
-sender, an HTTP client).
+sender, an HTTP client, batches of one row), never a value the configuration sets: a retention
+window comes through `WithConfig`.
 
 Code under test queues jobs through the real river client, and they wait in the test's transaction.
 `env.PerformEnqueuedJobs(t, only...)` works them with their real workers through river's test
@@ -147,10 +148,17 @@ tested in `internal/domain/orchestration/removalcheck` against `Module[*removalc
 `internal/usecase/visitoridentification` what Identify binds and stitches,
 `internal/usecase/contacterasure` what an Erasure leaves behind, the work it cancels and that it is
 all or nothing, and `internal/usecase/needsattentionreport` every Kind of the report as an item,
-while each owner tests the rule of its own attention read (`broadcasts` the pacing of the
-scheduled Broadcasts against the Send cap, `automations` which Automations cannot send and their
-failed runs, `sendingdomains` which domains are not bulk-ready), and the surfaces keep who may
-call them and how a refusal or an item reads). An operation that is
+while each owner tests the rule of its own attention read (`broadcasts` which Broadcasts are held
+or failed and the pacing of the scheduled ones against the Send cap, `automations` which Automations
+cannot send and their failed runs, `sendingdomains` which domains are not bulk-ready and which
+envelopes are broken, `integrations` the provider standings and limits, `abusedetector` what the
+warning tier judges), `internal/usecase/orderrecording` the window an Order's credit is looked for
+over, the Order it is stored on and what the reports make of it, while which click earns the credit
+is tested in `internal/domain/sending/outboundmessages` (`LastClick`) and the window's start, the
+Reporting currency the first Order sets, what each order Event moves and what the revenue of a
+Workspace reads (its currencies, first Order and periods) in `internal/domain/contacts/orders`
+(`WindowStart`, `Prepare`, `Record`, `WorkspaceRevenueOver`), and the surfaces keep who may call
+them and how a refusal or an item reads). An operation that is
 only a driver's work leaves the tier with its tests (#1361): `internal/commandline` holds the tests of
 a re-encryption run of every stored secret and its report, and the Event history's reads and
 replays of a Workspace an operator names by its id. An operation that moves
@@ -167,9 +175,10 @@ changes). A check that needs nothing above its owner moves into the owner the sa
 (ADR 0110): `internal/domain/sending/sendingdomains` holds the Sending domain checks (`Verify`,
 `Recheck`). `internal/domain/identity/workspaces` holds the check of the typed name when
 it deletes a Workspace (`Module.Delete`). The use case is built from the container like a
-module, so the API tests reach it through the actors; a direct test builds it with
-`New` over `env.Bus`. A test that races the Workspace lock reads it from a committed env
-(`Committed`) and runs its writers with `env.QueueBehindWorkspaceLock`. The container's Step
+module, so the API tests reach it through the actors, and a direct test reads it with `Module` and
+builds it with `New` as it does a module (above). A test that races the Workspace lock reads it
+from a committed env (`Committed`) and runs its writers with `env.QueueBehindWorkspaceLock`.
+The container's Step
 execution is `Module[*automations.StepExecution](env)`, for a test of how the Instance builds it (its clock) and for a test
 that hands it an Event (`OnEvent`), a Rule's enrollment (`EnrollOnRule`) or a step; a test that
 drives an Automation over senders, a fence or a clock of its own builds one with
@@ -196,7 +205,9 @@ test of a race on a new address, on a database of its own, replaces the lookup o
 with one whose first lookup misses (`SetLookup`, the one `export_test.go`, review rule 11).
 A use case reads the time from the clock `New` takes (ADR 0104), so a test that needs a moment
 builds it with a clock it controls: `testhelper.NewClock(at)`, moved with `Set` and `Advance`
-and handed over as `clock.Now` (to `WithClock` for the Instance).
+and handed over as `clock.Now` (to `WithClock` for the Instance). A row's `created_at` is stamped
+on the wall clock (`TimeMixin`), not on that clock: a test whose clock stands before rows it
+created sets it to `time.Now()` before an action that must come after them.
 
 ## Fixture catalog
 
