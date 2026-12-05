@@ -11,8 +11,8 @@ import {
 import { AWAITED_FORMS, awaitedMatchersOf, waitForEventConditionOf } from './definition.ts'
 import type { EndingDraft, WaitForEventConditionDraft, WaitForEventDraft } from './definition.ts'
 
-// The rules of a Wait for event (ADR 0124, ADR 0136, ADR 0180), checked in the editor on blur and
-// on Save (docs/standards/ui.md) over the draft its panel holds: what the contract refuses, said
+// The rules of a Wait for event (ADR 0124, ADR 0136, ADR 0180), checked in the editor as its panel
+// changes and on Save (docs/standards/ui.md) over the draft its panel holds: what the contract refuses, said
 // under the field and on the node before the server says it. Only the form it awaits is checked:
 // the other form's draft is kept, never saved. Whether another Step of the Automation holds the
 // name, or an exit or the goal ends the Enrollment on an awaited action, only the server knows: its

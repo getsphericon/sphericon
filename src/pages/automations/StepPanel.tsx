@@ -39,13 +39,10 @@ import type { StepValidator } from './stepValidator.ts'
 import { TriggerPanel } from './TriggerPanel.tsx'
 import { WaitForEventForm } from './WaitForEventForm.tsx'
 
-// What the panel does to a fork of the id (ForkForms.tsx, WaitForEventForm.tsx), whether a node was
-// checked (on blur or on Save), which then shows its errors: a fork, a Wait until or the Trigger, and
-// the name a Wait for event is stored with under its id, which is fixed (ADR 0136). Switching what a
-// Wait for event awaits (onAwaitedForm) adds or removes its unknown path.
+// What the panel does to a fork of the id (ForkForms.tsx, WaitForEventForm.tsx), and the name a
+// Wait for event is stored with under its id, which is fixed (ADR 0136). Switching what a Wait for
+// event awaits (onAwaitedForm) adds or removes its unknown path.
 export interface ForkControls {
-  checked: (id: string) => boolean
-  onChecked: (id: string) => void
   storedName: (id: string) => string | undefined
   onWaitForEvent: (id: string, draft: WaitForEventDraft) => void
   onAwaitedForm: (id: string, form: AwaitedForm) => void
@@ -76,10 +73,8 @@ function StepBody({
     .map((path) => path.id)
     .join(':')
   const forkProps = {
-    checked: forks.checked(step.id),
     validatorRef,
     onPaths: (patches: PathPatch[]) => forks.onPaths(step.id, patches),
-    onChecked: () => forks.onChecked(step.id),
     onAddPath: () => forks.onAddPath(step.id),
     onRemovePath: (pathId: string) => forks.onRemovePath(step.id, pathId),
     onMovePath: (pathId: string, by: -1 | 1) => forks.onMovePath(step.id, { pathId, by }),
@@ -104,11 +99,9 @@ function StepBody({
         root={root}
         step={step}
         storedName={forks.storedName(step.id)}
-        checked={forks.checked(step.id)}
         validatorRef={validatorRef}
         onEdit={(draft) => forks.onWaitForEvent(step.id, draft)}
         onForm={(form) => forks.onAwaitedForm(step.id, form)}
-        onChecked={() => forks.onChecked(step.id)}
       />
     )
   }
@@ -119,8 +112,6 @@ function StepBody({
       validatorRef={validatorRef}
       bound={automationTags(awaitedBefore(root, step.id), httpBefore(root, step.id))}
       storedName={forks.storedName(step.id)}
-      checked={forks.checked(step.id)}
-      onChecked={() => forks.onChecked(step.id)}
     />
   )
 }
@@ -228,13 +219,7 @@ export function StepPanel({
         )}
         <Fieldset disabled={!editable} variant="unstyled" m={0} miw={0}>
           {step === undefined ? (
-            <TriggerPanel
-              trigger={flow.trigger}
-              onEdit={onTrigger}
-              validatorRef={validatorRef}
-              checked={forks.checked(TRIGGER_NODE_ID)}
-              onChecked={() => forks.onChecked(TRIGGER_NODE_ID)}
-            />
+            <TriggerPanel trigger={flow.trigger} onEdit={onTrigger} validatorRef={validatorRef} />
           ) : (
             <StepBody
               root={flow.path}

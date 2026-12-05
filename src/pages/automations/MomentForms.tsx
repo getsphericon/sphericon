@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { shownError } from '../../forms/fieldState.ts'
-import { useAppForm } from '../../forms/useAppForm.ts'
 import { siteWorkspacesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   DateFieldInput,
@@ -22,21 +21,18 @@ import {
   useDateSchema,
   useDatetimeFields,
 } from './momentRules.ts'
-import { panelListeners, useValidator } from './stepValidator.ts'
+import { usePanelForm } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 
 // The forms of the moments a date Trigger and a Wait until name (ADR 0126). The date form is one
 // component, which the Trigger node and a Wait until on a date both show (story 63 of #1613).
 
 // What a moment's form is given: the draft it opens with, where every edit goes, the submit the
-// editor's Save runs, and whether its node was checked, which shows its errors as it opens.
+// editor's Save runs.
 export interface MomentFormProps<T> {
   value: T
   onChange: (value: T) => void
   validatorRef: StepValidator
-  checked: boolean
-  // Focus left the form: its node shows its errors from then on.
-  onChecked: () => void
 }
 
 // The days of the week in the contract's order, Monday first.
@@ -105,21 +101,15 @@ function fieldOptions(
 
 // DateOccurrenceForm edits a date the Contact holds (ADR 0126): its field, how often it comes,
 // how many days before or after it, and at what local time.
-export function DateOccurrenceForm({
-  value,
-  onChange,
-  validatorRef,
-  checked,
-  onChecked,
-}: MomentFormProps<DateDraft>) {
+export function DateOccurrenceForm({ value, onChange, validatorRef }: MomentFormProps<DateDraft>) {
   const { t } = useTranslation()
   const datetimeFields = useDatetimeFields()
-  const form = useAppForm({
-    defaultValues: value,
-    validators: { onChange: useDateSchema(datetimeFields) },
-    listeners: panelListeners(onChange, checked),
+  const form = usePanelForm({
+    draft: value,
+    schema: useDateSchema(datetimeFields),
+    onEdit: onChange,
+    validatorRef,
   })
-  useValidator(form, validatorRef)
   const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
   const localTimeHint = useLocalTimeHint()
   const recurrences: Record<DateRecurrence, string> = {
@@ -132,7 +122,7 @@ export function DateOccurrenceForm({
   }
 
   return (
-    <Stack onBlur={onChecked}>
+    <Stack>
       <form.Field
         name="field"
         listeners={{
@@ -229,24 +219,18 @@ export function DateOccurrenceForm({
 
 // TimeOfDayForm edits a Wait until's time of day: the local time and the weekdays it counts on,
 // none being every day.
-export function TimeOfDayForm({
-  value,
-  onChange,
-  validatorRef,
-  checked,
-  onChecked,
-}: MomentFormProps<TimeOfDayDraft>) {
+export function TimeOfDayForm({ value, onChange, validatorRef }: MomentFormProps<TimeOfDayDraft>) {
   const { t, i18n } = useTranslation()
-  const form = useAppForm({
-    defaultValues: value,
-    validators: { onChange: timeOfDaySchema },
-    listeners: panelListeners(onChange, checked),
+  const form = usePanelForm({
+    draft: value,
+    schema: timeOfDaySchema,
+    onEdit: onChange,
+    validatorRef,
   })
-  useValidator(form, validatorRef)
   const localTimeHint = useLocalTimeHint()
 
   return (
-    <Stack onBlur={onChecked}>
+    <Stack>
       <form.AppField name="localTime">
         {(field) => (
           <field.TimeField

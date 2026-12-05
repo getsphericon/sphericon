@@ -26,15 +26,10 @@ export function TriggerPanel({
   trigger,
   onEdit,
   validatorRef,
-  checked,
-  onChecked,
 }: {
   trigger: TriggerDraft
   onEdit: (patch: Partial<TriggerDraft>) => void
   validatorRef: StepValidator
-  // The Trigger was checked (on blur or on Save): its date's errors show as the panel opens.
-  checked: boolean
-  onChecked: () => void
 }) {
   const { t } = useTranslation()
   const kinds: Record<AutomationTriggerInput['kind'], string> = {
@@ -62,8 +57,6 @@ export function TriggerPanel({
           value={trigger.date}
           onChange={(date) => onEdit({ date })}
           validatorRef={validatorRef}
-          checked={checked}
-          onChecked={onChecked}
         />
       ) : (
         <>

@@ -30,7 +30,7 @@ import { insertableKinds, TRIGGER_ICON, useStepInfo, useStepKinds } from './step
 
 // What the nodes of the canvas do: they select what the side panel edits, insert a Step at their
 // place, remove theirs and add a path to a fork. Nothing on the canvas edits the flow but through
-// these. `errorOf` is the error a node shows once it was checked (on blur or on Save).
+// these. `errorOf` is the error a node shows once its panel's form changed or a Save was tried.
 // `figures` are the report's, null until it is read: the nodes show none then.
 interface CanvasControls {
   flow: Flow

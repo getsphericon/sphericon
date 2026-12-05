@@ -1,12 +1,10 @@
 import { Box, Input, SegmentedControl, Select, Stack } from '@mantine/core'
-import type { FocusEvent } from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import { shownError } from '../../forms/fieldState.ts'
-import { useAppForm } from '../../forms/useAppForm.ts'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
@@ -15,7 +13,7 @@ import type { AwaitedForm, FlowPath, WaitForEventDraft, WaitForEventStep } from 
 import { MatcherListControl } from './EndEventControls.tsx'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
-import { panelListeners, useValidator } from './stepValidator.ts'
+import { usePanelForm } from './stepValidator.ts'
 import type { StepValidator } from './stepValidator.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
 
@@ -32,22 +30,17 @@ export function WaitForEventForm({
   root,
   step,
   storedName,
-  checked,
   validatorRef,
   onEdit,
   onForm,
-  onChecked,
 }: {
   root: FlowPath
   step: WaitForEventStep
   // The name the Step is stored with under its id, which is fixed; undefined before its first Save.
   storedName: string | undefined
-  // The Step was checked (on blur or on Save): its form opens with its errors shown.
-  checked: boolean
   validatorRef: StepValidator
   onEdit: (draft: WaitForEventDraft) => void
   onForm: (form: AwaitedForm) => void
-  onChecked: () => void
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -55,12 +48,7 @@ export function WaitForEventForm({
   const messageSteps = useMemo(() => messageStepsOf(infoOf, root, step.id), [infoOf, root, step.id])
   const schemaOf = useWaitForEventSchema()
   const schema = useMemo(() => schemaOf(messageSteps), [schemaOf, messageSteps])
-  const form = useAppForm({
-    defaultValues: step.draft,
-    validators: { onChange: schema },
-    listeners: panelListeners(onEdit, checked),
-  })
-  useValidator(form, validatorRef)
+  const form = usePanelForm({ draft: step.draft, schema, onEdit, validatorRef })
   const forms: Record<AwaitedForm, string> = {
     event: t(($) => $.automations.waitForEvent.forms.event),
     message: t(($) => $.automations.waitForEvent.forms.message),
@@ -71,7 +59,7 @@ export function WaitForEventForm({
   }
 
   return (
-    <Stack onBlur={onChecked}>
+    <Stack>
       <form.AppField name="name">
         {(field) => {
           // A name typed while the first Save was pending is no stored one: it stays editable, so
@@ -193,33 +181,30 @@ export function WaitForEventForm({
       ) : (
         // The Event form's fields: the Events awaited, each an Event matcher offered from the
         // built-in events as the Trigger's (ADR 0180), and the optional Condition, in the
-        // Condition builder of its place (ADR 0181). Each is edited over several inputs, so it is
-        // left (blurred) once focus leaves it.
+        // Condition builder of its place (ADR 0181).
         <>
           <form.Field name="matchers">
             {(field) => (
-              <Box onBlur={leaving(field.handleBlur)}>
-                <MatcherListControl
-                  label={t(($) => $.automations.waitForEvent.matchersLabel)}
-                  itemLabel={(number) =>
-                    t(($) => $.automations.waitForEvent.matcherNumbered, { number })
-                  }
-                  description={t(($) => $.automations.waitForEvent.matchersHint)}
-                  addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
-                  error={shownError(field.state.meta)}
-                  value={field.state.value}
-                  onChange={field.handleChange}
-                />
-              </Box>
+              <MatcherListControl
+                label={t(($) => $.automations.waitForEvent.matchersLabel)}
+                itemLabel={(number) =>
+                  t(($) => $.automations.waitForEvent.matcherNumbered, { number })
+                }
+                description={t(($) => $.automations.waitForEvent.matchersHint)}
+                addLabel={t(($) => $.automations.waitForEvent.matcherAdd)}
+                error={shownError(field.state.meta)}
+                value={field.state.value}
+                onChange={field.handleChange}
+              />
             )}
           </form.Field>
           <form.AppField name="condition">
-            {(field) => (
+            {() => (
               <Input.Wrapper
                 label={t(($) => $.automations.waitForEvent.conditionLabel)}
                 description={t(($) => $.automations.waitForEvent.conditionHint)}
               >
-                <Box mt="xs" onBlur={leaving(field.handleBlur)}>
+                <Box mt="xs">
                   <ConditionField
                     workspaceId={workspaceId}
                     label={t(($) => $.automations.waitForEvent.conditionLabel)}
@@ -233,14 +218,4 @@ export function WaitForEventForm({
       )}
     </Stack>
   )
-}
-
-// The blur of a part edited over several inputs: it runs once focus leaves the part, not as it
-// moves between the part's own inputs.
-function leaving(onLeave: () => void) {
-  return (event: FocusEvent) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      onLeave()
-    }
-  }
 }

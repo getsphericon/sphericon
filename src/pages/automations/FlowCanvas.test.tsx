@@ -78,13 +78,11 @@ test('a wait and a tag step are edited in the side panel and saved', async () =>
   ])
 })
 
-test("a Step's field is checked when it loses focus, and the Save stops on it", async () => {
+test("a Step's field shows its error once edited, and the Save stops on it", async () => {
   const { screen, saved } = await editing([TAG])
 
   await nodeButton(screen, 'Apply tag').click()
-  const tag = screen.getByRole('textbox', { name: 'Tag' })
-  await tag.fill('')
-  await screen.getByRole('textbox', { name: 'Name' }).click()
+  await screen.getByRole('textbox', { name: 'Tag' }).fill('')
   await expect.element(screen.getByText('This field is required')).toBeVisible()
   await save(screen)
 

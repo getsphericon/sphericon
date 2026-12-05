@@ -18,10 +18,10 @@ import { boundsOf } from '../../utils/bounds.ts'
 import { allSteps } from './definition.ts'
 import type { DateDraft, Flow, OffsetSign, TimeOfDayDraft } from './definition.ts'
 
-// The rules of the moments a date Trigger and a Wait until name (ADR 0126), checked in the editor on
-// blur and on Save (docs/standards/ui.md) over the drafts the forms hold: what the contract refuses
-// (the generated schemas' field, recurrence, offset and local time), and what the server checks
-// against the Workspace's catalogue, said under the field before the server says it.
+// The rules of the moments a date Trigger and a Wait until name (ADR 0126), checked in the editor as
+// they change and on Save (docs/standards/ui.md) over the drafts the forms hold: what the contract
+// refuses (the generated schemas' field, recurrence, offset and local time), and what the server
+// checks against the Workspace's catalogue, said under the field before the server says it.
 
 // The most days an offset counts before the date or after it, as the contract bounds it.
 const offset = boundsOf(zDateOffsetDays)

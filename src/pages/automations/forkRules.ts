@@ -25,7 +25,7 @@ const listedPaths = {
   },
 }
 
-// The rules each fork's panel checks on its paths, on blur and on Save (docs/standards/ui.md).
+// The rules each fork's panel checks on its paths, as they change and on Save (docs/standards/ui.md).
 // A Condition missing or still being typed reads as a missing value: the zod error map says so.
 export const forkSchemas = {
   branch: z.object({
