@@ -162,8 +162,9 @@ func TestSiteBroadcastUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	assert.Equal(t, "Second", stored.Name)
 }
 
-// An edit of a Rule's draft and its Revert, the moves of a Versioned definition.
-func TestSiteRuleEditAndRevertOnAnOldRevisionWriteOverANewerOne(t *testing.T) {
+// An edit of a Rule's draft, the move of a Versioned definition, on an old revision; then its
+// Revert, which names no revision, drops the draft whatever was written since.
+func TestSiteRuleEditOnAnOldRevisionWritesOverANewerOneAndRevertDropsTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -179,7 +180,7 @@ func TestSiteRuleEditAndRevertOnAnOldRevisionWriteOverANewerOne(t *testing.T) {
 	second.Revision, second.Name, second.TriggerEvents = asRead(read), "Second", []string{"rule_click", "rule_tap"}
 	_, edited := c.SiteRulesUpdate(ctx, &second, params)
 	drafted := env.DB.Rule.GetX(ctx, id)
-	_, reverted := c.SiteRulesRevert(ctx, &siteapi.SiteRevertRuleInput{Revision: asRead(read)}, siteapi.SiteRulesRevertParams(params))
+	_, reverted := c.SiteRulesRevert(ctx, siteapi.SiteRulesRevertParams(params))
 
 	require.NoError(t, edited)
 	require.NoError(t, reverted)

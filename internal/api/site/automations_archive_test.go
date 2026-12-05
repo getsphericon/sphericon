@@ -147,7 +147,7 @@ func TestSiteAnArchivedAutomationIsReadOnly(t *testing.T) {
 	_, edited := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")},
 		siteapi.SiteAutomationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
 	_, published := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, int64(siteapi.EntityId(fixtures.AutomationArchivedID))))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
-	_, reverted := c.SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{}, siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
+	_, reverted := c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
 	_, deactivated := c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.AutomationArchivedID)})
 	after, err := c.SiteAutomationsGet(ctx, params)
 	require.NoError(t, err)

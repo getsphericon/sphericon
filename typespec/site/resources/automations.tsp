@@ -42,7 +42,7 @@ model SiteAutomationResource {
    */
   warnings?: AutomationStepWarnings[];
 
-  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205) */
+  /** The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
   /** Creation timestamp */
@@ -115,10 +115,6 @@ model BranchUnknownPathResult {
  * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
  * read-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.
  */
-/** Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206) */
-@takesTheRead(SiteAutomationResource)
-model SiteRevertAutomationInput {}
-
 @tag("Site Automations")
 interface SiteAutomations
   extends WorkspaceCrudArchivable<
@@ -149,10 +145,9 @@ interface SiteAutomations
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
-  revert(
-    ...ResourceParameters<SiteAutomationResource>,
-    @body body: SiteRevertAutomationInput,
-  ): SiteAutomationResource | Problem;
+  revert(...ResourceParameters<SiteAutomationResource>):
+    | SiteAutomationResource
+    | Problem;
 
   /**
    * What publishing the automation would approve (ADR 0132): every author of a change to its draft

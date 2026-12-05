@@ -58,7 +58,7 @@ func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteRulesRevert(t.Context(), &siteapi.SiteRevertRuleInput{}, siteapi.SiteRulesRevertParams{
+	_, err := c.SiteRulesRevert(t.Context(), siteapi.SiteRulesRevertParams{
 		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.RuleInactiveID),
 	})
 

@@ -234,20 +234,6 @@ func encodeSiteAutomationsPublishRequest(
 	return nil
 }
 
-func encodeSiteAutomationsRevertRequest(
-	req *SiteRevertAutomationInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteAutomationsUnknownPathRequest(
 	req *BranchUnknownPathInput,
 	r *http.Request,
@@ -736,20 +722,6 @@ func encodeSiteRulesDryRunRequest(
 
 func encodeSiteRulesPublishRequest(
 	req *RevisionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteRulesRevertRequest(
-	req *SiteRevertRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

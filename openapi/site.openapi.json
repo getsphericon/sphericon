@@ -4397,16 +4397,6 @@
           }
         },
         "tags": ["Site Automations"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteRevertAutomationInput"
-              }
-            }
-          }
-        },
         "x-required-permissions": []
       }
     },
@@ -9473,16 +9463,6 @@
           }
         },
         "tags": ["Site Rules"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SiteRevertRuleInput"
-              }
-            }
-          }
-        },
         "x-required-permissions": []
       }
     },
@@ -23510,7 +23490,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)"
+            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [
@@ -28387,89 +28367,6 @@
         },
         "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them."
       },
-      "SiteRevertAutomationInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
-          },
-          "live": {
-            "description": "The resource's `live` as read: taken and ignored"
-          },
-          "draft": {
-            "description": "The resource's `draft` as read: taken and ignored"
-          },
-          "archivedAt": {
-            "description": "The resource's `archivedAt` as read: taken and ignored"
-          },
-          "warnings": {
-            "description": "The resource's `warnings` as read: taken and ignored"
-          },
-          "revision": {
-            "description": "The resource's `revision` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
-          },
-          "updatedAt": {
-            "description": "The resource's `updatedAt` as read: taken and ignored"
-          }
-        },
-        "description": "An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is\nread-only until it is unarchived: an edit, publish, revert or deactivate of it is a 409.Revert an automation's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
-        "additionalProperties": false
-      },
-      "SiteRevertRuleInput": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "description": "The resource's `id` as read: taken and ignored"
-          },
-          "name": {
-            "description": "The resource's `name` as read: taken and ignored"
-          },
-          "triggerEvents": {
-            "description": "The resource's `triggerEvents` as read: taken and ignored"
-          },
-          "condition": {
-            "description": "The resource's `condition` as read: taken and ignored"
-          },
-          "actions": {
-            "description": "The resource's `actions` as read: taken and ignored"
-          },
-          "status": {
-            "description": "The resource's `status` as read: taken and ignored"
-          },
-          "live": {
-            "description": "The resource's `live` as read: taken and ignored"
-          },
-          "draft": {
-            "description": "The resource's `draft` as read: taken and ignored"
-          },
-          "activatedAt": {
-            "description": "The resource's `activatedAt` as read: taken and ignored"
-          },
-          "discardedAt": {
-            "description": "The resource's `discardedAt` as read: taken and ignored"
-          },
-          "revision": {
-            "description": "The resource's `revision` as read: taken and ignored"
-          },
-          "createdAt": {
-            "description": "The resource's `createdAt` as read: taken and ignored"
-          },
-          "updatedAt": {
-            "description": "The resource's `updatedAt` as read: taken and ignored"
-          }
-        },
-        "description": "Revert a rule's draft: the body may be the resource as read, and nothing in it is read (ADR 0206)",
-        "additionalProperties": false
-      },
       "SiteRuleAction": {
         "type": "object",
         "required": [
@@ -28985,7 +28882,7 @@
                 "$ref": "#/components/schemas/Revision"
               }
             ],
-            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update or Revert may carry it, and it is ignored (ADR 0205)"
+            "description": "The revision of the state this answer shows (ADR 0119): Publish names it; an update may carry it, and it is ignored (ADR 0205)"
           },
           "createdAt": {
             "allOf": [

@@ -63,7 +63,7 @@ func TestSiteAutomationsReadLiveAndDraftAndUpdateWritesTheDraft(t *testing.T) {
 	assert.Equal(t, siteapi.AutomationStatusActive, resumed.Status)
 	assert.Equal(t, published.Live.Value, resumed.Live.Value, "Publish without a draft resumes the live version")
 
-	_, err = c.SiteAutomationsRevert(ctx, &siteapi.SiteRevertAutomationInput{}, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})
+	_, err = c.SiteAutomationsRevert(ctx, siteapi.SiteAutomationsRevertParams{WorkspaceId: workspaceID, ID: id})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "no unpublished changes to revert", refused.Detail.Or(""))
 }

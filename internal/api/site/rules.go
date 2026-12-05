@@ -95,7 +95,7 @@ func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionIn
 }
 
 // SiteRulesRevert drops the Rule's draft: its live version is again the latest.
-func (h *Handlers) SiteRulesRevert(ctx context.Context, _ *siteapi.SiteRevertRuleInput, params siteapi.SiteRulesRevertParams) (*siteapi.SiteRuleResource, error) {
+func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRulesRevertParams) (*siteapi.SiteRuleResource, error) {
 	ws := workspaceScope(ctx)
 
 	r, err := h.rules.Revert(ctx, ws, int64(params.ID), nil)

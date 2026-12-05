@@ -348,7 +348,7 @@ type Invoker interface {
 	// or when the automation is archived.
 	//
 	// POST /workspaces/{workspaceId}/automations/{id}/revert
-	SiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
+	SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (*SiteAutomationResource, error)
 	// SiteAutomationsReview invokes SiteAutomations_review operation.
 	//
 	// What publishing the automation would approve (ADR 0132): every author of a change to its draft since
@@ -1226,7 +1226,7 @@ type Invoker interface {
 	// Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/rules/{id}/revert
-	SiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error)
+	SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (*SiteRuleResource, error)
 	// SiteRulesReview invokes SiteRules_review operation.
 	//
 	// What publishing the Rule would approve (ADR 0132): every author of a change to its draft since it
@@ -7544,12 +7544,12 @@ func (c *Client) sendSiteAutomationsPublish(ctx context.Context, request *Revisi
 // or when the automation is archived.
 //
 // POST /workspaces/{workspaceId}/automations/{id}/revert
-func (c *Client) SiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
-	res, err := c.sendSiteAutomationsRevert(ctx, request, params)
+func (c *Client) SiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (*SiteAutomationResource, error) {
+	res, err := c.sendSiteAutomationsRevert(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *SiteRevertAutomationInput, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
+func (c *Client) sendSiteAutomationsRevert(ctx context.Context, params SiteAutomationsRevertParams) (res *SiteAutomationResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAutomations_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -7638,9 +7638,6 @@ func (c *Client) sendSiteAutomationsRevert(ctx context.Context, request *SiteRev
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteAutomationsRevertRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -25414,12 +25411,12 @@ func (c *Client) sendSiteRulesPublish(ctx context.Context, request *RevisionInpu
 // Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
 //
 // POST /workspaces/{workspaceId}/rules/{id}/revert
-func (c *Client) SiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (*SiteRuleResource, error) {
-	res, err := c.sendSiteRulesRevert(ctx, request, params)
+func (c *Client) SiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (*SiteRuleResource, error) {
+	res, err := c.sendSiteRulesRevert(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendSiteRulesRevert(ctx context.Context, request *SiteRevertRuleInput, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
+func (c *Client) sendSiteRulesRevert(ctx context.Context, params SiteRulesRevertParams) (res *SiteRuleResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteRules_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -25508,9 +25505,6 @@ func (c *Client) sendSiteRulesRevert(ctx context.Context, request *SiteRevertRul
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteRulesRevertRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
