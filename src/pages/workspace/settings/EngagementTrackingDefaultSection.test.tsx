@@ -51,7 +51,7 @@ test('turning the tracking default to dont_track says what it withdraws, then se
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Change' }).click()
 
-  await expect.poll(() => sent).toEqual([{ revision: 3, engagementTrackingDefault: 'dont_track' }])
+  await expect.poll(() => sent).toEqual([{ engagementTrackingDefault: 'dont_track' }])
 })
 
 test('a member sees the tracking default and cannot change it', async () => {

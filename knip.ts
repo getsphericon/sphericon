@@ -13,11 +13,6 @@ const config: KnipConfig = {
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],
-  // useSchemaForm outlives the last form on @mantine/form until the pull request that removes
-  // @mantine/form deletes it with its test (ADR 0205).
-  ignoreIssues: {
-    'src/resources/schemaForm.ts': ['files', 'exports', 'types'],
-  },
   // Go comes from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts runs it.
   ignoreBinaries: ['go'],
   ignoreDependencies: [

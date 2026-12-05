@@ -35,10 +35,7 @@ export function EngagementTrackingDefaultSection({
       onConfirm: () =>
         mutation.mutate({
           path: { workspaceId: workspace.id },
-          body: {
-            revision: workspace.revision,
-            engagementTrackingDefault: tracks ? 'dont_track' : 'track',
-          },
+          body: { engagementTrackingDefault: tracks ? 'dont_track' : 'track' },
         }),
     })
 

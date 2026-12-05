@@ -14,7 +14,7 @@
   (`src/guards.ts`, the shared query cache) and redirect to `/login` on 401. Tests mount a page with
   `renderWithRouter(ui, routeMount(Route, params))`, which mirrors the route's ancestry.
 - Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/components`, `forms`,
-  `hooks`, `layouts`, `resources` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
+  `hooks`, `layouts` and `utils` never import a page; a page never imports a `*.lazy.tsx`;
   only `*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports
   another feature's (what two features share, such as the Condition builder, lives in
   `src/components`); `src/generated` imports nothing of ours. Something a route's search schema
@@ -25,8 +25,7 @@
   you add or change a screen, and look a component up through the Mantine MCP before you write one.
 - A form is `@tanstack/react-form` through `src/forms` (`useAppForm`, the bound Mantine fields,
   `SaveForm`, `showFieldErrors`; ADR 0205), written in the open on its page as `docs/standards/ui.md`
-  ("Forms and validation", "Editors") says. No form is left on `@mantine/form` (`useSchemaForm`),
-  and a new form is never one.
+  ("Forms and validation", "Editors") says.
 - A library comes before a hand-written helper: `@mantine/hooks` and `ahooks` for hooks, `es-toolkit`
   for utilities, `@mantine/charts` for charts, dates through `src/utils/datetime.ts` (dayjs, which
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).

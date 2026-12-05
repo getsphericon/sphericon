@@ -10,10 +10,16 @@ import { draftState } from '../utils/draftState.ts'
 import type { DraftStatus } from '../utils/draftState.ts'
 import { headerControl } from './headerControl.ts'
 
-// Publish and Revert act on the stored content the page shows, so they name its revision (ADR 0119).
-interface RevisedPath {
+// Publish names the revision the page shows (ADR 0119); Revert names none, and the last write wins
+// (ADR 0205).
+interface ResourcePath {
   path: { workspaceId: string; id: string }
+}
+interface PublishVariables extends ResourcePath {
   body: { revision: number }
+}
+interface RevertVariables extends ResourcePath {
+  body: object
 }
 
 // DraftControls shows what an Automation or a Rule has beside its live version (ADR 0065): a
@@ -40,8 +46,8 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     draft: object | null
     revision: number
   }
-  publishMutation: UseMutationOptions<TPublished, TPublishError, RevisedPath>
-  revertMutation: UseMutationOptions<TReverted, TRevertError, RevisedPath>
+  publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables>
+  revertMutation: UseMutationOptions<TReverted, TRevertError, RevertVariables>
   messages: { published: string; reverted: string; errorTitle: string }
   beforePublish: (publish: () => void) => void
   children?: ReactNode
@@ -73,7 +79,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
       onPublish={() =>
         beforePublish(() => publish.mutate({ path, body: { revision: resource.revision } }))
       }
-      onRevert={() => revert.mutate({ path, body: { revision: resource.revision } })}
+      onRevert={() => revert.mutate({ path, body: {} })}
     >
       {children}
     </DraftActions>

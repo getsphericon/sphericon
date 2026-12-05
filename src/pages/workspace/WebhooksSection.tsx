@@ -374,12 +374,12 @@ export function WebhooksSection({
     })
   }
 
-  // Turning an endpoint on or off from the list writes that alone, on the revision the row shows
-  // (ADR 0119): a row someone changed meanwhile is refused, and the list refetches.
+  // Turning an endpoint on or off from the list writes that alone, and the last write wins
+  // (ADR 0205).
   const onToggle = (record: SiteWebhookEndpointResource) =>
     updateMutation.mutate({
       path: { workspaceId, id: record.id },
-      body: { revision: record.revision, enabled: !record.enabled },
+      body: { enabled: !record.enabled },
     })
 
   const onDelete = ({ id, url }: { id: string; url: string }) => deleteEndpoint(id, url)

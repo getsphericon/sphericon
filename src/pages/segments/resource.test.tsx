@@ -207,7 +207,7 @@ test('the builder shows the Condition a Save was answered with, and one read aga
     handleSiteSegmentsGet(() => HttpResponse.json(stored.current)),
     // The server answers what it stored, which is not the Condition sent: another test of the email.
     handleSiteSegmentsUpdate(() =>
-      stored.write(undefined, () => ({ name: 'Mailers', condition: containing('@saved') })),
+      stored.write(() => ({ name: 'Mailers', condition: containing('@saved') })),
     ),
   )
 

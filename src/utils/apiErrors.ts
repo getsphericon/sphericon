@@ -124,25 +124,6 @@ export function getProblemFieldErrors(error: unknown) {
   return asProblem(error)?.errors
 }
 
-// getProblemFieldErrors with the keys in the dotted form `@mantine/form` names a field by
-// (`entries.1.name`), for the forms not moved to TanStack Form yet. It goes with the last of them
-// (ADR 0205).
-export function getFieldErrors(error: unknown) {
-  const errors = getProblemFieldErrors(error)
-  return (
-    errors &&
-    Object.fromEntries(
-      Object.entries(errors).map(([path, messages]) => [dottedPath(path), messages]),
-    )
-  )
-}
-
-// dottedPath is a problem's field path with each bracketed index written as a dotted segment
-// (`entries[1].name` -> `entries.1.name`), the name `@mantine/form` gives the field.
-function dottedPath(path: string) {
-  return path.replace(/\[(\d+)\]/g, '.$1').replace(/^\./, '')
-}
-
 // A 409 problem with code postal_address_required: marketing email was not armed because the
 // Workspace has no postal address (ADR 0156); the refusal points the person to the setting.
 export function isPostalAddressRequiredError(error: unknown) {
