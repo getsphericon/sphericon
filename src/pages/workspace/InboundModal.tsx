@@ -120,7 +120,7 @@ function InboundForm({
   const selected = presets.find((p) => p.name === preset)
   // Only the stored Preset's secrets have a stored value to keep; no secret carries over.
   const saved = new Set(selected?.name === data.preset ? data.secretsSet : [])
-  // The last Save's refusal of the params, which the generated form shows until the next Save.
+  // The last Save's refusal of the params, which the generated form shows until they change.
   const refused = serverErrors(mutation.error)
   const refusedWhole = getProblemFieldErrors(mutation.error)?.params ?? []
 
@@ -213,6 +213,9 @@ function InboundForm({
               {selected ? (
                 <form.Field
                   name="params"
+                  // A change of the params, or of the Preset, which starts them anew, takes the
+                  // last Save's refusal of them away, as a field's next change takes its own.
+                  listeners={{ onChange: () => mutation.reset() }}
                   validators={{
                     // The generated form shows its own errors; this only holds the Save back.
                     onSubmit: () =>
