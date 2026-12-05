@@ -142,10 +142,23 @@ func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (Vi
 	return v.detailed(ctx, s, b)
 }
 
-// Schedule schedules a draft or scheduled Broadcast at its time (Module.Schedule) and returns its
-// view, with the Recipients it would take at that moment.
-func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (View, error) {
-	scheduled, err := v.m.Schedule(ctx, s, id, in)
+// LocalScheduleInput is Schedule's input as the console writes it (ADR 0206): the revision of what
+// the person scheduling was shown (ADR 0119), and the local date and time (YYYY-MM-DDTHH:MM) it is
+// scheduled at on the Workspace's clock.
+type LocalScheduleInput struct {
+	Revision    int64
+	ScheduledAt string
+}
+
+// Schedule schedules a draft or scheduled Broadcast at the moment its local date and time names on
+// the Workspace's clock (Module.Schedule) and returns its view, with the Recipients it would take at
+// that moment.
+func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalScheduleInput) (View, error) {
+	at, err := onWorkspaceClock(ctx, s, in.ScheduledAt)
+	if err != nil {
+		return View{}, err
+	}
+	scheduled, err := v.m.Schedule(ctx, s, id, ScheduleInput{Revision: in.Revision, ScheduledAt: at})
 	if err != nil {
 		return View{}, err
 	}
