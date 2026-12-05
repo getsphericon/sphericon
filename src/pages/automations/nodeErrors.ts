@@ -18,6 +18,7 @@ import { messageStepsOf } from './messageSteps.ts'
 import { namesDate, timeOfDaySchema, useDateSchema, useDatetimeFields } from './momentRules.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { stepSchemas } from './stepSchemas.ts'
+import type { CheckedKind } from './stepSchemas.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
 
 // What is wrong with a node of the canvas: the Trigger's date, a fork's paths, a Wait until's
@@ -63,11 +64,7 @@ export function useNodeErrors(flow: Flow): (flow: Flow) => NodeError[] {
 
   // The first thing wrong with a draft: a part left blank by its label, else the rule's own words.
   const draftError = <
-    T extends
-      | DateDraft
-      | TimeOfDayDraft
-      | WaitForEventDraft
-      | StepDrafts['http' | 'wait' | 'apply_tag' | 'remove_tag'],
+    T extends DateDraft | TimeOfDayDraft | WaitForEventDraft | StepDrafts[CheckedKind],
   >(
     schema: z.ZodType<unknown, T>,
     draft: T,

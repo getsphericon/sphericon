@@ -38,9 +38,7 @@ export const stepSchemas = {
   wait: z.object({ seconds: z.union([z.null(), z.number()]).pipe(z.int().min(1)) }),
   apply_tag: z.object({ tag: z.string().trim().min(1) }),
   remove_tag: z.object({ tag: z.string().trim().min(1) }),
-} satisfies {
-  [K in Exclude<EditedKind, 'wait_until' | 'email' | 'telegram' | 'sms'>]: z.ZodType<
-    unknown,
-    StepDrafts[K]
-  >
-}
+} satisfies { [K in EditedKind]?: z.ZodType<unknown, StepDrafts[K]> }
+
+// The kinds of Step whose panel has rules of its own here.
+export type CheckedKind = keyof typeof stepSchemas
