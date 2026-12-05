@@ -1,18 +1,23 @@
 import { Checkbox, Input, ScrollArea, Stack } from '@mantine/core'
+import type { ReactNode } from 'react'
+
+import { useBoundField } from '../../forms/useBoundField.ts'
 
 // ScopePicker offers api token scopes ("resource:action") grouped by resource: a checkbox per
 // resource that selects or clears all its actions, with the actions nested under it. The list
-// scrolls on its own, so the form's button stays in view.
+// scrolls on its own, so the form's button stays in view; an error shows under it.
 export function ScopePicker<Scope extends string>({
   label,
   options,
   value,
   onChange,
+  error,
 }: {
   label: string
   options: readonly Scope[]
   value: Scope[]
   onChange: (scopes: Scope[]) => void
+  error?: ReactNode
 }) {
   const groups = Object.entries(Object.groupBy(options, (scope) => scope.split(':')[0] ?? scope))
   const selected = new Set(value)
@@ -24,7 +29,7 @@ export function ScopePicker<Scope extends string>({
   }
 
   return (
-    <Input.Wrapper label={label}>
+    <Input.Wrapper label={label} error={error}>
       <ScrollArea.Autosize mah={320} mt="xs" type="auto">
         <Stack gap="xs">
           {groups.map(([resource, scopes = []]) => {
@@ -56,5 +61,15 @@ export function ScopePicker<Scope extends string>({
         </Stack>
       </ScrollArea.Autosize>
     </Input.Wrapper>
+  )
+}
+
+// ScopePickerField is the ScopePicker bound to the scopes field of the `form.AppField` it is
+// rendered in, as the inputs of src/forms/fields.tsx are: it shows the field's error, a scope the
+// server refused among them.
+export function ScopePickerField(props: { label: string; options: readonly string[] }) {
+  const { field, error } = useBoundField<string[]>()
+  return (
+    <ScopePicker {...props} value={field.state.value} onChange={field.handleChange} error={error} />
   )
 }

@@ -41,26 +41,32 @@ export const TemplateFields = withForm({
           {(field) => <field.TextField label={t(($) => $.templates.subjectLabel)} />}
         </form.AppField>
         {/* One editor writes two fields: a document, or the HTML of a message with none. */}
-        <form.Field name="doc">
+        <form.AppField name="doc">
           {(doc) => (
-            <form.Field name="body">
-              {(body) => (
-                <MessageEditor
-                  doc={doc.state.value}
-                  body={body.state.value}
-                  onChange={(edit) => {
-                    if ('doc' in edit) {
-                      doc.handleChange(edit.doc)
-                    } else {
-                      doc.handleChange(null)
-                      body.handleChange(edit.body)
-                    }
-                  }}
-                />
-              )}
-            </form.Field>
+            <>
+              <form.AppField name="body">
+                {(body) => (
+                  <>
+                    <MessageEditor
+                      doc={doc.state.value}
+                      body={body.state.value}
+                      onChange={(edit) => {
+                        if ('doc' in edit) {
+                          doc.handleChange(edit.doc)
+                        } else {
+                          doc.handleChange(null)
+                          body.handleChange(edit.body)
+                        }
+                      }}
+                    />
+                    <body.ErrorText />
+                  </>
+                )}
+              </form.AppField>
+              <doc.ErrorText />
+            </>
           )}
-        </form.Field>
+        </form.AppField>
       </Stack>
     )
   },

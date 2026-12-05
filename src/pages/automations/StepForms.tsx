@@ -11,12 +11,14 @@ import {
   TextInput,
 } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
+import { useSelector } from '@tanstack/react-form'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
+import { shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import type { WaitUntilMomentInput } from '../../generated/site/types.gen.ts'
 import { zHttpStepInput, zWaitUntilMomentInput } from '../../generated/site/zod.gen.ts'
@@ -142,6 +144,7 @@ export function HttpForm({
     listeners: panelListeners((draft: typeof step.draft) => onEdit({ ...step, draft }), checked),
   })
   useValidator(form, validatorRef)
+  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const body = useRef<HTMLTextAreaElement>(null)
   const { stored } = step.draft
 
@@ -176,7 +179,7 @@ export function HttpForm({
         <Text size="sm" fw={500}>
           {t(($) => $.automations.httpHeadersLabel)}
         </Text>
-        <form.Field name="headers" mode="array">
+        <form.AppField name="headers" mode="array">
           {(headers) => (
             <Stack gap="xs">
               {headers.state.value.map(({ value }, row) => (
@@ -225,9 +228,10 @@ export function HttpForm({
                   </Button>
                 </Group>
               ) : null}
+              <headers.ErrorText />
             </Stack>
           )}
-        </form.Field>
+        </form.AppField>
       </Stack>
       {/* The body is Mantine's Textarea under the field itself: a merge tag goes in at its caret,
           which the bound field does not expose. */}
@@ -247,6 +251,7 @@ export function HttpForm({
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.currentTarget.value)}
                 onBlur={field.handleBlur}
+                error={shownError(field.state.meta, submitted)}
               />
               <MergeTagMenu
                 tags={[...CONTACT_TAGS, ...bound.tags]}

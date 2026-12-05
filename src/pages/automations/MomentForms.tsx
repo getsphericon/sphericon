@@ -211,6 +211,7 @@ export function DateOccurrenceForm({
               value={String(field.state.value)}
               onChange={(picked) => field.handleChange(Number(picked) < 0 ? -1 : 1)}
               onBlur={field.handleBlur}
+              error={shownError(field.state.meta, submitted)}
             />
           )}
         </form.Field>
@@ -243,6 +244,7 @@ export function TimeOfDayForm({
     listeners: panelListeners(onChange, checked),
   })
   useValidator(form, validatorRef)
+  const submitted = useSelector(form.store, (state) => state.submissionAttempts > 0)
   const localTimeHint = useLocalTimeHint()
 
   return (
@@ -255,12 +257,13 @@ export function TimeOfDayForm({
           />
         )}
       </form.AppField>
-      <Input.Wrapper
-        label={t(($) => $.automations.weekdaysLabel)}
-        description={t(($) => $.automations.weekdaysHint)}
-      >
-        <form.Field name="weekdays">
-          {(field) => (
+      <form.Field name="weekdays">
+        {(field) => (
+          <Input.Wrapper
+            label={t(($) => $.automations.weekdaysLabel)}
+            description={t(($) => $.automations.weekdaysHint)}
+            error={shownError(field.state.meta, submitted)}
+          >
             <Chip.Group
               multiple
               value={field.state.value}
@@ -277,9 +280,9 @@ export function TimeOfDayForm({
                 ))}
               </Group>
             </Chip.Group>
-          )}
-        </form.Field>
-      </Input.Wrapper>
+          </Input.Wrapper>
+        )}
+      </form.Field>
     </Stack>
   )
 }

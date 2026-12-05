@@ -1,6 +1,7 @@
 import {
   Checkbox,
   ColorInput,
+  Input,
   MultiSelect,
   NativeSelect,
   NumberInput,
@@ -29,13 +30,12 @@ import type {
 } from '@mantine/core'
 import { DateInput, TimeInput } from '@mantine/dates'
 import type { DateInputProps, TimeInputProps } from '@mantine/dates'
-import { useSelector } from '@tanstack/react-form'
 import type { ComponentProps } from 'react'
 
 import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
 import { PasswordField as PasswordInput } from '../components/PasswordField.tsx'
-import { numberOrNull, shownError } from './fieldState.ts'
-import { useFieldContext } from './formContext.ts'
+import { numberOrNull } from './fieldState.ts'
+import { useBoundField } from './useBoundField.ts'
 
 // The Mantine inputs bound to a field of a TanStack form (ADR 0205), so that a page names a field
 // and its label and wires nothing else. Each takes its value, its change, its blur and its error
@@ -46,16 +46,6 @@ type Bound<TProps> = Omit<
   TProps,
   'value' | 'defaultValue' | 'onChange' | 'onBlur' | 'error' | 'name'
 >
-
-// The field of the enclosing `form.AppField` and the error it shows (fieldState.ts). The field is
-// read as the library's examples read it (`field.state`), which re-renders on each of its changes;
-// whether a submit was tried is the form's, read from its store by a selector, since a component
-// that reads `form.state` alone is not re-rendered by it.
-function useBoundField<TValue>() {
-  const field = useFieldContext<TValue>()
-  const submitted = useSelector(field.form.store, (state) => state.submissionAttempts > 0)
-  return { field, error: shownError(field.state.meta, submitted) }
-}
 
 export function TextField(props: Bound<TextInputProps>) {
   const { field, error } = useBoundField<string>()
@@ -300,15 +290,26 @@ export function RadioGroupField(props: Bound<RadioGroupProps>) {
 }
 
 // One of the segments it is given (`data`), which the field always holds: a segmented control
-// has no blank. It takes no blur and shows no error of its own.
+// has no blank. It takes no blur, and Mantine's control has no error of its own: the field's error
+// shows under it, as an input's does. No wrapper around the control, which a Stack stretches.
 export function SegmentedControlField(props: Bound<SegmentedControlProps>) {
-  const { field } = useBoundField<string>()
+  const { field, error } = useBoundField<string>()
   return (
-    <SegmentedControl
-      {...props}
-      name={field.name}
-      value={field.state.value}
-      onChange={(value) => field.handleChange(value)}
-    />
+    <>
+      <SegmentedControl
+        {...props}
+        name={field.name}
+        value={field.state.value}
+        onChange={(value) => field.handleChange(value)}
+      />
+      {error === undefined ? null : <Input.Error>{error}</Input.Error>}
+    </>
   )
+}
+
+// The error of a field no input of its own shows: a list's (`mode="array"`), whose rows are fields
+// of their own, or a value one editor writes with another. It goes under what edits the field.
+export function ErrorText() {
+  const { error } = useBoundField<unknown>()
+  return error === undefined ? null : <Input.Error>{error}</Input.Error>
 }

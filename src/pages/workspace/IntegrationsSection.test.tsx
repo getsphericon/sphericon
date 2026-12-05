@@ -1137,6 +1137,21 @@ test('a Twilio account saved again needs its Account SID', async () => {
   await expect.element(accountSid).toHaveAccessibleDescription(/this field is required/)
 })
 
+test("a refusal of a Twilio account's credential shows under its choice", async () => {
+  worker.use(
+    ...list([twilioAccount]),
+    handleSiteIntegrationsSaveCredentials(() =>
+      problem(422, { errors: { 'config.credential': ['this credential is not taken here'] } }),
+    ),
+  )
+  const screen = await render()
+
+  const dialog = await openCredentials(screen)
+  await dialog.getByRole('button', { name: 'Save credentials' }).click()
+
+  await expect.element(dialog.getByText('this credential is not taken here')).toBeVisible()
+})
+
 // The server rotates the Auth Token the callbacks are signed with to the new one.
 test('a Twilio account that sends with its Auth Token saves a new one', async () => {
   const bodies: unknown[] = []

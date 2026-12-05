@@ -145,7 +145,7 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
           <Text size="sm" c="dimmed">
             {t(($) => $.settings.sendingRules.capsDescription)}
           </Text>
-          <form.Field name="frequencyCaps" mode="array">
+          <form.AppField name="frequencyCaps" mode="array">
             {(caps) => (
               <>
                 {caps.state.value.map((_, i) => (
@@ -214,15 +214,16 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
                     {t(($) => $.settings.sendingRules.addCap)}
                   </Button>
                 </Group>
+                <caps.ErrorText />
               </>
             )}
-          </form.Field>
+          </form.AppField>
           <Divider />
           <Title order={5}>{t(($) => $.settings.sendingRules.windowsTitle)}</Title>
           <Text size="sm" c="dimmed">
             {t(($) => $.settings.sendingRules.windowsDescription)}
           </Text>
-          <form.Field name="sendingWindows" mode="array">
+          <form.AppField name="sendingWindows" mode="array">
             {(windows) => (
               <>
                 {windows.state.value.map((_, i) => (
@@ -285,9 +286,10 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
                     {t(($) => $.settings.sendingRules.addWindow)}
                   </Button>
                 </Group>
+                <windows.ErrorText />
               </>
             )}
-          </form.Field>
+          </form.AppField>
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose}>
               {t(($) => $.actions.cancel)}

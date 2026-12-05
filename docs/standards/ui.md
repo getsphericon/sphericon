@@ -177,6 +177,10 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
 - **A refusal** reaches its fields through `showFieldErrors(form, error)`, handed to
   `useResourceMutation` as its `form`: each message of a field the form renders shows under it, at
   the path the server wrote (`entries[1].name`), and only what no field shows is the toast.
+- **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
+  message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
+  that writes two fields) renders `<field.ErrorText />` under what edits it, and a control of a
+  page's own is bound as `ConditionField` and `ScopePickerField` are (`useBoundField`).
 
 ## Disabled actions
 

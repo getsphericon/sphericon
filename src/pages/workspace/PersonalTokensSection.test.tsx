@@ -13,6 +13,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -100,6 +101,29 @@ test('mints a token that lasts the days chosen', async () => {
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
   await expect.poll(() => bodies).toEqual([{ name: 'Nightly sync', scopes: [], lifetimeDays: 90 }])
+})
+
+// A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
+test('a refused scope shows its message under the scopes', async () => {
+  worker.use(
+    handleSitePersonalTokensList({ body: [] }),
+    handleSitePersonalTokensGrantableScopes({ body: ['contacts:read'] }),
+    handleSitePersonalTokensCreate(() =>
+      problem(422, { errors: { scopes: ['unknown scope contacts:launch'] } }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<PersonalTokensSection workspace={workspace} />)
+
+  await screen.getByRole('button', { name: 'Add personal token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
+  await dialog.getByRole('button', { name: 'Create personal token' }).click()
+
+  await expect.element(dialog.getByText('unknown scope contacts:launch')).toBeVisible()
+  await expect
+    .element(screen.getByText('Failed to create the personal token'))
+    .not.toBeInTheDocument()
 })
 
 test('revokes a token after confirmation', async () => {

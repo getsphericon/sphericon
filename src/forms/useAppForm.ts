@@ -4,6 +4,7 @@ import {
   CheckboxField,
   ColorField,
   DateField,
+  ErrorText,
   MultiSelectField,
   NativeSelectField,
   NumberField,
@@ -46,6 +47,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
     SwitchField,
     CheckboxField,
     ColorField,
+    ErrorText,
   },
   formComponents: {},
 })

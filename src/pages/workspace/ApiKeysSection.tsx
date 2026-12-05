@@ -32,7 +32,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
-import { ScopePicker } from './ScopePicker.tsx'
+import { ScopePickerField } from './ScopePicker.tsx'
 
 // Scopes offered in the UI: the contract's ApiTokenScope vocabulary.
 const SCOPE_OPTIONS = zApiTokenScope.options
@@ -207,16 +207,14 @@ function TokenCreate({
             />
           )}
         </form.AppField>
-        <form.Field name="scopes">
-          {(field) => (
-            <ScopePicker
+        <form.AppField name="scopes">
+          {() => (
+            <ScopePickerField
               label={t(($) => $.settings.tokens.scopesLabel)}
               options={SCOPE_OPTIONS}
-              value={field.state.value}
-              onChange={field.handleChange}
             />
           )}
-        </form.Field>
+        </form.AppField>
         <Button type="submit" loading={mutation.isPending}>
           {t(($) => $.settings.tokens.create)}
         </Button>
