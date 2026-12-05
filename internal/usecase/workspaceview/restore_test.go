@@ -70,7 +70,7 @@ func TestRestoreAfterTheWindowIsRefused(t *testing.T) {
 
 	_, err := restore(t, env)
 
-	require.ErrorIs(t, err, workspaceview.ErrNotRestorable)
+	require.ErrorIs(t, err, workspaces.ErrNotRestorable)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
 	stored := initech(t, env)
 	assert.NotNil(t, stored.DiscardedAt, "a Workspace past its window stays deleted")
@@ -107,17 +107,18 @@ func erasedJustBefore(next ent.Mutator) ent.Mutator {
 // restoreWrite is the restore's compare-and-swap: the conditional update that clears discarded_at.
 var restoreWrite = hook.And(hook.HasOp(ent.OpUpdate), hook.HasClearedFields(workspace.FieldDiscardedAt))
 
-// A restore that read the Workspace as pending deletion loses to an erase that wrote first: its
-// compare-and-swap finds the row moved, and the Workspace is not brought back.
-func TestARestoreThatLosesToAnEraseIsRefused(t *testing.T) {
+// A restore whose compare-and-swap finds the row moved after its locked read is a lost race: a bare
+// refusal, and the Workspace is not brought back. The lock leaves no other writer this gap, so the
+// hook stands in for one.
+func TestARestoreThatLosesItsCompareAndSwapIsRefused(t *testing.T) {
 	env := restoreEnv(t)
 	deletedAgo(t, env, time.Hour)
 	env.Bus.Use(hook.If(erasedJustBefore, restoreWrite))
 
 	_, err := restore(t, env)
 
-	require.ErrorIs(t, err, workspaceview.ErrNotRestorable)
 	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+	require.NotErrorIs(t, err, workspaces.ErrNotRestorable)
 	stored := initech(t, env)
 	assert.NotNil(t, stored.DiscardedAt, "the Workspace stays deleted")
 }

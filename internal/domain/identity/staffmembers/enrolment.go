@@ -24,8 +24,10 @@ const (
 type enrolmentTrigger string
 
 const (
-	triggerConfirm enrolmentTrigger = "confirm"
-	triggerReset   enrolmentTrigger = "reset"
+	// triggerAccept is a code accepted at login: the first confirms the enrolment, a later one only
+	// records its step.
+	triggerAccept enrolmentTrigger = "accept"
+	triggerReset  enrolmentTrigger = "reset"
 )
 
 func enrolmentOf(op *ent.StaffMember) enrolment {
@@ -44,32 +46,35 @@ func enrolledAs(e enrolment) predicate.StaffMember {
 	return entstaffmember.TotpConfirmedAtIsNil()
 }
 
-// enrolmentMachine is the enrolment's table over storage. A reset of a pending enrolment re-enters
-// it, so its Write still runs: it drops the pending key and ends the sessions.
-func enrolmentMachine(storage lifecycle.Storage[enrolment]) *stateless.StateMachine {
-	m := lifecycle.New(storage)
+// enrolmentMachine is the enrolment of op as read, over the write of storage (its Read is not
+// called). A code accepted for a confirmed enrolment stays in it and still writes, through
+// lifecycle.Loaded's action, to record the step. A reset of a pending enrolment re-enters it, so
+// its Write still runs: it drops the pending key and ends the sessions. Fire it once.
+func enrolmentMachine(op *ent.StaffMember, storage lifecycle.Storage[enrolment]) *stateless.StateMachine {
+	m, rewrite := lifecycle.Loaded(enrolmentOf(op), storage.Write)
 	m.Configure(enrolmentPending).
-		Permit(triggerConfirm, enrolmentConfirmed).
+		Permit(triggerAccept, enrolmentConfirmed).
 		PermitReentry(triggerReset)
 	m.Configure(enrolmentConfirmed).
+		InternalTransition(triggerAccept, rewrite).
 		Permit(triggerReset, enrolmentPending)
 	return m
 }
 
-// confirmEnrolment confirms the pending enrolment of op on tx with the first accepted step: it
-// stamps totp_confirmed_at and bumps the session epoch.
-func (m *Module) confirmEnrolment(ctx context.Context, tx *ent.Tx, op *ent.StaffMember, step int64) error {
-	machine := enrolmentMachine(lifecycle.Storage[enrolment]{
-		Read: func(context.Context) (enrolment, error) { return enrolmentOf(op), nil },
-		Write: func(ctx context.Context, from, _ enrolment) (bool, error) {
-			n, err := tx.StaffMember.Update().
+// accept records the accepted step of op on tx. The first one confirms the pending enrolment: it
+// also stamps totp_confirmed_at and bumps the session epoch.
+func (m *Module) accept(ctx context.Context, tx *ent.Tx, op *ent.StaffMember, step int64) error {
+	machine := enrolmentMachine(op, lifecycle.Storage[enrolment]{
+		Write: func(ctx context.Context, from, to enrolment) (bool, error) {
+			upd := tx.StaffMember.Update().
 				Where(entstaffmember.ID(op.ID), enrolledAs(from)).
-				SetTotpLastStep(step).
-				SetTotpConfirmedAt(m.now()).
-				AddSessionEpoch(1).
-				Save(ctx)
+				SetTotpLastStep(step)
+			if from != to {
+				upd.SetTotpConfirmedAt(m.now()).AddSessionEpoch(1)
+			}
+			n, err := upd.Save(ctx)
 			return n == 1, err
 		},
 	})
-	return machine.FireCtx(ctx, triggerConfirm)
+	return machine.FireCtx(ctx, triggerAccept)
 }

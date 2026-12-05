@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: done
 ---
 
 # A machine's table names its refusals
@@ -106,7 +106,21 @@ table is the only map of the lifecycle.
     - "Not sendable" and "not scheduled" answer 409.
     - A claim reads the row under a lock, so an edit waits for it and a stale revision is named,
       not lost as a race.
-  - Then the sending, tracking and join domains, the Workspace restore and staff enrolment.
+  - Then the Workspace restore, the domains and staff enrolment:
+    - The deletion cycle is built over the Workspace as read. It names a restore past the window,
+      or of an erased Workspace, as `ErrNotRestorable`, which moves from the Workspace view into
+      the module. The view no longer translates a bare refusal.
+    - A restore reads the row under a lock, so an erase that runs meanwhile waits or is read as
+      erased, and its refusal is named.
+    - A delete of a Workspace already deleted is an `Ignore`, and records nothing.
+    - A Join domain verified here, a Sending domain that is not verified, and a Tracking domain
+      that a check finds where it is are `Ignore`s of their tables. Verify and Recheck of a Join
+      domain and the check of a Tracking domain decide by a dry run before their lookups. A
+      selector edit fires the DKIM table and makes a plain edit only when it moves nothing.
+    - A Staff member's accepted code is one trigger. It confirms a pending enrolment and records
+      its step on a confirmed one.
+    - Their other branches stay. A Tracking domain's `Set` and `Remove` choose between a role move
+      and a delete, which is no move.
   - A machine that only workers fire needs nothing: a worker skips any refusal.
 - A machine built with `Refusing` is fired once. A guard that fails while a sibling move takes the
   trigger still records its refusal, and the record is read only for a trigger no move takes.

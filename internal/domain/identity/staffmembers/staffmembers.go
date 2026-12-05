@@ -172,8 +172,7 @@ func (m *Module) ResetTOTP(ctx context.Context, email string) error {
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
 	}
-	machine := enrolmentMachine(lifecycle.Storage[enrolment]{
-		Read: func(context.Context) (enrolment, error) { return enrolmentOf(op), nil },
+	machine := enrolmentMachine(op, lifecycle.Storage[enrolment]{
 		Write: func(ctx context.Context, from, _ enrolment) (bool, error) {
 			n, err := m.ent.StaffMember.Update().
 				Where(entstaffmember.ID(op.ID), enrolledAs(from)).

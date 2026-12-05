@@ -117,9 +117,17 @@ func (m *Module) ApplyEdit(ctx context.Context, l *ent.WorkspaceLocked, e *Edit)
 // RestoreIn moves the Workspace id from pending deletion back to active inside tx, a transaction
 // of the bus, only while it is inside its deletion window now, records it as the `workspace.restore`
 // Audit entry of actor, the restoring User, and returns the Workspace as it now reads. One past
-// it, already erased or not deleted is lifecycle.ErrInvalidTransition and nothing changes.
+// it or already erased is workspaces.ErrNotRestorable, which the cycle names (ADR 0208); one no
+// longer deleted, which a concurrent restore leaves, is a bare lifecycle.ErrInvalidTransition.
+// Nothing changes then. The row is read under a lock, so an erase that runs meanwhile waits for
+// the restore or is read as erased, and its refusal is named rather than lost as a race.
 func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64, actor events.Actor) (*ent.Workspace, error) {
-	if err := workspaces.DeletionCycle(cycleStorage(tx, id, m.now())).FireCtx(ctx, workspaces.TriggerRestore); err != nil {
+	before, err := tx.Workspace.Query().Where(workspace.ID(id)).ForUpdate().Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	now := m.now()
+	if err := workspaces.DeletionCycle(before, now, cycleStorage(tx, id, now)).FireCtx(ctx, workspaces.TriggerRestore); err != nil {
 		return nil, err
 	}
 	ws, err := tx.Workspace.Get(ctx, id)
@@ -140,30 +148,34 @@ func (m *Module) RestoreIn(ctx context.Context, tx *ent.Client, id int64, actor 
 // restored, or erased already) is its no-op: it reports false with no error (ADR 0145). The
 // caller has removed what the Workspace owned.
 func (m *Module) TombstoneIn(ctx context.Context, tx *ent.Client, id int64) (bool, error) {
-	err := workspaces.DeletionCycle(cycleStorage(tx, id, m.now())).FireCtx(ctx, workspaces.TriggerErase)
+	before, err := tx.Workspace.Get(ctx, id)
+	if err != nil {
+		return false, err
+	}
+	now := m.now()
+	err = workspaces.DeletionCycle(before, now, cycleStorage(tx, id, now)).FireCtx(ctx, workspaces.TriggerErase)
 	if !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return err == nil, err
 	}
 	// The move was not permitted or lost its compare-and-swap, so the state is read again: a
 	// Workspace another writer moved meanwhile, as a restore that wrote first, is no longer
 	// pending, and one still pending was kept by the window.
-	state, err := workspaces.ReadDeletionState(tx, id)(ctx)
+	after, err := tx.Workspace.Get(ctx, id)
 	switch {
 	case err != nil:
 		return false, err
-	case state == workspaces.StatePendingDeletion:
+	case workspaces.DeletionStateOf(after) == workspaces.StatePendingDeletion:
 		return false, fmt.Errorf("%w: workspace %d is inside its deletion window", lifecycle.ErrInvalidTransition, id)
 	default:
 		return false, nil
 	}
 }
 
-// cycleStorage is the cycle's storage of the restore and the erase over c (the raw client or a
-// transaction's) for Workspace id. Each write is the compare-and-swap: one conditional UPDATE whose
-// WHERE is the state read, plus the window: a restore inside it, a tombstone past it.
+// cycleStorage is the cycle's storage of the restore and the erase over c for Workspace id at now:
+// one conditional UPDATE whose WHERE is the state read and the window, which fences a race between
+// the restore and the erase job.
 func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[workspaces.DeletionState] {
 	return lifecycle.Storage[workspaces.DeletionState]{
-		Read: workspaces.ReadDeletionState(c, id),
 		Write: func(ctx context.Context, was, to workspaces.DeletionState) (bool, error) {
 			u := c.Workspace.Update().Where(workspace.ID(id), workspaces.InDeletionState(was))
 			switch {

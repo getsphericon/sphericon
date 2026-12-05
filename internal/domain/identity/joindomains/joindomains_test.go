@@ -275,3 +275,30 @@ func verifiedOnceJustBefore() ent.Hook {
 		})
 	}
 }
+
+// A domain verified here is returned as it is: the table moves nothing, so Verify looks nothing
+// up. Its record is not published, which a lookup would refuse.
+func TestVerifyOfADomainVerifiedHereLooksNothingUp(t *testing.T) {
+	env, m, _ := setup(t)
+	s := acting(env, fixtures.AcmeID)
+	before, err := s.JoinDomain().Get(t.Context(), fixtures.JoinDomainAcmeHeldID)
+	require.NoError(t, err)
+
+	got, err := m.Verify(t.Context(), s, fixtures.JoinDomainAcmeHeldID)
+
+	require.NoError(t, err)
+	assert.Equal(t, before.VerifiedAt, got.VerifiedAt)
+	assert.Equal(t, before.LastCheckedAt, got.LastCheckedAt)
+}
+
+// A Recheck of a domain no longer verified moves nothing and tells no one.
+func TestRecheckOfAPendingDomainChangesNothing(t *testing.T) {
+	env, m, _ := setup(t)
+
+	lost, err := m.Recheck(t.Context(), fixtures.JoinDomainPendingID)
+
+	require.NoError(t, err)
+	assert.False(t, lost)
+	told := testhelper.Queued[*events.JoinDomainLost](t, env, events.NameJoinDomainLost)
+	assert.Empty(t, told)
+}

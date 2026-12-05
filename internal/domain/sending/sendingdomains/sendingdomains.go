@@ -165,13 +165,14 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return nil
 		}
 		setSelector := func(u *ent.SendingDomainScopedUpdate) { u.SetDkimSelector(selector) }
-		if IsVerified(cur) {
-			// The published record is under the old selector: the verification is lost
-			// (DKIMSelectorMoved). The Owner made the edit, so no Owner is told.
-			if _, err := moveDKIM(ctx, ts, cur, DKIMSelectorMoved, m.now(), setSelector); err != nil {
-				return err
-			}
-		} else {
+		// The published record is under the old selector: a verified domain loses its
+		// verification (DKIMSelectorMoved). The Owner made the edit, so no Owner is told.
+		moved, err := moveDKIM(ctx, ts, cur, DKIMSelectorMoved, m.now(), setSelector)
+		if err != nil {
+			return err
+		}
+		if !moved {
+			// The table moves nothing for a domain that is not verified: a plain edit.
 			upd := ts.SendingDomain().Update().Where(asJudged(cur)...)
 			setSelector(upd)
 			n, err := upd.Save(ctx)
