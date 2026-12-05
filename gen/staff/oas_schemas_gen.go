@@ -397,71 +397,6 @@ func (o OptInt32) Ptr() *int32 {
 	return &v
 }
 
-// NewOptLegalDocumentMarkdown returns new OptLegalDocumentMarkdown with value set to v.
-func NewOptLegalDocumentMarkdown(v LegalDocumentMarkdown) OptLegalDocumentMarkdown {
-	return OptLegalDocumentMarkdown{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptLegalDocumentMarkdown is optional LegalDocumentMarkdown.
-type OptLegalDocumentMarkdown struct {
-	Value LegalDocumentMarkdown
-	Set   bool
-}
-
-// IsSet returns true if OptLegalDocumentMarkdown was set.
-func (o OptLegalDocumentMarkdown) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptLegalDocumentMarkdown) Reset() {
-	var v LegalDocumentMarkdown
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptLegalDocumentMarkdown) SetTo(v LegalDocumentMarkdown) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptLegalDocumentMarkdown) Get() (v LegalDocumentMarkdown, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptLegalDocumentMarkdown) Or(d LegalDocumentMarkdown) LegalDocumentMarkdown {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptLegalDocumentMarkdownFromPtr returns new OptLegalDocumentMarkdown with value set to *v.
-//
-// A nil v is not set.
-func NewOptLegalDocumentMarkdownFromPtr(v *LegalDocumentMarkdown) OptLegalDocumentMarkdown {
-	if v == nil {
-		return OptLegalDocumentMarkdown{}
-	}
-	return NewOptLegalDocumentMarkdown(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptLegalDocumentMarkdown) Ptr() *LegalDocumentMarkdown {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptProblemCode returns new OptProblemCode with value set to v.
 func NewOptProblemCode(v ProblemCode) OptProblemCode {
 	return OptProblemCode{
@@ -2019,17 +1954,17 @@ func (s *StaffInstanceTelemetryLock) UnmarshalText(data []byte) error {
 // Save the draft of an item's Legal document.
 // Ref: #/components/schemas/StaffLegalDocumentDraftInput
 type StaffLegalDocumentDraftInput struct {
-	Markdown LegalDocumentMarkdown `json:"markdown"`
+	Draft LegalDocumentMarkdown `json:"draft"`
 }
 
-// GetMarkdown returns the value of Markdown.
-func (s *StaffLegalDocumentDraftInput) GetMarkdown() LegalDocumentMarkdown {
-	return s.Markdown
+// GetDraft returns the value of Draft.
+func (s *StaffLegalDocumentDraftInput) GetDraft() LegalDocumentMarkdown {
+	return s.Draft
 }
 
-// SetMarkdown sets the value of Markdown.
-func (s *StaffLegalDocumentDraftInput) SetMarkdown(val LegalDocumentMarkdown) {
-	s.Markdown = val
+// SetDraft sets the value of Draft.
+func (s *StaffLegalDocumentDraftInput) SetDraft(val LegalDocumentMarkdown) {
+	s.Draft = val
 }
 
 // Publish the draft as a new version.
@@ -2403,8 +2338,9 @@ type StaffSignupItemResource struct {
 	Position int32 `json:"position"`
 	// Whether the item stands for consent to the operator's mailings.
 	MailingsConsent bool `json:"mailingsConsent"`
-	// The draft of the next version, absent until one is written. A visitor never sees it.
-	Draft OptLegalDocumentMarkdown `json:"draft"`
+	// The draft of the next version, blank until one is written. A visitor never sees it, and a blank one
+	// is no draft to publish.
+	Draft LegalDocumentMarkdown `json:"draft"`
 	// The version in effect, absent until one is published. Visitors see the item only once it has one.
 	CurrentVersion OptStaffLegalDocumentVersion `json:"currentVersion"`
 	// When the item was deleted, absent while it is in use. A deleted item is no longer asked or listed,
@@ -2446,7 +2382,7 @@ func (s *StaffSignupItemResource) GetMailingsConsent() bool {
 }
 
 // GetDraft returns the value of Draft.
-func (s *StaffSignupItemResource) GetDraft() OptLegalDocumentMarkdown {
+func (s *StaffSignupItemResource) GetDraft() LegalDocumentMarkdown {
 	return s.Draft
 }
 
@@ -2496,7 +2432,7 @@ func (s *StaffSignupItemResource) SetMailingsConsent(val bool) {
 }
 
 // SetDraft sets the value of Draft.
-func (s *StaffSignupItemResource) SetDraft(val OptLegalDocumentMarkdown) {
+func (s *StaffSignupItemResource) SetDraft(val LegalDocumentMarkdown) {
 	s.Draft = val
 }
 

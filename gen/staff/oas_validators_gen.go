@@ -537,13 +537,13 @@ func (s *StaffLegalDocumentDraftInput) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Markdown.Validate(); err != nil {
+		if err := s.Draft.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "markdown",
+			Name:  "draft",
 			Error: err,
 		})
 	}
@@ -878,15 +878,8 @@ func (s *StaffSignupItemResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.Draft.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.Draft.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {

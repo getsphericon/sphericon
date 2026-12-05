@@ -168,7 +168,6 @@ const (
 	MailingsConsent                    = "mailingsConsent"
 	MainGoal                           = "mainGoal"
 	MainGoalOther                      = "mainGoalOther"
-	Markdown                           = "markdown"
 	Matchers                           = "matchers"
 	MaxMessages                        = "maxMessages"
 	MaxPerDay                          = "maxPerDay"

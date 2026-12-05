@@ -200,18 +200,13 @@ function MailingsSwitch({ item }: { item: StaffSignupItemResource }) {
   )
 }
 
-// The draft as the editor holds it: an item with no draft yet starts from an empty text.
-function draftOf(item: StaffSignupItemResource) {
-  return { markdown: item.draft ?? '' }
-}
-
 // The draft of the next version: Markdown written and saved freely, seen by no visitor until it
 // is published. Publishing takes the saved draft, so it waits while the text differs from it; a
 // save resets the editor to the draft the server stored.
 function DraftEditor({ item }: { item: StaffSignupItemResource }) {
   const { t } = useTranslation()
   const form = useAppForm({
-    defaultValues: draftOf(item),
+    defaultValues: { draft: item.draft },
     onSubmit: ({ value }) => save(value),
   })
   const mutation = useResourceMutation({
@@ -219,12 +214,12 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
     successMessage: t(($) => $.console.signupItem.draftSaved),
     errorTitle: t(($) => $.console.signupItem.draftError),
     form,
-    onDone: (updated) => form.reset(draftOf(updated)),
+    onDone: (updated) => form.reset({ draft: updated.draft }),
   })
   function save(body: typeof form.state.values) {
     mutation.mutate({ path: { id: item.id }, body })
   }
-  const markdown = useSelector(form.store, (state) => state.values.markdown)
+  const markdown = useSelector(form.store, (state) => state.values.draft)
   // isDirty stays once the text changed, even when it is typed back; this follows the values.
   const unsaved = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -238,7 +233,7 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
               <Tabs.Tab value="preview">{t(($) => $.console.signupItem.preview)}</Tabs.Tab>
             </Tabs.List>
             <Tabs.Panel value="write" pt="sm">
-              <form.AppField name="markdown">
+              <form.AppField name="draft">
                 {(field) => (
                   <field.TextareaField
                     label={t(($) => $.console.signupItem.draftLabel)}
@@ -301,7 +296,7 @@ function PublishForm({ item, unsaved }: { item: StaffSignupItemResource; unsaved
           <Button
             type="submit"
             loading={mutation.isPending}
-            disabled={item.draft === undefined || unsaved}
+            disabled={item.draft.trim() === '' || unsaved}
           >
             {t(($) => $.console.signupItem.publish)}
           </Button>

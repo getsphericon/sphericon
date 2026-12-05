@@ -43,6 +43,7 @@ function item(over: Partial<StaffSignupItemResource> = {}): StaffSignupItemResou
     kind: SignupItemKind.REQUIRED_ACCEPTANCE,
     position: 1,
     mailingsConsent: false,
+    draft: '',
     createdAt: '2026-10-01T00:00:00Z',
     ...over,
   }
@@ -209,13 +210,16 @@ test('saving the draft sends its Markdown, and the preview renders it', async ()
     handleStaffSignupItemsGet(() => HttpResponse.json(stored)),
     handleStaffSignupItemsListVersions({ body: { items: [] } }),
     handleStaffSignupItemsSaveDraft(async ({ request }) => {
-      const { markdown } = await request.json()
-      drafts.push(markdown)
-      stored = item({ draft: markdown })
+      const { draft } = await request.json()
+      drafts.push(draft)
+      stored = item({ draft })
       return HttpResponse.json(stored)
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
+  // No draft is written yet: the editor starts blank, which is none to publish.
+  await expect.element(screen.getByLabelText('Draft')).toHaveValue('')
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
 
   await screen.getByLabelText('Draft').fill('## Using the service')
   await screen.getByRole('button', { name: 'Save draft' }).click()

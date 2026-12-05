@@ -176,8 +176,8 @@ func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, pa
 // StaffSignupItemsPublish implements StaffSignupItems_publish operation.
 //
 // Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-// before are asked nothing, and it is never changed or removed afterwards. An item without a draft is
-// refused (422), a label the item already has (409); a deleted item is not found.
+// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
+// blank is refused (422), a label the item already has (409); a deleted item is not found.
 //
 // POST /signup-items/{id}/versions
 func (UnimplementedHandler) StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (r *StaffSignupItemResource, _ error) {

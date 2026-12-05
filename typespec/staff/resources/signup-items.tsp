@@ -39,8 +39,9 @@ model StaffSignupItemResource {
   /** Whether the item stands for consent to the operator's mailings */
   mailingsConsent: boolean;
 
-  /** The draft of the next version, absent until one is written. A visitor never sees it. */
-  draft?: LegalDocumentMarkdown;
+  /** The draft of the next version, blank until one is written. A visitor never sees it, and a
+   * blank one is no draft to publish. */
+  draft: LegalDocumentMarkdown;
 
   /** The version in effect, absent until one is published. Visitors see the item only once it
    * has one. */
@@ -93,7 +94,7 @@ model StaffSignupItemOrder {
 
 /** Save the draft of an item's Legal document */
 model StaffLegalDocumentDraftInput {
-  markdown: LegalDocumentMarkdown;
+  draft: LegalDocumentMarkdown;
 }
 
 /** Publish the draft as a new version */
@@ -163,7 +164,7 @@ namespace StaffSignupItems {
     | Problem;
 
   /** Publish the draft as a new version under a label: sign-up asks for it at once, Users who
-   * signed up before are asked nothing, and it is never changed or removed afterwards. An item without a draft is refused (422), a label the item
+   * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (422), a label the item
    * already has (409); a deleted item is not found. */
   @post
   @route("/{id}/versions")

@@ -741,7 +741,7 @@
       },
       "post": {
         "operationId": "StaffSignupItems_publish",
-        "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item without a draft is refused (422), a label the item\nalready has (409); a deleted item is not found.",
+        "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (422), a label the item\nalready has (409); a deleted item is not found.",
         "parameters": [
           {
             "name": "id",
@@ -1268,9 +1268,9 @@
       },
       "StaffLegalDocumentDraftInput": {
         "type": "object",
-        "required": ["markdown"],
+        "required": ["draft"],
         "properties": {
-          "markdown": {
+          "draft": {
             "$ref": "#/components/schemas/LegalDocumentMarkdown"
           }
         },
@@ -1475,7 +1475,16 @@
       },
       "StaffSignupItemResource": {
         "type": "object",
-        "required": ["id", "key", "title", "kind", "position", "mailingsConsent", "createdAt"],
+        "required": [
+          "id",
+          "key",
+          "title",
+          "kind",
+          "position",
+          "mailingsConsent",
+          "draft",
+          "createdAt"
+        ],
         "properties": {
           "id": {
             "allOf": [
@@ -1519,7 +1528,7 @@
                 "$ref": "#/components/schemas/LegalDocumentMarkdown"
               }
             ],
-            "description": "The draft of the next version, absent until one is written. A visitor never sees it."
+            "description": "The draft of the next version, blank until one is written. A visitor never sees it, and a\nblank one is no draft to publish."
           },
           "currentVersion": {
             "allOf": [

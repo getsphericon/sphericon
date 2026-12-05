@@ -90,7 +90,7 @@ func (c *ConverterImpl) SignupItemToResource(source signupitems.Item) staff.Staf
 	staffapiStaffSignupItemResource.Kind = c.SignupItemKindToResource(source.Kind)
 	staffapiStaffSignupItemResource.Position = position(source.Position)
 	staffapiStaffSignupItemResource.MailingsConsent = source.MailingsConsent
-	staffapiStaffSignupItemResource.Draft = optDraft(source.Draft)
+	staffapiStaffSignupItemResource.Draft = staff.LegalDocumentMarkdown(source.Draft)
 	staffapiStaffSignupItemResource.CurrentVersion = optVersion(c, source.CurrentVersion)
 	staffapiStaffSignupItemResource.DiscardedAt = optTimestamp(source.DiscardedAt)
 	staffapiStaffSignupItemResource.CreatedAt = timestamp(source.CreatedAt)

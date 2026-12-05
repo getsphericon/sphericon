@@ -49,7 +49,7 @@ func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput)
 // saveDraft writes the item's draft through the console.
 func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityId, markdown string) *staffapi.StaffSignupItemResource {
 	t.Helper()
-	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Markdown: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{ID: id})
+	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{ID: id})
 	require.NoError(t, err)
 	return item
 }
@@ -191,7 +191,7 @@ func TestEditingTheDraftChangesNothingAVisitorSeesUntilItIsPublished(t *testing.
 
 	edited := saveDraft(t, c, fixtures.ServiceTermsID, "third text")
 
-	assert.EqualValues(t, "third text", edited.Draft.Value)
+	assert.EqualValues(t, "third text", edited.Draft)
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, edited.CurrentVersion.Value.Label)
 	unchanged := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.Equal(t, before, unchanged)
@@ -268,6 +268,24 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
 
 	_, err := publish(t, c, fixtures.ServiceTermsID, "2026-03")
+
+	unprocessable(t, err)
+	visible := h.visibleItems(t)
+	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, visible[0].Version, "no version is published")
+}
+
+// The console's editor holds the draft as it is read: an item with none reads a blank one, which
+// is saved as written and is no draft to publish.
+func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
+	h := newHarness(t)
+	c := h.console(t)
+	h.env.PutSignupItemsInEffect(t.Context(), fixtures.ServiceTermsID)
+	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{ID: fixtures.ServiceTermsID})
+	require.NoError(t, err)
+	assert.Empty(t, read.Draft, "no draft is written yet")
+
+	saveDraft(t, c, fixtures.ServiceTermsID, "  ")
+	_, err = publish(t, c, fixtures.ServiceTermsID, "2026-03")
 
 	unprocessable(t, err)
 	visible := h.visibleItems(t)

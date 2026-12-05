@@ -493,46 +493,6 @@ func (s *OptInt32) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes LegalDocumentMarkdown as json.
-func (o OptLegalDocumentMarkdown) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes LegalDocumentMarkdown from json.
-func (o *OptLegalDocumentMarkdown) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptLegalDocumentMarkdown to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptLegalDocumentMarkdown) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptLegalDocumentMarkdown) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptLegalDocumentMarkdown{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes ProblemCode as json.
 func (o OptProblemCode) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -2996,13 +2956,13 @@ func (s *StaffLegalDocumentDraftInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *StaffLegalDocumentDraftInput) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("markdown")
-		s.Markdown.Encode(e)
+		e.FieldStart("draft")
+		s.Draft.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfStaffLegalDocumentDraftInput = [1]string{
-	0: "markdown",
+	0: "draft",
 }
 
 // Decode decodes StaffLegalDocumentDraftInput from json.
@@ -3014,15 +2974,15 @@ func (s *StaffLegalDocumentDraftInput) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "markdown":
+		case "draft":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Markdown.Decode(d); err != nil {
+				if err := s.Draft.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"markdown\"")
+				return errors.Wrap(err, "decode field \"draft\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -4294,10 +4254,8 @@ func (s *StaffSignupItemResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.MailingsConsent)
 	}
 	{
-		if s.Draft.Set {
-			e.FieldStart("draft")
-			s.Draft.Encode(e)
-		}
+		e.FieldStart("draft")
+		s.Draft.Encode(e)
 	}
 	{
 		if s.CurrentVersion.Set {
@@ -4404,8 +4362,8 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mailingsConsent\"")
 			}
 		case "draft":
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				s.Draft.Reset()
 				if err := s.Draft.Decode(d); err != nil {
 					return err
 				}
@@ -4453,7 +4411,7 @@ func (s *StaffSignupItemResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b00111111,
+		0b01111111,
 		0b00000010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
