@@ -223,8 +223,5 @@ func (m *Module) verify(ctx context.Context, tx *ent.Tx, id int64, held, code st
 	if !ok {
 		return login.CodeWrong, nil
 	}
-	if !Enrolled(op) {
-		return login.CodeAccepted, m.confirmEnrolment(ctx, tx, op, step)
-	}
-	return login.CodeAccepted, tx.StaffMember.UpdateOneID(id).SetTotpLastStep(step).Exec(ctx)
+	return login.CodeAccepted, m.accept(ctx, tx, op, step)
 }

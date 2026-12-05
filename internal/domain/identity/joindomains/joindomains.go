@@ -136,8 +136,10 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.Join
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
-	if Verified(row) {
-		return row, nil
+	moved, err := moves(ctx, row, prove)
+	if err != nil || !moved {
+		// A domain already verified here is returned as it is.
+		return row, err
 	}
 
 	published, err := m.published(ctx, row)
@@ -226,8 +228,10 @@ func (m *Module) Recheck(ctx context.Context, id int64) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if !Verified(row) {
-		return false, nil
+	moved, err := moves(ctx, row, lose)
+	if err != nil || !moved {
+		// Not verified: the domain changed since the job was queued.
+		return false, err
 	}
 	published, err := m.published(ctx, row)
 	if err != nil {

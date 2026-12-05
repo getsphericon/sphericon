@@ -2,19 +2,10 @@ package workspaceview
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
-
-// ErrNotRestorable refuses restoring a Workspace past its deletion window or already erased. It
-// wraps the lifecycle.ErrInvalidTransition the cycle refused the move with.
-var ErrNotRestorable = validation.Conflict("workspaceview: the workspace can no longer be restored", i18n.ErrorsWorkspaceNotRestorable)
 
 // RestoreInput is a restore of a deleted Workspace: the Workspace by its id, the User who
 // restores it, the actor the Audit log records and whether the User's session meets the Two-factor
@@ -38,16 +29,13 @@ type RestoreInput struct {
 func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	// An erased Workspace has no Memberships left (the erase removes them), so the lookup
 	// finds nothing and the API answers 404: no one can be authorized to restore it.
-	// lifecycle.ErrInvalidTransition from an erased row is only reachable through the table.
+	// workspaces.ErrNotRestorable of an erased row is only reachable through the table.
 	workspaceID, err := u.memberships.Restorable(ctx, in.UserID, in.WorkspaceID)
 	if err != nil {
 		return View{}, err
 	}
 	err = u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		_, err := u.unchecked.RestoreIn(ctx, tx, workspaceID, in.Actor)
-		if errors.Is(err, lifecycle.ErrInvalidTransition) {
-			return fmt.Errorf("%w: %w", ErrNotRestorable, err)
-		}
 		return err
 	})
 	if err != nil {

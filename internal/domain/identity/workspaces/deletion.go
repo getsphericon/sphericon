@@ -30,8 +30,9 @@ import (
 // The state is derived from two columns, so no column is added: active is a Workspace with no
 // discarded_at, pending_deletion has discarded_at and no erased_at, erased has erased_at. The
 // window is not a state: restoring is legal only while discarded_at is inside it and erasing only
-// once it is past it (InsideDeletionWindow, PastDeletionWindow), and that is part of each update's
-// condition, so the database decides a race between the restore and the erase job.
+// once it is past it (InsideDeletionWindow, PastDeletionWindow). That is part of each update's
+// condition, so the database decides a race between the restore and the erase job, and the
+// cycle's guard of the restore, which names a late one (ErrNotRestorable).
 
 // DeletionState is where a Workspace is in the deletion cycle.
 type DeletionState string
@@ -126,40 +127,46 @@ func InDeletionState(state DeletionState) predicate.Workspace {
 	}
 }
 
-// ReadDeletionState is the Read of a cycle's storage over c (the raw client or a transaction's)
-// for Workspace id.
-func ReadDeletionState(c *ent.Client, id int64) func(context.Context) (DeletionState, error) {
-	return func(ctx context.Context) (DeletionState, error) {
-		ws, err := c.Workspace.Get(ctx, id)
-		if err != nil {
-			return "", err
-		}
-		return DeletionStateOf(ws), nil
-	}
+// ErrNotRestorable refuses restoring a Workspace past its deletion window or already erased.
+var ErrNotRestorable = validation.Conflict("workspaces: the workspace can no longer be restored", i18n.ErrorsWorkspaceNotRestorable)
+
+// pastDeletionWindow is PastDeletionWindow of the row ws at now: the same boundary, so the guard
+// that names a late restore and the write's condition that fences it never disagree.
+func pastDeletionWindow(ws *ent.Workspace, now time.Time) bool {
+	return ws.DiscardedAt != nil && !ws.DiscardedAt.After(now.Add(-deletionWindow))
 }
 
-// DeletionCycle is the table of legal moves over a storage.
-func DeletionCycle(s lifecycle.Storage[DeletionState]) *stateless.StateMachine {
-	sm := lifecycle.New(s)
+// DeletionCycle is the table of legal moves of the Workspace ws as read, at now, over the write of
+// storage (its Read is not called). It names the refusal of a restore (ADR 0208): one past the
+// window, or of an erased Workspace, is ErrNotRestorable. A delete of a Workspace already deleted
+// moves nothing, so its first discarded_at stays. A restore of an active Workspace, which only a
+// concurrent restore leaves, and an erase out of the window are bare lifecycle.ErrInvalidTransition.
+// Fire it once.
+func DeletionCycle(ws *ent.Workspace, now time.Time, storage lifecycle.Storage[DeletionState]) *stateless.StateMachine {
+	sm, _ := lifecycle.Loaded(DeletionStateOf(ws), storage.Write)
+	refuse := lifecycle.Refusing(sm)
 	sm.Configure(StateActive).Permit(TriggerDelete, StatePendingDeletion)
 	sm.Configure(StatePendingDeletion).
-		Permit(TriggerRestore, StateActive).
-		Permit(TriggerErase, StateErased)
-	sm.Configure(StateErased)
+		Permit(TriggerRestore, StateActive, refuse.Unless(pastDeletionWindow(ws, now), ErrNotRestorable)).
+		Permit(TriggerErase, StateErased).
+		Ignore(TriggerDelete)
+	sm.Configure(StateErased).
+		Ignore(TriggerRestore, refuse.Refuse(ErrNotRestorable)).
+		Ignore(TriggerDelete)
 	return sm
 }
 
 // deleteStorage is the cycle's storage of this module's one move, the delete, over c for Workspace
-// id: one conditional UPDATE whose WHERE is the state read.
-func deleteStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[DeletionState] {
+// id: one conditional UPDATE whose WHERE is the state read. It reports the move through deleted.
+func deleteStorage(c *ent.Client, id int64, now time.Time, deleted *bool) lifecycle.Storage[DeletionState] {
 	return lifecycle.Storage[DeletionState]{
-		Read: ReadDeletionState(c, id),
 		Write: func(ctx context.Context, was, to DeletionState) (bool, error) {
 			if was != StateActive || to != StatePendingDeletion {
 				return false, fmt.Errorf("workspaces: no move from %s to %s", was, to)
 			}
 			n, err := c.Workspace.Update().Where(workspace.ID(id), InDeletionState(was)).SetDiscardedAt(now).Save(ctx)
-			return n == 1, err
+			*deleted = n == 1
+			return *deleted, err
 		},
 	}
 }
@@ -184,12 +191,13 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 		if typedName != ws.Name {
 			return ErrNameMismatch
 		}
-		if ws.DiscardedAt != nil {
+		moved := false
+		if err := DeletionCycle(ws, now, deleteStorage(tx, ws.ID, now, &moved)).FireCtx(ctx, TriggerDelete); err != nil {
+			return err
+		}
+		if !moved {
 			deleted = ws
 			return nil
-		}
-		if err := DeletionCycle(deleteStorage(tx, ws.ID, now)).FireCtx(ctx, TriggerDelete); err != nil {
-			return err
 		}
 		if deleted, err = tx.Workspace.Get(ctx, ws.ID); err != nil {
 			return err

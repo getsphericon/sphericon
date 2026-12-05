@@ -451,10 +451,16 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 	if err != nil {
 		return err
 	}
+	moves, err := lifecycle.Decide(ctx, func(write lifecycle.Write[trackingdomain.State]) *stateless.StateMachine {
+		return stateTable(row, lifecycle.Storage[trackingdomain.State]{Write: write})
+	}, next)
+	if err != nil {
+		return err
+	}
 	now := m.now()
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := wl.Scope()
-		if next == row.State {
+		if !moves {
 			return ts.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(now).ClearReason().Exec(ctx)
 		}
 		if err := constraints.Write(ctx, ts, func() error { return stateMachine(ts, row, now).FireCtx(ctx, next) }); err != nil {
@@ -655,12 +661,29 @@ func stateRank(s trackingdomain.State) int {
 	}
 }
 
-// stateMachine is the state's lifecycle (ADR 0046): every state can move to each of the others.
-// A trigger is the state it moves to. The write is a compare-and-swap from the state the check
-// read, and stamps served_at the first time the host serves.
+// stateTable is the state's lifecycle (ADR 0046) of row as read, over the write of storage (its
+// Read is not called): every state can move to each of the others, and a check that finds the state
+// the row has moves nothing. A trigger is the state it moves to. Fire it once.
+func stateTable(row *ent.TrackingDomain, storage lifecycle.Storage[trackingdomain.State]) *stateless.StateMachine {
+	m, _ := lifecycle.Loaded(row.State, storage.Write)
+	states := []trackingdomain.State{trackingdomain.StatePending, trackingdomain.StateDNSVerified, trackingdomain.StateServing}
+	for _, from := range states {
+		cfg := m.Configure(from)
+		for _, to := range states {
+			if to == from {
+				cfg.Ignore(to)
+			} else {
+				cfg.Permit(to, to)
+			}
+		}
+	}
+	return m
+}
+
+// stateMachine is stateTable written through ts: a compare-and-swap from the state the check read,
+// which stamps served_at the first time the host serves.
 func stateMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *stateless.StateMachine {
-	m := lifecycle.New(lifecycle.Storage[trackingdomain.State]{
-		Read: func(context.Context) (trackingdomain.State, error) { return row.State, nil },
+	return stateTable(row, lifecycle.Storage[trackingdomain.State]{
 		Write: func(ctx context.Context, from, to trackingdomain.State) (bool, error) {
 			upd := ts.TrackingDomain().Update().
 				Where(trackingdomain.ID(row.ID), trackingdomain.StateEQ(from), trackingdomain.RoleEQ(row.Role)).
@@ -672,16 +695,6 @@ func stateMachine(ts *ent.Scoped, row *ent.TrackingDomain, now time.Time) *state
 			return n == 1, err
 		},
 	})
-	states := []trackingdomain.State{trackingdomain.StatePending, trackingdomain.StateDNSVerified, trackingdomain.StateServing}
-	for _, from := range states {
-		cfg := m.Configure(from)
-		for _, to := range states {
-			if to != from {
-				cfg.Permit(to, to)
-			}
-		}
-	}
-	return m
 }
 
 // roleMachine is the role's lifecycle (ADR 0046, ADR 0071). A trigger is the role it moves to: a

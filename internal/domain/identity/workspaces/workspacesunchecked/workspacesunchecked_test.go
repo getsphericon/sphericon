@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -111,6 +112,47 @@ func TestTombstoneInFinishesAWorkspaceErasedAlreadyAsANoOp(t *testing.T) {
 	got := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
 	assert.Equal(t, first.ErasedAt, got.ErasedAt)
 	assert.Equal(t, first.CollectKey, got.CollectKey, "no fresh collect key is drawn")
+}
+
+// restoreIn runs RestoreIn on Initech at erasedAt in a transaction of its own.
+func restoreIn(t *testing.T, env *testhelper.TestEnv) error {
+	t.Helper()
+	var err error
+	txErr := env.Bus.WithinTx(t.Context(), func(tx *ent.Client, _ events.Publisher) error {
+		_, err = unchecked(env).RestoreIn(t.Context(), tx, fixtures.InitechID, events.CLIStaff())
+		return nil
+	})
+	require.NoError(t, txErr)
+	return err
+}
+
+// A Workspace past its window can no longer be restored, and the cycle names it (ADR 0208). It
+// stays deleted.
+func TestRestoreInNamesAWorkspacePastItsWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	deletedAgo(t, env, 31*24*time.Hour)
+	before := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID)
+
+	err := restoreIn(t, env)
+
+	require.ErrorIs(t, err, workspaces.ErrNotRestorable)
+	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+	assert.Equal(t, before.DiscardedAt, env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).DiscardedAt)
+}
+
+// An erased Workspace can no longer be restored either: the erased state names the refusal of the
+// restore it has no move for, and the tombstone stays.
+func TestRestoreInNamesAnErasedWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	deletedAgo(t, env, 31*24*time.Hour)
+	_, err := tombstone(t, env)
+	require.NoError(t, err)
+
+	err = restoreIn(t, env)
+
+	require.ErrorIs(t, err, workspaces.ErrNotRestorable)
+	require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
+	assert.NotNil(t, env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).ErasedAt)
 }
 
 // switchAcme switches Acme's confirmed opt-in to on in a transaction of its own, as the Owner.
