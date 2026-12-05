@@ -1,5 +1,6 @@
 import { sumBy } from 'es-toolkit'
 
+import { emptyGroup } from '../../components/conditions/condition.ts'
 import {
   allSteps,
   forkPaths,
@@ -43,7 +44,7 @@ function newPath(): FlowPath {
 }
 
 function newBranchPath(): BranchPathDraft {
-  return { ...newPath(), conditionText: '' }
+  return { ...newPath(), condition: emptyGroup }
 }
 
 // A new Step of a kind edited in its own form, with what its kind starts with.
@@ -268,7 +269,7 @@ export function setAwaitedForm(flow: Flow, id: string, form: AwaitedForm): Flow 
 // What a fork's panel edits of its paths, each by its id: a Branch path's Condition, a Split
 // path's weight.
 export type PathPatch =
-  | Pick<BranchPathDraft, 'id' | 'conditionText'>
+  | Pick<BranchPathDraft, 'id' | 'condition'>
   | Pick<SplitPathDraft, 'id' | 'weight'>
 
 // updateFork sets what the panel edited on the fork's paths, by their ids; the Steps they hold are

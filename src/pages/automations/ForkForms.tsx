@@ -6,14 +6,13 @@ import { useTranslation } from 'react-i18next'
 
 import { messageFields, propertySourceFields } from '../../components/conditions/branchFields.ts'
 import { awaitedFieldId, httpFieldId } from '../../components/conditions/condition.ts'
-import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
+import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'
-import { draftOf, filterText } from './definition.ts'
 import type { BranchStep, FlowPath, ListedFork, SplitStep } from './definition.ts'
 import type { PathPatch } from './flowEdits.ts'
 import { canAddPath, canRemovePath, forkError, forkSchemas, weightSum } from './forkRules.ts'
@@ -141,7 +140,7 @@ export function BranchForm({
     [t, infoOf, root, step.id],
   )
   const form = useAppForm({
-    defaultValues: { paths: step.paths.map(({ id, conditionText }) => ({ id, conditionText })) },
+    defaultValues: { paths: step.paths.map(({ id, condition }) => ({ id, condition })) },
     validators: { onChange: forkSchemas.branch },
     listeners: panelListeners((values: { paths: PathPatch[] }) => onPaths(values.paths), checked),
   })
@@ -169,7 +168,7 @@ export function BranchForm({
                   }}
                 />
               </Group>
-              <form.Field name={`paths[${i}].conditionText`}>
+              <form.AppField name={`paths[${i}].condition`}>
                 {(field) => {
                   const error = shownError(field.state.meta, submitted)
                   return (
@@ -184,13 +183,11 @@ export function BranchForm({
                           }
                         }}
                       >
-                        <ConditionBuilder
+                        <ConditionField
                           workspaceId={workspaceId}
                           label={t(($) => $.automations.pathConditionLabel)}
                           place="branch"
                           extraFields={extraFields}
-                          value={draftOf(field.state.value)}
-                          onChange={(draft) => field.handleChange(filterText(draft))}
                         />
                       </Box>
                       {error && (
@@ -201,7 +198,7 @@ export function BranchForm({
                     </>
                   )
                 }}
-              </form.Field>
+              </form.AppField>
             </Stack>
           </Fieldset>
         )

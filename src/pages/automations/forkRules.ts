@@ -4,7 +4,7 @@ import * as z from 'zod'
 import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
 import { maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
 import { branchConditionOf } from './definition.ts'
-import type { ListedFork, SplitPathDraft } from './definition.ts'
+import type { BranchConditionDraft, ListedFork, SplitPathDraft } from './definition.ts'
 
 // What the server asks of a fork (ADR 0124), checked in the editor before a Save sends it: the
 // contract's bounds on a fork's paths and a Split path's weight, a Condition that tests something
@@ -32,8 +32,8 @@ export const forkSchemas = {
     paths: z.array(
       z.object({
         id: z.string(),
-        conditionText: z.string().superRefine((text, context) => {
-          if (branchConditionOf(text) === undefined) {
+        condition: z.custom<BranchConditionDraft>().superRefine((draft, context) => {
+          if (branchConditionOf(draft) === undefined) {
             // A Condition still being typed is as missing as none: the error map words it.
             context.addIssue({ code: 'custom', input: '' })
           }

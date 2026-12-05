@@ -13,7 +13,7 @@ import type { BranchStep, Flow } from './definition.ts'
 // typed: what it needs is asked once they are all complete, so a count cleared to be typed again
 // neither drops the unknown path nor asks to.
 function conditionsOf(branch: BranchStep): BranchConditionInput[] | null {
-  const conditions = branch.paths.flatMap((path) => branchConditionOf(path.conditionText) ?? [])
+  const conditions = branch.paths.flatMap((path) => branchConditionOf(path.condition) ?? [])
   return conditions.length === branch.paths.length ? conditions : null
 }
 

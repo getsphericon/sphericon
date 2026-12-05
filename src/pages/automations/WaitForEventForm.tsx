@@ -4,14 +4,14 @@ import type { FocusEvent } from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ConditionBuilder } from '../../components/conditions/ConditionBuilder.tsx'
+import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
-import { AWAITED_FORMS, draftOf, filterText } from './definition.ts'
+import { AWAITED_FORMS } from './definition.ts'
 import type { AwaitedForm, FlowPath, WaitForEventDraft, WaitForEventStep } from './definition.ts'
 import { MatcherListControl } from './EndEventControls.tsx'
 import { messageStepsOf } from './messageSteps.ts'
@@ -215,7 +215,7 @@ export function WaitForEventForm({
               </Box>
             )}
           </form.Field>
-          <form.Field name="conditionText">
+          <form.AppField name="condition">
             {(field) => (
               <Input.Wrapper
                 label={t(($) => $.automations.waitForEvent.conditionLabel)}
@@ -223,17 +223,15 @@ export function WaitForEventForm({
                 error={shownError(field.state.meta, submitted)}
               >
                 <Box mt="xs" onBlur={leaving(field.handleBlur)}>
-                  <ConditionBuilder
+                  <ConditionField
                     workspaceId={workspaceId}
                     label={t(($) => $.automations.waitForEvent.conditionLabel)}
                     place="waitForEvent"
-                    value={draftOf(field.state.value)}
-                    onChange={(condition) => field.handleChange(filterText(condition))}
                   />
                 </Box>
               </Input.Wrapper>
             )}
-          </form.Field>
+          </form.AppField>
         </>
       )}
     </Stack>

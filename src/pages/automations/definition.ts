@@ -1,6 +1,7 @@
 import { omit } from 'es-toolkit'
+import type * as z from 'zod'
 
-import { emptyGroup, zConditionDraft } from '../../components/conditions/condition.ts'
+import { emptyGroup, testsNothing, zConditionDraft } from '../../components/conditions/condition.ts'
 import type { AnyCondition, ConditionDraft } from '../../components/conditions/condition.ts'
 import type {
   AutomationHttpHeader,
@@ -114,10 +115,16 @@ export type EditedStep = {
 // A path of Steps, with the id it keeps across versions: the root, or a path of a fork.
 export type FlowPath = Pick<AutomationPath, 'id'> & { steps: FlowStep[] }
 
-// A Branch's listed path (ADR 0124): its Condition as the builder leaves it (conditionText: '' for
-// none, else its JSON, complete or still being typed) and its Steps.
+// A Condition as a panel's form holds it: the builder's draft (the empty group for none, complete
+// or still being typed), typed as the contract's input. The generated schema reaches its entries
+// through a lazy schema typed any, so the form's type of it stops at its entries, as TanStack Form's
+// field names need: they are every path of the values, and a recursive type has no end of them.
+export type BranchConditionDraft = z.input<typeof zBranchConditionInput>
+export type WaitForEventConditionDraft = z.input<typeof zWaitForEventConditionInput>
+
+// A Branch's listed path (ADR 0124): its Condition as the builder leaves it and its Steps.
 export interface BranchPathDraft extends FlowPath {
-  conditionText: string
+  condition: BranchConditionDraft
 }
 
 // A Split's path: its weight as typed (null while blank) and its Steps.
@@ -156,15 +163,15 @@ export const AWAITED_FORMS: AwaitedForm[] = zWaitForEventAwaitsInput.options.map
 // What a Wait for event's panel edits (ADR 0124): its name, fixed once the Step is saved (ADR 0136);
 // its timeout in seconds (null while blank); the form of what it awaits, and the draft of each form:
 // switching keeps the other's. The Event form's are the Event matchers it awaits (ADR 0180), each as
-// an exit's draft, and its Condition's text ('' for none, else its JSON, complete or still being
-// typed); the open or click form's are the send Step whose message it awaits ('' while none is
+// an exit's draft, and its Condition as the builder leaves it (the empty group for none, complete or
+// still being typed); the open or click form's are the send Step whose message it awaits ('' while none is
 // picked) and whether it awaits an open or a click.
 export interface WaitForEventDraft {
   name: string
   timeoutSeconds: number | null
   form: AwaitedForm
   matchers: EndingDraft[]
-  conditionText: string
+  condition: WaitForEventConditionDraft
   messageStep: string
   engagement: MessageEngagement
 }
@@ -300,7 +307,7 @@ function flowStepOf(step: AutomationStep): FlowStep {
         kind: 'branch',
         paths: step.paths.map((path) => ({
           ...flowPathOf(path),
-          conditionText: filterText(path.condition),
+          condition: path.condition,
         })),
         otherwise: flowPathOf(step.otherwise),
         unknown: step.unknown ? flowPathOf(step.unknown) : null,
@@ -322,11 +329,11 @@ function flowStepOf(step: AutomationStep): FlowStep {
 // and no send Step picked yet, awaiting an open.
 export function newAwaitedDrafts(): Pick<
   WaitForEventDraft,
-  'matchers' | 'conditionText' | 'messageStep' | 'engagement'
+  'matchers' | 'condition' | 'messageStep' | 'engagement'
 > {
   return {
     matchers: [{ action: '', filterText: '' }],
-    conditionText: '',
+    condition: emptyGroup,
     messageStep: '',
     engagement: 'opened',
   }
@@ -348,7 +355,7 @@ function waitForEventOf(step: WaitForEventStepRead): WaitForEventStep {
       ...(awaits.kind === 'event'
         ? {
             matchers: awaits.matchers.map((matcher) => endingDraft(matcher)),
-            conditionText: awaits.condition ? filterText(awaits.condition) : '',
+            condition: awaits.condition ?? emptyGroup,
           }
         : { messageStep: awaits.step, engagement: awaits.engagement }),
     },
@@ -663,13 +670,10 @@ function stepInputOf(step: EditedStep): AutomationStepInput | null {
   }
 }
 
-// The Condition a Branch path's text holds when it is complete and tests something: a path without
-// one refuses the save (ADR 0124).
-export function branchConditionOf(text: string): BranchConditionInput | undefined {
-  if (text === '') {
-    return undefined
-  }
-  const parsed = jsonText.pipe(zBranchConditionInput).safeParse(text)
+// A Branch path's Condition when it is complete and tests something: a path without one refuses the
+// save (ADR 0124).
+export function branchConditionOf(draft: BranchConditionDraft): BranchConditionInput | undefined {
+  const parsed = zBranchConditionInput.safeParse(draft)
   return parsed.success && parsed.data.entries.length > 0 ? parsed.data : undefined
 }
 
@@ -705,15 +709,15 @@ function stepInput(step: FlowStep): AutomationStepInput | null {
   return step.kind === 'split' ? splitInput(step) : stepInputOf(step)
 }
 
-// The Condition a Wait for event's text holds: undefined for none (no text, or a group that tests
-// nothing), null while it is still being typed, which is not one to save.
+// A Wait for event's Condition: undefined for none (a group that tests nothing), null while it is
+// still being typed, which is not one to save.
 export function waitForEventConditionOf(
-  text: string,
+  draft: WaitForEventConditionDraft,
 ): WaitForEventConditionInput | null | undefined {
-  if (text === '') {
+  if (testsNothing(draft)) {
     return undefined
   }
-  const parsed = jsonText.pipe(zWaitForEventConditionInput).safeParse(text)
+  const parsed = zWaitForEventConditionInput.safeParse(draft)
   if (!parsed.success) {
     return null
   }
@@ -736,7 +740,7 @@ function awaitsOf(draft: WaitForEventDraft): WaitForEventAwaitsInput | null {
       : { kind: 'message', step: draft.messageStep, engagement: draft.engagement }
   }
   const read = awaitedMatchersOf(draft.matchers)
-  const condition = waitForEventConditionOf(draft.conditionText)
+  const condition = waitForEventConditionOf(draft.condition)
   if (read.length === 0 || read.some((matcher) => matcher.incomplete) || condition === null) {
     return null
   }
@@ -792,7 +796,7 @@ function splitInput(step: SplitStep): AutomationStepInput | null {
 function branchInput(step: BranchStep): AutomationStepInput | null {
   const paths = []
   for (const path of step.paths) {
-    const condition = branchConditionOf(path.conditionText)
+    const condition = branchConditionOf(path.condition)
     const input = pathInput(path)
     if (condition === undefined || input === null) {
       return null

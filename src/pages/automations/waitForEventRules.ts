@@ -9,7 +9,7 @@ import {
   zWaitForEventStepInput,
 } from '../../generated/site/zod.gen.ts'
 import { AWAITED_FORMS, awaitedMatchersOf, waitForEventConditionOf } from './definition.ts'
-import type { WaitForEventDraft } from './definition.ts'
+import type { WaitForEventConditionDraft, WaitForEventDraft } from './definition.ts'
 
 // The rules of a Wait for event (ADR 0124, ADR 0136, ADR 0180), checked in the editor on blur and
 // on Save (docs/standards/ui.md) over the draft its panel holds: what the contract refuses, said
@@ -54,7 +54,7 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
       }),
       form: z.enum(AWAITED_FORMS),
       matchers: z.array(z.object({ action: z.string(), filterText: z.string() })),
-      conditionText: z.string(),
+      condition: z.custom<WaitForEventConditionDraft>(),
       messageStep: z.string(),
       engagement: zMessageEngagement,
     })
@@ -86,8 +86,8 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
         issue('matchers', texts.matcherFilterIncomplete)
       }
       // None, or a complete one.
-      if (waitForEventConditionOf(draft.conditionText) === null) {
-        issue('conditionText', texts.conditionIncomplete)
+      if (waitForEventConditionOf(draft.condition) === null) {
+        issue('condition', texts.conditionIncomplete)
       }
     }) satisfies z.ZodType<unknown, WaitForEventDraft>
 }

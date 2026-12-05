@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import type * as z from 'zod'
 
+import { emptyGroup } from '../../components/conditions/condition.ts'
 import { stepId } from '../../test/payloads.ts'
 import type { WaitForEventDraft } from './definition.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
@@ -12,7 +13,7 @@ const PURCHASE: WaitForEventDraft = {
   timeoutSeconds: 86_400,
   form: 'event',
   matchers: [{ action: 'order.created', filterText: '' }],
-  conditionText: '',
+  condition: emptyGroup,
   messageStep: '',
   engagement: 'opened',
 }
