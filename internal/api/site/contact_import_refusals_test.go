@@ -301,9 +301,9 @@ func TestAnImportedConsentIsAnImportedConfirmationThatLiftsNothing(t *testing.T)
 	in.Columns[1] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportConsentColumnInputContactImportColumnInputSum(siteapi.ContactImportConsentColumnInput{
 		Kind: siteapi.ContactImportConsentColumnInputKindConsent, Channel: siteapi.ContactImportConsentChannelEmail, Values: []string{"yes"},
 		Evidence: siteapi.ContactImportConsentEvidenceInput{
-			Wording: siteapi.NewNilString("Send me the newsletter"), WordingColumn: siteapi.NilInt32{Null: true},
-			Source: siteapi.NilString{Null: true}, SourceColumn: siteapi.NewNilInt32(2),
-			Brand: siteapi.NewNilString("Acme"), BrandColumn: siteapi.NilInt32{Null: true},
+			Wording: "Send me the newsletter", WordingColumn: siteapi.NilInt32{Null: true},
+			Source: "", SourceColumn: siteapi.NewNilInt32(2),
+			Brand: "Acme", BrandColumn: siteapi.NilInt32{Null: true},
 		},
 	})}
 

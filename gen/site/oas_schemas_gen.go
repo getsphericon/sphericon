@@ -10461,28 +10461,29 @@ func (s *ContactImportConsentColumnKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// The evidence of the consent a consent column records (ADR 0077): each part given once for every row
-// as text, or read from the column it names on each row, exactly one of the two. A proposal leaves a
-// part it has no source for null in both (the wording and brand of an export's Confirmations), and the
-// mapping is not saved until the Member gives it.
+// The evidence of the consent a consent column records (ADR 0077): each part read from the column it
+// names on each row, or else given once for every row as text, trimmed. A write that names a part's
+// column ignores its text, which reads `”` then (ADR 0206). A proposal leaves a part it has no source
+// for blank with no column (the wording and brand of an export's Confirmations), and the mapping is
+// not saved until the Member gives it.
 // Ref: #/components/schemas/ContactImportConsentEvidence
 type ContactImportConsentEvidence struct {
-	// The consent wording the person was shown and agreed to; null when a column holds it.
-	Wording NilString `json:"wording"`
+	// The consent wording the person was shown and agreed to; `''` when a column holds it.
+	Wording string `json:"wording"`
 	// The column, counted from 0, whose cell is the wording; null when the wording is given.
 	WordingColumn NilInt32 `json:"wordingColumn"`
-	// Where the consent was collected; null when a column holds it.
-	Source NilString `json:"source"`
+	// Where the consent was collected; `''` when a column holds it.
+	Source string `json:"source"`
 	// The column, counted from 0, whose cell is the source; null when the source is given.
 	SourceColumn NilInt32 `json:"sourceColumn"`
-	// The brand the person agreed to hear from; null when a column holds it.
-	Brand NilString `json:"brand"`
+	// The brand the person agreed to hear from; `''` when a column holds it.
+	Brand string `json:"brand"`
 	// The column, counted from 0, whose cell is the brand; null when the brand is given.
 	BrandColumn NilInt32 `json:"brandColumn"`
 }
 
 // GetWording returns the value of Wording.
-func (s *ContactImportConsentEvidence) GetWording() NilString {
+func (s *ContactImportConsentEvidence) GetWording() string {
 	return s.Wording
 }
 
@@ -10492,7 +10493,7 @@ func (s *ContactImportConsentEvidence) GetWordingColumn() NilInt32 {
 }
 
 // GetSource returns the value of Source.
-func (s *ContactImportConsentEvidence) GetSource() NilString {
+func (s *ContactImportConsentEvidence) GetSource() string {
 	return s.Source
 }
 
@@ -10502,7 +10503,7 @@ func (s *ContactImportConsentEvidence) GetSourceColumn() NilInt32 {
 }
 
 // GetBrand returns the value of Brand.
-func (s *ContactImportConsentEvidence) GetBrand() NilString {
+func (s *ContactImportConsentEvidence) GetBrand() string {
 	return s.Brand
 }
 
@@ -10512,7 +10513,7 @@ func (s *ContactImportConsentEvidence) GetBrandColumn() NilInt32 {
 }
 
 // SetWording sets the value of Wording.
-func (s *ContactImportConsentEvidence) SetWording(val NilString) {
+func (s *ContactImportConsentEvidence) SetWording(val string) {
 	s.Wording = val
 }
 
@@ -10522,7 +10523,7 @@ func (s *ContactImportConsentEvidence) SetWordingColumn(val NilInt32) {
 }
 
 // SetSource sets the value of Source.
-func (s *ContactImportConsentEvidence) SetSource(val NilString) {
+func (s *ContactImportConsentEvidence) SetSource(val string) {
 	s.Source = val
 }
 
@@ -10532,7 +10533,7 @@ func (s *ContactImportConsentEvidence) SetSourceColumn(val NilInt32) {
 }
 
 // SetBrand sets the value of Brand.
-func (s *ContactImportConsentEvidence) SetBrand(val NilString) {
+func (s *ContactImportConsentEvidence) SetBrand(val string) {
 	s.Brand = val
 }
 
@@ -10541,28 +10542,29 @@ func (s *ContactImportConsentEvidence) SetBrandColumn(val NilInt32) {
 	s.BrandColumn = val
 }
 
-// The evidence of the consent a consent column records (ADR 0077): each part given once for every row
-// as text, or read from the column it names on each row, exactly one of the two. A proposal leaves a
-// part it has no source for null in both (the wording and brand of an export's Confirmations), and the
-// mapping is not saved until the Member gives it.
+// The evidence of the consent a consent column records (ADR 0077): each part read from the column it
+// names on each row, or else given once for every row as text, trimmed. A write that names a part's
+// column ignores its text, which reads `”` then (ADR 0206). A proposal leaves a part it has no source
+// for blank with no column (the wording and brand of an export's Confirmations), and the mapping is
+// not saved until the Member gives it.
 // Ref: #/components/schemas/ContactImportConsentEvidenceInput
 type ContactImportConsentEvidenceInput struct {
-	// The consent wording the person was shown and agreed to; null when a column holds it.
-	Wording NilString `json:"wording"`
+	// The consent wording the person was shown and agreed to; `''` when a column holds it.
+	Wording string `json:"wording"`
 	// The column, counted from 0, whose cell is the wording; null when the wording is given.
 	WordingColumn NilInt32 `json:"wordingColumn"`
-	// Where the consent was collected; null when a column holds it.
-	Source NilString `json:"source"`
+	// Where the consent was collected; `''` when a column holds it.
+	Source string `json:"source"`
 	// The column, counted from 0, whose cell is the source; null when the source is given.
 	SourceColumn NilInt32 `json:"sourceColumn"`
-	// The brand the person agreed to hear from; null when a column holds it.
-	Brand NilString `json:"brand"`
+	// The brand the person agreed to hear from; `''` when a column holds it.
+	Brand string `json:"brand"`
 	// The column, counted from 0, whose cell is the brand; null when the brand is given.
 	BrandColumn NilInt32 `json:"brandColumn"`
 }
 
 // GetWording returns the value of Wording.
-func (s *ContactImportConsentEvidenceInput) GetWording() NilString {
+func (s *ContactImportConsentEvidenceInput) GetWording() string {
 	return s.Wording
 }
 
@@ -10572,7 +10574,7 @@ func (s *ContactImportConsentEvidenceInput) GetWordingColumn() NilInt32 {
 }
 
 // GetSource returns the value of Source.
-func (s *ContactImportConsentEvidenceInput) GetSource() NilString {
+func (s *ContactImportConsentEvidenceInput) GetSource() string {
 	return s.Source
 }
 
@@ -10582,7 +10584,7 @@ func (s *ContactImportConsentEvidenceInput) GetSourceColumn() NilInt32 {
 }
 
 // GetBrand returns the value of Brand.
-func (s *ContactImportConsentEvidenceInput) GetBrand() NilString {
+func (s *ContactImportConsentEvidenceInput) GetBrand() string {
 	return s.Brand
 }
 
@@ -10592,7 +10594,7 @@ func (s *ContactImportConsentEvidenceInput) GetBrandColumn() NilInt32 {
 }
 
 // SetWording sets the value of Wording.
-func (s *ContactImportConsentEvidenceInput) SetWording(val NilString) {
+func (s *ContactImportConsentEvidenceInput) SetWording(val string) {
 	s.Wording = val
 }
 
@@ -10602,7 +10604,7 @@ func (s *ContactImportConsentEvidenceInput) SetWordingColumn(val NilInt32) {
 }
 
 // SetSource sets the value of Source.
-func (s *ContactImportConsentEvidenceInput) SetSource(val NilString) {
+func (s *ContactImportConsentEvidenceInput) SetSource(val string) {
 	s.Source = val
 }
 
@@ -10612,7 +10614,7 @@ func (s *ContactImportConsentEvidenceInput) SetSourceColumn(val NilInt32) {
 }
 
 // SetBrand sets the value of Brand.
-func (s *ContactImportConsentEvidenceInput) SetBrand(val NilString) {
+func (s *ContactImportConsentEvidenceInput) SetBrand(val string) {
 	s.Brand = val
 }
 
@@ -11706,8 +11708,8 @@ type ContactImportMapping struct {
 	// The country a phone written without its country code is read in, when its row names no country; null
 	// for none.
 	DefaultCountry NilCountryCode `json:"defaultCountry"`
-	// A Tag given to every row, created on first use; null for none.
-	Tag NilName `json:"tag"`
+	// A Tag given to every row, created on first use, trimmed; `''` for none.
+	Tag string `json:"tag"`
 	// Leave a Contact the Workspace has as it is, writing only new ones.
 	OnlyAddNew bool `json:"onlyAddNew"`
 	// Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in
@@ -11731,7 +11733,7 @@ func (s *ContactImportMapping) GetDefaultCountry() NilCountryCode {
 }
 
 // GetTag returns the value of Tag.
-func (s *ContactImportMapping) GetTag() NilName {
+func (s *ContactImportMapping) GetTag() string {
 	return s.Tag
 }
 
@@ -11761,7 +11763,7 @@ func (s *ContactImportMapping) SetDefaultCountry(val NilCountryCode) {
 }
 
 // SetTag sets the value of Tag.
-func (s *ContactImportMapping) SetTag(val NilName) {
+func (s *ContactImportMapping) SetTag(val string) {
 	s.Tag = val
 }
 
@@ -11775,7 +11777,9 @@ func (s *ContactImportMapping) SetAsNewSignUps(val bool) {
 	s.AsNewSignUps = val
 }
 
-// How an import reads its file, as a request writes it.
+// How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's
+// date format is read only where the column writes a date, and a refused field of a column is named by
+// its place (`columns[1].dateFormat`, `columns[2].values[0].value`).
 // Ref: #/components/schemas/ContactImportMappingInput
 type ContactImportMappingInput struct {
 	// One per column of the file, in the file's order: as many as the file has.
@@ -11785,8 +11789,8 @@ type ContactImportMappingInput struct {
 	// The country a phone written without its country code is read in, when its row names no country; null
 	// for none.
 	DefaultCountry NilCountryCode `json:"defaultCountry"`
-	// A Tag given to every row, created on first use; null for none.
-	Tag NilName `json:"tag"`
+	// A Tag given to every row, created on first use, trimmed; `''` for none.
+	Tag string `json:"tag"`
 	// Leave a Contact the Workspace has as it is, writing only new ones.
 	OnlyAddNew bool `json:"onlyAddNew"`
 	// Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in
@@ -11810,7 +11814,7 @@ func (s *ContactImportMappingInput) GetDefaultCountry() NilCountryCode {
 }
 
 // GetTag returns the value of Tag.
-func (s *ContactImportMappingInput) GetTag() NilName {
+func (s *ContactImportMappingInput) GetTag() string {
 	return s.Tag
 }
 
@@ -11840,7 +11844,7 @@ func (s *ContactImportMappingInput) SetDefaultCountry(val NilCountryCode) {
 }
 
 // SetTag sets the value of Tag.
-func (s *ContactImportMappingInput) SetTag(val NilName) {
+func (s *ContactImportMappingInput) SetTag(val string) {
 	s.Tag = val
 }
 
@@ -21883,72 +21887,6 @@ func NewNilMailboxProviderFromPtr(v *MailboxProvider) NilMailboxProvider {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilMailboxProvider) Ptr() *MailboxProvider {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilName returns new NilName with value set to v.
-func NewNilName(v Name) NilName {
-	return NilName{
-		Value: v,
-	}
-}
-
-// NilName is nullable Name.
-type NilName struct {
-	Value Name
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilName) SetTo(v Name) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilName) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilName) SetToNull() {
-	o.Null = true
-	var v Name
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilName) Get() (v Name, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilName) Or(d Name) Name {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilNameFromPtr returns new NilName with value set to *v.
-//
-// A nil v is null.
-func NewNilNameFromPtr(v *Name) NilName {
-	if v == nil {
-		return NilName{
-			Null: true,
-		}
-	}
-	return NewNilName(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilName) Ptr() *Name {
 	v, ok := o.Get()
 	if !ok {
 		return nil

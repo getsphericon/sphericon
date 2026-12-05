@@ -1434,7 +1434,6 @@ export default interface Resources {
       "customFieldsGroup": "Custom fields",
       "dateFormat": "Date format",
       "dateFormatColumn": "Date format of {{column}}",
-      "dateFormatRequired": "Choose the date format",
       "dateTime": "Date and time (RFC 3339)",
       "decimalSeparator": "Decimal separator",
       "defaultCountry": "Default country",
@@ -1451,7 +1450,6 @@ export default interface Resources {
           "telegram": "Telegram"
         },
         "chooseColumn": "Choose a column",
-        "consentChannelRequired": "Consent and tracking are on email or SMS: choose the channel",
         "consentValues": "Values that mean consent",
         "countsRefusals": "{{optedOut}} opt-outs and {{suppressed}} suppressions recorded",
         "denied": "Values that mean tracking is refused",

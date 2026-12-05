@@ -107,11 +107,11 @@ test('maps a consent with its evidence, its time and a tracking column', async (
         channel: 'sms',
         values: ['yes'],
         evidence: {
-          wording: null,
+          wording: '',
           wordingColumn: 3,
           source: 'Signup form',
           sourceColumn: null,
-          brand: null,
+          brand: '',
           brandColumn: 5,
         },
       },

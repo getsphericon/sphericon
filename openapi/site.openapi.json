@@ -16128,9 +16128,8 @@
         "properties": {
           "wording": {
             "type": "string",
-            "nullable": true,
             "maxLength": 2000,
-            "description": "The consent wording the person was shown and agreed to; null when a column holds it"
+            "description": "The consent wording the person was shown and agreed to; `''` when a column holds it"
           },
           "wordingColumn": {
             "type": "integer",
@@ -16140,9 +16139,8 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
             "maxLength": 500,
-            "description": "Where the consent was collected; null when a column holds it"
+            "description": "Where the consent was collected; `''` when a column holds it"
           },
           "sourceColumn": {
             "type": "integer",
@@ -16152,9 +16150,8 @@
           },
           "brand": {
             "type": "string",
-            "nullable": true,
             "maxLength": 255,
-            "description": "The brand the person agreed to hear from; null when a column holds it"
+            "description": "The brand the person agreed to hear from; `''` when a column holds it"
           },
           "brandColumn": {
             "type": "integer",
@@ -16163,7 +16160,7 @@
             "description": "The column, counted from 0, whose cell is the brand; null when the brand is given"
           }
         },
-        "description": "The evidence of the consent a consent column records (ADR 0077): each part given once for every\nrow as text, or read from the column it names on each row, exactly one of the two. A proposal\nleaves a part it has no source for null in both (the wording and brand of an export's\nConfirmations), and the mapping is not saved until the Member gives it"
+        "description": "The evidence of the consent a consent column records (ADR 0077): each part read from the column\nit names on each row, or else given once for every row as text, trimmed. A write that names a\npart's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has\nno source for blank with no column (the wording and brand of an export's Confirmations), and the\nmapping is not saved until the Member gives it"
       },
       "ContactImportConsentEvidenceInput": {
         "type": "object",
@@ -16171,9 +16168,8 @@
         "properties": {
           "wording": {
             "type": "string",
-            "nullable": true,
             "maxLength": 2000,
-            "description": "The consent wording the person was shown and agreed to; null when a column holds it"
+            "description": "The consent wording the person was shown and agreed to; `''` when a column holds it"
           },
           "wordingColumn": {
             "type": "integer",
@@ -16183,9 +16179,8 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
             "maxLength": 500,
-            "description": "Where the consent was collected; null when a column holds it"
+            "description": "Where the consent was collected; `''` when a column holds it"
           },
           "sourceColumn": {
             "type": "integer",
@@ -16195,9 +16190,8 @@
           },
           "brand": {
             "type": "string",
-            "nullable": true,
             "maxLength": 255,
-            "description": "The brand the person agreed to hear from; null when a column holds it"
+            "description": "The brand the person agreed to hear from; `''` when a column holds it"
           },
           "brandColumn": {
             "type": "integer",
@@ -16206,7 +16200,7 @@
             "description": "The column, counted from 0, whose cell is the brand; null when the brand is given"
           }
         },
-        "description": "The evidence of the consent a consent column records (ADR 0077): each part given once for every\nrow as text, or read from the column it names on each row, exactly one of the two. A proposal\nleaves a part it has no source for null in both (the wording and brand of an export's\nConfirmations), and the mapping is not saved until the Member gives it",
+        "description": "The evidence of the consent a consent column records (ADR 0077): each part read from the column\nit names on each row, or else given once for every row as text, trimmed. A write that names a\npart's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has\nno source for blank with no column (the wording and brand of an export's Confirmations), and the\nmapping is not saved until the Member gives it",
         "additionalProperties": false
       },
       "ContactImportCounts": {
@@ -16544,13 +16538,7 @@
           },
           "tag": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Name"
-              }
-            ],
-            "nullable": true,
-            "description": "A Tag given to every row, created on first use; null for none"
+            "description": "A Tag given to every row, created on first use, trimmed; `''` for none"
           },
           "onlyAddNew": {
             "type": "boolean",
@@ -16602,13 +16590,7 @@
           },
           "tag": {
             "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Name"
-              }
-            ],
-            "nullable": true,
-            "description": "A Tag given to every row, created on first use; null for none"
+            "description": "A Tag given to every row, created on first use, trimmed; `''` for none"
           },
           "onlyAddNew": {
             "type": "boolean",
@@ -16619,7 +16601,7 @@
             "description": "Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing"
           }
         },
-        "description": "How an import reads its file, as a request writes it",
+        "description": "How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's\ndate format is read only where the column writes a date, and a refused field of a column is named\nby its place (`columns[1].dateFormat`, `columns[2].values[0].value`)",
         "additionalProperties": false
       },
       "ContactImportNewCustomFieldColumn": {

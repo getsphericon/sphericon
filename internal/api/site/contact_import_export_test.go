@@ -65,8 +65,8 @@ func withConsentEvidence(in *siteapi.ContactImportMappingInput, wording, brand s
 		if !ok {
 			continue
 		}
-		consent.Evidence.Wording = siteapi.NewNilString(wording)
-		consent.Evidence.Brand = siteapi.NewNilString(brand)
+		consent.Evidence.Wording = wording
+		consent.Evidence.Brand = brand
 		in.Columns[i].OneOf.SetContactImportConsentColumnInput(consent)
 	}
 	return in
@@ -88,8 +88,8 @@ func TestAnExportsConsentIsProposedWithoutTheEvidenceItLacks(t *testing.T) {
 
 	_, unsaved := owner.SiteContactImportsSaveMapping(t.Context(), mappingInput(t, imp), siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: fixtures.GlobexID, ImportId: imp.ID})
 
-	assert.Empty(t, consent.Evidence.Wording.Value, "no wording is made up")
-	assert.Empty(t, consent.Evidence.Brand.Value, "no brand is made up")
+	assert.Empty(t, consent.Evidence.Wording, "no wording is made up")
+	assert.Empty(t, consent.Evidence.Brand, "no brand is made up")
 	assert.Equal(t, siteapi.NewNilInt32(narrow.Int32(at)), consent.Evidence.SourceColumn, "the provenance is the source")
 	testhelper.SiteRefusal(t, unsaved, http.StatusUnprocessableEntity)
 }

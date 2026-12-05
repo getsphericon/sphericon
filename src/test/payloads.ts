@@ -337,7 +337,7 @@ export function contactImport({
       columns: [{ kind: 'key', key: 'email' }],
       decimalSeparator: 'point',
       defaultCountry: null,
-      tag: null,
+      tag: '',
       onlyAddNew: false,
       asNewSignUps: false,
       ...mapping,

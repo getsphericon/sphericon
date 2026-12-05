@@ -175,29 +175,30 @@ model ContactImportRefusalColumn {
 }
 
 /**
- * The evidence of the consent a consent column records (ADR 0077): each part given once for every
- * row as text, or read from the column it names on each row, exactly one of the two. A proposal
- * leaves a part it has no source for null in both (the wording and brand of an export's
- * Confirmations), and the mapping is not saved until the Member gives it
+ * The evidence of the consent a consent column records (ADR 0077): each part read from the column
+ * it names on each row, or else given once for every row as text, trimmed. A write that names a
+ * part's column ignores its text, which reads `''` then (ADR 0206). A proposal leaves a part it has
+ * no source for blank with no column (the wording and brand of an export's Confirmations), and the
+ * mapping is not saved until the Member gives it
  */
 model ContactImportConsentEvidence {
-  /** The consent wording the person was shown and agreed to; null when a column holds it */
+  /** The consent wording the person was shown and agreed to; `''` when a column holds it */
   @maxLength(2000)
-  wording: string | null;
+  wording: string;
 
   /** The column, counted from 0, whose cell is the wording; null when the wording is given */
   wordingColumn: int32 | null;
 
-  /** Where the consent was collected; null when a column holds it */
+  /** Where the consent was collected; `''` when a column holds it */
   @maxLength(500)
-  source: string | null;
+  source: string;
 
   /** The column, counted from 0, whose cell is the source; null when the source is given */
   sourceColumn: int32 | null;
 
-  /** The brand the person agreed to hear from; null when a column holds it */
+  /** The brand the person agreed to hear from; `''` when a column holds it */
   @maxLength(255)
-  brand: string | null;
+  brand: string;
 
   /** The column, counted from 0, whose cell is the brand; null when the brand is given */
   brandColumn: int32 | null;
@@ -333,8 +334,8 @@ model ContactImportMapping {
   /** The country a phone written without its country code is read in, when its row names no country; null for none */
   defaultCountry: CountryCode | null;
 
-  /** A Tag given to every row, created on first use; null for none */
-  tag: Name | null;
+  /** A Tag given to every row, created on first use, trimmed; `''` for none */
+  tag: string;
 
   /** Leave a Contact the Workspace has as it is, writing only new ones */
   onlyAddNew: boolean;
@@ -343,7 +344,11 @@ model ContactImportMapping {
   asNewSignUps: boolean;
 }
 
-/** How an import reads its file, as a request writes it */
+/**
+ * How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's
+ * date format is read only where the column writes a date, and a refused field of a column is named
+ * by its place (`columns[1].dateFormat`, `columns[2].values[0].value`)
+ */
 model ContactImportMappingInput {
   /** One per column of the file, in the file's order: as many as the file has */
   @maxItems(200)
@@ -355,8 +360,8 @@ model ContactImportMappingInput {
   /** The country a phone written without its country code is read in, when its row names no country; null for none */
   defaultCountry: CountryCode | null;
 
-  /** A Tag given to every row, created on first use; null for none */
-  tag: Name | null;
+  /** A Tag given to every row, created on first use, trimmed; `''` for none */
+  tag: string;
 
   /** Leave a Contact the Workspace has as it is, writing only new ones */
   onlyAddNew: boolean;

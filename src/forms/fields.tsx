@@ -127,6 +127,30 @@ export function SelectField(props: Bound<SelectProps>) {
   )
 }
 
+// A Select over values of the field that are not strings (a column's index, a column of an import):
+// Mantine's options are strings, so the page gives the option each value shows as and the value
+// each option stands for.
+export function SelectOfField<TValue>({
+  toOption,
+  fromOption,
+  ...props
+}: Bound<SelectProps> & {
+  toOption: (value: TValue) => string | null
+  fromOption: (option: string | null) => TValue
+}) {
+  const { field, error } = useBoundField<TValue>()
+  return (
+    <Select
+      {...props}
+      name={field.name}
+      value={toOption(field.state.value)}
+      onChange={(option) => field.handleChange(fromOption(option))}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
 // A color as the input writes it in its `format` (the page's: hex for the contract's `#rrggbb`).
 export function ColorField(props: Bound<ColorInputProps>) {
   const { field, error } = useBoundField<string>()

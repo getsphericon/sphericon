@@ -38,6 +38,7 @@ export function ContactImportUpload({
   onUploaded: (importId: string) => void
 }) {
   const { t } = useTranslation()
+  // The file picked is the file input's own state, not a form's: it is uploaded whole as the body.
   const [file, setFile] = useState<File | null>(null)
   const upload = useMutation({
     ...siteContactImportsUploadMutation(),
