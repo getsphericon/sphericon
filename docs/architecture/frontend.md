@@ -1,13 +1,14 @@
-# Frontend resource forms
+# Frontend forms
 
-[Architecture](../architecture.md) → Frontend resource forms
+[Architecture](../architecture.md) → Frontend forms
 
-`src/resources` owns resource form hydration, request conversion and the create/edit lifecycle.
-Editors hold typed values, including collections, Condition drafts and message documents, and pass
-them directly to the form. `resourceFormSchema` combines explicit empty editor values with the
-generated request schema: omitted updates stay absent, nullable clears stay null, and empty
-collections remain supplied. Scalar blanks follow the contract's clearing behavior; a null empty
-editor value can omit a nonnullable field, such as a document when editing HTML source. Generated
-schemas validate the resulting request, including incomplete drafts. `defineResource` preserves
-unfinished edits across refetches, reloads on an intentional resource revision change and resets
-stateful editors to the normalized saved resource after a successful save.
+A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
+Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
+is pending, and `showFieldErrors` puts a refused write's messages under the fields they name. No
+layer converts between the API and a form (ADR 0206): an edit form's values are the resource as
+`/site` reads it, a create form starts from the create model's defaults, the form's schema is the
+generated schema of the write, and the server trims text, fills its defaults and names a problem's
+fields as the form does (`entries[1].name`). Only a widget keeps a shape of its own: the Condition
+builder's tree, the Automation canvas's flow, a `NumberInput`'s blank as `null`. After a Save the
+form is reset to the resource the server answered. How a page is written around them is in
+[UI standards](../standards/ui.md) ("Forms and validation", "Editors").

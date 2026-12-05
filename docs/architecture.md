@@ -69,7 +69,7 @@ database. Replace outside systems with controlled stubs; control time, jobs and 
 | Removal checks, stored Steps or Workspace locking                 | [Lifecycles](architecture/lifecycles.md)                                                  |
 | Publication, Notices, consumers, replay or job cleanup            | [Events and jobs](architecture/events-and-jobs.md), [event flow](design/domain-events.md) |
 | Outbound retries, HTTP Actions, email rendering or tracker builds | [Messaging](architecture/messaging.md)                                                    |
-| Resource form hydration, request conversion or saved state        | [Frontend forms](architecture/frontend.md), [UI standards](standards/ui.md)               |
+| A console form, its Save or a page that edits a resource          | [Frontend forms](architecture/frontend.md), [UI standards](standards/ui.md)               |
 
 The [review rules](standards/review-rules.md) define what each change must satisfy;
 [coding standards](../CODING_STANDARDS.md) cover implementation and testing conventions.

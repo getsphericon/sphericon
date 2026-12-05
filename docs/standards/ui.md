@@ -103,8 +103,7 @@ rules it automates in the light scheme, and its color rules again in the dark on
   (the report's subject, sent time and audience). A list page has none: its title names the
   section.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
-  the right of its title (`ViewLink`, an eye) when the resource has one (`viewTarget` in
-  `defineResource`), and no action. Every action of the editor is in one row at the end of the
+  the right of its title (`ViewLink`, an eye) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out
   (a test send) at the left; Cancel, Save and the operation that delivers the saved content
   (Schedule, Send now) at the right, the last one filled. A header control moves the person
@@ -149,88 +148,54 @@ a Webhook endpoint) takes the typed one.
 [Validation](https://cloudscape.design/patterns/general/errors/validation/).
 
 A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
-`src/forms`, where the form's validation timing is the library's. The forms built by `useSchemaForm`
-are being moved to it; until the last one goes, they keep the rules marked **old way**.
+`src/forms`, its schema the contract's write as generated, and its values that write's as they are
+(ADR 0206). The validation timing is the library's, and the page writes nothing for it. The
+Automation editor's forms, on `@mantine/form` (`useSchemaForm`), are the last to move; a new form is
+never one of them.
 
 - A field is not validated when the page opens. The form's schema runs on every change, and a field
   shows its error once it is touched or a submit was tried (the bound fields of
-  `src/forms/fields.tsx` do it, the page writes nothing for it). Everything is validated again on
-  submit. **Old way** (`useSchemaForm`): a field is validated when it loses focus after a value was
-  entered, or left empty if required, and once an error shows it is re-checked on each keystroke.
-- An error about one field, from the browser or from the server (a name already taken), shows under
-  that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button.
-  No "fix all errors" banner.
-- A failed submit focuses nothing and scrolls nowhere: each error shows under its field. **Old way**
-  (`useSchemaForm`): on submit the page scrolls to the first error and focuses its field, and a field
-  inside a closed section (an accordion row) opens it first.
+  `src/forms/fields.tsx` do it). Everything is validated again on submit.
+- An error about one field, from the schema or from the server (a name already taken), shows under
+  that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
+  or a toast. No "fix all errors" banner.
+- A failed submit focuses nothing and scrolls nowhere: each error shows under its field.
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
-  when a prerequisite is missing, or in a confirmation modal.
+  when a prerequisite is missing, in a confirmation modal, or while its Save is pending ("Editors").
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
   (Mantine `description`); the error says which requirement failed.
 - Messages: "Name is required." / "Enter a valid email address." / "Name is too long."
 
-A page writes its query, its form, its mutation and its buttons in the open, without an engine
-(ADR 0205; the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
+How it is written (the Contact's create modal and edit page, `src/pages/contacts/resource.tsx`):
 
-- **The form.** `useAppForm` with the schema as its `onChange` validator, a field as
-  `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`, and the
-  values of the contract's write as they are (ADR 0206). A part of the form that two pages share
-  takes the form through `withForm`. A component reads the form's values through `useSelector` or
-  `form.Subscribe`, never `form.state`, which does not re-render it.
-- **The Save.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`: the
-  form's `handleSubmit` with the server's last refusal taken off the fields, so that a Save of the
-  same values is sent again. The form's `onSubmit` calls the mutation's `mutate`, never
-  `mutateAsync`, which `handleSubmit` would throw again. While the write is pending, `SaveForm`'s
-  fieldset disables the form; once it succeeds, the page resets the form to the resource the server
-  answered (`form.reset`), which is clean then and shows what the server normalized. The form's
-  defaults are read from the query, which holds the answer by then (`src/queryClient.ts`): no copy
-  in state, no cache set by hand.
+- **The form.** `useAppForm` with the schema as its `onChange` validator, and a field as
+  `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`. A part of
+  the form that two pages share takes the form through `withForm`. A component reads the form's
+  values through `useSelector` or `form.Subscribe`, never `form.state`, which does not re-render it.
+- **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`:
+  the form's `handleSubmit` with the server's last refusal taken off the fields, so that a Save of
+  the same values is sent again. The form's `onSubmit` calls the mutation's `mutate`, never
+  `mutateAsync`, which `handleSubmit` would throw again.
 - **A refusal** reaches its fields through `showFieldErrors(form, error)`, handed to
   `useResourceMutation` as its `form`: each message of a field the form renders shows under it, at
   the path the server wrote (`entries[1].name`), and only what no field shows is the toast.
-- **Leaving.** `LeaveDialog` asks while the form is not at its defaults (`!isDefaultValue`; `isDirty`
-  stays once a field changed, even typed back) and no Save is pending.
-
-An editor whose content is delivered (a Broadcast) shows its settings above the content as a
-checklist: a Mantine `Accordion` with one row per setting (Name, To, From, Subject, Send), one row
-open at a time. A closed row shows the setting's value as its summary, or what is missing in dimmed
-text, and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but
-weak (a From without a verified domain), empty when nothing is set. Only an error is `filled` and
-red, and the row shows the error in place of its summary: a checklist that is filled in does not
-draw the eye from the content. Each refused submit opens the row of the first error and focuses
-its field once the row has opened (`Accordion.Panel`'s `onTransitionEnd`). Its form is
-`noValidate`: the browser's own check of a required field in a closed row would stop the submit
-without a word.
-
-A message is written in the editor of `@react-email/editor` with the editor's own controls: its
-menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
-it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
-draws no toolbar of its own over the editor's.
-
-**Old way.** A form built by `useSchemaForm` (`src/resources/schemaForm.ts`, the one place a schema
-form is made) gets the blur and keystroke validation and the focus on the first invalid field from
-the hook; a form needs no code of its own for them. A form on a bare `useForm` is moved to TanStack
-Form; a field outside `getInputProps` gets no focus. A refusal from the server reaches its fields
-the same way: the form is handed to `useResourceMutation` (`form`), whose refusal goes to
-`form.showFieldErrors`, which shows each message under its field and focuses the first one; only
-what no field of the form could show is the toast. A page that shows that rest
-otherwise (an `ApiErrorAlert`) calls `form.showFieldErrors` itself and gets it back.
 
 ## Disabled actions
 
 When someone can enable an action, explain the next step beside the control. An action whose
-prerequisite the person can meet on the same page stays enabled and meets it or shows it: in
-`src/pages/broadcasts/DeliveryBlock.tsx`, Send now and Schedule save unsaved edits first, and a
-form that does not save, a draft with no Segment chosen, or a Schedule with no time, opens the
-checklist row that says why.
+prerequisite the person can meet on the same page stays enabled and shows what is missing: in
+`src/pages/broadcasts/resource.tsx`, Send now of a draft with no Segment chosen is refused by its
+review, whose error marks the checklist row of the audience, and Schedule with no time marks the
+Send row. An operation on the stored content (Publish, Revert, Send now, Schedule) is disabled
+while the form holds an edit, and the Save beside it is the next step ("Editors").
 [Disabled and read-only states](https://cloudscape.design/patterns/general/disabled-and-read-only-states/).
 
 ## Scheduling
 
-**Target** ([#1803](https://github.com/getsphericon/sphericon/issues/1803)): When scheduling a
-Broadcast for a single moment, show the time zone beside the date and time field. Interpret the
-entry in that zone and repeat the date, time and zone in the confirmation. Use the User time zone,
-falling back to the browser's zone (ADR 0068).
+When scheduling a Broadcast for a single moment, the date and time are read on the Workspace's clock
+(ADR 0206), and the field names its time zone in its description. **Target**
+([#1803](https://github.com/getsphericon/sphericon/issues/1803)): repeat the date, time and zone in
+the confirmation.
 [Timestamps](https://cloudscape.design/patterns/general/timestamps/).
 
 ## Lists and tables
@@ -378,72 +343,54 @@ empty. A list that is not a `PagedTable` renders the same by hand (`suppressions
 
 [Communicating unsaved changes](https://cloudscape.design/patterns/general/unsaved-changes/). A
 form a person can leave half-typed renders `LeaveDialog`: it covers a link, Back and a closed tab
-and names what would be lost. No "don't ask again". It is not shown when nothing changed or the
-changes are saved.
+and names what would be lost. No "don't ask again". It asks while the form is not at its defaults
+(`!isDefaultValue`, read with `useSelector`; `isDirty` stays once a field changed, even typed back)
+and no Save is pending: a pending Save carries the changes, and once it succeeds the form is reset
+to them.
 
-## Editor sessions
+## Editors
 
-A page moved to TanStack Form (ADR 0205) has no editor session: its Save blocks the form ("Forms and
-validation").
+A page that edits a saved resource writes its query, its form, its mutations and its buttons in the
+open, with no engine (ADR 0205; the Contact's edit page, `src/pages/contacts/resource.tsx`, the
+Rule's with Publish and Revert, `src/pages/rules/resource.tsx`):
 
-An editor of a saved resource runs an editor session (`src/editing/editorSession.ts`, through
-`useEditorSession`). The page hands it the mounted editor's current content to read and write; its
-kind of resource supplies an adapter: how to fingerprint content, build a submission or refuse an
-invalid one, fold an acknowledgement into content that has moved on, and its operations (Publish,
-Revert, Send now, …). Whether the editor is unsaved, and whether an operation may start, comes from
-the session, never from the page. The Automation editor runs one, with its canvas adapter in
-`src/pages/automations/editorSession.ts`; so does the edit page of every resource described with
-`defineResource`, with the schema-form adapter in `src/resources/resourceEditor.ts`, whose content is
-the form's values, and the edit modal of a resource edited from its list (`defineModalEditor`: a
-Custom field), which runs the same edit form and closes once its Save is acknowledged; a page that
-edits a resource of its own mounts that form too (`defineEditForm`: the Brand kit, and an
-Integration's Inbound window, which stays open across its Save and its operations). The form is handed
-the resource as the session shows it and the refusal of its last write, so one whose fields depend on
-what is stored (an Integration's credentials, by provider) or that places a refusal itself (a Preset's
-params) needs nothing of its own. An edit shows the field errors of a refused write, a Save's or an
-operation's, under its fields (ADR 0203), and toasts only what no field shows; `refusalField` names
-the form's field of each path of the problem when its form keys a list otherwise than the request
-(the Sending rules' days). A create page
-or modal has no session. A list action that writes one field of a row (turning a Webhook on or off)
-is no editor: it sends that field alone with the revision the row shows, and a refusal says why and
-reads the list again.
+- **The query is the form's start.** The page reads the resource with `useSuspenseQuery` under a
+  `QueryBoundary`, keyed by the resource's id so that another resource's edit is a form of its own,
+  and hands the read to `useAppForm` as its `defaultValues`, as it is. A create starts from the
+  create model's defaults; in a modal, its body mounts with the modal, so every opening starts
+  blank.
+- **A Save blocks.** While the write is pending, `SaveForm`'s fieldset disables every input and
+  button inside it. Once it succeeds, the page resets the form to the resource the server answered
+  (`form.reset` in the mutation's `onDone`), which makes it clean for `LeaveDialog` and shows what
+  the server normalized. The query holds the same answer by then (the QueryClient reads every query
+  again before `onDone`, `src/queryClient.ts`): no copy in state, no cache set by hand.
+- **An operation is a mutation** (Publish, Revert, Send now, Schedule) with a button of its own,
+  disabled while the form is not at its defaults or a write of the page is pending: it acts on the
+  stored content, so an edit is saved first. An operation that answers the resource (Revert) resets
+  the form to it, as a Save does.
+- **The last write wins.** `/site` ignores the revision a Save carries (ADR 0205), so the form
+  sends its values as they are, read revision included: an edit saved by someone else meanwhile is
+  overwritten. A list action that writes one field of a row (turning a Webhook on or off) is an edit
+  the same way. An operation over what the person was shown (Publish, Send now, Schedule) names the
+  revision of what the page or its review showed (ADR 0119); a refusal is a toast, and the
+  QueryClient reads the page again.
 
-- **Three contents.** The current content belongs to the editor: the form or the canvas. The
-  submitted content is what a Save captured before its request. The acknowledged content is what
-  the server confirmed; its fingerprint is taken from the submission, never rebuilt from the
-  response, unless the session replaced the content with the server's normalized form of it (below).
-  The editor is unsaved while the current content differs from the acknowledged one.
-- **Edits stay enabled during Save.** An edit made while Save is pending stays, and stays unsaved
-  after the acknowledgement. The other operations act on stored content, so the editor is
-  read-only while one of them is pending, and one operation runs at a time: Publish, Revert, Send
-  now and Schedule wait for Save. Publish waits for unsaved edits to be saved, and so do Send now
-  and Schedule, which deliver the saved content. An operation's event may carry an input, such as
-  the time Schedule sends at.
-- **Only the session replaces content**: an explicit Revert, or a Save whose submission still
-  equals the current content and which takes the server's normalized form of it, which is then the
-  acknowledged content. Only then are the stateful field editors reloaded. Revert over unsaved edits
-  asks first, in the leave dialog's words.
-- **Leaving during Save** asks only when the current content differs from both the acknowledged and
-  the submitted content: what the pending Save carries is not lost.
-- **A query refresh updates metadata only**: a refetched resource changes the draft and status
-  badges and what the operations allow, never the content.
-- **A write names the revision it was made on** (ADR 0119). The session keeps a base revision: the
-  one of the content it loaded, moved only when an acknowledgement is folded in or the session
-  replaces the content, never by a refresh, unless the refresh would open exactly the content last
-  saved: another form of the same row saved, and this one is not stale (the adapter's `reopen`; a
-  schema form has one, a canvas does not). Every write sends it. When a write is refused with
-  `revision_changed`, or a refresh brings a newer revision than the base, the editor keeps its
-  content as it is, still unsaved, and says the resource changed since it was opened
-  (`src/editing/ChangedNotice.tsx`). It offers **Load the saved version**, which replaces the
-  content and asks first over unsaved edits in the leave dialog's words, and **Save mine over it**,
-  which sends the same content on the newer revision. Nothing is merged.
-- **The acknowledgement is the write's success.** The cache write and the toast follow it; the
-  invalidation of every other query starts after it (after a refusal, of every query that holds
-  data), and is not part of the
-  operation, so a failed refetch never reads as a failed Save.
-- **A write outlives its editor.** Leaving does not cancel a pending Save or operation: its
-  request is never aborted, and its acknowledgement still writes the cache and invalidates the
-  other queries. Nothing else happens once the editor closed: no toast, no change of content.
+A message is written in the editor of `@react-email/editor` with the editor's own controls: its
+menu over the selected text formats it and inserts links, and `/` adds a block. The app adds beside
+it only what the editor lacks (merge tags, a template to start from), in one row over the sheet; it
+draws no toolbar of its own over the editor's.
+
+## Checklists
+
+An editor whose content is delivered (a Broadcast) shows its settings above the content as a
+checklist: a Mantine `Accordion` with one row per setting (Name, To, From, Subject, Send), one row
+open at a time. A closed row shows the setting's value as its summary, or what is missing in dimmed
+text, and its state as a `light` `ThemeIcon`: a check when it is set, a warning when it is set but
+weak (a From without a verified domain), empty when nothing is set. Only an error is `filled` and
+red, and the row shows the error in place of its summary, by the rule of a bound field (once a
+field is touched or a submit was tried): a checklist that is filled in does not draw the eye from
+the content, and a field in a closed row is out of sight. A closed row is hidden, not unmounted
+(`keepMounted`), so its fields take the server's refusals; a refused submit opens no row.
 
 ## Writing
 
