@@ -10,11 +10,11 @@ test('a draft above a live version shows the pending badge, Revert and Publish',
   const screen = await renderWithProviders(
     <DraftControls
       workspaceId="101"
-      resource={{ id: testId(1), status: 'active', live: {}, draft: {}, revision: 1 }}
+      resource={{ id: testId(1), status: 'active', live: {}, draft: {} }}
       publishMutation={NOOP}
       revertMutation={NOOP}
       messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
-      beforePublish={(publish) => publish()}
+      beforePublish={(publish) => publish(1)}
     />,
   )
 

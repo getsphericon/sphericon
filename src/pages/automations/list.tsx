@@ -227,8 +227,7 @@ export function AutomationsListPage() {
             onClick={() =>
               publishReview.review({
                 automationId: record.id,
-                publish: () =>
-                  publishMutation.mutate({ path, body: { revision: record.revision } }),
+                publish: (revision) => publishMutation.mutate({ path, body: { revision } }),
               })
             }
           >

@@ -38,6 +38,7 @@ import {
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -235,6 +236,28 @@ test('Publish from the editor confirms with the draft review', async () => {
 
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
+})
+
+// The editor's Publish names the revision its review was read on, not the one the editor read
+// (ADR 0205); a draft changed again while the review is open is refused, and the refusal is said.
+test('Publish from the editor names the revision its review was read on, and a refusal is said', async () => {
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    handleSiteRulesGet({ body: STORED }),
+    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, revision: 3 } }),
+    handleSiteRulesPublish(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(409, { title: 'Changed', code: 'revision_changed' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, 'Publish this rule?')
+
+  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
+  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
 })
 
 const automation = (id: string, name: string): SiteAutomationResource => ({

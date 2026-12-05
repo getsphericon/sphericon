@@ -372,22 +372,21 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
                 </Button>
                 {/* Publish makes the stored draft live, or resumes an inactive live version
                     (ADR 0065): it waits while the canvas holds changes or a write is pending, and
-                    keeps the revision its review approved (ADR 0119). */}
+                    names the revision its review was read on (ADR 0205). */}
                 <DraftActions
                   pending={automation.live !== null && automation.draft !== null}
                   publishable={
                     automation.draft !== null ||
                     (automation.live !== null && automation.status !== 'active')
                   }
-                  publishing={publish.isPending}
+                  publishing={publish.isPending || publishReview.reading}
                   reverting={revert.isPending}
                   disabled={unsaved || writing}
                   onPublish={() => {
                     publishReview.review({
                       automationId: automation.id,
                       checks: { flow, warnings: lint },
-                      publish: () =>
-                        publish.mutate({ path, body: { revision: automation.revision } }),
+                      publish: (revision) => publish.mutate({ path, body: { revision } }),
                     })
                   }}
                   onRevert={() => revert.mutate({ path, body: {} })}

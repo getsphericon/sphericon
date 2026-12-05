@@ -10,8 +10,8 @@ import { draftState } from '../utils/draftState.ts'
 import type { DraftStatus } from '../utils/draftState.ts'
 import { headerControl } from './headerControl.ts'
 
-// Publish names the revision the page shows (ADR 0119); Revert names none, and the last write wins
-// (ADR 0205).
+// Publish names the revision its review was read on (ADR 0205), which `beforePublish` hands it;
+// Revert names none, and the last write wins.
 interface ResourcePath {
   path: { workspaceId: string; id: string }
 }
@@ -25,8 +25,8 @@ interface RevertVariables extends ResourcePath {
 // DraftControls shows what an Automation or a Rule has beside its live version (ADR 0065): a
 // pending-draft badge, Publish and Revert, which run the generated mutations it is given (each
 // refreshes its resource's queries). A never-published draft is not offered Revert.
-// `beforePublish` takes Publish over to show something first, and runs the publish it is handed to
-// go ahead.
+// `beforePublish` takes Publish over to show the review first, and runs the publish it is handed
+// with the revision that review was read on to go ahead.
 // `children` are the page's other header controls (Deactivate, Edit): they join Revert in one
 // button group after Publish (docs/standards/ui.md, "Page header").
 export function DraftControls<TPublished, TPublishError, TReverted, TRevertError>({
@@ -44,12 +44,11 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     status: DraftStatus
     live: object | null
     draft: object | null
-    revision: number
   }
   publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables>
   revertMutation: UseMutationOptions<TReverted, TRevertError, RevertVariables>
   messages: { published: string; reverted: string; errorTitle: string }
-  beforePublish: (publish: () => void) => void
+  beforePublish: (publish: (revision: number) => void) => void
   children?: ReactNode
 }) {
   const path = { workspaceId, id: resource.id }
@@ -76,9 +75,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
       publishable={publishable}
       publishing={publish.isPending}
       reverting={revert.isPending}
-      onPublish={() =>
-        beforePublish(() => publish.mutate({ path, body: { revision: resource.revision } }))
-      }
+      onPublish={() => beforePublish((revision) => publish.mutate({ path, body: { revision } }))}
       onRevert={() => revert.mutate({ path, body: {} })}
     >
       {children}

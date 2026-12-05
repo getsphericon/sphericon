@@ -34,6 +34,9 @@ const DETAIL_ROUTE = routeMount(rulesDetailRoute, { workspaceId: '101', ruleId: 
 
 const PUBLISH_DIALOG = 'Publish this rule?'
 
+// The revision the review of the draft was read on: newer than the page's read (1).
+const REVIEWED = 3
+
 const RULE: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
@@ -137,6 +140,29 @@ test('publishing the rule calls publish and shows it active', async () => {
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
+})
+
+// Publish names the revision its review was read on, not the one the page read (ADR 0205): the
+// draft changed between the two. A draft changed again while the review is open is refused, and
+// the refusal is said.
+test('Publish names the revision its review was read on, and a draft changed since is refused and said so', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteRulesGet({ body: RULE }),
+    handleSiteRuleFiringsList({ body: page([]) }),
+    handleSiteRulesReview({ body: { ...NO_DRAFT_REVIEW, revision: REVIEWED } }),
+    handleSiteRulesPublish(async ({ request }) => {
+      bodies.push(await request.json())
+      return problem(409, { title: 'Changed', code: 'revision_changed' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => bodies).toEqual([{ revision: REVIEWED }])
+  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
 })
 
 // Publish asks first with the review of the draft: who wrote it, and the host of the HTTP Action

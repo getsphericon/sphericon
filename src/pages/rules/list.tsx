@@ -141,10 +141,10 @@ export function RulesListPage() {
                       onClick={() =>
                         publishReview.review({
                           ruleId: record.id,
-                          publish: () =>
+                          publish: (revision) =>
                             publish.mutate({
                               path: { workspaceId, id: record.id },
-                              body: { revision: record.revision },
+                              body: { revision },
                             }),
                         })
                       }

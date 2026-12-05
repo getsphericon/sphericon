@@ -28,7 +28,7 @@ export function PublishReview({
   )
 }
 
-// The review of the stored draft, read as the confirmation opens.
+// The review of the stored draft, read afresh just before the confirmation opens.
 function Review({ ruleId }: { ruleId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(siteRulesReviewOptions({ path: { workspaceId, id: ruleId } }))
