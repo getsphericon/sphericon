@@ -58,7 +58,6 @@ function mswWorkerPlugin(): Plugin {
 // the page's locale when it loads.
 const BROWSER_LOGIC = [
   'packages/analytics/src/*.test.ts',
-  'src/pages/*/editorSessionRaces.test.ts',
   'src/pages/automations/{momentRules,stepKinds,waitForEventRules,stepSchemas}.test.ts',
   'src/pages/workspace/providerLimit.test.ts',
   'src/pages/workspace/settings/sendingRules.test.ts',

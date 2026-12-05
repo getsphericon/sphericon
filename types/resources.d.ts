@@ -68,7 +68,6 @@ export default interface Resources {
       "automationArchiveErrorTitle": "Failed to archive automation",
       "automationLoadErrorTitle": "Failed to load automations",
       "automationRestoreErrorTitle": "Failed to restore automation",
-      "automationSaveErrorMessage": "We couldn't save your automation. Please try again.",
       "automationSaveErrorTitle": "Failed to save automation",
       "automationStatusErrorTitle": "Failed to change automation status",
       "broadcastArchiveErrorTitle": "Failed to archive broadcast",

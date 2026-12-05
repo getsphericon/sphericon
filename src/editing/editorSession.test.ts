@@ -5,8 +5,7 @@ import { defineEditorSession } from './editorSession.ts'
 import type { EditorAdapter, EditorReceipt, EditorSubmission } from './editorSession.ts'
 
 // The session's own rules, whatever the resource: an adapter over a note whose content is its text,
-// whose writes the test answers when it chooses, and whose one other operation is Publish. The races
-// that depend on an adapter run per adapter (src/test/editorSessionRaces.ts).
+// whose writes the test answers when it chooses, and whose one other operation is Publish.
 
 interface Note {
   text: string

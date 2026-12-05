@@ -16,7 +16,7 @@ import {
   withoutHalfTypedFilter,
 } from './definition.ts'
 import type { Flow, FlowStep, TriggerDraft } from './definition.ts'
-import { automationSnapshot } from './editorSession.ts'
+import { automationSnapshot } from './submission.ts'
 
 const ROOT = stepId(1)
 

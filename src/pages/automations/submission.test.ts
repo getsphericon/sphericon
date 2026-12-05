@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import type { AutomationStep } from '../../generated/site/types.gen.ts'
 import { EMPTY_CONDITION, stepId } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
-import { automationSubmission } from './editorSession.ts'
+import { automationSubmission } from './submission.ts'
 
 const DRAFT = {
   number: 2,
@@ -19,8 +19,7 @@ const DRAFT = {
   steps: { id: stepId(1), steps: [] },
 }
 
-// A version holding a Step of a kind newer than the editor is never saved, whoever asks: the
-// changed notice's "Save mine over it" captures through the same adapter.
+// A version holding a Step of a kind newer than the editor is never saved.
 test('a flow holding a kept Step has no submission', () => {
   // A kind the contract may gain, read as the server would send it.
   const newer: AutomationStep = JSON.parse(

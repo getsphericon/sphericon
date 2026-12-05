@@ -51,7 +51,7 @@ const STORED = stored([
   { id: stepId(12), type: 'apply_tag', tag: 'vip' },
 ])
 
-test('saving from the builder sends the edited name, the trigger and the canvas steps, each with its id', async () => {
+test('saving from the builder sends the name as typed, the trigger and the canvas steps, each with its id', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await screen.getByLabelText('Name', { exact: false }).fill('  Renamed  ')
   await save(screen)
@@ -60,8 +60,7 @@ test('saving from the builder sends the edited name, the trigger and the canvas 
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
-        name: 'Renamed',
+        name: '  Renamed  ',
         trigger: {
           kind: 'event',
           action: 'email.clicked',
@@ -81,6 +80,8 @@ test('saving from the builder sends the edited name, the trigger and the canvas 
       },
     ])
   await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
+  // The canvas holds the Automation the Save answered, whose name the server trimmed.
+  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Renamed')
 })
 
 test('the Trigger card sets the Entry policy and, under again, the cooldown in hours, which the save sends as typed', async () => {

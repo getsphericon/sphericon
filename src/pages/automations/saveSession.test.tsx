@@ -76,53 +76,56 @@ function noEnrollmentsOrIntegrations() {
 test.each([
   { label: 'the first draft', draft: null },
   { label: 'an existing draft', draft: DRAFT },
-])('saving $label preserves newer edits and leaves them unpublished', async ({ draft }) => {
-  const gate = requestGate()
-  let stored = { ...STORED, draft }
-  noEnrollmentsOrIntegrations()
-  worker.use(
-    handleSiteAutomationsGet(() => HttpResponse.json(stored)),
-    handleSiteAutomationsUpdate(async () => {
-      await gate.hold()
-      stored = {
-        ...STORED,
-        name: 'Submitted name',
-        draft: {
-          ...DRAFT,
-          trigger: eventTrigger('course_completed'),
-        },
-      }
-      return HttpResponse.json(stored)
-    }),
-  )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
-  await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await gate.received
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-  await expectAccessible()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toBeEnabled()
-  await screen.getByLabelText('Name', { exact: false }).fill('Newer local name')
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('newer_event')
-  gate.release()
-  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
-  await expect
-    .element(screen.getByLabelText('Name', { exact: false }))
-    .toHaveValue('Newer local name')
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('newer_event')
-  await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
+])(
+  'saving $label blocks the editor until it is answered, then shows what was saved',
+  async ({ draft }) => {
+    const gate = requestGate()
+    let stored = { ...STORED, draft }
+    noEnrollmentsOrIntegrations()
+    worker.use(
+      handleSiteAutomationsGet(() => HttpResponse.json(stored)),
+      handleSiteAutomationsUpdate(async () => {
+        await gate.hold()
+        stored = {
+          ...STORED,
+          revision: 2,
+          name: 'Submitted name',
+          draft: {
+            ...DRAFT,
+            trigger: eventTrigger('course_completed'),
+          },
+        }
+        return HttpResponse.json(stored)
+      }),
+    )
+    const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
+    await nodeButton(screen, 'Trigger').click()
+    await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
+    await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
+    await screen.getByRole('button', { name: 'Save' }).click()
+    await gate.received
+    try {
+      await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+      await expectAccessible()
+      await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+      await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
+      await expect.element(screen.getByRole('combobox', { name: 'Trigger event' })).toBeDisabled()
+    } finally {
+      gate.release()
+    }
+    await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
+    await expect
+      .element(screen.getByLabelText('Name', { exact: false }))
+      .toHaveValue('Submitted name')
+    await expect
+      .element(screen.getByRole('combobox', { name: 'Trigger event' }))
+      .toHaveValue('course_completed')
+    await expect.element(screen.getByRole('combobox', { name: 'Trigger event' })).toBeEnabled()
+    await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+  },
+)
 
-test('a refused save preserves newer edits and the previous acknowledged content', async () => {
+test('a refused save keeps the canvas as it was sent', async () => {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
   worker.use(
@@ -136,24 +139,26 @@ test('a refused save preserves newer edits and the previous acknowledged content
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
-  await screen.getByLabelText('Name', { exact: false }).fill('Newer local name')
-  gate.release()
+  try {
+    await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
+    await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
+  } finally {
+    gate.release()
+  }
   await expect.element(screen.getByText('Failed to save automation')).toBeInTheDocument()
   await expect
     .element(screen.getByLabelText('Name', { exact: false }))
-    .toHaveValue('Newer local name')
+    .toHaveValue('Submitted name')
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   await screen.getByLabelText('Name', { exact: false }).fill('Welcome flow')
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
 })
 
-test('Revert replaces local content with live and prevents editing during the operation', async () => {
+test('Revert waits for the canvas to be saved, then puts the live version on it', async () => {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
-  // The stored automation, which the Revert sets back to its live version: the editor reads it
-  // again once the Revert is in.
+  // The stored automation, which the Revert sets back to its live version.
   let current: SiteAutomationResource = {
     ...STORED,
     draft: { ...DRAFT, trigger: eventTrigger('course_completed') },
@@ -167,16 +172,11 @@ test('Revert replaces local content with live and prevents editing during the op
     }),
   )
   const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('unsaved_event')
   await screen.getByLabelText('Name', { exact: false }).fill('Unsaved local name')
+  await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
+  await screen.getByLabelText('Name', { exact: false }).fill('Welcome flow')
+  await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Revert' }).click()
-  const confirmation = screen.getByRole('dialog', { name: 'Revert without saving?' })
-  await expect
-    .element(confirmation.getByText('Your changes to this automation are not saved'))
-    .toBeInTheDocument()
-  await expectAccessible()
-  await confirmation.getByRole('button', { name: 'Revert' }).click()
   await gate.received
   try {
     await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
@@ -189,7 +189,6 @@ test('Revert replaces local content with live and prevents editing during the op
   await expect.element(screen.getByText('Unpublished changes reverted')).toBeInTheDocument()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Welcome flow')
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-  await nodeButton(screen, 'Trigger').click()
   await expect
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
     .toHaveValue('email.clicked')
@@ -236,10 +235,10 @@ test('Publish serializes operations and preserves the current canvas', async () 
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
 })
 
-// What a pending Save carries is not lost by leaving (the write outlives the editor): only an
-// edit made since asks first.
-// The editor with a Save of a new name pending, whose write is never answered.
-// The test answers the write once it is done with it: until then the Save is pending.
+// What a pending Save carries is not lost by leaving (the write outlives the editor), and the
+// editor takes no edit until it is answered.
+// The editor with a Save of a new name pending: the test answers the write once it is done with
+// it.
 async function savingName() {
   const gate = requestGate()
   noEnrollmentsOrIntegrations()
@@ -256,16 +255,6 @@ async function savingName() {
   await gate.received
   return { ...rendered, answer: gate.release }
 }
-
-test('leaving while Save is pending asks when the content changed since', async () => {
-  const { screen, router, answer } = await savingName()
-  await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
-  router.history.push('/workspaces/101')
-
-  await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
-  await expectAccessible()
-  answer()
-})
 
 test('leaving while Save is pending does not ask when nothing changed since', async () => {
   const { screen, router, answer } = await savingName()
