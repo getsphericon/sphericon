@@ -55,14 +55,29 @@ func RealDBURL(t *testing.T) string {
 
 	// A database cannot be cloned while another clone of the same template is being made.
 	cloneMu.Lock()
-	// raw sql: CREATE DATABASE ... TEMPLATE is server DDL; ent models tables, not databases.
-	_, err = admin.ExecContext(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize()+" TEMPLATE "+pgx.Identifier{base.name}.Sanitize())
+	err = cloneBaseline(ctx, admin, name, base.name)
 	cloneMu.Unlock()
 	require.NoError(t, err, "clone the baseline database")
 	t.Cleanup(func() {
 		require.NoError(t, dropDatabase(ctx, admin, name), "drop the clone %s", name)
 	})
 	return withDatabase(t, base.url, name)
+}
+
+// cloneBaseline creates the database clone as a copy of the baseline. Postgres refuses to copy a
+// database a session is on once it has waited 5s for it to leave, and nothing connects to the
+// baseline after its fixtures load; yet CI has found a session on it, likely one of the process
+// that leased its worker before and outlived it. The lease makes any such session nobody's, so it
+// is ended first, as dbcleaner drops a worker WITH (FORCE), and Postgres's wait covers its exit.
+func cloneBaseline(ctx context.Context, admin *sql.DB, clone, baseline string) error {
+	// raw sql: pg_stat_activity is a server catalog and pg_terminate_backend a server function.
+	_, err := admin.ExecContext(ctx, `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1`, baseline)
+	if err != nil {
+		return err
+	}
+	// raw sql: CREATE DATABASE ... TEMPLATE is server DDL; ent models tables, not databases.
+	_, err = admin.ExecContext(ctx, "CREATE DATABASE "+pgx.Identifier{clone}.Sanitize()+" TEMPLATE "+pgx.Identifier{baseline}.Sanitize())
+	return err
 }
 
 // EmptyDBURL is the URL of a test's own database with no schema at all, for code that
