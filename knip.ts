@@ -13,10 +13,10 @@ const config: KnipConfig = {
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],
-  // The editor engine's form and modal editors outlive their last page: src/resources stays as it
-  // is until the engine is removed, once every form has moved to TanStack Form (ADR 0205).
+  // The editor engine outlives its last page: src/resources stays as it is until the engine is
+  // removed, now that every form has moved to TanStack Form (ADR 0205).
   ignoreIssues: {
-    'src/resources/defineResource.tsx': ['exports', 'types'],
+    'src/resources/**': ['files', 'exports', 'types'],
   },
   // Go comes from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts runs it.
   ignoreBinaries: ['go'],

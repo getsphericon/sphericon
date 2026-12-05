@@ -11,7 +11,6 @@ import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { channelRoutes } from '../../../utils/channelRoutes.ts'
 import { can } from '../../../utils/permissions.ts'
 import { CredentialsModal } from '../CredentialsModal.tsx'
-import { hasCredentials } from '../integrationForm.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 function Credentials() {
@@ -20,11 +19,13 @@ function Credentials() {
   const { data: integration } = useSuspenseQuery(
     siteIntegrationsGetOptions({ path: { workspaceId, id: integrationId } }),
   )
-  if (!hasCredentials(integration)) {
+  // A Test inbox has no credentials.
+  if (integration.config.kind === 'inbox') {
     return <NotFoundPage />
   }
   return (
     <CredentialsModal
+      workspaceId={workspaceId}
       integration={integration}
       onClose={() =>
         void navigate({

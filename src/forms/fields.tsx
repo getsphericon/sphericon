@@ -5,6 +5,7 @@ import {
   NativeSelect,
   NumberInput,
   Radio,
+  SegmentedControl,
   Select,
   Switch,
   TagsInput,
@@ -19,6 +20,7 @@ import type {
   NumberInputProps,
   PasswordInputProps,
   RadioGroupProps,
+  SegmentedControlProps,
   SelectProps,
   SwitchProps,
   TagsInputProps,
@@ -293,6 +295,20 @@ export function RadioGroupField(props: Bound<RadioGroupProps>) {
       onChange={(value) => field.handleChange(value)}
       onBlur={field.handleBlur}
       error={error}
+    />
+  )
+}
+
+// One of the segments it is given (`data`), which the field always holds: a segmented control
+// has no blank. It takes no blur and shows no error of its own.
+export function SegmentedControlField(props: Bound<SegmentedControlProps>) {
+  const { field } = useBoundField<string>()
+  return (
+    <SegmentedControl
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
     />
   )
 }

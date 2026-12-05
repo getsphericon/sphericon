@@ -3,20 +3,16 @@ import {
   EmptyState,
   Alert,
   Button,
-  Checkbox,
-  Collapse,
   Group,
   Menu,
   Modal,
   Paper,
   Stack,
   Text,
-  TextInput,
   ThemeIcon,
   Title,
   UnstyledButton,
 } from '@mantine/core'
-import { useForm } from '@mantine/form'
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconAdjustments,
@@ -65,23 +61,9 @@ import { AUDIT_TARGET_INTEGRATION } from '../../utils/auditFilter.ts'
 import { can } from '../../utils/permissions.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
+import { CreateIntegrationForm } from './CreateIntegrationForm.tsx'
 import { InboundModal } from './InboundModal.tsx'
-import { EmailFields, TelegramFields, TwilioFields } from './integrationFields.tsx'
-import {
-  buildConfig,
-  configurationSetError,
-  hasCredentials,
-  INITIAL_VALUES,
-  paramsOf,
-} from './integrationForm.ts'
-import type { IntegrationFormValues } from './integrationForm.ts'
-import {
-  requiresProviderLimit,
-  toLimit,
-  useProviderLimitValidators,
-  useProviderLimitWarnings,
-} from './providerLimit.ts'
-import { ProviderLimitFields } from './ProviderLimitFields.tsx'
+import { useProviderLimitWarnings } from './providerLimit.ts'
 import { ProviderLimitModal } from './ProviderLimitModal.tsx'
 import { ProviderLimitStatus } from './ProviderLimitStatus.tsx'
 
@@ -129,21 +111,6 @@ const CHANNEL_RANK: Record<IntegrationChannel, number> = { email: 0, telegram: 1
 
 // The Channels of the contract in the order the list groups them.
 const CHANNELS = zIntegrationChannel.options.toSorted((a, b) => CHANNEL_RANK[a] - CHANNEL_RANK[b])
-
-// A provider left unnamed is called after where it sends from.
-function defaultName(values: IntegrationFormValues): string {
-  if (values.provider === 'telegram') {
-    return 'Telegram bot'
-  }
-  if (values.provider === 'twilio') {
-    return `Twilio (${values.from.trim()})`
-  }
-  if (values.provider === 'smtp') {
-    return values.host.trim()
-  }
-  const endpoint = values.endpoint.trim()
-  return URL.canParse(endpoint) ? new URL(endpoint).host : `Amazon SES (${values.region.trim()})`
-}
 
 // The Workspace's providers, read by the list and by the create form. A deleted one is not listed.
 const integrationsOptions = (workspaceId: string) =>
@@ -233,7 +200,7 @@ function IntegrationsList({
             variant="light"
             title={t(($) => $.settings.integrations.configurationSetMissing.title, {
               name: record.name,
-              set: record.config.configurationSet ?? '',
+              set: record.config.configurationSet,
             })}
             mb="sm"
           >
@@ -301,7 +268,7 @@ function IntegrationsList({
                         ) : null}
                         {canManage ? (
                           <>
-                            {hasCredentials(record) ? (
+                            {record.config.kind === 'inbox' ? null : (
                               <MenuItemLink
                                 leftSection={<IconKey size={16} />}
                                 to={credentialsRoute.to}
@@ -309,7 +276,7 @@ function IntegrationsList({
                               >
                                 {t(($) => $.settings.integrations.credentials.open)}
                               </MenuItemLink>
-                            ) : null}
+                            )}
                             <Menu.Item
                               leftSection={<IconAdjustments size={16} />}
                               onClick={() => onEditLimits(record)}
@@ -384,32 +351,16 @@ export function IntegrationsSection({
     opened: ownOpened,
     close: closeOwn,
   }
-  const [advanced, { toggle: toggleAdvanced, close: closeAdvanced }] = useDisclosure(false)
   const [tile, setTile] = useState<Tile | null>(null)
   const canManageIntegrations = can(workspace, 'integrations:manage')
 
   // The list the boundary below loads, read here only to know whether a provider exists yet.
   const integrationsQuery = useQuery(integrationsOptions(workspaceId))
 
-  const validateLimits = useProviderLimitValidators((values: IntegrationFormValues) =>
-    requiresProviderLimit(values.provider, values.endpoint),
-  )
-  const form = useForm<IntegrationFormValues>({
-    initialValues: INITIAL_VALUES,
-    // A field is checked when it loses focus (docs/standards/ui.md, Validation).
-    validateInputOnBlur: true,
-    validate: {
-      ...validateLimits,
-      configurationSet: (value, values) =>
-        values.provider === 'ses' ? configurationSetError(value) : null,
-    },
-  })
   const [editing, setEditing] = useState<SiteIntegrationResource | null>(null)
   const [inbound, setInbound] = useState<SiteIntegrationResource | null>(null)
   function dismissCreate() {
-    form.reset()
     setTile(null)
-    closeAdvanced()
     closeCreate()
   }
 
@@ -429,8 +380,8 @@ export function IntegrationsSection({
     consequence: t(($) => $.settings.integrations.deleteConsequence),
   })
 
-  // Promoting a provider clears the channel's current default on the server. It is made on the
-  // revision the row shows (ADR 0119): a refusal says why, and the QueryClient reads the list again.
+  // Promoting a provider clears the channel's current default on the server; the QueryClient then
+  // reads the list again.
   const defaultMutation = useResourceMutation({
     mutation: siteIntegrationsUpdateMutation(),
     successMessage: t(($) => $.settings.integrations.defaultChanged),
@@ -469,19 +420,6 @@ export function IntegrationsSection({
       icon: <IconMessage size={22} />,
     },
   }
-  const isTelegram = form.values.provider === 'telegram'
-  const isTwilio = form.values.provider === 'twilio'
-  const isSes = form.values.provider === 'ses'
-  const compatible = tile === 'sesCompatible'
-  // An SES-compatible service needs its Provider limit (ADR 0067), so there the fields are required
-  // and shown beside the credentials; for any other provider they are optional, in Advanced settings.
-  const limitFields = (
-    <ProviderLimitFields
-      perSecondProps={form.getInputProps('maxPerSecond')}
-      perDayProps={form.getInputProps('maxPerDay')}
-      required={compatible}
-    />
-  )
   // The first provider of a Channel is its default; later ones ask.
   const hasActive = (integrationsQuery.data ?? []).some((r) => r.channel === channelOf(tile))
 
@@ -509,7 +447,7 @@ export function IntegrationsSection({
             onMakeDefault={(record) =>
               defaultMutation.mutate({
                 path: { workspaceId, id: record.id },
-                body: { revision: record.revision, isDefault: true },
+                body: { isDefault: true },
               })
             }
             onEditLimits={setEditing}
@@ -537,11 +475,7 @@ export function IntegrationsSection({
                   onClick={() =>
                     createMutation.mutate({
                       path: { workspaceId },
-                      body: {
-                        name: t(($) => $.settings.integrations.providers.inbox),
-                        isDefault: false,
-                        config: { kind: 'inbox' },
-                      },
+                      body: { config: { kind: 'inbox' } },
                     })
                   }
                 >
@@ -551,108 +485,20 @@ export function IntegrationsSection({
             </Stack>
           ) : null}
           {tile !== null && tile !== 'inbox' ? (
-            <form
-              onSubmit={form.onSubmit((values) =>
-                createMutation.mutate({
-                  path: { workspaceId },
-                  body: {
-                    name: values.name.trim() || defaultName(values),
-                    isDefault: hasActive ? values.isDefault : true,
-                    maxPerSecond: toLimit(values.maxPerSecond),
-                    maxPerDay: toLimit(values.maxPerDay),
-                    config: buildConfig(values),
-                    ...paramsOf(values),
-                  },
-                }),
-              )}
-            >
-              <Stack>
-                {isTelegram ? (
-                  <>
-                    <Alert
-                      color="yellow"
-                      variant="light"
-                      title={t(($) => $.settings.integrations.telegramWarning.title)}
-                    >
-                      {t(($) => $.settings.integrations.telegramWarning.body)}
-                    </Alert>
-                    <TelegramFields form={form} />
-                  </>
-                ) : null}
-                {isTwilio ? <TwilioFields form={form} /> : null}
-                {compatible ? (
-                  <TextInput
-                    label={t(($) => $.settings.integrations.fields.endpoint)}
-                    description={t(($) => $.settings.integrations.fields.endpointHint)}
-                    placeholder="https://postbox.cloud.yandex.net"
-                    required
-                    {...form.getInputProps('endpoint')}
-                  />
-                ) : null}
-                {isTelegram || isTwilio ? null : <EmailFields form={form} isSes={isSes} />}
-
-                {compatible ? (
-                  <>
-                    <Text c="dimmed" size="sm">
-                      {t(($) => $.settings.integrations.providerLimit.descriptionRequired)}
-                    </Text>
-                    {limitFields}
-                  </>
-                ) : null}
-
-                <Group>
-                  <Button variant="subtle" onClick={toggleAdvanced}>
-                    {t(($) => $.settings.integrations.advanced)}
-                  </Button>
-                </Group>
-                <Collapse expanded={advanced}>
-                  <Stack>
-                    <Group grow align="flex-start">
-                      <TextInput
-                        label={t(($) => $.settings.integrations.nameLabel)}
-                        placeholder={defaultName(form.values)}
-                        {...form.getInputProps('name')}
-                      />
-                      {isTelegram || isTwilio ? null : (
-                        <TextInput
-                          label={t(($) => $.settings.integrations.fields.fromName)}
-                          {...form.getInputProps('fromName')}
-                        />
-                      )}
-                    </Group>
-                    {compatible ? null : limitFields}
-                    {hasActive ? (
-                      <Checkbox
-                        label={t(($) => $.settings.integrations.makeDefault)}
-                        {...form.getInputProps('isDefault', { type: 'checkbox' })}
-                      />
-                    ) : null}
-                  </Stack>
-                </Collapse>
-
-                <Group justify="space-between">
-                  <Button variant="default" onClick={() => setTile(null)}>
-                    {t(($) => $.settings.integrations.back)}
-                  </Button>
-                  <Button type="submit" loading={createMutation.isPending}>
-                    {t(($) => $.settings.integrations.create)}
-                  </Button>
-                </Group>
-              </Stack>
-            </form>
+            <CreateIntegrationForm
+              key={tile}
+              workspaceId={workspaceId}
+              tile={tile}
+              hasActive={hasActive}
+              onBack={() => setTile(null)}
+              onDone={dismissCreate}
+            />
           ) : null}
           {tile === null ? (
             <Stack>
               {TILES.filter((kind) => !channelFilter || channelOf(kind) === channelFilter).map(
                 (kind) => (
-                  <UnstyledButton
-                    key={kind}
-                    onClick={() => {
-                      form.setFieldValue('provider', providerOf(kind))
-                      form.setFieldValue('endpoint', '')
-                      setTile(kind)
-                    }}
-                  >
+                  <UnstyledButton key={kind} onClick={() => setTile(kind)}>
                     <Paper withBorder p="md">
                       <Group wrap="nowrap">
                         <ThemeIcon variant="light" size="xl" radius="md">
@@ -673,7 +519,11 @@ export function IntegrationsSection({
           ) : null}
         </Modal>
       ) : null}
-      <ProviderLimitModal integration={editing} onClose={() => setEditing(null)} />
+      <ProviderLimitModal
+        workspaceId={workspaceId}
+        integration={editing}
+        onClose={() => setEditing(null)}
+      />
       <InboundModal
         workspaceId={workspaceId}
         integration={inbound}
