@@ -1,226 +1,269 @@
-import { Group, NumberInput, SegmentedControl, Text, TextInput } from '@mantine/core'
-import type { useForm } from '@mantine/form'
+import { Group, Text } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
 
-import type { IntegrationFormValues } from './integrationForm.ts'
+import { withFieldGroup } from '../../forms/useAppForm.ts'
+import type { TwilioCredential } from '../../generated/site/types.gen.ts'
+import { zTwilioCredential } from '../../generated/site/zod.gen.ts'
+import type { zSiteIntegrationConfigInput } from '../../generated/site/zod.gen.ts'
+
+// An Integration's config as a form holds it: the write's, which a read is (ADR 0206).
+export type ConfigValues = z.input<typeof zSiteIntegrationConfigInput>
+
+// The values the group is typed by: a form's `config`, whichever kind it is.
+const noConfig: { config: ConfigValues } = { config: { kind: 'inbox' } }
 
 // The fields of an Integration's credentials, shared by the form that connects a provider and the
-// one that saves an Integration's credentials again (`stored`). The API never reads a secret back,
-// so the second shows each secret blank, and a blank secret keeps the stored one.
+// one that saves an Integration's credentials again (`stored`). A secret is never read back: the
+// second shows each blank, and a blank one keeps the stored secret, which its description says. A
+// form renders it with `fields={{ config: 'config' }}`; an SES-compatible service (`compatible`)
+// shows its endpoint, and a Twilio account that sends with an API key shows `authToken` (the
+// signing Auth Token, which only a new account asks for here) after its key.
+export const ConfigFields = withFieldGroup({
+  defaultValues: noConfig,
+  props: {
+    stored: false,
+    compatible: false,
+    accessKeyIdLast4: '',
+    authToken: undefined as ReactNode,
+  },
+  render: function Render({ group, stored, compatible, accessKeyIdLast4, authToken }) {
+    const { t } = useTranslation()
+    const kind = useSelector(group.store, (state) => state.values.config.kind)
+    const withAPIKey = useSelector(
+      group.store,
+      (state) =>
+        state.values.config.kind === 'twilio' && state.values.config.credential === 'apiKey',
+    )
+    // What each way of sending is called: keyed by every credential, so one the contract adds fails
+    // to compile until it has one.
+    const credentialLabels: Record<TwilioCredential, string> = {
+      apiKey: t(($) => $.settings.integrations.fields.twilioApiKey),
+      authToken: t(($) => $.settings.integrations.fields.twilioAuthTokenOnly),
+    }
+    const keep = stored ? t(($) => $.settings.integrations.fields.secretKeep) : undefined
+    // A secret is required to connect a provider, and kept when left blank once stored.
+    const secret = (hint?: string) => ({
+      type: 'password',
+      withAsterisk: !stored,
+      description: [hint, keep].filter(Boolean).join(' ') || undefined,
+    })
 
-type IntegrationForm = ReturnType<typeof useForm<IntegrationFormValues>>
-
-// SecretInput is a secret's field: required to connect a provider when the provider needs it, and
-// optional when saving one again, where a blank keeps the stored secret.
-function SecretInput({
-  label,
-  hint,
-  required,
-  stored,
-  inputProps,
-}: {
-  label: string
-  hint?: string
-  required: boolean
-  stored: boolean
-  inputProps: ReturnType<IntegrationForm['getInputProps']>
-}) {
-  const { t } = useTranslation()
-  const keep = stored ? t(($) => $.settings.integrations.fields.secretKeep) : undefined
-  const description = [hint, keep].filter(Boolean).join(' ') || undefined
-  return (
-    <TextInput
-      label={label}
-      description={description}
-      type="password"
-      required={required && !stored}
-      {...inputProps}
-    />
-  )
-}
-
-// TelegramFields asks for a Telegram bot's token.
-export function TelegramFields({
-  form,
-  stored = false,
-}: {
-  form: Pick<IntegrationForm, 'getInputProps'>
-  stored?: boolean
-}) {
-  const { t } = useTranslation()
-  return (
-    <SecretInput
-      label={t(($) => $.settings.integrations.fields.token)}
-      hint={t(($) => $.settings.integrations.fields.tokenHint)}
-      required
-      stored={stored}
-      inputProps={form.getInputProps('token')}
-    />
-  )
-}
-
-// EmailFields asks for an email provider's credentials, SES's or an SMTP server's, and its From.
-// accessKeyIdLast4 is the end of a stored SES access key, which the person types again in full.
-export function EmailFields({
-  form,
-  isSes,
-  stored = false,
-  accessKeyIdLast4,
-}: {
-  form: Pick<IntegrationForm, 'getInputProps'>
-  isSes: boolean
-  stored?: boolean
-  accessKeyIdLast4?: string | null | undefined
-}) {
-  const { t } = useTranslation()
-  return (
-    <>
-      {isSes ? (
-        <Group grow align="flex-start">
-          <TextInput
-            label={t(($) => $.settings.integrations.fields.region)}
-            required
-            {...form.getInputProps('region')}
-          />
-          <TextInput
-            label={t(($) => $.settings.integrations.fields.accessKeyId)}
-            description={
-              accessKeyIdLast4
-                ? t(($) => $.settings.integrations.fields.accessKeyIdStored, {
-                    last4: accessKeyIdLast4,
-                  })
-                : undefined
-            }
-            required
-            {...form.getInputProps('accessKeyId')}
-          />
-          <SecretInput
-            label={t(($) => $.settings.integrations.fields.secretAccessKey)}
-            required
-            stored={stored}
-            inputProps={form.getInputProps('secretAccessKey')}
-          />
-        </Group>
-      ) : null}
-      {isSes ? null : (
+    if (kind === 'telegram') {
+      return (
+        <group.AppField name="config.token">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.settings.integrations.fields.token)}
+              {...secret(t(($) => $.settings.integrations.fields.tokenHint))}
+            />
+          )}
+        </group.AppField>
+      )
+    }
+    if (kind === 'twilio') {
+      return (
+        <>
+          <group.AppField name="config.accountSid">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.integrations.fields.accountSid)}
+                placeholder="AC…"
+                withAsterisk
+              />
+            )}
+          </group.AppField>
+          <group.AppField name="config.credential">
+            {(field) => (
+              <field.SegmentedControlField
+                aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
+                data={zTwilioCredential.options.map((value) => ({
+                  value,
+                  label: credentialLabels[value],
+                }))}
+              />
+            )}
+          </group.AppField>
+          {withAPIKey ? (
+            <>
+              <Group grow align="flex-start">
+                <group.AppField name="config.apiKeySid">
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.settings.integrations.fields.apiKeySid)}
+                      placeholder="SK…"
+                      withAsterisk
+                    />
+                  )}
+                </group.AppField>
+                <group.AppField name="config.secret">
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.settings.integrations.fields.apiKeySecret)}
+                      {...secret()}
+                    />
+                  )}
+                </group.AppField>
+              </Group>
+              {authToken}
+            </>
+          ) : (
+            <group.AppField name="config.secret">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.authToken)}
+                  {...secret(t(($) => $.settings.integrations.fields.authTokenSendsHint))}
+                />
+              )}
+            </group.AppField>
+          )}
+          <group.AppField name="config.from">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.integrations.fields.smsFrom)}
+                description={t(($) => $.settings.integrations.fields.smsFromHint)}
+                withAsterisk
+              />
+            )}
+          </group.AppField>
+          <Text c="dimmed" size="sm">
+            {t(($) => $.settings.integrations.carrierRegistration)}
+          </Text>
+        </>
+      )
+    }
+    if (kind === 'ses') {
+      return (
+        <>
+          {compatible ? (
+            <group.AppField name="config.endpoint">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.endpoint)}
+                  description={t(($) => $.settings.integrations.fields.endpointHint)}
+                  placeholder="https://postbox.cloud.yandex.net"
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+          ) : null}
+          <Group grow align="flex-start">
+            <group.AppField name="config.region">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.region)}
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config.accessKeyId">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.accessKeyId)}
+                  description={
+                    accessKeyIdLast4
+                      ? t(($) => $.settings.integrations.fields.accessKeyIdStored, {
+                          last4: accessKeyIdLast4,
+                        })
+                      : undefined
+                  }
+                  withAsterisk={!stored}
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config.secretAccessKey">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.secretAccessKey)}
+                  {...secret()}
+                />
+              )}
+            </group.AppField>
+          </Group>
+          <group.AppField name="config.from">
+            {(field) => (
+              <field.TextField label={t(($) => $.settings.integrations.fields.from)} withAsterisk />
+            )}
+          </group.AppField>
+          <group.AppField name="config.configurationSet">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.integrations.fields.configurationSet)}
+                description={t(($) => $.settings.integrations.fields.configurationSetHint)}
+              />
+            )}
+          </group.AppField>
+        </>
+      )
+    }
+    if (kind === 'smtp') {
+      return (
         <>
           <Group grow>
-            <TextInput
-              label={t(($) => $.settings.integrations.fields.host)}
-              required
-              {...form.getInputProps('host')}
-            />
-            <NumberInput
-              label={t(($) => $.settings.integrations.fields.port)}
-              required
-              // A port is a number that names, not a quantity: it is never grouped.
-              thousandSeparator={false}
-              {...form.getInputProps('port')}
-            />
+            <group.AppField name="config.host">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.host)}
+                  withAsterisk
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="config.port">
+              {(field) => (
+                <field.NumberField
+                  label={t(($) => $.settings.integrations.fields.port)}
+                  withAsterisk
+                  // A port is a number that names, not a quantity: it is never grouped.
+                  thousandSeparator={false}
+                  allowDecimal={false}
+                />
+              )}
+            </group.AppField>
           </Group>
           <Group grow align="flex-start">
-            <TextInput
-              label={t(($) => $.settings.integrations.fields.username)}
-              {...form.getInputProps('username')}
-            />
-            <SecretInput
-              label={t(($) => $.settings.integrations.fields.password)}
-              required={false}
-              stored={stored}
-              inputProps={form.getInputProps('password')}
-            />
+            <group.AppField name="config.username">
+              {(field) => (
+                <field.TextField label={t(($) => $.settings.integrations.fields.username)} />
+              )}
+            </group.AppField>
+            <group.AppField name="config.password">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.integrations.fields.password)}
+                  {...secret()}
+                  withAsterisk={false}
+                />
+              )}
+            </group.AppField>
           </Group>
+          <group.AppField name="config.from">
+            {(field) => (
+              <field.TextField label={t(($) => $.settings.integrations.fields.from)} withAsterisk />
+            )}
+          </group.AppField>
         </>
-      )}
-      <TextInput
-        label={t(($) => $.settings.integrations.fields.from)}
-        required
-        {...form.getInputProps('from')}
-      />
-      {isSes ? (
-        <TextInput
-          label={t(($) => $.settings.integrations.fields.configurationSet)}
-          description={t(($) => $.settings.integrations.fields.configurationSetHint)}
-          {...form.getInputProps('configurationSet')}
-        />
-      ) : null}
-    </>
-  )
-}
+      )
+    }
+    return null
+  },
+})
 
-// TwilioFields asks for a Twilio account: the Account SID, the send credential (an API key and its
-// secret, or the Auth Token), the Auth Token its callbacks are signed with, and the sender.
-export function TwilioFields({
-  form,
-  stored = false,
-}: {
-  form: Pick<IntegrationForm, 'getInputProps' | 'values'>
-  stored?: boolean
-}) {
-  const { t } = useTranslation()
-  const withAPIKey = form.values.twilioCredential === 'apiKey'
-  return (
-    <>
-      <TextInput
-        label={t(($) => $.settings.integrations.fields.accountSid)}
-        placeholder="AC…"
-        required
-        {...form.getInputProps('accountSid')}
-      />
-      <SegmentedControl
-        aria-label={t(($) => $.settings.integrations.fields.twilioCredential)}
-        data={[
-          {
-            value: 'apiKey',
-            label: t(($) => $.settings.integrations.fields.twilioApiKey),
-          },
-          {
-            value: 'authToken',
-            label: t(($) => $.settings.integrations.fields.twilioAuthTokenOnly),
-          },
-        ]}
-        {...form.getInputProps('twilioCredential')}
-      />
-      {withAPIKey ? (
-        <Group grow align="flex-start">
-          <TextInput
-            label={t(($) => $.settings.integrations.fields.apiKeySid)}
-            placeholder="SK…"
-            required
-            {...form.getInputProps('apiKeySid')}
-          />
-          <SecretInput
-            label={t(($) => $.settings.integrations.fields.apiKeySecret)}
-            required
-            stored={stored}
-            inputProps={form.getInputProps('apiKeySecret')}
-          />
-        </Group>
-      ) : null}
-      {/* Saving an API-key account again leaves the Auth Token that signs its callbacks: it
-          rotates in the inbound settings. */}
-      {stored && withAPIKey ? null : (
-        <SecretInput
-          label={t(($) => $.settings.integrations.fields.authToken)}
-          hint={
-            withAPIKey
-              ? t(($) => $.settings.integrations.fields.authTokenHint)
-              : t(($) => $.settings.integrations.fields.authTokenSendsHint)
-          }
-          required
-          stored={stored}
-          inputProps={form.getInputProps('authToken')}
-        />
-      )}
-      <TextInput
-        label={t(($) => $.settings.integrations.fields.smsFrom)}
-        description={t(($) => $.settings.integrations.fields.smsFromHint)}
-        required
-        {...form.getInputProps('from')}
-      />
-      <Text c="dimmed" size="sm">
-        {t(($) => $.settings.integrations.carrierRegistration)}
-      </Text>
-    </>
-  )
-}
+// FromNameField is an email provider's From name, which the connect form keeps in its advanced
+// settings and the credentials form shows last.
+export const FromNameField = withFieldGroup({
+  defaultValues: noConfig,
+  render: function Render({ group }) {
+    const { t } = useTranslation()
+    const email = useSelector(
+      group.store,
+      (state) => state.values.config.kind === 'smtp' || state.values.config.kind === 'ses',
+    )
+    return email ? (
+      <group.AppField name="config.fromName">
+        {(field) => <field.TextField label={t(($) => $.settings.integrations.fields.fromName)} />}
+      </group.AppField>
+    ) : null
+  },
+})

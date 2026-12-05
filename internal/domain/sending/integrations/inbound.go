@@ -29,8 +29,8 @@ import (
 // Integration by its key (ByIngestKey), then asks this module for its params; everything an API
 // reads or writes goes through here.
 
-// SecretMask is what a read shows in place of a secret param. Sending it back, or a
-// blank, or nothing, leaves the stored secret as it is.
+// SecretMask is what /api shows in place of a secret param. Sending it back, or a blank, or
+// nothing, leaves the stored secret as it is.
 const SecretMask = "********"
 
 // ByIngestKey is the Integration whose hook URL ends in key, of a live Workspace: a Workspace in
@@ -72,16 +72,17 @@ func RawOf(values map[string]any) map[string]jx.Raw {
 	return out
 }
 
-// maskedParams is the read side of an Integration's params: the values as saved with each
-// secret masked, and the secrets that are rotating.
-type maskedParams struct {
+// paramsRead is the read side of an Integration's params: the values as saved without a secret,
+// the secrets that have a stored value and those that are rotating.
+type paramsRead struct {
 	Values          map[string]any
+	SecretsSet      []string
 	SecretsRetiring []string
 }
 
 // paramsView opens the stored params and returns them without a secret.
-func (m *Module) paramsView(row *ent.Integration) (maskedParams, error) {
-	view := maskedParams{Values: map[string]any{}, SecretsRetiring: []string{}}
+func (m *Module) paramsView(row *ent.Integration) (paramsRead, error) {
+	view := paramsRead{Values: map[string]any{}, SecretsSet: []string{}, SecretsRetiring: []string{}}
 	if row.Preset == nil || row.ParamsEncrypted == "" {
 		return view, nil
 	}
@@ -91,7 +92,7 @@ func (m *Module) paramsView(row *ent.Integration) (maskedParams, error) {
 	}
 	stored, err := m.openParams(row)
 	if err != nil {
-		return maskedParams{}, err
+		return paramsRead{}, err
 	}
 	secret := secretSet(p)
 	for name, v := range stored {
@@ -99,11 +100,12 @@ func (m *Module) paramsView(row *ent.Integration) (maskedParams, error) {
 			view.Values[name] = v
 			continue
 		}
-		view.Values[name] = SecretMask
+		view.SecretsSet = append(view.SecretsSet, name)
 		if list, ok := v.([]any); ok && len(list) > 1 {
 			view.SecretsRetiring = append(view.SecretsRetiring, name)
 		}
 	}
+	slices.Sort(view.SecretsSet)
 	slices.Sort(view.SecretsRetiring)
 	return view, nil
 }

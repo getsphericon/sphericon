@@ -4,7 +4,6 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
-import * as z from 'zod'
 
 import {
   handleSiteAuditList,
@@ -15,11 +14,14 @@ import {
   handleSiteIntegrationsCreate,
   handleSiteIntegrationsDelete,
   handleSiteIntegrationsList,
+  handleSiteIntegrationsSaveCredentials,
   handleSiteIntegrationsUpdate,
 } from '../../generated/site/msw.gen.ts'
 import type {
   Permission,
   SiteIntegrationResource,
+  SiteTelegramConfig,
+  SiteTwilioConfig,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
@@ -30,7 +32,6 @@ import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { IntegrationsSection } from './IntegrationsSection.tsx'
@@ -101,7 +102,9 @@ test('lists connected providers', async () => {
   await expectAccessible()
 })
 
-test('connects an SMTP provider and names it after its host', async () => {
+// The server names a provider left unnamed after where it sends from, and makes the first of a
+// Channel its default: the form sends what was typed.
+test('connects an SMTP provider as typed', async () => {
   const bodies: unknown[] = []
   worker.use(...list([]), create(bodies))
   const screen = await render()
@@ -112,18 +115,18 @@ test('connects an SMTP provider and names it after its host', async () => {
     .poll(() => bodies)
     .toEqual([
       {
-        name: 'smtp.acme.com',
-        isDefault: true,
+        name: '',
+        isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,
         config: {
           kind: 'smtp',
           host: 'smtp.acme.com',
           port: 587,
-          username: null,
-          password: null,
+          username: '',
+          password: '',
           from: 'hi@acme.com',
-          fromName: null,
+          fromName: '',
         },
       },
     ])
@@ -142,7 +145,7 @@ test('a second provider is the default only when asked, and may be named', async
     await expectAccessible()
   })
 
-  await expect.poll(() => bodies).toMatchObject([{ name: 'Mailer', isDefault: true }])
+  await expect.poll(() => bodies).toMatchObject([{ name: ' Mailer ', isDefault: true }])
 })
 
 test('connects an Amazon SES provider, which asks for no endpoint', async () => {
@@ -164,8 +167,8 @@ test('connects an Amazon SES provider, which asks for no endpoint', async () => 
     .poll(() => bodies)
     .toEqual([
       {
-        name: 'Amazon SES (eu-west-1)',
-        isDefault: true,
+        name: '',
+        isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,
         config: {
@@ -173,8 +176,8 @@ test('connects an Amazon SES provider, which asks for no endpoint', async () => 
           region: 'eu-west-1',
           accessKeyId: 'AKIA',
           secretAccessKey: 'shh',
-          endpoint: null,
-          configurationSet: null,
+          endpoint: '',
+          configurationSet: '',
           from: 'hi@acme.com',
           fromName: 'Acme',
         },
@@ -227,7 +230,6 @@ test('connects an SES-compatible service at its own endpoint, with its Provider 
     .poll(() => bodies)
     .toMatchObject([
       {
-        name: 'postbox.cloud.yandex.net',
         maxPerSecond: 1,
         maxPerDay: 200,
         config: {
@@ -252,9 +254,7 @@ test('connects the Test inbox with no credentials form', async () => {
     await expect.element(dialog.getByLabelText(/^From address/)).not.toBeInTheDocument()
   })
 
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ name: 'Test inbox', isDefault: false, config: { kind: 'inbox' } }])
+  await expect.poll(() => bodies).toEqual([{ config: { kind: 'inbox' } }])
 })
 
 test('says why a second Test inbox is refused', async () => {
@@ -339,6 +339,8 @@ const limited: SiteIntegrationResource = {
 }
 
 const update = (bodies: unknown[]) => handleSiteIntegrationsUpdate(recording(bodies, limited))
+const saveCredentials = (bodies: unknown[]) =>
+  handleSiteIntegrationsSaveCredentials(recording(bodies, limited))
 
 test('warns when an Integration has no Provider limit', async () => {
   worker.use(...list([smtp]))
@@ -419,12 +421,10 @@ test('connects a provider with a Provider limit', async () => {
     await dialog.getByLabelText('Max per 24 hours').fill('1000')
   })
 
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ name: 'smtp.acme.com', maxPerSecond: 5, maxPerDay: 1000 }])
+  await expect.poll(() => bodies).toMatchObject([{ maxPerSecond: 5, maxPerDay: 1000 }])
 })
 
-test('edits only the limits of an existing provider, and a blank clears one', async () => {
+test('saves the limits over the provider as read, and a blank clears one', async () => {
   const bodies: unknown[] = []
   worker.use(...list([limited]), update(bodies))
   const screen = await render()
@@ -437,39 +437,43 @@ test('edits only the limits of an existing provider, and a blank clears one', as
   await dialog.getByLabelText('Max per 24 hours').clear()
   await dialog.getByRole('button', { name: 'Save limits' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, maxPerSecond: 20, maxPerDay: null }])
+  await expect.poll(() => bodies).toEqual([{ ...limited, maxPerSecond: 20, maxPerDay: null }])
 })
 
-test('an SES-compatible service keeps both values: a blank is not saved', async () => {
-  const postbox: SiteIntegrationResource = {
-    ...limited,
-    provider: 'ses',
-    config: {
-      kind: 'ses',
-      region: 'ru-central1',
-      from: 'hi@acme.com',
-      endpoint: 'https://postbox.cloud.yandex.net',
-      configurationSetMissing: false,
-      fromName: null,
-      accessKeyIdLast4: null,
-      configurationSet: null,
-    },
-  }
-  const bodies: unknown[] = []
-  worker.use(...list([postbox]), update(bodies))
+const postboxConfig = {
+  kind: 'ses',
+  region: 'ru-central1',
+  accessKeyId: '',
+  secretAccessKey: '',
+  accessKeyIdLast4: 'WXYZ',
+  from: 'hi@acme.com',
+  fromName: '',
+  endpoint: 'https://postbox.cloud.yandex.net',
+  configurationSet: '',
+  configurationSetMissing: false,
+} as const
+
+test('an SES-compatible service keeps both values: the refusal of a blank shows on its field', async () => {
+  const postbox: SiteIntegrationResource = { ...limited, provider: 'ses', config: postboxConfig }
+  worker.use(
+    ...list([postbox]),
+    handleSiteIntegrationsUpdate(() =>
+      problem(422, { errors: { maxPerDay: ['an SES-compatible service needs this limit'] } }),
+    ),
+  )
   const screen = await render()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Provider limit' }).click()
   const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/so both are required/)).toBeInTheDocument()
   const perDay = dialog.getByLabelText(/^Max per 24 hours/)
-  await expect.element(perDay).toBeRequired()
   await perDay.clear()
   await dialog.getByRole('button', { name: 'Save limits' }).click()
 
   await expect.element(perDay).toBeInvalid()
+  await expect.element(perDay).toHaveAccessibleDescription(/needs this limit/)
   await expect.element(dialog).toBeInTheDocument()
-  expect(bodies).toEqual([])
 })
 
 test('saves an SMTP server again as read back, its password kept when left blank', async () => {
@@ -481,84 +485,40 @@ test('saves an SMTP server again as read back, its password kept when left blank
       host: 'smtp.test',
       port: 587,
       username: 'mailer',
+      password: '',
       from: 'a@acme.com',
       fromName: 'Acme',
     },
   }
-  worker.use(...list([withLogin]), update(bodies))
+  worker.use(...list([withLogin]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
   await expect.element(dialog.getByLabelText(/^SMTP host/)).toHaveValue('smtp.test')
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        revision: 1,
-        config: {
-          kind: 'smtp',
-          host: 'smtp.test',
-          port: 587,
-          username: 'mailer',
-          password: null,
-          from: 'a@acme.com',
-          fromName: 'Acme',
-        },
-      },
-    ])
+  await expect.poll(() => bodies).toEqual([withLogin])
 })
 
-test('an SES account is saved again only with its access key ID typed in full', async () => {
+test('an SES account is saved again with its access key ID left blank, which keeps it', async () => {
   const bodies: unknown[] = []
   const ses: SiteIntegrationResource = {
     ...smtp,
     provider: 'ses',
-    config: {
-      kind: 'ses',
-      region: 'eu-west-1',
-      from: 'hi@acme.com',
-      accessKeyIdLast4: 'WXYZ',
-      configurationSet: 'marketing',
-      configurationSetMissing: false,
-      fromName: null,
-      endpoint: null,
-    },
+    config: { ...postboxConfig, endpoint: '', configurationSet: 'marketing' },
   }
-  worker.use(...list([ses]), update(bodies))
+  worker.use(...list([ses]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
   const keyId = dialog.getByLabelText(/^Access key ID/)
   await expect.element(keyId).toHaveValue('')
+  await expect.element(keyId).not.toBeRequired()
   await expect.element(keyId).toHaveAccessibleDescription(/ends in WXYZ/)
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
-  await expect.element(keyId).toBeInvalid()
-  await expect.element(keyId).toHaveFocus()
-  await expect.element(dialog.getByText('This field is required')).toBeInTheDocument()
-  expect(bodies).toEqual([])
 
-  await keyId.fill('AKIAWXYZ')
-  await dialog.getByRole('button', { name: 'Save credentials' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        revision: 1,
-        config: {
-          kind: 'ses',
-          region: 'eu-west-1',
-          accessKeyId: 'AKIAWXYZ',
-          secretAccessKey: '',
-          endpoint: null,
-          configurationSet: 'marketing',
-          from: 'hi@acme.com',
-          fromName: null,
-        },
-      },
-    ])
+  await expect.poll(() => bodies).toEqual([ses])
+  await expect.element(dialog).not.toBeInTheDocument()
 })
 
 test('the Test inbox has no credentials to save', async () => {
@@ -637,7 +597,7 @@ test('makes another provider the default, and the default offers no such action'
     .click()
   await screen.getByRole('menuitem', { name: 'Set as default' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, isDefault: true }])
+  await expect.poll(() => bodies).toEqual([{ isDefault: true }])
   await expect.element(screen.getByText('Default provider changed')).toBeInTheDocument()
 })
 
@@ -758,7 +718,8 @@ const PRESETS = [generic, ses, postmark, mailgun, custom]
 const withPreset: SiteIntegrationResource = {
   ...smtp,
   preset: 'generic',
-  params: { secret: '********' },
+  params: {},
+  secretsSet: ['secret'],
   secretsRetiring: ['secret'],
 }
 
@@ -789,8 +750,8 @@ test('shows the hook URL and chooses a Preset, its params as fields', async () =
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ revision: 1, preset: 'generic', params: { secret: 'whsec_abc' } }])
-  await expect.element(screen.getByRole('textbox', { name: /^Params/ })).not.toBeInTheDocument()
+    .toEqual([{ ...smtp, preset: 'generic', params: { secret: 'whsec_abc' } }])
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 test('a value off its format is shown on its field and nothing is sent', async () => {
@@ -832,12 +793,9 @@ test("the server's refusal of a param lands on its field", async () => {
 })
 
 test('a saved secret shows blank, a blank keeps it and a new value starts a rotation', async () => {
+  const stored = { ...withPreset, secretsRetiring: [] }
   const bodies: unknown[] = []
-  worker.use(
-    ...list([{ ...withPreset, secretsRetiring: [] }]),
-    handleSitePresetsList({ body: PRESETS }),
-    updates(bodies),
-  )
+  worker.use(...list([stored]), handleSitePresetsList({ body: PRESETS }), updates(bodies))
   const screen = await render()
   await openInbound(screen)
 
@@ -846,16 +804,13 @@ test('a saved secret shows blank, a blank keeps it and a new value starts a rota
   await expect.element(secret).toHaveAttribute('placeholder', 'Stored. Leave blank to keep it.')
   await expect.element(screen.getByText(/A new value starts a rotation/)).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => bodies).toEqual([{ revision: 1, preset: 'generic', params: {} }])
+  await expect.poll(() => bodies).toEqual([stored])
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 
-  await secret.fill('whsec_new')
+  await openInbound(screen)
+  await screen.getByLabelText(/^Signing secret/).fill('whsec_new')
   await screen.getByRole('button', { name: 'Save' }).click()
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      { revision: 1, preset: 'generic', params: {} },
-      { revision: 1, preset: 'generic', params: { secret: 'whsec_new' } },
-    ])
+  await expect.poll(() => bodies).toEqual([stored, { ...stored, params: { secret: 'whsec_new' } }])
 })
 
 test('retires the old secrets of a rotating Preset', async () => {
@@ -871,7 +826,8 @@ test('retires the old secrets of a rotating Preset', async () => {
   await screen.getByRole('menuitem', { name: 'Inbound' }).click()
   await screen.getByRole('button', { name: 'Retire old secrets' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ revision: 1, retireSecrets: true }])
+  await expect.poll(() => bodies).toEqual([{ retireSecrets: true }])
+  await expect.element(screen.getByRole('dialog', { name: /^Inbound/ })).toBeInTheDocument()
 })
 
 test('regenerates the hook URL after a confirmation', async () => {
@@ -901,55 +857,28 @@ test('regenerates the hook URL after a confirmation', async () => {
   await expect.poll(() => calls).toEqual([testId(1)])
 })
 
-// What a write of an Integration changes besides its revision: retiring a rotation's old secrets
-// empties them.
-function retiring(body: { retireSecrets?: boolean | undefined }): Partial<SiteIntegrationResource> {
-  return body.retireSecrets ? { secretsRetiring: [] } : {}
-}
-
-// The Inbound window stays open across its writes, and each moves the revision (ADR 0119): a Save,
-// retiring a rotation's old secrets, a new hook key, and a Save again all go through, each made on
-// the revision the one before answered, against a server that refuses a stale one.
-test('one Inbound window saves, retires, regenerates and saves again, never refused', async () => {
-  const stored = revisioned<SiteIntegrationResource>({ ...withPreset, revision: 1 })
-  const sent: number[] = []
-  worker.use(
-    handleSiteIntegrationsList(() => HttpResponse.json([stored.current])),
-    handleSiteIntegrationsGet(() => HttpResponse.json(stored.current)),
-    handleSitePresetsList({ body: [generic] }),
-    handleSiteIntegrationsUpdate(async ({ request }) => {
-      const body = z
-        .object({ revision: z.number(), retireSecrets: z.boolean().optional() })
-        .loose()
-        .parse(await request.json())
-      sent.push(body.revision)
-      return stored.write(body.revision, () => retiring(body))
-    }),
-    // A new hook key names no revision: it is made on the stored one, and moves it.
-    handleSiteIntegrationsRegenerateKey(() =>
-      stored.write(stored.current.revision, () => ({ hookUrl: 'https://app.test/hooks/new' })),
-    ),
-  )
+// Retiring a rotation's old secrets and a new hook key act on the stored provider: they wait while
+// the form holds a change, which a Save sends first.
+test('the operations on the hook wait while the form holds a change', async () => {
+  worker.use(...list([withPreset]), handleSitePresetsList({ body: PRESETS }))
   const screen = await render()
   await openInbound(screen)
   const dialog = screen.getByRole('dialog', { name: /^Inbound/ })
 
   await expectAccessible()
-  await dialog.getByRole('button', { name: 'Save' }).click()
-  await expect.poll(() => sent).toEqual([1])
-  await dialog.getByRole('button', { name: 'Retire old secrets' }).click()
-  await expect.poll(() => sent).toEqual([1, 2])
-  await dialog.getByRole('button', { name: 'Regenerate URL' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Regenerate the hook URL?' })
-    .getByRole('button', { name: 'Regenerate URL' })
-    .click()
-  await expect.element(dialog.getByText('https://app.test/hooks/new')).toBeInTheDocument()
-  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeEnabled()
+  await dialog.getByLabelText(/^Signing secret/).fill('whsec_new')
 
-  await expect.poll(() => sent).toEqual([1, 2, 4])
-  expect(stored.refused).toEqual([])
+  await expect.element(dialog.getByRole('button', { name: 'Retire old secrets' })).toBeDisabled()
+  await expect.element(dialog.getByRole('button', { name: 'Regenerate URL' })).toBeDisabled()
 })
+
+const telegramConfig: SiteTelegramConfig = {
+  kind: 'telegram',
+  token: '',
+  botId: 7000000001,
+  username: 'acme_news_bot',
+}
 
 const telegramBot: SiteIntegrationResource = {
   ...smtp,
@@ -964,9 +893,10 @@ const telegramBot: SiteIntegrationResource = {
     sentLast24h: 0,
     warnings: [],
   },
-  config: { kind: 'telegram', botId: 7000000001, username: 'acme_news_bot' },
+  config: telegramConfig,
   preset: 'telegram',
-  params: { secret: '********' },
+  params: {},
+  secretsSet: ['secret'],
 }
 
 test('connecting a Telegram bot warns that its webhook is replaced, then shows the bot', async () => {
@@ -993,11 +923,11 @@ test('connecting a Telegram bot warns that its webhook is replaced, then shows t
     .poll(() => bodies)
     .toEqual([
       {
-        name: 'Telegram bot',
-        isDefault: true,
+        name: '',
+        isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,
-        config: { kind: 'telegram', token: '7000000001:AAtoken' },
+        config: { kind: 'telegram', token: ' 7000000001:AAtoken ' },
       },
     ])
   await expect.element(screen.getByText('@acme_news_bot')).toBeInTheDocument()
@@ -1022,7 +952,7 @@ async function openCredentials(screen: Screen) {
 
 test("saves a Telegram bot's stored token again when the token is left blank", async () => {
   const bodies: unknown[] = []
-  worker.use(...list([telegramBot]), update(bodies))
+  worker.use(...list([telegramBot]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
@@ -1032,20 +962,18 @@ test("saves a Telegram bot's stored token again when the token is left blank", a
   await expect.element(token).toHaveAccessibleDescription(/Leave blank to keep the stored one/)
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ revision: 1, config: { kind: 'telegram', token: '' } }])
+  await expect.poll(() => bodies).toEqual([telegramBot])
   await expect.element(dialog).not.toBeInTheDocument()
 })
 
-test("a provider's refusal of the credentials shows in the form, which stays open", async () => {
+test("a provider's refusal of the credentials shows on its field, and the form stays open", async () => {
   worker.use(
     ...list([telegramBot]),
-    handleSiteIntegrationsUpdate(() =>
+    handleSiteIntegrationsSaveCredentials(() =>
       problem(422, {
         title: 'Unprocessable Entity',
         detail: 'Telegram refused the bot token.',
-        errors: { token: ['Telegram refused the bot token.'] },
+        errors: { 'config.token': ['Telegram refused the bot token.'] },
       }),
     ),
   )
@@ -1054,23 +982,36 @@ test("a provider's refusal of the credentials shows in the form, which stays ope
   const dialog = await openCredentials(screen)
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
-  await expect.element(dialog.getByText('Failed to save the credentials')).toBeInTheDocument()
-  await expect.element(dialog.getByText('Telegram refused the bot token.')).toBeInTheDocument()
+  const token = dialog.getByLabelText(/^Bot token/)
+  await expect.element(token).toBeInvalid()
+  await expect.element(token).toHaveAccessibleDescription(/Telegram refused the bot token/)
+  await expect.element(dialog).toBeInTheDocument()
 })
 
 test("saves a Telegram bot's new token", async () => {
   const bodies: unknown[] = []
-  worker.use(...list([telegramBot]), update(bodies))
+  worker.use(...list([telegramBot]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
-  await dialog.getByLabelText(/^Bot token/).fill(' 7000000001:AAnew ')
+  await dialog.getByLabelText(/^Bot token/).fill('7000000001:AAnew')
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
   await expect
     .poll(() => bodies)
-    .toEqual([{ revision: 1, config: { kind: 'telegram', token: '7000000001:AAnew' } }])
+    .toEqual([{ ...telegramBot, config: { ...telegramConfig, token: '7000000001:AAnew' } }])
 })
+
+const twilioConfig: SiteTwilioConfig = {
+  kind: 'twilio',
+  credential: 'apiKey',
+  accountSid: 'AC-test-account',
+  apiKeySid: 'SK-test-key',
+  secret: '',
+  from: '+15017250604',
+  fromKind: 'number',
+  callbacksSet: true,
+}
 
 const twilioAccount: SiteIntegrationResource = {
   ...smtp,
@@ -1079,16 +1020,10 @@ const twilioAccount: SiteIntegrationResource = {
   channel: 'sms',
   provider: 'twilio',
   isDefault: true,
-  config: {
-    kind: 'twilio',
-    accountSid: 'AC-test-account',
-    apiKeySid: 'SK-test-key',
-    from: '+15017250604',
-    fromKind: 'number',
-    callbacksSet: true,
-  },
+  config: twilioConfig,
   preset: 'twilio',
-  params: { auth_token: '********' },
+  params: {},
+  secretsSet: ['auth_token'],
   hookUrl: 'https://app.test/hooks/omik_sms',
 }
 
@@ -1118,13 +1053,14 @@ test('connects a Twilio account with an API key, its Auth Token kept apart, and 
     .poll(() => bodies)
     .toEqual([
       {
-        name: 'Twilio (+15017250604)',
-        isDefault: true,
+        name: '',
+        isDefault: false,
         maxPerSecond: null,
         maxPerDay: null,
         config: {
           kind: 'twilio',
-          accountSid: 'AC-test-account',
+          credential: 'apiKey',
+          accountSid: ' AC-test-account ',
           apiKeySid: 'SK-test-key',
           secret: 'keysecret',
           from: '+15017250604',
@@ -1136,7 +1072,8 @@ test('connects a Twilio account with an API key, its Auth Token kept apart, and 
   await expect.element(screen.getByRole('cell', { name: '+15017250604' })).toBeInTheDocument()
 })
 
-test('a Twilio account sending with its Auth Token sends and signs with the one token', async () => {
+// The server signs the callbacks of an account that sends with its Auth Token with that token.
+test('a Twilio account sending with its Auth Token asks for the one token', async () => {
   const bodies: unknown[] = []
   worker.use(...list([smtp]), create(bodies))
   const screen = await render()
@@ -1155,19 +1092,20 @@ test('a Twilio account sending with its Auth Token sends and signs with the one 
       {
         config: {
           kind: 'twilio',
+          credential: 'authToken',
           accountSid: 'AC-test-account',
-          apiKeySid: null,
           secret: 'authtoken',
           from: 'Acme Shop',
         },
-        params: { auth_token: 'authtoken' },
+        params: { auth_token: '' },
       },
     ])
+  await expect.element(screen.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
 })
 
 test('saves a Twilio account again with its stored secret and Auth Token left blank', async () => {
   const bodies: unknown[] = []
-  worker.use(...list([twilioAccount]), update(bodies))
+  worker.use(...list([twilioAccount]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
@@ -1178,25 +1116,16 @@ test('saves a Twilio account again with its stored secret and Auth Token left bl
   await expect.element(dialog.getByLabelText(/^Auth Token/)).not.toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        revision: 1,
-        config: {
-          kind: 'twilio',
-          accountSid: 'AC-test-account',
-          apiKeySid: 'SK-test-key',
-          secret: '',
-          from: '+15017250604',
-        },
-      },
-    ])
+  await expect.poll(() => bodies).toEqual([twilioAccount])
 })
 
 test('a Twilio account saved again needs its Account SID', async () => {
-  const bodies: unknown[] = []
-  worker.use(...list([twilioAccount]), update(bodies))
+  worker.use(
+    ...list([twilioAccount]),
+    handleSiteIntegrationsSaveCredentials(() =>
+      problem(422, { errors: { 'config.accountSid': ['this field is required'] } }),
+    ),
+  )
   const screen = await render()
 
   const dialog = await openCredentials(screen)
@@ -1205,24 +1134,17 @@ test('a Twilio account saved again needs its Account SID', async () => {
   await dialog.getByRole('button', { name: 'Save credentials' }).click()
 
   await expect.element(accountSid).toBeInvalid()
-  await expect.element(accountSid).toHaveAccessibleDescription(/This field is required/)
-  expect(bodies).toEqual([])
+  await expect.element(accountSid).toHaveAccessibleDescription(/this field is required/)
 })
 
-test('a Twilio account that sends with its Auth Token saves a new one as both', async () => {
+// The server rotates the Auth Token the callbacks are signed with to the new one.
+test('a Twilio account that sends with its Auth Token saves a new one', async () => {
   const bodies: unknown[] = []
   const tokenOnly: SiteIntegrationResource = {
     ...twilioAccount,
-    config: {
-      kind: 'twilio',
-      accountSid: 'AC-test-account',
-      apiKeySid: null,
-      from: '+15017250604',
-      fromKind: 'number',
-      callbacksSet: true,
-    },
+    config: { ...twilioConfig, credential: 'authToken', apiKeySid: '' },
   }
-  worker.use(...list([tokenOnly]), update(bodies))
+  worker.use(...list([tokenOnly]), saveCredentials(bodies))
   const screen = await render()
 
   const dialog = await openCredentials(screen)
@@ -1234,15 +1156,8 @@ test('a Twilio account that sends with its Auth Token saves a new one as both', 
     .poll(() => bodies)
     .toEqual([
       {
-        revision: 1,
-        config: {
-          kind: 'twilio',
-          accountSid: 'AC-test-account',
-          apiKeySid: null,
-          secret: 'newtoken',
-          from: '+15017250604',
-        },
-        params: { auth_token: 'newtoken' },
+        ...tokenOnly,
+        config: { ...twilioConfig, credential: 'authToken', apiKeySid: '', secret: 'newtoken' },
       },
     ])
 })
@@ -1255,9 +1170,9 @@ test('a Twilio sender whose callbacks sphericon could not set shows the address 
     isDefault: false,
     hookUrl: 'https://app.test/hooks/omik_alpha',
     config: {
-      kind: 'twilio',
-      accountSid: 'AC-test-account',
-      apiKeySid: null,
+      ...twilioConfig,
+      credential: 'authToken',
+      apiKeySid: '',
       from: 'Acme',
       fromKind: 'alphanumeric',
       callbacksSet: false,

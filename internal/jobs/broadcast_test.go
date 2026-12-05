@@ -372,14 +372,12 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	// The Owner fixes the account at the provider and saves the Integration's settings again, no new
 	// credentials among them.
 	sender.err = nil
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
-			OneOf: siteapi.NewSmtpConfigInputIntegrationConfigInputSum(siteapi.SmtpConfigInput{
-				Kind: siteapi.SmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",
-				FromName: siteapi.NewOptNilString("CodeBasics"),
-			}),
+	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewSiteSmtpConfigInputSiteIntegrationConfigInputSum(siteapi.SiteSmtpConfigInput{
+			Kind: siteapi.SiteSmtpConfigInputKindSMTP, Host: "mailpit", Port: 587, From: "hello@codebasics.dev",
+			FromName: "CodeBasics",
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
+	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.IntegrationAcmeDefaultID})
 	require.NoError(t, err)
 
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)

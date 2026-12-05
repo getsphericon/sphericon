@@ -122,6 +122,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteIntegrationsGetOperation:                        {workspace: true},
 	siteapi.SiteIntegrationsListOperation:                       {workspace: true},
 	siteapi.SiteIntegrationsRegenerateKeyOperation:              {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteIntegrationsSaveCredentialsOperation:            {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteIntegrationsUpdateOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteInvitationsCreateOperation:                      {workspace: true, permissions: []memberships.Permission{memberships.PermMembersManage}},
 	siteapi.SiteInvitationsDeleteOperation:                      {workspace: true, permissions: []memberships.Permission{memberships.PermMembersManage}},

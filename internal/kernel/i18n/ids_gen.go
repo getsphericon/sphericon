@@ -253,6 +253,7 @@ var (
 	ErrorsIdentityTokenKeyMismatch                        = ID{key: "errors.identity_token_key_mismatch"}
 	ErrorsIntegrationConfigInvalid                        = ID{key: "errors.integration_config_invalid"}
 	ErrorsIntegrationDefaultConflict                      = ID{key: "errors.integration_default_conflict"}
+	ErrorsIntegrationFieldRequired                        = ID{key: "errors.integration_field_required"}
 	ErrorsIntegrationInvalid                              = ID{key: "errors.integration_invalid"}
 	ErrorsIntegrationKindMismatch                         = ID{key: "errors.integration_kind_mismatch"}
 	ErrorsIntegrationNotFound                             = ID{key: "errors.integration_not_found"}

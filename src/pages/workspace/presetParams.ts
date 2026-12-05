@@ -1,5 +1,4 @@
 import type { ErrorSchema, RJSFSchema, UiSchema } from '@rjsf/utils'
-import { omitBy } from 'es-toolkit'
 import * as z from 'zod'
 
 import type { PresetResource } from '../../generated/site/types.gen.ts'
@@ -23,41 +22,6 @@ function paramsOf(preset: PresetResource): { name: string; secret: boolean }[] {
   }))
 }
 
-// The names of a Preset's secrets.
-function secretsOf(preset: PresetResource): Set<string> {
-  return new Set(
-    paramsOf(preset)
-      .filter((p) => p.secret)
-      .map((p) => p.name),
-  )
-}
-
-// The secrets that have a stored value: the server names one by its mask, never its value.
-export function savedSecrets(preset: PresetResource, params: PresetParams): Set<string> {
-  return new Set(
-    paramsOf(preset)
-      .filter(
-        ({ name, secret }) => secret && typeof params[name] === 'string' && params[name] !== '',
-      )
-      .map(({ name }) => name),
-  )
-}
-
-// How a read shows a secret param, which a save may send back to keep it (integrations.tsp).
-const SECRET_MASK = '********'
-
-// unmasked is the stored params without their masked secrets: what a save sends when nothing was
-// typed, so a kept secret is left out rather than echoed.
-export function unmasked(params: PresetParams): PresetParams {
-  return omitBy(params, (value) => value === SECRET_MASK)
-}
-
-// The form's starting values: the stored params without the secrets, which are never filled in.
-export function formValues(preset: PresetResource, params: PresetParams): PresetParams {
-  const secrets = secretsOf(preset)
-  return omitBy(params, (_value, name) => secrets.has(name))
-}
-
 // The schema the form validates by: the Preset's own, except that a secret with a stored value is
 // not required, since a blank one keeps it.
 export function formSchema(preset: PresetResource, saved: Set<string>): RJSFSchema {
@@ -68,8 +32,8 @@ export function formSchema(preset: PresetResource, saved: Set<string>): RJSFSche
   }
 }
 
-// The form's look: a secret is a password field, never pre-filled; with a stored value it says a
-// blank keeps it and a new one starts a rotation.
+// The form's look: a secret is a password field, never filled in (a read leaves every secret out);
+// with a stored value it says a blank keeps it and a new one starts a rotation.
 export function formUi(
   preset: PresetResource,
   saved: Set<string>,
@@ -85,12 +49,6 @@ export function formUi(
     }
   }
   return ui
-}
-
-// The params to save: a blank secret is left out, so the stored one is kept.
-export function paramsToSave(preset: PresetResource, values: PresetParams): PresetParams {
-  const secrets = secretsOf(preset)
-  return omitBy(values, (value, name) => secrets.has(name) && (value === undefined || value === ''))
 }
 
 // The prefix of a refused param's field in a problem's `errors`.

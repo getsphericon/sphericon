@@ -116,6 +116,7 @@ const (
 	SiteIntegrationsGetOperation                        OperationName = "SiteIntegrationsGet"
 	SiteIntegrationsListOperation                       OperationName = "SiteIntegrationsList"
 	SiteIntegrationsRegenerateKeyOperation              OperationName = "SiteIntegrationsRegenerateKey"
+	SiteIntegrationsSaveCredentialsOperation            OperationName = "SiteIntegrationsSaveCredentials"
 	SiteIntegrationsUpdateOperation                     OperationName = "SiteIntegrationsUpdate"
 	SiteInvitationsCreateOperation                      OperationName = "SiteInvitationsCreate"
 	SiteInvitationsDeleteOperation                      OperationName = "SiteInvitationsDelete"

@@ -100,8 +100,9 @@ func TestExternalIntegrationsCreateValidates(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
 	ctx := t.Context()
 
-	_, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "  ", Config: smtpInput("smtp.example.com")})
-	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
+	unnamed, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "  ", Config: smtpInput("smtp.example.com")})
+	require.NoError(t, err)
+	assert.Equal(t, "smtp.example.com", unnamed.Name, "a blank name takes the host")
 
 	_, err = c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "no host", Config: smtpInput("")})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "the provider's own config check runs")

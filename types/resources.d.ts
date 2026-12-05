@@ -2646,7 +2646,7 @@ export default interface Resources {
         "empty": "No providers connected yet",
         "fields": {
           "accessKeyId": "Access key ID",
-          "accessKeyIdStored": "The stored key ends in {{last4}}. Enter it in full: the stored secret is kept only with the same key.",
+          "accessKeyIdStored": "The stored key ends in {{last4}}. Leave it blank to keep it: a new key needs its secret.",
           "accountSid": "Account SID",
           "apiKeySecret": "API key secret",
           "apiKeySid": "API key SID",
@@ -2702,6 +2702,7 @@ export default interface Resources {
         "inboxExplanation": "The Test inbox keeps every message it is given and delivers none. Read them on the Captured messages page. A workspace has one.",
         "loadError": "Failed to load providers",
         "makeDefault": "Set as default",
+        "nameHint": "Leave blank to name it after the provider",
         "nameLabel": "Name",
         "providerLabel": "Provider",
         "providerLimit": {
@@ -2718,7 +2719,6 @@ export default interface Resources {
           "edit": "Provider limit",
           "editTitle": "Provider limit: {{name}}",
           "hint": "Blank means no limit",
-          "invalid": "Enter a whole number from {{min, number}} to {{max, number}}",
           "perDay": "Max per 24 hours",
           "perDayShort": "Per 24 h",
           "perSecond": "Max per second",
@@ -2727,7 +2727,6 @@ export default interface Resources {
           "probationWarning": "The provider reports the account on probation (SES enforcement status PROBATION). Mail still goes out, but if its bounce or complaint rate stays high, the provider may stop the account." | "The provider reports these accounts on probation (SES enforcement status PROBATION). Mail still goes out, but if the bounce or complaint rate of one stays high, the provider may stop it.",
           "quotaUnavailableTitle": "{{names, list}}: the provider's send quota could not be read" | "{{names, list}}: the providers' send quotas could not be read",
           "quotaUnavailableWarning": "Without the provider quota, only the limit you set applies (or none). Grant the ses:GetAccount permission to the access key; it is retried hourly and when you save the provider. Sending is not affected.",
-          "required": "Enter what your provider account allows",
           "sandboxTitle": "{{names, list}}: the account is in the provider's sandbox" | "{{names, list}}: the accounts are in the provider's sandbox",
           "sandboxWarning": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
           "save": "Save limits",

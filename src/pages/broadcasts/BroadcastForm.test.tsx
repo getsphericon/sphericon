@@ -280,7 +280,7 @@ const TELEGRAM_INTEGRATION = {
   channel: 'telegram' as const,
   provider: 'telegram' as const,
   isDefault: false,
-  config: { kind: 'telegram' as const, botId: 7, username: 'news_bot' },
+  config: { kind: 'telegram' as const, token: '', botId: 7, username: 'news_bot' },
 }
 
 // The Telegram editor shows the text editor with its counter, and the Broadcast is saved with a
@@ -411,8 +411,10 @@ const SMS_INTEGRATION = {
   isDefault: false,
   config: {
     kind: 'twilio' as const,
+    credential: 'authToken' as const,
     accountSid: 'AC00000000000000000000000000000001',
-    apiKeySid: null,
+    apiKeySid: '',
+    secret: '',
     from: '+15017250604',
     fromKind: 'number' as const,
     callbacksSet: true,

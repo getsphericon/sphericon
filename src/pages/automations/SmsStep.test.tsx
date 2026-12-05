@@ -40,15 +40,17 @@ const INTEGRATIONS = [
   emailIntegration(testId(31), 'Acme bot', {
     channel: 'telegram',
     provider: 'telegram',
-    config: { kind: 'telegram', botId: 7001, username: 'acme_bot' },
+    config: { kind: 'telegram', token: '', botId: 7001, username: 'acme_bot' },
   }),
   emailIntegration(testId(41), 'Acme Twilio', {
     channel: 'sms',
     provider: 'twilio',
     config: {
       kind: 'twilio',
+      credential: 'authToken',
       accountSid: 'AC00000000000000000000000000000001',
-      apiKeySid: null,
+      apiKeySid: '',
+      secret: '',
       from: '+15017250604',
       fromKind: 'number',
       callbacksSet: true,

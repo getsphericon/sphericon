@@ -113,7 +113,8 @@ import (
 // goverter:extend frequencyCapMaxMessagesIn
 // goverter:extend frequencyCapPeriodMinutesIn
 // goverter:extend integrationConfigIn
-// goverter:extend integrationConfigPatch
+// goverter:extend integrationConfigSet
+// goverter:extend optNameIn
 // goverter:extend int32ToInt
 // goverter:extend timestampPtrIn
 // goverter:extend automationPathPtrIn
@@ -340,8 +341,13 @@ type Inputs interface {
 
 	CustomFieldUpdate(source *siteapi.SiteUpdateCustomFieldInput) contacts.CustomFieldUpdateInput
 
-	IntegrationCreate(source *siteapi.CreateIntegrationInput) (integrations.CreateInput, error)
+	IntegrationCreate(source *siteapi.SiteCreateIntegrationInput) (integrations.CreateInput, error)
+	// The credentials are saved apart (IntegrationCredentials): an update keeps them.
+	// goverter:ignore Config
 	IntegrationUpdate(source *siteapi.SiteUpdateIntegrationInput) (integrations.UpdateInput, error)
+	// A save of the credentials changes the config alone.
+	// goverter:ignore Revision Name Enabled IsDefault MaxPerSecond MaxPerDay Preset Params RetireSecrets
+	IntegrationCredentials(source *siteapi.SiteSaveIntegrationCredentialsInput) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
 	SegmentCreate(source *siteapi.CreateSegmentInput) (segments.CreateInput, error)
@@ -1006,46 +1012,51 @@ func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
 var errUnknownProvider = errors.New("unsupported provider")
 
 // integrationConfigIn maps the typed config union onto the module's provider-neutral input; a
-// oneOf is beyond goverter, so only the switch is written here.
-func integrationConfigIn(in siteapi.IntegrationConfigInput) (integrations.ConfigInput, error) {
+// oneOf is beyond goverter, so only the switch is written here. A Twilio account that sends with its
+// Auth Token names no API key.
+func integrationConfigIn(in siteapi.SiteIntegrationConfigInput) (integrations.ConfigInput, error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
 	switch in.OneOf.Type {
-	case siteapi.SmtpConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SmtpConfigInput
+	case siteapi.SiteSmtpConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteSmtpConfigInput
 		return integrations.ConfigInput{SMTP: &integrations.SMTPConfig{
-			Host: c.Host, Port: int(c.Port), Username: c.Username.Or(""), Password: c.Password.Or(""),
-			From: string(c.From), FromName: c.FromName.Or(""),
+			Host: c.Host, Port: int(c.Port), Username: c.Username, Password: c.Password,
+			From: string(c.From), FromName: c.FromName,
 		}}, nil
-	case siteapi.SesConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.SesConfigInput
+	case siteapi.SiteSesConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteSesConfigInput
 		return integrations.ConfigInput{SES: &integrations.SESConfig{
 			Region: c.Region, AccessKeyID: c.AccessKeyId, SecretAccessKey: c.SecretAccessKey,
-			From: string(c.From), FromName: c.FromName.Or(""), Endpoint: c.Endpoint.Or(""),
-			ConfigurationSet: string(c.ConfigurationSet.Or("")),
+			From: string(c.From), FromName: c.FromName, Endpoint: c.Endpoint,
+			ConfigurationSet: string(c.ConfigurationSet),
 		}}, nil
-	case siteapi.InboxConfigInputIntegrationConfigInputSum:
+	case siteapi.InboxConfigInputSiteIntegrationConfigInputSum:
 		return integrations.ConfigInput{Inbox: &integrations.InboxConfig{}}, nil
-	case siteapi.TelegramConfigInputIntegrationConfigInputSum:
-		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: in.OneOf.TelegramConfigInput.Token}}, nil
-	case siteapi.TwilioConfigInputIntegrationConfigInputSum:
-		c := in.OneOf.TwilioConfigInput
+	case siteapi.SiteTelegramConfigInputSiteIntegrationConfigInputSum:
+		return integrations.ConfigInput{Telegram: &integrations.TelegramConfig{Token: in.OneOf.SiteTelegramConfigInput.Token}}, nil
+	case siteapi.SiteTwilioConfigInputSiteIntegrationConfigInputSum:
+		c := in.OneOf.SiteTwilioConfigInput
+		apiKey := c.ApiKeySid
+		if c.Credential == siteapi.TwilioCredentialAuthToken {
+			apiKey = ""
+		}
 		return integrations.ConfigInput{Twilio: &integrations.TwilioConfig{
-			AccountSID: c.AccountSid, APIKeySID: c.ApiKeySid.Or(""), Secret: c.Secret, From: c.From,
+			AccountSID: c.AccountSid, APIKeySID: apiKey, Secret: c.Secret, From: c.From,
 		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
 }
 
-func integrationConfigPatch(o siteapi.OptIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) {
-	v, ok := o.Get()
-	if !ok {
-		return patch.Keep[integrations.ConfigInput](), nil
-	}
-	cfg, err := integrationConfigIn(v)
+// integrationConfigSet is the config a save of the credentials sets.
+func integrationConfigSet(in siteapi.SiteIntegrationConfigInput) (patch.Field[integrations.ConfigInput], error) { //nolint:gocritic // hugeParam: goverter hands an extend the field by value
+	cfg, err := integrationConfigIn(in)
 	if err != nil {
 		return patch.Field[integrations.ConfigInput]{}, err
 	}
 	return patch.Set(cfg), nil
 }
+
+// optNameIn is the name a create gives, blank when it leaves it to the module to name.
+func optNameIn(o siteapi.OptName) string { return string(o.Or("")) }
 
 // errUnknownChannel: content whose channel the contract does not know, which the decoder never
 // lets through.

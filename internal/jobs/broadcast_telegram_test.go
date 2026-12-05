@@ -309,13 +309,11 @@ func TestATelegramBroadcastIsHeldWhileItsBotIsRefusedAndResumesWhenTheTokenIsSav
 	shown := got
 	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderRefused), shown.HoldReason, "the Broadcast shows why it waits")
 
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Config: siteapi.NewOptIntegrationConfigInput(siteapi.IntegrationConfigInput{
-			OneOf: siteapi.NewTelegramConfigInputIntegrationConfigInputSum(siteapi.TelegramConfigInput{
-				Kind: siteapi.TelegramConfigInputKindTelegram, Token: rotated,
-			}),
+	_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{
+		OneOf: siteapi.NewSiteTelegramConfigInputSiteIntegrationConfigInputSum(siteapi.SiteTelegramConfigInput{
+			Kind: siteapi.SiteTelegramConfigInputKindTelegram, Token: rotated,
 		}),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: fixtures.LacunaID, ID: bot.Integration.ID})
+	}}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: fixtures.LacunaID, ID: bot.Integration.ID})
 	require.NoError(t, err)
 
 	require.NoError(t, deliverRecipient(ctx, env.DB, mod, ids[0]))

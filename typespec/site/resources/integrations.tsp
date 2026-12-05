@@ -5,15 +5,259 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205) */
-@takesTheRead(SiteIntegrationResource)
-model SiteUpdateIntegrationInput {
-  ...OmitProperties<UpdateIntegrationInput, "revision">;
+// The console reads an Integration's config in the shape it writes it (ADR 0206): a secret is
+// never read back, so the read gives it blank (`''`), which a write takes as keeping the stored
+// one; a text left unset reads `''`, which a write takes as none. What only a read shows (the end of
+// an SES access key, the bot Telegram named, the sender's kind) is taken back and ignored.
+
+/** How a Twilio account sends: with an API key and its secret, or with the account's Auth Token */
+enum TwilioCredential {
+  /** An API key (`SK…`) and its secret */
+  apiKey,
+
+  /** The account's Auth Token, which then also signs the callbacks */
+  authToken,
 }
 
-// --- Output config (secrets redacted; never echo passwords/keys) ---
+/** An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none */
+@maxLength(64)
+@pattern("^[A-Za-z0-9_-]*$")
+scalar SiteSesConfigurationSet extends string;
 
-// The input config (carries secrets; write-only) is common/integrations.tsp.
+/** An SMTP server's settings */
+model SiteSmtpConfig {
+  kind: "smtp";
+
+  /** The server's host name */
+  host: string;
+
+  /** The server's port */
+  port: int32;
+
+  /** The user name it signs in with; `''` for a server that takes none */
+  username: string;
+
+  /** Never read back: always `''` */
+  password: string;
+
+  /** The From address */
+  from: EmailAddress;
+
+  /** The From name; `''` while none is set */
+  fromName: string;
+}
+
+/** An SMTP server's settings as the console writes them */
+@takesTheRead(SiteSmtpConfig)
+model SiteSmtpConfigInput {
+  kind: "smtp";
+
+  /** The server's host name */
+  host: string;
+
+  /** The server's port */
+  port: int32;
+
+  /** The user name it signs in with; blank for a server that takes none */
+  username: string;
+
+  /** The password; blank keeps the stored one while the host, the port and the user name stay */
+  password: string;
+
+  /** The From address */
+  from: EmailAddress;
+
+  /** The From name; blank for none */
+  fromName: string;
+}
+
+/** An Amazon SES account's settings, or an SES-compatible service's at its own endpoint */
+model SiteSesConfig {
+  kind: "ses";
+
+  /** The region it sends from */
+  region: string;
+
+  /** Never read back: always `''`; `accessKeyIdLast4` names the stored one */
+  accessKeyId: string;
+
+  /** Never read back: always `''` */
+  secretAccessKey: string;
+
+  /** The last 4 characters of the stored access key ID, for recognition */
+  accessKeyIdLast4: string;
+
+  /** The From address */
+  from: EmailAddress;
+
+  /** The From name; `''` while none is set */
+  fromName: string;
+
+  /** An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS */
+  endpoint: string;
+
+  /** The SES configuration set every send names; `''` when sends go through the account's default pool */
+  configurationSet: SiteSesConfigurationSet;
+
+  /** True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer */
+  configurationSetMissing: boolean;
+}
+
+/** An SES account's settings as the console writes them */
+@takesTheRead(SiteSesConfig)
+model SiteSesConfigInput {
+  kind: "ses";
+
+  /** The region it sends from */
+  region: string;
+
+  /** The access key ID; blank keeps the stored one */
+  accessKeyId: string;
+
+  /** The secret access key; blank keeps the stored one while the region, the endpoint and the access key ID stay */
+  secretAccessKey: string;
+
+  /** The From address */
+  from: EmailAddress;
+
+  /** The From name; blank for none */
+  fromName: string;
+
+  /** An SES-compatible service's API endpoint, an https URL; blank for AWS */
+  endpoint: string;
+
+  /** The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused */
+  configurationSet: SiteSesConfigurationSet;
+}
+
+/** A Telegram bot of the Workspace's own */
+model SiteTelegramConfig {
+  kind: "telegram";
+
+  /** Never read back: always `''` */
+  token: string;
+
+  /** The bot's numeric Telegram id */
+  botId: int64;
+
+  /** The bot's username, as Telegram names it, without its leading at sign */
+  username: string;
+}
+
+/** A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon */
+@takesTheRead(SiteTelegramConfig)
+model SiteTelegramConfigInput {
+  kind: "telegram";
+
+  /** The bot token @BotFather gives (`123456789:AA…`). Blank keeps the stored one; a token of another bot is refused */
+  token: string;
+}
+
+/** A Workspace's own Twilio account on the `sms` channel */
+model SiteTwilioConfig {
+  kind: "twilio";
+
+  /** How it sends */
+  credential: TwilioCredential;
+
+  /** The Account SID (`AC…`) */
+  accountSid: string;
+
+  /** The API key's SID (`SK…`) it sends with; `''` when it sends with the Auth Token */
+  apiKeySid: string;
+
+  /** Never read back: always `''` */
+  secret: string;
+
+  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
+  from: string;
+
+  /** What kind of sender `from` is */
+  fromKind: SmsFromKind;
+
+  /** Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback */
+  callbacksSet: boolean;
+}
+
+/** A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook */
+@takesTheRead(SiteTwilioConfig)
+model SiteTwilioConfigInput {
+  kind: "twilio";
+
+  /** How it sends */
+  credential: TwilioCredential;
+
+  /** The Account SID (`AC…`) */
+  accountSid: string;
+
+  /** The API key's SID (`SK…`) to send with; read only with the `apiKey` credential */
+  apiKeySid: string;
+
+  /** The API key's secret, or the Auth Token with the `authToken` credential. Blank keeps the stored one while the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token` */
+  secret: string;
+
+  /** What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`) */
+  from: string;
+}
+
+/** An Integration's config as the console reads it, discriminated by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SiteIntegrationConfig {
+  smtp: SiteSmtpConfig,
+  ses: SiteSesConfig,
+  inbox: InboxConfig,
+  telegram: SiteTelegramConfig,
+  twilio: SiteTwilioConfig,
+}
+
+/** An Integration's config as the console writes it, discriminated by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SiteIntegrationConfigInput {
+  smtp: SiteSmtpConfigInput,
+  ses: SiteSesConfigInput,
+  inbox: InboxConfigInput,
+  telegram: SiteTelegramConfigInput,
+  twilio: SiteTwilioConfigInput,
+}
+
+/** Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422 */
+model SiteCreateIntegrationInput {
+  /** Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender */
+  name?: Name;
+
+  /** Whether it may be used for sending; true when omitted */
+  enabled?: boolean;
+
+  /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
+  isDefault?: boolean;
+
+  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
+  maxPerSecond?: MaxPerSecond | null;
+
+  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it */
+  maxPerDay?: MaxPerDay | null;
+
+  config: SiteIntegrationConfigInput;
+
+  /** Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes */
+  preset?: string | null;
+
+  /** The Preset's params, validated against its `paramsSchema`. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, which a Twilio account that sends with its Auth Token takes from its secret when blank or absent */
+  params?: JsonObject;
+}
+
+/** Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), and without its `config`, which the credentials are saved with (`saveCredentials`) */
+@takesTheRead(SiteIntegrationResource)
+model SiteUpdateIntegrationInput {
+  ...OmitProperties<UpdateIntegrationInput, "revision" | "config">;
+}
+
+/** Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew */
+@takesTheRead(SiteIntegrationResource)
+model SiteSaveIntegrationCredentialsInput {
+  /** The config, of the Integration's own kind */
+  config: SiteIntegrationConfigInput;
+}
 
 // --- Resource + request bodies ---
 
@@ -50,14 +294,17 @@ model SiteIntegrationResource {
   /** The Provider limit as enforced (manual and provider-reported values) and 24-hour usage */
   providerLimit: ProviderLimitStatus;
 
-  /** Provider config (secrets redacted) */
-  config: IntegrationConfig;
+  /** Provider config, its secrets blank */
+  config: SiteIntegrationConfig;
 
   /** The Preset this Integration's provider callbacks are read with; null when it receives none */
   preset: string | null;
 
-  /** The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value */
+  /** The Preset's params as saved, without its secrets (`writeOnly` in the Preset's schema), which are never read back: an update that leaves one out keeps it */
   params: JsonObject;
+
+  /** Names of the secret params that have a stored value */
+  secretsSet: string[];
 
   /** Names of the secret params that are rotating: a retiring value is still accepted beside the current one */
   secretsRetiring: string[];
@@ -101,7 +348,7 @@ namespace SiteIntegrations {
   @requiresPermissions(#[Permission.integrationsManage])
   op create(
     ...ResourceCollectionParameters<SiteIntegrationResource>,
-    @body body: CreateIntegrationInput,
+    @body body: SiteCreateIntegrationInput,
   ):
     | {
         @statusCode statusCode: 201;
@@ -126,6 +373,16 @@ namespace SiteIntegrations {
   op update(
     ...ResourceParameters<SiteIntegrationResource>,
     @body body: SiteUpdateIntegrationInput,
+  ): SiteIntegrationResource | Problem;
+
+  /** Save the integration's credentials: new ones, or the stored ones again, which the provider checks anew; a provider that refused them at a send holds the integration until it accepts them here. A config of another kind is refused; a deleted integration answers 404. Owners and admins only. */
+  @action("credentials")
+  @put
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op saveCredentials(
+    ...ResourceParameters<SiteIntegrationResource>,
+    @body body: SiteSaveIntegrationCredentialsInput,
   ): SiteIntegrationResource | Problem;
 
   /** Replace the integration's hook key: the old hook URL stops working at once; an enabled Telegram integration's webhook follows it (Telegram's refusal is a 422); a deleted integration answers 404. Owners and admins only. */

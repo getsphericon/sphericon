@@ -34,7 +34,7 @@ const INTEGRATIONS = [
   emailIntegration(testId(31), 'Acme bot', {
     channel: 'telegram',
     provider: 'telegram',
-    config: { kind: 'telegram', botId: 7001, username: 'acme_bot' },
+    config: { kind: 'telegram', token: '', botId: 7001, username: 'acme_bot' },
   }),
 ]
 

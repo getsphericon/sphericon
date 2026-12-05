@@ -22,8 +22,10 @@ type View struct {
 	Row *ent.Integration
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
-	// Params are the params as saved, each secret masked, as the opaque values of a response.
+	// Params are the params as saved without their secrets, as the opaque values of a response.
 	Params map[string]jx.Raw
+	// SecretsSet names the secrets of the params that have a stored value, which no read shows.
+	SecretsSet []string
 	// SecretsRetiring names the secrets of the params that are rotating.
 	SecretsRetiring []string
 	// HookURL is where the provider posts the Integration's callbacks.
@@ -98,6 +100,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			Row:             row,
 			Config:          cfg,
 			Params:          RawOf(params.Values),
+			SecretsSet:      params.SecretsSet,
 			SecretsRetiring: params.SecretsRetiring,
 			HookURL:         m.HookURL(row),
 			ProviderLimit:   limits[row.ID],

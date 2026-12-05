@@ -3355,8 +3355,14 @@ export type CreateContactInput = {
  * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
  */
 export type CreateIntegrationInput = {
+  /**
+   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
+   */
   name: Name;
   enabled?: boolean;
+  /**
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   */
   isDefault?: boolean;
   /**
    * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
@@ -3372,7 +3378,7 @@ export type CreateIntegrationInput = {
    */
   preset?: string | null;
   /**
-   * The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required
+   * The Preset's params, validated against its `paramsSchema`: read the schema first. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, required beside an API key; one that sends with its Auth Token has its callbacks signed with that token when it is left out
    */
   params?: JsonObject;
 };
@@ -9261,6 +9267,41 @@ export type SiteCreateContactInput = {
 };
 
 /**
+ * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
+ */
+export type SiteCreateIntegrationInput = {
+  /**
+   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
+   */
+  name?: Name;
+  /**
+   * Whether it may be used for sending; true when omitted
+   */
+  enabled?: boolean;
+  /**
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
+   */
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit, except on an SES Integration with an `endpoint`, which requires it
+   */
+  maxPerDay?: MaxPerDay | null;
+  config: SiteIntegrationConfigInput;
+  /**
+   * Name of a Preset from `presets_list` to read provider callbacks (bounces, complaints) with. A Telegram integration takes none: it always reads its bot's updates with the built-in `telegram` Preset. A Twilio integration always reads its callbacks with the built-in `twilio` Preset, which no other integration takes
+   */
+  preset?: string | null;
+  /**
+   * The Preset's params, validated against its `paramsSchema`. A Telegram integration takes none; a Twilio integration takes the `twilio` Preset's `auth_token`, which a Twilio account that sends with its Auth Token takes from its secret when blank or absent
+   */
+  params?: JsonObject;
+};
+
+/**
  * Invite an email address to the workspace
  */
 export type SiteCreateInvitationInput = {
@@ -9806,6 +9847,36 @@ export type SiteInstanceRelease = {
 };
 
 /**
+ * An Integration's config as the console reads it, discriminated by `kind`
+ */
+export type SiteIntegrationConfig = ({
+  kind: 'smtp';
+} & SiteSmtpConfig) | ({
+  kind: 'ses';
+} & SiteSesConfig) | ({
+  kind: 'inbox';
+} & InboxConfig) | ({
+  kind: 'telegram';
+} & SiteTelegramConfig) | ({
+  kind: 'twilio';
+} & SiteTwilioConfig);
+
+/**
+ * An Integration's config as the console writes it, discriminated by `kind`
+ */
+export type SiteIntegrationConfigInput = ({
+  kind: 'smtp';
+} & SiteSmtpConfigInput) | ({
+  kind: 'ses';
+} & SiteSesConfigInput) | ({
+  kind: 'inbox';
+} & InboxConfigInput) | ({
+  kind: 'telegram';
+} & SiteTelegramConfigInput) | ({
+  kind: 'twilio';
+} & SiteTwilioConfigInput);
+
+/**
  * A workspace sending-provider integration
  */
 export type SiteIntegrationResource = {
@@ -9846,17 +9917,21 @@ export type SiteIntegrationResource = {
    */
   providerLimit: ProviderLimitStatus;
   /**
-   * Provider config (secrets redacted)
+   * Provider config, its secrets blank
    */
-  config: IntegrationConfig;
+  config: SiteIntegrationConfig;
   /**
    * The Preset this Integration's provider callbacks are read with; null when it receives none
    */
   preset: string | null;
   /**
-   * The Preset's params as saved. A secret param (`writeOnly` in the Preset's schema) is shown as `********`, never its value
+   * The Preset's params as saved, without its secrets (`writeOnly` in the Preset's schema), which are never read back: an update that leaves one out keeps it
    */
   params: JsonObject;
+  /**
+   * Names of the secret params that have a stored value
+   */
+  secretsSet: Array<string>;
   /**
    * Names of the secret params that are rotating: a retiring value is still accepted beside the current one
    */
@@ -11548,6 +11623,88 @@ export type SiteSaveBrandKitInput = {
 };
 
 /**
+ * Save an Integration's credentials from the console: new ones, or the stored ones again (a blank secret), which the provider checks anew
+ */
+export type SiteSaveIntegrationCredentialsInput = {
+  /**
+   * The config, of the Integration's own kind
+   */
+  config: SiteIntegrationConfigInput;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `name` as read: taken and ignored
+   */
+  name?: unknown;
+  /**
+   * The resource's `channel` as read: taken and ignored
+   */
+  channel?: unknown;
+  /**
+   * The resource's `provider` as read: taken and ignored
+   */
+  provider?: unknown;
+  /**
+   * The resource's `enabled` as read: taken and ignored
+   */
+  enabled?: unknown;
+  /**
+   * The resource's `isDefault` as read: taken and ignored
+   */
+  isDefault?: unknown;
+  /**
+   * The resource's `maxPerSecond` as read: taken and ignored
+   */
+  maxPerSecond?: unknown;
+  /**
+   * The resource's `maxPerDay` as read: taken and ignored
+   */
+  maxPerDay?: unknown;
+  /**
+   * The resource's `providerLimit` as read: taken and ignored
+   */
+  providerLimit?: unknown;
+  /**
+   * The resource's `preset` as read: taken and ignored
+   */
+  preset?: unknown;
+  /**
+   * The resource's `params` as read: taken and ignored
+   */
+  params?: unknown;
+  /**
+   * The resource's `secretsSet` as read: taken and ignored
+   */
+  secretsSet?: unknown;
+  /**
+   * The resource's `secretsRetiring` as read: taken and ignored
+   */
+  secretsRetiring?: unknown;
+  /**
+   * The resource's `hookUrl` as read: taken and ignored
+   */
+  hookUrl?: unknown;
+  /**
+   * The resource's `discardedAt` as read: taken and ignored
+   */
+  discardedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+};
+
+/**
  * Request body for scheduling a broadcast from the console: the time as the Workspace's clock reads it (ADR 0206)
  */
 export type SiteScheduleBroadcastInput = {
@@ -11773,6 +11930,97 @@ export type SiteSendingWindow = {
    */
   days: SendingWindowWeek;
 };
+
+/**
+ * An Amazon SES account's settings, or an SES-compatible service's at its own endpoint
+ */
+export type SiteSesConfig = {
+  kind: 'ses';
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * Never read back: always `''`; `accessKeyIdLast4` names the stored one
+   */
+  accessKeyId: string;
+  /**
+   * Never read back: always `''`
+   */
+  secretAccessKey: string;
+  /**
+   * The last 4 characters of the stored access key ID, for recognition
+   */
+  accessKeyIdLast4: string;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; `''` while none is set
+   */
+  fromName: string;
+  /**
+   * An SES-compatible service's API endpoint (e.g. Yandex Cloud Postbox); `''` for AWS
+   */
+  endpoint: string;
+  /**
+   * The SES configuration set every send names; `''` when sends go through the account's default pool
+   */
+  configurationSet: SiteSesConfigurationSet;
+  /**
+   * True when SES said, at the last save, that it has no configuration set of that name: SES refuses every message that names it, and a refused message is not sent again, until the set exists. False when no set is named or SES did not answer
+   */
+  configurationSetMissing: boolean;
+};
+
+/**
+ * An SES account's settings as the console writes them
+ */
+export type SiteSesConfigInput = {
+  kind: 'ses';
+  /**
+   * The region it sends from
+   */
+  region: string;
+  /**
+   * The access key ID; blank keeps the stored one
+   */
+  accessKeyId: string;
+  /**
+   * The secret access key; blank keeps the stored one while the region, the endpoint and the access key ID stay
+   */
+  secretAccessKey: string;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; blank for none
+   */
+  fromName: string;
+  /**
+   * An SES-compatible service's API endpoint, an https URL; blank for AWS
+   */
+  endpoint: string;
+  /**
+   * The SES configuration set every send names, to route it to a dedicated IP pool; blank sends through the account's default pool. Saving asks SES whether the set exists, best effort: an unknown set saves with `configurationSetMissing` and is never refused
+   */
+  configurationSet: SiteSesConfigurationSet;
+  /**
+   * The resource's `accessKeyIdLast4` as read: taken and ignored
+   */
+  accessKeyIdLast4?: unknown;
+  /**
+   * The resource's `configurationSetMissing` as read: taken and ignored
+   */
+  configurationSetMissing?: unknown;
+};
+
+/**
+ * An SES configuration set's name as the console writes it: letters, digits, hyphens and underscores; blank names none
+ */
+export type SiteSesConfigurationSet = string;
 
 /**
  * Turn confirmed opt-in on or off (ADR 0013)
@@ -12433,6 +12681,68 @@ export type SiteSmsLengthLimit = {
 };
 
 /**
+ * An SMTP server's settings
+ */
+export type SiteSmtpConfig = {
+  kind: 'smtp';
+  /**
+   * The server's host name
+   */
+  host: string;
+  /**
+   * The server's port
+   */
+  port: number;
+  /**
+   * The user name it signs in with; `''` for a server that takes none
+   */
+  username: string;
+  /**
+   * Never read back: always `''`
+   */
+  password: string;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; `''` while none is set
+   */
+  fromName: string;
+};
+
+/**
+ * An SMTP server's settings as the console writes them
+ */
+export type SiteSmtpConfigInput = {
+  kind: 'smtp';
+  /**
+   * The server's host name
+   */
+  host: string;
+  /**
+   * The server's port
+   */
+  port: number;
+  /**
+   * The user name it signs in with; blank for a server that takes none
+   */
+  username: string;
+  /**
+   * The password; blank keeps the stored one while the host, the port and the user name stay
+   */
+  password: string;
+  /**
+   * The From address
+   */
+  from: EmailAddress;
+  /**
+   * The From name; blank for none
+   */
+  fromName: string;
+};
+
+/**
  * A suppressed destination: the send path skips it on every surface
  */
 export type SiteSuppressionResource = {
@@ -12546,6 +12856,44 @@ export type SiteTelegramBroadcastContentInput = {
    * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
    */
   unsubscribeButton: string;
+};
+
+/**
+ * A Telegram bot of the Workspace's own
+ */
+export type SiteTelegramConfig = {
+  kind: 'telegram';
+  /**
+   * Never read back: always `''`
+   */
+  token: string;
+  /**
+   * The bot's numeric Telegram id
+   */
+  botId: number;
+  /**
+   * The bot's username, as Telegram names it, without its leading at sign
+   */
+  username: string;
+};
+
+/**
+ * A Telegram bot as the console writes it. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon
+ */
+export type SiteTelegramConfigInput = {
+  kind: 'telegram';
+  /**
+   * The bot token
+   */
+  token: string;
+  /**
+   * The resource's `botId` as read: taken and ignored
+   */
+  botId?: unknown;
+  /**
+   * The resource's `username` as read: taken and ignored
+   */
+  username?: unknown;
 };
 
 /**
@@ -12664,6 +13012,76 @@ export const SiteTransactionalEmailStatus = {
  * Outcome of a transactional send
  */
 export type SiteTransactionalEmailStatus = typeof SiteTransactionalEmailStatus[keyof typeof SiteTransactionalEmailStatus];
+
+/**
+ * A Workspace's own Twilio account on the `sms` channel
+ */
+export type SiteTwilioConfig = {
+  kind: 'twilio';
+  /**
+   * How it sends
+   */
+  credential: TwilioCredential;
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The API key's SID (`SK…`) it sends with; `''` when it sends with the Auth Token
+   */
+  apiKeySid: string;
+  /**
+   * Never read back: always `''`
+   */
+  secret: string;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+  /**
+   * What kind of sender `from` is
+   */
+  fromKind: SmsFromKind;
+  /**
+   * Whether connecting pointed the sender's callbacks at the hook. False for an alphanumeric sender ID, which receives nothing, and when the credentials may not change the sender: then paste `hookUrl` into Twilio as the sender's inbound and status callback
+   */
+  callbacksSet: boolean;
+};
+
+/**
+ * A Twilio account as the console writes it. Saving it reads the sender with the credentials (a wrong or revoked key is a 422) and points the sender's inbound messages, and a Messaging Service's delivery reports, at the integration's hook
+ */
+export type SiteTwilioConfigInput = {
+  kind: 'twilio';
+  /**
+   * How it sends
+   */
+  credential: TwilioCredential;
+  /**
+   * The Account SID (`AC…`)
+   */
+  accountSid: string;
+  /**
+   * The API key's SID (`SK…`) to send with; read only with the `apiKey` credential
+   */
+  apiKeySid: string;
+  /**
+   * The API key's secret, or the Auth Token with the `authToken` credential. Blank keeps the stored one while the Account SID and the API key stay. An Auth Token typed here also signs the callbacks: it becomes the `twilio` Preset's `auth_token`
+   */
+  secret: string;
+  /**
+   * What messages go out from: a phone number of the account in E.164 (`+15017250604`), an alphanumeric sender ID of up to 11 characters, or a Messaging Service SID (`MG…`)
+   */
+  from: string;
+  /**
+   * The resource's `fromKind` as read: taken and ignored
+   */
+  fromKind?: unknown;
+  /**
+   * The resource's `callbacksSet` as read: taken and ignored
+   */
+  callbacksSet?: unknown;
+};
 
 /**
  * Restore the login address using the recovery link mailed to the former address.
@@ -13003,7 +13421,7 @@ export type SiteUpdateCustomFieldInput = {
 };
 
 /**
- * Request body for updating a integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
+ * Request body for updating an integration from the console: the /api body without its `revision`, which a console write never names (ADR 0205), and without its `config`, which the credentials are saved with (`saveCredentials`)
  */
 export type SiteUpdateIntegrationInput = {
   name?: Name;
@@ -13017,7 +13435,6 @@ export type SiteUpdateIntegrationInput = {
    * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep. An SES Integration with an `endpoint` cannot be left without it
    */
   maxPerDay?: MaxPerDay | null;
-  config?: IntegrationConfigInput;
   /**
    * Name of a Preset from `presets_list`; null removes it. Changing it requires `params` in full: no secret carries over. A Telegram or Twilio integration's Preset is fixed, and no other integration takes the `telegram` or the `twilio` Preset
    */
@@ -13046,6 +13463,14 @@ export type SiteUpdateIntegrationInput = {
    * The resource's `providerLimit` as read: taken and ignored
    */
   providerLimit?: unknown;
+  /**
+   * The resource's `config` as read: taken and ignored
+   */
+  config?: unknown;
+  /**
+   * The resource's `secretsSet` as read: taken and ignored
+   */
+  secretsSet?: unknown;
   /**
    * The resource's `secretsRetiring` as read: taken and ignored
    */
@@ -15124,6 +15549,16 @@ export type TwilioConfigInput = {
    */
   from: string;
 };
+
+/**
+ * How a Twilio account sends: with an API key and its secret, or with the account's Auth Token
+ */
+export const TwilioCredential = { API_KEY: 'apiKey', AUTH_TOKEN: 'authToken' } as const;
+
+/**
+ * How a Twilio account sends: with an API key and its secret, or with the account's Auth Token
+ */
+export type TwilioCredential = typeof TwilioCredential[keyof typeof TwilioCredential];
 
 /**
  * Request body for updating an automation. The name changes at once; the trigger, exit and
@@ -22519,7 +22954,7 @@ export type SiteIntegrationsListResponses = {
 export type SiteIntegrationsListResponse = SiteIntegrationsListResponses[keyof SiteIntegrationsListResponses];
 
 export type SiteIntegrationsCreateData = {
-  body: CreateIntegrationInput;
+  body: SiteCreateIntegrationInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -22673,6 +23108,46 @@ export type SiteIntegrationsUpdateResponses = {
 };
 
 export type SiteIntegrationsUpdateResponse = SiteIntegrationsUpdateResponses[keyof SiteIntegrationsUpdateResponses];
+
+export type SiteIntegrationsSaveCredentialsData = {
+  body: SiteSaveIntegrationCredentialsInput;
+  path: {
+    /**
+     * The Workspace id: its short opaque public address and the route key for nested
+     * workspace resources (ADR 0043)
+     */
+    workspaceId: EntityId;
+    /**
+     * Unique identifier
+     */
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/integrations/{id}/credentials';
+};
+
+export type SiteIntegrationsSaveCredentialsErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteIntegrationsSaveCredentialsError = SiteIntegrationsSaveCredentialsErrors[keyof SiteIntegrationsSaveCredentialsErrors];
+
+export type SiteIntegrationsSaveCredentialsResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteIntegrationResource;
+};
+
+export type SiteIntegrationsSaveCredentialsResponse = SiteIntegrationsSaveCredentialsResponses[keyof SiteIntegrationsSaveCredentialsResponses];
 
 export type SiteIntegrationsRegenerateKeyData = {
   body?: never;

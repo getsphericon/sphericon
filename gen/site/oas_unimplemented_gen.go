@@ -1124,7 +1124,7 @@ func (UnimplementedHandler) SiteInstanceGetRelease(ctx context.Context) (r *Site
 // Create an integration. Owners and admins only.
 //
 // POST /workspaces/{workspaceId}/integrations
-func (UnimplementedHandler) SiteIntegrationsCreate(ctx context.Context, req *CreateIntegrationInput, params SiteIntegrationsCreateParams) (r *SiteIntegrationResource, _ error) {
+func (UnimplementedHandler) SiteIntegrationsCreate(ctx context.Context, req *SiteCreateIntegrationInput, params SiteIntegrationsCreateParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1166,6 +1166,17 @@ func (UnimplementedHandler) SiteIntegrationsList(ctx context.Context, params Sit
 //
 // POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
 func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (r *SiteIntegrationResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
+//
+// Save the integration's credentials: new ones, or the stored ones again, which the provider checks
+// anew; a provider that refused them at a send holds the integration until it accepts them here. A
+// config of another kind is refused; a deleted integration answers 404. Owners and admins only.
+//
+// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+func (UnimplementedHandler) SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

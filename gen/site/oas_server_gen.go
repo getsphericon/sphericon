@@ -804,7 +804,7 @@ type Handler interface {
 	// Create an integration. Owners and admins only.
 	//
 	// POST /workspaces/{workspaceId}/integrations
-	SiteIntegrationsCreate(ctx context.Context, req *CreateIntegrationInput, params SiteIntegrationsCreateParams) (*SiteIntegrationResource, error)
+	SiteIntegrationsCreate(ctx context.Context, req *SiteCreateIntegrationInput, params SiteIntegrationsCreateParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsDelete implements SiteIntegrations_delete operation.
 	//
 	// Delete an integration for good: it leaves the list, gives up the default and is never restored; what
@@ -834,6 +834,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/integrations/{id}/regenerate-key
 	SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error)
+	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
+	//
+	// Save the integration's credentials: new ones, or the stored ones again, which the provider checks
+	// anew; a provider that refused them at a send holds the integration until it accepts them here. A
+	// config of another kind is refused; a deleted integration answers 404. Owners and admins only.
+	//
+	// PUT /workspaces/{workspaceId}/integrations/{id}/credentials
+	SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsUpdate implements SiteIntegrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404. Owners and admins only.

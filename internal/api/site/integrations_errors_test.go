@@ -43,13 +43,10 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("create validates", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{Name: "x", Config: smtpInput("h", "p")},
+		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("x"), Config: smtpInput("h", "p")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceId: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{Name: "   ", Config: smtpInput("h", "p")},
-			siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
-		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.CreateIntegrationInput{Name: "bad", Config: smtpInput("", "p")},
+		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("bad"), Config: smtpInput("", "p")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "an SMTP config without a host is rejected")
 		storedIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
@@ -73,8 +70,8 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName(" ")},
 			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Config: siteapi.NewOptIntegrationConfigInput(smtpInput("", "p"))},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: acme, ID: id})
+		_, err = c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{Config: smtpInput("", "p")},
+			siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: acme, ID: id})
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, "an invalid config is rejected")
 
 		stored, err := env.DB.Integration.Get(ctx, int64(id))
