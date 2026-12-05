@@ -1,5 +1,66 @@
 # Changelog
 
+## [0.10.0](https://github.com/getsphericon/sphericon/compare/v0.9.0...v0.10.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** on /api, an Event Trigger's `cooldown` (seconds) is `cooldownHours` (whole hours), and `enrollmentKey`, a send Step's `integrationId`, an email Step's `doc` and a Telegram Step's `unsubscribeButton` and `imageUrl` are always present: `''` or `null` for none. An HTTP Step reads `url` and `secret` blank and each header with a blank `value`. Upgrade: an /api client sends and reads an Event Trigger's cooldown as `cooldownHours`, and reads `''` or `null` where a field used to be absent.
+* **site:** on /api, a Channel's first Integration becomes its default whatever `isDefault` says (a Test inbox only when asked), and a create with a blank `name` is no longer refused: the Integration is named after where it sends from (its host, region or endpoint, bot or sender). Upgrade: an /api client that creates a Channel's first Integration with `isDefault: false` makes another Integration the default afterwards if it needs one; a client that relied on the refusal of a blank name checks the name before it sends.
+* **broadcasts:** sending or scheduling a Broadcast past draft and scheduled, and unscheduling one that is not scheduled, answer 409 instead of 422. Upgrade: nothing to do on the Instance; an API client that matched 422 for these refusals matches 409.
+* **lifecycle:** resetting the Second factor of a member who has none and no Passkey answers 409 instead of 422. Upgrade: nothing to do on the Instance; an API client that matched 422 for this refusal matches 409.
+* **lifecycle:** Publish of a Rule or an Automation with neither draft nor live version, and Revert of one with no draft above a live version, answer 409 instead of 422. Upgrade: nothing to do on the Instance; an API client that matched 422 for these two refusals matches 409.
+* **api:** an /api client reads the bracketed paths in a problem's `errors` (`entries[1].name`, was `entries.1.name`).
+* **automations:** Step and path ids are uuid columns, and a request with a Step id that is not a UUID is a 400 from the decoder instead of a 422 naming the Step.
+* **broadcasts:** a null segmentId no longer means all contacts. On create segmentId is optional and, left out, leaves the draft with no audience; Send and Schedule refuse it with 422 until an update or a change of its segment names one. The change of a segment requires an id, and the outside-window count requires a condition. Upgrade: to send to everyone, create a segment with no conditions and name it on the broadcast. A draft that went to all contacts asks for its segment again; a scheduled one fails at its plan, so unschedule it and name its segment first.
+
+### Features
+
+* a new legal document version asks nothing of existing users ([#2077](https://github.com/getsphericon/sphericon/issues/2077)) ([7e0b54c](https://github.com/getsphericon/sphericon/commit/7e0b54cde9c7891d2f0103e2b784505f690b5214))
+* **api:** bracket an index in a problem's field paths ([#2108](https://github.com/getsphericon/sphericon/issues/2108)) ([bedb592](https://github.com/getsphericon/sphericon/commit/bedb5924b841a6d46682675a37ff724cf9b3ad91))
+* **api:** say on the Workspace whether the Two-factor requirement withholds it ([#2076](https://github.com/getsphericon/sphericon/issues/2076)) ([394cdcd](https://github.com/getsphericon/sphericon/commit/394cdcd0d1e25b0fcb3328fb348826181c2cd1a0))
+* **api:** take an Automation's steps and Trigger as the console holds them ([#2152](https://github.com/getsphericon/sphericon/issues/2152)) ([26f1c7b](https://github.com/getsphericon/sphericon/commit/26f1c7b676661168c846bb5d1f1f16416160510a))
+* **broadcasts:** choose a broadcast's segment in its editor ([#2067](https://github.com/getsphericon/sphericon/issues/2067)) ([90c3d2b](https://github.com/getsphericon/sphericon/commit/90c3d2b5a041dd55a6a2709463682c96a8f65c80))
+* **broadcasts:** create from a modal and edit as a checklist ([#2065](https://github.com/getsphericon/sphericon/issues/2065)) ([186fe8c](https://github.com/getsphericon/sphericon/commit/186fe8c5b5c2be52019c2231e626b311b56a0678))
+* **broadcasts:** edit the /site Broadcast as it is ([#2096](https://github.com/getsphericon/sphericon/issues/2096)) ([127f826](https://github.com/getsphericon/sphericon/commit/127f82688b390ba38d096cc102a2ab30eb9e3b66))
+* **contacts:** edit the /site Contact as it is ([#2098](https://github.com/getsphericon/sphericon/issues/2098)) ([191fbee](https://github.com/getsphericon/sphericon/commit/191fbee5360ab4bfc17fd0523b8dc2393687b875))
+* **editor:** show the Inspector beside the message editor ([#2068](https://github.com/getsphericon/sphericon/issues/2068)) ([b6709e9](https://github.com/getsphericon/sphericon/commit/b6709e9840decc115b9b9ba30c89177d18271a14))
+* revenue per recipient on Broadcast and Automation reports ([#2008](https://github.com/getsphericon/sphericon/issues/2008)) ([c3284e5](https://github.com/getsphericon/sphericon/commit/c3284e567ee69f79b53ad726ab55fae896b46e67))
+* **server:** measure every request at the edge with otelhttp ([#2101](https://github.com/getsphericon/sphericon/issues/2101)) ([8762c1e](https://github.com/getsphericon/sphericon/commit/8762c1ec990d04b366298f64aeb5094f5a2b9d3b))
+* **site:** an update takes the resource as read and ignores its revision ([#2117](https://github.com/getsphericon/sphericon/issues/2117)) ([be1366b](https://github.com/getsphericon/sphericon/commit/be1366b2dda5a707c9ebb5d54452641c1b8c91af))
+* **site:** let a console write name no revision ([#2111](https://github.com/getsphericon/sphericon/issues/2111)) ([d9ebd02](https://github.com/getsphericon/sphericon/commit/d9ebd02d0d61695a842628f45edfe9d38d5144a6))
+* **site:** move the contact import mapping to TanStack Form and take it as the form holds it ([#2149](https://github.com/getsphericon/sphericon/issues/2149)) ([946b733](https://github.com/getsphericon/sphericon/commit/946b73389de5f4d55dea8a74e5db8c836862e2d1))
+* **site:** move the Integrations forms to TanStack Form and take an Integration as read ([#2150](https://github.com/getsphericon/sphericon/issues/2150)) ([10622b7](https://github.com/getsphericon/sphericon/commit/10622b7515f2db41c0346e259270706439a09c00))
+* **site:** move the Sending rules form to TanStack Form and read Sending windows by the day of the week ([#2147](https://github.com/getsphericon/sphericon/issues/2147)) ([49026dc](https://github.com/getsphericon/sphericon/commit/49026dca50b8770b20e76d163f04715769bddbaa))
+* **site:** move the Template and Brand kit forms to TanStack Form and take their values as they are ([#2137](https://github.com/getsphericon/sphericon/issues/2137)) ([7c3a555](https://github.com/getsphericon/sphericon/commit/7c3a5559d826953114a140a8670c9bc636d8fc86))
+* **site:** move the Workspace settings forms to TanStack Form and take their values as they are ([#2145](https://github.com/getsphericon/sphericon/issues/2145)) ([2b5c242](https://github.com/getsphericon/sphericon/commit/2b5c242c37d45fededf1ba087642996f2eb395b0))
+* **web:** move the Broadcast pages to TanStack Form and schedule on the Workspace's clock ([#2141](https://github.com/getsphericon/sphericon/issues/2141)) ([080e176](https://github.com/getsphericon/sphericon/commit/080e17689b76553d5809e8065f98900cfda4acbc))
+
+
+### Bug Fixes
+
+* **console:** publish a rule or an automation at the revision its review was read on ([#2163](https://github.com/getsphericon/sphericon/issues/2163)) ([9a51a72](https://github.com/getsphericon/sphericon/commit/9a51a72acafe0d9cd062dd8a3a08724ea7c0411e))
+* **csvfile:** read back a guarded cell that began with CRLF ([#2070](https://github.com/getsphericon/sphericon/issues/2070)) ([6aa9870](https://github.com/getsphericon/sphericon/commit/6aa98703930589bbdbbd3470d15ea256d7ab3883))
+* **dev:** let a linked worktree's dev server see its own edits ([#2071](https://github.com/getsphericon/sphericon/issues/2071)) ([666b1f9](https://github.com/getsphericon/sphericon/commit/666b1f97fccb563ea4cfc4c8924dc32aee5c7095))
+* **forms:** show a refusal under every field the form renders ([#2166](https://github.com/getsphericon/sphericon/issues/2166)) ([2c1db1e](https://github.com/getsphericon/sphericon/commit/2c1db1e216121e8f0dce3a0a898bd37d0c42eb5a))
+* keep no hidden empty state under a table's rows, and tighten the frontend tests ([#2115](https://github.com/getsphericon/sphericon/issues/2115)) ([04c0445](https://github.com/getsphericon/sphericon/commit/04c0445eee796baec5f6fb7d79f6d903b40fe89b))
+* **mcpserver:** refuse a result that is not its JSON and read the Bearer scheme in any case ([#2103](https://github.com/getsphericon/sphericon/issues/2103)) ([0082e43](https://github.com/getsphericon/sphericon/commit/0082e43fa1916de3b2a08264a3734662de903e55))
+* **ui:** name the figure cards and the tracking hosts, and find canvas nodes by what they say ([#2131](https://github.com/getsphericon/sphericon/issues/2131)) ([e37770b](https://github.com/getsphericon/sphericon/commit/e37770b33a6718c65c822ecc5d883c641d3798a1))
+* **ui:** name the repeated controls of the builders, the canvas and the import ([#2121](https://github.com/getsphericon/sphericon/issues/2121)) ([410e63b](https://github.com/getsphericon/sphericon/commit/410e63b89b4649e84cd7bb4857df4e02e3834211))
+
+
+### Performance Improvements
+
+* **mcpserver:** build the MCP server at its first request ([#2081](https://github.com/getsphericon/sphericon/issues/2081)) ([d18f258](https://github.com/getsphericon/sphericon/commit/d18f2583832365cf117baa5f53b1ad0726acbc6e))
+
+
+### Code Refactoring
+
+* **automations:** a Step id is a UUID, from the contract to the column ([#2100](https://github.com/getsphericon/sphericon/issues/2100)) ([0ff7c80](https://github.com/getsphericon/sphericon/commit/0ff7c80e7ac70f58f4b324b57cd7cd7f54c78970))
+* **broadcasts:** let the Broadcast table name its refusals ([#2153](https://github.com/getsphericon/sphericon/issues/2153)) ([805e5f9](https://github.com/getsphericon/sphericon/commit/805e5f9253501d72f3bf31da5e6de91b8086c98f))
+* **lifecycle:** let a machine's table name its refusals ([#2136](https://github.com/getsphericon/sphericon/issues/2136)) ([fa59482](https://github.com/getsphericon/sphericon/commit/fa594825df840db5380c76fb63b6a5e724950386))
+* **lifecycle:** let contact imports and second factors name their refusals ([#2146](https://github.com/getsphericon/sphericon/issues/2146)) ([a1da768](https://github.com/getsphericon/sphericon/commit/a1da76809aad15fdedea4467a3d15d65818de12b))
+
 ## [0.9.0](https://github.com/getsphericon/sphericon/compare/v0.8.0...v0.9.0) (2026-12-02)
 
 
