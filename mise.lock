@@ -1100,51 +1100,51 @@ url = "https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanne
 url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/726165294"
 
 [[tools."github:mokevnin/easement"]]
-version = "0.11.2"
+version = "0.11.3"
 backend = "github:mokevnin/easement"
-specifiers = ["0.11.2"]
+specifiers = ["0.11.3"]
 
 [tools."github:mokevnin/easement"."platforms.linux-arm64"]
-checksum = "sha256:ab1896bd4b23ad87f7f37510faf1ad4b8ae55a5bd5b696043a7209a350628039"
+checksum = "sha256:e00853353bd8ec005f386bd2ce7cd2707e27b43450e49bc137f0fad14f2d39e8"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-aarch64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420608"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772329"
 
 [tools."github:mokevnin/easement"."platforms.linux-arm64-musl"]
-checksum = "sha256:ab1896bd4b23ad87f7f37510faf1ad4b8ae55a5bd5b696043a7209a350628039"
+checksum = "sha256:e00853353bd8ec005f386bd2ce7cd2707e27b43450e49bc137f0fad14f2d39e8"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-aarch64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420608"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-aarch64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772329"
 
 [tools."github:mokevnin/easement"."platforms.linux-x64"]
-checksum = "sha256:0f1796c048b4ea57418c72321fb38a83c7d7734b918dca76a4a700c410387a4a"
+checksum = "sha256:a72d487641c00ac18be122a6a224f2b4420d833daacf62512f18220b317a5b36"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420682"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772376"
 
 [tools."github:mokevnin/easement"."platforms.linux-x64-musl"]
-checksum = "sha256:0f1796c048b4ea57418c72321fb38a83c7d7734b918dca76a4a700c410387a4a"
+checksum = "sha256:a72d487641c00ac18be122a6a224f2b4420d833daacf62512f18220b317a5b36"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420682"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772376"
 
 [tools."github:mokevnin/easement"."platforms.macos-arm64"]
-checksum = "sha256:851aea66fc23fc0fd59765dec740d7eb11f1880c0ade32ec188e7cf39644bd45"
+checksum = "sha256:a0b864d3b89ccc0fd7d1d7c091179bf65216c8aae8777b3d92888bf1c16a440a"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-aarch64-apple-darwin.tar.xz"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420595"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772296"
 
 [tools."github:mokevnin/easement"."platforms.macos-x64"]
-checksum = "sha256:c06b311f22d2c148749ff6c97612291d3cfced2dda36007cfad581924c1e28e8"
+checksum = "sha256:35331b48809ea63739704217813e38ba544ace0107257d65f800bbc53b763633"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-x86_64-apple-darwin.tar.xz"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420636"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-x86_64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772351"
 
 [tools."github:mokevnin/easement"."platforms.windows-x64"]
-checksum = "sha256:468cedcbb7c693f6b384a9d149d708b042f817d589317344a48dae37f548f4e5"
+checksum = "sha256:bb3eec7b9e966df4dcd9d7be0132d72ead46ed0af1a5c2a7dab5ff961b87f999"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/easement/releases/download/v0.11.2/easement-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/797420665"
+url = "https://github.com/mokevnin/easement/releases/download/v0.11.3/easement-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/mokevnin/easement/releases/assets/829772361"
 
 [[tools."github:mokevnin/heavy"]]
 version = "0.1.2"
