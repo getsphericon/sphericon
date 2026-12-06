@@ -577,6 +577,7 @@ test('Revert drops the draft', async () => {
 
   const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([testId(1)])
   await expect.element(screen.getByText('Unpublished changes reverted')).toBeInTheDocument()

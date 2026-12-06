@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { DraftControls } from './DraftControls.tsx'
@@ -22,4 +23,32 @@ test('a draft above a live version shows the pending badge, Revert and Publish',
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
+test('Revert asks first and drops the draft only once the confirmation is accepted', async () => {
+  const reverted: unknown[] = []
+  const screen = await renderWithProviders(
+    <DraftControls
+      workspaceId="101"
+      resource={{ id: testId(1), status: 'active', live: {}, draft: {} }}
+      publishMutation={NOOP}
+      revertMutation={{
+        mutationFn: async (variables) => {
+          reverted.push(variables)
+          return Promise.resolve()
+        },
+      }}
+      messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
+      beforePublish={(publish) => publish(1)}
+      reviewing={false}
+    />,
+  )
+
+  await screen.getByRole('button', { name: 'Revert' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
+  expect(reverted).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
+
+  await expect.poll(() => reverted).toEqual([{ path: { workspaceId: '101', id: testId(1) } }])
 })

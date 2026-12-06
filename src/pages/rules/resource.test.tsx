@@ -405,6 +405,7 @@ test('after a revert the editor shows the live version', async () => {
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('drafted')
   await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('@x')
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([testId(7)])
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('live')

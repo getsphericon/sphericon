@@ -4,6 +4,9 @@ status: accepted
 
 # A live Automation or Rule changes only by Publish, and a scheduled Broadcast holds a copy of its Condition
 
+> **Amended by [[0212-deactivating-an-automation-ends-its-enrollments]]:**
+> Deactivate takes no choice and always ends the Enrollments in flight.
+
 > **Amended by [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]]:**
 > Deactivate takes a required `finish` or `end`; `end` moves every active Enrollment to `exited`.
 

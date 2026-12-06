@@ -496,6 +496,8 @@
       "recurrenceLabel": "Repeats"
     },
     "deactivate": "Deactivate",
+    "deactivateDescription": "New contacts stop enrolling until it is published again",
+    "deactivateTitle": "Deactivate this automation?",
     "delivered": "Delivered",
     "editMessage": "Edit message",
     "emailBodyLabel": "Email body",
@@ -1022,7 +1024,9 @@
     "deleteAllTitle": "Delete all captured messages?",
     "deleted": "Captured message deleted",
     "deletedAll": "Captured messages deleted",
+    "deleteDescription": "The message is removed from the Test inbox. This cannot be undone.",
     "deleteError": "Failed to delete captured messages",
+    "deleteTitle": "Delete this captured message?",
     "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
     "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
     "fromUnverified": "From not verified",
@@ -1794,7 +1798,8 @@
     "pending": "Unpublished changes",
     "publish": "Publish",
     "revert": "Revert",
-    "revertUnsavedTitle": "Revert without saving?"
+    "revertDescription": "The unpublished changes are discarded for good. The live version stays as it is.",
+    "revertTitle": "Revert to the live version?"
   },
   "eventActions": {
     "auditEntry": "Audit log entry",
@@ -2368,6 +2373,8 @@
     "conditionLabel": "Only for contacts who match",
     "createTitle": "New rule",
     "deactivate": "Deactivate",
+    "deactivateDescription": "The rule stops firing until it is published again. What it has already done to contacts stays.",
+    "deactivateTitle": "Deactivate this rule?",
     "dryRunEventLabel": "Event",
     "dryRunEventPlaceholder": "Pick a recorded event",
     "dryRunHint": "Try the saved rule on a recorded event. Nothing is changed and no action runs.",
@@ -2433,7 +2440,9 @@
     "settingTitle": "Two-factor requirement",
     "setUp": "Set up two-factor authentication or a Passkey",
     "switchLabel": "Require two-factor authentication",
-    "turnOff": "Turn off the requirement"
+    "turnOff": "Turn off the requirement",
+    "turnOffDescription": "Members can sign in without a second factor until it is required again. Whoever signs in meanwhile keeps the session.",
+    "turnOffTitle": "Turn off the second-factor requirement?"
   },
   "security": {
     "codeLabel": "Code from the app",
@@ -3302,8 +3311,10 @@
       "connectDescription": "Confirm it is you, then sign in to {{provider}} with the account to connect. We will email you once it is connected.",
       "connectTitle": "Connect {{provider}}",
       "disconnect": "Disconnect",
+      "disconnectDescription": "You can no longer sign in with this account. Connect it again at any time.",
       "disconnected": "Provider disconnected",
       "disconnectErrorTitle": "Could not disconnect the provider",
+      "disconnectTitle": "Disconnect {{name}}?",
       "errorTitle": "Could not connect the account",
       "providerLoginHint": "This account has no password, so connecting a sign-in provider needs a fresh check. Verify with one of your passkeys or sign in again with your provider, and you will come back here.",
       "title": "Sign-in providers"

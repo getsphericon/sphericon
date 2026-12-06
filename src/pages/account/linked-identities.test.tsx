@@ -153,7 +153,7 @@ test('an identity of a provider the Instance no longer offers can still be disco
   await expect.element(screen.getByRole('button', { name: 'Connect' })).toBeVisible()
 })
 
-test('unlinking a provider calls the unlink operation of that identity', async () => {
+test('unlinking a provider asks first, then calls the unlink operation of that identity', async () => {
   serve(LINKED)
   const called: string[] = []
   worker.use(
@@ -165,6 +165,7 @@ test('unlinking a provider calls the unlink operation of that identity', async (
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
 
   await expect.poll(() => called).toEqual([testId(7)])
 })
@@ -182,6 +183,7 @@ test('an unlink the server refuses is reported', async () => {
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
 
   await expect.element(screen.getByText('Could not disconnect the provider')).toBeVisible()
 })
