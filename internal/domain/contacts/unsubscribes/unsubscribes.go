@@ -318,11 +318,19 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, channel chan
 	return true, lifted, nil
 }
 
+// Lift is what a return did to an opt-out of everything.
+type Lift struct {
+	// Admitted is false for a return older than the opt-out state, which changed nothing (ADR 0154).
+	Admitted bool
+	// Lifted reports an opt-out deleted: an admitted return with none to lift lifts nothing.
+	Lifted bool
+}
+
 // LiftTelegram lifts the Channel-wide opt-out of a Telegram user: they asked to receive again, at
 // at, by unblocking a bot or by starting one. Nothing to lift is a no-op. Only the `everything`
 // scope is lifted: a source-scoped opt-out the person chose by a link in a message stays. It
-// reports false and lifts nothing for a return older than the user's opt-out state (ADR 0154).
-func (m *Module) LiftTelegram(ctx context.Context, s *ent.Scoped, destination string, at consentstamps.Occurrence) (bool, error) {
-	admitted, _, err := m.liftEverything(ctx, s, channels.Telegram, destination, at)
-	return admitted, err
+// reports whether the return was admitted and whether it lifted an opt-out.
+func (m *Module) LiftTelegram(ctx context.Context, s *ent.Scoped, destination string, at consentstamps.Occurrence) (Lift, error) {
+	admitted, n, err := m.liftEverything(ctx, s, channels.Telegram, destination, at)
+	return Lift{Admitted: admitted, Lifted: n > 0}, err
 }

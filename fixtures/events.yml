@@ -427,6 +427,34 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
+# The SMS and Telegram consent Events, as old: the evidence of who left and who came back that
+# Subscribed people's flow reads, kept like email.unsubscribed (ADR 0211).
+- id: 312 # fixture: EventOldSmsUnsubscribed
+  phone: '+14155550312'
+  action: sms.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 313 # fixture: EventOldTelegramUnsubscribed
+  email: old313@example.com
+  action: telegram.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 314 # fixture: EventOldTelegramBound
+  email: old314@example.com
+  action: telegram.bound
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 315 # fixture: EventOldTelegramResubscribed
+  email: old315@example.com
+  action: telegram.resubscribed
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
 
 # --- Globex (workspace 2) foreign row — DO NOT change. Its action is unique to
 # the workspace so a leak into workspace 1's action list is detectable. ---

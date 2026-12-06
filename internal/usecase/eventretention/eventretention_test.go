@@ -41,6 +41,10 @@ var (
 		fixtures.EventOldComplainedID,
 		fixtures.EventOldUnsubscribedID,
 		fixtures.EventOldHardBounceID,
+		fixtures.EventOldSmsUnsubscribedID,
+		fixtures.EventOldTelegramUnsubscribedID,
+		fixtures.EventOldTelegramBoundID,
+		fixtures.EventOldTelegramResubscribedID,
 	}
 )
 
