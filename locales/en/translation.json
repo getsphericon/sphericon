@@ -2220,17 +2220,18 @@
   "overview": {
     "attention_one": "{{count, number}} thing needs your attention",
     "attention_other": "{{count, number}} things need your attention",
-    "audience": {
-      "new": "New contacts",
-      "report": "Subscribed people",
-      "title": "Audience",
-      "total": "Contacts"
-    },
+    "attentionReview": "Review",
     "channels": {
       "channel": "Channel",
       "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix",
       "title": "Channels",
       "total": "Total"
+    },
+    "contacts": {
+      "new": "New contacts",
+      "report": "New people",
+      "title": "Contacts",
+      "total": "In all"
     },
     "figuresLoadError": "Failed to load the figures of the period",
     "pointChange": "{{change}} pp",
@@ -2258,17 +2259,16 @@
       "allBroadcasts": "All broadcasts",
       "automations_one": "{{count, number}} active automation, {{runs, number}} enrollments in progress",
       "automations_other": "{{count, number}} active automations, {{runs, number}} enrollments in progress",
-      "automationsTitle": "Automations",
+      "broadcast": "Broadcast",
+      "channel": "Channel",
+      "clickRate": "Click rate",
       "empty": "Nothing has gone out yet. Start with a broadcast, or an automation that sends when a contact does something.",
-      "lastSentEmpty": "Nothing has been sent yet",
-      "lastSentTitle": "Last sent",
       "loadError": "Failed to load what is going out",
-      "scheduledFor": "Scheduled for {{date}}",
-      "sending": "Sending: {{sent, number}} of {{total, number}}",
-      "sentDetail": "Sent {{date}}: {{clicked}} clicked",
+      "progress": "{{sent, number}} of {{total, number}}",
+      "recipients": "Recipients",
+      "status": "Status",
       "title": "Sends",
-      "upcomingEmpty": "Nothing is sending or scheduled",
-      "upcomingTitle": "Sending and scheduled"
+      "when": "When"
     }
   },
   "pageTitles": {

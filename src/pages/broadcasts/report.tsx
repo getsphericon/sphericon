@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
@@ -29,7 +30,6 @@ import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
-import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 
 // Where the audience came from (ADR 0065): the Segment, archived or not. Past draft

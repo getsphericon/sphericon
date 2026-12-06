@@ -10,6 +10,7 @@ import { siteAnalyticsNewPeopleOptions } from '../../../generated/site/@tanstack
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
+import { useNewPeopleSeries } from './newPeopleSeries.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 // NewPeoplePage is the New people report: the Contacts created per Report day, by Contact source.
@@ -26,6 +27,7 @@ function NewPeopleReport() {
   const { formatDay, formatNumber } = useFormat()
   const { workspaceId } = newPeopleRoute.useParams()
   const range = useAnalyticsRange()
+  const series = useNewPeopleSeries()
 
   const report = useSuspenseQuery(
     siteAnalyticsNewPeopleOptions({ path: { workspaceId }, query: { range } }),
@@ -54,12 +56,7 @@ function NewPeopleReport() {
           valueFormatter={formatNumber}
           type="stacked"
           withLegend
-          series={[
-            { name: 'manual', label: t(($) => $.analytics.sources.manual), color: 'blue.6' },
-            { name: 'api', label: t(($) => $.analytics.sources.api), color: 'teal.6' },
-            { name: 'tracker', label: t(($) => $.analytics.sources.tracker), color: 'grape.6' },
-            { name: 'import', label: t(($) => $.analytics.sources.import), color: 'orange.6' },
-          ]}
+          series={series}
         />
       )}
     </Stack>

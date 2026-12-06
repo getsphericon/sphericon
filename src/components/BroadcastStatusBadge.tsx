@@ -2,7 +2,7 @@ import { Badge } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { BroadcastStatus } from '../../generated/site/types.gen.ts'
+import type { BroadcastStatus } from '../generated/site/types.gen.ts'
 
 const STATUS_COLORS: Record<BroadcastStatus, string> = {
   draft: 'gray',

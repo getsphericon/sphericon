@@ -42,9 +42,11 @@ export function ReportBoundary({ errorTitle, tableQueryKeyFor, children }: Repor
           onChange={(next) =>
             // The report being viewed stays. Resolved against the section itself, the target would
             // be its index, which redirects to the first report.
+            // The window keeps the scroll too: it is the same report, not a new page.
             void navigate({
               to: '.',
               search: (prev) => ({ ...prev, range: next }),
+              resetScroll: false,
             })
           }
           data={zSiteAnalyticsRange.options.map((r) => ({

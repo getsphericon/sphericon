@@ -1,18 +1,15 @@
-import { Card, SimpleGrid, Stack } from '@mantine/core'
+import { Card, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { StatCard } from '../../components/StatCard.tsx'
 import { siteAnalyticsOverviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
-import { Route as subscribedPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
-import { usePeriodComparison } from './analytics/periodChange.ts'
 import { ChannelTable } from './ChannelTable.tsx'
+import { ContactsCard } from './ContactsCard.tsx'
 
 interface FiguresProps {
   workspaceId: string
@@ -29,11 +26,10 @@ interface FiguresProps {
 // under it, with the change since; the number of the Contacts is a snapshot and has none.
 function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
-  const { comparisonOf } = usePeriodComparison(range)
   const overview = useSuspenseQuery(
     siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
   ).data
-  const { current, previous, contacts, channels } = overview
+  const { contacts, channels } = overview
   const hasChannels = channels.length > 0
   if (!hasChannels && contacts.total === 0) {
     return null
@@ -50,33 +46,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
           </Stack>
         </Card>
       )}
-      {contacts.total > 0 && (
-        <Card withBorder padding="lg">
-          <Stack gap="sm">
-            <PageHeader order={4} title={t(($) => $.overview.audience.title)}>
-              <AnchorLink
-                to={subscribedPeopleRoute.to}
-                params={{ workspaceId }}
-                search={{ range }}
-                size="sm"
-              >
-                {t(($) => $.overview.audience.report)}
-              </AnchorLink>
-            </PageHeader>
-            <SimpleGrid cols={{ base: 2, sm: 4 }}>
-              <StatCard label={t(($) => $.overview.audience.total)} value={contacts.total} />
-              <StatCard
-                label={t(($) => $.overview.audience.new)}
-                value={current.newContacts}
-                comparison={comparisonOf({
-                  current: current.newContacts,
-                  previous: previous.newContacts,
-                })}
-              />
-            </SimpleGrid>
-          </Stack>
-        </Card>
-      )}
+      <ContactsCard workspaceId={workspaceId} range={range} overview={overview} />
     </>
   )
 }
