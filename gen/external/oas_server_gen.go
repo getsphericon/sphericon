@@ -164,6 +164,33 @@ type Handler interface {
 	//
 	// POST /broadcasts
 	BroadcastsCreate(ctx context.Context, req *CreateBroadcastInput) (*BroadcastResource, error)
+	// BroadcastsEmailCreate implements BroadcastsEmail_create operation.
+	//
+	// Create a draft email broadcast, which sends on email from then on.
+	//
+	// POST /broadcasts/email
+	BroadcastsEmailCreate(ctx context.Context, req *CreateEmailBroadcastInput) (*EmailBroadcastResource, error)
+	// BroadcastsEmailGet implements BroadcastsEmail_get operation.
+	//
+	// Read an email broadcast.
+	//
+	// GET /broadcasts/email/{id}
+	BroadcastsEmailGet(ctx context.Context, params BroadcastsEmailGetParams) (*EmailBroadcastResource, error)
+	// BroadcastsEmailTestSend implements BroadcastsEmail_testSend operation.
+	//
+	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// Through a Connection without mcp:send, only to the email address of the User the Connection acts
+	// for: another address is refused with 422 (ADR 0132).
+	//
+	// POST /broadcasts/email/{id}/test-send
+	BroadcastsEmailTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) error
+	// BroadcastsEmailUpdate implements BroadcastsEmail_update operation.
+	//
+	// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
+	//
+	// PUT /broadcasts/email/{id}
+	BroadcastsEmailUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (*EmailBroadcastResource, error)
 	// BroadcastsGet implements Broadcasts_get operation.
 	//
 	// Get a resource by ID.
@@ -213,6 +240,51 @@ type Handler interface {
 	//
 	// PUT /broadcasts/{id}/segment
 	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastResource, error)
+	// BroadcastsSmsCreate implements BroadcastsSms_create operation.
+	//
+	// Create a draft SMS broadcast, which sends on SMS from then on.
+	//
+	// POST /broadcasts/sms
+	BroadcastsSmsCreate(ctx context.Context, req *CreateSmsBroadcastInput) (*SmsBroadcastResource, error)
+	// BroadcastsSmsGet implements BroadcastsSms_get operation.
+	//
+	// Read an SMS broadcast.
+	//
+	// GET /broadcasts/sms/{id}
+	BroadcastsSmsGet(ctx context.Context, params BroadcastsSmsGetParams) (*SmsBroadcastResource, error)
+	// BroadcastsSmsTestSend implements BroadcastsSms_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// Through a Connection without mcp:send it is refused with 422: such a Connection sends a Test send
+	// only to the email address of the User it acts for, never to a phone (ADR 0132).
+	//
+	// POST /broadcasts/sms/{id}/test-send
+	BroadcastsSmsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params BroadcastsSmsTestSendParams) error
+	// BroadcastsSmsUpdate implements BroadcastsSms_update operation.
+	//
+	// Update a draft SMS broadcast. An archived broadcast is a 409, and so is one past draft.
+	//
+	// PUT /broadcasts/sms/{id}
+	BroadcastsSmsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params BroadcastsSmsUpdateParams) (*SmsBroadcastResource, error)
+	// BroadcastsTelegramCreate implements BroadcastsTelegram_create operation.
+	//
+	// Create a draft Telegram broadcast, which sends on Telegram from then on.
+	//
+	// POST /broadcasts/telegram
+	BroadcastsTelegramCreate(ctx context.Context, req *CreateTelegramBroadcastInput) (*TelegramBroadcastResource, error)
+	// BroadcastsTelegramGet implements BroadcastsTelegram_get operation.
+	//
+	// Read a Telegram broadcast.
+	//
+	// GET /broadcasts/telegram/{id}
+	BroadcastsTelegramGet(ctx context.Context, params BroadcastsTelegramGetParams) (*TelegramBroadcastResource, error)
+	// BroadcastsTelegramUpdate implements BroadcastsTelegram_update operation.
+	//
+	// Update a draft Telegram broadcast. An archived broadcast is a 409, and so is one past draft.
+	//
+	// PUT /broadcasts/telegram/{id}
+	BroadcastsTelegramUpdate(ctx context.Context, req *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (*TelegramBroadcastResource, error)
 	// BroadcastsTestSend implements Broadcasts_testSend operation.
 	//
 	// Send a rendered preview with sample merge data to a single address: an email broadcast to the

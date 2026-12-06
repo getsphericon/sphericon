@@ -58,6 +58,72 @@ model BroadcastResource {
   updatedAt: Timestamp;
 }
 
+/** A broadcast as its Channel's own endpoints answer it (ADR 0210): its content is that Channel's */
+model BroadcastOf<Content> {
+  /** Unique identifier */
+  id: EntityId;
+
+  /** Internal broadcast name */
+  name: string;
+
+  /** What the broadcast says, in the shape of its Channel */
+  content: Content;
+
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
+  segmentId: EntityId | null;
+
+  /** Lifecycle status. Broadcasts created here are always drafts. */
+  status: BroadcastStatus;
+
+  /** When the broadcast is scheduled to send */
+  scheduledAt: Timestamp | null;
+
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+
+  /** The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it */
+  revision: Revision;
+
+  /** Creation timestamp */
+  createdAt: Timestamp;
+
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/** The fields every Channel's create takes beside its content (ADR 0210) */
+model CreateBroadcastFields {
+  /** Internal broadcast name */
+  name: Name;
+
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422. */
+  segmentId?: EntityId;
+
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
+  integrationId?: EntityId | null;
+}
+
+/** The fields every Channel's update takes beside its content (ADR 0210): an omitted field keeps its value, null clears it */
+model UpdateBroadcastFields {
+  /** The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with */
+  revision: Revision;
+
+  /** Internal broadcast name */
+  name?: Name;
+
+  /** The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not. */
+  segmentId?: EntityId;
+
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept. */
+  integrationId?: EntityId | null;
+}
+
 /** Request body for setting a broadcast's Segment */
 model SetBroadcastSegmentInput {
   /** The broadcast's `revision` the change was made on (ADR 0119): the one it was read with */

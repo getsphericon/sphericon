@@ -3208,6 +3208,24 @@ export type CreateAutomationInput = {
 };
 
 /**
+ * The fields every Channel's create takes beside its content (ADR 0210)
+ */
+export type CreateBroadcastFields = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   */
+  integrationId?: EntityId | null;
+};
+
+/**
  * Request body for creating a broadcast
  */
 export type CreateBroadcastInput = {
@@ -3319,6 +3337,28 @@ export type CreateContactInput = {
 };
 
 /**
+ * Request body for creating an email broadcast: an omitted field takes its default
+ */
+export type CreateEmailBroadcastInput = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; omitted is an empty subject and body from the integration's default sender
+   */
+  content?: EmailBroadcastContentInput;
+};
+
+/**
  * Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
  */
 export type CreateIntegrationInput = {
@@ -3395,6 +3435,28 @@ export type CreateSendingDomainInput = {
 };
 
 /**
+ * Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 422.
+ */
+export type CreateSmsBroadcastInput = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; omitted is an empty text with link tracking on
+   */
+  content?: SmsBroadcastContentInput;
+};
+
+/**
  * Request body for suppressing a destination
  */
 export type CreateSuppressionInput = {
@@ -3406,6 +3468,28 @@ export type CreateSuppressionInput = {
    * What to stop sending to: an email address on `email`, a Telegram user id (digits) on `telegram`, a phone number with its country code on `sms` (stored in E.164)
    */
   destination: string;
+};
+
+/**
+ * Request body for creating a Telegram broadcast: an omitted field takes its default
+ */
+export type CreateTelegramBroadcastInput = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
+   */
+  content?: TelegramBroadcastContentInput;
 };
 
 /**
@@ -3962,6 +4046,60 @@ export type EmailBroadcastContentInput = {
    * body from it in the same save; a document that cannot be rendered is a 422 with the reason and nothing is stored.
    */
   doc?: EditorDocument;
+};
+
+/**
+ * An email broadcast
+ */
+export type EmailBroadcastResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Internal broadcast name
+   */
+  name: string;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: EmailBroadcastContent;
+  /**
+   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Lifecycle status. Broadcasts created here are always drafts.
+   */
+  status: BroadcastStatus;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
 };
 
 /**
@@ -8047,6 +8185,60 @@ export type SmsBroadcastContentInput = {
 };
 
 /**
+ * An SMS broadcast
+ */
+export type SmsBroadcastResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Internal broadcast name
+   */
+  name: string;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SmsBroadcastContent;
+  /**
+   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Lifecycle status. Broadcasts created here are always drafts.
+   */
+  status: BroadcastStatus;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+};
+
+/**
  * The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it carries
  */
 export type SmsConfirmation = {
@@ -8652,6 +8844,60 @@ export type TelegramBroadcastContentInput = {
 };
 
 /**
+ * A Telegram broadcast
+ */
+export type TelegramBroadcastResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Internal broadcast name
+   */
+  name: string;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: TelegramBroadcastContent;
+  /**
+   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Lifecycle status. Broadcasts created here are always drafts.
+   */
+  status: BroadcastStatus;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+};
+
+/**
  * A link button under a Telegram message: an inline URL button on a row of its own
  */
 export type TelegramButton = {
@@ -8870,6 +9116,26 @@ export type TestSendBroadcastInput = {
    * Phone number to send the rendered text of an SMS broadcast to, in international format with its country code (+14155550100); required on SMS, and a value that is no such number is a 422
    */
   phone?: string;
+};
+
+/**
+ * Request body for the Test send of an email broadcast
+ */
+export type TestSendEmailBroadcastInput = {
+  /**
+   * Address to send the rendered preview to
+   */
+  email: EmailAddress;
+};
+
+/**
+ * Request body for the Test send of an SMS broadcast
+ */
+export type TestSendSmsBroadcastInput = {
+  /**
+   * Phone number to send the rendered text to, in international format with its country code (+14155550100); a value that is no such number is a 422
+   */
+  phone: string;
 };
 
 /**
@@ -9182,6 +9448,28 @@ export type UpdateAutomationInput = {
 };
 
 /**
+ * The fields every Channel's update takes beside its content (ADR 0210): an omitted field keeps its value, null clears it
+ */
+export type UpdateBroadcastFields = {
+  /**
+   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
+   */
+  revision: Revision;
+  /**
+   * Internal broadcast name
+   */
+  name?: Name;
+  /**
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId?: EntityId | null;
+};
+
+/**
  * Request body for updating a draft broadcast: an omitted field keeps its value, null clears it
  */
 export type UpdateBroadcastInput = {
@@ -9289,6 +9577,32 @@ export type UpdateCustomFieldInput = {
 };
 
 /**
+ * Request body for updating a draft email broadcast: an omitted field keeps its value, null clears it
+ */
+export type UpdateEmailBroadcastInput = {
+  /**
+   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
+   */
+  revision: Revision;
+  /**
+   * Internal broadcast name
+   */
+  name?: Name;
+  /**
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
+   */
+  content?: EmailBroadcastContentInput;
+};
+
+/**
  * Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
  */
 export type UpdateIntegrationInput = {
@@ -9370,6 +9684,58 @@ export type UpdateSendingDomainInput = {
    * New DKIM selector
    */
   dkimSelector?: string;
+};
+
+/**
+ * Request body for updating a draft SMS broadcast: an omitted field keeps its value, null clears it
+ */
+export type UpdateSmsBroadcastInput = {
+  /**
+   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
+   */
+  revision: Revision;
+  /**
+   * Internal broadcast name
+   */
+  name?: Name;
+  /**
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
+   */
+  content?: SmsBroadcastContentInput;
+};
+
+/**
+ * Request body for updating a draft Telegram broadcast: an omitted field keeps its value, null clears it
+ */
+export type UpdateTelegramBroadcastInput = {
+  /**
+   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
+   */
+  revision: Revision;
+  /**
+   * Internal broadcast name
+   */
+  name?: Name;
+  /**
+   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
+   */
+  content?: TelegramBroadcastContentInput;
 };
 
 /**
@@ -11376,6 +11742,352 @@ export type BroadcastsCreateResponses = {
 };
 
 export type BroadcastsCreateResponse = BroadcastsCreateResponses[keyof BroadcastsCreateResponses];
+
+export type BroadcastsEmailCreateData = {
+  body: CreateEmailBroadcastInput;
+  path?: never;
+  query?: never;
+  url: '/broadcasts/email';
+};
+
+export type BroadcastsEmailCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsEmailCreateError = BroadcastsEmailCreateErrors[keyof BroadcastsEmailCreateErrors];
+
+export type BroadcastsEmailCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: EmailBroadcastResource;
+};
+
+export type BroadcastsEmailCreateResponse = BroadcastsEmailCreateResponses[keyof BroadcastsEmailCreateResponses];
+
+export type BroadcastsEmailGetData = {
+  body?: never;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/email/{id}';
+};
+
+export type BroadcastsEmailGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsEmailGetError = BroadcastsEmailGetErrors[keyof BroadcastsEmailGetErrors];
+
+export type BroadcastsEmailGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: EmailBroadcastResource;
+};
+
+export type BroadcastsEmailGetResponse = BroadcastsEmailGetResponses[keyof BroadcastsEmailGetResponses];
+
+export type BroadcastsEmailUpdateData = {
+  body: UpdateEmailBroadcastInput;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/email/{id}';
+};
+
+export type BroadcastsEmailUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsEmailUpdateError = BroadcastsEmailUpdateErrors[keyof BroadcastsEmailUpdateErrors];
+
+export type BroadcastsEmailUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: EmailBroadcastResource;
+};
+
+export type BroadcastsEmailUpdateResponse = BroadcastsEmailUpdateResponses[keyof BroadcastsEmailUpdateResponses];
+
+export type BroadcastsEmailTestSendData = {
+  body: TestSendEmailBroadcastInput;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/email/{id}/test-send';
+};
+
+export type BroadcastsEmailTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsEmailTestSendError = BroadcastsEmailTestSendErrors[keyof BroadcastsEmailTestSendErrors];
+
+export type BroadcastsEmailTestSendResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type BroadcastsEmailTestSendResponse = BroadcastsEmailTestSendResponses[keyof BroadcastsEmailTestSendResponses];
+
+export type BroadcastsSmsCreateData = {
+  body: CreateSmsBroadcastInput;
+  path?: never;
+  query?: never;
+  url: '/broadcasts/sms';
+};
+
+export type BroadcastsSmsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsSmsCreateError = BroadcastsSmsCreateErrors[keyof BroadcastsSmsCreateErrors];
+
+export type BroadcastsSmsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SmsBroadcastResource;
+};
+
+export type BroadcastsSmsCreateResponse = BroadcastsSmsCreateResponses[keyof BroadcastsSmsCreateResponses];
+
+export type BroadcastsSmsGetData = {
+  body?: never;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/sms/{id}';
+};
+
+export type BroadcastsSmsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsSmsGetError = BroadcastsSmsGetErrors[keyof BroadcastsSmsGetErrors];
+
+export type BroadcastsSmsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SmsBroadcastResource;
+};
+
+export type BroadcastsSmsGetResponse = BroadcastsSmsGetResponses[keyof BroadcastsSmsGetResponses];
+
+export type BroadcastsSmsUpdateData = {
+  body: UpdateSmsBroadcastInput;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/sms/{id}';
+};
+
+export type BroadcastsSmsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsSmsUpdateError = BroadcastsSmsUpdateErrors[keyof BroadcastsSmsUpdateErrors];
+
+export type BroadcastsSmsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SmsBroadcastResource;
+};
+
+export type BroadcastsSmsUpdateResponse = BroadcastsSmsUpdateResponses[keyof BroadcastsSmsUpdateResponses];
+
+export type BroadcastsSmsTestSendData = {
+  body: TestSendSmsBroadcastInput;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/sms/{id}/test-send';
+};
+
+export type BroadcastsSmsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsSmsTestSendError = BroadcastsSmsTestSendErrors[keyof BroadcastsSmsTestSendErrors];
+
+export type BroadcastsSmsTestSendResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type BroadcastsSmsTestSendResponse = BroadcastsSmsTestSendResponses[keyof BroadcastsSmsTestSendResponses];
+
+export type BroadcastsTelegramCreateData = {
+  body: CreateTelegramBroadcastInput;
+  path?: never;
+  query?: never;
+  url: '/broadcasts/telegram';
+};
+
+export type BroadcastsTelegramCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsTelegramCreateError = BroadcastsTelegramCreateErrors[keyof BroadcastsTelegramCreateErrors];
+
+export type BroadcastsTelegramCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: TelegramBroadcastResource;
+};
+
+export type BroadcastsTelegramCreateResponse = BroadcastsTelegramCreateResponses[keyof BroadcastsTelegramCreateResponses];
+
+export type BroadcastsTelegramGetData = {
+  body?: never;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/telegram/{id}';
+};
+
+export type BroadcastsTelegramGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsTelegramGetError = BroadcastsTelegramGetErrors[keyof BroadcastsTelegramGetErrors];
+
+export type BroadcastsTelegramGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TelegramBroadcastResource;
+};
+
+export type BroadcastsTelegramGetResponse = BroadcastsTelegramGetResponses[keyof BroadcastsTelegramGetResponses];
+
+export type BroadcastsTelegramUpdateData = {
+  body: UpdateTelegramBroadcastInput;
+  path: {
+    id: EntityId;
+  };
+  query?: never;
+  url: '/broadcasts/telegram/{id}';
+};
+
+export type BroadcastsTelegramUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type BroadcastsTelegramUpdateError = BroadcastsTelegramUpdateErrors[keyof BroadcastsTelegramUpdateErrors];
+
+export type BroadcastsTelegramUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: TelegramBroadcastResource;
+};
+
+export type BroadcastsTelegramUpdateResponse = BroadcastsTelegramUpdateResponses[keyof BroadcastsTelegramUpdateResponses];
 
 export type BroadcastsGetData = {
   body?: never;

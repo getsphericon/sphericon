@@ -437,6 +437,13 @@ type Converter interface {
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, the arm of its content that broadcastContent wraps.
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
+	// A Broadcast as its Channel's own endpoints answer it (ADR 0210): its content is that Channel's.
+	// goverter:map . Content
+	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
+	// goverter:map . Content
+	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SmsBroadcastResource
+	// goverter:map . Content
+	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
 	// goverter:useEmptyOnNil:slice
 	BroadcastsToResources(source []*ent.Broadcast) []externalapi.BroadcastResource
 

@@ -1202,6 +1202,24 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 	}
 	return externalapiEmailBroadcastContent
 }
+func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external.EmailBroadcastResource {
+	var externalapiEmailBroadcastResource external.EmailBroadcastResource
+	if source != nil {
+		externalapiEmailBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiEmailBroadcastResource.Name = (*source).Name
+		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
+		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiEmailBroadcastResource.Revision = revision((*source).Revision)
+		externalapiEmailBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiEmailBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiEmailBroadcastResource
+}
 func (c *ConverterImpl) EmailSchemaToResource(source emaildoc.AgentDescription) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
 	externalapiEmailSchemaResult.EditorVersion = source.EditorVersion
@@ -2531,6 +2549,24 @@ func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) ext
 	}
 	return externalapiSmsBroadcastContent
 }
+func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SmsBroadcastResource {
+	var externalapiSmsBroadcastResource external.SmsBroadcastResource
+	if source != nil {
+		externalapiSmsBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiSmsBroadcastResource.Name = (*source).Name
+		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
+		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiSmsBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiSmsBroadcastResource.Revision = revision((*source).Revision)
+		externalapiSmsBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiSmsBroadcastResource
+}
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) external.SmsConfirmation {
 	var externalapiSmsConfirmation external.SmsConfirmation
 	if source != nil {
@@ -2788,6 +2824,24 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr((*source).UnsubscribeButton)
 	}
 	return externalapiTelegramBroadcastContent
+}
+func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) external.TelegramBroadcastResource {
+	var externalapiTelegramBroadcastResource external.TelegramBroadcastResource
+	if source != nil {
+		externalapiTelegramBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiTelegramBroadcastResource.Name = (*source).Name
+		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
+		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiTelegramBroadcastResource.Revision = revision((*source).Revision)
+		externalapiTelegramBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiTelegramBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiTelegramBroadcastResource
 }
 func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) external.TelegramButton {
 	var externalapiTelegramButton external.TelegramButton
@@ -3195,6 +3249,47 @@ func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(sourc
 	}
 	externalapiEmailSchemaAttribute.Rule = source.Rule
 	return externalapiEmailSchemaAttribute
+}
+func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source ent.Broadcast) external.EmailBroadcastContent {
+	var externalapiEmailBroadcastContent external.EmailBroadcastContent
+	externalapiEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
+	if source.Subject != nil {
+		externalapiEmailBroadcastContent.Subject = *source.Subject
+	}
+	externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr(source.FromName)
+	externalapiEmailBroadcastContent.FromEmail = nilEmailAddress(source.FromEmail)
+	if source.Body != nil {
+		externalapiEmailBroadcastContent.Body = *source.Body
+	}
+	externalapiEmailBroadcastContent.Doc = editorDocument(source.Doc)
+	externalapiEmailBroadcastContent.EditorVersion = external.NewNilStringFromPtr(source.EditorVersion)
+	return externalapiEmailBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToExternalapiSmsBroadcastContent(source ent.Broadcast) external.SmsBroadcastContent {
+	var externalapiSmsBroadcastContent external.SmsBroadcastContent
+	externalapiSmsBroadcastContent.Channel = smsContentChannel(source.Channel)
+	if source.Text != nil {
+		externalapiSmsBroadcastContent.Text = *source.Text
+	}
+	externalapiSmsBroadcastContent.LinkTracking = source.LinkTracking
+	return externalapiSmsBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source ent.Broadcast) external.TelegramBroadcastContent {
+	var externalapiTelegramBroadcastContent external.TelegramBroadcastContent
+	externalapiTelegramBroadcastContent.Channel = telegramContentChannel(source.Channel)
+	if source.Text != nil {
+		externalapiTelegramBroadcastContent.Text = *source.Text
+	}
+	externalapiTelegramBroadcastContent.ImageUrl = external.NewNilStringFromPtr(source.ImageURL)
+	if source.Buttons != nil {
+		externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len(source.Buttons))
+		for i := 0; i < len(source.Buttons); i++ {
+			externalapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+		}
+	}
+	externalapiTelegramBroadcastContent.LinkPreview = source.LinkPreview
+	externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr(source.UnsubscribeButton)
+	return externalapiTelegramBroadcastContent
 }
 func (c *ConverterImpl) jsonRawMessageToJxRaw(source json.RawMessage) jx.Raw {
 	var jxRaw jx.Raw
