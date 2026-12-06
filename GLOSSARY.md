@@ -908,8 +908,8 @@ Contact is enrolled and walks the Automation's ordered steps (send on a Channel,
 surface where every Channel meets. Each
 Automation is its own unsubscribe Sending source. What it does is its **live version**: an edit
 writes a draft, and only **Publish** makes it live. Publishing starts enrolling; deactivating
-stops _new_ enrollments and, as the person deactivating chooses, either lets in-flight Enrollments
-finish or ends them (`exited`), so their waiting steps send nothing.
+stops _new_ enrollments and ends the in-flight ones (`exited`), so their waiting steps send
+nothing.
 An Automation is never deleted: it is **Archived** once no Enrollment is active, which hides it
 and enrolls nobody while its Enrollments stay.
 _Avoid_: Workflow, flow, journey, drip, campaign

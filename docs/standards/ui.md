@@ -93,6 +93,8 @@ rules it automates in the light scheme, and its color rules again in the dark on
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
+  Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
+  "Deleting" says; only a move (Edit, View, the report) and a read (an export) act on the click.
 - **A page of one resource**, and its edit page, say what the resource is after its name, on the
   title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
   type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
@@ -124,8 +126,17 @@ rules it automates in the light scheme, and its color rules again in the dark on
 friction that fits all four of: how severe the deletion is, how many resources it touches, how
 costly it is to recreate them, and whether something must be done first.
 
-- **One click, no confirmation:** low risk, easy to recreate, nothing depends on it, no
-  prerequisite. The row leaves the list and no message follows.
+An action asks first when the opposite action does not undo what it did, wherever it stands (a page
+header, a row's menu, a settings card): Delete, Erase, Revert (the draft is gone), Cancel of a send,
+Disconnect of a sign-in provider, Deactivate of a Rule or an Automation (what arrives meanwhile is
+not acted on later, and an Automation's Enrollments end) and turning off a Workspace's second-factor
+requirement (who signs in meanwhile keeps the session). An action the opposite one undoes acts at
+once, as Archive does (Restore), and so does a move or a read (an export).
+
+- **One click, no confirmation:** only an item inside a form being edited (a field row, a header
+  of a request), which leaves before Save and which Cancel brings back. Cloudscape keeps this tier
+  for an element of the page being edited, never for a resource: a resource of its own (a captured
+  message, a tag) takes at least the simple confirmation, however cheap it is to make again.
 - **Simple confirmation:** one or several resources that are not quickly recreated but unlikely to
   break anything running. A modal that names the consequence (required, no default text); the toast
   after it reports the result. This is
@@ -231,7 +242,7 @@ the confirmation.
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
   that page enables it). Only a destructive action is red: one that deletes or loses what cannot
-  be restored (Delete, Erase, a secret regenerated, a draft's unsaved edits reverted). Archive
+  be restored (Delete, Erase, a secret regenerated, a draft reverted). Archive
   (undone by Restore) is not, nor is an action that loses nothing (Lift, Send confirmation
   request).
 - Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the

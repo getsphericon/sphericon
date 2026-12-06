@@ -17,6 +17,7 @@ import type {
   SiteSigninProvider,
 } from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { FormActions } from './FormActions.tsx'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
@@ -47,6 +48,7 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
   const [identities, providers] = useSuspenseQueries({
     queries: [siteIdentitiesListOptions(), siteAuthSigninProvidersOptions()],
   })
+  const confirm = useConfirmation()
   const unlink = useResourceMutation({
     mutation: siteIdentitiesUnlinkMutation(),
     successMessage: t(($) => $.signin.linked.disconnected),
@@ -65,7 +67,14 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
       <Button
         variant="default"
         loading={unlink.isPending && unlink.variables.path.id === identity.id}
-        onClick={() => unlink.mutate({ path: { id: identity.id } })}
+        onClick={() =>
+          confirm({
+            title: t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
+            description: t(($) => $.signin.linked.disconnectDescription),
+            confirmLabel: t(($) => $.signin.linked.disconnect),
+            onConfirm: () => unlink.mutate({ path: { id: identity.id } }),
+          })
+        }
       >
         {t(($) => $.signin.linked.disconnect)}
       </Button>

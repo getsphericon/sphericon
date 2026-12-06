@@ -180,7 +180,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   expect(reviewed).toEqual([testId(1), testId(1)])
 })
 
-test('deactivating an active rule calls deactivate', async () => {
+test('deactivating an active rule asks first, then calls deactivate', async () => {
   const deactivated: string[] = []
   worker.use(
     handleSiteRulesList({ body: page([LIVE]) }),
@@ -195,6 +195,9 @@ test('deactivating an active rule calls deactivate', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deactivated).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(2)])
   await expect.element(screen.getByText('Rule deactivated')).toBeInTheDocument()

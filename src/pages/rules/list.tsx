@@ -15,6 +15,7 @@ import {
   siteRulesDeleteMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -39,6 +40,7 @@ export function RulesListPage() {
   })
   // Publish from a row asks first, with the review of the draft (ADR 0132).
   const publishReview = usePublishReview()
+  const confirm = useConfirmation()
   const deactivate = useResourceMutation({
     mutation: siteRulesDeactivateMutation(),
     successMessage: t(($) => $.notifications.ruleDeactivated),
@@ -131,7 +133,15 @@ export function RulesListPage() {
                   {record.status === 'active' ? (
                     <Menu.Item
                       leftSection={<IconPlayerPause size={16} />}
-                      onClick={() => deactivate.mutate({ path: { workspaceId, id: record.id } })}
+                      onClick={() =>
+                        confirm({
+                          title: t(($) => $.rules.deactivateTitle),
+                          description: t(($) => $.rules.deactivateDescription),
+                          confirmLabel: t(($) => $.rules.deactivate),
+                          onConfirm: () =>
+                            deactivate.mutate({ path: { workspaceId, id: record.id } }),
+                        })
+                      }
                     >
                       {t(($) => $.rules.deactivate)}
                     </Menu.Item>
