@@ -34,6 +34,7 @@ import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settin
 import { maxPageSize } from '../../utils/bounds.ts'
 import { joinEmail, splitEmail } from '../../utils/emailAddress.ts'
 import { blankBroadcast } from './broadcastValues.ts'
+import type { BroadcastValues } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
 import { SendCapWarning } from './SendCapWarning.tsx'
@@ -56,11 +57,7 @@ const formProps: BroadcastFormProps = { ...checklistProps, warnings: undefined }
 // The fields every Channel's Broadcast holds besides its content, as its form holds them: its name,
 // its Segment (null while its audience is not chosen, ADR 0202) and its Integration (null for the
 // Channel's default).
-interface BroadcastBasics {
-  name: string
-  segmentId: string | null
-  integrationId: string | null
-}
+type BroadcastBasics = Pick<BroadcastValues, 'name' | 'segmentId' | 'integrationId'>
 const blankBasics: BroadcastBasics = { name: '', segmentId: null, integrationId: null }
 
 // What a Channel's editor hands the shell besides its form's fields: the note under the audience,
