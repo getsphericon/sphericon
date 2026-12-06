@@ -35709,6 +35709,49 @@ func (s *SiteAnalyticsChannelCredit) SetCreditedOrders(val int32) {
 	s.CreditedOrders = val
 }
 
+// The Subscribed people of one Channel (ADR 0211).
+// Ref: #/components/schemas/SiteAnalyticsChannelSubscribers
+type SiteAnalyticsChannelSubscribers struct {
+	// The Channel.
+	Channel SiteAnalyticsChannel `json:"channel"`
+	// The Contacts a marketing Broadcast on the Channel would reach now, read from current state and never
+	// reconstructed from the flow: they have the Channel's address, consent and no stop or Suppression. On
+	// Telegram a Contact with an eligible Binding on any enabled bot counts once.
+	Current int32 `json:"current"`
+	// Daily flow, oldest first, one point per Report day in the range.
+	Series []SiteAnalyticsSubscribedPoint `json:"series"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteAnalyticsChannelSubscribers) GetChannel() SiteAnalyticsChannel {
+	return s.Channel
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsChannelSubscribers) GetCurrent() int32 {
+	return s.Current
+}
+
+// GetSeries returns the value of Series.
+func (s *SiteAnalyticsChannelSubscribers) GetSeries() []SiteAnalyticsSubscribedPoint {
+	return s.Series
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteAnalyticsChannelSubscribers) SetChannel(val SiteAnalyticsChannel) {
+	s.Channel = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsChannelSubscribers) SetCurrent(val int32) {
+	s.Current = val
+}
+
+// SetSeries sets the value of Series.
+func (s *SiteAnalyticsChannelSubscribers) SetSeries(val []SiteAnalyticsSubscribedPoint) {
+	s.Series = val
+}
+
 // The Clicks by link report.
 // Ref: #/components/schemas/SiteAnalyticsClicksByLink
 type SiteAnalyticsClicksByLink struct {
@@ -36811,44 +36854,32 @@ func (s *SiteAnalyticsSending) SetComplained(val int32) {
 	s.Complained = val
 }
 
-// The Subscribed people report: the daily flow plus the current number, which is read from current
-// state and is never reconstructed from the flow.
+// The Subscribed people report, per Channel: there is no number of the people reachable on any Channel.
 // Ref: #/components/schemas/SiteAnalyticsSubscribedPeople
 type SiteAnalyticsSubscribedPeople struct {
-	// Contacts that are not globally opted out of email now.
-	Current int32 `json:"current"`
-	// Daily flow, oldest first, one point per Report day in the range.
-	Series []SiteAnalyticsSubscribedPoint `json:"series"`
+	// One entry per Channel, in the order email, Telegram, SMS.
+	Channels []SiteAnalyticsChannelSubscribers `json:"channels"`
 }
 
-// GetCurrent returns the value of Current.
-func (s *SiteAnalyticsSubscribedPeople) GetCurrent() int32 {
-	return s.Current
+// GetChannels returns the value of Channels.
+func (s *SiteAnalyticsSubscribedPeople) GetChannels() []SiteAnalyticsChannelSubscribers {
+	return s.Channels
 }
 
-// GetSeries returns the value of Series.
-func (s *SiteAnalyticsSubscribedPeople) GetSeries() []SiteAnalyticsSubscribedPoint {
-	return s.Series
+// SetChannels sets the value of Channels.
+func (s *SiteAnalyticsSubscribedPeople) SetChannels(val []SiteAnalyticsChannelSubscribers) {
+	s.Channels = val
 }
 
-// SetCurrent sets the value of Current.
-func (s *SiteAnalyticsSubscribedPeople) SetCurrent(val int32) {
-	s.Current = val
-}
-
-// SetSeries sets the value of Series.
-func (s *SiteAnalyticsSubscribedPeople) SetSeries(val []SiteAnalyticsSubscribedPoint) {
-	s.Series = val
-}
-
-// One Report day of the Subscribed people report, zero-filled across the range.
+// One Report day of a Channel's Subscribed people, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsSubscribedPoint
 type SiteAnalyticsSubscribedPoint struct {
 	// Report day, YYYY-MM-DD in the Workspace time zone.
 	Date string `json:"date"`
-	// People who subscribed that day (marketing.confirmed events).
+	// People who subscribed to the Channel that day: `marketing.confirmed` on email, `sms.confirmed` on
+	// SMS, `telegram.bound` and `telegram.resubscribed` on Telegram.
 	Subscribed int32 `json:"subscribed"`
-	// People who unsubscribed that day (email.unsubscribed events).
+	// People who unsubscribed from the Channel that day (`<channel>.unsubscribed`).
 	Unsubscribed int32 `json:"unsubscribed"`
 	// Subscribed minus unsubscribed; negative when more people left than joined.
 	Net int32 `json:"net"`

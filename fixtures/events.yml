@@ -5874,7 +5874,7 @@
   workspace_id: 61
   occurred_at: '2026-03-06 15:00:00+00' # 10:00 EST on 6 March
   created_at: '2026-03-06 15:00:00+00'
-# A phone's SMS consent the same day: the report is about email, so it counts nowhere (#1037).
+# A phone's SMS consent the same day: SMS's subscribed, never email's (ADR 0211).
 - id: 9330 # fixture: EventGothamSmsConfirmedOnThe6th
   phone: '+12125550930'
   action: sms.confirmed
@@ -5882,6 +5882,35 @@
   workspace_id: 61
   occurred_at: '2026-03-06 16:00:00+00'
   created_at: '2026-03-06 16:00:00+00'
+# The SMS and Telegram flows of the same window, each Channel's own Events (ADR 0211): a STOP on 8
+# March; a chat bound on 7 March (23:30 EST, the 8th in UTC), a return by /start and a stop on 9
+# March.
+- id: 9331 # fixture: EventGothamSmsUnsubscribedOnThe8th
+  phone: '+12125550931'
+  action: sms.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 61
+  occurred_at: '2026-03-08 17:00:00+00'
+  created_at: '2026-03-08 17:00:00+00'
+- id: 9332 # fixture: EventGothamTelegramBoundLateOnThe7th
+  email: j@gotham.test
+  action: telegram.bound
+  workspace_id: 61
+  occurred_at: '2026-03-08 04:30:00+00' # 23:30 EST on 7 March
+  created_at: '2026-03-08 04:30:00+00'
+- id: 9333 # fixture: EventGothamTelegramResubscribedOnThe9th
+  email: k@gotham.test
+  action: telegram.resubscribed
+  workspace_id: 61
+  occurred_at: '2026-03-09 15:00:00+00'
+  created_at: '2026-03-09 15:00:00+00'
+- id: 9334 # fixture: EventGothamTelegramUnsubscribedOnThe9th
+  email: l@gotham.test
+  action: telegram.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 61
+  occurred_at: '2026-03-09 16:00:00+00'
+  created_at: '2026-03-09 16:00:00+00'
 # Backfilled: it happened on 9 March but was recorded on 10 March, so it lands on the 9th.
 - id: 9306 # fixture: EventGothamSubscribedBackfilled
   email: g@gotham.test

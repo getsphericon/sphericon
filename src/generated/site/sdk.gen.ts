@@ -1509,7 +1509,7 @@ export const siteAnalyticsRevenue = <ThrowOnError extends boolean = false>(optio
 });
 
 /**
- * Subscribed people report: who subscribed and unsubscribed per Report day, and how many are subscribed now
+ * Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now
  */
 export const siteAnalyticsSubscribedPeople = <ThrowOnError extends boolean = false>(options: Options<SiteAnalyticsSubscribedPeopleData, ThrowOnError>): RequestResult<SiteAnalyticsSubscribedPeopleResponses, SiteAnalyticsSubscribedPeopleErrors, ThrowOnError> => (options.client ?? client).get<SiteAnalyticsSubscribedPeopleResponses, SiteAnalyticsSubscribedPeopleErrors, ThrowOnError>({
   requestValidator: async (data) => await z.object({

@@ -2063,6 +2063,12 @@ const (
 	EventGothamSmsConfirmedOnThe6thID = 9330
 	// EventGothamSmsConfirmedOnThe6thPhone is from fixtures/events.
 	EventGothamSmsConfirmedOnThe6thPhone = "+12125550930"
+	// EventGothamSmsUnsubscribedOnThe8thAction is from fixtures/events.
+	EventGothamSmsUnsubscribedOnThe8thAction = "sms.unsubscribed"
+	// EventGothamSmsUnsubscribedOnThe8thID is from fixtures/events.
+	EventGothamSmsUnsubscribedOnThe8thID = 9331
+	// EventGothamSmsUnsubscribedOnThe8thPhone is from fixtures/events.
+	EventGothamSmsUnsubscribedOnThe8thPhone = "+12125550931"
 	// EventGothamSubscribedAtMidnightOnThe8thAction is from fixtures/events.
 	EventGothamSubscribedAtMidnightOnThe8thAction = "marketing.confirmed"
 	// EventGothamSubscribedAtMidnightOnThe8thEmail is from fixtures/events.
@@ -2093,6 +2099,24 @@ const (
 	EventGothamSubscribedOnThe6thEmail = "f@gotham.test"
 	// EventGothamSubscribedOnThe6thID is from fixtures/events.
 	EventGothamSubscribedOnThe6thID = 9305
+	// EventGothamTelegramBoundLateOnThe7thAction is from fixtures/events.
+	EventGothamTelegramBoundLateOnThe7thAction = "telegram.bound"
+	// EventGothamTelegramBoundLateOnThe7thEmail is from fixtures/events.
+	EventGothamTelegramBoundLateOnThe7thEmail = "j@gotham.test"
+	// EventGothamTelegramBoundLateOnThe7thID is from fixtures/events.
+	EventGothamTelegramBoundLateOnThe7thID = 9332
+	// EventGothamTelegramResubscribedOnThe9thAction is from fixtures/events.
+	EventGothamTelegramResubscribedOnThe9thAction = "telegram.resubscribed"
+	// EventGothamTelegramResubscribedOnThe9thEmail is from fixtures/events.
+	EventGothamTelegramResubscribedOnThe9thEmail = "k@gotham.test"
+	// EventGothamTelegramResubscribedOnThe9thID is from fixtures/events.
+	EventGothamTelegramResubscribedOnThe9thID = 9333
+	// EventGothamTelegramUnsubscribedOnThe9thAction is from fixtures/events.
+	EventGothamTelegramUnsubscribedOnThe9thAction = "telegram.unsubscribed"
+	// EventGothamTelegramUnsubscribedOnThe9thEmail is from fixtures/events.
+	EventGothamTelegramUnsubscribedOnThe9thEmail = "l@gotham.test"
+	// EventGothamTelegramUnsubscribedOnThe9thID is from fixtures/events.
+	EventGothamTelegramUnsubscribedOnThe9thID = 9334
 	// EventGothamUnsubscribedAtMidnightOnThe9thAction is from fixtures/events.
 	EventGothamUnsubscribedAtMidnightOnThe9thAction = "email.unsubscribed"
 	// EventGothamUnsubscribedAtMidnightOnThe9thEmail is from fixtures/events.
@@ -2835,6 +2859,14 @@ const (
 	IntegrationLacunaTelegramName = "Lacuna bot"
 	// IntegrationLacunaTelegramProvider is from fixtures/integrations.
 	IntegrationLacunaTelegramProvider = "telegram"
+	// IntegrationLacunaThirdTelegramID is from fixtures/integrations.
+	IntegrationLacunaThirdTelegramID = 7743
+	// IntegrationLacunaThirdTelegramIngestKey is from fixtures/integrations.
+	IntegrationLacunaThirdTelegramIngestKey = "omik_test_integrationlacunathirdtelegram"
+	// IntegrationLacunaThirdTelegramName is from fixtures/integrations.
+	IntegrationLacunaThirdTelegramName = "Lacuna third bot"
+	// IntegrationLacunaThirdTelegramProvider is from fixtures/integrations.
+	IntegrationLacunaThirdTelegramProvider = "telegram"
 	// IntegrationMeridianArchivedID is from fixtures/integrations.
 	IntegrationMeridianArchivedID = 7406
 	// IntegrationMeridianArchivedIngestKey is from fixtures/integrations.

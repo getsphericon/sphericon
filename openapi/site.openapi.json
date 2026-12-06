@@ -3244,7 +3244,7 @@
     "/workspaces/{workspaceId}/analytics/subscribed-people": {
       "get": {
         "operationId": "SiteAnalytics_subscribedPeople",
-        "description": "Subscribed people report: who subscribed and unsubscribed per Report day, and how many are subscribed now",
+        "description": "Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now",
         "parameters": [
           {
             "name": "workspaceId",
@@ -22570,6 +22570,33 @@
         },
         "description": "The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)"
       },
+      "SiteAnalyticsChannelSubscribers": {
+        "type": "object",
+        "required": ["channel", "current", "series"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsChannel"
+              }
+            ],
+            "description": "The Channel"
+          },
+          "current": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Contacts a marketing Broadcast on the Channel would reach now, read from current state\nand never reconstructed from the flow: they have the Channel's address, consent and no stop or\nSuppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once."
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsSubscribedPoint"
+            },
+            "description": "Daily flow, oldest first, one point per Report day in the range"
+          }
+        },
+        "description": "The Subscribed people of one Channel (ADR 0211)"
+      },
       "SiteAnalyticsClicksByLink": {
         "type": "object",
         "required": ["links", "eventsRetentionDays"],
@@ -23151,22 +23178,17 @@
       },
       "SiteAnalyticsSubscribedPeople": {
         "type": "object",
-        "required": ["current", "series"],
+        "required": ["channels"],
         "properties": {
-          "current": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Contacts that are not globally opted out of email now"
-          },
-          "series": {
+          "channels": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SiteAnalyticsSubscribedPoint"
+              "$ref": "#/components/schemas/SiteAnalyticsChannelSubscribers"
             },
-            "description": "Daily flow, oldest first, one point per Report day in the range"
+            "description": "One entry per Channel, in the order email, Telegram, SMS"
           }
         },
-        "description": "The Subscribed people report: the daily flow plus the current number, which is read from\ncurrent state and is never reconstructed from the flow"
+        "description": "The Subscribed people report, per Channel: there is no number of the people reachable on any\nChannel"
       },
       "SiteAnalyticsSubscribedPoint": {
         "type": "object",
@@ -23179,12 +23201,12 @@
           "subscribed": {
             "type": "integer",
             "format": "int32",
-            "description": "People who subscribed that day (marketing.confirmed events)"
+            "description": "People who subscribed to the Channel that day: `marketing.confirmed` on email,\n`sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram"
           },
           "unsubscribed": {
             "type": "integer",
             "format": "int32",
-            "description": "People who unsubscribed that day (email.unsubscribed events)"
+            "description": "People who unsubscribed from the Channel that day (`<channel>.unsubscribed`)"
           },
           "net": {
             "type": "integer",
@@ -23192,7 +23214,7 @@
             "description": "Subscribed minus unsubscribed; negative when more people left than joined"
           }
         },
-        "description": "One Report day of the Subscribed people report, zero-filled across the range"
+        "description": "One Report day of a Channel's Subscribed people, zero-filled across the range"
       },
       "SiteApiTokenResource": {
         "type": "object",

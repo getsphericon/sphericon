@@ -277,10 +277,9 @@ func (c *ConverterImpl) AnalyticsSubscribedPeopleToResource(source *analyticsrep
 	var pSiteapiSiteAnalyticsSubscribedPeople *site.SiteAnalyticsSubscribedPeople
 	if source != nil {
 		var siteapiSiteAnalyticsSubscribedPeople site.SiteAnalyticsSubscribedPeople
-		siteapiSiteAnalyticsSubscribedPeople.Current = count((*source).Current)
-		siteapiSiteAnalyticsSubscribedPeople.Series = make([]site.SiteAnalyticsSubscribedPoint, len((*source).Series))
-		for i := 0; i < len((*source).Series); i++ {
-			siteapiSiteAnalyticsSubscribedPeople.Series[i] = c.analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint((*source).Series[i])
+		siteapiSiteAnalyticsSubscribedPeople.Channels = make([]site.SiteAnalyticsChannelSubscribers, len((*source).Channels))
+		for i := 0; i < len((*source).Channels); i++ {
+			siteapiSiteAnalyticsSubscribedPeople.Channels[i] = c.analyticsreportChannelSubscribersToSiteapiSiteAnalyticsChannelSubscribers((*source).Channels[i])
 		}
 		pSiteapiSiteAnalyticsSubscribedPeople = &siteapiSiteAnalyticsSubscribedPeople
 	}
@@ -4536,6 +4535,18 @@ func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomati
 	siteapiSiteAnalyticsAutomations.RunsActive = count(source.RunsActive)
 	siteapiSiteAnalyticsAutomations.RunsCompleted = count(source.RunsCompleted)
 	return siteapiSiteAnalyticsAutomations
+}
+func (c *ConverterImpl) analyticsreportChannelSubscribersToSiteapiSiteAnalyticsChannelSubscribers(source analyticsreport.ChannelSubscribers) site.SiteAnalyticsChannelSubscribers {
+	var siteapiSiteAnalyticsChannelSubscribers site.SiteAnalyticsChannelSubscribers
+	siteapiSiteAnalyticsChannelSubscribers.Channel = c.AnalyticsChannelToResource(source.Channel)
+	siteapiSiteAnalyticsChannelSubscribers.Current = count(source.Current)
+	if source.Series != nil {
+		siteapiSiteAnalyticsChannelSubscribers.Series = make([]site.SiteAnalyticsSubscribedPoint, len(source.Series))
+		for i := 0; i < len(source.Series); i++ {
+			siteapiSiteAnalyticsChannelSubscribers.Series[i] = c.analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint(source.Series[i])
+		}
+	}
+	return siteapiSiteAnalyticsChannelSubscribers
 }
 func (c *ConverterImpl) analyticsreportContactTimelinePointToSiteapiSiteContactTimelinePoint(source analyticsreport.ContactTimelinePoint) site.SiteContactTimelinePoint {
 	var siteapiSiteContactTimelinePoint site.SiteContactTimelinePoint

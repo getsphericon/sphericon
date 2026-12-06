@@ -7378,6 +7378,26 @@ export type SiteAnalyticsChannelCredit = {
 };
 
 /**
+ * The Subscribed people of one Channel (ADR 0211)
+ */
+export type SiteAnalyticsChannelSubscribers = {
+  /**
+   * The Channel
+   */
+  channel: SiteAnalyticsChannel;
+  /**
+   * The Contacts a marketing Broadcast on the Channel would reach now, read from current state
+   * and never reconstructed from the flow: they have the Channel's address, consent and no stop or
+   * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once.
+   */
+  current: number;
+  /**
+   * Daily flow, oldest first, one point per Report day in the range
+   */
+  series: Array<SiteAnalyticsSubscribedPoint>;
+};
+
+/**
  * The Clicks by link report
  */
 export type SiteAnalyticsClicksByLink = {
@@ -7797,22 +7817,18 @@ export type SiteAnalyticsSending = {
 };
 
 /**
- * The Subscribed people report: the daily flow plus the current number, which is read from
- * current state and is never reconstructed from the flow
+ * The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel
  */
 export type SiteAnalyticsSubscribedPeople = {
   /**
-   * Contacts that are not globally opted out of email now
+   * One entry per Channel, in the order email, Telegram, SMS
    */
-  current: number;
-  /**
-   * Daily flow, oldest first, one point per Report day in the range
-   */
-  series: Array<SiteAnalyticsSubscribedPoint>;
+  channels: Array<SiteAnalyticsChannelSubscribers>;
 };
 
 /**
- * One Report day of the Subscribed people report, zero-filled across the range
+ * One Report day of a Channel's Subscribed people, zero-filled across the range
  */
 export type SiteAnalyticsSubscribedPoint = {
   /**
@@ -7820,11 +7836,12 @@ export type SiteAnalyticsSubscribedPoint = {
    */
   date: string;
   /**
-   * People who subscribed that day (marketing.confirmed events)
+   * People who subscribed to the Channel that day: `marketing.confirmed` on email,
+   * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram
    */
   subscribed: number;
   /**
-   * People who unsubscribed that day (email.unsubscribed events)
+   * People who unsubscribed from the Channel that day (`<channel>.unsubscribed`)
    */
   unsubscribed: number;
   /**

@@ -59,8 +59,8 @@ type Handler interface {
 	SiteAnalyticsRevenue(ctx context.Context, params SiteAnalyticsRevenueParams) (*SiteAnalyticsRevenue, error)
 	// SiteAnalyticsSubscribedPeople implements SiteAnalytics_subscribedPeople operation.
 	//
-	// Subscribed people report: who subscribed and unsubscribed per Report day, and how many are
-	// subscribed now.
+	// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
+	// are subscribed now.
 	//
 	// GET /workspaces/{workspaceId}/analytics/subscribed-people
 	SiteAnalyticsSubscribedPeople(ctx context.Context, params SiteAnalyticsSubscribedPeopleParams) (*SiteAnalyticsSubscribedPeople, error)

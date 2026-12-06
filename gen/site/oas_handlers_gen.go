@@ -1708,8 +1708,8 @@ func (s *Server) handleSiteAnalyticsRevenueRequest(args [1]string, argsEscaped b
 
 // handleSiteAnalyticsSubscribedPeopleRequest handles SiteAnalytics_subscribedPeople operation.
 //
-// Subscribed people report: who subscribed and unsubscribed per Report day, and how many are
-// subscribed now.
+// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
+// are subscribed now.
 //
 // GET /workspaces/{workspaceId}/analytics/subscribed-people
 func (s *Server) handleSiteAnalyticsSubscribedPeopleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
