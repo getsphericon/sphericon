@@ -30,9 +30,9 @@ func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.Broadcas
 // renameOverAPI renames the Acme Broadcast id through /api with the bearer.
 func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
-	_, err := env.ExternalWithToken(t, bearer).BroadcastsUpdate(t.Context(),
-		&externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsUpdateParams{ID: externalapi.EntityId(id)})
+	_, err := env.ExternalWithToken(t, bearer).BroadcastsEmailUpdate(t.Context(),
+		&externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Name: externalapi.NewOptName(externalapi.Name(name))},
+		externalapi.BroadcastsEmailUpdateParams{ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -70,10 +70,10 @@ func shownAuthors(r *siteapi.BroadcastReview) []shown {
 func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
-	created, err := env.ExternalWithToken(t, agent).BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{
+	created, err := env.ExternalWithToken(t, agent).BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Body: externalapi.NewOptString("<p>Hi</p>")}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Body: externalapi.NewOptString("<p>Hi</p>")}),
 	})
 	require.NoError(t, err)
 	id := int64(created.ID)

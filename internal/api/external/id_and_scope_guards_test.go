@@ -42,12 +42,34 @@ func idGuardCases() []guardCase {
 			_, err := c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{ID: id})
 			return err
 		}},
-		{"BroadcastsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
+		{"BroadcastsEmailGet", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: id})
 			return err
 		}},
-		{"BroadcastsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
-			_, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: 1}, externalapi.BroadcastsUpdateParams{ID: id})
+		{"BroadcastsEmailUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: 1}, externalapi.BroadcastsEmailUpdateParams{ID: id})
+			return err
+		}},
+		{"BroadcastsEmailTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
+			return c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsEmailTestSendParams{ID: id})
+		}},
+		{"BroadcastsSmsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsSmsGet(ctx, externalapi.BroadcastsSmsGetParams{ID: id})
+			return err
+		}},
+		{"BroadcastsSmsUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsSmsUpdate(ctx, &externalapi.UpdateSmsBroadcastInput{Revision: 1}, externalapi.BroadcastsSmsUpdateParams{ID: id})
+			return err
+		}},
+		{"BroadcastsSmsTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
+			return c.BroadcastsSmsTestSend(ctx, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"}, externalapi.BroadcastsSmsTestSendParams{ID: id})
+		}},
+		{"BroadcastsTelegramGet", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsTelegramGet(ctx, externalapi.BroadcastsTelegramGetParams{ID: id})
+			return err
+		}},
+		{"BroadcastsTelegramUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsTelegramUpdate(ctx, &externalapi.UpdateTelegramBroadcastInput{Revision: 1}, externalapi.BroadcastsTelegramUpdateParams{ID: id})
 			return err
 		}},
 		{"BroadcastsSetSegment", func(c *externalapi.Client, id externalapi.EntityId) error {
@@ -65,9 +87,6 @@ func idGuardCases() []guardCase {
 		{"BroadcastsCancel", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.BroadcastsCancel(ctx, externalapi.BroadcastsCancelParams{ID: id})
 			return err
-		}},
-		{"BroadcastsTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.BroadcastsTestSend(ctx, &externalapi.TestSendBroadcastInput{Email: externalapi.NewOptEmailAddress("qa@example.com")}, externalapi.BroadcastsTestSendParams{ID: id})
 		}},
 		{"BroadcastsReport", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: id})

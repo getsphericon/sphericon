@@ -18,8 +18,8 @@ func TestExternalBlankNamesAreRefusedWith422(t *testing.T) {
 	const def = `{"kind":"group","combinator":"and","entries":[]}`
 
 	_, segment := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def)})
-	_, broadcast := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName("")},
-		externalapi.BroadcastsUpdateParams{ID: draftBroadcast})
+	_, broadcast := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName("")},
+		externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
 
 	testhelper.ExternalRefusal(t, segment, http.StatusUnprocessableEntity)
 	testhelper.ExternalRefusal(t, broadcast, http.StatusUnprocessableEntity)

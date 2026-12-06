@@ -42,8 +42,8 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalWithToken(t, tc.bearer(env))
 
-			err := c.BroadcastsTestSend(t.Context(), &externalapi.TestSendBroadcastInput{Email: externalapi.NewOptEmailAddress(externalapi.EmailAddress(tc.to))},
-				externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+			err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
+				externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 
 			require.NoError(t, err)
 			messages := env.CustomerMail.Messages()
@@ -59,8 +59,8 @@ func TestExternalConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
-	err := c.BroadcastsTestSend(t.Context(), &externalapi.TestSendBroadcastInput{Email: externalapi.NewOptEmailAddress(outsiderAddress)},
-		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+	err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
+		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "only to your own email address")
@@ -74,16 +74,16 @@ func TestExternalConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
 	ctx := t.Context()
 	account := env.AcmeTwilio(t)
 	author := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
-	made, err := author.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
-		Name: "Flash sale", Content: testhelper.ExternalSMS("Hi {{ first_name }}"),
+	made, err := author.BroadcastsSmsCreate(ctx, &externalapi.CreateSmsBroadcastInput{
+		Name: "Flash sale", Content: testhelper.ExternalSMSContent("Hi {{ first_name }}"),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(int64(account.Integration.ID))),
 		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
 	c := env.ExternalWithToken(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
-	err = c.BroadcastsTestSend(ctx, &externalapi.TestSendBroadcastInput{Phone: externalapi.NewOptString("+14155550199")},
-		externalapi.BroadcastsTestSendParams{ID: made.ID})
+	err = c.BroadcastsSmsTestSend(ctx, &externalapi.TestSendSmsBroadcastInput{Phone: "+14155550199"},
+		externalapi.BroadcastsSmsTestSendParams{ID: made.ID})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Value, "not to a phone")

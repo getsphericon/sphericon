@@ -215,11 +215,12 @@ func codesOf(tb testing.TB, v any) []string {
 	return codes
 }
 
-// SaveBroadcast writes the draft as a Broadcast from the Workspace's sender and returns its id.
+// SaveBroadcast writes the draft as an email Broadcast from the Workspace's sender and returns its
+// id.
 // It is a draft: sending is a person's activation.
 func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 	a.w.t.Helper()
-	out := a.mustCall("broadcasts_create", map[string]any{
+	out := a.mustCall("broadcasts_email_create", map[string]any{
 		// The audience is chosen later (ADR 0202): the person's activation sets it.
 		"name": "e2e agent draft " + uniq(),
 		"content": map[string]any{

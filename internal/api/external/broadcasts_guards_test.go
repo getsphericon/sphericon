@@ -24,7 +24,7 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
-			_, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
+			_, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{Name: externalapi.Name(name), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{}), SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID)})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 
@@ -37,8 +37,8 @@ func TestExternalBroadcastsRefuseABlankName(t *testing.T) {
 			ctx := t.Context()
 			c := env.ExternalScoped(t, authorScopes...)
 
-			_, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName(externalapi.Name(name))},
-				externalapi.BroadcastsUpdateParams{ID: draftBroadcast})
+			_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName(externalapi.Name(name))},
+				externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
 			refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 			assert.Equal(t, "name must not be empty", refused.Detail.Value)
 			assert.Equal(t, fixtures.BroadcastDraftName, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Name)
@@ -54,8 +54,8 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 
-	err := c.BroadcastsTestSend(ctx, &externalapi.TestSendBroadcastInput{Email: externalapi.NewOptEmailAddress("qa@test.dev")},
-		externalapi.BroadcastsTestSendParams{ID: draftBroadcast})
+	err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
 	assert.False(t, failed.Detail.IsSet(), "the 500 names no cause")
 	assert.Empty(t, env.CustomerMail.Messages())

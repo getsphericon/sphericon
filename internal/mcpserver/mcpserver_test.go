@@ -73,7 +73,7 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_report", "automations_review", "automations_skipped_entries_list",
-		"brand_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review",
+		"brand_get", "broadcasts_email_get", "broadcasts_get", "broadcasts_list", "broadcasts_report", "broadcasts_review", "broadcasts_sms_get", "broadcasts_telegram_get",
 		"captured_messages_get", "captured_messages_list", "contacts_get", "contacts_list", "custom_fields_list",
 		"email_schema", "engagement_tracking_get_for_contact", "enrollments_get", "enrollments_list", "events_actions_list",
 		"integrations_get", "integrations_list", "presets_list", "rule_firings_list", "rules_get", "rules_list", "rules_review",
@@ -83,7 +83,8 @@ var (
 		"automations_dry_run_http_step", "contacts_export", "email_lint", "rules_dry_run", "segments_preview",
 	}
 	createTools = []string{
-		"automations_create", "broadcasts_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
+		"automations_create", "broadcasts_create", "broadcasts_email_create", "broadcasts_email_test_send", "broadcasts_sms_create",
+		"broadcasts_sms_test_send", "broadcasts_telegram_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
 		"events_record", "events_record_batch", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
 		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
 	}
@@ -94,7 +95,8 @@ var (
 		"tracking_domains_set", "tracking_domains_verify", "webhooks_regenerate_secret",
 	}
 	changeViaPut = []string{
-		"automations_update", "broadcasts_set_segment", "broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
+		"automations_update", "broadcasts_email_update", "broadcasts_set_segment", "broadcasts_sms_update", "broadcasts_telegram_update",
+		"broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "webhooks_update",
 	}
 	removeTools = []string{
@@ -712,7 +714,7 @@ func TestMCPRefusesAPropertyNestedInAnObjectArgument(t *testing.T) {
 	before, err := api.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 	require.NoError(t, err)
 
-	res := call(t, s, "broadcasts_create", map[string]any{
+	res := call(t, s, "broadcasts_email_create", map[string]any{
 		"name":    "Typo",
 		"content": map[string]any{"channel": "email", "subjct": "Hello"},
 	})

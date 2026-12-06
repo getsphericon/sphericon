@@ -45,7 +45,7 @@ func recipientEmails(t *testing.T, env *testhelper.TestEnv, broadcastID int64) [
 func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {
 	t.Helper()
 	// A Schedule names the revision it was made on (ADR 0119), so the client reads the Broadcast first.
-	read, err := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{ID: id})
+	read, err := c.BroadcastsEmailGet(t.Context(), externalapi.BroadcastsEmailGetParams{ID: id})
 	require.NoError(t, err)
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Revision: read.Revision, ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{ID: id})
@@ -149,10 +149,10 @@ func TestExternalRescheduledBroadcastTakesTheSegmentsCurrentCondition(t *testing
 // out, the draft names no Segment and Schedule refuses it until a change of its Segment chooses one.
 // All contacts is a Segment like any other.
 func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
-	draft := func(segment externalapi.OptEntityId) *externalapi.CreateBroadcastInput {
-		return &externalapi.CreateBroadcastInput{
+	draft := func(segment externalapi.OptEntityId) *externalapi.CreateEmailBroadcastInput {
+		return &externalapi.CreateEmailBroadcastInput{
 			Name:      "Spring news",
-			Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
+			Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
 			SegmentId: segment,
 		}
 	}
@@ -160,7 +160,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 	t.Run("left out is chosen later", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
-		created, err := c.BroadcastsCreate(t.Context(), draft(externalapi.OptEntityId{}))
+		created, err := c.BroadcastsEmailCreate(t.Context(), draft(externalapi.OptEntityId{}))
 		require.NoError(t, err)
 		require.True(t, created.SegmentId.IsNull())
 		params := externalapi.BroadcastsScheduleParams{ID: created.ID}
@@ -180,7 +180,7 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
 
-		created, err := c.BroadcastsCreate(t.Context(), draft(externalapi.NewOptEntityId(proSegment)))
+		created, err := c.BroadcastsEmailCreate(t.Context(), draft(externalapi.NewOptEntityId(proSegment)))
 
 		require.NoError(t, err)
 		assert.Equal(t, proSegment, created.SegmentId.Value)
@@ -201,7 +201,7 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	require.NoError(t, err)
 	require.Less(t, preview.Recipients.Value, preview.Count, "the suppressed pro Contact is matched but not reached")
 	id := entityIDString(fixtures.BroadcastProSegmentID)
-	read, err := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{ID: id})
+	read, err := c.BroadcastsEmailGet(t.Context(), externalapi.BroadcastsEmailGetParams{ID: id})
 	require.NoError(t, err)
 
 	scheduled, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Revision: read.Revision, ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
@@ -222,12 +222,12 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	err := env.DB.Segment.UpdateOneID(fixtures.SegmentProPlanID).SetCondition(brokenCondition).Exec(t.Context())
 	require.NoError(t, err)
 	id := entityIDString(fixtures.BroadcastProSegmentID)
-	read, err := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{ID: id})
+	read, err := c.BroadcastsEmailGet(t.Context(), externalapi.BroadcastsEmailGetParams{ID: id})
 	require.NoError(t, err)
 
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Revision: read.Revision, ScheduledAt: externalapi.Timestamp(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{ID: id})
-	after, getErr := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{ID: id})
+	after, getErr := c.BroadcastsEmailGet(t.Context(), externalapi.BroadcastsEmailGetParams{ID: id})
 
 	require.NoError(t, getErr)
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity, "audience cannot be counted")

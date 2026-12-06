@@ -42,9 +42,8 @@ func TestExternalBroadcastRefusesAnIntegrationOfAnotherChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	_, err := c.BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{
+	_, err := c.BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:          "Through SMS",
-		Content:       testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{}),
 		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(fixtures.IntegrationAcmeSmsID)),
 		SegmentId:     externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
