@@ -1959,14 +1959,20 @@ what it proposed, `dismissed`, or `expired`. The assistant never schedules, publ
 _Avoid_: Insight, notification, task, suggestion, alert
 
 **Needs attention**:
-What in a Workspace needs a member's action now, the Overview's first block, shown only while it
-holds an item: what stops its mail (a Sending domain that lost its DKIM record, an Integration whose
-provider stopped the account, a Broadcast held by a check of its own, an active Automation whose
-email steps a send would hold now), what slows it or puts it at
-risk (the abuse detector's warning tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider limit, a Broadcast scheduled
-within a day that the Send cap will slow, a provider's probation or sandbox), a Broadcast series whose feed cannot be read, and what failed without a retry this week (Automation runs, a Broadcast, a Webhook
-endpoint that disabled itself). Every item is read live from the rows that hold the fact; none is
-stored. A Workspace suspension and a Staff hold are banners of their own, not items.
+What in a Workspace needs a member's action now: a page of its own, whose entry in the Workspace
+navigation counts its rows; the Overview only says how many there are and links to it, and says
+nothing while there is none. Its items are ordered by severity, then the oldest first, and the
+console shows severity by that order alone: blocked, some mail does not go out (a Sending domain that
+lost its DKIM record, an Integration whose provider stopped the account, a Broadcast held by a check
+of its own, an active Automation whose email steps a send would hold now, a Workspace without a
+postal address); degraded, mail goes out later, in part or at risk (the abuse detector's warning
+tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
+limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
+sandbox, a Sending domain without DMARC); notice, sending is not hurt now (what failed without a
+retry this week: Automation runs, a Broadcast, a Webhook endpoint that disabled itself). A Broadcast
+series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
+none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
+Recommendation is not one either.
 _Avoid_: Alerts, notifications, issues, health
 
 **Needs attention report**:

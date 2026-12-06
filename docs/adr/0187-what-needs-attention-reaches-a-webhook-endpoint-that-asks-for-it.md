@@ -5,6 +5,10 @@ build: [1764, 1765, 1766]
 
 # What needs attention reaches a Webhook endpoint that asks for it
 
+> **Amended by [[0209-needs-attention-is-a-page-and-the-overview-only-points-to-it]]:** a missing
+> postal address is blocked, about the Workspace, and so published; a Sending domain without DMARC is
+> degraded.
+
 > **Revised before it was built:** only blocked items are published (the others open and close with
 > normal sending or by the clock), the first run records without publishing, the events and the set
 > are written together, and `/api` reads Needs attention for an agent that receives no webhook.
