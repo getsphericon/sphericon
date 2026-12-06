@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteBroadcastLinksList,
@@ -8,7 +9,8 @@ import {
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SMS_BROADCAST_FIGURES, smsBroadcast, testId } from '../../../test/payloads.ts'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { problem } from '../../../test/problem.ts'
+import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { SmsBroadcastReportPage } from './report.tsx'
@@ -79,4 +81,15 @@ test('an archived draft previews its SMS text instead of offering Edit', async (
     .element(screen.getByText(/^Sale today/))
     .toContainHTML('Sale today<br>Reply STOP to opt out')
   await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
+})
+
+test('a broadcast of another Channel at the SMS report path shows the not-found page', async () => {
+  worker.use(
+    ...appShell(),
+    handleSiteSmsBroadcastsGet(() => problem(404, { title: 'Not found' })),
+  )
+
+  await renderApp(REPORT_ROUTE.initialPath)
+
+  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })
