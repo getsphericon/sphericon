@@ -13,7 +13,9 @@ import { VariantNowAndPeriod } from './VariantNowAndPeriod.tsx'
 
 const VARIANTS = [
   { key: 'current', name: 'Today’s page' },
-  { key: 'A', name: 'Channel table, as #2213' },
+  { key: 'A', name: 'Sends as one table' },
+  { key: 'A2', name: 'Sends in tabs' },
+  { key: 'A3', name: 'Sends as tiles + feed' },
   { key: 'B', name: 'Now | Period, two columns' },
   { key: 'C', name: 'Calendar of sends' },
   { key: 'D', name: 'Briefing, text first' },
@@ -27,7 +29,9 @@ export function OverviewPrototype({ current }: { current: ReactNode }) {
   return (
     <Box pb={80}>
       {variant === 'current' && current}
-      {variant === 'A' && <VariantChannelTable {...props} />}
+      {variant === 'A' && <VariantChannelTable {...props} sends="table" />}
+      {variant === 'A2' && <VariantChannelTable {...props} sends="tabs" />}
+      {variant === 'A3' && <VariantChannelTable {...props} sends="tiles" />}
       {variant === 'B' && <VariantNowAndPeriod {...props} />}
       {variant === 'C' && <VariantCalendar {...props} />}
       {variant === 'D' && <VariantBriefing {...props} />}

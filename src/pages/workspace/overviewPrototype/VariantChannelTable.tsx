@@ -13,7 +13,8 @@ import type { SiteAnalyticsRange } from '../../../generated/site/types.gen.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
 import { AttentionSummary } from '../AttentionSummary.tsx'
 import { RevenueBlock } from '../RevenueBlock.tsx'
-import { SendsBlock } from '../SendsBlock.tsx'
+import { SendsBlockPrototype } from './SendsVariants.tsx'
+import type { SendsLayout } from './SendsVariants.tsx'
 import { ChannelSeries, ChannelTable, Checklist, PeriodControl, channelFigures } from './shared.tsx'
 
 interface Props {
@@ -63,13 +64,13 @@ function Channels({ workspaceId, range }: Props) {
   )
 }
 
-export function VariantChannelTable({ workspaceId, range }: Props) {
+export function VariantChannelTable({ workspaceId, range, sends }: Props & { sends: SendsLayout }) {
   return (
     <Stack>
       <PageHeader title="Overview" />
       <AttentionSummary workspaceId={workspaceId} />
       <Checklist workspaceId={workspaceId} />
-      <SendsBlock workspaceId={workspaceId} />
+      <SendsBlockPrototype workspaceId={workspaceId} layout={sends} />
       <Group>
         <PeriodControl range={range} />
       </Group>
