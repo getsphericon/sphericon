@@ -35617,6 +35617,98 @@ func (s *SiteAnalyticsAutomations) SetRunsCompleted(val int32) {
 	s.RunsCompleted = val
 }
 
+// A Channel the Workspace's analytics report on (ADR 0211).
+// Ref: #/components/schemas/SiteAnalyticsChannel
+type SiteAnalyticsChannel string
+
+const (
+	SiteAnalyticsChannelEmail    SiteAnalyticsChannel = "email"
+	SiteAnalyticsChannelTelegram SiteAnalyticsChannel = "telegram"
+	SiteAnalyticsChannelSMS      SiteAnalyticsChannel = "sms"
+)
+
+// AllValues returns all SiteAnalyticsChannel values.
+func (SiteAnalyticsChannel) AllValues() []SiteAnalyticsChannel {
+	return []SiteAnalyticsChannel{
+		SiteAnalyticsChannelEmail,
+		SiteAnalyticsChannelTelegram,
+		SiteAnalyticsChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAnalyticsChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAnalyticsChannelEmail:
+		return []byte(s), nil
+	case SiteAnalyticsChannelTelegram:
+		return []byte(s), nil
+	case SiteAnalyticsChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAnalyticsChannel) UnmarshalText(data []byte) error {
+	switch SiteAnalyticsChannel(data) {
+	case SiteAnalyticsChannelEmail:
+		*s = SiteAnalyticsChannelEmail
+		return nil
+	case SiteAnalyticsChannelTelegram:
+		*s = SiteAnalyticsChannelTelegram
+		return nil
+	case SiteAnalyticsChannelSMS:
+		*s = SiteAnalyticsChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The part of a period's credited revenue whose credited click was on one Channel (ADR 0211).
+// Ref: #/components/schemas/SiteAnalyticsChannelCredit
+type SiteAnalyticsChannelCredit struct {
+	// The Channel of the clicked message the Orders are credited to.
+	Channel SiteAnalyticsChannel `json:"channel"`
+	// The sum of the Movements of the Orders credited through a click on the Channel, in the minor unit of
+	// the Reporting currency.
+	Credited int64 `json:"credited"`
+	// Orders completed in the period that are credited through a click on the Channel.
+	CreditedOrders int32 `json:"creditedOrders"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteAnalyticsChannelCredit) GetChannel() SiteAnalyticsChannel {
+	return s.Channel
+}
+
+// GetCredited returns the value of Credited.
+func (s *SiteAnalyticsChannelCredit) GetCredited() int64 {
+	return s.Credited
+}
+
+// GetCreditedOrders returns the value of CreditedOrders.
+func (s *SiteAnalyticsChannelCredit) GetCreditedOrders() int32 {
+	return s.CreditedOrders
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteAnalyticsChannelCredit) SetChannel(val SiteAnalyticsChannel) {
+	s.Channel = val
+}
+
+// SetCredited sets the value of Credited.
+func (s *SiteAnalyticsChannelCredit) SetCredited(val int64) {
+	s.Credited = val
+}
+
+// SetCreditedOrders sets the value of CreditedOrders.
+func (s *SiteAnalyticsChannelCredit) SetCreditedOrders(val int32) {
+	s.CreditedOrders = val
+}
+
 // The Clicks by link report.
 // Ref: #/components/schemas/SiteAnalyticsClicksByLink
 type SiteAnalyticsClicksByLink struct {
@@ -36502,6 +36594,10 @@ type SiteAnalyticsRevenuePeriod struct {
 	Orders int32 `json:"orders"`
 	// Orders completed in the period that are credited to a Broadcast or an Automation.
 	CreditedOrders int32 `json:"creditedOrders"`
+	// `credited` and `creditedOrders` split by the Channel of the click each Order is credited to: one
+	// entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited through at
+	// zero. The entries sum to `credited` and `creditedOrders`.
+	CreditedByChannel []SiteAnalyticsChannelCredit `json:"creditedByChannel"`
 	// Orders completed in the period in another currency, one entry per currency ordered by its code: they
 	// are listed with the Workspace's Events but counted in no sum.
 	OtherCurrencyOrders []SiteOrdersInCurrency `json:"otherCurrencyOrders"`
@@ -36537,6 +36633,11 @@ func (s *SiteAnalyticsRevenuePeriod) GetCreditedOrders() int32 {
 	return s.CreditedOrders
 }
 
+// GetCreditedByChannel returns the value of CreditedByChannel.
+func (s *SiteAnalyticsRevenuePeriod) GetCreditedByChannel() []SiteAnalyticsChannelCredit {
+	return s.CreditedByChannel
+}
+
 // GetOtherCurrencyOrders returns the value of OtherCurrencyOrders.
 func (s *SiteAnalyticsRevenuePeriod) GetOtherCurrencyOrders() []SiteOrdersInCurrency {
 	return s.OtherCurrencyOrders
@@ -36570,6 +36671,11 @@ func (s *SiteAnalyticsRevenuePeriod) SetOrders(val int32) {
 // SetCreditedOrders sets the value of CreditedOrders.
 func (s *SiteAnalyticsRevenuePeriod) SetCreditedOrders(val int32) {
 	s.CreditedOrders = val
+}
+
+// SetCreditedByChannel sets the value of CreditedByChannel.
+func (s *SiteAnalyticsRevenuePeriod) SetCreditedByChannel(val []SiteAnalyticsChannelCredit) {
+	s.CreditedByChannel = val
 }
 
 // SetOtherCurrencyOrders sets the value of OtherCurrencyOrders.

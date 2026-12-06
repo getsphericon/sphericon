@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 // OrderUpdate is the builder for updating Order entities.
@@ -203,6 +204,26 @@ func (_u *OrderUpdate) ClearCreditedStepID() *OrderUpdate {
 	return _u
 }
 
+// SetCreditedChannel sets the "credited_channel" field.
+func (_u *OrderUpdate) SetCreditedChannel(v channels.Channel) *OrderUpdate {
+	_u.mutation.SetCreditedChannel(v)
+	return _u
+}
+
+// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
+func (_u *OrderUpdate) SetNillableCreditedChannel(v *channels.Channel) *OrderUpdate {
+	if v != nil {
+		_u.SetCreditedChannel(*v)
+	}
+	return _u
+}
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (_u *OrderUpdate) ClearCreditedChannel() *OrderUpdate {
+	_u.mutation.ClearCreditedChannel()
+	return _u
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_u *OrderUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdate {
 	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
@@ -357,6 +378,11 @@ func (_u *OrderUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OrderUpdate) check() error {
+	if v, ok := _u.mutation.CreditedChannel(); ok {
+		if err := order.CreditedChannelValidator(v); err != nil {
+			return &ValidationError{Name: "credited_channel", err: fmt.Errorf(`ent: validator failed for field "Order.credited_channel": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Order.workspace"`)
 	}
@@ -404,6 +430,12 @@ func (_u *OrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CreditedStepIDCleared() {
 		_spec.ClearField(order.FieldCreditedStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.CreditedChannel(); ok {
+		_spec.SetField(order.FieldCreditedChannel, field.TypeEnum, value)
+	}
+	if _u.mutation.CreditedChannelCleared() {
+		_spec.ClearField(order.FieldCreditedChannel, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
@@ -790,6 +822,26 @@ func (_u *OrderUpdateOne) ClearCreditedStepID() *OrderUpdateOne {
 	return _u
 }
 
+// SetCreditedChannel sets the "credited_channel" field.
+func (_u *OrderUpdateOne) SetCreditedChannel(v channels.Channel) *OrderUpdateOne {
+	_u.mutation.SetCreditedChannel(v)
+	return _u
+}
+
+// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
+func (_u *OrderUpdateOne) SetNillableCreditedChannel(v *channels.Channel) *OrderUpdateOne {
+	if v != nil {
+		_u.SetCreditedChannel(*v)
+	}
+	return _u
+}
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (_u *OrderUpdateOne) ClearCreditedChannel() *OrderUpdateOne {
+	_u.mutation.ClearCreditedChannel()
+	return _u
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_u *OrderUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpdateOne {
 	_u.mutation.SetCreditedTrackingWithdrawnAt(v)
@@ -957,6 +1009,11 @@ func (_u *OrderUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OrderUpdateOne) check() error {
+	if v, ok := _u.mutation.CreditedChannel(); ok {
+		if err := order.CreditedChannelValidator(v); err != nil {
+			return &ValidationError{Name: "credited_channel", err: fmt.Errorf(`ent: validator failed for field "Order.credited_channel": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Order.workspace"`)
 	}
@@ -1021,6 +1078,12 @@ func (_u *OrderUpdateOne) sqlSave(ctx context.Context) (_node *Order, err error)
 	}
 	if _u.mutation.CreditedStepIDCleared() {
 		_spec.ClearField(order.FieldCreditedStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.CreditedChannel(); ok {
+		_spec.SetField(order.FieldCreditedChannel, field.TypeEnum, value)
+	}
+	if _u.mutation.CreditedChannelCleared() {
+		_spec.ClearField(order.FieldCreditedChannel, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)

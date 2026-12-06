@@ -2447,6 +2447,24 @@ export const zSiteAnalyticsAutomations = z.object({
 });
 
 /**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export const zSiteAnalyticsChannel = z.enum([
+  'email',
+  'telegram',
+  'sms'
+]);
+
+/**
+ * The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)
+ */
+export const zSiteAnalyticsChannelCredit = z.object({
+  channel: zSiteAnalyticsChannel,
+  credited: z.string().regex(/^[0-9]+$/),
+  creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Current contact counts (point-in-time snapshot, not range-scoped)
  */
 export const zSiteAnalyticsContacts = z.object({
@@ -3068,6 +3086,7 @@ export const zSiteAnalyticsRevenuePeriod = z.object({
   credited: z.string().regex(/^[0-9]+$/),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  creditedByChannel: z.array(zSiteAnalyticsChannelCredit),
   otherCurrencyOrders: z.array(zSiteOrdersInCurrency)
 });
 

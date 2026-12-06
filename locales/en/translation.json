@@ -105,6 +105,11 @@
       "runsCompleted": "Completed runs",
       "total": "Total"
     },
+    "channels": {
+      "email": "Email",
+      "sms": "SMS",
+      "telegram": "Telegram"
+    },
     "clicksByLink": {
       "automation": "Automation",
       "broadcast": "Broadcast",
@@ -2186,6 +2191,9 @@
     "revenue": {
       "changeCurrency": "Change the reporting currency",
       "credited": "Credited to messages",
+      "creditedOrders_one": "{{count, number}} order",
+      "creditedOrders_other": "{{count, number}} orders",
+      "creditedThrough": "Credited through {{channel}}",
       "loadError": "Failed to load revenue",
       "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
       "orders": "Orders",

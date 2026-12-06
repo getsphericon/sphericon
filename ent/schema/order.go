@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 // Order is the read model of a shop's order Events (ADR 0064): one per (Workspace, order_id).
@@ -47,8 +48,9 @@ func (Order) Fields() []ent.Field {
 			NotEmpty().
 			Immutable(),
 		// The credit (ADR 0064, ADR 0083): the Broadcast or Automation whose message the Contact
-		// last clicked inside the Attribution window, the time of that click and the Outbound
-		// message it was on, and for an Automation message the version and the Step that sent it.
+		// last clicked inside the Attribution window, the time of that click, the Outbound message
+		// it was on and the Channel of that message, and for an Automation message the version and
+		// the Step that sent it.
 		// Found once when the Order is created and never looked for again; all of it is null for an
 		// unattributed Order, and at most one of the two references is set. A refusal of tracking by
 		// the message's Destination clears all of it together (ADR 0120), and a withdrawal by the
@@ -83,6 +85,12 @@ func (Order) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		field.UUID("credited_step_id", automationstep.ID{}).
+			Optional().
+			Nillable(),
+		// The Channel of the clicked message (ADR 0211), taken from the click Event's action when the
+		// credit is set, so the revenue split by Channel outlives the message's retention (ADR 0143).
+		field.Enum("credited_channel").
+			GoType(channels.Channel("")).
 			Optional().
 			Nillable(),
 		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked

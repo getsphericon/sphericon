@@ -367,6 +367,26 @@ model SiteOrdersInCurrency {
   orders: int32;
 }
 
+/** A Channel the Workspace's analytics report on (ADR 0211) */
+enum SiteAnalyticsChannel {
+  email,
+  telegram,
+  sms,
+}
+
+/** The part of a period's credited revenue whose credited click was on one Channel (ADR 0211) */
+model SiteAnalyticsChannelCredit {
+  /** The Channel of the clicked message the Orders are credited to */
+  channel: SiteAnalyticsChannel;
+
+  /** The sum of the Movements of the Orders credited through a click on the Channel, in the minor
+   * unit of the Reporting currency */
+  credited: int64;
+
+  /** Orders completed in the period that are credited through a click on the Channel */
+  creditedOrders: int32;
+}
+
 /** The revenue of one period of Report days, in the Reporting currency */
 model SiteAnalyticsRevenuePeriod {
   ...SiteReportPeriod;
@@ -384,6 +404,11 @@ model SiteAnalyticsRevenuePeriod {
 
   /** Orders completed in the period that are credited to a Broadcast or an Automation */
   creditedOrders: int32;
+
+  /** `credited` and `creditedOrders` split by the Channel of the click each Order is credited to:
+   * one entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited
+   * through at zero. The entries sum to `credited` and `creditedOrders`. */
+  creditedByChannel: SiteAnalyticsChannelCredit[];
 
   /** Orders completed in the period in another currency, one entry per currency ordered by its
    * code: they are listed with the Workspace's Events but counted in no sum */

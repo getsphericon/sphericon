@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 // ID filters vertices based on their ID field.
@@ -619,6 +620,46 @@ func CreditedStepIDIsNil() predicate.Order {
 // CreditedStepIDNotNil applies the NotNil predicate on the "credited_step_id" field.
 func CreditedStepIDNotNil() predicate.Order {
 	return predicate.Order(sql.FieldNotNull(FieldCreditedStepID))
+}
+
+// CreditedChannelEQ applies the EQ predicate on the "credited_channel" field.
+func CreditedChannelEQ(v channels.Channel) predicate.Order {
+	vc := v
+	return predicate.Order(sql.FieldEQ(FieldCreditedChannel, vc))
+}
+
+// CreditedChannelNEQ applies the NEQ predicate on the "credited_channel" field.
+func CreditedChannelNEQ(v channels.Channel) predicate.Order {
+	vc := v
+	return predicate.Order(sql.FieldNEQ(FieldCreditedChannel, vc))
+}
+
+// CreditedChannelIn applies the In predicate on the "credited_channel" field.
+func CreditedChannelIn(vs ...channels.Channel) predicate.Order {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Order(sql.FieldIn(FieldCreditedChannel, v...))
+}
+
+// CreditedChannelNotIn applies the NotIn predicate on the "credited_channel" field.
+func CreditedChannelNotIn(vs ...channels.Channel) predicate.Order {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Order(sql.FieldNotIn(FieldCreditedChannel, v...))
+}
+
+// CreditedChannelIsNil applies the IsNil predicate on the "credited_channel" field.
+func CreditedChannelIsNil() predicate.Order {
+	return predicate.Order(sql.FieldIsNull(FieldCreditedChannel))
+}
+
+// CreditedChannelNotNil applies the NotNil predicate on the "credited_channel" field.
+func CreditedChannelNotNil() predicate.Order {
+	return predicate.Order(sql.FieldNotNull(FieldCreditedChannel))
 }
 
 // CreditedTrackingWithdrawnAtEQ applies the EQ predicate on the "credited_tracking_withdrawn_at" field.
