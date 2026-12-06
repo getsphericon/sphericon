@@ -10,6 +10,8 @@
   /* The block handle's layer is placed in this element (Tiptap's DragHandle appends it to the
      editable's parent): positioned, the handle scrolls with the text it sits beside. */
   position: relative;
+  /* The handle stands left of its block, inside this element, which clips what overflows it. */
+  padding-inline-start: var(--mantine-spacing-xl);
 }
 
 /* The editor draws a column with no edge (its theme gives `.node-column` only `flex: 1`), so an empty

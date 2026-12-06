@@ -64,13 +64,15 @@ interface Block {
 
 // The message's blocks sit inside other blocks (a column inside its row of columns), so the handle
 // follows the block under the pointer at any depth, as Tiptap's nested mode does; near a block's
-// left edge it takes the block around it, which is how a whole row of columns is grabbed. A column
-// alone is never the target: the editor moves a column only with its row.
+// left edge it takes the block around it, which is how a whole row of columns is grabbed. Never the
+// target: the container the editor wraps the whole message in, and a column alone, which the editor
+// moves only with its row.
+const FIXED = new Set(['container', 'columnsColumn'])
 const NESTING: NestedOptions = {
   rules: [
     {
       id: 'columnMovesWithItsRow',
-      evaluate: ({ node }) => (node.type.name === 'columnsColumn' ? 1000 : 0),
+      evaluate: ({ node }) => (FIXED.has(node.type.name) ? 1000 : 0),
     },
   ],
 }
@@ -95,7 +97,7 @@ function BlockHandle({ editor }: { editor: Editor }) {
       }}
     >
       <Menu
-        position="left-start"
+        position="bottom-start"
         onOpen={() => {
           const pos = block.current?.pos
           editor
@@ -286,7 +288,11 @@ export function VisualEditor({
         withBorder
         display="flex"
         p="md"
-        h={560}
+        // The space on the left is the editable area's own, where the block handle stands.
+        pl={0}
+        h={expanded ? undefined : 560}
+        flex={expanded ? 1 : undefined}
+        mih={0}
         bg="white"
         c="black"
         onClick={(event) => {
