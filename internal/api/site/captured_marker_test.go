@@ -57,15 +57,15 @@ func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env.DeliverQueuedBroadcasts(t)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	got, err := jane.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{
+	got, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
 		WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID),
 	})
 	require.NoError(t, err)
 
 	stats := got.Stats
 	assert.Equal(t, int32(1), stats.SentCount)
-	assert.Equal(t, int32(1), stats.CapturedCount.Value)
-	assert.Equal(t, int32(1), stats.DeliveredCount.Value, "captured messages are stamped delivered, so the report tells them apart")
+	assert.Equal(t, int32(1), stats.CapturedCount)
+	assert.Equal(t, int32(1), stats.DeliveredCount, "captured messages are stamped delivered, so the report tells them apart")
 }
 
 func TestTheAutomationReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {

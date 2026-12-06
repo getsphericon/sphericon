@@ -39,11 +39,11 @@ func readerOrders(t *testing.T, env *testhelper.TestEnv, orderID string) {
 
 // globexBroadcast is the Globex Broadcast's figures as its Owner reads them, once the stamps'
 // projection ran.
-func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcastDetailStats {
+func globexBroadcast(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroadcastFigures {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	b, err := jane.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
+	b, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexID)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -67,7 +67,7 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 	readerOrders(t, env, "R-1")
 	before := globexBroadcast(t, env)
 	overviewBefore := globexOverview(t, env).Current.Email
-	require.Equal(t, int32(1), before.OpenedCount.Value.Value, "the open was counted")
+	require.Equal(t, int32(1), before.OpenedCount.Value, "the open was counted")
 	require.Equal(t, int32(1), before.ClickedCount)
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
 
@@ -75,7 +75,7 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 
 	after := globexBroadcast(t, env)
 	overviewAfter := globexOverview(t, env).Current.Email
-	assert.Zero(t, after.OpenedCount.Value.Value, "the open is gone")
+	assert.Zero(t, after.OpenedCount.Value, "the open is gone")
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
@@ -139,8 +139,8 @@ func TestARefusalLeavesAFrozenBroadcastsFiguresAsTheyAre(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	figures := func() siteapi.SiteBroadcastDetailStats {
-		b, err := jane.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexRecentSendsID)})
+	figures := func() siteapi.SiteEmailBroadcastFigures {
+		b, err := jane.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.GlobexID, ID: siteapi.EntityId(fixtures.BroadcastGlobexRecentSendsID)})
 		require.NoError(t, err)
 		return b.Stats
 	}

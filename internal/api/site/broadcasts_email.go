@@ -17,7 +17,7 @@ import (
 // (ADR 0040).
 func emailBroadcastResource(v broadcasts.View) *siteapi.SiteEmailBroadcastResource {
 	res := mapper.EmailBroadcastToResource(v.Broadcast)
-	res.Stats = mapper.BroadcastDetailStatsToResource(v.DetailFigures())
+	res.Stats = mapper.EmailBroadcastFiguresToResource(v.DetailFigures())
 	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
 	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
 	return &res

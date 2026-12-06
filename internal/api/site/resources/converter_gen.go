@@ -1878,6 +1878,62 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 	}
 	return siteapiSiteEmailBroadcastContent
 }
+func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteEmailBroadcastFigures {
+	var siteapiSiteEmailBroadcastFigures site.SiteEmailBroadcastFigures
+	siteapiSiteEmailBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteEmailBroadcastFigures.SentCount = count(source.Figures.Sent)
+	siteapiSiteEmailBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
+	if source.Figures.SkippedByReason != nil {
+		siteapiSiteEmailBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+			siteapiSiteEmailBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+		}
+	}
+	if source.Figures.WaitingByCause != nil {
+		siteapiSiteEmailBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+			siteapiSiteEmailBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+		}
+	}
+	siteapiSiteEmailBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteEmailBroadcastFigures.PendingCount = count(source.Figures.Pending)
+	siteapiSiteEmailBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteEmailBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteEmailBroadcastFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteEmailBroadcastFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteEmailBroadcastFigures.ClickRate = source.Figures.ClickRate
+	siteapiSiteEmailBroadcastFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteEmailBroadcastFigures.FailureRate = source.Figures.FailureRate
+	siteapiSiteEmailBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteEmailBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiSiteEmailBroadcastFigures.OpenedCount = c.pIntToSiteapiOpenCount(source.Figures.Opened)
+	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
+	siteapiSiteEmailBroadcastFigures.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
+	if source.Figures.Delivered != nil {
+		siteapiSiteEmailBroadcastFigures.DeliveredCount = count(*source.Figures.Delivered)
+	}
+	if source.Figures.Bounced != nil {
+		siteapiSiteEmailBroadcastFigures.BouncedCount = count(*source.Figures.Bounced)
+	}
+	if source.Figures.Complained != nil {
+		siteapiSiteEmailBroadcastFigures.ComplainedCount = count(*source.Figures.Complained)
+	}
+	if source.Figures.Captured != nil {
+		siteapiSiteEmailBroadcastFigures.CapturedCount = count(*source.Figures.Captured)
+	}
+	if source.Figures.DeliveryRate != nil {
+		siteapiSiteEmailBroadcastFigures.DeliveryRate = *source.Figures.DeliveryRate
+	}
+	siteapiSiteEmailBroadcastFigures.OpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.OpenRate)
+	siteapiSiteEmailBroadcastFigures.ClickToOpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.ClickToOpenRate)
+	if source.MailboxProviders != nil {
+		siteapiSiteEmailBroadcastFigures.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
+		for k := 0; k < len(source.MailboxProviders); k++ {
+			siteapiSiteEmailBroadcastFigures.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
+		}
+	}
+	return siteapiSiteEmailBroadcastFigures
+}
 func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.SiteEmailBroadcastResource {
 	var siteapiSiteEmailBroadcastResource site.SiteEmailBroadcastResource
 	if source != nil {
@@ -4923,6 +4979,20 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
+}
+func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
+	var siteapiOpenRate site.OpenRate
+	if source != nil {
+		siteapiOpenRate = openRate(*source)
+	}
+	return siteapiOpenRate
+}
+func (c *ConverterImpl) pIntToSiteapiOpenCount(source *int) site.OpenCount {
+	var siteapiOpenCount site.OpenCount
+	if source != nil {
+		siteapiOpenCount = openCount(*source)
+	}
+	return siteapiOpenCount
 }
 func (c *ConverterImpl) postaladdressCountryToSiteapiPostalAddressCountry(source postaladdress.Country) site.PostalAddressCountry {
 	var siteapiPostalAddressCountry site.PostalAddressCountry

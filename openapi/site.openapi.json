@@ -27328,6 +27328,203 @@
         "description": "Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string.",
         "additionalProperties": false
       },
+      "SiteEmailBroadcastFigures": {
+        "type": "object",
+        "required": [
+          "recipientsTotal",
+          "sentCount",
+          "skippedCount",
+          "skippedByReason",
+          "waitingByCause",
+          "failedCount",
+          "pendingCount",
+          "cancelledCount",
+          "clickedCount",
+          "untrackedCount",
+          "unsubscribedCount",
+          "clickRate",
+          "unsubscribeRate",
+          "failureRate",
+          "revenue",
+          "revenuePerRecipient",
+          "openedCount",
+          "machineOpenedCount",
+          "eventsRetentionDays",
+          "deliveredCount",
+          "bouncedCount",
+          "complainedCount",
+          "capturedCount",
+          "deliveryRate",
+          "openRate",
+          "clickToOpenRate",
+          "mailboxProviders"
+        ],
+        "properties": {
+          "recipientsTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of recipients the broadcast targets"
+          },
+          "sentCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages successfully handed to the provider"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients skipped at send time: no destination any more, or an opt-out that landed after planning"
+          },
+          "skippedByReason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedReasonCount"
+            },
+            "description": "The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`"
+          },
+          "waitingByCause": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeferralCauseCount"
+            },
+            "description": "The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending"
+          },
+          "failedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over"
+          },
+          "cancelledCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
+          },
+          "clickedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages that were clicked"
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients that unsubscribed via this broadcast"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unique clicks ÷ tracked messages sent (0–1)"
+          },
+          "unsubscribeRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unsubscribes ÷ messages sent (0–1)"
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Send failures ÷ recipients targeted (0–1)"
+          },
+          "revenue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageRevenue"
+              }
+            ],
+            "description": "Orders credited to the Broadcast and their net revenue (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          },
+          "openedCount": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "description": "Tracked messages that were opened"
+          },
+          "machineOpenedCount": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenCount"
+              }
+            ],
+            "nullable": true,
+            "description": "Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired."
+          },
+          "eventsRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
+          },
+          "deliveredCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages the provider reported delivered, read from the delivery result stamped on each message"
+          },
+          "bouncedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages the provider reported bounced, read from the delivery result stamped on each message"
+          },
+          "complainedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages a recipient complained about, read from the delivery result stamped on each message"
+          },
+          "capturedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too"
+          },
+          "deliveryRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Messages handed to the provider ÷ recipients targeted (0–1)"
+          },
+          "openRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
+            "description": "Unique opens ÷ tracked messages sent (0–1)"
+          },
+          "clickToOpenRate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRate"
+              }
+            ],
+            "description": "Unique clicks ÷ unique opens (0–1)"
+          },
+          "mailboxProviders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MailboxProviderFigures"
+            },
+            "nullable": true,
+            "description": "The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
+          }
+        },
+        "description": "The delivery figures of an email broadcast: those every Channel reports, and the opens,\ndeliveries, bounces, complaints and captured mail email reports, with the rates built on them and\nthe split by Mailbox provider. Email has no Sending window and no undelivered message."
+      },
       "SiteEmailBroadcastResource": {
         "type": "object",
         "required": [
@@ -27408,7 +27605,7 @@
           "stats": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/SiteBroadcastDetailStats"
+                "$ref": "#/components/schemas/SiteEmailBroadcastFigures"
               }
             ],
             "description": "Delivery figures, those of the broadcast's Channel"

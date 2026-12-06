@@ -533,6 +533,29 @@ type Converter interface {
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteTelegramBroadcastFigures
+	// An email Broadcast's figures: those every Channel reports, the opens, deliveries, bounces,
+	// complaints and captured mail email always reports, the machine count and the split by Mailbox
+	// provider, which stay null for want of retained Events or messages, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Opened OpenedCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Bounced BouncedCount
+	// goverter:map Figures.Complained ComplainedCount
+	// goverter:map Figures.Captured CapturedCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
+	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteEmailBroadcastFigures
 
 	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
 	// the machine count and what the Broadcast earned beside them, which no list reads (ADR 0189,

@@ -3,13 +3,57 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-// An email Broadcast's own contract (ADR 0210): its resource, create and update, and its Test send.
+// An email Broadcast's own contract (ADR 0210): its resource, create, update and figures, and its
+// Test send.
 // What every Channel shares (Send, Schedule, Cancel, the review, archiving) stays on
 // `/broadcasts/{id}`.
 
+/**
+ * The delivery figures of an email broadcast: those every Channel reports, and the opens,
+ * deliveries, bounces, complaints and captured mail email reports, with the rates built on them and
+ * the split by Mailbox provider. Email has no Sending window and no undelivered message.
+ */
+model SiteEmailBroadcastFigures {
+  ...SiteBroadcastFigures;
+  ...SiteBroadcastRevenue;
+
+  /** Tracked messages that were opened */
+  openedCount: OpenCount;
+
+  /** Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired. */
+  machineOpenedCount: OpenCount | null;
+
+  /** How long Events are kept, in whole days. Zero means they are kept forever. */
+  eventsRetentionDays: int32;
+
+  /** Messages the provider reported delivered, read from the delivery result stamped on each message */
+  deliveredCount: int32;
+
+  /** Messages the provider reported bounced, read from the delivery result stamped on each message */
+  bouncedCount: int32;
+
+  /** Messages a recipient complained about, read from the delivery result stamped on each message */
+  complainedCount: int32;
+
+  /** Messages that went through a Test inbox: captured, not delivered; they count as delivered too */
+  capturedCount: int32;
+
+  /** Messages handed to the provider ÷ recipients targeted (0–1) */
+  deliveryRate: float32;
+
+  /** Unique opens ÷ tracked messages sent (0–1) */
+  openRate: OpenRate;
+
+  /** Unique clicks ÷ unique opens (0–1) */
+  clickToOpenRate: OpenRate;
+
+  /** The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone. */
+  mailboxProviders: MailboxProviderFigures[] | null;
+}
+
 /** An email broadcast as its editor and its report read it (ADR 0210) */
 model SiteEmailBroadcastResource {
-  ...SiteBroadcastStateOf<SiteBroadcastDetailStats>;
+  ...SiteBroadcastStateOf<SiteEmailBroadcastFigures>;
   ...SiteBroadcastFieldsOf<SiteEmailBroadcastContent>;
 
   /** Version of the editor that rendered the email document; null without one */

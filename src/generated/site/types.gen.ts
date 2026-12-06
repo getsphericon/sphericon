@@ -9921,6 +9921,122 @@ export type SiteEmailBroadcastContentInput = {
 };
 
 /**
+ * The delivery figures of an email broadcast: those every Channel reports, and the opens,
+ * deliveries, bounces, complaints and captured mail email reports, with the rates built on them and
+ * the split by Mailbox provider. Email has no Sending window and no undelivered message.
+ */
+export type SiteEmailBroadcastFigures = {
+  /**
+   * Number of recipients the broadcast targets
+   */
+  recipientsTotal: number;
+  /**
+   * Messages successfully handed to the provider
+   */
+  sentCount: number;
+  /**
+   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
+   */
+  skippedCount: number;
+  /**
+   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
+   */
+  skippedByReason: Array<SkippedReasonCount>;
+  /**
+   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
+   */
+  waitingByCause: Array<DeferralCauseCount>;
+  /**
+   * Messages that failed to send
+   */
+  failedCount: number;
+  /**
+   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
+   */
+  pendingCount: number;
+  /**
+   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
+   */
+  cancelledCount: number;
+  /**
+   * Tracked messages that were clicked
+   */
+  clickedCount: number;
+  /**
+   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.
+   */
+  untrackedCount: number;
+  /**
+   * Recipients that unsubscribed via this broadcast
+   */
+  unsubscribedCount: number;
+  /**
+   * Unique clicks ÷ tracked messages sent (0–1)
+   */
+  clickRate: number;
+  /**
+   * Unsubscribes ÷ messages sent (0–1)
+   */
+  unsubscribeRate: number;
+  /**
+   * Send failures ÷ recipients targeted (0–1)
+   */
+  failureRate: number;
+  /**
+   * Orders credited to the Broadcast and their net revenue (ADR 0064)
+   */
+  revenue: MessageRevenue;
+  /**
+   * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
+   */
+  revenuePerRecipient: RevenuePerRecipient;
+  /**
+   * Tracked messages that were opened
+   */
+  openedCount: OpenCount;
+  /**
+   * Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired.
+   */
+  machineOpenedCount: OpenCount | null;
+  /**
+   * How long Events are kept, in whole days. Zero means they are kept forever.
+   */
+  eventsRetentionDays: number;
+  /**
+   * Messages the provider reported delivered, read from the delivery result stamped on each message
+   */
+  deliveredCount: number;
+  /**
+   * Messages the provider reported bounced, read from the delivery result stamped on each message
+   */
+  bouncedCount: number;
+  /**
+   * Messages a recipient complained about, read from the delivery result stamped on each message
+   */
+  complainedCount: number;
+  /**
+   * Messages that went through a Test inbox: captured, not delivered; they count as delivered too
+   */
+  capturedCount: number;
+  /**
+   * Messages handed to the provider ÷ recipients targeted (0–1)
+   */
+  deliveryRate: number;
+  /**
+   * Unique opens ÷ tracked messages sent (0–1)
+   */
+  openRate: OpenRate;
+  /**
+   * Unique clicks ÷ unique opens (0–1)
+   */
+  clickToOpenRate: OpenRate;
+  /**
+   * The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+   */
+  mailboxProviders: Array<MailboxProviderFigures> | null;
+};
+
+/**
  * An email broadcast as its editor and its report read it (ADR 0210)
  */
 export type SiteEmailBroadcastResource = {
@@ -9951,7 +10067,7 @@ export type SiteEmailBroadcastResource = {
   /**
    * Delivery figures, those of the broadcast's Channel
    */
-  stats: SiteBroadcastDetailStats;
+  stats: SiteEmailBroadcastFigures;
   /**
    * Progress and ETA while the broadcast is sending; null otherwise
    */

@@ -43570,6 +43570,348 @@ func (s *SiteEmailBroadcastContentInputChannel) UnmarshalText(data []byte) error
 	}
 }
 
+// The delivery figures of an email broadcast: those every Channel reports, and the opens, deliveries,
+// bounces, complaints and captured mail email reports, with the rates built on them and the split by
+// Mailbox provider. Email has no Sending window and no undelivered message.
+// Ref: #/components/schemas/SiteEmailBroadcastFigures
+type SiteEmailBroadcastFigures struct {
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
+	// Orders credited to the Broadcast and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// Tracked messages that were opened.
+	OpenedCount OpenCount `json:"openedCount"`
+	// Distinct tracked messages opened by a machine. Null when Events from the start of sending may have
+	// expired.
+	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
+	// How long Events are kept, in whole days. Zero means they are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
+	// Messages the provider reported delivered, read from the delivery result stamped on each message.
+	DeliveredCount int32 `json:"deliveredCount"`
+	// Messages the provider reported bounced, read from the delivery result stamped on each message.
+	BouncedCount int32 `json:"bouncedCount"`
+	// Messages a recipient complained about, read from the delivery result stamped on each message.
+	ComplainedCount int32 `json:"complainedCount"`
+	// Messages that went through a Test inbox: captured, not delivered; they count as delivered too.
+	CapturedCount int32 `json:"capturedCount"`
+	// Messages handed to the provider ÷ recipients targeted (0–1).
+	DeliveryRate float32 `json:"deliveryRate"`
+	// Unique opens ÷ tracked messages sent (0–1).
+	OpenRate OpenRate `json:"openRate"`
+	// Unique clicks ÷ unique opens (0–1).
+	ClickToOpenRate OpenRate `json:"clickToOpenRate"`
+	// The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per
+	// provider in the table's order, other last, then the row of the domains not yet looked up; the rows
+	// add up to the sent, delivered, bounced, complained and clicked counts. Null once message retention
+	// has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+}
+
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *SiteEmailBroadcastFigures) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *SiteEmailBroadcastFigures) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetSkippedCount returns the value of SkippedCount.
+func (s *SiteEmailBroadcastFigures) GetSkippedCount() int32 {
+	return s.SkippedCount
+}
+
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *SiteEmailBroadcastFigures) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
+}
+
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *SiteEmailBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
+}
+
+// GetFailedCount returns the value of FailedCount.
+func (s *SiteEmailBroadcastFigures) GetFailedCount() int32 {
+	return s.FailedCount
+}
+
+// GetPendingCount returns the value of PendingCount.
+func (s *SiteEmailBroadcastFigures) GetPendingCount() int32 {
+	return s.PendingCount
+}
+
+// GetCancelledCount returns the value of CancelledCount.
+func (s *SiteEmailBroadcastFigures) GetCancelledCount() int32 {
+	return s.CancelledCount
+}
+
+// GetClickedCount returns the value of ClickedCount.
+func (s *SiteEmailBroadcastFigures) GetClickedCount() int32 {
+	return s.ClickedCount
+}
+
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *SiteEmailBroadcastFigures) GetUntrackedCount() int32 {
+	return s.UntrackedCount
+}
+
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *SiteEmailBroadcastFigures) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *SiteEmailBroadcastFigures) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *SiteEmailBroadcastFigures) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
+}
+
+// GetFailureRate returns the value of FailureRate.
+func (s *SiteEmailBroadcastFigures) GetFailureRate() float32 {
+	return s.FailureRate
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteEmailBroadcastFigures) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteEmailBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetOpenedCount returns the value of OpenedCount.
+func (s *SiteEmailBroadcastFigures) GetOpenedCount() OpenCount {
+	return s.OpenedCount
+}
+
+// GetMachineOpenedCount returns the value of MachineOpenedCount.
+func (s *SiteEmailBroadcastFigures) GetMachineOpenedCount() NilOpenCount {
+	return s.MachineOpenedCount
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *SiteEmailBroadcastFigures) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
+}
+
+// GetDeliveredCount returns the value of DeliveredCount.
+func (s *SiteEmailBroadcastFigures) GetDeliveredCount() int32 {
+	return s.DeliveredCount
+}
+
+// GetBouncedCount returns the value of BouncedCount.
+func (s *SiteEmailBroadcastFigures) GetBouncedCount() int32 {
+	return s.BouncedCount
+}
+
+// GetComplainedCount returns the value of ComplainedCount.
+func (s *SiteEmailBroadcastFigures) GetComplainedCount() int32 {
+	return s.ComplainedCount
+}
+
+// GetCapturedCount returns the value of CapturedCount.
+func (s *SiteEmailBroadcastFigures) GetCapturedCount() int32 {
+	return s.CapturedCount
+}
+
+// GetDeliveryRate returns the value of DeliveryRate.
+func (s *SiteEmailBroadcastFigures) GetDeliveryRate() float32 {
+	return s.DeliveryRate
+}
+
+// GetOpenRate returns the value of OpenRate.
+func (s *SiteEmailBroadcastFigures) GetOpenRate() OpenRate {
+	return s.OpenRate
+}
+
+// GetClickToOpenRate returns the value of ClickToOpenRate.
+func (s *SiteEmailBroadcastFigures) GetClickToOpenRate() OpenRate {
+	return s.ClickToOpenRate
+}
+
+// GetMailboxProviders returns the value of MailboxProviders.
+func (s *SiteEmailBroadcastFigures) GetMailboxProviders() []MailboxProviderFigures {
+	return s.MailboxProviders
+}
+
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *SiteEmailBroadcastFigures) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *SiteEmailBroadcastFigures) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetSkippedCount sets the value of SkippedCount.
+func (s *SiteEmailBroadcastFigures) SetSkippedCount(val int32) {
+	s.SkippedCount = val
+}
+
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *SiteEmailBroadcastFigures) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
+}
+
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *SiteEmailBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
+}
+
+// SetFailedCount sets the value of FailedCount.
+func (s *SiteEmailBroadcastFigures) SetFailedCount(val int32) {
+	s.FailedCount = val
+}
+
+// SetPendingCount sets the value of PendingCount.
+func (s *SiteEmailBroadcastFigures) SetPendingCount(val int32) {
+	s.PendingCount = val
+}
+
+// SetCancelledCount sets the value of CancelledCount.
+func (s *SiteEmailBroadcastFigures) SetCancelledCount(val int32) {
+	s.CancelledCount = val
+}
+
+// SetClickedCount sets the value of ClickedCount.
+func (s *SiteEmailBroadcastFigures) SetClickedCount(val int32) {
+	s.ClickedCount = val
+}
+
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *SiteEmailBroadcastFigures) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
+}
+
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *SiteEmailBroadcastFigures) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *SiteEmailBroadcastFigures) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *SiteEmailBroadcastFigures) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
+}
+
+// SetFailureRate sets the value of FailureRate.
+func (s *SiteEmailBroadcastFigures) SetFailureRate(val float32) {
+	s.FailureRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteEmailBroadcastFigures) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteEmailBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetOpenedCount sets the value of OpenedCount.
+func (s *SiteEmailBroadcastFigures) SetOpenedCount(val OpenCount) {
+	s.OpenedCount = val
+}
+
+// SetMachineOpenedCount sets the value of MachineOpenedCount.
+func (s *SiteEmailBroadcastFigures) SetMachineOpenedCount(val NilOpenCount) {
+	s.MachineOpenedCount = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *SiteEmailBroadcastFigures) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
+}
+
+// SetDeliveredCount sets the value of DeliveredCount.
+func (s *SiteEmailBroadcastFigures) SetDeliveredCount(val int32) {
+	s.DeliveredCount = val
+}
+
+// SetBouncedCount sets the value of BouncedCount.
+func (s *SiteEmailBroadcastFigures) SetBouncedCount(val int32) {
+	s.BouncedCount = val
+}
+
+// SetComplainedCount sets the value of ComplainedCount.
+func (s *SiteEmailBroadcastFigures) SetComplainedCount(val int32) {
+	s.ComplainedCount = val
+}
+
+// SetCapturedCount sets the value of CapturedCount.
+func (s *SiteEmailBroadcastFigures) SetCapturedCount(val int32) {
+	s.CapturedCount = val
+}
+
+// SetDeliveryRate sets the value of DeliveryRate.
+func (s *SiteEmailBroadcastFigures) SetDeliveryRate(val float32) {
+	s.DeliveryRate = val
+}
+
+// SetOpenRate sets the value of OpenRate.
+func (s *SiteEmailBroadcastFigures) SetOpenRate(val OpenRate) {
+	s.OpenRate = val
+}
+
+// SetClickToOpenRate sets the value of ClickToOpenRate.
+func (s *SiteEmailBroadcastFigures) SetClickToOpenRate(val OpenRate) {
+	s.ClickToOpenRate = val
+}
+
+// SetMailboxProviders sets the value of MailboxProviders.
+func (s *SiteEmailBroadcastFigures) SetMailboxProviders(val []MailboxProviderFigures) {
+	s.MailboxProviders = val
+}
+
 // An email broadcast as its editor and its report read it (ADR 0210).
 // Ref: #/components/schemas/SiteEmailBroadcastResource
 type SiteEmailBroadcastResource struct {
@@ -43586,7 +43928,7 @@ type SiteEmailBroadcastResource struct {
 	// When the broadcast failed.
 	FailedAt NilTimestamp `json:"failedAt"`
 	// Delivery figures, those of the broadcast's Channel.
-	Stats SiteBroadcastDetailStats `json:"stats"`
+	Stats SiteEmailBroadcastFigures `json:"stats"`
 	// Progress and ETA while the broadcast is sending; null otherwise.
 	Progress NilSiteBroadcastProgress `json:"progress"`
 	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
@@ -43650,7 +43992,7 @@ func (s *SiteEmailBroadcastResource) GetFailedAt() NilTimestamp {
 }
 
 // GetStats returns the value of Stats.
-func (s *SiteEmailBroadcastResource) GetStats() SiteBroadcastDetailStats {
+func (s *SiteEmailBroadcastResource) GetStats() SiteEmailBroadcastFigures {
 	return s.Stats
 }
 
@@ -43740,7 +44082,7 @@ func (s *SiteEmailBroadcastResource) SetFailedAt(val NilTimestamp) {
 }
 
 // SetStats sets the value of Stats.
-func (s *SiteEmailBroadcastResource) SetStats(val SiteBroadcastDetailStats) {
+func (s *SiteEmailBroadcastResource) SetStats(val SiteEmailBroadcastFigures) {
 	s.Stats = val
 }
 
