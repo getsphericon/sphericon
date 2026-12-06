@@ -240,7 +240,7 @@
       "emails": "Open email settings",
       "postalAddress": "Set the postal address",
       "suppressions": "Review suppressions",
-      "webhooks": "Open webhooks"
+      "webhooks": "Open webhook endpoints"
     },
     "empty": "Nothing needs attention",
     "kinds": {
@@ -296,7 +296,7 @@
         "title_other": "Your providers have stopped the accounts behind {{count, number}} integrations"
       },
       "postalAddressMissing": {
-        "detail": "Its marketing email can't be scheduled, sent or published until you add one",
+        "detail": "Its marketing email cannot be scheduled, sent or published until you add one",
         "title": "This workspace has no postal address"
       },
       "providerLimitSpent": {
@@ -332,10 +332,10 @@
         "title_other": "The DKIM records of {{count, number}} sending domains are gone"
       },
       "webhookDisabled": {
-        "detail_one": "It receives no events until it is enabled again. Its status on the webhooks page says why.",
-        "detail_other": "They receive no events until they are enabled again. The status of each on the webhooks page says why.",
-        "title_one": "The webhook {{name}} is disabled",
-        "title_other": "{{count, number}} webhooks are disabled"
+        "detail_one": "It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.",
+        "detail_other": "They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.",
+        "title_one": "The webhook endpoint {{name}} is disabled",
+        "title_other": "{{count, number}} webhook endpoints are disabled"
       }
     },
     "loadError": "Failed to load what needs attention",

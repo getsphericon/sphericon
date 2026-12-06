@@ -84,7 +84,9 @@ test("the rows keep the read's order, a grouped row where its first item stood",
     .toBeVisible()
   await expect.element(rows.nth(1).getByText('Spring launch failed to send')).toBeVisible()
   await expect
-    .element(rows.nth(2).getByText('The webhook https://a.test/x is disabled', { exact: true }))
+    .element(
+      rows.nth(2).getByText('The webhook endpoint https://a.test/x is disabled', { exact: true }),
+    )
     .toBeVisible()
   await expect.element(rows.nth(3)).not.toBeInTheDocument()
   await expectAccessible()
@@ -257,15 +259,15 @@ test.each([
   {
     kind: 'webhookDisabled',
     items: [item({ kind: 'webhookDisabled', severity: 'notice' }, testId(1), 'https://a.test/x')],
-    title: 'The webhook https://a.test/x is disabled',
+    title: 'The webhook endpoint https://a.test/x is disabled',
     detail:
-      'It receives no events until it is enabled again. Its status on the webhooks page says why.',
+      'It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.',
   },
   {
     kind: 'postalAddressMissing',
     items: [noSubject({ kind: 'postalAddressMissing', severity: 'blocked' })],
     title: 'This workspace has no postal address',
-    detail: "Its marketing email can't be scheduled, sent or published until you add one",
+    detail: 'Its marketing email cannot be scheduled, sent or published until you add one',
   },
 ] satisfies { kind: string; items: SiteAttentionItem[]; title: string; detail: string | RegExp }[])(
   '$kind says what is wrong in its title and how to fix it in its detail',
@@ -400,9 +402,9 @@ test.each([
       'https://a.test/x',
       'https://b.test/y',
     ]),
-    title: '2 webhooks are disabled',
+    title: '2 webhook endpoints are disabled',
     detail:
-      'They receive no events until they are enabled again. The status of each on the webhooks page says why.',
+      'They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.',
     names: 'https://a.test/x, https://b.test/y',
   },
   {
@@ -668,7 +670,9 @@ test('items of one kind are one row that names every object, with one link', asy
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  await expect.element(screen.getByText('2 webhooks are disabled', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByText('2 webhook endpoints are disabled', { exact: true }))
+    .toBeVisible()
   await expect.element(screen.getByText('https://a.test/x, https://b.test/y')).toBeInTheDocument()
   await expect
     .element(screen.getByText('4 sending domains have no DMARC record', { exact: true }))
@@ -684,7 +688,9 @@ test('items of one kind are one row that names every object, with one link', asy
   await expect
     .element(screen.getByText('mail.acme.com, news.acme.com, shop.acme.com, help.acme.com'))
     .toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Open webhooks' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open webhook endpoints' }))
+    .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open email settings' }))
     .toBeInTheDocument()
