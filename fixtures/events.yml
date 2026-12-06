@@ -427,6 +427,34 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
+# The SMS and Telegram consent Events, as old: the evidence of who left and who came back that
+# Subscribed people's flow reads, kept like email.unsubscribed (ADR 0211).
+- id: 312 # fixture: EventOldSmsUnsubscribed
+  phone: '+14155550312'
+  action: sms.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 313 # fixture: EventOldTelegramUnsubscribed
+  email: old313@example.com
+  action: telegram.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 314 # fixture: EventOldTelegramBound
+  email: old314@example.com
+  action: telegram.bound
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 315 # fixture: EventOldTelegramResubscribed
+  email: old315@example.com
+  action: telegram.resubscribed
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
 
 # --- Globex (workspace 2) foreign row — DO NOT change. Its action is unique to
 # the workspace so a leak into workspace 1's action list is detectable. ---
@@ -5846,7 +5874,7 @@
   workspace_id: 61
   occurred_at: '2026-03-06 15:00:00+00' # 10:00 EST on 6 March
   created_at: '2026-03-06 15:00:00+00'
-# A phone's SMS consent the same day: the report is about email, so it counts nowhere (#1037).
+# A phone's SMS consent the same day: SMS's subscribed, never email's (ADR 0211).
 - id: 9330 # fixture: EventGothamSmsConfirmedOnThe6th
   phone: '+12125550930'
   action: sms.confirmed
@@ -5854,6 +5882,35 @@
   workspace_id: 61
   occurred_at: '2026-03-06 16:00:00+00'
   created_at: '2026-03-06 16:00:00+00'
+# The SMS and Telegram flows of the same window, each Channel's own Events (ADR 0211): a STOP on 8
+# March; a chat bound on 7 March (23:30 EST, the 8th in UTC), a return by /start and a stop on 9
+# March.
+- id: 9331 # fixture: EventGothamSmsUnsubscribedOnThe8th
+  phone: '+12125550931'
+  action: sms.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 61
+  occurred_at: '2026-03-08 17:00:00+00'
+  created_at: '2026-03-08 17:00:00+00'
+- id: 9332 # fixture: EventGothamTelegramBoundLateOnThe7th
+  email: j@gotham.test
+  action: telegram.bound
+  workspace_id: 61
+  occurred_at: '2026-03-08 04:30:00+00' # 23:30 EST on 7 March
+  created_at: '2026-03-08 04:30:00+00'
+- id: 9333 # fixture: EventGothamTelegramResubscribedOnThe9th
+  email: k@gotham.test
+  action: telegram.resubscribed
+  workspace_id: 61
+  occurred_at: '2026-03-09 15:00:00+00'
+  created_at: '2026-03-09 15:00:00+00'
+- id: 9334 # fixture: EventGothamTelegramUnsubscribedOnThe9th
+  email: l@gotham.test
+  action: telegram.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 61
+  occurred_at: '2026-03-09 16:00:00+00'
+  created_at: '2026-03-09 16:00:00+00'
 # Backfilled: it happened on 9 March but was recorded on 10 March, so it lands on the 9th.
 - id: 9306 # fixture: EventGothamSubscribedBackfilled
   email: g@gotham.test
@@ -6623,6 +6680,55 @@
   workspace_id: 76
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+
+# Emporium's replies and opt-outs for the SMS report (ADR 0211): in the last 7 days two texts in
+# and one STOP, beside an email unsubscribe and a Telegram message in that count in no SMS figure;
+# and a STOP of the period before.
+- id: 7238
+  contact_id: 7222
+  email: sms-after-email@emporium.test
+  action: sms.received
+  properties: '{"text":"how much?"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 7239
+  contact_id: 7223
+  email: email-after-sms@emporium.test
+  action: sms.received
+  properties: '{"text":"thanks"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 7240
+  contact_id: 7224
+  email: sms-machine@emporium.test
+  action: sms.unsubscribed
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7241
+  contact_id: 7219
+  email: tg-after-email@emporium.test
+  action: telegram.received
+  properties: '{"text":"hi"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7242
+  contact_id: 7220
+  email: email-after-tg@emporium.test
+  action: email.unsubscribed
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7243
+  contact_id: 7222
+  email: sms-after-email@emporium.test
+  action: sms.unsubscribed
+  workspace_id: 76
+  occurred_at: '{{daysAgo 10}}'
+  created_at: '{{daysAgo 10}}'
 
 # Umbrella's tracking mix Broadcast (broadcasts.yml): a privacy proxy opened its tracked message and,
 # before its tracking was withdrawn, the withdrawn one. Its machine count is over the tracked one

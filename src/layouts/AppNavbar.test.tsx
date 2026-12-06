@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { handleSiteAttentionGet } from '../generated/site/msw.gen.ts'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
+import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
@@ -51,6 +52,20 @@ test('the analytics group is open on one of its reports, and keeps the chosen wi
     .toHaveAttribute(
       'href',
       `${routeMount(emailMetricsRoute, { workspaceId: '1' }).initialPath}?range=90d`,
+    )
+})
+
+test("SMS's report is an entry of the analytics section, in the chosen window", async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="1" />,
+    withSearch(routeMount(newPeopleRoute, { workspaceId: '1' }), { range: '30d' }),
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'SMS', exact: true }))
+    .toHaveAttribute(
+      'href',
+      `${routeMount(smsReportRoute, { workspaceId: '1' }).initialPath}?range=30d`,
     )
 })
 

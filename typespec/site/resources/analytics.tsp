@@ -23,6 +23,40 @@ model SiteReportPeriod {
   to: string;
 }
 
+/**
+ * What one Channel sent in a period, by the surface that asked for it. Every Channel's report
+ * splits its sent this way (ADR 0211).
+ */
+model SiteAnalyticsSurfaces {
+  /** Messages of Broadcasts sent in the period */
+  broadcast: int32;
+
+  /** Messages of Automations sent in the period */
+  automation: int32;
+
+  /** Transactional messages sent in the period */
+  transactional: int32;
+}
+
+/**
+ * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
+ * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
+ * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
+ */
+model SiteAnalyticsClickCohort {
+  /** Tracked Broadcast and Automation messages sent in the period: the click rate's denominator */
+  tracked: int32;
+
+  /** Tracked messages sent in the period that were clicked */
+  clicked: int32;
+
+  /** Broadcast and Automation messages sent in the period that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate. */
+  untracked: int32;
+
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: float32;
+}
+
 /** Current contact counts (point-in-time snapshot, not range-scoped) */
 model SiteAnalyticsContacts {
   /** All contacts in the workspace */
@@ -232,29 +266,41 @@ model SiteNewPeopleReport {
   timeseries: SiteNewPeoplePoint[];
 }
 
-/** One Report day of the Subscribed people report, zero-filled across the range */
+/** One Report day of a Channel's Subscribed people, zero-filled across the range */
 model SiteAnalyticsSubscribedPoint {
   /** Report day, YYYY-MM-DD in the Workspace time zone */
   date: string;
 
-  /** People who subscribed that day (marketing.confirmed events) */
+  /** People who subscribed to the Channel that day: `marketing.confirmed` on email,
+   * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram */
   subscribed: int32;
 
-  /** People who unsubscribed that day (email.unsubscribed events) */
+  /** People who unsubscribed from the Channel that day (`<channel>.unsubscribed`) */
   unsubscribed: int32;
 
   /** Subscribed minus unsubscribed; negative when more people left than joined */
   net: int32;
 }
 
-/** The Subscribed people report: the daily flow plus the current number, which is read from
- * current state and is never reconstructed from the flow */
-model SiteAnalyticsSubscribedPeople {
-  /** Contacts that are not globally opted out of email now */
+/** The Subscribed people of one Channel (ADR 0211) */
+model SiteAnalyticsChannelSubscribers {
+  /** The Channel */
+  channel: SiteAnalyticsChannel;
+
+  /** The Contacts a marketing Broadcast on the Channel would reach now, read from current state
+   * and never reconstructed from the flow: they have the Channel's address, consent and no stop or
+   * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once. */
   current: int32;
 
   /** Daily flow, oldest first, one point per Report day in the range */
   series: SiteAnalyticsSubscribedPoint[];
+}
+
+/** The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel */
+model SiteAnalyticsSubscribedPeople {
+  /** One entry per Channel, in the order email, Telegram, SMS */
+  channels: SiteAnalyticsChannelSubscribers[];
 }
 
 /** What carried a clicked link: a Broadcast or an Automation */
@@ -367,6 +413,26 @@ model SiteOrdersInCurrency {
   orders: int32;
 }
 
+/** A Channel the Workspace's analytics report on (ADR 0211) */
+enum SiteAnalyticsChannel {
+  email,
+  telegram,
+  sms,
+}
+
+/** The part of a period's credited revenue whose credited click was on one Channel (ADR 0211) */
+model SiteAnalyticsChannelCredit {
+  /** The Channel of the clicked message the Orders are credited to */
+  channel: SiteAnalyticsChannel;
+
+  /** The sum of the Movements of the Orders credited through a click on the Channel, in the minor
+   * unit of the Reporting currency */
+  credited: int64;
+
+  /** Orders completed in the period that are credited through a click on the Channel */
+  creditedOrders: int32;
+}
+
 /** The revenue of one period of Report days, in the Reporting currency */
 model SiteAnalyticsRevenuePeriod {
   ...SiteReportPeriod;
@@ -384,6 +450,11 @@ model SiteAnalyticsRevenuePeriod {
 
   /** Orders completed in the period that are credited to a Broadcast or an Automation */
   creditedOrders: int32;
+
+  /** `credited` and `creditedOrders` split by the Channel of the click each Order is credited to:
+   * one entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited
+   * through at zero. The entries sum to `credited` and `creditedOrders`. */
+  creditedByChannel: SiteAnalyticsChannelCredit[];
 
   /** Orders completed in the period in another currency, one entry per currency ordered by its
    * code: they are listed with the Workspace's Events but counted in no sum */
@@ -451,7 +522,7 @@ namespace SiteAnalytics {
     @query range?: SiteAnalyticsRange,
   ): SiteNewPeopleReport | Problem;
 
-  /** Subscribed people report: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+  /** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
   @get
   @route("/subscribed-people")
   @requiresPermissions(#[])

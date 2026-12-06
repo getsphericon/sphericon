@@ -36,13 +36,19 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 	switch e := ev.(type) {
 	case *events.TelegramResumeObserved:
 		at := consentstamps.Occurrence{At: env.OccurredAt, IntegrationID: e.IntegrationID, Sequence: e.Sequence}
-		applied, err := m.unsubs.LiftTelegram(ctx, s, e.Destination, at)
-		if err != nil || applied {
+		lift, err := m.unsubs.LiftTelegram(ctx, s, e.Destination, at)
+		switch {
+		case err != nil:
 			return err
+		case !lift.Admitted:
+			return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, e.Destination), events.ConsentSuperseded{
+				Observation: events.ObservationStart, IntegrationID: e.IntegrationID, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
+			})
+		case lift.Lifted && e.Start && !e.Bound:
+			// A return by `/start` without a new Binding, whose telegram.bound is the evidence otherwise.
+			return m.publishTelegramReturn(ctx, s, e, env.OccurredAt)
 		}
-		return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, e.Destination), events.ConsentSuperseded{
-			Observation: events.ObservationStart, IntegrationID: e.IntegrationID, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
-		})
+		return nil
 	case *events.TelegramStopObserved:
 		return m.StopTelegram(ctx, s, TelegramStop{
 			Destination: e.Destination, IntegrationID: e.IntegrationID, Sequence: e.Sequence, Via: e.Via,

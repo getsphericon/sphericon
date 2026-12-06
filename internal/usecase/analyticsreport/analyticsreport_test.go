@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
@@ -331,7 +332,7 @@ func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) 
 // Read on 14 March over 7 days (Gotham, USD): the current period has the USD Order completed on 12
 // March (50.00), its 10.00 refund of 13 March and an Order in EUR the same day, counted in no sum; the
 // previous one the Order of 5 March (25.00), whose refund of 15 March is after both. Every one of
-// them is credited to Gotham results.
+// them is credited to Gotham results, through a click on email.
 func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newReport(env, func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) })
@@ -342,11 +343,18 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	assert.Equal(t, orders.RevenuePeriod{
 		From: "2026-03-08", To: "2026-03-14",
 		Total: 4000, Credited: 4000, Orders: 1, CreditedOrders: 1,
+		CreditedByChannel: []orders.ChannelCredit{
+			{Channel: channels.Email, Credited: 4000, CreditedOrders: 1}, {Channel: channels.Telegram}, {Channel: channels.SMS},
+		},
 		OtherCurrencyOrders: []orders.CurrencyOrders{{Currency: "EUR", Orders: 1}},
 	}, report.Current)
 	assert.Equal(t, orders.RevenuePeriod{
 		From: "2026-03-01", To: "2026-03-07",
-		Total: 2500, Credited: 2500, Orders: 1, CreditedOrders: 1, OtherCurrencyOrders: []orders.CurrencyOrders{},
+		Total: 2500, Credited: 2500, Orders: 1, CreditedOrders: 1,
+		CreditedByChannel: []orders.ChannelCredit{
+			{Channel: channels.Email, Credited: 2500, CreditedOrders: 1}, {Channel: channels.Telegram}, {Channel: channels.SMS},
+		},
+		OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)
 	dates := lo.Map(report.Series, func(day orders.RevenueDay, _ int) string { return day.Date })
 	wantDays := reportDays(t, "2026-03-14", 7)
@@ -387,4 +395,29 @@ func TestAConfirmationEmailCountsOnlyInWhatBecameOfIt(t *testing.T) {
 	assert.Equal(t, analyticsreport.Sending{Delivered: 1}, lumon.Current.Sending)
 	assert.Zero(t, lumon.Current.Email.Sent)
 	assert.Zero(t, lumon.Current.Email.Untracked, "untracked, and still no marketing message")
+}
+
+// Fixtures (outbound_messages.yml), Emporium over the last 7 days: six tracked marketing emails
+// (five Automation ones five days ago, one of them opened and clicked, and a Broadcast one three
+// days ago), and beside them three tracked Telegram and three tracked SMS messages of the same
+// Automation, one of each clicked, and the SMS report's further texts (two through the Automation
+// and a Transactional one). The email figures and the series are the emails' alone: an SMS or
+// Telegram click has no open, so counting it would push the click-to-open rate past 1. Sending
+// still counts every message sent, and its delivered the email and the two texts delivered.
+func TestTheEmailFiguresCountOnlyEmailMessages(t *testing.T) {
+	ov := overview(t, fixtures.EmporiumID, analyticsreport.Window7Days)
+
+	assert.Equal(t, analyticsreport.Email{
+		Sent: 6, Opened: 1, Clicked: 1, MachineOpened: new(0),
+		OpenRate: float32(1) / 6, ClickRate: float32(1) / 6, ClickToOpenRate: 1,
+	}, ov.Current.Email)
+	var series analyticsreport.Point
+	for _, p := range ov.Series {
+		series.Sent += p.Sent
+		series.Opened += p.Opened
+		series.Clicked += p.Clicked
+		series.Untracked += p.Untracked
+	}
+	assert.Equal(t, analyticsreport.Point{Sent: 6, Opened: 1, Clicked: 1}, series, "the series reconciles with the cards")
+	assert.Equal(t, analyticsreport.Sending{Broadcast: 1, Automation: 13, Transactional: 2, Delivered: 3}, ov.Current.Sending)
 }

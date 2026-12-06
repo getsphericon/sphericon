@@ -2211,7 +2211,7 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "action NOT IN ('marketing.confirmed', 'sms.confirmed', 'email.complained', 'email.unsubscribed', 'email.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied') AND NOT (action = 'email.bounced' AND COALESCE(properties->>'bounceKind', '') = 'hard')",
+					Where: "action NOT IN ('marketing.confirmed', 'sms.confirmed', 'email.complained', 'email.unsubscribed', 'email.resubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'telegram.bound', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied') AND NOT (action = 'email.bounced' AND COALESCE(properties->>'bounceKind', '') = 'hard')",
 				},
 			},
 		},
@@ -2953,6 +2953,7 @@ var (
 		{Name: "credited_click_at", Type: field.TypeTime, Nullable: true},
 		{Name: "credited_message_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "credited_step_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "credited_channel", Type: field.TypeEnum, Nullable: true, Enums: []string{"email", "telegram", "sms"}},
 		{Name: "credited_tracking_withdrawn_at", Type: field.TypeTime, Nullable: true},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
@@ -2968,31 +2969,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "orders_contacts_orders",
-				Columns:    []*schema.Column{OrdersColumns[9]},
+				Columns:    []*schema.Column{OrdersColumns[10]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "orders_broadcasts_broadcast",
-				Columns:    []*schema.Column{OrdersColumns[10]},
+				Columns:    []*schema.Column{OrdersColumns[11]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automations_automation",
-				Columns:    []*schema.Column{OrdersColumns[11]},
+				Columns:    []*schema.Column{OrdersColumns[12]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automation_versions_credited_version",
-				Columns:    []*schema.Column{OrdersColumns[12]},
+				Columns:    []*schema.Column{OrdersColumns[13]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_workspaces_orders",
-				Columns:    []*schema.Column{OrdersColumns[13]},
+				Columns:    []*schema.Column{OrdersColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3001,32 +3002,32 @@ var (
 			{
 				Name:    "order_workspace_id_order_id",
 				Unique:  true,
-				Columns: []*schema.Column{OrdersColumns[13], OrdersColumns[3]},
+				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[3]},
 			},
 			{
 				Name:    "order_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[13], OrdersColumns[9]},
+				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[10]},
 			},
 			{
 				Name:    "order_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[13], OrdersColumns[10]},
+				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[11]},
 			},
 			{
 				Name:    "order_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[13], OrdersColumns[11]},
+				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[12]},
 			},
 			{
 				Name:    "order_workspace_id_credited_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[13], OrdersColumns[6]},
+				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[6]},
 			},
 			{
 				Name:    "order_workspace_id_credited_version_id_credited_step_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[13], OrdersColumns[12], OrdersColumns[7]},
+				Columns: []*schema.Column{OrdersColumns[14], OrdersColumns[13], OrdersColumns[7]},
 			},
 		},
 	}

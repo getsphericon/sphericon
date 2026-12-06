@@ -7345,6 +7345,83 @@ export type SiteAnalyticsAutomations = {
 };
 
 /**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export const SiteAnalyticsChannel = {
+  EMAIL: 'email',
+  TELEGRAM: 'telegram',
+  SMS: 'sms'
+} as const;
+
+/**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export type SiteAnalyticsChannel = typeof SiteAnalyticsChannel[keyof typeof SiteAnalyticsChannel];
+
+/**
+ * The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)
+ */
+export type SiteAnalyticsChannelCredit = {
+  /**
+   * The Channel of the clicked message the Orders are credited to
+   */
+  channel: SiteAnalyticsChannel;
+  /**
+   * The sum of the Movements of the Orders credited through a click on the Channel, in the minor
+   * unit of the Reporting currency
+   */
+  credited: number;
+  /**
+   * Orders completed in the period that are credited through a click on the Channel
+   */
+  creditedOrders: number;
+};
+
+/**
+ * The Subscribed people of one Channel (ADR 0211)
+ */
+export type SiteAnalyticsChannelSubscribers = {
+  /**
+   * The Channel
+   */
+  channel: SiteAnalyticsChannel;
+  /**
+   * The Contacts a marketing Broadcast on the Channel would reach now, read from current state
+   * and never reconstructed from the flow: they have the Channel's address, consent and no stop or
+   * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once.
+   */
+  current: number;
+  /**
+   * Daily flow, oldest first, one point per Report day in the range
+   */
+  series: Array<SiteAnalyticsSubscribedPoint>;
+};
+
+/**
+ * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
+ * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
+ * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
+ */
+export type SiteAnalyticsClickCohort = {
+  /**
+   * Tracked Broadcast and Automation messages sent in the period: the click rate's denominator
+   */
+  tracked: number;
+  /**
+   * Tracked messages sent in the period that were clicked
+   */
+  clicked: number;
+  /**
+   * Broadcast and Automation messages sent in the period that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate.
+   */
+  untracked: number;
+  /**
+   * Clicked ÷ tracked (0–1)
+   */
+  clickRate: number;
+};
+
+/**
  * The Clicks by link report
  */
 export type SiteAnalyticsClicksByLink = {
@@ -7719,6 +7796,12 @@ export type SiteAnalyticsRevenuePeriod = {
    */
   creditedOrders: number;
   /**
+   * `credited` and `creditedOrders` split by the Channel of the click each Order is credited to:
+   * one entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited
+   * through at zero. The entries sum to `credited` and `creditedOrders`.
+   */
+  creditedByChannel: Array<SiteAnalyticsChannelCredit>;
+  /**
    * Orders completed in the period in another currency, one entry per currency ordered by its
    * code: they are listed with the Workspace's Events but counted in no sum
    */
@@ -7758,22 +7841,109 @@ export type SiteAnalyticsSending = {
 };
 
 /**
- * The Subscribed people report: the daily flow plus the current number, which is read from
- * current state and is never reconstructed from the flow
+ * The texts sent in one period of Report days. Delivered and undelivered are the final delivery
+ * stamps of those texts; SMS has no opens, bounces or complaints.
  */
-export type SiteAnalyticsSubscribedPeople = {
+export type SiteAnalyticsSmsPeriod = {
   /**
-   * Contacts that are not globally opted out of email now
+   * The period's first Report day, `YYYY-MM-DD` in the Workspace time zone
    */
-  current: number;
+  from: string;
   /**
-   * Daily flow, oldest first, one point per Report day in the range
+   * The period's last Report day, included
    */
-  series: Array<SiteAnalyticsSubscribedPoint>;
+  to: string;
+  /**
+   * Texts sent in the period, through every surface
+   */
+  sent: number;
+  /**
+   * The texts sent, by surface
+   */
+  surfaces: SiteAnalyticsSurfaces;
+  /**
+   * The tracked texts and their clicks
+   */
+  cohort: SiteAnalyticsClickCohort;
+  /**
+   * Texts sent in the period the provider reported delivered
+   */
+  delivered: number;
+  /**
+   * Texts sent in the period the provider reported undelivered
+   */
+  undelivered: number;
+  /**
+   * Undelivered ÷ sent (0–1)
+   */
+  undeliveredRate: number;
+  /**
+   * The undelivered texts split by their code, the most texts first, then by code, the texts with no code last
+   */
+  undeliveredCodes: Array<SiteAnalyticsUndeliveredCode>;
+  /**
+   * People who stopped texts from the Workspace in the period, by STOP or otherwise
+   */
+  unsubscribed: number;
+  /**
+   * Texts received from people in the period
+   */
+  received: number;
 };
 
 /**
- * One Report day of the Subscribed people report, zero-filled across the range
+ * One Report day of the texts sent on it, zero-filled across the range
+ */
+export type SiteAnalyticsSmsPoint = {
+  /**
+   * The Report day, `YYYY-MM-DD` in the Workspace time zone
+   */
+  date: string;
+  /**
+   * Texts sent that day, through every surface
+   */
+  sent: number;
+  /**
+   * Tracked texts sent that day that were clicked
+   */
+  clicked: number;
+  /**
+   * Texts sent that day the provider reported undelivered
+   */
+  undelivered: number;
+};
+
+/**
+ * The SMS report: the range ending today, the period just before it, and the range by Report day
+ */
+export type SiteAnalyticsSmsReport = {
+  /**
+   * The range ending today
+   */
+  current: SiteAnalyticsSmsPeriod;
+  /**
+   * As many Report days just before it
+   */
+  previous: SiteAnalyticsSmsPeriod;
+  /**
+   * One point per Report day of the range, oldest first
+   */
+  timeseries: Array<SiteAnalyticsSmsPoint>;
+};
+
+/**
+ * The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel
+ */
+export type SiteAnalyticsSubscribedPeople = {
+  /**
+   * One entry per Channel, in the order email, Telegram, SMS
+   */
+  channels: Array<SiteAnalyticsChannelSubscribers>;
+};
+
+/**
+ * One Report day of a Channel's Subscribed people, zero-filled across the range
  */
 export type SiteAnalyticsSubscribedPoint = {
   /**
@@ -7781,17 +7951,51 @@ export type SiteAnalyticsSubscribedPoint = {
    */
   date: string;
   /**
-   * People who subscribed that day (marketing.confirmed events)
+   * People who subscribed to the Channel that day: `marketing.confirmed` on email,
+   * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram
    */
   subscribed: number;
   /**
-   * People who unsubscribed that day (email.unsubscribed events)
+   * People who unsubscribed from the Channel that day (`<channel>.unsubscribed`)
    */
   unsubscribed: number;
   /**
    * Subscribed minus unsubscribed; negative when more people left than joined
    */
   net: number;
+};
+
+/**
+ * What one Channel sent in a period, by the surface that asked for it. Every Channel's report
+ * splits its sent this way (ADR 0211).
+ */
+export type SiteAnalyticsSurfaces = {
+  /**
+   * Messages of Broadcasts sent in the period
+   */
+  broadcast: number;
+  /**
+   * Messages of Automations sent in the period
+   */
+  automation: number;
+  /**
+   * Transactional messages sent in the period
+   */
+  transactional: number;
+};
+
+/**
+ * The undelivered texts of one code their provider reported
+ */
+export type SiteAnalyticsUndeliveredCode = {
+  /**
+   * The provider's error code stored with the undelivered stamp, or null when it reported none
+   */
+  code: string | null;
+  /**
+   * Undelivered texts sent in the period with that code
+   */
+  messages: number;
 };
 
 /**
@@ -14927,6 +15131,7 @@ export const SystemEventAction = {
   TELEGRAM_SENT: 'telegram.sent',
   TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
   SMS_SENT: 'sms.sent',
   SMS_DELIVERED: 'sms.delivered',
@@ -19075,6 +19280,43 @@ export type SiteAnalyticsRevenueResponses = {
 };
 
 export type SiteAnalyticsRevenueResponse = SiteAnalyticsRevenueResponses[keyof SiteAnalyticsRevenueResponses];
+
+export type SiteAnalyticsSmsReportData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Window to report over (defaults to 7d)
+     */
+    range?: SiteAnalyticsRange;
+  };
+  url: '/workspaces/{workspaceId}/analytics/sms';
+};
+
+export type SiteAnalyticsSmsReportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAnalyticsSmsReportError = SiteAnalyticsSmsReportErrors[keyof SiteAnalyticsSmsReportErrors];
+
+export type SiteAnalyticsSmsReportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAnalyticsSmsReport;
+};
+
+export type SiteAnalyticsSmsReportResponse = SiteAnalyticsSmsReportResponses[keyof SiteAnalyticsSmsReportResponses];
 
 export type SiteAnalyticsSubscribedPeopleData = {
   body?: never;

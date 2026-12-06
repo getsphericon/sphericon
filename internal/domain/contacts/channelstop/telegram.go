@@ -196,6 +196,34 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 	return nil
 }
 
+// publishTelegramReturn records telegram.resubscribed for every Contact the user of a `/start` that
+// lifted their opt-out is Bound to, on any bot, as the stop recorded telegram.unsubscribed for each
+// (ADR 0211), read under contactlock: one gone since has nobody to name. Each names the bot started
+// and occurred at at. A `/start` that bound the chat anew records telegram.bound instead, its
+// caller's. Run it inside the bus transaction of the observation.
+func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+	contactIDs, err := contactsOf(ctx, s, e.Destination)
+	if err != nil {
+		return err
+	}
+	for _, id := range contactIDs {
+		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
+		if ent.IsNotFound(err) {
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("read contact: %w", err)
+		}
+		if err := m.bus.PublishIn(ctx, s, &events.TelegramResubscribed{
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), IntegrationID: e.IntegrationID,
+			DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // contactsOf are the Contacts a Telegram Destination is Bound to on any bot of the Workspace by
 // their own Bindings, in the order the Bindings were made; a Visitor's Binding reaches no Contact
 // (ADR 0171).

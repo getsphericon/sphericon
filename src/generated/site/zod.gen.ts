@@ -2447,6 +2447,36 @@ export const zSiteAnalyticsAutomations = z.object({
 });
 
 /**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export const zSiteAnalyticsChannel = z.enum([
+  'email',
+  'telegram',
+  'sms'
+]);
+
+/**
+ * The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)
+ */
+export const zSiteAnalyticsChannelCredit = z.object({
+  channel: zSiteAnalyticsChannel,
+  credited: z.string().regex(/^[0-9]+$/),
+  creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
+ * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
+ * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
+ */
+export const zSiteAnalyticsClickCohort = z.object({
+  tracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  untracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clickRate: z.number()
+});
+
+/**
  * Current contact counts (point-in-time snapshot, not range-scoped)
  */
 export const zSiteAnalyticsContacts = z.object({
@@ -2571,7 +2601,17 @@ export const zSiteAnalyticsPeriod = z.object({
 });
 
 /**
- * One Report day of the Subscribed people report, zero-filled across the range
+ * One Report day of the texts sent on it, zero-filled across the range
+ */
+export const zSiteAnalyticsSmsPoint = z.object({
+  date: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  undelivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * One Report day of a Channel's Subscribed people, zero-filled across the range
  */
 export const zSiteAnalyticsSubscribedPoint = z.object({
   date: z.string(),
@@ -2581,12 +2621,65 @@ export const zSiteAnalyticsSubscribedPoint = z.object({
 });
 
 /**
- * The Subscribed people report: the daily flow plus the current number, which is read from
- * current state and is never reconstructed from the flow
+ * The Subscribed people of one Channel (ADR 0211)
  */
-export const zSiteAnalyticsSubscribedPeople = z.object({
+export const zSiteAnalyticsChannelSubscribers = z.object({
+  channel: zSiteAnalyticsChannel,
   current: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   series: z.array(zSiteAnalyticsSubscribedPoint)
+});
+
+/**
+ * The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel
+ */
+export const zSiteAnalyticsSubscribedPeople = z.object({
+  channels: z.array(zSiteAnalyticsChannelSubscribers)
+});
+
+/**
+ * What one Channel sent in a period, by the surface that asked for it. Every Channel's report
+ * splits its sent this way (ADR 0211).
+ */
+export const zSiteAnalyticsSurfaces = z.object({
+  broadcast: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  automation: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  transactional: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The undelivered texts of one code their provider reported
+ */
+export const zSiteAnalyticsUndeliveredCode = z.object({
+  code: z.string().nullable(),
+  messages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The texts sent in one period of Report days. Delivered and undelivered are the final delivery
+ * stamps of those texts; SMS has no opens, bounces or complaints.
+ */
+export const zSiteAnalyticsSmsPeriod = z.object({
+  from: z.string(),
+  to: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  surfaces: zSiteAnalyticsSurfaces,
+  cohort: zSiteAnalyticsClickCohort,
+  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  undelivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  undeliveredRate: z.number(),
+  undeliveredCodes: z.array(zSiteAnalyticsUndeliveredCode),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  received: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The SMS report: the range ending today, the period just before it, and the range by Report day
+ */
+export const zSiteAnalyticsSmsReport = z.object({
+  current: zSiteAnalyticsSmsPeriod,
+  previous: zSiteAnalyticsSmsPeriod,
+  timeseries: z.array(zSiteAnalyticsSmsPoint)
 });
 
 /**
@@ -3068,6 +3161,7 @@ export const zSiteAnalyticsRevenuePeriod = z.object({
   credited: z.string().regex(/^[0-9]+$/),
   orders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   creditedOrders: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  creditedByChannel: z.array(zSiteAnalyticsChannelCredit),
   otherCurrencyOrders: z.array(zSiteOrdersInCurrency)
 });
 
@@ -4780,6 +4874,7 @@ export const zSystemEventAction = z.enum([
   'telegram.sent',
   'telegram.clicked',
   'telegram.unsubscribed',
+  'telegram.resubscribed',
   'sms.received',
   'sms.sent',
   'sms.delivered',
@@ -9504,6 +9599,19 @@ export const zSiteAnalyticsRevenueQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteAnalyticsRevenueResponse = zSiteAnalyticsRevenue;
+
+export const zSiteAnalyticsSmsReportPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteAnalyticsSmsReportQuery = z.object({
+  range: zSiteAnalyticsRange.exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAnalyticsSmsReportResponse = zSiteAnalyticsSmsReport;
 
 export const zSiteAnalyticsSubscribedPeoplePath = z.object({
   workspaceId: zEntityId

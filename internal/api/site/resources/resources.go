@@ -326,6 +326,10 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsOverviewToResource(source *analyticsreport.Overview) *siteapi.SiteAnalyticsOverview
+	// A Channel's report (ADR 0211) maps whole the same way, its periods and points included.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Series Timeseries
+	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSmsReport
 	// goverter:map Window WindowHours | windowHours
 	// goverter:useEmptyOnNil:slice
 	AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) siteapi.SiteAnalyticsDeliverability
@@ -1072,6 +1076,8 @@ type Converter interface {
 	BroadcastStatusToResource(source broadcast.Status) siteapi.BroadcastStatus
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) siteapi.BroadcastChannel
+	// goverter:enum:transform value
+	AnalyticsChannelToResource(source channels.Channel) siteapi.SiteAnalyticsChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value

@@ -7,8 +7,8 @@
 // internal/kernel/reportday, so the whole history is re-bucketed the moment the zone changes.
 //
 // Engagement rates are a send cohort: the denominator is the tracked Broadcast and Automation
-// messages sent in the window (ADR 0120), and opens and clicks are counted among that same cohort,
-// so opened never exceeds sent and every rate is within [0, 1]. The messages that are not tracked
+// emails sent in the window (ADR 0120), and opens and clicks are counted among that same cohort,
+// so opened never exceeds sent and every rate is within [0, 1]. The emails that are not tracked
 // (sent untracked, or withdrawn since) are counted beside the rates, never in them. They are not
 // the Sending-domain Complaint and Bounce rates of internal/domain/sending/reputation.
 //
@@ -92,7 +92,7 @@ type Sending struct {
 }
 
 // Email is the send cohort's counts and Engagement rates: Sent, Opened and Clicked are the tracked
-// messages', Untracked the Broadcast and Automation messages sent in the window that are not tracked.
+// emails', Untracked the Broadcast and Automation emails sent in the window that are not tracked.
 type Email struct {
 	// MachineOpened is unknown when the period began before the Event retention cutoff.
 	MachineOpened                        *int
@@ -106,7 +106,7 @@ type Automations struct {
 	Total, Active, RunsActive, RunsCompleted int
 }
 
-// Point is one Report day of the send cohort, and of the untracked messages beside it.
+// Point is one Report day of the send cohort, and of the untracked emails beside it.
 type Point struct {
 	Date                             string
 	Sent, Opened, Clicked, Untracked int
@@ -257,23 +257,29 @@ func sentIn(since, until time.Time) predicate.OutboundMessage {
 	)
 }
 
-// marketing matches the marketing messages: the Broadcast and Automation sends, a Transactional
-// one left out (ADR 0053).
-func marketing() predicate.OutboundMessage {
-	return outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation)
+// marketingEmail matches the marketing emails: the Broadcast and Automation sends, a Transactional
+// one left out (ADR 0053), through email alone. An SMS or Telegram message can be tracked and
+// clicked too (ADR 0120), but only an email has opens, so counting one would understate the open
+// rate and push the click-to-open rate past 1; the figures of the other Channels come with the
+// split by Channel (ADR 0211).
+func marketingEmail() predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation),
+		outboundmessage.ChannelEQ(channels.Email),
+	)
 }
 
 // engagementCohort matches the send cohort among the messages sentIn a window: the marketing
-// messages that are tracked (ADR 0120). One sent untracked or withdrawn since is out of it, its
+// emails that are tracked (ADR 0120). One sent untracked or withdrawn since is out of it, its
 // stamps included: a withdrawal by the Workspace's default keeps them.
 func engagementCohort() predicate.OutboundMessage {
-	return outboundmessage.And(marketing(), outboundmessages.TrackedMessages())
+	return outboundmessage.And(marketingEmail(), outboundmessages.TrackedMessages())
 }
 
-// untrackedBeside matches the marketing messages that are not tracked: the ones the reports count
+// untrackedBeside matches the marketing emails that are not tracked: the ones the reports count
 // beside the rates.
 func untrackedBeside() predicate.OutboundMessage {
-	return outboundmessage.And(marketing(), outboundmessages.UntrackedMessages())
+	return outboundmessage.And(marketingEmail(), outboundmessages.UntrackedMessages())
 }
 
 // machineOpenedCount counts each tracked message in the send cohort once, however many machine
@@ -292,7 +298,7 @@ func machineOpenedCount(ctx context.Context, s *ent.Scoped, w reportday.Window) 
 
 // sentRow is the messages of one kind sent in a window, or on one Report day of it: how many went
 // out and the delivery stamps among them, tracked or not, since delivery is not tracking; and of
-// the marketing ones, the engagementCohort's sends, opens and clicks and the untracked messages
+// the marketing emails, the engagementCohort's sends, opens and clicks and the untracked ones
 // beside it.
 type sentRow struct {
 	Day        string               `sql:"day"`
@@ -406,7 +412,7 @@ func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {
 	return out, nil
 }
 
-// timeSeries is the send cohort, and the untracked messages beside it, of each Report day of days
+// timeSeries is the send cohort, and the untracked emails beside it, of each Report day of days
 // from the current period's sentCounts by day, zero-filled over every day of the window from the
 // local dates, so a 23- or 25-hour day is one bucket.
 func timeSeries(days reportday.Window, rows []sentRow) []Point {

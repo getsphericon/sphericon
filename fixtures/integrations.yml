@@ -565,8 +565,9 @@
   updated_at: '2026-01-01 00:00:00'
 
 # Lacuna (workspace 96): its Twilio account, which `env.LacunaTwilio` adds with its number to the
-# fake Twilio; its Telegram bot, which `env.LacunaTelegram` adds to the fake Bot API; and a second
-# bot the fake does not know, which holds one chat and sends nothing.
+# fake Twilio; its Telegram bot, which `env.LacunaTelegram` adds to the fake Bot API; a second
+# bot the fake does not know, which holds one chat and sends nothing; and a third, the same, where
+# the Contact of the second bot's chat is bound too (Subscribed people counts that Contact once).
 - id: 7740 # fixture: IntegrationLacunaSms
   revision: 1
   ingest_key: omik_test_integrationlacunasms
@@ -604,6 +605,20 @@
   config_encrypted: '{{ encrypt "{\"token\":\"7742:AAfixturetokenlacunaotherbot0000000\",\"bot_id\":7742,\"username\":\"lacuna_other_fixture_bot\"}" }}'
   preset: telegram
   params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lacuna-other-webhook-secret\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 96
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7743 # fixture: IntegrationLacunaThirdTelegram
+  revision: 1
+  ingest_key: omik_test_integrationlacunathirdtelegram
+  name: Lacuna third bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"7743:AAfixturetokenlacunathirdbot0000000\",\"bot_id\":7743,\"username\":\"lacuna_third_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-lacuna-third-webhook-secret\"}" }}'
   enabled: true
   is_default: false
   workspace_id: 96

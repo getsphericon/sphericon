@@ -204,6 +204,11 @@ func WorkspacesWorkspaceIdAnalyticsRecentActivity(workspaceId string) applink.Li
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/recent-activity").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdAnalyticsSms is the link of the app's page /workspaces/$workspaceId/analytics/sms.
+func WorkspacesWorkspaceIdAnalyticsSms(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/sms").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdAnalyticsSubscribedPeople is the link of the app's page /workspaces/$workspaceId/analytics/subscribed-people.
 func WorkspacesWorkspaceIdAnalyticsSubscribedPeople(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/subscribed-people").Link(workspaceId)

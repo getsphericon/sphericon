@@ -12,37 +12,63 @@ import { SubscribedPeoplePage } from './subscribedPeople.tsx'
 const base = routeMount(subscribedPeopleRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '7d' })
 
+const quiet = [{ date: '2026-03-08', subscribed: 0, unsubscribed: 0, net: 0 }]
+
 const report = {
-  current: 1234,
-  series: [
-    { date: '2026-03-08', subscribed: 5, unsubscribed: 2, net: 3 },
-    { date: '2026-03-09', subscribed: 0, unsubscribed: 4, net: -4 },
+  channels: [
+    {
+      channel: 'email' as const,
+      current: 1234,
+      series: [
+        { date: '2026-03-08', subscribed: 5, unsubscribed: 2, net: 3 },
+        { date: '2026-03-09', subscribed: 0, unsubscribed: 4, net: -4 },
+      ],
+    },
+    {
+      channel: 'telegram' as const,
+      current: 56,
+      series: [{ date: '2026-03-09', subscribed: 7, unsubscribed: 0, net: 7 }],
+    },
+    { channel: 'sms' as const, current: 89, series: quiet },
   ],
 }
 
-test('shows the current number and the net of each day', async () => {
+test('renders a section per Channel, each with its current number and its flow', async () => {
   worker.use(handleSiteAnalyticsSubscribedPeople({ body: report }))
   const { screen } = await renderWithRouter(<SubscribedPeoplePage />, mount)
 
-  await expect.element(screen.getByText('1,234')).toBeInTheDocument()
+  const email = screen.getByRole('region', { name: 'Email' })
+  const telegram = screen.getByRole('region', { name: 'Telegram' })
+  const sms = screen.getByRole('region', { name: 'SMS' })
+  await expect.element(email.getByText('1,234')).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByText('+3')).toBeInTheDocument()
-  await expect.element(screen.getByText('-4')).toBeInTheDocument()
+  await expect.element(email.getByText('+3')).toBeInTheDocument()
+  await expect.element(email.getByText('-4')).toBeInTheDocument()
+  await expect.element(telegram.getByText('56', { exact: true })).toBeInTheDocument()
+  await expect.element(telegram.getByText('+7')).toBeInTheDocument()
+  await expect.element(sms.getByText('89', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(sms.getByText('Nobody subscribed or unsubscribed in this window'))
+    .toBeInTheDocument()
 })
 
 test('a window without subscription changes shows the empty state, the current number stays', async () => {
   worker.use(
     handleSiteAnalyticsSubscribedPeople({
       body: {
-        current: 7,
-        series: [{ date: '2026-03-08', subscribed: 0, unsubscribed: 0, net: 0 }],
+        channels: [
+          { channel: 'email', current: 7, series: quiet },
+          { channel: 'telegram', current: 0, series: quiet },
+          { channel: 'sms', current: 0, series: quiet },
+        ],
       },
     }),
   )
   const { screen } = await renderWithRouter(<SubscribedPeoplePage />, mount)
 
+  const email = screen.getByRole('region', { name: 'Email' })
   await expect
-    .element(screen.getByText('Nobody subscribed or unsubscribed in this window'))
+    .element(email.getByText('Nobody subscribed or unsubscribed in this window'))
     .toBeInTheDocument()
-  await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
+  await expect.element(email.getByText('7', { exact: true })).toBeInTheDocument()
 })

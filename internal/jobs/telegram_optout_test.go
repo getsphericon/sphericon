@@ -234,6 +234,77 @@ func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
 	}
 }
 
+// resubscribed are the telegram.resubscribed Events queued, as the Contact and the bot each names.
+func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
+	t.Helper()
+	queued := testhelper.Queued[*events.TelegramResubscribed](t, env, systemevent.TelegramResubscribed)
+	return lo.Map(queued, func(e *events.TelegramResubscribed, _ int) string {
+		return fmt.Sprintf("contact:%d bot:%d", e.ContactID, e.IntegrationID)
+	})
+}
+
+// A `/start` that lifts the opt-out and binds no chat is the person coming back (ADR 0211): it
+// records telegram.resubscribed for every Contact the user is Bound to, on any bot, as the stop
+// recorded telegram.unsubscribed for each, naming the bot started; a redelivered update records
+// nothing more.
+func TestAStartThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
+	starts := map[string]string{"a bare /start": "/start", "a /start with a token the bot does not know": "/start nope"}
+	for name, text := range starts {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bot := boundBob(t, env)
+			other := env.AcmeTelegram(t)
+			env.BindTelegram(t, other, fixtures.ContactCarolID, optOutUser, 901)
+			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
+
+			env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, optOutUser, text))
+			env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, optOutUser, text))
+
+			returned := resubscribed(t, env)
+			assert.ElementsMatch(t, []string{
+				fmt.Sprintf("contact:%d bot:%d", fixtures.ContactBobID, bot.Integration.ID),
+				fmt.Sprintf("contact:%d bot:%d", fixtures.ContactCarolID, bot.Integration.ID),
+			}, returned)
+		})
+	}
+}
+
+// A `/start <token>` that binds the chat of an opted-out user lifts the opt-out and records
+// telegram.bound only: the new Binding is the evidence of the return (ADR 0211).
+func TestAStartThatBindsAChatRecordsTelegramBoundAndNoResubscribed(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := boundBob(t, env)
+	other := env.AcmeTelegram(t)
+	// A minute before the start: two bots' observations are ordered by when they occurred.
+	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessageAt(1001, optOutUser, time.Date(2025, 12, 31, 23, 59, 0, 0, time.UTC).Unix(), "/stop"))
+
+	env.BindTelegram(t, other, fixtures.ContactBobID, optOutUser, 1002)
+
+	stillStopped := optedOut(t, env, optOutUser)
+	assert.False(t, stillStopped)
+	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactBobID, "integrationId": other.Integration.ID})
+	returned := resubscribed(t, env)
+	assert.Empty(t, returned)
+}
+
+// A `/start` from a user with no opt-out lifts nothing and records no return; nor does unblocking
+// the bot, which ADR 0211 leaves out of the returns it records.
+func TestAStartWithNoOptOutAndAnUnblockRecordNoResubscribed(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := boundBob(t, env)
+	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, optOutUser, "/start"))
+	notStopped := resubscribed(t, env)
+	require.Empty(t, notStopped, "a /start with no opt-out to lift")
+	env.PostTelegramUpdate(t, bot, memberStatus(1002, optOutUser, "kicked"))
+
+	env.PostTelegramUpdate(t, bot, memberStatus(1003, optOutUser, "member"))
+
+	lifted := optedOut(t, env, optOutUser)
+	assert.False(t, lifted, "the unblock lifts the opt-out")
+	returned := resubscribed(t, env)
+	assert.Empty(t, returned)
+}
+
 func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)

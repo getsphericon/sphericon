@@ -90,6 +90,7 @@ import "./resources/webhooks.tsp";
 import "./resources/sending-domains.tsp";
 import "./resources/tracking-domains.tsp";
 import "./resources/analytics.tsp";
+import "./resources/analytics-sms.tsp";
 import "./resources/setup-checklist.tsp";
 import "./resources/attention.tsp";
 import "./resources/suppressions.tsp";

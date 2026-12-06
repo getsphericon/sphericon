@@ -29,7 +29,8 @@ type LastClickInput struct {
 //
 // The credit carries what sent the clicked message as the click Event names it: the Broadcast, or
 // the Automation with the version and the Step id that sent it, which every Automation click records
-// (ADR 0191), so a click whose message is gone credits its Step too. The clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its
+// (ADR 0191), so a click whose message is gone credits its Step too; and the Channel the click's
+// action names (ADR 0211), which needs no message either. The clicked message is read FOR SHARE in the Order's transaction, so a withdrawal of its
 // tracking (which takes the message's row for its update) either commits first, and the click is
 // passed over for the one before it, or waits for the Order and then clears or marks its credit. A
 // message that is gone (message retention, ADR 0143) still credits through its kept click, unless
@@ -72,7 +73,11 @@ func (m *Module) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput
 		if err != nil {
 			return nil, err
 		}
-		return &orders.Credit{Source: source, MessageID: messageID, At: e.OccurredAt}, nil
+		channel, ok := events.EngagementChannel(e.Action)
+		if !ok {
+			return nil, fmt.Errorf("the click Event %d has the action %q, which names no Channel", e.ID, e.Action)
+		}
+		return &orders.Credit{Source: source, MessageID: messageID, Channel: channel, At: e.OccurredAt}, nil
 	}
 }
 
