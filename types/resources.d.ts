@@ -1026,7 +1026,7 @@ export default interface Resources {
       "testSendEmailLabel": "Send a test to",
       "testSendFrom": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
       "testSendOpen": "Send test…",
-      "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
+      "testSendPhoneHint": "The test skips the confirmation check and counts in no figure.",
       "testSendPhoneLabel": "Send a test text to",
       "useTemplate": "Start from template"
     },

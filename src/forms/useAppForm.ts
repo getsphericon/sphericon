@@ -10,6 +10,7 @@ import {
   NumberField,
   OneTimeCodeField,
   PasswordField,
+  PhoneField,
   RadioGroupField,
   SegmentedControlField,
   SelectField,
@@ -31,6 +32,7 @@ export const { useAppForm, withForm, withFieldGroup } = createFormHook({
   formContext,
   fieldComponents: {
     TextField,
+    PhoneField,
     TextareaField,
     PasswordField,
     OneTimeCodeField,

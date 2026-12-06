@@ -37,8 +37,7 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: str
       <Group gap="xs" align="flex-end" wrap="nowrap">
         <form.AppField name="phone">
           {(f) => (
-            <f.TextField
-              type="tel"
+            <f.PhoneField
               label={t(($) => $.broadcasts.testSendPhoneLabel)}
               description={t(($) => $.broadcasts.testSendPhoneHint)}
             />

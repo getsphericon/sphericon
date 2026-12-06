@@ -37,7 +37,7 @@ export const ContactFields = withForm({
           {(field) => <field.TextField label={t(($) => $.table.email)} />}
         </form.AppField>
         <form.AppField name="phone">
-          {(field) => <field.TextField label={t(($) => $.table.phone)} />}
+          {(field) => <field.PhoneField label={t(($) => $.table.phone)} />}
         </form.AppField>
         <form.AppField name="firstName">
           {(field) => <field.TextField label={t(($) => $.table.firstName)} />}
