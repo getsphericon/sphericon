@@ -259,6 +259,11 @@ func WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEdit(workspaceId, broadcastI
 	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/edit").Link(workspaceId, broadcastId)
 }
 
+// WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/email/$broadcastId/report.
+func WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/email/{broadcastId}/report").Link(workspaceId, broadcastId)
+}
+
 // WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.
 func WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/edit").Link(workspaceId, broadcastId)

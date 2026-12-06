@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -51,6 +52,25 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	assert.Equal(t, []string{`<img src="https://cdn.example.com/a.png">`}, missingAlt)
 	keys := jsonKeys(t, read)
 	assert.NotContains(t, keys, "channel")
+}
+
+// An email Broadcast's read holds email's figures: its opens and machine opens, deliveries, bounces,
+// complaints, captured mail and split by Mailbox provider beside the figures every Channel reports,
+// and none of another Channel's (no undelivered texts, no sends a Sending window judged).
+func TestSiteEmailBroadcastReadHoldsOnlyEmailFigures(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	read, err := emailRead(t, c, fixtures.BroadcastSentID)
+	require.NoError(t, err)
+	stats := jsonKeys(t, &read.Stats)
+
+	assert.Empty(t, lo.Intersect(stats, []string{"singleZoneCount", "undeliveredCount"}))
+	assert.Subset(t, stats, []string{
+		"openedCount", "machineOpenedCount", "eventsRetentionDays", "deliveredCount", "bouncedCount",
+		"complainedCount", "capturedCount", "deliveryRate", "openRate", "clickToOpenRate",
+		"mailboxProviders", "revenue", "revenuePerRecipient",
+	})
 }
 
 // An email create that names no content takes email's defaults: an empty subject and body, and the

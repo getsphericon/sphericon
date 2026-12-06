@@ -5,29 +5,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
-import { MessageFrame } from '../../components/MessageFrame.tsx'
-import type { SiteBroadcastContent } from '../../generated/site/types.gen.ts'
-
-// What an email Broadcast says. Merge tags stay as written: each Recipient got their own values.
-// An SMS or Telegram Broadcast is shown on its own report (ADR 0210), never here.
-export function BroadcastMessage({ content }: { content: SiteBroadcastContent }) {
-  const { t } = useTranslation()
-  if (content.channel === 'email') {
-    const from = content.fromName ? `${content.fromName} <${content.fromEmail}>` : content.fromEmail
-    return (
-      <Stack gap="xs">
-        <Text size="sm">
-          {t(($) => $.broadcastPreview.from, {
-            from: from || t(($) => $.broadcastPreview.fromDefault),
-          })}
-        </Text>
-        <Text size="sm">{t(($) => $.broadcastReport.subject, { subject: content.subject })}</Text>
-        <MessageFrame html={content.body} title={t(($) => $.broadcastPreview.emailTitle)} />
-      </Stack>
-    )
-  }
-  return null
-}
 
 // A Broadcast past its draft is not edited, so its page shows what it sends where a draft's has
 // Edit (docs/standards/ui.md, "Page header"): the Channel's message (`children`), and under it, on a

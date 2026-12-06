@@ -40,7 +40,7 @@ func TestSiteBroadcastReportAndDeliverabilitySplitTheSameRowsByMailboxProvider(t
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	env.LookUpMailboxProviders(t)
-	broadcast, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{
+	broadcast, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
 		WorkspaceId: fixtures.GothamID, ID: siteapi.EntityId(fixtures.BroadcastGothamProviderMixID),
 	})
 	require.NoError(t, err)

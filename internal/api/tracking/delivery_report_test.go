@@ -26,10 +26,10 @@ func pruneAllAnalytical(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, err)
 }
 
-func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteBroadcastDetailStats {
+func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroadcastFigures {
 	t.Helper()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	res, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{
+	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
 		WorkspaceId: fixtures.AcmeID,
 		ID:          siteapi.EntityId(fixtures.BroadcastSentID),
 	})
@@ -42,9 +42,9 @@ func TestBroadcastReportCountsTheDeliveryResultAndSurvivesEventPruning(t *testin
 	env := testhelper.Setup(t)
 
 	before := broadcastStats(t, env)
-	assert.EqualValues(t, 3, before.DeliveredCount.Value)
-	assert.EqualValues(t, 1, before.BouncedCount.Value)
-	assert.EqualValues(t, 1, before.ComplainedCount.Value)
+	assert.EqualValues(t, 3, before.DeliveredCount)
+	assert.EqualValues(t, 1, before.BouncedCount)
+	assert.EqualValues(t, 1, before.ComplainedCount)
 
 	pruneAllAnalytical(t, env)
 

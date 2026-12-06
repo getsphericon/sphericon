@@ -76,15 +76,15 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
     .click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/report`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/edit`)
 })
 
-// Each Broadcast links to its Channel's pages (ADR 0210): an SMS one to its own routes, an email one
-// to its own editor.
-test('an SMS broadcast links to its own pages and an email one to its own editor', async () => {
+// Each Broadcast links to its Channel's pages (ADR 0210): an SMS one to SMS's routes, an email one
+// to email's.
+test('an SMS broadcast links to its own pages and an email one to its own', async () => {
   const sms = { ...DRAFT, id: testId(3), name: 'Flash sale', channel: 'sms' }
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, sms]))))
 
@@ -101,6 +101,9 @@ test('an SMS broadcast links to its own pages and an email one to its own editor
     .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(3)}/edit`)
   await menu(/Flash sale/)
   await menu(/Spring launch/)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(1)}/edit`)
