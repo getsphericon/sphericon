@@ -74,7 +74,7 @@ type Item struct {
 	Kind     Kind
 	Severity Severity
 	// Subject is the object the item is about; nil for the Workspace's own Send cap and postal
-	// address, which the observer publishes, when blocked, as about the Workspace (ADR 0209).
+	// address; the observer publishes a missing postal address as about the Workspace (ADR 0209).
 	Subject *Subject
 	// Count is how many the item stands for: failed runs of an Automation, the estimated audience
 	// of a Broadcast over the Send cap, 1 for the rest.

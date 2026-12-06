@@ -2,6 +2,7 @@ package needsattentionreport
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"time"
 
@@ -41,8 +42,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 	}
 	var blocked []webhookendpoints.BlockedItem
 	// aboutWorkspace adds a blocked item whose object is the Workspace itself: its standing, or a
-	// report item with no subject (a missing postal address, ADR 0209). A zero start is the first
-	// observation's.
+	// missing postal address (ADR 0209). A zero start is the first observation's.
 	aboutWorkspace := func(kind events.AttentionKind, start time.Time) {
 		blocked = append(blocked, webhookendpoints.BlockedItem{
 			Kind: kind, ObjectType: events.AttentionObjectWorkspace,
@@ -54,9 +54,12 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]webhookendpoint
 			continue
 		}
 		start := lo.FromPtr(item.Since)
-		if item.Subject == nil {
+		if item.Kind == KindPostalAddressMissing {
 			aboutWorkspace(events.AttentionKind(item.Kind), start)
 			continue
+		}
+		if item.Subject == nil {
+			return nil, fmt.Errorf("blocked attention item %s has no subject", item.Kind)
 		}
 		blocked = append(blocked, webhookendpoints.BlockedItem{
 			Kind: events.AttentionKind(item.Kind), ObjectType: events.AttentionObjectType(item.Subject.Type),
