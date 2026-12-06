@@ -982,7 +982,9 @@ export default interface Resources {
       "deleteAll": "Delete all",
       "deleteAllDescription": "Every captured message of this workspace is removed. This cannot be undone.",
       "deleteAllTitle": "Delete all captured messages?",
+      "deleteDescription": "The message is removed from the Test inbox. This cannot be undone.",
       "deleteError": "Failed to delete captured messages",
+      "deleteTitle": "Delete this captured message?",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
       "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
@@ -1754,7 +1756,8 @@ export default interface Resources {
       "pending": "Unpublished changes",
       "publish": "Publish",
       "revert": "Revert",
-      "revertUnsavedTitle": "Revert without saving?"
+      "revertDescription": "The unpublished changes are discarded for good. The live version stays as it is.",
+      "revertTitle": "Revert to the live version?"
     },
     "eventActions": {
       "auditEntry": "Audit log entry",
@@ -2319,6 +2322,8 @@ export default interface Resources {
       "conditionLabel": "Only for contacts who match",
       "createTitle": "New rule",
       "deactivate": "Deactivate",
+      "deactivateDescription": "The rule stops firing until it is published again. What it has already done to contacts stays.",
+      "deactivateTitle": "Deactivate this rule?",
       "dryRunEventLabel": "Event",
       "dryRunEventPlaceholder": "Pick a recorded event",
       "dryRunHint": "Try the saved rule on a recorded event. Nothing is changed and no action runs.",
@@ -3250,7 +3255,9 @@ export default interface Resources {
         "connectDescription": "Confirm it is you, then sign in to {{provider}} with the account to connect. We will email you once it is connected.",
         "connectTitle": "Connect {{provider}}",
         "disconnect": "Disconnect",
+        "disconnectDescription": "You can no longer sign in with this account. Connect it again at any time.",
         "disconnectErrorTitle": "Could not disconnect the provider",
+        "disconnectTitle": "Disconnect {{name}}?",
         "disconnected": "Provider disconnected",
         "errorTitle": "Could not connect the account",
         "providerLoginHint": "This account has no password, so connecting a sign-in provider needs a fresh check. Verify with one of your passkeys or sign in again with your provider, and you will come back here.",

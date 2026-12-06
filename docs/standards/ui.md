@@ -93,6 +93,10 @@ rules it automates in the light scheme, and its color rules again in the dark on
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
+  A header control that changes the resource never acts on the click alone: Publish opens its
+  review, and Revert, Deactivate and every destructive item of the menu open a confirmation that
+  says what is lost or stopped (`useConfirmation`; `DraftActions` asks before Revert). Only a move
+  (Edit, View, the report) and a read (an export) act at once.
 - **A page of one resource**, and its edit page, say what the resource is after its name, on the
   title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
   type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
@@ -124,8 +128,10 @@ rules it automates in the light scheme, and its color rules again in the dark on
 friction that fits all four of: how severe the deletion is, how many resources it touches, how
 costly it is to recreate them, and whether something must be done first.
 
-- **One click, no confirmation:** low risk, easy to recreate, nothing depends on it, no
-  prerequisite. The row leaves the list and no message follows.
+- **One click, no confirmation:** only an item inside a form being edited (a field row, a header
+  of a request), which leaves before Save and which Cancel brings back. Cloudscape keeps this tier
+  for an element of the page being edited, never for a resource: a resource of its own (a captured
+  message, a tag) takes at least the simple confirmation, however cheap it is to make again.
 - **Simple confirmation:** one or several resources that are not quickly recreated but unlikely to
   break anything running. A modal that names the consequence (required, no default text); the toast
   after it reports the result. This is
