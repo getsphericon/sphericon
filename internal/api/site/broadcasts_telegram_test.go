@@ -237,7 +237,6 @@ func TestSiteTelegramBroadcastCarriesTheMessageContentOfAStep(t *testing.T) {
 // 4096 long at most, 1024 with an image; a message with no text and no image has nothing to send.
 func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	bot := env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	botID := idStr(int64(bot.Integration.ID))
@@ -248,7 +247,7 @@ func TestSiteTelegramBroadcastScheduleKnowsTheCaptionLimit(t *testing.T) {
 		}
 		b, err := createTelegramBroadcast(t, c, in, &botID)
 		require.NoError(t, err)
-		_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(b.ID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
+		_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, int64(b.ID))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 			siteapi.SiteBroadcastsScheduleParams{WorkspaceId: fixtures.AcmeID, ID: b.ID})
 		return err
 	}
