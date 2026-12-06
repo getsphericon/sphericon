@@ -3576,6 +3576,9 @@ export default interface Resources {
       "description": "Outbound email sending is suspended for this workspace. Scheduled broadcasts and automations are paused and resume when the suspension is lifted. You can still sign in and view your data.",
       "reason": "Reason: {{reason}}",
       "title": "Sending is suspended"
+    },
+    "workspaceSwitcher": {
+      "id": "ID: {{id}}"
     }
   }
 }

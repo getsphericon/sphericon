@@ -22,8 +22,9 @@ import { SettingsNavbar } from './SettingsNavbar.tsx'
 const CREATE_OPTION = '+new'
 
 // WorkspaceSwitcher changes the active workspace by navigating to its
-// /w/{workspaceId} route. Each option shows the Workspace's id under its name, to tell
-// same-named ones apart and to match the id in the URL; the last option creates a Workspace.
+// /w/{workspaceId} route. Each option shows the Workspace's id under its name, labeled as one,
+// to tell same-named ones apart and to match the id in the URL; the last option creates a
+// Workspace.
 function WorkspaceSwitcher({
   workspaceId,
   workspaces,
@@ -57,7 +58,7 @@ function WorkspaceSwitcher({
           <div>
             <Text size="sm">{option.label}</Text>
             <Text size="xs" c="dimmed">
-              {option.value}
+              {t(($) => $.workspaceSwitcher.id, { id: option.value })}
             </Text>
           </div>
         )
