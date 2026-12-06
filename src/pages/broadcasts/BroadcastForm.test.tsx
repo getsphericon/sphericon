@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsGet,
@@ -198,7 +199,12 @@ test('a message with an image opens with its picture and text, and an edit keeps
     .toHaveAttribute('src', 'https://cdn.example.com/hero.png')
   await expect.element(screen.getByText('Before the picture')).toBeInTheDocument()
   await expect.element(screen.getByText('After the picture')).toBeInTheDocument()
+  // The editor's "/" menu lists its blocks, and an image is not among them: it would upload one.
+  await screen.getByText('After the picture').click()
+  await userEvent.keyboard('{End}{Enter}/')
+  await expect.element(screen.getByRole('button', { name: 'Divider' })).toBeVisible()
   expect(screen.getByRole('button', { name: /image/i }).elements()).toEqual([])
+  await userEvent.keyboard('{Escape}{Backspace}')
   await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
