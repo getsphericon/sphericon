@@ -35,7 +35,8 @@ func setPostalAddressBack(t *testing.T, env *testhelper.TestEnv, address *postal
 func TestAMissingPostalAddressDeliversTheWorkspace(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	address := workspaces.PostalAddress(env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID))
+	acme := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	address := workspaces.PostalAddress(acme)
 	require.NotNil(t, address)
 	tick := attentionReceiver(t, env, nil)
 	require.Empty(t, tick())
@@ -43,7 +44,8 @@ func TestAMissingPostalAddressDeliversTheWorkspace(t *testing.T) {
 	clock.Advance(time.Minute)
 	firstObservation := clock.Now()
 
-	opened := deliveryFor(t, tick(), events.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.AcmeID))
+	deliveries := tick()
+	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.AcmeID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Equal(t, firstObservation, opened.Data.StartedAt)
 	require.Nil(t, opened.Data.ResolvedAt)
@@ -51,7 +53,8 @@ func TestAMissingPostalAddressDeliversTheWorkspace(t *testing.T) {
 
 	setPostalAddressBack(t, env, address)
 	clock.Advance(time.Minute)
-	resolved := deliveryFor(t, tick(), events.NameAttentionResolved, "postalAddressMissing", testhelper.ID(fixtures.AcmeID))
+	deliveries = tick()
+	resolved := deliveryFor(t, deliveries, events.NameAttentionResolved, "postalAddressMissing", testhelper.ID(fixtures.AcmeID))
 	require.Equal(t, opened.Data.Object, resolved.Data.Object)
 	require.Equal(t, firstObservation, resolved.Data.StartedAt)
 	require.Equal(t, new(clock.Now()), resolved.Data.ResolvedAt)
@@ -69,8 +72,9 @@ func TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun(t *testing
 	_, err := env.DB.AttentionItem.Delete().Where(attentionitem.Kind("postalAddressMissing")).Exec(ctx)
 	require.NoError(t, err)
 
-	opened := deliveryFor(t, tick(), events.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.AcmeID))
+	deliveries := tick()
 
+	opened := deliveryFor(t, deliveries, events.NameAttentionOpened, "postalAddressMissing", testhelper.ID(fixtures.AcmeID))
 	require.Equal(t, "workspace", opened.Data.Object.Type)
 	require.Empty(t, tick())
 }

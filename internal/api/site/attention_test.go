@@ -137,11 +137,12 @@ func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T)
 		Kind     siteapi.AttentionKind
 		Severity siteapi.AttentionSeverity
 	}
+	got := lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) graded { return graded{i.Kind, i.Severity} })
 	assert.Equal(t, []graded{
 		{siteapi.AttentionKindSendingDomainVerificationLost, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindSendingDomainNotBulkReady, siteapi.AttentionSeverityDegraded},
 		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
 		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
-	}, lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) graded { return graded{i.Kind, i.Severity} }))
+	}, got)
 }
