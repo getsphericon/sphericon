@@ -8,6 +8,7 @@ type OperationName = string
 const (
 	SiteAnalyticsClicksByLinkOperation                  OperationName = "SiteAnalyticsClicksByLink"
 	SiteAnalyticsDeliverabilityOperation                OperationName = "SiteAnalyticsDeliverability"
+	SiteAnalyticsEmailReportOperation                   OperationName = "SiteAnalyticsEmailReport"
 	SiteAnalyticsEventsOperation                        OperationName = "SiteAnalyticsEvents"
 	SiteAnalyticsNewPeopleOperation                     OperationName = "SiteAnalyticsNewPeople"
 	SiteAnalyticsOpensByHourOperation                   OperationName = "SiteAnalyticsOpensByHour"

@@ -348,8 +348,8 @@ test('the period shows what was sent through every surface and the audience', as
     .toBeInTheDocument()
   await expect.element(screen.getByText('110', { exact: true })).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('link', { name: 'Email metrics' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/email-metrics?range=30d')
+    .element(screen.getByRole('link', { name: 'Email report' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/email?range=30d')
 })
 
 test('the Sending card shows each domain with its rates over their denominators and links to the report', async () => {
@@ -399,7 +399,7 @@ test('the Sending card shows each domain with its rates over their denominators 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Deliverability' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/deliverability?range=30d')
+    .toHaveAttribute('href', '/workspaces/101/analytics/email/deliverability?range=30d')
 })
 
 test('the Sending card shows the rates of the last 24 hours even when the period sent nothing', async () => {

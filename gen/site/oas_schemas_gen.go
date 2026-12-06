@@ -35911,7 +35911,7 @@ func (s *SiteAnalyticsDeliverability) SetDomains(val []SiteSendingDomainRates) {
 }
 
 // The Deliverability report: the Sending domains' rates over the range, and beside them the email
-// messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show.
+// messages sent in it split by Mailbox provider (ADR 0185).
 // Ref: #/components/schemas/SiteAnalyticsDeliverabilityReport
 type SiteAnalyticsDeliverabilityReport struct {
 	// Length of the window, in hours.
@@ -36072,6 +36072,252 @@ func (s *SiteAnalyticsEmail) SetClickRate(val float32) {
 // SetClickToOpenRate sets the value of ClickToOpenRate.
 func (s *SiteAnalyticsEmail) SetClickToOpenRate(val OpenRate) {
 	s.ClickToOpenRate = val
+}
+
+// The emails sent in one period of Report days. A confirmation email is no surface of the Workspace's
+// and is in no figure. Opens are counted among the send cohort, from the first human open stamped on
+// each message, so opened never exceeds tracked and every rate is within [0, 1].
+// Ref: #/components/schemas/SiteAnalyticsEmailPeriod
+type SiteAnalyticsEmailPeriod struct {
+	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The period's last Report day, included.
+	To string `json:"to"`
+	// Emails sent in the period, through every surface.
+	Sent int32 `json:"sent"`
+	// The emails sent, by surface.
+	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
+	// The tracked emails and their clicks.
+	Cohort SiteAnalyticsClickCohort `json:"cohort"`
+	// Tracked emails sent in the period that were opened.
+	Opened OpenCount `json:"opened"`
+	// Tracked emails sent in the period with a machine open, or null when the period's first Report day
+	// predates Event retention. Machine opens enter no rate.
+	MachineOpened NilOpenCount `json:"machineOpened"`
+	// Opened ÷ tracked (0–1).
+	OpenRate OpenRate `json:"openRate"`
+	// Clicked ÷ opened (0–1).
+	ClickToOpenRate OpenRate `json:"clickToOpenRate"`
+	// Emails sent in the period the provider reported bounced.
+	Bounced int32 `json:"bounced"`
+	// Emails sent in the period a recipient marked as spam.
+	Complained int32 `json:"complained"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsEmailPeriod) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsEmailPeriod) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsEmailPeriod) GetSent() int32 {
+	return s.Sent
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *SiteAnalyticsEmailPeriod) GetSurfaces() SiteAnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetCohort returns the value of Cohort.
+func (s *SiteAnalyticsEmailPeriod) GetCohort() SiteAnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetOpened returns the value of Opened.
+func (s *SiteAnalyticsEmailPeriod) GetOpened() OpenCount {
+	return s.Opened
+}
+
+// GetMachineOpened returns the value of MachineOpened.
+func (s *SiteAnalyticsEmailPeriod) GetMachineOpened() NilOpenCount {
+	return s.MachineOpened
+}
+
+// GetOpenRate returns the value of OpenRate.
+func (s *SiteAnalyticsEmailPeriod) GetOpenRate() OpenRate {
+	return s.OpenRate
+}
+
+// GetClickToOpenRate returns the value of ClickToOpenRate.
+func (s *SiteAnalyticsEmailPeriod) GetClickToOpenRate() OpenRate {
+	return s.ClickToOpenRate
+}
+
+// GetBounced returns the value of Bounced.
+func (s *SiteAnalyticsEmailPeriod) GetBounced() int32 {
+	return s.Bounced
+}
+
+// GetComplained returns the value of Complained.
+func (s *SiteAnalyticsEmailPeriod) GetComplained() int32 {
+	return s.Complained
+}
+
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsEmailPeriod) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsEmailPeriod) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsEmailPeriod) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *SiteAnalyticsEmailPeriod) SetSurfaces(val SiteAnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *SiteAnalyticsEmailPeriod) SetCohort(val SiteAnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetOpened sets the value of Opened.
+func (s *SiteAnalyticsEmailPeriod) SetOpened(val OpenCount) {
+	s.Opened = val
+}
+
+// SetMachineOpened sets the value of MachineOpened.
+func (s *SiteAnalyticsEmailPeriod) SetMachineOpened(val NilOpenCount) {
+	s.MachineOpened = val
+}
+
+// SetOpenRate sets the value of OpenRate.
+func (s *SiteAnalyticsEmailPeriod) SetOpenRate(val OpenRate) {
+	s.OpenRate = val
+}
+
+// SetClickToOpenRate sets the value of ClickToOpenRate.
+func (s *SiteAnalyticsEmailPeriod) SetClickToOpenRate(val OpenRate) {
+	s.ClickToOpenRate = val
+}
+
+// SetBounced sets the value of Bounced.
+func (s *SiteAnalyticsEmailPeriod) SetBounced(val int32) {
+	s.Bounced = val
+}
+
+// SetComplained sets the value of Complained.
+func (s *SiteAnalyticsEmailPeriod) SetComplained(val int32) {
+	s.Complained = val
+}
+
+// One Report day of the emails sent on it, zero-filled across the range.
+// Ref: #/components/schemas/SiteAnalyticsEmailPoint
+type SiteAnalyticsEmailPoint struct {
+	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
+	Date string `json:"date"`
+	// Emails sent that day, through every surface.
+	Sent int32 `json:"sent"`
+	// Tracked emails sent that day that were opened.
+	Opened OpenCount `json:"opened"`
+	// Tracked emails sent that day that were clicked.
+	Clicked int32 `json:"clicked"`
+}
+
+// GetDate returns the value of Date.
+func (s *SiteAnalyticsEmailPoint) GetDate() string {
+	return s.Date
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsEmailPoint) GetSent() int32 {
+	return s.Sent
+}
+
+// GetOpened returns the value of Opened.
+func (s *SiteAnalyticsEmailPoint) GetOpened() OpenCount {
+	return s.Opened
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsEmailPoint) GetClicked() int32 {
+	return s.Clicked
+}
+
+// SetDate sets the value of Date.
+func (s *SiteAnalyticsEmailPoint) SetDate(val string) {
+	s.Date = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsEmailPoint) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetOpened sets the value of Opened.
+func (s *SiteAnalyticsEmailPoint) SetOpened(val OpenCount) {
+	s.Opened = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsEmailPoint) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// The email report: the range ending today, the period just before it, and the range by Report day.
+// Ref: #/components/schemas/SiteAnalyticsEmailReport
+type SiteAnalyticsEmailReport struct {
+	// The range ending today.
+	Current SiteAnalyticsEmailPeriod `json:"current"`
+	// As many Report days just before it.
+	Previous SiteAnalyticsEmailPeriod `json:"previous"`
+	// One point per Report day of the range, oldest first.
+	Timeseries []SiteAnalyticsEmailPoint `json:"timeseries"`
+	// Event retention in whole days, 0 when Events are kept forever.
+	EventsRetentionDays int32 `json:"eventsRetentionDays"`
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsEmailReport) GetCurrent() SiteAnalyticsEmailPeriod {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SiteAnalyticsEmailReport) GetPrevious() SiteAnalyticsEmailPeriod {
+	return s.Previous
+}
+
+// GetTimeseries returns the value of Timeseries.
+func (s *SiteAnalyticsEmailReport) GetTimeseries() []SiteAnalyticsEmailPoint {
+	return s.Timeseries
+}
+
+// GetEventsRetentionDays returns the value of EventsRetentionDays.
+func (s *SiteAnalyticsEmailReport) GetEventsRetentionDays() int32 {
+	return s.EventsRetentionDays
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsEmailReport) SetCurrent(val SiteAnalyticsEmailPeriod) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SiteAnalyticsEmailReport) SetPrevious(val SiteAnalyticsEmailPeriod) {
+	s.Previous = val
+}
+
+// SetTimeseries sets the value of Timeseries.
+func (s *SiteAnalyticsEmailReport) SetTimeseries(val []SiteAnalyticsEmailPoint) {
+	s.Timeseries = val
+}
+
+// SetEventsRetentionDays sets the value of EventsRetentionDays.
+func (s *SiteAnalyticsEmailReport) SetEventsRetentionDays(val int32) {
+	s.EventsRetentionDays = val
 }
 
 // One action of the Events report.

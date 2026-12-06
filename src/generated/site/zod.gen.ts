@@ -2506,6 +2506,16 @@ export const zSiteAnalyticsEmail = z.object({
 });
 
 /**
+ * One Report day of the emails sent on it, zero-filled across the range
+ */
+export const zSiteAnalyticsEmailPoint = z.object({
+  date: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  opened: zOpenCount,
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Human opens of one weekday and hour of day in the Workspace time zone
  */
 export const zSiteAnalyticsOpensCell = z.object({
@@ -2645,6 +2655,35 @@ export const zSiteAnalyticsSurfaces = z.object({
   broadcast: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   automation: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   transactional: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The emails sent in one period of Report days. A confirmation email is no surface of the
+ * Workspace's and is in no figure. Opens are counted among the send cohort, from the first human
+ * open stamped on each message, so opened never exceeds tracked and every rate is within [0, 1].
+ */
+export const zSiteAnalyticsEmailPeriod = z.object({
+  from: z.string(),
+  to: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  surfaces: zSiteAnalyticsSurfaces,
+  cohort: zSiteAnalyticsClickCohort,
+  opened: zOpenCount,
+  machineOpened: zOpenCount.nullable(),
+  openRate: zOpenRate,
+  clickToOpenRate: zOpenRate,
+  bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The email report: the range ending today, the period just before it, and the range by Report day
+ */
+export const zSiteAnalyticsEmailReport = z.object({
+  current: zSiteAnalyticsEmailPeriod,
+  previous: zSiteAnalyticsEmailPeriod,
+  timeseries: z.array(zSiteAnalyticsEmailPoint),
+  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -3715,7 +3754,7 @@ export const zSiteAnalyticsDeliverability = z.object({
 
 /**
  * The Deliverability report: the Sending domains' rates over the range, and beside them the email
- * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show
+ * messages sent in it split by Mailbox provider (ADR 0185)
  */
 export const zSiteAnalyticsDeliverabilityReport = z.object({
   windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -9541,6 +9580,19 @@ export const zSiteAnalyticsClicksByLinkQuery = z.object({
  */
 export const zSiteAnalyticsClicksByLinkResponse = zSiteAnalyticsClicksByLink;
 
+export const zSiteAnalyticsEmailReportPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteAnalyticsEmailReportQuery = z.object({
+  range: zSiteAnalyticsRange.exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAnalyticsEmailReportResponse = zSiteAnalyticsEmailReport;
+
 export const zSiteAnalyticsDeliverabilityPath = z.object({
   workspaceId: zEntityId
 });
@@ -9553,6 +9605,19 @@ export const zSiteAnalyticsDeliverabilityQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteAnalyticsDeliverabilityResponse = zSiteAnalyticsDeliverabilityReport;
+
+export const zSiteAnalyticsOpensByHourPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteAnalyticsOpensByHourQuery = z.object({
+  range: zSiteAnalyticsRange.exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAnalyticsOpensByHourResponse = zSiteAnalyticsOpensByHour;
 
 export const zSiteAnalyticsEventsPath = z.object({
   workspaceId: zEntityId
@@ -9579,19 +9644,6 @@ export const zSiteAnalyticsNewPeopleQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteAnalyticsNewPeopleResponse = zSiteNewPeopleReport;
-
-export const zSiteAnalyticsOpensByHourPath = z.object({
-  workspaceId: zEntityId
-});
-
-export const zSiteAnalyticsOpensByHourQuery = z.object({
-  range: zSiteAnalyticsRange.exactOptional()
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteAnalyticsOpensByHourResponse = zSiteAnalyticsOpensByHour;
 
 export const zSiteAnalyticsOverviewPath = z.object({
   workspaceId: zEntityId

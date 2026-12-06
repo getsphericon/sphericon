@@ -31,11 +31,9 @@ import { useTranslation } from 'react-i18next'
 
 import { attentionRowsOptions } from '../hooks/useAttentionRows.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
-import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
-import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
 import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
@@ -167,16 +165,15 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     { label: t(($) => $.nav.banners), icon: <IconBell size={18} /> },
   ]
 
-  // The reports, grouped by what they measure; every link carries the chosen window.
+  // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
+  // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
   const reports = [
     { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
     { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
-    { route: emailMetricsRoute, label: t(($) => $.analytics.nav.emailMetrics) },
+    { route: emailReportRoute, label: t(($) => $.analytics.channels.email) },
     { route: telegramReportRoute, label: t(($) => $.analytics.channels.telegram) },
     { route: smsReportRoute, label: t(($) => $.analytics.channels.sms) },
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
-    { route: opensByHourRoute, label: t(($) => $.analytics.nav.opensByHour) },
-    { route: deliverabilityRoute, label: t(($) => $.analytics.nav.deliverability) },
     { route: recentActivityRoute, label: t(($) => $.recentActivity.title) },
     { route: eventsRoute, label: t(($) => $.analytics.nav.events) },
   ]

@@ -39,18 +39,6 @@ func (h *Handlers) SiteAnalyticsEvents(ctx context.Context, params siteapi.SiteA
 	})
 }
 
-// SiteAnalyticsDeliverability maps the Deliverability report onto the DTO.
-func (h *Handlers) SiteAnalyticsDeliverability(ctx context.Context, params siteapi.SiteAnalyticsDeliverabilityParams) (*siteapi.SiteAnalyticsDeliverabilityReport, error) {
-	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsDeliverabilityReport, error) {
-		report, err := h.analytics.Deliverability(ctx, s, w)
-		if err != nil {
-			return nil, err
-		}
-		res := mapper.AnalyticsDeliverabilityReportToResource(*report)
-		return &res, nil
-	})
-}
-
 // SiteAnalyticsSubscribedPeople maps the Subscribed people report onto the DTO.
 func (h *Handlers) SiteAnalyticsSubscribedPeople(ctx context.Context, params siteapi.SiteAnalyticsSubscribedPeopleParams) (*siteapi.SiteAnalyticsSubscribedPeople, error) {
 	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsSubscribedPeople, error) {
@@ -74,17 +62,6 @@ func (h *Handlers) SiteAnalyticsClicksByLink(ctx context.Context, params siteapi
 			Links:               mapper.AnalyticsLinksToResources(links),
 			EventsRetentionDays: narrow.Int32(h.analytics.RetentionDays()),
 		}, nil
-	})
-}
-
-// SiteAnalyticsOpensByHour maps the Analytics report use case's Opens by hour report onto the DTO.
-func (h *Handlers) SiteAnalyticsOpensByHour(ctx context.Context, params siteapi.SiteAnalyticsOpensByHourParams) (*siteapi.SiteAnalyticsOpensByHour, error) {
-	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsOpensByHour, error) {
-		report, err := h.analytics.OpensByHour(ctx, s, w)
-		if err != nil {
-			return nil, err
-		}
-		return mapper.AnalyticsOpensByHourToResource(report), nil
 	})
 }
 

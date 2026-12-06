@@ -7473,7 +7473,7 @@ export type SiteAnalyticsDeliverability = {
 
 /**
  * The Deliverability report: the Sending domains' rates over the range, and beside them the email
- * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show
+ * messages sent in it split by Mailbox provider (ADR 0185)
  */
 export type SiteAnalyticsDeliverabilityReport = {
   /**
@@ -7535,6 +7535,102 @@ export type SiteAnalyticsEmail = {
    * Clicked ÷ opened (0–1)
    */
   clickToOpenRate: OpenRate;
+};
+
+/**
+ * The emails sent in one period of Report days. A confirmation email is no surface of the
+ * Workspace's and is in no figure. Opens are counted among the send cohort, from the first human
+ * open stamped on each message, so opened never exceeds tracked and every rate is within [0, 1].
+ */
+export type SiteAnalyticsEmailPeriod = {
+  /**
+   * The period's first Report day, `YYYY-MM-DD` in the Workspace time zone
+   */
+  from: string;
+  /**
+   * The period's last Report day, included
+   */
+  to: string;
+  /**
+   * Emails sent in the period, through every surface
+   */
+  sent: number;
+  /**
+   * The emails sent, by surface
+   */
+  surfaces: SiteAnalyticsSurfaces;
+  /**
+   * The tracked emails and their clicks
+   */
+  cohort: SiteAnalyticsClickCohort;
+  /**
+   * Tracked emails sent in the period that were opened
+   */
+  opened: OpenCount;
+  /**
+   * Tracked emails sent in the period with a machine open, or null when the period's first Report day predates Event retention. Machine opens enter no rate.
+   */
+  machineOpened: OpenCount | null;
+  /**
+   * Opened ÷ tracked (0–1)
+   */
+  openRate: OpenRate;
+  /**
+   * Clicked ÷ opened (0–1)
+   */
+  clickToOpenRate: OpenRate;
+  /**
+   * Emails sent in the period the provider reported bounced
+   */
+  bounced: number;
+  /**
+   * Emails sent in the period a recipient marked as spam
+   */
+  complained: number;
+};
+
+/**
+ * One Report day of the emails sent on it, zero-filled across the range
+ */
+export type SiteAnalyticsEmailPoint = {
+  /**
+   * The Report day, `YYYY-MM-DD` in the Workspace time zone
+   */
+  date: string;
+  /**
+   * Emails sent that day, through every surface
+   */
+  sent: number;
+  /**
+   * Tracked emails sent that day that were opened
+   */
+  opened: OpenCount;
+  /**
+   * Tracked emails sent that day that were clicked
+   */
+  clicked: number;
+};
+
+/**
+ * The email report: the range ending today, the period just before it, and the range by Report day
+ */
+export type SiteAnalyticsEmailReport = {
+  /**
+   * The range ending today
+   */
+  current: SiteAnalyticsEmailPeriod;
+  /**
+   * As many Report days just before it
+   */
+  previous: SiteAnalyticsEmailPeriod;
+  /**
+   * One point per Report day of the range, oldest first
+   */
+  timeseries: Array<SiteAnalyticsEmailPoint>;
+  /**
+   * Event retention in whole days, 0 when Events are kept forever
+   */
+  eventsRetentionDays: number;
 };
 
 /**
@@ -19096,6 +19192,43 @@ export type SiteAnalyticsClicksByLinkResponses = {
 
 export type SiteAnalyticsClicksByLinkResponse = SiteAnalyticsClicksByLinkResponses[keyof SiteAnalyticsClicksByLinkResponses];
 
+export type SiteAnalyticsEmailReportData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Window to report over (defaults to 7d)
+     */
+    range?: SiteAnalyticsRange;
+  };
+  url: '/workspaces/{workspaceId}/analytics/email';
+};
+
+export type SiteAnalyticsEmailReportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAnalyticsEmailReportError = SiteAnalyticsEmailReportErrors[keyof SiteAnalyticsEmailReportErrors];
+
+export type SiteAnalyticsEmailReportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAnalyticsEmailReport;
+};
+
+export type SiteAnalyticsEmailReportResponse = SiteAnalyticsEmailReportResponses[keyof SiteAnalyticsEmailReportResponses];
+
 export type SiteAnalyticsDeliverabilityData = {
   body?: never;
   path: {
@@ -19107,7 +19240,7 @@ export type SiteAnalyticsDeliverabilityData = {
      */
     range?: SiteAnalyticsRange;
   };
-  url: '/workspaces/{workspaceId}/analytics/deliverability';
+  url: '/workspaces/{workspaceId}/analytics/email/deliverability';
 };
 
 export type SiteAnalyticsDeliverabilityErrors = {
@@ -19132,6 +19265,43 @@ export type SiteAnalyticsDeliverabilityResponses = {
 };
 
 export type SiteAnalyticsDeliverabilityResponse = SiteAnalyticsDeliverabilityResponses[keyof SiteAnalyticsDeliverabilityResponses];
+
+export type SiteAnalyticsOpensByHourData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Window to aggregate over (defaults to 7d)
+     */
+    range?: SiteAnalyticsRange;
+  };
+  url: '/workspaces/{workspaceId}/analytics/email/opens-by-hour';
+};
+
+export type SiteAnalyticsOpensByHourErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAnalyticsOpensByHourError = SiteAnalyticsOpensByHourErrors[keyof SiteAnalyticsOpensByHourErrors];
+
+export type SiteAnalyticsOpensByHourResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAnalyticsOpensByHour;
+};
+
+export type SiteAnalyticsOpensByHourResponse = SiteAnalyticsOpensByHourResponses[keyof SiteAnalyticsOpensByHourResponses];
 
 export type SiteAnalyticsEventsData = {
   body?: never;
@@ -19206,43 +19376,6 @@ export type SiteAnalyticsNewPeopleResponses = {
 };
 
 export type SiteAnalyticsNewPeopleResponse = SiteAnalyticsNewPeopleResponses[keyof SiteAnalyticsNewPeopleResponses];
-
-export type SiteAnalyticsOpensByHourData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-  };
-  query?: {
-    /**
-     * Window to aggregate over (defaults to 7d)
-     */
-    range?: SiteAnalyticsRange;
-  };
-  url: '/workspaces/{workspaceId}/analytics/opens-by-hour';
-};
-
-export type SiteAnalyticsOpensByHourErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteAnalyticsOpensByHourError = SiteAnalyticsOpensByHourErrors[keyof SiteAnalyticsOpensByHourErrors];
-
-export type SiteAnalyticsOpensByHourResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteAnalyticsOpensByHour;
-};
-
-export type SiteAnalyticsOpensByHourResponse = SiteAnalyticsOpensByHourResponses[keyof SiteAnalyticsOpensByHourResponses];
 
 export type SiteAnalyticsOverviewData = {
   body?: never;

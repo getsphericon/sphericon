@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 
 import { handleSiteAttentionGet } from '../generated/site/msw.gen.ts'
-import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/analytics/email/index.tsx'
+import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
@@ -49,14 +50,26 @@ test('the analytics group is open on one of its reports, and keeps the chosen wi
   )
 
   await expect
-    .element(screen.getByRole('link', { name: 'Email metrics', exact: true }))
-    .toHaveAttribute(
-      'href',
-      `${routeMount(emailMetricsRoute, { workspaceId: '1' }).initialPath}?range=90d`,
-    )
+    .element(screen.getByRole('link', { name: 'Subscribed people', exact: true }))
+    .toHaveAttribute('href', '/workspaces/1/analytics/subscribed-people?range=90d')
+})
+
+test('the email report is current on its pages, which have no entry of their own', async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="1" />,
+    withSearch(routeMount(opensByHourRoute, { workspaceId: '1' }), { range: '30d' }),
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Email', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
+  await expect
+    .element(screen.getByRole('link', { name: 'Opens by hour', exact: true }))
+    .not.toBeInTheDocument()
 })
 
 test.each([
+  { name: 'Email', route: emailReportRoute },
   { name: 'Telegram', route: telegramReportRoute },
   { name: 'SMS', route: smsReportRoute },
 ])(
