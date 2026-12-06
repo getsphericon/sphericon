@@ -1857,12 +1857,12 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.Sit
 		siteapiSiteEmailBroadcastResource.Revision = revision((*source).Revision)
 		siteapiSiteEmailBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteEmailBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteEmailBroadcastResource.Stats: ignore
 		// siteapiSiteEmailBroadcastResource.Progress: ignore
+		// siteapiSiteEmailBroadcastResource.Stats: ignore
 		siteapiSiteEmailBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
 		siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
 		siteapiSiteEmailBroadcastResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
 		// siteapiSiteEmailBroadcastResource.Warnings: ignore
 	}
@@ -3841,6 +3841,9 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	if source.Figures.Undelivered != nil {
 		siteapiSiteSmsBroadcastFigures.UndeliveredCount = count(*source.Figures.Undelivered)
 	}
+	if source.Figures.DeliveredRate != nil {
+		siteapiSiteSmsBroadcastFigures.DeliveryRate = *source.Figures.DeliveredRate
+	}
 	return siteapiSiteSmsBroadcastFigures
 }
 func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) site.SiteSmsBroadcastResource {
@@ -3856,12 +3859,12 @@ func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) site.SiteS
 		siteapiSiteSmsBroadcastResource.Revision = revision((*source).Revision)
 		siteapiSiteSmsBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteSmsBroadcastResource.Stats: ignore
 		// siteapiSiteSmsBroadcastResource.Progress: ignore
+		// siteapiSiteSmsBroadcastResource.Stats: ignore
 		siteapiSiteSmsBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteSmsBroadcastResource.Content = c.entBroadcastToSiteapiSiteSmsBroadcastContent((*source))
 		siteapiSiteSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteSmsBroadcastResource.Content = c.entBroadcastToSiteapiSiteSmsBroadcastContent((*source))
 	}
 	return siteapiSiteSmsBroadcastResource
 }
@@ -4197,12 +4200,12 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) site.
 		siteapiSiteTelegramBroadcastResource.Revision = revision((*source).Revision)
 		siteapiSiteTelegramBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteTelegramBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
-		// siteapiSiteTelegramBroadcastResource.Stats: ignore
 		// siteapiSiteTelegramBroadcastResource.Progress: ignore
+		// siteapiSiteTelegramBroadcastResource.Stats: ignore
 		siteapiSiteTelegramBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteTelegramBroadcastResource.Content = c.entBroadcastToSiteapiSiteTelegramBroadcastContent((*source))
 		siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
 		siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteTelegramBroadcastResource.Content = c.entBroadcastToSiteapiSiteTelegramBroadcastContent((*source))
 	}
 	return siteapiSiteTelegramBroadcastResource
 }

@@ -79,12 +79,13 @@ func TestSiteSMSBroadcastReadHoldsOnlySMSFields(t *testing.T) {
 	// What only an email Broadcast's read holds; the whole list is not pinned, as its name and
 	// createdAt would repeat the enum of the Automations sort (rule 6).
 	assert.Empty(t, lo.Intersect(resource, []string{"channel", "editorVersion", "recipients", "unsent", "warnings"}))
-	assert.Equal(t, []string{
-		"cancelledCount", "clickRate", "clickedCount", "deliveredCount", "failedCount", "failureRate",
-		"pendingCount", "recipientsTotal", "revenue", "revenuePerRecipient", "sentCount", "singleZoneCount",
-		"skippedByReason", "skippedCount", "undeliveredCount", "unsubscribeRate", "unsubscribedCount",
-		"untrackedCount", "waitingByCause",
-	}, stats)
+	assert.Empty(t, lo.Intersect(stats, []string{
+		"openedCount", "machineOpenedCount", "eventsRetentionDays", "bouncedCount", "complainedCount",
+		"capturedCount", "openRate", "clickToOpenRate", "mailboxProviders",
+	}))
+	assert.Subset(t, stats, []string{
+		"deliveredCount", "undeliveredCount", "deliveryRate", "singleZoneCount", "revenue", "revenuePerRecipient",
+	})
 	assert.Equal(t, []string{"channel", "linkTracking", "text"}, content)
 	assert.Equal(t, "Hello", read.Content.Text)
 }

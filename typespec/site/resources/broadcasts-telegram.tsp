@@ -12,8 +12,7 @@ namespace Sphericon;
  * Telegram gives only the acceptance of a message, and cannot tell an open or a delivery.
  */
 model SiteTelegramBroadcastFigures {
-  ...BroadcastFigures;
-  ...SiteBroadcastRevenue;
+  ...SiteBroadcastFigures;
 }
 
 /** A Telegram broadcast as its editor and its report read it (ADR 0210) */

@@ -42568,14 +42568,12 @@ type SiteEmailBroadcastResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
-	// Delivery figures, those of the broadcast's Channel.
-	Stats SiteEmailBroadcastFigures `json:"stats"`
 	// Progress and ETA while the broadcast is sending; null otherwise.
 	Progress NilSiteBroadcastProgress `json:"progress"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteEmailBroadcastFigures `json:"stats"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteEmailBroadcastContent `json:"content"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
@@ -42585,6 +42583,8 @@ type SiteEmailBroadcastResource struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteEmailBroadcastContent `json:"content"`
 	// Version of the editor that rendered the email document; null without one.
 	EditorVersion NilString `json:"editorVersion"`
 	// Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the
@@ -42642,24 +42642,19 @@ func (s *SiteEmailBroadcastResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
-// GetStats returns the value of Stats.
-func (s *SiteEmailBroadcastResource) GetStats() SiteEmailBroadcastFigures {
-	return s.Stats
-}
-
 // GetProgress returns the value of Progress.
 func (s *SiteEmailBroadcastResource) GetProgress() NilSiteBroadcastProgress {
 	return s.Progress
 }
 
+// GetStats returns the value of Stats.
+func (s *SiteEmailBroadcastResource) GetStats() SiteEmailBroadcastFigures {
+	return s.Stats
+}
+
 // GetName returns the value of Name.
 func (s *SiteEmailBroadcastResource) GetName() Name {
 	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *SiteEmailBroadcastResource) GetContent() SiteEmailBroadcastContent {
-	return s.Content
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -42670,6 +42665,11 @@ func (s *SiteEmailBroadcastResource) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteEmailBroadcastResource) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteEmailBroadcastResource) GetContent() SiteEmailBroadcastContent {
+	return s.Content
 }
 
 // GetEditorVersion returns the value of EditorVersion.
@@ -42732,24 +42732,19 @@ func (s *SiteEmailBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// SetStats sets the value of Stats.
-func (s *SiteEmailBroadcastResource) SetStats(val SiteEmailBroadcastFigures) {
-	s.Stats = val
-}
-
 // SetProgress sets the value of Progress.
 func (s *SiteEmailBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
 	s.Progress = val
 }
 
+// SetStats sets the value of Stats.
+func (s *SiteEmailBroadcastResource) SetStats(val SiteEmailBroadcastFigures) {
+	s.Stats = val
+}
+
 // SetName sets the value of Name.
 func (s *SiteEmailBroadcastResource) SetName(val Name) {
 	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteEmailBroadcastResource) SetContent(val SiteEmailBroadcastContent) {
-	s.Content = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -42760,6 +42755,11 @@ func (s *SiteEmailBroadcastResource) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteEmailBroadcastResource) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteEmailBroadcastResource) SetContent(val SiteEmailBroadcastContent) {
+	s.Content = val
 }
 
 // SetEditorVersion sets the value of EditorVersion.
@@ -51753,7 +51753,8 @@ func (s *SiteSmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 }
 
 // The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
-// provider reports (ADR 0079). SMS reports no opens, bounces or complaints.
+// provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
+// complaints.
 // Ref: #/components/schemas/SiteSmsBroadcastFigures
 type SiteSmsBroadcastFigures struct {
 	// Number of recipients the broadcast targets.
@@ -51802,6 +51803,8 @@ type SiteSmsBroadcastFigures struct {
 	DeliveredCount int32 `json:"deliveredCount"`
 	// Messages the carrier could not deliver, read from the delivery result stamped on each message.
 	UndeliveredCount int32 `json:"undeliveredCount"`
+	// Messages the provider reported delivered ÷ messages sent (0–1).
+	DeliveryRate float32 `json:"deliveryRate"`
 }
 
 // GetRecipientsTotal returns the value of RecipientsTotal.
@@ -51899,6 +51902,11 @@ func (s *SiteSmsBroadcastFigures) GetUndeliveredCount() int32 {
 	return s.UndeliveredCount
 }
 
+// GetDeliveryRate returns the value of DeliveryRate.
+func (s *SiteSmsBroadcastFigures) GetDeliveryRate() float32 {
+	return s.DeliveryRate
+}
+
 // SetRecipientsTotal sets the value of RecipientsTotal.
 func (s *SiteSmsBroadcastFigures) SetRecipientsTotal(val int32) {
 	s.RecipientsTotal = val
@@ -51994,6 +52002,11 @@ func (s *SiteSmsBroadcastFigures) SetUndeliveredCount(val int32) {
 	s.UndeliveredCount = val
 }
 
+// SetDeliveryRate sets the value of DeliveryRate.
+func (s *SiteSmsBroadcastFigures) SetDeliveryRate(val float32) {
+	s.DeliveryRate = val
+}
+
 // An SMS broadcast as its editor and its report read it (ADR 0210).
 // Ref: #/components/schemas/SiteSmsBroadcastResource
 type SiteSmsBroadcastResource struct {
@@ -52019,14 +52032,12 @@ type SiteSmsBroadcastResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
-	// Delivery figures, those of the broadcast's Channel.
-	Stats SiteSmsBroadcastFigures `json:"stats"`
 	// Progress and ETA while the broadcast is sending; null otherwise.
 	Progress NilSiteBroadcastProgress `json:"progress"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteSmsBroadcastFigures `json:"stats"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteSmsBroadcastContent `json:"content"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
@@ -52036,6 +52047,8 @@ type SiteSmsBroadcastResource struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteSmsBroadcastContent `json:"content"`
 }
 
 // GetID returns the value of ID.
@@ -52088,24 +52101,19 @@ func (s *SiteSmsBroadcastResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
-// GetStats returns the value of Stats.
-func (s *SiteSmsBroadcastResource) GetStats() SiteSmsBroadcastFigures {
-	return s.Stats
-}
-
 // GetProgress returns the value of Progress.
 func (s *SiteSmsBroadcastResource) GetProgress() NilSiteBroadcastProgress {
 	return s.Progress
 }
 
+// GetStats returns the value of Stats.
+func (s *SiteSmsBroadcastResource) GetStats() SiteSmsBroadcastFigures {
+	return s.Stats
+}
+
 // GetName returns the value of Name.
 func (s *SiteSmsBroadcastResource) GetName() Name {
 	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *SiteSmsBroadcastResource) GetContent() SiteSmsBroadcastContent {
-	return s.Content
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -52116,6 +52124,11 @@ func (s *SiteSmsBroadcastResource) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteSmsBroadcastResource) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteSmsBroadcastResource) GetContent() SiteSmsBroadcastContent {
+	return s.Content
 }
 
 // SetID sets the value of ID.
@@ -52168,24 +52181,19 @@ func (s *SiteSmsBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// SetStats sets the value of Stats.
-func (s *SiteSmsBroadcastResource) SetStats(val SiteSmsBroadcastFigures) {
-	s.Stats = val
-}
-
 // SetProgress sets the value of Progress.
 func (s *SiteSmsBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
 	s.Progress = val
 }
 
+// SetStats sets the value of Stats.
+func (s *SiteSmsBroadcastResource) SetStats(val SiteSmsBroadcastFigures) {
+	s.Stats = val
+}
+
 // SetName sets the value of Name.
 func (s *SiteSmsBroadcastResource) SetName(val Name) {
 	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteSmsBroadcastResource) SetContent(val SiteSmsBroadcastContent) {
-	s.Content = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -52196,6 +52204,11 @@ func (s *SiteSmsBroadcastResource) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteSmsBroadcastResource) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteSmsBroadcastResource) SetContent(val SiteSmsBroadcastContent) {
+	s.Content = val
 }
 
 // SiteSmsBroadcastsTestSendNoContent is response for SiteSmsBroadcastsTestSend operation.
@@ -53277,14 +53290,12 @@ type SiteTelegramBroadcastResource struct {
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
 	UpdatedAt Timestamp `json:"updatedAt"`
-	// Delivery figures, those of the broadcast's Channel.
-	Stats SiteTelegramBroadcastFigures `json:"stats"`
 	// Progress and ETA while the broadcast is sending; null otherwise.
 	Progress NilSiteBroadcastProgress `json:"progress"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteTelegramBroadcastFigures `json:"stats"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteTelegramBroadcastContent `json:"content"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
@@ -53294,6 +53305,8 @@ type SiteTelegramBroadcastResource struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteTelegramBroadcastContent `json:"content"`
 }
 
 // GetID returns the value of ID.
@@ -53346,24 +53359,19 @@ func (s *SiteTelegramBroadcastResource) GetUpdatedAt() Timestamp {
 	return s.UpdatedAt
 }
 
-// GetStats returns the value of Stats.
-func (s *SiteTelegramBroadcastResource) GetStats() SiteTelegramBroadcastFigures {
-	return s.Stats
-}
-
 // GetProgress returns the value of Progress.
 func (s *SiteTelegramBroadcastResource) GetProgress() NilSiteBroadcastProgress {
 	return s.Progress
 }
 
+// GetStats returns the value of Stats.
+func (s *SiteTelegramBroadcastResource) GetStats() SiteTelegramBroadcastFigures {
+	return s.Stats
+}
+
 // GetName returns the value of Name.
 func (s *SiteTelegramBroadcastResource) GetName() Name {
 	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *SiteTelegramBroadcastResource) GetContent() SiteTelegramBroadcastContent {
-	return s.Content
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -53374,6 +53382,11 @@ func (s *SiteTelegramBroadcastResource) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteTelegramBroadcastResource) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteTelegramBroadcastResource) GetContent() SiteTelegramBroadcastContent {
+	return s.Content
 }
 
 // SetID sets the value of ID.
@@ -53426,24 +53439,19 @@ func (s *SiteTelegramBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// SetStats sets the value of Stats.
-func (s *SiteTelegramBroadcastResource) SetStats(val SiteTelegramBroadcastFigures) {
-	s.Stats = val
-}
-
 // SetProgress sets the value of Progress.
 func (s *SiteTelegramBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
 	s.Progress = val
 }
 
+// SetStats sets the value of Stats.
+func (s *SiteTelegramBroadcastResource) SetStats(val SiteTelegramBroadcastFigures) {
+	s.Stats = val
+}
+
 // SetName sets the value of Name.
 func (s *SiteTelegramBroadcastResource) SetName(val Name) {
 	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteTelegramBroadcastResource) SetContent(val SiteTelegramBroadcastContent) {
-	s.Content = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -53454,6 +53462,11 @@ func (s *SiteTelegramBroadcastResource) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteTelegramBroadcastResource) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteTelegramBroadcastResource) SetContent(val SiteTelegramBroadcastContent) {
+	s.Content = val
 }
 
 // A Telegram bot of the Workspace's own.
@@ -55161,8 +55174,6 @@ func (s *SiteUpdateCustomFieldInput) SetUpdatedAt(val jx.Raw) {
 type SiteUpdateEmailBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteEmailBroadcastContentInput `json:"content"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
@@ -55172,6 +55183,8 @@ type SiteUpdateEmailBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteEmailBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `status` as read: taken and ignored.
@@ -55192,10 +55205,10 @@ type SiteUpdateEmailBroadcastInput struct {
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `updatedAt` as read: taken and ignored.
 	UpdatedAt jx.Raw `json:"updatedAt"`
-	// The resource's `stats` as read: taken and ignored.
-	Stats jx.Raw `json:"stats"`
 	// The resource's `progress` as read: taken and ignored.
 	Progress jx.Raw `json:"progress"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
 	// The resource's `editorVersion` as read: taken and ignored.
 	EditorVersion jx.Raw `json:"editorVersion"`
 	// The resource's `warnings` as read: taken and ignored.
@@ -55207,11 +55220,6 @@ func (s *SiteUpdateEmailBroadcastInput) GetName() Name {
 	return s.Name
 }
 
-// GetContent returns the value of Content.
-func (s *SiteUpdateEmailBroadcastInput) GetContent() SiteEmailBroadcastContentInput {
-	return s.Content
-}
-
 // GetSegmentId returns the value of SegmentId.
 func (s *SiteUpdateEmailBroadcastInput) GetSegmentId() NilEntityId {
 	return s.SegmentId
@@ -55220,6 +55228,11 @@ func (s *SiteUpdateEmailBroadcastInput) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteUpdateEmailBroadcastInput) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateEmailBroadcastInput) GetContent() SiteEmailBroadcastContentInput {
+	return s.Content
 }
 
 // GetID returns the value of ID.
@@ -55272,14 +55285,14 @@ func (s *SiteUpdateEmailBroadcastInput) GetUpdatedAt() jx.Raw {
 	return s.UpdatedAt
 }
 
-// GetStats returns the value of Stats.
-func (s *SiteUpdateEmailBroadcastInput) GetStats() jx.Raw {
-	return s.Stats
-}
-
 // GetProgress returns the value of Progress.
 func (s *SiteUpdateEmailBroadcastInput) GetProgress() jx.Raw {
 	return s.Progress
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteUpdateEmailBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
 }
 
 // GetEditorVersion returns the value of EditorVersion.
@@ -55297,11 +55310,6 @@ func (s *SiteUpdateEmailBroadcastInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetContent sets the value of Content.
-func (s *SiteUpdateEmailBroadcastInput) SetContent(val SiteEmailBroadcastContentInput) {
-	s.Content = val
-}
-
 // SetSegmentId sets the value of SegmentId.
 func (s *SiteUpdateEmailBroadcastInput) SetSegmentId(val NilEntityId) {
 	s.SegmentId = val
@@ -55310,6 +55318,11 @@ func (s *SiteUpdateEmailBroadcastInput) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteUpdateEmailBroadcastInput) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateEmailBroadcastInput) SetContent(val SiteEmailBroadcastContentInput) {
+	s.Content = val
 }
 
 // SetID sets the value of ID.
@@ -55362,14 +55375,14 @@ func (s *SiteUpdateEmailBroadcastInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 
-// SetStats sets the value of Stats.
-func (s *SiteUpdateEmailBroadcastInput) SetStats(val jx.Raw) {
-	s.Stats = val
-}
-
 // SetProgress sets the value of Progress.
 func (s *SiteUpdateEmailBroadcastInput) SetProgress(val jx.Raw) {
 	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateEmailBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
 }
 
 // SetEditorVersion sets the value of EditorVersion.
@@ -56163,8 +56176,6 @@ func (s *SiteUpdateSegmentInput) SetUpdatedAt(val jx.Raw) {
 type SiteUpdateSmsBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteSmsBroadcastContentInput `json:"content"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
@@ -56174,6 +56185,8 @@ type SiteUpdateSmsBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteSmsBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `status` as read: taken and ignored.
@@ -56194,20 +56207,15 @@ type SiteUpdateSmsBroadcastInput struct {
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `updatedAt` as read: taken and ignored.
 	UpdatedAt jx.Raw `json:"updatedAt"`
-	// The resource's `stats` as read: taken and ignored.
-	Stats jx.Raw `json:"stats"`
 	// The resource's `progress` as read: taken and ignored.
 	Progress jx.Raw `json:"progress"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
 }
 
 // GetName returns the value of Name.
 func (s *SiteUpdateSmsBroadcastInput) GetName() Name {
 	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *SiteUpdateSmsBroadcastInput) GetContent() SiteSmsBroadcastContentInput {
-	return s.Content
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -56218,6 +56226,11 @@ func (s *SiteUpdateSmsBroadcastInput) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteUpdateSmsBroadcastInput) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateSmsBroadcastInput) GetContent() SiteSmsBroadcastContentInput {
+	return s.Content
 }
 
 // GetID returns the value of ID.
@@ -56270,24 +56283,19 @@ func (s *SiteUpdateSmsBroadcastInput) GetUpdatedAt() jx.Raw {
 	return s.UpdatedAt
 }
 
-// GetStats returns the value of Stats.
-func (s *SiteUpdateSmsBroadcastInput) GetStats() jx.Raw {
-	return s.Stats
-}
-
 // GetProgress returns the value of Progress.
 func (s *SiteUpdateSmsBroadcastInput) GetProgress() jx.Raw {
 	return s.Progress
 }
 
+// GetStats returns the value of Stats.
+func (s *SiteUpdateSmsBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateSmsBroadcastInput) SetName(val Name) {
 	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteUpdateSmsBroadcastInput) SetContent(val SiteSmsBroadcastContentInput) {
-	s.Content = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -56298,6 +56306,11 @@ func (s *SiteUpdateSmsBroadcastInput) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteUpdateSmsBroadcastInput) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateSmsBroadcastInput) SetContent(val SiteSmsBroadcastContentInput) {
+	s.Content = val
 }
 
 // SetID sets the value of ID.
@@ -56350,14 +56363,14 @@ func (s *SiteUpdateSmsBroadcastInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 
-// SetStats sets the value of Stats.
-func (s *SiteUpdateSmsBroadcastInput) SetStats(val jx.Raw) {
-	s.Stats = val
-}
-
 // SetProgress sets the value of Progress.
 func (s *SiteUpdateSmsBroadcastInput) SetProgress(val jx.Raw) {
 	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateSmsBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
 }
 
 // Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor
@@ -56366,8 +56379,6 @@ func (s *SiteUpdateSmsBroadcastInput) SetProgress(val jx.Raw) {
 type SiteUpdateTelegramBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteTelegramBroadcastContentInput `json:"content"`
 	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
 	// condition taken then, and this names the segment only as where its audience came from. A change to
@@ -56377,6 +56388,8 @@ type SiteUpdateTelegramBroadcastInput struct {
 	// archived integration, or to one of another Channel, is refused with 422; the stored one written
 	// again is kept.
 	IntegrationId NilEntityId `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteTelegramBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `status` as read: taken and ignored.
@@ -56397,20 +56410,15 @@ type SiteUpdateTelegramBroadcastInput struct {
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `updatedAt` as read: taken and ignored.
 	UpdatedAt jx.Raw `json:"updatedAt"`
-	// The resource's `stats` as read: taken and ignored.
-	Stats jx.Raw `json:"stats"`
 	// The resource's `progress` as read: taken and ignored.
 	Progress jx.Raw `json:"progress"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
 }
 
 // GetName returns the value of Name.
 func (s *SiteUpdateTelegramBroadcastInput) GetName() Name {
 	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *SiteUpdateTelegramBroadcastInput) GetContent() SiteTelegramBroadcastContentInput {
-	return s.Content
 }
 
 // GetSegmentId returns the value of SegmentId.
@@ -56421,6 +56429,11 @@ func (s *SiteUpdateTelegramBroadcastInput) GetSegmentId() NilEntityId {
 // GetIntegrationId returns the value of IntegrationId.
 func (s *SiteUpdateTelegramBroadcastInput) GetIntegrationId() NilEntityId {
 	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateTelegramBroadcastInput) GetContent() SiteTelegramBroadcastContentInput {
+	return s.Content
 }
 
 // GetID returns the value of ID.
@@ -56473,24 +56486,19 @@ func (s *SiteUpdateTelegramBroadcastInput) GetUpdatedAt() jx.Raw {
 	return s.UpdatedAt
 }
 
-// GetStats returns the value of Stats.
-func (s *SiteUpdateTelegramBroadcastInput) GetStats() jx.Raw {
-	return s.Stats
-}
-
 // GetProgress returns the value of Progress.
 func (s *SiteUpdateTelegramBroadcastInput) GetProgress() jx.Raw {
 	return s.Progress
 }
 
+// GetStats returns the value of Stats.
+func (s *SiteUpdateTelegramBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateTelegramBroadcastInput) SetName(val Name) {
 	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteUpdateTelegramBroadcastInput) SetContent(val SiteTelegramBroadcastContentInput) {
-	s.Content = val
 }
 
 // SetSegmentId sets the value of SegmentId.
@@ -56501,6 +56509,11 @@ func (s *SiteUpdateTelegramBroadcastInput) SetSegmentId(val NilEntityId) {
 // SetIntegrationId sets the value of IntegrationId.
 func (s *SiteUpdateTelegramBroadcastInput) SetIntegrationId(val NilEntityId) {
 	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateTelegramBroadcastInput) SetContent(val SiteTelegramBroadcastContentInput) {
+	s.Content = val
 }
 
 // SetID sets the value of ID.
@@ -56553,14 +56566,14 @@ func (s *SiteUpdateTelegramBroadcastInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 
-// SetStats sets the value of Stats.
-func (s *SiteUpdateTelegramBroadcastInput) SetStats(val jx.Raw) {
-	s.Stats = val
-}
-
 // SetProgress sets the value of Progress.
 func (s *SiteUpdateTelegramBroadcastInput) SetProgress(val jx.Raw) {
 	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateTelegramBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
 }
 
 // Request body for updating a template from the console: a field left out keeps its value, and a

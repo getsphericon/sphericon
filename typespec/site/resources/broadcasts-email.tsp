@@ -14,8 +14,7 @@ namespace Sphericon;
  * the split by Mailbox provider. Email has no Sending window and no undelivered message.
  */
 model SiteEmailBroadcastFigures {
-  ...BroadcastFigures;
-  ...SiteBroadcastRevenue;
+  ...SiteBroadcastFigures;
 
   /** Tracked messages that were opened */
   openedCount: OpenCount;

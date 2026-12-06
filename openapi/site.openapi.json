@@ -24214,6 +24214,155 @@
         },
         "description": "A Telegram chat a contact is reached through: its own, or that of one of its visitors. Made only by what the bot receives, so it is read here and never written."
       },
+      "SiteBroadcastFields": {
+        "type": "object",
+        "required": ["name", "segmentId", "integrationId"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Internal broadcast name"
+          },
+          "segmentId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          }
+        },
+        "description": "The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)"
+      },
+      "SiteBroadcastFigures": {
+        "type": "object",
+        "required": [
+          "recipientsTotal",
+          "sentCount",
+          "skippedCount",
+          "skippedByReason",
+          "waitingByCause",
+          "failedCount",
+          "pendingCount",
+          "cancelledCount",
+          "clickedCount",
+          "untrackedCount",
+          "unsubscribedCount",
+          "clickRate",
+          "unsubscribeRate",
+          "failureRate",
+          "revenue",
+          "revenuePerRecipient"
+        ],
+        "properties": {
+          "recipientsTotal": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Number of recipients the broadcast targets"
+          },
+          "sentCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages successfully handed to the provider"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients skipped at send time: no destination any more, or an opt-out that landed after planning"
+          },
+          "skippedByReason": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkippedReasonCount"
+            },
+            "description": "The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`"
+          },
+          "waitingByCause": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeferralCauseCount"
+            },
+            "description": "The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending"
+          },
+          "failedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages that failed to send"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over"
+          },
+          "cancelledCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled."
+          },
+          "clickedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages that were clicked"
+          },
+          "untrackedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Recipients that unsubscribed via this broadcast"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unique clicks ÷ tracked messages sent (0–1)"
+          },
+          "unsubscribeRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Unsubscribes ÷ messages sent (0–1)"
+          },
+          "failureRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Send failures ÷ recipients targeted (0–1)"
+          },
+          "revenue": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageRevenue"
+              }
+            ],
+            "description": "Orders credited to the Broadcast and their net revenue (ADR 0064)"
+          },
+          "revenuePerRecipient": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RevenuePerRecipient"
+              }
+            ],
+            "description": "The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact"
+          }
+        },
+        "description": "The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)"
+      },
       "SiteBroadcastLifecycle": {
         "type": "object",
         "required": [
@@ -24451,6 +24600,124 @@
           }
         },
         "description": "What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it"
+      },
+      "SiteBroadcastState": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "holdReason",
+          "scheduledAt",
+          "sentAt",
+          "failedAt",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "progress"
+        ],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Unique identifier"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastStatus"
+              }
+            ],
+            "description": "Lifecycle status"
+          },
+          "holdReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              }
+            ],
+            "nullable": true,
+            "description": "Why sending is currently held, when it is"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast is scheduled to send"
+          },
+          "sentAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast finished sending"
+          },
+          "failedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast failed"
+          },
+          "archivedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived."
+          },
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
+          },
+          "createdAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Last update timestamp"
+          },
+          "progress": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastProgress"
+              }
+            ],
+            "nullable": true,
+            "description": "Progress and ETA while the broadcast is sending; null otherwise"
+          }
+        },
+        "description": "What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)"
       },
       "SiteBroadcastSummary": {
         "type": "object",
@@ -26722,12 +26989,12 @@
           "revision",
           "createdAt",
           "updatedAt",
-          "stats",
           "progress",
+          "stats",
           "name",
-          "content",
           "segmentId",
           "integrationId",
+          "content",
           "editorVersion"
         ],
         "properties": {
@@ -26820,14 +27087,6 @@
             ],
             "description": "Last update timestamp"
           },
-          "stats": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteEmailBroadcastFigures"
-              }
-            ],
-            "description": "Delivery figures, those of the broadcast's Channel"
-          },
           "progress": {
             "type": "object",
             "allOf": [
@@ -26838,6 +27097,14 @@
             "nullable": true,
             "description": "Progress and ETA while the broadcast is sending; null otherwise"
           },
+          "stats": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailBroadcastFigures"
+              }
+            ],
+            "description": "Delivery figures, those of the broadcast's Channel"
+          },
           "name": {
             "allOf": [
               {
@@ -26845,14 +27112,6 @@
               }
             ],
             "description": "Internal broadcast name"
-          },
-          "content": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteEmailBroadcastContent"
-              }
-            ],
-            "description": "What the broadcast says, in the shape of its Channel"
           },
           "segmentId": {
             "type": "string",
@@ -26873,6 +27132,14 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailBroadcastContent"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
           },
           "editorVersion": {
             "type": "string",
@@ -30896,7 +31163,8 @@
           "revenuePerRecipient",
           "singleZoneCount",
           "deliveredCount",
-          "undeliveredCount"
+          "undeliveredCount",
+          "deliveryRate"
         ],
         "properties": {
           "recipientsTotal": {
@@ -31003,9 +31271,14 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages the carrier could not deliver, read from the delivery result stamped on each message"
+          },
+          "deliveryRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Messages the provider reported delivered ÷ messages sent (0–1)"
           }
         },
-        "description": "The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its\nprovider reports (ADR 0079). SMS reports no opens, bounces or complaints."
+        "description": "The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its\nprovider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or\ncomplaints."
       },
       "SiteSmsBroadcastResource": {
         "type": "object",
@@ -31020,12 +31293,12 @@
           "revision",
           "createdAt",
           "updatedAt",
-          "stats",
           "progress",
+          "stats",
           "name",
-          "content",
           "segmentId",
-          "integrationId"
+          "integrationId",
+          "content"
         ],
         "properties": {
           "id": {
@@ -31117,14 +31390,6 @@
             ],
             "description": "Last update timestamp"
           },
-          "stats": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteSmsBroadcastFigures"
-              }
-            ],
-            "description": "Delivery figures, those of the broadcast's Channel"
-          },
           "progress": {
             "type": "object",
             "allOf": [
@@ -31135,6 +31400,14 @@
             "nullable": true,
             "description": "Progress and ETA while the broadcast is sending; null otherwise"
           },
+          "stats": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteSmsBroadcastFigures"
+              }
+            ],
+            "description": "Delivery figures, those of the broadcast's Channel"
+          },
           "name": {
             "allOf": [
               {
@@ -31142,14 +31415,6 @@
               }
             ],
             "description": "Internal broadcast name"
-          },
-          "content": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteSmsBroadcastContent"
-              }
-            ],
-            "description": "What the broadcast says, in the shape of its Channel"
           },
           "segmentId": {
             "type": "string",
@@ -31170,6 +31435,14 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteSmsBroadcastContent"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
           }
         },
         "description": "An SMS broadcast as its editor and its report read it (ADR 0210)"
@@ -31587,12 +31860,12 @@
           "revision",
           "createdAt",
           "updatedAt",
-          "stats",
           "progress",
+          "stats",
           "name",
-          "content",
           "segmentId",
-          "integrationId"
+          "integrationId",
+          "content"
         ],
         "properties": {
           "id": {
@@ -31684,14 +31957,6 @@
             ],
             "description": "Last update timestamp"
           },
-          "stats": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteTelegramBroadcastFigures"
-              }
-            ],
-            "description": "Delivery figures, those of the broadcast's Channel"
-          },
           "progress": {
             "type": "object",
             "allOf": [
@@ -31702,6 +31967,14 @@
             "nullable": true,
             "description": "Progress and ETA while the broadcast is sending; null otherwise"
           },
+          "stats": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteTelegramBroadcastFigures"
+              }
+            ],
+            "description": "Delivery figures, those of the broadcast's Channel"
+          },
           "name": {
             "allOf": [
               {
@@ -31709,14 +31982,6 @@
               }
             ],
             "description": "Internal broadcast name"
-          },
-          "content": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteTelegramBroadcastContent"
-              }
-            ],
-            "description": "What the broadcast says, in the shape of its Channel"
           },
           "segmentId": {
             "type": "string",
@@ -31737,6 +32002,14 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteTelegramBroadcastContent"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
           }
         },
         "description": "A Telegram broadcast as its editor and its report read it (ADR 0210)"
@@ -32361,7 +32634,7 @@
       },
       "SiteUpdateEmailBroadcastInput": {
         "type": "object",
-        "required": ["name", "content", "segmentId", "integrationId"],
+        "required": ["name", "segmentId", "integrationId", "content"],
         "properties": {
           "name": {
             "allOf": [
@@ -32370,14 +32643,6 @@
               }
             ],
             "description": "Internal broadcast name"
-          },
-          "content": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteEmailBroadcastContentInput"
-              }
-            ],
-            "description": "What the broadcast says, in the shape of its Channel"
           },
           "segmentId": {
             "type": "string",
@@ -32398,6 +32663,14 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailBroadcastContentInput"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -32429,11 +32702,11 @@
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
           },
-          "stats": {
-            "description": "The resource's `stats` as read: taken and ignored"
-          },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
           },
           "editorVersion": {
             "description": "The resource's `editorVersion` as read: taken and ignored"
@@ -32758,7 +33031,7 @@
       },
       "SiteUpdateSmsBroadcastInput": {
         "type": "object",
-        "required": ["name", "content", "segmentId", "integrationId"],
+        "required": ["name", "segmentId", "integrationId", "content"],
         "properties": {
           "name": {
             "allOf": [
@@ -32767,6 +33040,26 @@
               }
             ],
             "description": "Internal broadcast name"
+          },
+          "segmentId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
           },
           "content": {
             "allOf": [
@@ -32776,26 +33069,6 @@
             ],
             "description": "What the broadcast says, in the shape of its Channel"
           },
-          "segmentId": {
-            "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
-            "nullable": true,
-            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
-          },
-          "integrationId": {
-            "type": "string",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
-            "nullable": true,
-            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
-          },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
           },
@@ -32826,11 +33099,11 @@
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
           },
-          "stats": {
-            "description": "The resource's `stats` as read: taken and ignored"
-          },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
@@ -32838,7 +33111,7 @@
       },
       "SiteUpdateTelegramBroadcastInput": {
         "type": "object",
-        "required": ["name", "content", "segmentId", "integrationId"],
+        "required": ["name", "segmentId", "integrationId", "content"],
         "properties": {
           "name": {
             "allOf": [
@@ -32848,14 +33121,6 @@
             ],
             "description": "Internal broadcast name"
           },
-          "content": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteTelegramBroadcastContentInput"
-              }
-            ],
-            "description": "What the broadcast says, in the shape of its Channel"
-          },
           "segmentId": {
             "type": "string",
             "allOf": [
@@ -32875,6 +33140,14 @@
             ],
             "nullable": true,
             "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteTelegramBroadcastContentInput"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -32906,11 +33179,11 @@
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
           },
-          "stats": {
-            "description": "The resource's `stats` as read: taken and ignored"
-          },
           "progress": {
             "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203)",

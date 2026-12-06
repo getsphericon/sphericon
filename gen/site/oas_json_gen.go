@@ -67423,20 +67423,16 @@ func (s *SiteEmailBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.UpdatedAt.Encode(e)
 	}
 	{
-		e.FieldStart("stats")
-		s.Stats.Encode(e)
-	}
-	{
 		e.FieldStart("progress")
 		s.Progress.Encode(e)
 	}
 	{
-		e.FieldStart("name")
-		s.Name.Encode(e)
+		e.FieldStart("stats")
+		s.Stats.Encode(e)
 	}
 	{
-		e.FieldStart("content")
-		s.Content.Encode(e)
+		e.FieldStart("name")
+		s.Name.Encode(e)
 	}
 	{
 		e.FieldStart("segmentId")
@@ -67445,6 +67441,10 @@ func (s *SiteEmailBroadcastResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("integrationId")
 		s.IntegrationId.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
 	}
 	{
 		e.FieldStart("editorVersion")
@@ -67473,12 +67473,12 @@ var jsonFieldsNameOfSiteEmailBroadcastResource = [18]string{
 	7:  "revision",
 	8:  "createdAt",
 	9:  "updatedAt",
-	10: "stats",
-	11: "progress",
+	10: "progress",
+	11: "stats",
 	12: "name",
-	13: "content",
-	14: "segmentId",
-	15: "integrationId",
+	13: "segmentId",
+	14: "integrationId",
+	15: "content",
 	16: "editorVersion",
 	17: "warnings",
 }
@@ -67592,18 +67592,8 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
-		case "stats":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				if err := s.Stats.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stats\"")
-			}
 		case "progress":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Progress.Decode(d); err != nil {
 					return err
@@ -67611,6 +67601,16 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.Stats.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "name":
 			requiredBitSet[1] |= 1 << 4
@@ -67622,18 +67622,8 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "content":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				if err := s.Content.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"content\"")
-			}
 		case "segmentId":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
@@ -67643,7 +67633,7 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "integrationId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -67651,6 +67641,16 @@ func (s *SiteEmailBroadcastResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "content":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
 			}
 		case "editorVersion":
 			requiredBitSet[2] |= 1 << 0
@@ -88180,9 +88180,13 @@ func (s *SiteSmsBroadcastFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("undeliveredCount")
 		e.Int32(s.UndeliveredCount)
 	}
+	{
+		e.FieldStart("deliveryRate")
+		e.Float32(s.DeliveryRate)
+	}
 }
 
-var jsonFieldsNameOfSiteSmsBroadcastFigures = [19]string{
+var jsonFieldsNameOfSiteSmsBroadcastFigures = [20]string{
 	0:  "recipientsTotal",
 	1:  "sentCount",
 	2:  "skippedCount",
@@ -88202,6 +88206,7 @@ var jsonFieldsNameOfSiteSmsBroadcastFigures = [19]string{
 	16: "singleZoneCount",
 	17: "deliveredCount",
 	18: "undeliveredCount",
+	19: "deliveryRate",
 }
 
 // Decode decodes SiteSmsBroadcastFigures from json.
@@ -88449,6 +88454,18 @@ func (s *SiteSmsBroadcastFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"undeliveredCount\"")
 			}
+		case "deliveryRate":
+			requiredBitSet[2] |= 1 << 3
+			if err := func() error {
+				v, err := d.Float32()
+				s.DeliveryRate = float32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deliveryRate\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -88461,7 +88478,7 @@ func (s *SiteSmsBroadcastFigures) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -88557,20 +88574,16 @@ func (s *SiteSmsBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.UpdatedAt.Encode(e)
 	}
 	{
-		e.FieldStart("stats")
-		s.Stats.Encode(e)
-	}
-	{
 		e.FieldStart("progress")
 		s.Progress.Encode(e)
 	}
 	{
-		e.FieldStart("name")
-		s.Name.Encode(e)
+		e.FieldStart("stats")
+		s.Stats.Encode(e)
 	}
 	{
-		e.FieldStart("content")
-		s.Content.Encode(e)
+		e.FieldStart("name")
+		s.Name.Encode(e)
 	}
 	{
 		e.FieldStart("segmentId")
@@ -88579,6 +88592,10 @@ func (s *SiteSmsBroadcastResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("integrationId")
 		s.IntegrationId.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
 	}
 }
 
@@ -88593,12 +88610,12 @@ var jsonFieldsNameOfSiteSmsBroadcastResource = [16]string{
 	7:  "revision",
 	8:  "createdAt",
 	9:  "updatedAt",
-	10: "stats",
-	11: "progress",
+	10: "progress",
+	11: "stats",
 	12: "name",
-	13: "content",
-	14: "segmentId",
-	15: "integrationId",
+	13: "segmentId",
+	14: "integrationId",
+	15: "content",
 }
 
 // Decode decodes SiteSmsBroadcastResource from json.
@@ -88710,18 +88727,8 @@ func (s *SiteSmsBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
-		case "stats":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				if err := s.Stats.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stats\"")
-			}
 		case "progress":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Progress.Decode(d); err != nil {
 					return err
@@ -88729,6 +88736,16 @@ func (s *SiteSmsBroadcastResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.Stats.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "name":
 			requiredBitSet[1] |= 1 << 4
@@ -88740,18 +88757,8 @@ func (s *SiteSmsBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "content":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				if err := s.Content.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"content\"")
-			}
 		case "segmentId":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
@@ -88761,7 +88768,7 @@ func (s *SiteSmsBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "integrationId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -88769,6 +88776,16 @@ func (s *SiteSmsBroadcastResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "content":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
 			}
 		default:
 			return d.Skip()
@@ -91125,20 +91142,16 @@ func (s *SiteTelegramBroadcastResource) encodeFields(e *jx.Encoder) {
 		s.UpdatedAt.Encode(e)
 	}
 	{
-		e.FieldStart("stats")
-		s.Stats.Encode(e)
-	}
-	{
 		e.FieldStart("progress")
 		s.Progress.Encode(e)
 	}
 	{
-		e.FieldStart("name")
-		s.Name.Encode(e)
+		e.FieldStart("stats")
+		s.Stats.Encode(e)
 	}
 	{
-		e.FieldStart("content")
-		s.Content.Encode(e)
+		e.FieldStart("name")
+		s.Name.Encode(e)
 	}
 	{
 		e.FieldStart("segmentId")
@@ -91147,6 +91160,10 @@ func (s *SiteTelegramBroadcastResource) encodeFields(e *jx.Encoder) {
 	{
 		e.FieldStart("integrationId")
 		s.IntegrationId.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
 	}
 }
 
@@ -91161,12 +91178,12 @@ var jsonFieldsNameOfSiteTelegramBroadcastResource = [16]string{
 	7:  "revision",
 	8:  "createdAt",
 	9:  "updatedAt",
-	10: "stats",
-	11: "progress",
+	10: "progress",
+	11: "stats",
 	12: "name",
-	13: "content",
-	14: "segmentId",
-	15: "integrationId",
+	13: "segmentId",
+	14: "integrationId",
+	15: "content",
 }
 
 // Decode decodes SiteTelegramBroadcastResource from json.
@@ -91278,18 +91295,8 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
-		case "stats":
-			requiredBitSet[1] |= 1 << 2
-			if err := func() error {
-				if err := s.Stats.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stats\"")
-			}
 		case "progress":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Progress.Decode(d); err != nil {
 					return err
@@ -91297,6 +91304,16 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.Stats.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "name":
 			requiredBitSet[1] |= 1 << 4
@@ -91308,18 +91325,8 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "content":
-			requiredBitSet[1] |= 1 << 5
-			if err := func() error {
-				if err := s.Content.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"content\"")
-			}
 		case "segmentId":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
@@ -91329,7 +91336,7 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "integrationId":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -91337,6 +91344,16 @@ func (s *SiteTelegramBroadcastResource) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "content":
+			requiredBitSet[1] |= 1 << 7
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
 			}
 		default:
 			return d.Skip()
@@ -94724,16 +94741,16 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 		s.Name.Encode(e)
 	}
 	{
-		e.FieldStart("content")
-		s.Content.Encode(e)
-	}
-	{
 		e.FieldStart("segmentId")
 		s.SegmentId.Encode(e)
 	}
 	{
 		e.FieldStart("integrationId")
 		s.IntegrationId.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
 	}
 	{
 		if len(s.ID) != 0 {
@@ -94796,15 +94813,15 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if len(s.Stats) != 0 {
-			e.FieldStart("stats")
-			e.Raw(s.Stats)
-		}
-	}
-	{
 		if len(s.Progress) != 0 {
 			e.FieldStart("progress")
 			e.Raw(s.Progress)
+		}
+	}
+	{
+		if len(s.Stats) != 0 {
+			e.FieldStart("stats")
+			e.Raw(s.Stats)
 		}
 	}
 	{
@@ -94823,9 +94840,9 @@ func (s *SiteUpdateEmailBroadcastInput) encodeFields(e *jx.Encoder) {
 
 var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [18]string{
 	0:  "name",
-	1:  "content",
-	2:  "segmentId",
-	3:  "integrationId",
+	1:  "segmentId",
+	2:  "integrationId",
+	3:  "content",
 	4:  "id",
 	5:  "status",
 	6:  "holdReason",
@@ -94836,8 +94853,8 @@ var jsonFieldsNameOfSiteUpdateEmailBroadcastInput = [18]string{
 	11: "revision",
 	12: "createdAt",
 	13: "updatedAt",
-	14: "stats",
-	15: "progress",
+	14: "progress",
+	15: "stats",
 	16: "editorVersion",
 	17: "warnings",
 }
@@ -94861,18 +94878,8 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "content":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Content.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"content\"")
-			}
 		case "segmentId":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
@@ -94882,7 +94889,7 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "integrationId":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -94890,6 +94897,16 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
 			}
 		case "id":
 			if err := func() error {
@@ -95001,17 +95018,6 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
-		case "stats":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.Stats = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stats\"")
-			}
 		case "progress":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -95022,6 +95028,17 @@ func (s *SiteUpdateEmailBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Stats = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		case "editorVersion":
 			if err := func() error {
@@ -96552,16 +96569,16 @@ func (s *SiteUpdateSmsBroadcastInput) encodeFields(e *jx.Encoder) {
 		s.Name.Encode(e)
 	}
 	{
-		e.FieldStart("content")
-		s.Content.Encode(e)
-	}
-	{
 		e.FieldStart("segmentId")
 		s.SegmentId.Encode(e)
 	}
 	{
 		e.FieldStart("integrationId")
 		s.IntegrationId.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
 	}
 	{
 		if len(s.ID) != 0 {
@@ -96624,24 +96641,24 @@ func (s *SiteUpdateSmsBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if len(s.Stats) != 0 {
-			e.FieldStart("stats")
-			e.Raw(s.Stats)
-		}
-	}
-	{
 		if len(s.Progress) != 0 {
 			e.FieldStart("progress")
 			e.Raw(s.Progress)
+		}
+	}
+	{
+		if len(s.Stats) != 0 {
+			e.FieldStart("stats")
+			e.Raw(s.Stats)
 		}
 	}
 }
 
 var jsonFieldsNameOfSiteUpdateSmsBroadcastInput = [16]string{
 	0:  "name",
-	1:  "content",
-	2:  "segmentId",
-	3:  "integrationId",
+	1:  "segmentId",
+	2:  "integrationId",
+	3:  "content",
 	4:  "id",
 	5:  "status",
 	6:  "holdReason",
@@ -96652,8 +96669,8 @@ var jsonFieldsNameOfSiteUpdateSmsBroadcastInput = [16]string{
 	11: "revision",
 	12: "createdAt",
 	13: "updatedAt",
-	14: "stats",
-	15: "progress",
+	14: "progress",
+	15: "stats",
 }
 
 // Decode decodes SiteUpdateSmsBroadcastInput from json.
@@ -96675,18 +96692,8 @@ func (s *SiteUpdateSmsBroadcastInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "content":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Content.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"content\"")
-			}
 		case "segmentId":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
@@ -96696,7 +96703,7 @@ func (s *SiteUpdateSmsBroadcastInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "integrationId":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -96704,6 +96711,16 @@ func (s *SiteUpdateSmsBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
 			}
 		case "id":
 			if err := func() error {
@@ -96815,17 +96832,6 @@ func (s *SiteUpdateSmsBroadcastInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
-		case "stats":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.Stats = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stats\"")
-			}
 		case "progress":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -96836,6 +96842,17 @@ func (s *SiteUpdateSmsBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Stats = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -96908,16 +96925,16 @@ func (s *SiteUpdateTelegramBroadcastInput) encodeFields(e *jx.Encoder) {
 		s.Name.Encode(e)
 	}
 	{
-		e.FieldStart("content")
-		s.Content.Encode(e)
-	}
-	{
 		e.FieldStart("segmentId")
 		s.SegmentId.Encode(e)
 	}
 	{
 		e.FieldStart("integrationId")
 		s.IntegrationId.Encode(e)
+	}
+	{
+		e.FieldStart("content")
+		s.Content.Encode(e)
 	}
 	{
 		if len(s.ID) != 0 {
@@ -96980,24 +96997,24 @@ func (s *SiteUpdateTelegramBroadcastInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if len(s.Stats) != 0 {
-			e.FieldStart("stats")
-			e.Raw(s.Stats)
-		}
-	}
-	{
 		if len(s.Progress) != 0 {
 			e.FieldStart("progress")
 			e.Raw(s.Progress)
+		}
+	}
+	{
+		if len(s.Stats) != 0 {
+			e.FieldStart("stats")
+			e.Raw(s.Stats)
 		}
 	}
 }
 
 var jsonFieldsNameOfSiteUpdateTelegramBroadcastInput = [16]string{
 	0:  "name",
-	1:  "content",
-	2:  "segmentId",
-	3:  "integrationId",
+	1:  "segmentId",
+	2:  "integrationId",
+	3:  "content",
 	4:  "id",
 	5:  "status",
 	6:  "holdReason",
@@ -97008,8 +97025,8 @@ var jsonFieldsNameOfSiteUpdateTelegramBroadcastInput = [16]string{
 	11: "revision",
 	12: "createdAt",
 	13: "updatedAt",
-	14: "stats",
-	15: "progress",
+	14: "progress",
+	15: "stats",
 }
 
 // Decode decodes SiteUpdateTelegramBroadcastInput from json.
@@ -97031,18 +97048,8 @@ func (s *SiteUpdateTelegramBroadcastInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"name\"")
 			}
-		case "content":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Content.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"content\"")
-			}
 		case "segmentId":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.SegmentId.Decode(d); err != nil {
 					return err
@@ -97052,7 +97059,7 @@ func (s *SiteUpdateTelegramBroadcastInput) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
 		case "integrationId":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.IntegrationId.Decode(d); err != nil {
 					return err
@@ -97060,6 +97067,16 @@ func (s *SiteUpdateTelegramBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"integrationId\"")
+			}
+		case "content":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Content.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"content\"")
 			}
 		case "id":
 			if err := func() error {
@@ -97171,17 +97188,6 @@ func (s *SiteUpdateTelegramBroadcastInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"updatedAt\"")
 			}
-		case "stats":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.Stats = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"stats\"")
-			}
 		case "progress":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -97192,6 +97198,17 @@ func (s *SiteUpdateTelegramBroadcastInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"progress\"")
+			}
+		case "stats":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Stats = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stats\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

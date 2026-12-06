@@ -17162,17 +17162,6 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Stats.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "stats",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.Progress.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -17187,6 +17176,17 @@ func (s *SiteEmailBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "progress",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Stats.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "stats",
 			Error: err,
 		})
 	}
@@ -21349,6 +21349,17 @@ func (s *SiteSmsBroadcastFigures) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := (validate.Float{}).Validate(float64(s.DeliveryRate)); err != nil {
+			return errors.Wrap(err, "float")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "deliveryRate",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -21402,17 +21413,6 @@ func (s *SiteSmsBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Stats.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "stats",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.Progress.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -21427,6 +21427,17 @@ func (s *SiteSmsBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "progress",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Stats.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "stats",
 			Error: err,
 		})
 	}
@@ -21982,17 +21993,6 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Stats.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "stats",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if value, ok := s.Progress.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -22007,6 +22007,17 @@ func (s *SiteTelegramBroadcastResource) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "progress",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Stats.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "stats",
 			Error: err,
 		})
 	}

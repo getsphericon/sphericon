@@ -116,13 +116,10 @@ model SiteSmsBroadcastContent {
 
 model SiteSmsBroadcastContentInput is SiteSmsBroadcastContent;
 
-/** The fields of a broadcast its editor writes: read with the broadcast as they are, and written whole by an update (ADR 0203) */
-model SiteBroadcastFieldsOf<Content> {
+/** The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210) */
+model SiteBroadcastFields {
   /** Internal broadcast name */
   name: Name;
-
-  /** What the broadcast says, in the shape of its Channel */
-  content: Content;
 
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
@@ -135,6 +132,14 @@ model SiteBroadcastFieldsOf<Content> {
 
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept. */
   integrationId: EntityId | null;
+}
+
+/** The fields of a broadcast its editor writes: those every Channel's has and its content, read with the broadcast as they are, and written whole by an update (ADR 0203) */
+model SiteBroadcastFieldsOf<Content> {
+  ...SiteBroadcastFields;
+
+  /** What the broadcast says, in the shape of its Channel */
+  content: Content;
 }
 
 /** What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it */
@@ -176,18 +181,29 @@ model SiteBroadcastLifecycle {
   updatedAt: Timestamp;
 }
 
-/** What every Channel's broadcast shows beside the fields its editor writes: its lifecycle and its figures, which each Channel's resource spreads (ADR 0210) */
-model SiteBroadcastStateOf<Figures> {
+/** The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210) */
+model SiteBroadcastFigures {
+  ...BroadcastFigures;
+  ...SiteBroadcastRevenue;
+}
+
+/** What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210) */
+model SiteBroadcastState {
   /** Unique identifier */
   id: EntityId;
 
   ...SiteBroadcastLifecycle;
 
-  /** Delivery figures, those of the broadcast's Channel */
-  stats: Figures;
-
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
+}
+
+/** What every Channel's broadcast shows beside the fields its editor writes: its state and its figures, which each Channel's resource spreads (ADR 0210) */
+model SiteBroadcastStateOf<Figures> {
+  ...SiteBroadcastState;
+
+  /** Delivery figures, those of the broadcast's Channel */
+  stats: Figures;
 }
 
 /**

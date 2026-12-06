@@ -473,8 +473,8 @@ type Converter interface {
 	// goverter:ignore Stats Progress
 	// goverter:map . Content
 	SmsBroadcastToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastResource
-	// An SMS Broadcast's figures: those every Channel reports, the deliveries and the sends a
-	// Sending window judged by a single zone, which SMS always reports, and what it earned.
+	// An SMS Broadcast's figures: those every Channel reports, the deliveries with their rate and the
+	// sends a Sending window judged by a single zone, which SMS always reports, and what it earned.
 	// goverter:autoMap Figures
 	// goverter:map Figures.Recipients RecipientsTotal
 	// goverter:map Figures.Sent SentCount
@@ -488,6 +488,7 @@ type Converter interface {
 	// goverter:map Figures.Undelivered UndeliveredCount
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map Figures.DeliveredRate DeliveryRate
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures

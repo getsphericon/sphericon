@@ -9,11 +9,11 @@ namespace Sphericon;
 
 /**
  * The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
- * provider reports (ADR 0079). SMS reports no opens, bounces or complaints.
+ * provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
+ * complaints.
  */
 model SiteSmsBroadcastFigures {
-  ...BroadcastFigures;
-  ...SiteBroadcastRevenue;
+  ...SiteBroadcastFigures;
 
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours */
   singleZoneCount: int32;
@@ -23,6 +23,9 @@ model SiteSmsBroadcastFigures {
 
   /** Messages the carrier could not deliver, read from the delivery result stamped on each message */
   undeliveredCount: int32;
+
+  /** Messages the provider reported delivered ÷ messages sent (0–1) */
+  deliveryRate: float32;
 }
 
 /** An SMS broadcast as its editor and its report read it (ADR 0210) */

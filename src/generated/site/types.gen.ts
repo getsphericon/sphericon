@@ -8182,6 +8182,98 @@ export type SiteBindingResource = {
 };
 
 /**
+ * The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)
+ */
+export type SiteBroadcastFields = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * is kept, archived or not.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId: EntityId | null;
+};
+
+/**
+ * The figures every Channel's broadcast reports on its own read, and what it earned: each Channel's figures spread them and add its own (ADR 0210)
+ */
+export type SiteBroadcastFigures = {
+  /**
+   * Number of recipients the broadcast targets
+   */
+  recipientsTotal: number;
+  /**
+   * Messages successfully handed to the provider
+   */
+  sentCount: number;
+  /**
+   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
+   */
+  skippedCount: number;
+  /**
+   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
+   */
+  skippedByReason: Array<SkippedReasonCount>;
+  /**
+   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
+   */
+  waitingByCause: Array<DeferralCauseCount>;
+  /**
+   * Messages that failed to send
+   */
+  failedCount: number;
+  /**
+   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
+   */
+  pendingCount: number;
+  /**
+   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
+   */
+  cancelledCount: number;
+  /**
+   * Tracked messages that were clicked
+   */
+  clickedCount: number;
+  /**
+   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.
+   */
+  untrackedCount: number;
+  /**
+   * Recipients that unsubscribed via this broadcast
+   */
+  unsubscribedCount: number;
+  /**
+   * Unique clicks ÷ tracked messages sent (0–1)
+   */
+  clickRate: number;
+  /**
+   * Unsubscribes ÷ messages sent (0–1)
+   */
+  unsubscribeRate: number;
+  /**
+   * Send failures ÷ recipients targeted (0–1)
+   */
+  failureRate: number;
+  /**
+   * Orders credited to the Broadcast and their net revenue (ADR 0064)
+   */
+  revenue: MessageRevenue;
+  /**
+   * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
+   */
+  revenuePerRecipient: RevenuePerRecipient;
+};
+
+/**
  * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
  */
 export type SiteBroadcastLifecycle = {
@@ -8319,6 +8411,56 @@ export type SiteBroadcastRevenue = {
    * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
+};
+
+/**
+ * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
+ */
+export type SiteBroadcastState = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Lifecycle status
+   */
+  status: BroadcastStatus;
+  /**
+   * Why sending is currently held, when it is
+   */
+  holdReason: HoldReason | null;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+  /**
+   * Progress and ETA while the broadcast is sending; null otherwise
+   */
+  progress: SiteBroadcastProgress | null;
 };
 
 /**
@@ -9712,21 +9854,17 @@ export type SiteEmailBroadcastResource = {
    */
   updatedAt: Timestamp;
   /**
-   * Delivery figures, those of the broadcast's Channel
-   */
-  stats: SiteEmailBroadcastFigures;
-  /**
    * Progress and ETA while the broadcast is sending; null otherwise
    */
   progress: SiteBroadcastProgress | null;
   /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteEmailBroadcastFigures;
+  /**
    * Internal broadcast name
    */
   name: Name;
-  /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteEmailBroadcastContent;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
@@ -9739,6 +9877,10 @@ export type SiteEmailBroadcastResource = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteEmailBroadcastContent;
   /**
    * Version of the editor that rendered the email document; null without one
    */
@@ -12709,7 +12851,8 @@ export type SiteSmsBroadcastContentInput = {
 
 /**
  * The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
- * provider reports (ADR 0079). SMS reports no opens, bounces or complaints.
+ * provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
+ * complaints.
  */
 export type SiteSmsBroadcastFigures = {
   /**
@@ -12788,6 +12931,10 @@ export type SiteSmsBroadcastFigures = {
    * Messages the carrier could not deliver, read from the delivery result stamped on each message
    */
   undeliveredCount: number;
+  /**
+   * Messages the provider reported delivered ÷ messages sent (0–1)
+   */
+  deliveryRate: number;
 };
 
 /**
@@ -12835,21 +12982,17 @@ export type SiteSmsBroadcastResource = {
    */
   updatedAt: Timestamp;
   /**
-   * Delivery figures, those of the broadcast's Channel
-   */
-  stats: SiteSmsBroadcastFigures;
-  /**
    * Progress and ETA while the broadcast is sending; null otherwise
    */
   progress: SiteBroadcastProgress | null;
   /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteSmsBroadcastFigures;
+  /**
    * Internal broadcast name
    */
   name: Name;
-  /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteSmsBroadcastContent;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
@@ -12862,6 +13005,10 @@ export type SiteSmsBroadcastResource = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteSmsBroadcastContent;
 };
 
 /**
@@ -13172,21 +13319,17 @@ export type SiteTelegramBroadcastResource = {
    */
   updatedAt: Timestamp;
   /**
-   * Delivery figures, those of the broadcast's Channel
-   */
-  stats: SiteTelegramBroadcastFigures;
-  /**
    * Progress and ETA while the broadcast is sending; null otherwise
    */
   progress: SiteBroadcastProgress | null;
   /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteTelegramBroadcastFigures;
+  /**
    * Internal broadcast name
    */
   name: Name;
-  /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteTelegramBroadcastContent;
   /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
@@ -13199,6 +13342,10 @@ export type SiteTelegramBroadcastResource = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteTelegramBroadcastContent;
 };
 
 /**
@@ -13681,10 +13828,6 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   name: Name;
   /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteEmailBroadcastContentInput;
-  /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
@@ -13696,6 +13839,10 @@ export type SiteUpdateEmailBroadcastInput = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteEmailBroadcastContentInput;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -13737,13 +13884,13 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   updatedAt?: unknown;
   /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
    * The resource's `progress` as read: taken and ignored
    */
   progress?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
   /**
    * The resource's `editorVersion` as read: taken and ignored
    */
@@ -14035,10 +14182,6 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   name: Name;
   /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteSmsBroadcastContentInput;
-  /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
@@ -14050,6 +14193,10 @@ export type SiteUpdateSmsBroadcastInput = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteSmsBroadcastContentInput;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -14091,13 +14238,13 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   updatedAt?: unknown;
   /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
    * The resource's `progress` as read: taken and ignored
    */
   progress?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
 };
 
 /**
@@ -14109,10 +14256,6 @@ export type SiteUpdateTelegramBroadcastInput = {
    */
   name: Name;
   /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteTelegramBroadcastContentInput;
-  /**
    * The segment the broadcast goes to; null while its audience is not chosen, which Send,
    * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
    * the segment's condition taken then, and this names the segment only as where its audience
@@ -14124,6 +14267,10 @@ export type SiteUpdateTelegramBroadcastInput = {
    * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
    */
   integrationId: EntityId | null;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteTelegramBroadcastContentInput;
   /**
    * The resource's `id` as read: taken and ignored
    */
@@ -14165,13 +14312,13 @@ export type SiteUpdateTelegramBroadcastInput = {
    */
   updatedAt?: unknown;
   /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
    * The resource's `progress` as read: taken and ignored
    */
   progress?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
 };
 
 /**
