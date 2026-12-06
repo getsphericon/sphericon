@@ -1,0 +1,15 @@
+{
+  "id": "no-channel-literal-condition",
+  "code": "export const field = (channel: string) => (channel === 'sms' ? 'phone' : 'email')\n",
+  "flagged": ["src/pages/broadcasts/list.tsx", "src/pages/contacts/TelegramSection.tsx"],
+  "passes": [
+    "src/pages/broadcasts/email/edit.tsx",
+    "src/pages/broadcasts/sms/report.tsx",
+    "src/pages/broadcasts/telegram/TelegramBroadcastForm.tsx",
+    "src/components/conditions/condition.ts",
+    "src/pages/automations/messageSteps.ts",
+    "src/pages/workspace/IntegrationsSection.tsx",
+    "src/pages/suppressions/list.tsx",
+    "src/pages/broadcasts/list.test.tsx"
+  ]
+}

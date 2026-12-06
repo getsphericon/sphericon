@@ -7,37 +7,13 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** Broadcast resource */
-@resource("broadcasts")
-@segment("broadcasts")
-model BroadcastResource {
-  /** Unique identifier */
-  @key
-  id: EntityId;
-
-  /** Internal broadcast name */
-  name: string;
-
-  /** The Channel the broadcast sends on, fixed when it was created */
-  channel: BroadcastChannel;
-
-  /** What the broadcast says, in the shape of its Channel */
-  content: BroadcastContent;
-
-  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
-  segmentId: EntityId | null;
-
+/** Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210) */
+model BroadcastLifecycle {
   /** Lifecycle status. Broadcasts created here are always drafts. */
   status: BroadcastStatus;
 
   /** When the broadcast is scheduled to send */
   scheduledAt: Timestamp | null;
-
-  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065). */
-  recipients?: int32;
-
-  /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
-  unsent?: int32;
 
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
@@ -56,6 +32,86 @@ model BroadcastResource {
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+ * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ */
+@resource("broadcasts")
+@segment("broadcasts")
+model BroadcastSummary {
+  /** Unique identifier */
+  @key
+  id: EntityId;
+
+  /** Internal broadcast name */
+  name: string;
+
+  /** The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's */
+  channel: BroadcastChannel;
+
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
+  segmentId: EntityId | null;
+
+  ...BroadcastLifecycle;
+
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+
+  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065). */
+  recipients?: int32;
+
+  /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
+  unsent?: int32;
+
+  /** The delivery figures every Channel reports; the report adds the rest */
+  stats: BroadcastFigures;
+}
+
+/** A broadcast as its Channel's own endpoints answer it (ADR 0210): its content is that Channel's */
+model BroadcastOf<Content> {
+  /** Unique identifier */
+  id: EntityId;
+
+  /** Internal broadcast name */
+  name: string;
+
+  /** What the broadcast says, in the shape of its Channel */
+  content: Content;
+
+  /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from. */
+  segmentId: EntityId | null;
+
+  ...BroadcastLifecycle;
+}
+
+/** The fields every Channel's create takes beside its content (ADR 0210) */
+model CreateBroadcastFields {
+  /** Internal broadcast name */
+  name: Name;
+
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422. */
+  segmentId?: EntityId;
+
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
+  integrationId?: EntityId | null;
+}
+
+/** The fields every Channel's update takes beside its content (ADR 0210): an omitted field keeps its value, null clears it */
+model UpdateBroadcastFields {
+  /** The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with */
+  revision: Revision;
+
+  /** Internal broadcast name */
+  name?: Name;
+
+  /** The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not. */
+  segmentId?: EntityId;
+
+  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept. */
+  integrationId?: EntityId | null;
 }
 
 /** Request body for setting a broadcast's Segment */
@@ -168,15 +224,41 @@ model BroadcastsListFilter {
 /** A broadcast is archived, never deleted (ADR 0100). An archived broadcast is read-only until it
  * is unarchived: an update, a change of its Segment or a schedule of one is a 409. */
 @tag("Broadcasts")
-interface Broadcasts
-  extends ExternalCrudArchivable<
-      BroadcastResource,
-      CreateBroadcastInput,
-      UpdateBroadcastInput,
-      ApiTokenScope.broadcastsRead,
-      ApiTokenScope.broadcastsWrite,
-      BroadcastsListFilter
-    > {
+interface Broadcasts {
+  /** List the broadcasts of every Channel, each as its summary */
+  @listsResource(BroadcastSummary)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  list(
+    ...ResourceCollectionParameters<BroadcastSummary>,
+    ...PageQuery,
+    ...BroadcastsListFilter,
+  ): Page<BroadcastSummary> | Problem;
+
+  /** Read a broadcast of any Channel as its summary; its Channel's own read answers its content */
+  @readsResource(BroadcastSummary)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsRead])
+  get(...ResourceParameters<BroadcastSummary>): BroadcastSummary | Problem;
+
+  /** Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing. */
+  @action("archive")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  archive(...ResourceParameters<BroadcastSummary>): BroadcastSummary | Problem;
+
+  /** Bring an archived broadcast back to the list, in the status it had */
+  @action("unarchive")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  unarchive(...ResourceParameters<BroadcastSummary>):
+    | BroadcastSummary
+    | Problem;
+
   /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived broadcast is a 409. */
   @action("segment")
   @put
@@ -184,19 +266,9 @@ interface Broadcasts
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   @effect(Effect.change)
   setSegment(
-    ...ResourceParameters<BroadcastResource>,
+    ...ResourceParameters<BroadcastSummary>,
     @body body: SetBroadcastSegmentInput,
-  ): BroadcastResource | Problem;
-
-  /** Send a rendered preview with sample merge data to a single address: an email broadcast to the `email` given, an SMS broadcast to the `phone` given, through the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. Telegram has no Test send (ADR 0080), so a Telegram broadcast is a 422. Through a Connection without mcp:send, only to the email address of the User the Connection acts for, and never to a phone (ADR 0132). */
-  @action("test-send")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.create)
-  testSend(
-    ...ResourceParameters<BroadcastResource>,
-    @body body: TestSendBroadcastInput,
-  ): NoContentResponse | Problem;
+  ): BroadcastSummary | Problem;
 
   /** Schedule a draft or scheduled broadcast to send to its audience at a future time. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft copies its segment's condition: recipients are resolved at send time from that copy, so a later edit of the segment changes nothing for it, and rescheduling keeps it. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156). Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("schedule")
@@ -204,17 +276,17 @@ interface Broadcasts
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
   @effect(Effect.send)
   schedule(
-    ...ResourceParameters<BroadcastResource>,
+    ...ResourceParameters<BroadcastSummary>,
     @body body: ScheduleBroadcastInput,
-  ): BroadcastResource | Problem;
+  ): BroadcastSummary | Problem;
 
   /** Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition: scheduling again copies the segment's current one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("unschedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
   @effect(Effect.send)
-  unschedule(...ResourceParameters<BroadcastResource>):
-    | BroadcastResource
+  unschedule(...ResourceParameters<BroadcastSummary>):
+    | BroadcastSummary
     | Problem;
 
   /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
@@ -222,29 +294,19 @@ interface Broadcasts
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])
   @effect(Effect.change)
-  cancel(...ResourceParameters<BroadcastResource>): BroadcastResource | Problem;
+  cancel(...ResourceParameters<BroadcastSummary>): BroadcastSummary | Problem;
 
   /** Read what scheduling the broadcast would approve (ADR 0132): every author of a change to it since it was last scheduled or sent, and the revision that was read on. It warns and never blocks: Schedule does not need it read. A draft whose audience is not chosen has no review: it is a 422 naming `segmentId`, as Schedule would be. Not send-class: over MCP no mcp:send. */
   @action("review")
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  review(...ResourceParameters<BroadcastResource>): BroadcastReview | Problem;
+  review(...ResourceParameters<BroadcastSummary>): BroadcastReview | Problem;
 
   /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
   @action("report")
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  report(...ResourceParameters<BroadcastResource>): BroadcastReport | Problem;
+  report(...ResourceParameters<BroadcastSummary>): BroadcastReport | Problem;
 }
-
-@@doc(
-  Broadcasts.archive,
-  "Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing."
-);
-
-@@doc(
-  Broadcasts.unarchive,
-  "Bring an archived broadcast back to the list, in the status it had"
-);

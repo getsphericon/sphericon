@@ -52,9 +52,9 @@ func TestSiteBroadcastsTestSendHeldIs422(t *testing.T) {
 
 	env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
 
-	_, err := c.SiteBroadcastsTestSend(ctx, &siteapi.TestSendBroadcastInput{
-		Email: siteapi.NewOptEmailAddress("qa@test.dev"),
-	}, siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{
+		Email: "qa@test.dev",
+	}, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 

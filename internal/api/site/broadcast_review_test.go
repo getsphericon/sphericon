@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -27,22 +28,22 @@ func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.Broadcas
 	return r
 }
 
-// renameOverAPI renames the Acme Broadcast id through /api with the bearer.
+// renameOverAPI renames the Acme email Broadcast id through /api with the bearer.
 func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
-	_, err := env.ExternalWithToken(t, bearer).BroadcastsUpdate(t.Context(),
-		&externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.BroadcastsUpdateParams{ID: externalapi.EntityId(id)})
+	_, err := env.ExternalWithToken(t, bearer).BroadcastsEmailUpdate(t.Context(),
+		&externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Name: externalapi.NewOptName(externalapi.Name(name))},
+		externalapi.BroadcastsEmailUpdateParams{ID: externalapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
-// renameInApp renames the Acme Broadcast id in the app, as the User with email.
+// renameInApp renames the Acme email Broadcast id in the app, as the User with email.
 func renameInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) {
 	t.Helper()
 	c := env.SiteActor(t, email)
-	_, err := c.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateBroadcastInput) {
+	_, err := c.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = siteapi.Name(name)
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 }
 
@@ -70,18 +71,18 @@ func shownAuthors(r *siteapi.BroadcastReview) []shown {
 func TestTheReviewListsTheConnectionThatDraftedAndTheUserWhoEdited(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
-	created, err := env.ExternalWithToken(t, agent).BroadcastsCreate(t.Context(), &externalapi.CreateBroadcastInput{
+	created, err := env.ExternalWithToken(t, agent).BroadcastsEmailCreate(t.Context(), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Body: externalapi.NewOptString("<p>Hi</p>")}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Body: externalapi.NewOptString("<p>Hi</p>")}),
 	})
 	require.NoError(t, err)
 	id := int64(created.ID)
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err = john.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		testhelper.SiteEmailIn(in).Subject = "Bigger news"
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err = john.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, john, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Content.Subject = "Bigger news"
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 
 	got := shownAuthors(reviewOf(t, env, id))
@@ -173,7 +174,7 @@ func TestOnlyAUsersOrATokensContentChangeIsAnAuthor(t *testing.T) {
 func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name string) {
 	t.Helper()
 	s := env.DB.Scoped(fixtures.AcmeID).As(actor, env.Bus)
-	_, err := testhelper.Module[*broadcasts.Module](env).Update(t.Context(), s, fixtures.BroadcastDraftID, broadcasts.UpdateInput{
+	_, err := testhelper.Module[*broadcasts.Module](env).UpdateOn(t.Context(), s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{
 		Revision: new(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), Name: patch.Set(name),
 	})
 	require.NoError(t, err)

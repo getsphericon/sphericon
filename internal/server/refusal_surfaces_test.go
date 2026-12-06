@@ -188,15 +188,15 @@ func TestAModuleRefusalAnswersByItsKindAlikeOnBothSurfaces(t *testing.T) {
 		{
 			name: "in conflict with its state",
 			site: func(ctx context.Context, c *siteapi.Client) error {
-				in := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
+				in := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 					in.Name = "x"
 				})
-				_, err := c.SiteBroadcastsUpdate(ctx, in, siteapi.SiteBroadcastsUpdateParams{WorkspaceId: ws, ID: fixtures.BroadcastSentID})
+				_, err := c.SiteEmailBroadcastsUpdate(ctx, in, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: ws, ID: fixtures.BroadcastSentID})
 				return err
 			},
 			ext: func(ctx context.Context, c *externalapi.Client) error {
-				_, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: 1, Name: externalapi.NewOptName("x")},
-					externalapi.BroadcastsUpdateParams{ID: fixtures.BroadcastSentID})
+				_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: 1, Name: externalapi.NewOptName("x")},
+					externalapi.BroadcastsEmailUpdateParams{ID: fixtures.BroadcastSentID})
 				return err
 			},
 			status: http.StatusConflict,
@@ -340,11 +340,11 @@ func TestAHeldTestSendAnswers422AlikeOnBothSurfaces(t *testing.T) {
 	extClient := env.ExternalVia(t, env.ScopedBearer(t,
 		apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite), capture(&ext))
 
-	_, err := siteClient.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID})
+	_, err := siteClient.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastDraftID})
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	err = extClient.BroadcastsTestSend(t.Context(), &externalapi.TestSendBroadcastInput{Email: externalapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		externalapi.BroadcastsTestSendParams{ID: fixtures.BroadcastDraftID})
+	_, err = extClient.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
+		externalapi.BroadcastsEmailTestSendParams{ID: fixtures.BroadcastDraftID})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
 	want := `{"status":422,"title":"Unprocessable Entity","detail":"the message was not sent: sending is suspended for this workspace"}`

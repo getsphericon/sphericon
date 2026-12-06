@@ -79,8 +79,8 @@ type Stats struct {
 // Figures is the Stats as the Broadcast's Channel reports them (ADR 0080): every Channel reports
 // recipients, sent, skipped, failed, pending, clicked, unsubscribed and untracked; opened,
 // delivered, undelivered, bounced, complained, captured and single zone, and the rates built on
-// them, are nil on a Channel that does not report them, never zero. Telegram and SMS have no
-// delivery rate and no open rate.
+// them, are nil on a Channel that does not report them, never zero. Only email has an open rate and
+// a delivery rate (sent over recipients); only SMS has a delivered rate (delivered over sent).
 type Figures struct {
 	Recipients, Sent, Skipped, Failed, Cancelled, Pending, Clicked, Unsubscribed, Untracked int
 
@@ -91,8 +91,8 @@ type Figures struct {
 
 	Opened, Delivered, Undelivered, Bounced, Complained, Captured, SingleZone *int
 
-	DeliveryRate, OpenRate, ClickToOpenRate *float32
-	ClickRate, UnsubscribeRate, FailureRate float32
+	DeliveryRate, DeliveredRate, OpenRate, ClickToOpenRate *float32
+	ClickRate, UnsubscribeRate, FailureRate                float32
 }
 
 // Figures reads the Stats as the Channel of the Broadcast reports them.
@@ -114,9 +114,9 @@ func (st Stats) Figures() Figures {
 		f.Bounced, f.Complained, f.DeliveryRate = &st.Bounced, &st.Complained, new(st.DeliveryRate())
 		f.Captured = &st.Captured
 	case channels.SMS:
-		// SMS's provider reports a delivery and a message it could not deliver (ADR 0079), but no
-		// opens and no delivery rate.
-		f.Delivered, f.Undelivered = &st.Delivered, &st.Undelivered
+		// SMS's provider reports a delivery and a message it could not deliver (ADR 0079), and the
+		// share of the sent texts delivered is its rate; it reports no opens.
+		f.Delivered, f.Undelivered, f.DeliveredRate = &st.Delivered, &st.Undelivered, new(st.DeliveredRate())
 	case channels.Telegram: // Telegram gives only the acceptance (Sent), and cannot tell an open.
 	}
 	// A Sending window holds the Channel's messages, so it reports the sends judged by a single
@@ -141,6 +141,9 @@ func (st Stats) ClickRate() float32 { return ratio.Of(st.Clicked, st.Tracked()) 
 
 // DeliveryRate is the share of recipients whose message was sent, in [0,1].
 func (st Stats) DeliveryRate() float32 { return ratio.Of(st.Sent, st.Recipients) }
+
+// DeliveredRate is the share of sent messages the provider reported delivered, in [0,1].
+func (st Stats) DeliveredRate() float32 { return ratio.Of(st.Delivered, st.Sent) }
 
 // ClickToOpenRate is the share of opened messages that were clicked, in [0,1].
 func (st Stats) ClickToOpenRate() float32 { return ratio.Of(st.Clicked, st.Opened) }

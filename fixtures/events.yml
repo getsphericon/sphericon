@@ -6175,9 +6175,9 @@
   created_at: '{{daysAgo 1}}'
 
 # What an Event's row names (the Event log): a Tag the Workspace has under another case and one it
-# no longer has, a Custom field it defines and one it does not, an archived Automation and a sent
-# Broadcast. Anonymous, by one address the feed filters on, and old enough to stay out of every
-# report window.
+# no longer has, a Custom field it defines and one it does not, an archived Automation, a sent email
+# Broadcast and a sent SMS one. Anonymous, by one address the feed filters on, and old enough to stay
+# out of every report window.
 - id: 20438 # fixture: EventTaggedKnownTag
   email: feed.names@example.com
   action: contact.tagged
@@ -6219,6 +6219,14 @@
   action: email.opened
   properties: '{"broadcastId":200}'
   broadcast_id: 200
+  workspace_id: 1
+  occurred_at: '{{daysAgo 120}}'
+  created_at: '{{daysAgo 120}}'
+- id: 20444 # fixture: EventSentSmsBroadcast
+  email: feed.names@example.com
+  action: sms.sent
+  properties: '{"broadcastId":7342}'
+  broadcast_id: 7342
   workspace_id: 1
   occurred_at: '{{daysAgo 120}}'
   created_at: '{{daysAgo 120}}'

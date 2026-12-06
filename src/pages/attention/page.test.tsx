@@ -1,7 +1,12 @@
 import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteAttentionGet } from '../../generated/site/msw.gen.ts'
-import type { SiteAttentionItem } from '../../generated/site/types.gen.ts'
+import { BroadcastChannel } from '../../generated/site/types.gen.ts'
+import type {
+  AttentionKind,
+  SiteAttentionItem,
+  SiteAttentionSubject,
+} from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
@@ -9,27 +14,63 @@ import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { AttentionPage } from './page.tsx'
 
 const mount = routeMount(attentionRoute, { workspaceId: '101' })
 
+type SubjectType = SiteAttentionSubject['type']
+
+// subjectOf is an item's object of the type; a Broadcast is an email one.
+const subjectOf = (type: SubjectType, id: string, name: string): SiteAttentionSubject =>
+  type === 'broadcast' ? { type, id, name, channel: 'email' } : { type, id, name }
+
 // about is an item's object, for an item that stands for one failure.
-const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
+const about = (type: SubjectType, id: string, name: string) => ({
+  subject: subjectOf(type, id, name),
+  count: 1,
+})
+
+// SUBJECT_TYPE is the type of the object an item of each kind is about, null for one about the
+// Workspace as a whole.
+const SUBJECT_TYPE = {
+  sendingDomainVerificationLost: 'sendingDomain',
+  sendingDomainEnvelopeBroken: 'sendingDomainEnvelope',
+  integrationProviderStopped: 'integration',
+  integrationProviderRefused: 'integration',
+  broadcastHeld: 'broadcast',
+  automationCannotSend: 'automation',
+  deliverabilityWarning: null,
+  sendCapSpent: null,
+  providerLimitSpent: 'integration',
+  scheduledBroadcastOverSendCap: 'broadcast',
+  integrationProviderProbation: 'integration',
+  integrationProviderSandbox: 'integration',
+  enrollmentsFailed: 'automation',
+  broadcastFailed: 'broadcast',
+  webhookDisabled: 'webhookEndpoint',
+  sendingDomainNotBulkReady: 'sendingDomain',
+  postalAddressMissing: null,
+} as const satisfies Record<AttentionKind, SubjectType | null>
 
 // item is an item of the read with no figures, about the given object.
 const item = (
   { kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>,
   id: string,
   name: string,
-) => ({
-  kind,
-  severity,
-  since: null,
-  holdReason: null,
-  abuse: null,
-  estimatedCompletionAt: null,
-  ...about(id, name),
-})
+) => {
+  const type = SUBJECT_TYPE[kind]
+  return {
+    kind,
+    severity,
+    since: null,
+    holdReason: null,
+    abuse: null,
+    estimatedCompletionAt: null,
+    subject: type === null ? null : subjectOf(type, id, name),
+    count: 1,
+  }
+}
 
 beforeEach(() => {
   worker.use(handleSiteAttentionGet({ body: { items: [] } }))
@@ -458,9 +499,13 @@ test('broken envelopes explain whether SES rejects mail or falls back', async ()
           {
             ...baseItem,
             severity: 'blocked',
-            ...about(testId(1), 'bounce.news.test (Production)'),
+            ...about('sendingDomainEnvelope', testId(1), 'bounce.news.test (Production)'),
           },
-          { ...baseItem, severity: 'degraded', ...about(testId(2), 'bounce.news.test (Backup)') },
+          {
+            ...baseItem,
+            severity: 'degraded',
+            ...about('sendingDomainEnvelope', testId(2), 'bounce.news.test (Backup)'),
+          },
         ],
       },
     }),
@@ -501,7 +546,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
             estimatedCompletionAt: null,
             kind: 'sendingDomainVerificationLost',
             severity: 'blocked',
-            subject: { id: testId(6), name: 'lost.acme.com' },
+            subject: { type: 'sendingDomain', id: testId(6), name: 'lost.acme.com' },
             count: 1,
           },
           {
@@ -511,7 +556,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
             estimatedCompletionAt: null,
             kind: 'enrollmentsFailed',
             severity: 'notice',
-            subject: { id: testId(100), name: 'Welcome series' },
+            subject: { type: 'automation', id: testId(100), name: 'Welcome series' },
             count: 2,
           },
           {
@@ -559,7 +604,7 @@ test('a refused integration links to the form that saves its credentials', async
             estimatedCompletionAt: null,
             kind: 'integrationProviderRefused',
             severity: 'blocked',
-            ...about(testId(8), 'Twilio (+15017250604)'),
+            ...about('integration', testId(8), 'Twilio (+15017250604)'),
           },
         ],
       },
@@ -588,7 +633,7 @@ test('refused integrations in one row each link to their own credentials', async
             estimatedCompletionAt: null,
             kind: 'integrationProviderRefused',
             severity: 'blocked',
-            ...about(testId(8), 'Twilio'),
+            ...about('integration', testId(8), 'Twilio'),
           },
           {
             since: null,
@@ -597,7 +642,7 @@ test('refused integrations in one row each link to their own credentials', async
             estimatedCompletionAt: null,
             kind: 'integrationProviderRefused',
             severity: 'blocked',
-            ...about(testId(9), 'News bot'),
+            ...about('integration', testId(9), 'News bot'),
           },
         ],
       },
@@ -629,7 +674,7 @@ test('items of one kind are one row that names every object, with one link', asy
             estimatedCompletionAt: null,
             kind: 'webhookDisabled',
             severity: 'notice',
-            ...about(testId(1), 'https://a.test/x'),
+            ...about('webhookEndpoint', testId(1), 'https://a.test/x'),
           },
           {
             since: null,
@@ -638,7 +683,7 @@ test('items of one kind are one row that names every object, with one link', asy
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'degraded',
-            ...about(testId(2), 'mail.acme.com'),
+            ...about('sendingDomain', testId(2), 'mail.acme.com'),
           },
           {
             since: null,
@@ -647,7 +692,7 @@ test('items of one kind are one row that names every object, with one link', asy
             estimatedCompletionAt: null,
             kind: 'webhookDisabled',
             severity: 'notice',
-            ...about(testId(3), 'https://b.test/y'),
+            ...about('webhookEndpoint', testId(3), 'https://b.test/y'),
           },
           {
             since: null,
@@ -656,7 +701,7 @@ test('items of one kind are one row that names every object, with one link', asy
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'degraded',
-            ...about(testId(4), 'news.acme.com'),
+            ...about('sendingDomain', testId(4), 'news.acme.com'),
           },
           {
             since: null,
@@ -665,7 +710,7 @@ test('items of one kind are one row that names every object, with one link', asy
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'degraded',
-            ...about(testId(5), 'shop.acme.com'),
+            ...about('sendingDomain', testId(5), 'shop.acme.com'),
           },
           {
             since: null,
@@ -674,7 +719,7 @@ test('items of one kind are one row that names every object, with one link', asy
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
             severity: 'degraded',
-            ...about(testId(6), 'help.acme.com'),
+            ...about('sendingDomain', testId(6), 'help.acme.com'),
           },
         ],
       },
@@ -757,7 +802,7 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
             estimatedCompletionAt: null,
             kind: 'broadcastHeld',
             severity: 'blocked',
-            ...about(testId(12), 'Spring launch'),
+            ...about('broadcast', testId(12), 'Spring launch'),
             holdReason: 'unverified_domain',
           },
           {
@@ -766,7 +811,7 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
             estimatedCompletionAt: null,
             kind: 'broadcastHeld',
             severity: 'blocked',
-            ...about(testId(13), 'Summer launch'),
+            ...about('broadcast', testId(13), 'Summer launch'),
             holdReason: 'unverified_domain',
           },
           {
@@ -775,7 +820,7 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
             estimatedCompletionAt: null,
             kind: 'broadcastHeld',
             severity: 'blocked',
-            ...about(testId(14), 'Autumn launch'),
+            ...about('broadcast', testId(14), 'Autumn launch'),
             holdReason: 'no_integration',
           },
         ],
@@ -783,7 +828,12 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     }),
   )
 
-  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+  const { screen, router } = await renderWithRouter(<AttentionPage />, mount)
+  const report = (id: string) =>
+    router.buildLocation({
+      to: broadcastRoutes.email.report,
+      params: { workspaceId: '101', broadcastId: id },
+    }).href
 
   await expect.element(screen.getByText('2 broadcasts are on hold', { exact: true })).toBeVisible()
   await expect
@@ -796,17 +846,56 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Spring launch' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(12)}/report`)
+    .toHaveAttribute('href', report(testId(12)))
   await expect
     .element(screen.getByRole('link', { name: 'Summer launch' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(13)}/report`)
+    .toHaveAttribute('href', report(testId(13)))
   await expect.element(screen.getByText('Autumn launch is on hold', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Autumn launch is on hold' }).click()
   await expect.element(screen.getByText(/^No email integration can send it/)).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(14)}/report`)
+    .toHaveAttribute('href', report(testId(14)))
 })
+
+test.each(Object.values(BroadcastChannel))(
+  'a Broadcast links to the report of its Channel, alone or in a group, %s',
+  async (channel) => {
+    const held = (id: string, name: string) => ({
+      ...item({ kind: 'broadcastHeld', severity: 'blocked' }, id, name),
+      subject: { type: 'broadcast', id, name, channel } as const,
+    })
+    const failed = {
+      ...item({ kind: 'broadcastFailed', severity: 'notice' }, testId(3), 'Autumn launch'),
+      subject: { type: 'broadcast', id: testId(3), name: 'Autumn launch', channel } as const,
+    }
+    worker.use(
+      handleSiteAttentionGet({
+        body: {
+          items: [held(testId(1), 'Spring launch'), held(testId(2), 'Summer launch'), failed],
+        },
+      }),
+    )
+
+    const { screen, router } = await renderWithRouter(<AttentionPage />, mount)
+
+    const report = (id: string) =>
+      router.buildLocation({
+        to: broadcastRoutes[channel].report,
+        params: { workspaceId: '101', broadcastId: id },
+      }).href
+    await expect
+      .element(screen.getByRole('link', { name: 'Spring launch' }))
+      .toHaveAttribute('href', report(testId(1)))
+    await expect
+      .element(screen.getByRole('link', { name: 'Summer launch' }))
+      .toHaveAttribute('href', report(testId(2)))
+    await screen.getByRole('button', { name: 'Autumn launch failed to send' }).click()
+    await expect
+      .element(screen.getByRole('link', { name: 'Open the broadcast' }))
+      .toHaveAttribute('href', report(testId(3)))
+  },
+)
 
 test('an automation that cannot send says why and links to it', async () => {
   worker.use(
@@ -819,7 +908,7 @@ test('an automation that cannot send says why and links to it', async () => {
             estimatedCompletionAt: null,
             kind: 'automationCannotSend',
             severity: 'blocked',
-            subject: { id: testId(31), name: 'Welcome series' },
+            subject: { type: 'automation', id: testId(31), name: 'Welcome series' },
             count: 1,
             holdReason: 'provider_stopped',
           },

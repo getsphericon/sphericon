@@ -35,15 +35,15 @@ func TestViewsCarryTheFigures(t *testing.T) {
 	assert.Nil(t, got.Progress, "a sent Broadcast has no Progress")
 }
 
-// A save through the views returns the lint of the email body as written, against the Workspace's
+// A create through the views returns the lint of the email body as written, against the Workspace's
 // Brand kit (ADR 0040).
-func TestViewsCreateReturnsTheWarningsOfTheBodyAsWritten(t *testing.T) {
+func TestViewsCreateReadReturnsTheWarningsOfTheBodyAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := broadcasts.NewViews(testhelper.Module[*broadcasts.Module](env))
 	name, subject, from := "Warned", "Hi", "a@"+fixtures.SendingDomainVerifiedDomain
 	body := `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
 
-	got, err := v.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body, FromEmail: &from}})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
@@ -60,7 +60,7 @@ func TestViewsWarnOnANoReplySender(t *testing.T) {
 	senderFindings := func(t *testing.T, from *string) []string {
 		t.Helper()
 		name, subject, body := "Sender", "Hi", "<p>Hello</p>"
-		got, err := v.Create(t.Context(), s, broadcasts.CreateInput{
+		got, err := v.CreateRead(t.Context(), s, broadcasts.CreateInput{
 			Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body, FromEmail: from},
 		})
 		require.NoError(t, err)
@@ -88,7 +88,7 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	name, subject, body := "Inbox", "Hi", "<p>Hello</p>"
 	inbox := int64(fixtures.IntegrationGlobexInboxID)
 
-	got, err := v.Create(t.Context(), env.DB.Scoped(fixtures.GlobexID), broadcasts.CreateInput{
+	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.GlobexID), broadcasts.CreateInput{
 		Name: &name, IntegrationID: &inbox, Content: broadcasts.EmailContentInput{Subject: &subject, Body: &body},
 	})
 	require.NoError(t, err)

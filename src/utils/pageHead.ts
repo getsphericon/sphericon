@@ -75,8 +75,22 @@ const titles: Readonly<Record<string, string | undefined>> = {
   ),
   '/workspaces/$workspaceId/brand-kit': i18n.t(($) => $.nav.brandKit),
   '/workspaces/$workspaceId/broadcasts': i18n.t(($) => $.nav.broadcasts),
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': i18n.t(($) => $.broadcasts.editTitle),
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/report': i18n.t(
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': i18n.t(
+    ($) => $.broadcasts.editTitle,
+  ),
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': i18n.t(
+    ($) => $.pageTitles.broadcastReport,
+  ),
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': i18n.t(
+    ($) => $.broadcasts.editTitle,
+  ),
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': i18n.t(
+    ($) => $.pageTitles.broadcastReport,
+  ),
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': i18n.t(
+    ($) => $.broadcasts.editTitle,
+  ),
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': i18n.t(
     ($) => $.pageTitles.broadcastReport,
   ),
   '/workspaces/$workspaceId/captured-messages': i18n.t(($) => $.nav.capturedMessages),

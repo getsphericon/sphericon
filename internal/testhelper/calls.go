@@ -41,6 +41,33 @@ func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 // AttentionItemAbout is the item of the Needs attention report of that kind about the subject id.
 func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.AttentionKind, id int64) (siteapi.SiteAttentionItem, bool) {
 	return lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == kind && i.Subject.Value.ID == siteapi.EntityId(id)
+		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(i.Subject.Value).ID == siteapi.EntityId(id)
 	})
+}
+
+// AttentionSubjectRef is the id and the name of what a Needs attention item is about, whatever
+// its type.
+type AttentionSubjectRef struct {
+	ID   siteapi.EntityId
+	Name string
+}
+
+// AttentionSubjectOf reads the id and the name of the subject's arm.
+func AttentionSubjectOf(s siteapi.SiteAttentionSubject) AttentionSubjectRef {
+	sum := s.OneOf
+	switch sum.Type {
+	case siteapi.SiteAttentionBroadcastSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionBroadcastSubject.ID, Name: sum.SiteAttentionBroadcastSubject.Name}
+	case siteapi.SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionSendingDomainSubject.ID, Name: sum.SiteAttentionSendingDomainSubject.Name}
+	case siteapi.SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionSendingDomainEnvelopeSubject.ID, Name: sum.SiteAttentionSendingDomainEnvelopeSubject.Name}
+	case siteapi.SiteAttentionIntegrationSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionIntegrationSubject.ID, Name: sum.SiteAttentionIntegrationSubject.Name}
+	case siteapi.SiteAttentionAutomationSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionAutomationSubject.ID, Name: sum.SiteAttentionAutomationSubject.Name}
+	case siteapi.SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionWebhookEndpointSubject.ID, Name: sum.SiteAttentionWebhookEndpointSubject.Name}
+	}
+	return AttentionSubjectRef{}
 }

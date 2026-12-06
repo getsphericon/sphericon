@@ -546,7 +546,7 @@ func (UnimplementedHandler) SiteBroadcastLinksList(ctx context.Context, params S
 // archived (409). Archiving an archived broadcast changes nothing.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/archive
-func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -558,31 +558,23 @@ func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params Si
 // sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
-func (UnimplementedHandler) SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (r *SiteBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteBroadcastsCreate implements SiteBroadcasts_create operation.
-//
-// Create a resource from the site UI.
-//
-// POST /workspaces/{workspaceId}/broadcasts
-func (UnimplementedHandler) SiteBroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params SiteBroadcastsCreateParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteBroadcastsGet implements SiteBroadcasts_get operation.
 //
-// Get a resource by ID for the site UI.
+// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
+// rest of its figures.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}
-func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastDetail, _ error) {
+func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteBroadcastsList implements SiteBroadcasts_list operation.
 //
-// List resources for the site UI.
+// List the broadcasts of every Channel, each as its summary.
 //
 // GET /workspaces/{workspaceId}/broadcasts
 func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteBroadcastsListParams) (r *SiteBroadcastsListOK, _ error) {
@@ -625,7 +617,7 @@ func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params Sit
 // no postal address (postal_address_required, ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -638,21 +630,7 @@ func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *Sit
 // (ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/send
-func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (r *SiteBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteBroadcastsTestSend implements SiteBroadcasts_testSend operation.
-//
-// Send a one-off rendered preview to a single address: an email broadcast to the `email` given, an SMS
-// broadcast to the `phone` given, through the broadcast's Integration. It skips Send-eligibility and
-// leaves no message and no figure. Telegram has no Test send, the author would need a Binding of their
-// own (ADR 0080), so a Telegram broadcast is a 422. While the Workspace has no verified Sending domain
-// an email preview goes from the System sender and only to the asking User's own address (ADR 0041):
-// another address is refused with 422, the System sender's caps answer 429.
-//
-// POST /workspaces/{workspaceId}/broadcasts/{id}/test-send
-func (UnimplementedHandler) SiteBroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params SiteBroadcastsTestSendParams) (r *SiteTestSendBroadcastResult, _ error) {
+func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -661,16 +639,7 @@ func (UnimplementedHandler) SiteBroadcastsTestSend(ctx context.Context, req *Tes
 // Bring an archived broadcast back to the list, in the status it had.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
-func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (r *SiteBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteBroadcastsUpdate implements SiteBroadcasts_update operation.
-//
-// Update a resource from the site UI.
-//
-// PUT /workspaces/{workspaceId}/broadcasts/{id}
-func (UnimplementedHandler) SiteBroadcastsUpdate(ctx context.Context, req *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -974,6 +943,48 @@ func (UnimplementedHandler) SiteDomainJoinGet(ctx context.Context, params SiteDo
 //
 // PUT /workspaces/{workspaceId}/domain-join
 func (UnimplementedHandler) SiteDomainJoinSet(ctx context.Context, req *SiteSetDomainJoinInput, params SiteDomainJoinSetParams) (r *SiteDomainJoinResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsCreate implements SiteEmailBroadcasts_create operation.
+//
+// Create a draft email broadcast, which sends on email from then on.
+//
+// POST /workspaces/{workspaceId}/broadcasts/email
+func (UnimplementedHandler) SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (r *SiteEmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsGet implements SiteEmailBroadcasts_get operation.
+//
+// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
+// a draft.
+//
+// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (r *SiteEmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
+//
+// Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
+// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+// While the Workspace has no verified Sending domain the preview goes from the System sender and only
+// to the asking User's own address (ADR 0041): another address is refused with 422, the System
+// sender's caps answer 429.
+//
+// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
+//
+// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (r *SiteEmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1964,6 +1975,44 @@ func (UnimplementedHandler) SiteSkippedEntriesList(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSmsBroadcastsCreate implements SiteSmsBroadcasts_create operation.
+//
+// Create a draft SMS broadcast, which sends on SMS from then on.
+//
+// POST /workspaces/{workspaceId}/broadcasts/sms
+func (UnimplementedHandler) SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (r *SiteSmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
+//
+// Read an SMS broadcast, its progress included while it is sending.
+//
+// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (r *SiteSmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
+//
+// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
+// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+//
+// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
+//
+// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+func (UnimplementedHandler) SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (r *SiteSmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
 //
 // Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
@@ -2065,6 +2114,34 @@ func (UnimplementedHandler) SiteTagsListForContact(ctx context.Context, params S
 // DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
 func (UnimplementedHandler) SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error {
 	return ht.ErrNotImplemented
+}
+
+// SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
+//
+// Create a draft Telegram broadcast, which sends on Telegram from then on.
+//
+// POST /workspaces/{workspaceId}/broadcasts/telegram
+func (UnimplementedHandler) SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (r *SiteTelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteTelegramBroadcastsGet implements SiteTelegramBroadcasts_get operation.
+//
+// Read a Telegram broadcast, its progress included while it is sending.
+//
+// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+func (UnimplementedHandler) SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (r *SiteTelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteTelegramBroadcastsUpdate implements SiteTelegramBroadcasts_update operation.
+//
+// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+func (UnimplementedHandler) SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (r *SiteTelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.

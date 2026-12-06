@@ -181,19 +181,19 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	assert.JSONEq(t, string(stored), string(kept), "the redacted secret the read shows keeps the stored one")
 }
 
-func TestSiteBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {
+func TestSiteEmailBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	get := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
-	read, err := c.SiteBroadcastsGet(ctx, get)
+	get := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	read, err := c.SiteEmailBroadcastsGet(ctx, get)
 	require.NoError(t, err)
-	body := testhelper.Resend[siteapi.SiteUpdateBroadcastInput](t, read)
+	body := testhelper.Resend[siteapi.SiteUpdateEmailBroadcastInput](t, read)
 	body.Name = "Renamed"
 
-	_, err = c.SiteBroadcastsUpdate(ctx, &body, siteapi.SiteBroadcastsUpdateParams(get))
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, &body, siteapi.SiteEmailBroadcastsUpdateParams(get))
 	require.NoError(t, err)
-	after, err := c.SiteBroadcastsGet(ctx, get)
+	after, err := c.SiteEmailBroadcastsGet(ctx, get)
 	require.NoError(t, err)
 
 	want := *read

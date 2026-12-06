@@ -12,35 +12,54 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// attentionAbout is the item of the report of that kind about the object.
+func attentionAbout(items []externalapi.AttentionItem, kind externalapi.AttentionKind, object externalapi.AttentionObjectSum) (externalapi.AttentionItem, bool) {
+	return lo.Find(items, func(item externalapi.AttentionItem) bool {
+		return item.Kind == kind && item.Object == externalapi.NewNilAttentionObject(externalapi.AttentionObject{OneOf: object})
+	})
+}
 
 // A read-scoped token sees the same lost Sending domain as a Workspace member.
 func TestAttentionGetShowsTheLostDomain(t *testing.T) {
 	env := testhelper.Setup(t)
 	report, err := env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(t.Context())
 	require.NoError(t, err)
-	lost, ok := lo.Find(report.Items, func(item externalapi.AttentionItem) bool {
-		return item.Kind == externalapi.AttentionKindSendingDomainVerificationLost && item.Object.Value.ID == fixtures.SendingDomainLostID
-	})
+	lost, ok := attentionAbout(report.Items, externalapi.AttentionKindSendingDomainVerificationLost,
+		externalapi.NewAttentionSendingDomainObjectAttentionObjectSum(externalapi.AttentionSendingDomainObject{
+			Type: externalapi.AttentionSendingDomainObjectTypeSendingDomain, ID: fixtures.SendingDomainLostID,
+		}))
 	require.True(t, ok)
-	assert.Equal(t, externalapi.AttentionObjectTypeSendingDomain, lost.Object.Value.Type)
 	assert.Equal(t, externalapi.AttentionSeverityBlocked, lost.Severity)
 	assert.False(t, lost.Since.Null)
 }
 
-func TestAttentionGetShowsAHeldBroadcast(t *testing.T) {
+// A held Broadcast reads with the Channel it sends on. Fixtures: Meridian's newsletter is held for
+// its unverified domain; its Telegram Broadcast is held here for want of an Integration.
+func TestAttentionGetShowsAHeldBroadcastWithItsChannel(t *testing.T) {
 	env := testhelper.Setup(t)
+	require.NoError(t, env.DB.Scoped(fixtures.MeridianID).Broadcast().UpdateOneID(fixtures.BroadcastMeridianTelegramID).
+		SetHoldReason(holdreason.NoIntegration).Exec(t.Context()))
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeridianID, apitokens.ScopeAttentionRead))
 	report, err := c.AttentionGet(t.Context())
 	require.NoError(t, err)
-	held, ok := lo.Find(report.Items, func(item externalapi.AttentionItem) bool {
-		return item.Kind == externalapi.AttentionKindBroadcastHeld && item.Object.Value.ID == fixtures.BroadcastMeridianFromNewsID
-	})
+
+	email, ok := attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianFromNewsID, externalapi.BroadcastChannelEmail))
 	require.True(t, ok)
-	assert.Equal(t, externalapi.AttentionObjectTypeBroadcast, held.Object.Value.Type)
-	assert.Equal(t, externalapi.AttentionSeverityBlocked, held.Severity)
-	assert.True(t, held.Since.Null)
+	assert.Equal(t, externalapi.AttentionSeverityBlocked, email.Severity)
+	assert.True(t, email.Since.Null)
+	_, ok = attentionAbout(report.Items, externalapi.AttentionKindBroadcastHeld, heldBroadcast(fixtures.BroadcastMeridianTelegramID, externalapi.BroadcastChannelTelegram))
+	assert.True(t, ok)
+}
+
+// heldBroadcast is the object of an item about a Broadcast of the Channel.
+func heldBroadcast(id int64, channel externalapi.BroadcastChannel) externalapi.AttentionObjectSum {
+	return externalapi.NewAttentionBroadcastObjectAttentionObjectSum(externalapi.AttentionBroadcastObject{
+		Type: externalapi.AttentionBroadcastObjectTypeBroadcast, ID: externalapi.EntityId(id), Channel: channel,
+	})
 }
 
 func TestAttentionGetShowsMissingPostalAddress(t *testing.T) {

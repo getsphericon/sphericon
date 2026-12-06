@@ -168,9 +168,9 @@ func TestATestSendOfAnSMSBroadcastShowsTheShortLinksAndTheirClicksRecordNothing(
 	b := env.DB.Broadcast.GetX(ctx, id)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 
-	_, err := mod.SendBroadcastTest(ctx, s, b, outboundmessages.TestAddress{Phone: "+14155550199"})
+	err := mod.SendSMSBroadcastTest(ctx, s, b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)
-	_, err = mod.SendBroadcastTest(ctx, s, b, outboundmessages.TestAddress{Phone: "+14155550199"})
+	err = mod.SendSMSBroadcastTest(ctx, s, b, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 	require.NoError(t, err)
 
 	recipients := textRecipients(env)

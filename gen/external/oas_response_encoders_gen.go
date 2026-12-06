@@ -268,7 +268,7 @@ func encodeBrandKitGetResponse(response *BrandKitResource, w http.ResponseWriter
 	return nil
 }
 
-func encodeBroadcastsArchiveResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsArchiveResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -281,7 +281,7 @@ func encodeBroadcastsArchiveResponse(response *BroadcastResource, w http.Respons
 	return nil
 }
 
-func encodeBroadcastsCancelResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsCancelResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -294,7 +294,7 @@ func encodeBroadcastsCancelResponse(response *BroadcastResource, w http.Response
 	return nil
 }
 
-func encodeBroadcastsCreateResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsEmailCreateResponse(response *EmailBroadcastResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -307,7 +307,46 @@ func encodeBroadcastsCreateResponse(response *BroadcastResource, w http.Response
 	return nil
 }
 
-func encodeBroadcastsGetResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsEmailGetResponse(response *EmailBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsEmailTestSendResponse(response *TestSendEmailBroadcastResult, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsEmailUpdateResponse(response *EmailBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsGetResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -359,7 +398,7 @@ func encodeBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWr
 	return nil
 }
 
-func encodeBroadcastsScheduleResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsScheduleResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -372,7 +411,7 @@ func encodeBroadcastsScheduleResponse(response *BroadcastResource, w http.Respon
 	return nil
 }
 
-func encodeBroadcastsSetSegmentResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsSetSegmentResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -385,13 +424,39 @@ func encodeBroadcastsSetSegmentResponse(response *BroadcastResource, w http.Resp
 	return nil
 }
 
-func encodeBroadcastsTestSendResponse(response *BroadcastsTestSendNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsSmsCreateResponse(response *SmsBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsSmsGetResponse(response *SmsBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsSmsTestSendResponse(response *BroadcastsSmsTestSendNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeBroadcastsUnarchiveResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsSmsUpdateResponse(response *SmsBroadcastResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -404,7 +469,20 @@ func encodeBroadcastsUnarchiveResponse(response *BroadcastResource, w http.Respo
 	return nil
 }
 
-func encodeBroadcastsUnscheduleResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsTelegramCreateResponse(response *TelegramBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsTelegramGetResponse(response *TelegramBroadcastResource, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -417,7 +495,33 @@ func encodeBroadcastsUnscheduleResponse(response *BroadcastResource, w http.Resp
 	return nil
 }
 
-func encodeBroadcastsUpdateResponse(response *BroadcastResource, w http.ResponseWriter, span trace.Span) error {
+func encodeBroadcastsTelegramUpdateResponse(response *TelegramBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsUnarchiveResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeBroadcastsUnscheduleResponse(response *BroadcastSummary, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

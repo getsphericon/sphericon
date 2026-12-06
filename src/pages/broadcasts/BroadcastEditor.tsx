@@ -1,112 +1,87 @@
 import { Button, Divider, Group, SegmentedControl, Stack } from '@mantine/core'
 import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { Navigate, useNavigate } from '@tanstack/react-router'
+import type { AnyFormApi } from '@tanstack/react-form'
+import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
-import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteBroadcastsGetOptions,
   siteBroadcastsReviewOptions,
   siteBroadcastsScheduleMutation,
   siteBroadcastsSendMutation,
-  siteBroadcastsUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastDetail } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
+import type {
+  BroadcastChannel,
+  SiteBroadcastFields,
+  SiteBroadcastState,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
-import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
-import { BroadcastForm } from './BroadcastForm.tsx'
+import type { ChecklistProps } from './BroadcastForm.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { scheduleSchema } from './broadcastValues.ts'
-import type { BroadcastValues, ScheduleValues, SendMode } from './broadcastValues.ts'
+import type { ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
 import { TestSend } from './TestSendForm.tsx'
 
 const BROADCAST_FORM_ID = 'broadcast-form'
 
-// A Broadcast is created by a form of its own (CreateBroadcastModal) and edited here as `/site`
-// reads it (ADR 0203, ADR 0205).
-export function BroadcastEditPage() {
-  const { t } = useTranslation()
-  const { broadcastId } = broadcastsEditRoute.useParams()
-  return (
-    <QueryBoundary
-      fallback={<PageSkeleton />}
-      errorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
-    >
-      {/* Another Broadcast's edit is a form of its own, not this one with other values. */}
-      <BroadcastEdit key={broadcastId} />
-    </QueryBoundary>
-  )
-}
-
-// Only a draft is edited: one past it, or archived (ADR 0100), opens its report by its edit URL,
-// which shows what it sends, instead of a form whose Save would answer 409.
-function BroadcastEdit() {
-  const { workspaceId, broadcastId } = broadcastsEditRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
-  )
-  if (data.status !== 'draft' || data.archivedAt) {
-    return <Navigate to={broadcastsReportRoute.to} params={{ workspaceId, broadcastId }} replace />
-  }
-  return <BroadcastEditForm broadcast={data} />
-}
-
 // No time picked yet: Schedule's form starts blank.
 const NO_TIME: ScheduleValues = { scheduledAt: '' }
 
-// The edit of a read Broadcast (ADR 0205): its Save blocks the form and sends the form's values,
-// and the Broadcast the server answered is the form's new start, so the form is clean once it is
-// saved. A draft goes out by Send now or Schedule, as the checklist's Send row says: each delivers
-// the saved content, so its button waits while the form holds an edit or a write is pending. Its
-// review (ADR 0132) is read afresh first: a draft the server would not deliver (one with no
-// audience, ADR 0202) is refused there, at its field, and nothing opens. The confirmation shows the
-// review and the Recipients it would take now (ADR 0149), and delivers on the revision the review
-// was read on (ADR 0119), once it is confirmed. A delivered Broadcast is followed on its report.
-function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
+// The edit page of a read draft, whatever its Channel (ADR 0205, ADR 0210). The Channel's page owns
+// its form, whose Save blocks it and sends its values, and hands it here with whether the Save is
+// pending; its checklist (`children`, handed the open row and the Send row) and its Test send's
+// form (none on a Channel without one) are its own. A draft goes out by Send now or Schedule, as the
+// checklist's Send row says: each delivers the saved content, so its button waits while the form
+// holds an edit or a write is pending. Its review (ADR 0132) is read afresh first: a draft the
+// server would not deliver (one with no audience, ADR 0202) is refused there, at its field, and
+// nothing opens. The confirmation shows the review and the Recipients it would take now (ADR 0149),
+// and delivers on the revision the review was read on (ADR 0119), once it is confirmed. A delivered
+// Broadcast is followed on its report, its Channel's (broadcastRoutes).
+export function BroadcastEditor({
+  broadcast,
+  channel,
+  form,
+  saving,
+  testSend,
+  confirmationNotes,
+  children,
+}: {
+  broadcast: SiteBroadcastState & SiteBroadcastFields
+  channel: BroadcastChannel
+  form: AnyFormApi
+  saving: boolean
+  testSend: ReactNode
+  // What the Channel's page shows under the review in the confirmation (email's lint warnings of
+  // the saved message); null on a Channel with nothing to add.
+  confirmationNotes: ReactNode
+  children: (checklist: ChecklistProps) => ReactNode
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatLocalDateTime } = useFormat()
-  const { workspaceId, broadcastId } = broadcastsEditRoute.useParams()
+  const { workspaceId } = workspaceRoute.useParams()
+  const broadcastId = broadcast.id
   const path = { workspaceId, id: broadcastId }
-  const kind = useBroadcastKind(broadcast.channel)
+  const kind = useBroadcastKind(channel)
+  const { report } = broadcastRoutes[channel]
   const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
-
-  // The read Broadcast is the form's values as it is; it is typed as the values its fields edit.
-  const values: BroadcastValues = broadcast
-  const form = useAppForm({
-    defaultValues: values,
-    validators: { onChange: zSiteUpdateBroadcastInput },
-    onSubmit: ({ value }) => save(value),
-  })
-  const update = useResourceMutation({
-    mutation: siteBroadcastsUpdateMutation(),
-    successMessage: t(($) => $.notifications.broadcastUpdated),
-    errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
-  })
-  // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  function save(value: BroadcastValues) {
-    update.mutate({ path, body: value })
-  }
 
   // Which checklist row is open, and whether the draft goes out now or at a time.
   const [open, setOpen] = useState<string | null>(null)
@@ -118,8 +93,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   })
   const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.scheduledAt)
 
-  const toReport = async () =>
-    navigate({ to: broadcastsReportRoute.to, params: { workspaceId, broadcastId } })
+  const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
   const send = useResourceMutation({
     mutation: siteBroadcastsSendMutation(),
     successMessage: t(($) => $.notifications.broadcastSent),
@@ -144,6 +118,8 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
     render: (_request, revision, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
+        channel={channel}
+        notes={confirmationNotes}
         scheduledAt={null}
         consequence={t(($) => $.broadcasts.sendConfirm.consequence)}
         confirmLabel={t(($) => $.broadcasts.sendConfirm.confirm)}
@@ -163,6 +139,8 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
     render: (at, revision, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
+        channel={channel}
+        notes={confirmationNotes}
         scheduledAt={at}
         confirmLabel={t(($) => $.broadcasts.scheduleConfirm.confirm)}
         onCancel={close}
@@ -183,7 +161,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const delivering =
     confirmSend.reading || confirmSchedule.reading || send.isPending || schedule.isPending
-  const writing = update.isPending || delivering
+  const writing = saving || delivering
 
   // When the draft goes out, as the Workspace's clock reads it (ADR 0206).
   const sendSummary = () => {
@@ -235,43 +213,29 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
       {/* The header names the Broadcast and what it is (docs/standards/ui.md, "Page header"); its
           status is in the line under it, as on its report. */}
       <PageHeader title={broadcast.name} kind={kind}>
-        <ReportLink
-          target={{ to: broadcastsReportRoute.to, params: { workspaceId, broadcastId } }}
-        />
+        <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
       <Group gap="lg">
         <BroadcastStatusBadge status={broadcast.status} />
       </Group>
       <SaveForm id={BROADCAST_FORM_ID} form={form} pending={writing}>
-        <BroadcastForm
-          form={form}
-          warnings={broadcast.warnings}
-          open={open}
-          onOpen={setOpen}
-          sendRow={sendRow}
-        />
+        {children({ open, onOpen: setOpen, sendRow })}
       </SaveForm>
       <Divider mt="md" />
       {/* Every action of the editor is in this one row (docs/standards/ui.md, "An edit page"): the
           test send at the left, Save and the delivery at the right. The test send holds a form of
           its own, which the Broadcast's cannot nest (Mantine renders a dropdown in place under
           test), so the row is outside it: Save names the form by id, and each button waits for a
-          pending write itself, as the form's fieldset would. A test goes to an address on email
-          and to a phone number on SMS; Telegram has none. */}
-      <Group justify={broadcast.channel === 'telegram' ? 'flex-end' : 'space-between'}>
-        {broadcast.channel === 'telegram' ? null : (
-          <TestSend
-            path={path}
-            field={broadcast.channel === 'sms' ? 'phone' : 'email'}
-            disabled={changed || writing}
-          />
-        )}
+          pending write itself, as the form's fieldset would. A Channel with no Test send (Telegram)
+          has Save and the delivery alone. */}
+      <Group justify={testSend === null ? 'flex-end' : 'space-between'}>
+        {testSend === null ? null : <TestSend disabled={changed || writing}>{testSend}</TestSend>}
         <Group gap="xs" wrap="nowrap">
           <Button
             type="submit"
             form={BROADCAST_FORM_ID}
             variant="default"
-            loading={update.isPending}
+            loading={saving}
             disabled={delivering}
           >
             {t(($) => $.actions.save)}
@@ -279,7 +243,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
           <Button
             leftSection={<IconSend size={14} aria-hidden />}
             loading={delivering}
-            disabled={changed || update.isPending}
+            disabled={changed || saving}
             onClick={() => {
               if (mode === 'now') {
                 confirmSend.open()
@@ -297,7 +261,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
       {confirmSend.modal}
       {confirmSchedule.modal}
       {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !update.isPending} message={t(($) => $.leave.message)} />
+      <LeaveDialog dirty={changed && !saving} message={t(($) => $.leave.message)} />
     </Stack>
   )
 }

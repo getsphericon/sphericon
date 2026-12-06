@@ -1,24 +1,21 @@
 import type * as z from 'zod'
 
-import {
-  zSiteScheduleBroadcastInput,
-  zSiteUpdateBroadcastInput,
+import type {
+  zSiteUpdateEmailBroadcastInput,
+  zSiteUpdateSmsBroadcastInput,
+  zSiteUpdateTelegramBroadcastInput,
 } from '../../generated/site/zod.gen.ts'
+import { zSiteScheduleBroadcastInput } from '../../generated/site/zod.gen.ts'
 
-// The edit form holds the Broadcast as `/site` reads it (ADR 0203, ADR 0206): its name, its content
-// in the shape of its Channel, its Segment (null while its audience is not chosen, ADR 0202) and its
-// Integration (null for the Channel's default). The update's schema checks them: it takes the read's
-// members the form does not edit, and the server ignores them. A Save sends the values as they are.
-export type BroadcastValues = z.input<typeof zSiteUpdateBroadcastInput>
-
-// The shape the parts of the form are typed by (withForm): a blank email draft. The edit page's
-// form starts from the read Broadcast.
-export const blankBroadcast: BroadcastValues = {
-  name: '',
-  content: { channel: 'email', subject: '', fromName: '', fromEmail: '', body: '', doc: null },
-  segmentId: null,
-  integrationId: null,
-}
+// The edit form of every Channel holds its Broadcast as `/site` reads it (ADR 0203, ADR 0206, ADR
+// 0210): its name, its content in the shape of its Channel, its Segment (null while its audience is
+// not chosen, ADR 0202) and its Integration (null for the Channel's default). What the Channels'
+// updates share are the fields besides the content.
+export type BroadcastValues = z.input<
+  | typeof zSiteUpdateEmailBroadcastInput
+  | typeof zSiteUpdateSmsBroadcastInput
+  | typeof zSiteUpdateTelegramBroadcastInput
+>
 
 // Schedule's own small form (ADR 0203): the local date and time it sends the draft at, as the
 // Workspace's clock reads it (ADR 0206). The revision is the one its review approved, which the page

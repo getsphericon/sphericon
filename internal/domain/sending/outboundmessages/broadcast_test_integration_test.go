@@ -56,7 +56,7 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 		time.Now,
 	)
 	b := &ent.Broadcast{WorkspaceID: workspaceID, Channel: channels.Email, Subject: new("Launch"), Body: new(htmlBody), FromEmail: &from, IntegrationID: integrationID}
-	return m.SendBroadcastTest(context.Background(), asJane(env, workspaceID), b, outboundmessages.TestAddress{Email: to})
+	return m.SendEmailBroadcastTest(context.Background(), asJane(env, workspaceID), b, outboundmessages.EmailTestAddress{Email: to})
 }
 
 // asJane is the scope of the Workspace acting as Jane, its owner: a Test send she asks for may go

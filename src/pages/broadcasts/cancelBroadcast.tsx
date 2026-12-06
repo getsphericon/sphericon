@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
 import { siteBroadcastsCancelMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
@@ -18,7 +17,7 @@ export function useCancelBroadcast(workspaceId: string) {
     errorTitle: t(($) => $.alerts.broadcastCancelErrorTitle),
   })
 
-  return (broadcast: SiteBroadcastResource) =>
+  return (broadcast: { id: string; name: string; stats: { pendingCount: number } }) =>
     confirm({
       title: t(($) => $.broadcasts.cancel.title, { name: broadcast.name }),
       description: t(($) => $.broadcasts.cancel.description, {

@@ -1,21 +1,28 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteBroadcastLinksList,
   handleSiteBroadcastsCancel,
-  handleSiteBroadcastsGet,
+  handleSiteEmailBroadcastsGet,
   handleSiteSegmentsGet,
-} from '../../generated/site/msw.gen.ts'
-import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
-import { expectAccessible } from '../../test/expectAccessible.ts'
-import { MAILBOX_PROVIDER_ROWS, openFigure, testId } from '../../test/payloads.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
-import { worker } from '../../test/worker.ts'
-import { BroadcastReportPage } from './report.tsx'
+} from '../../../generated/site/msw.gen.ts'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
+import {
+  broadcastSummary,
+  MAILBOX_PROVIDER_ROWS,
+  openFigure,
+  testId,
+} from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
+import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
+import { worker } from '../../../test/worker.ts'
+import { EmailBroadcastReportPage } from './report.tsx'
 
-const REPORT_ROUTE = routeMount(broadcastsReportRoute, {
+const REPORT_ROUTE = routeMount(emailReportRoute, {
   workspaceId: '101',
   broadcastId: testId(5),
 })
@@ -26,7 +33,6 @@ const STATS = {
   skippedCount: 4,
   skippedByReason: [],
   waitingByCause: [],
-  singleZoneCount: null,
   pendingCount: 0,
   cancelledCount: 0,
   openedCount: openFigure(80),
@@ -37,7 +43,6 @@ const STATS = {
   unsubscribedCount: 3,
   failedCount: 10,
   deliveredCount: 171,
-  undeliveredCount: null,
   bouncedCount: 13,
   complainedCount: 6,
   capturedCount: 9,
@@ -55,12 +60,12 @@ const STATS = {
     value: 1137.5,
     creditClosesAt: '2026-01-06T00:00:00Z',
   },
+  mailboxProviders: null,
 }
 
 const BROADCAST = {
   id: testId(5),
   name: 'Big news',
-  channel: 'email',
   content: { channel: 'email', subject: 'Read this', body: '<p></p>' },
   status: 'sent',
   stats: STATS,
@@ -68,11 +73,11 @@ const BROADCAST = {
 
 test('renders the key figures above a table of every figure', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
   await expect.element(screen.getByText('Subject: Read this')).toBeInTheDocument()
@@ -117,7 +122,7 @@ test('renders the key figures above a table of every figure', async () => {
 // The subject is left out where it only repeats the name above it.
 test('leaves out a subject that starts with the name', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         content: { ...BROADCAST.content, subject: 'Big news: read this' },
@@ -126,31 +131,31 @@ test('leaves out a subject that starts with the name', async () => {
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
   await expect.element(screen.getByText(/^Subject:/)).not.toBeInTheDocument()
 })
 
 // Why recipients were skipped and what their sends wait for are lines under those figures.
-// A draft is edited from its page; one past draft, or archived, shows what it sends instead.
+// A draft is edited from its Channel's page (ADR 0210); one past draft, or archived, shows what it sends instead.
 test('a draft links to its edit page and offers no preview', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, status: 'draft' })),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, status: 'draft' })),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect
     .element(screen.getByRole('link', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(5)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(5)}/edit`)
   await expect.element(screen.getByRole('button', { name: 'Preview' })).not.toBeInTheDocument()
 })
 
 test('a sent email broadcast previews its sender, subject and body', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         content: {
@@ -166,7 +171,7 @@ test('a sent email broadcast previews its sender, subject and body', async () =>
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Preview' }).click()
@@ -177,34 +182,9 @@ test('a sent email broadcast previews its sender, subject and body', async () =>
   await expectAccessible()
 })
 
-test('an archived draft previews its SMS text instead of offering Edit', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        status: 'draft',
-        archivedAt: '2026-01-02T00:00:00Z',
-        channel: 'sms',
-        content: { channel: 'sms', text: 'Sale today\nReply STOP to opt out', linkTracking: false },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Preview' }).click()
-  // The text keeps its lines.
-  await expect
-    .element(screen.getByText(/^Sale today/))
-    .toContainHTML('Sale today<br>Reply STOP to opt out')
-  await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
-})
-
 test('names why recipients were skipped and what the pending wait for', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         stats: {
@@ -218,7 +198,7 @@ test('names why recipients were skipped and what the pending wait for', async ()
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect
     .element(screen.getByRole('row', { name: /^Skipped/ }))
@@ -230,7 +210,7 @@ test('names why recipients were skipped and what the pending wait for', async ()
 
 test('lists the clicked links with their counts', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() =>
       HttpResponse.json({
         items: [
@@ -241,7 +221,7 @@ test('lists the clicked links with their counts', async () => {
     ),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await screen.getByRole('tab', { name: 'Clicked links' }).click()
   await expect.element(screen.getByText('https://dest.test/a')).toBeVisible()
@@ -252,11 +232,11 @@ test('lists the clicked links with their counts', async () => {
 
 test('says no click is recorded while none is', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await screen.getByRole('tab', { name: 'Clicked links' }).click()
   await expect.element(screen.getByText('No click is recorded yet')).toBeVisible()
@@ -264,39 +244,16 @@ test('says no click is recorded while none is', async () => {
 
 test('shows the hold alert when the broadcast is on hold', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({ ...BROADCAST, status: 'sending', holdReason: 'no_integration' }),
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
   await expect.element(screen.getByText(/No email integration can send it/)).toBeInTheDocument()
-})
-
-// A bot whose token Telegram refused holds a Telegram broadcast; the report says how to lift it.
-test('shows the provider_refused hold of a Telegram broadcast', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        channel: 'telegram',
-        content: { channel: 'telegram', text: 'Hi', buttons: [], linkPreview: true },
-        status: 'sending',
-        holdReason: 'provider_refused',
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/refused the integration's credentials.*Save the integration again/))
-    .toBeInTheDocument()
 })
 
 // Cancel cannot be undone (ADR 0150): the confirmation names how many have not been sent yet and
@@ -304,16 +261,18 @@ test('shows the provider_refused hold of a Telegram broadcast', async () => {
 test('cancels a sending broadcast after a confirmation that names the unsent', async () => {
   const cancelled: unknown[] = []
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({ ...BROADCAST, status: 'sending', stats: { ...STATS, pendingCount: 42 } }),
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
     handleSiteBroadcastsCancel(({ params }) => {
       cancelled.push(params.id)
-      return HttpResponse.json({ ...BROADCAST, status: 'cancelled', unsent: 41 })
+      return HttpResponse.json(
+        broadcastSummary({ id: BROADCAST.id, status: 'cancelled', unsent: 41 }),
+      )
     }),
   )
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await screen.getByRole('button', { name: 'Broadcast actions' }).click()
   await screen.getByRole('menuitem', { name: 'Cancel sending' }).click()
@@ -333,7 +292,7 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
 // A cancelled broadcast shows how many it left unsent, and no Cancel.
 test('a cancelled broadcast shows its cancelled figure', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         status: 'cancelled',
@@ -343,7 +302,7 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect
     .element(screen.getByRole('row', { name: /^Cancelled/ }))
@@ -355,7 +314,7 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
 
 test('shows how far a sending broadcast has got', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         status: 'sending',
@@ -365,18 +324,18 @@ test('shows how far a sending broadcast has got', async () => {
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Sent 120 of 200')).toBeInTheDocument()
 })
 
 test('shows the orders, the net revenue and the revenue per recipient credited to the broadcast', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByRole('row', { name: /^Orders/ })).toHaveTextContent('Orders11')
   await expect
@@ -389,7 +348,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
 
 test('shows no orders or revenue until the first order sets the reporting currency', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         stats: { ...STATS, revenue: { reportingCurrency: null, orders: 0, amount: 0 } },
@@ -398,7 +357,7 @@ test('shows no orders or revenue until the first order sets the reporting curren
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
   await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
@@ -407,7 +366,7 @@ test('shows no orders or revenue until the first order sets the reporting curren
 
 test('names the segment a scheduled broadcast took its audience from, archived since', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({ ...BROADCAST, status: 'scheduled', segmentId: testId(7) }),
     ),
     handleSiteSegmentsGet(() =>
@@ -422,7 +381,7 @@ test('names the segment a scheduled broadcast took its audience from, archived s
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Audience: segment Renewal audience')).toBeInTheDocument()
   await expect.element(screen.getByText('Archived', { exact: true })).toBeInTheDocument()
@@ -431,112 +390,21 @@ test('names the segment a scheduled broadcast took its audience from, archived s
     .toBeInTheDocument()
 })
 
-// Telegram reports no opens and no delivery results: those figures have no row and no block, not a
-// zero.
-test('a Telegram broadcast shows its figures without open or delivery ones', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        channel: 'telegram',
-        content: { channel: 'telegram', text: 'Hello' },
-        stats: {
-          ...STATS,
-          openedCount: null,
-          deliveredCount: null,
-          bouncedCount: null,
-          complainedCount: null,
-          capturedCount: null,
-          deliveryRate: null,
-          openRate: null,
-          clickToOpenRate: null,
-        },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Skipped', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Clicked', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Unsubscribed', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Click rate', { exact: true })).toBeVisible()
-  // The share of the sent is the delivery rate, which a Channel that reports no delivery has not.
-  await expect
-    .element(screen.getByRole('row', { name: /^Sent/ }))
-    .toHaveTextContent('Sent190–of recipients')
-  for (const absent of [
-    'Opened',
-    'Delivered',
-    'Undelivered',
-    'Bounced',
-    'Spam complaints',
-    'Click-to-open',
-    'Open rate',
-    'of 200 recipients',
-    'Delivery',
-  ]) {
-    const absentMessage = screen.getByText(absent, { exact: true }).elements()
-    expect(absentMessage).toEqual([])
-  }
-})
-
-// SMS reports delivered and undelivered texts, and no opens, bounces or complaints.
-test('an SMS broadcast shows its delivered and undelivered figures', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        channel: 'sms',
-        content: { channel: 'sms', text: 'Hello' },
-        stats: {
-          ...STATS,
-          openedCount: null,
-          deliveredCount: 150,
-          undeliveredCount: 17,
-          bouncedCount: null,
-          complainedCount: null,
-          capturedCount: null,
-          deliveryRate: null,
-          openRate: null,
-          clickToOpenRate: null,
-        },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect
-    .element(screen.getByRole('row', { name: /^Delivered/ }))
-    .toHaveTextContent('Delivered15078.95%of sent')
-  await expect
-    .element(screen.getByRole('row', { name: /^Undelivered/ }))
-    .toHaveTextContent('Undelivered178.95%of sent')
-  for (const absent of ['Opened', 'Bounced', 'Spam complaints', 'Open rate']) {
-    const absentMessage = screen.getByText(absent, { exact: true }).elements()
-    expect(absentMessage).toEqual([])
-  }
-})
-
 test('explains the unavailable machine count past Event retention', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({ ...BROADCAST, stats: { ...STATS, machineOpenedCount: null } }),
     ),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
   await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
   await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })
 
 test('splits the messages by mailbox provider, a dash where the provider reports no complaints', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() =>
+    handleSiteEmailBroadcastsGet(() =>
       HttpResponse.json({
         ...BROADCAST,
         stats: { ...STATS, mailboxProviders: MAILBOX_PROVIDER_ROWS },
@@ -545,7 +413,7 @@ test('splits the messages by mailbox provider, a dash where the provider reports
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await screen.getByRole('tab', { name: 'By mailbox provider' }).click()
   await expectAccessible()
@@ -561,14 +429,25 @@ test('splits the messages by mailbox provider, a dash where the provider reports
 
 test('has no tab by mailbox provider while no message is split by one', async () => {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(BROADCAST)),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(BROADCAST)),
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
   )
 
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByRole('tab', { name: 'All figures' })).toBeVisible()
   await expect
     .element(screen.getByRole('tab', { name: 'By mailbox provider' }))
     .not.toBeInTheDocument()
+})
+
+test('a broadcast of another Channel at the email report path shows the not-found page', async () => {
+  worker.use(
+    ...appShell(),
+    handleSiteEmailBroadcastsGet(() => problem(404, { title: 'Not found' })),
+  )
+
+  await renderApp(REPORT_ROUTE.initialPath)
+
+  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })

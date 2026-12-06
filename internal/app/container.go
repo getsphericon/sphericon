@@ -1439,6 +1439,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Automations:           do.MustInvoke[*automations.Module](i),
 		Rules:                 do.MustInvoke[*rules.Module](i),
 		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
+		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),
 	}, nil
 }
 
@@ -1491,7 +1492,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		ImageUpload:     do.MustInvoke[*imageupload.UseCase](i),
 		Images:          do.MustInvoke[*images.Module](i),
 		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
-		BroadcastViews:  do.MustInvoke[*broadcasts.Views](i),
 		AutomationViews: do.MustInvoke[*automations.Views](i),
 		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
 		Sessions:        do.MustInvoke[*apiauth.Sessions](i),

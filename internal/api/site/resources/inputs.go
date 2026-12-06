@@ -92,7 +92,6 @@ import (
 // goverter:extend listPatch
 // goverter:extend buttonsPtrIn
 // goverter:extend stringIn
-// goverter:extend emailIn
 // goverter:extend stringPtrIn
 // goverter:extend emailPtrIn
 // goverter:extend entityIDPtrIn
@@ -125,7 +124,6 @@ import (
 // goverter:extend objectPatch
 // goverter:extend signupSourcePtrIn
 // goverter:extend customFieldTypePatch
-// goverter:extend broadcastContentIn
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend automationStateIn
 // goverter:extend enrollmentStatusIn
@@ -221,21 +219,49 @@ type Inputs interface {
 	EngagementTrackingChannel(source siteapi.EngagementTrackingChannel) channels.Channel
 	// goverter:enum:transform value
 	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
-	// Where a Broadcast's Test send goes: the address on email, the number on sms. OnlyTo is the
-	// handler's to set.
+	// Where an email Broadcast's Test send goes. OnlyTo is a Connection's (ADR 0132), which /site has
+	// none of.
 	// goverter:ignore OnlyTo
-	TestAddress(source *siteapi.TestSendBroadcastInput) outboundmessages.TestAddress
-
-	BroadcastCreate(source *siteapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
-	// An update writes the Broadcast whole (ADR 0203): every field is set, and null clears a
+	EmailTestAddress(source *siteapi.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
+	// A new email Broadcast (ADR 0210): its content is email's, an omitted one an empty subject and
+	// body from the Integration's From.
+	// goverter:map Content | emailCreateContent
+	EmailBroadcastCreate(source *siteapi.SiteCreateEmailBroadcastInput) broadcasts.CreateInput
+	// An email Broadcast's update writes it whole (ADR 0203): every field is set, and null clears a
 	// reference.
 	// goverter:map Name | nameSet
-	// goverter:map Content | siteBroadcastContentPatch
+	// goverter:map Content | emailContentPatch
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
-	BroadcastUpdate(source *siteapi.SiteUpdateBroadcastInput) (broadcasts.UpdateInput, error)
-	// The arms of an update's content, which siteBroadcastContentPatch picks: each field is set, an
-	// empty sender clears it, and a document is written in place of the body it renders.
+	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
+
+	// Where an SMS Broadcast's Test send goes. EmailOnly is a Connection's (ADR 0132), which /site
+	// has none of.
+	// goverter:ignore EmailOnly
+	SMSTestAddress(source *siteapi.SiteTestSendSmsBroadcastInput) outboundmessages.SMSTestAddress
+	// A new SMS Broadcast (ADR 0210): its content is SMS's, an omitted one an empty text with link
+	// tracking on.
+	// goverter:map Content | smsCreateContent
+	SmsBroadcastCreate(source *siteapi.SiteCreateSmsBroadcastInput) broadcasts.CreateInput
+	// An SMS Broadcast's update writes it whole (ADR 0203), as email's.
+	// goverter:map Name | nameSet
+	// goverter:map Content | smsContentPatch
+	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	SmsBroadcastUpdate(source *siteapi.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
+	// with no image, no buttons, the link preview on and no unsubscribe button.
+	// goverter:map Content | telegramCreateContent
+	TelegramBroadcastCreate(source *siteapi.SiteCreateTelegramBroadcastInput) broadcasts.CreateInput
+	// A Telegram Broadcast's update writes it whole (ADR 0203), as email's.
+	// goverter:map Name | nameSet
+	// goverter:map Content | telegramContentPatch
+	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
+
+	// The content of each Channel's update, written whole: each field is set, an empty sender clears
+	// it, and a document is written in place of the body it renders.
 	// goverter:map Subject | stringSet
 	// goverter:map FromName | emptyClears
 	// goverter:map FromEmail | emptyClears
@@ -251,7 +277,7 @@ type Inputs interface {
 	// goverter:map Text | stringSet
 	// goverter:map LinkTracking | boolSet
 	SiteSmsBroadcastContentPatch(source siteapi.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch
-	// The arms of a Broadcast's content, which broadcastContentIn picks.
+	// The content of each Channel's create.
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
@@ -543,7 +569,6 @@ func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return c
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func listPatch(list []string) patch.Field[[]string]                   { return convert.ListPatch(list) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
-func emailIn(o siteapi.OptEmailAddress) string                        { return string(o.Or("")) }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
 func emailPtrIn(o siteapi.OptEmailAddress) *string                    { return (*string)(o.Ptr()) }
 func entityIDPtrIn(o siteapi.OptEntityId) *int64                      { return (*int64)(o.Ptr()) }
@@ -1064,37 +1089,37 @@ func integrationConfigSet(in siteapi.SiteIntegrationConfigInput) (patch.Field[in
 // optNameIn is the name a create gives, blank when it leaves it to the module to name.
 func optNameIn(o siteapi.OptName) string { return string(o.Or("")) }
 
-// errUnknownChannel: content whose channel the contract does not know, which the decoder never
-// lets through.
-var errUnknownChannel = errors.New("unsupported channel")
-
-// broadcastContentIn maps a Broadcast's content union onto the module's input of its Channel; a
-// oneOf is beyond goverter, so only the switch is written here.
-func broadcastContentIn(c Inputs, in siteapi.BroadcastContentInput) (broadcasts.ContentInput, error) {
-	switch in.OneOf.Type {
-	case siteapi.EmailBroadcastContentInputBroadcastContentInputSum:
-		return c.EmailBroadcastContentIn(in.OneOf.EmailBroadcastContentInput), nil
-	case siteapi.TelegramBroadcastContentInputBroadcastContentInputSum:
-		return c.TelegramBroadcastContentIn(in.OneOf.TelegramBroadcastContentInput), nil
-	case siteapi.SmsBroadcastContentInputBroadcastContentInputSum:
-		return c.SmsBroadcastContentIn(in.OneOf.SmsBroadcastContentInput), nil
-	default:
-		return nil, errUnknownChannel
-	}
+// emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
+// email's defaults.
+func emailCreateContent(c Inputs, o siteapi.OptEmailBroadcastContentInput) broadcasts.ContentInput {
+	return c.EmailBroadcastContentIn(o.Or(siteapi.EmailBroadcastContentInput{}))
 }
 
-// siteBroadcastContentPatch is the content of an update, written whole (ADR 0203).
-func siteBroadcastContentPatch(c Inputs, in siteapi.SiteBroadcastContentInput) (broadcasts.ContentPatch, error) {
-	switch in.OneOf.Type {
-	case siteapi.SiteEmailBroadcastContentInputSiteBroadcastContentInputSum:
-		return c.SiteEmailBroadcastContentPatch(in.OneOf.SiteEmailBroadcastContentInput), nil
-	case siteapi.SiteTelegramBroadcastContentInputSiteBroadcastContentInputSum:
-		return c.SiteTelegramBroadcastContentPatch(in.OneOf.SiteTelegramBroadcastContentInput), nil
-	case siteapi.SiteSmsBroadcastContentInputSiteBroadcastContentInputSum:
-		return c.SiteSmsBroadcastContentPatch(in.OneOf.SiteSmsBroadcastContentInput), nil
-	default:
-		return nil, errUnknownChannel
-	}
+// emailContentPatch is the content of an email Broadcast's update, written whole (ADR 0203).
+func emailContentPatch(c Inputs, in siteapi.SiteEmailBroadcastContentInput) broadcasts.ContentPatch {
+	return c.SiteEmailBroadcastContentPatch(in)
+}
+
+// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
+// defaults.
+func smsCreateContent(c Inputs, o siteapi.OptSmsBroadcastContentInput) broadcasts.ContentInput {
+	return c.SmsBroadcastContentIn(o.Or(siteapi.SmsBroadcastContentInput{}))
+}
+
+// smsContentPatch is the content of an SMS Broadcast's update, written whole (ADR 0203).
+func smsContentPatch(c Inputs, in siteapi.SiteSmsBroadcastContentInput) broadcasts.ContentPatch {
+	return c.SiteSmsBroadcastContentPatch(in)
+}
+
+// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): an omitted one takes
+// Telegram's defaults.
+func telegramCreateContent(c Inputs, o siteapi.OptTelegramBroadcastContentInput) broadcasts.ContentInput {
+	return c.TelegramBroadcastContentIn(o.Or(siteapi.TelegramBroadcastContentInput{}))
+}
+
+// telegramContentPatch is the content of a Telegram Broadcast's update, written whole (ADR 0203).
+func telegramContentPatch(c Inputs, in siteapi.SiteTelegramBroadcastContentInput) broadcasts.ContentPatch {
+	return c.SiteTelegramBroadcastContentPatch(in)
 }
 
 // stringSet and boolSet are a field of a write that takes it whole.

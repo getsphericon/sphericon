@@ -1,0 +1,133 @@
+id: no-channel-literal-condition
+snapshots:
+  "const field = broadcast.channel === 'sms' ? 'phone' : 'email'":
+    labels:
+      - source: broadcast.channel === 'sms'
+        style: primary
+        start: 14
+        end: 41
+      - source: ===
+        style: secondary
+        start: 32
+        end: 35
+      - source: "'sms'"
+        style: secondary
+        start: 36
+        end: 41
+      - source: channel
+        style: secondary
+        start: 24
+        end: 31
+      - source: broadcast.channel
+        style: secondary
+        start: 14
+        end: 31
+      - source: "broadcast.channel === 'sms' ? 'phone' : 'email'"
+        style: secondary
+        start: 14
+        end: 61
+  "const reach = !(step.kind === 'email' && step.sendCap) ? all : capped":
+    labels:
+      - source: step.kind === 'email'
+        style: primary
+        start: 16
+        end: 37
+      - source: ===
+        style: secondary
+        start: 26
+        end: 29
+      - source: "'email'"
+        style: secondary
+        start: 30
+        end: 37
+      - source: kind
+        style: secondary
+        start: 21
+        end: 25
+      - source: step.kind
+        style: secondary
+        start: 16
+        end: 25
+      - source: "!(step.kind === 'email' && step.sendCap) ? all : capped"
+        style: secondary
+        start: 14
+        end: 69
+  "if (channel === 'telegram') {\n  return null\n}\n":
+    labels:
+      - source: channel === 'telegram'
+        style: primary
+        start: 4
+        end: 26
+      - source: ===
+        style: secondary
+        start: 12
+        end: 15
+      - source: "'telegram'"
+        style: secondary
+        start: 16
+        end: 26
+      - source: channel
+        style: secondary
+        start: 4
+        end: 11
+      - source: |-
+          if (channel === 'telegram') {
+            return null
+          }
+        style: secondary
+        start: 0
+        end: 45
+  "if (content.channel !== 'email') {\n  return null\n}\n":
+    labels:
+      - source: content.channel !== 'email'
+        style: primary
+        start: 4
+        end: 31
+      - source: '!=='
+        style: secondary
+        start: 20
+        end: 23
+      - source: "'email'"
+        style: secondary
+        start: 24
+        end: 31
+      - source: channel
+        style: secondary
+        start: 12
+        end: 19
+      - source: content.channel
+        style: secondary
+        start: 4
+        end: 19
+      - source: |-
+          if (content.channel !== 'email') {
+            return null
+          }
+        style: secondary
+        start: 0
+        end: 50
+  "if (ready) {\n  show()\n} else if ('sms' === kind) {\n  hide()\n}\n":
+    labels:
+      - source: "'sms' === kind"
+        style: primary
+        start: 33
+        end: 47
+      - source: ===
+        style: secondary
+        start: 39
+        end: 42
+      - source: "'sms'"
+        style: secondary
+        start: 33
+        end: 38
+      - source: kind
+        style: secondary
+        start: 43
+        end: 47
+      - source: |-
+          if ('sms' === kind) {
+            hide()
+          }
+        style: secondary
+        start: 29
+        end: 61

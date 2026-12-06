@@ -97,4 +97,6 @@ type Shared struct {
 	Automations      *automations.Module
 	Rules            *rules.Module
 	Broadcasts       *broadcasts.Module
+	// BroadcastViews answers a Broadcast with its figures: the summary both surfaces share (ADR 0210).
+	BroadcastViews *broadcasts.Views
 }

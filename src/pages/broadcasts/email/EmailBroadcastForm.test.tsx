@@ -3,8 +3,8 @@ import { expect, test } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
 import {
-  handleSiteBroadcastsGet,
-  handleSiteBroadcastsUpdate,
+  handleSiteEmailBroadcastsGet,
+  handleSiteEmailBroadcastsUpdate,
   handleSiteImagesList,
   handleSiteImagesUpload,
   handleSiteIntegrationsList,
@@ -14,25 +14,25 @@ import {
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
   handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { BroadcastChannel, SegmentCondition, SendCap } from '../../generated/site/types.gen.ts'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
-import { expectAccessible } from '../../test/expectAccessible.ts'
+} from '../../../generated/site/msw.gen.ts'
+import type { SegmentCondition, SendCap } from '../../../generated/site/types.gen.ts'
+import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
   page,
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
-} from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
-import { recording } from '../../test/recording.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
-import { worker } from '../../test/worker.ts'
-import { BroadcastEditPage } from './resource.tsx'
+} from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
+import { recording } from '../../../test/recording.ts'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
+import { worker } from '../../../test/worker.ts'
+import { EmailBroadcastEditPage } from './edit.tsx'
 
-const mount = routeMount(broadcastsEditRoute, { workspaceId: '101', broadcastId: testId(7) })
+const mount = routeMount(emailEditRoute, { workspaceId: '101', broadcastId: testId(7) })
 
 // The Segment of all contacts: one with no conditions.
 const EVERYONE = {
@@ -42,32 +42,16 @@ const EVERYONE = {
 }
 
 // A draft as the create modal leaves it, its audience (the Segment of all contacts) chosen since:
-// no content, as `/site` reads it.
-const BLANK: Record<BroadcastChannel, object> = {
-  email: { channel: 'email', subject: '', fromName: '', fromEmail: '', body: '', doc: null },
-  telegram: {
-    channel: 'telegram',
-    text: '',
-    imageUrl: '',
-    buttons: [],
-    linkPreview: true,
-    unsubscribeButton: '',
-  },
-  sms: { channel: 'sms', text: '', linkTracking: true },
-}
-
-function draft(channel: BroadcastChannel, content: object = BLANK[channel]) {
-  return {
-    id: testId(7),
-    name: 'Launch',
-    channel,
-    status: 'draft',
-    revision: 1,
-    segmentId: EVERYONE.id,
-    integrationId: null,
-    editorVersion: null,
-    content,
-  }
+// no content, as email's endpoint reads it (ADR 0210).
+const DRAFT = {
+  id: testId(7),
+  name: 'Launch',
+  status: 'draft',
+  revision: 1,
+  segmentId: EVERYONE.id,
+  integrationId: null,
+  editorVersion: null,
+  content: { channel: 'email', subject: '', fromName: '', fromEmail: '', body: '', doc: null },
 }
 
 const DOC = {
@@ -107,13 +91,14 @@ const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefaul
 // Where the edit page's Saves are recorded: the bodies `serve` was given.
 let saved: unknown[] = []
 
-// The draft's edit page, on its Channel's editor, with the content given or none.
-async function openEditor(channel: BroadcastChannel = 'email', content?: object) {
+// The draft's edit page, with the content given in place of none.
+async function openEditor(content: object = DRAFT.content) {
+  const draft = { ...DRAFT, content }
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(draft(channel, content))),
-    handleSiteBroadcastsUpdate(recording(saved, draft(channel, content))),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(draft)),
+    handleSiteEmailBroadcastsUpdate(recording(saved, draft)),
   )
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, mount)
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, mount)
   return screen
 }
 
@@ -195,7 +180,7 @@ const WITH_IMAGE = {
 test('a message with an image opens with its picture and text, and an edit keeps the picture', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
-  const screen = await openEditor('email', { ...BLANK.email, subject: 'Launch', doc: WITH_IMAGE })
+  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: WITH_IMAGE })
 
   await expect
     .element(screen.getByRole('img', { name: 'Our new product' }))
@@ -255,7 +240,7 @@ test('a pasted picture uploads, and Save refuses until it has its address', asyn
   // The upload answers when the test says so.
   const upload = Promise.withResolvers<Response>()
   worker.use(handleSiteImagesUpload(async () => upload.promise))
-  const screen = await openEditor('email', { ...BLANK.email, subject: 'Launch', doc: DOC })
+  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: DOC })
 
   await screen.getByText('Hello there').click()
   pastePicture(screen)
@@ -281,7 +266,7 @@ test('a failed upload shows its reason and leaves no picture', async () => {
       problem(422, { detail: 'the file is not a PNG, JPEG or GIF picture' }),
     ),
   )
-  const screen = await openEditor('email', { ...BLANK.email, subject: 'Launch', doc: DOC })
+  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: DOC })
 
   await screen.getByText('Hello there').click()
   pastePicture(screen)
@@ -313,11 +298,7 @@ const EARLIER = {
 // of the page, and its layer starts at the button, which a narrow window would push the dialog past.
 async function openInsertImage() {
   await browser.viewport(1280, 900)
-  const screen = await openEditor('email', {
-    ...BLANK.email,
-    subject: 'Launch',
-    doc: TWO_PARAGRAPHS,
-  })
+  const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: TWO_PARAGRAPHS })
   await screen.getByText('Opening line').click()
   await userEvent.keyboard('{End}')
   await screen.getByRole('button', { name: 'Insert image' }).click()
@@ -567,206 +548,4 @@ test('the Send cap warning does not stop the Broadcast from being saved', async 
   await expect
     .poll(() => bodies)
     .toMatchObject([{ name: 'Launch', segmentId: EVERYONE.id, content: { channel: 'email' } }])
-})
-
-const TELEGRAM_INTEGRATION = {
-  ...EMAIL_INTEGRATION,
-  id: testId(2),
-  name: 'News bot',
-  channel: 'telegram' as const,
-  provider: 'telegram' as const,
-  isDefault: false,
-  config: { kind: 'telegram' as const, token: '', botId: 7, username: 'news_bot' },
-}
-
-// The Telegram editor shows the text editor with its counter, and the Broadcast is saved with a
-// Telegram content.
-test('a Telegram broadcast is written as a text and saved under its Channel', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, TELEGRAM_INTEGRATION] }))
-  const screen = await openEditor('telegram')
-
-  await openRow(screen, 'From')
-  await screen.getByRole('combobox', { name: 'Send through' }).click()
-  await screen.getByRole('option', { name: 'News bot' }).click()
-  await screen.getByLabelText('Message').fill('Hello <b>{{ first_name }}</b>')
-  await expect.element(screen.getByText('29 / 4,096')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        segmentId: EVERYONE.id,
-        integrationId: testId(2),
-        content: {
-          channel: 'telegram',
-          text: 'Hello <b>{{ first_name }}</b>',
-          buttons: [],
-          linkPreview: true,
-        },
-      },
-    ])
-})
-
-test('a text past the Telegram limit is flagged while it is written', async () => {
-  serve([])
-  worker.use(handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }))
-  const screen = await openEditor('telegram')
-
-  await screen.getByLabelText('Message').fill('a'.repeat(4097))
-
-  await expect.element(screen.getByText('4,097 / 4,096')).toBeInTheDocument()
-  await expect.element(screen.getByText(/cannot go out until it is shorter/)).toBeInTheDocument()
-})
-
-// The Telegram Broadcast has the same Message content as a step: an image (its caption has the
-// smaller limit), link buttons, the link preview and an unsubscribe button.
-test('a Telegram broadcast carries an image, buttons, no preview and an unsubscribe button', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  worker.use(handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }))
-  const screen = await openEditor('telegram')
-
-  await screen.getByLabelText('Message').fill('Hello')
-  await screen.getByLabelText('Image URL').fill('https://example.com/a.png')
-  await expect.element(screen.getByText('5 / 1,024')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Add a button' }).click()
-  await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
-  await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/b')
-  await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
-  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        segmentId: EVERYONE.id,
-        content: {
-          channel: 'telegram',
-          text: 'Hello',
-          imageUrl: 'https://example.com/a.png',
-          buttons: [{ label: 'Open', url: 'https://example.com/b' }],
-          linkPreview: false,
-          unsubscribeButton: 'Unsubscribe',
-        },
-      },
-    ])
-})
-
-// Only the Contacts with a Binding on the bot are reached, so the Send cap is compared with the
-// recipients the preview counts for the Channel and Integration, not with every matching Contact.
-test('a Telegram broadcast is warned about by its recipients, not by every contact', async () => {
-  const previews: unknown[] = []
-  // The recipients counted for each Integration: none chosen yet, then the News bot.
-  const recipients = new Map([
-    ['', 100],
-    [TELEGRAM_INTEGRATION.id, 12_000],
-  ])
-  serve([], [], { perDay: 5000, sentLast24h: 0 })
-  worker.use(
-    handleSiteIntegrationsList({ body: [TELEGRAM_INTEGRATION] }),
-    handleSiteSegmentsPreview(async ({ request }) => {
-      const body = await request.json()
-      previews.push(body)
-      return HttpResponse.json({
-        count: 50_000,
-        recipients: recipients.get(body.integrationId ?? ''),
-      })
-    }),
-  )
-  const screen = await openEditor('telegram')
-
-  await openRow(screen, 'To')
-  await expect
-    .poll(() => previews)
-    .toEqual([{ condition: EVERYONE.condition, channel: 'telegram' }])
-  await expect.element(screen.getByText(/Send cap/)).not.toBeInTheDocument()
-  await openRow(screen, 'From')
-  await screen.getByRole('combobox', { name: 'Send through' }).click()
-  await screen.getByRole('option', { name: 'News bot' }).click()
-  await openRow(screen, 'To')
-
-  await expect
-    .element(screen.getByText(/12,000 contacts.*Send cap.*about 2 days/))
-    .toBeInTheDocument()
-  expect(previews).toEqual([
-    { condition: EVERYONE.condition, channel: 'telegram' },
-    { condition: EVERYONE.condition, channel: 'telegram', integrationId: testId(2) },
-  ])
-})
-
-const SMS_INTEGRATION = {
-  ...EMAIL_INTEGRATION,
-  id: testId(3),
-  name: 'Acme Twilio',
-  channel: 'sms' as const,
-  provider: 'twilio' as const,
-  isDefault: false,
-  config: {
-    kind: 'twilio' as const,
-    credential: 'authToken' as const,
-    accountSid: 'AC00000000000000000000000000000001',
-    apiKeySid: '',
-    secret: '',
-    from: '+15017250604',
-    fromKind: 'number' as const,
-    callbacksSet: true,
-  },
-}
-
-test('an SMS broadcast is written as a plain text and saved under its Channel', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, SMS_INTEGRATION] }))
-  const screen = await openEditor('sms')
-
-  await openRow(screen, 'From')
-  await screen.getByRole('combobox', { name: 'Send through' }).click()
-  await screen.getByRole('option', { name: 'Acme Twilio' }).click()
-  await screen.getByRole('textbox', { name: /^Message/ }).fill('Hi {{ first_name }}, 20% off')
-  // A brace is a GSM-7 extension character, counted twice.
-  await expect.element(screen.getByText('32 characters · GSM-7 · 1 segment')).toBeVisible()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        segmentId: EVERYONE.id,
-        integrationId: testId(3),
-        content: { channel: 'sms', text: 'Hi {{ first_name }}, 20% off', linkTracking: true },
-      },
-    ])
-})
-
-test('an SMS broadcast counts its links as short links and may keep them as written', async () => {
-  const bodies: unknown[] = []
-  serve([], bodies)
-  worker.use(handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION, SMS_INTEGRATION] }))
-  const screen = await openEditor('sms')
-  const text = `Sale https://shop.example/${'p'.repeat(100)}`
-
-  await openRow(screen, 'From')
-  await screen.getByRole('combobox', { name: 'Send through' }).click()
-  await screen.getByRole('option', { name: 'Acme Twilio' }).click()
-  await screen.getByRole('textbox', { name: /^Message/ }).fill(text)
-  await expect
-    .element(screen.getByText(`${5 + workspace.shortLinkLength} characters · GSM-7 · 1 segment`))
-    .toBeVisible()
-  await screen.getByRole('switch', { name: /^Track links/ }).click()
-  await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        segmentId: EVERYONE.id,
-        integrationId: testId(3),
-        content: { channel: 'sms', text, linkTracking: false },
-      },
-    ])
 })

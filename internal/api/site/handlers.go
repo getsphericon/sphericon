@@ -219,7 +219,6 @@ type Deps struct {
 	ContactsExport  *contactsexport.Module
 	TemplateViews   *emailtemplates.Views
 	AutomationViews *automations.Views
-	BroadcastViews  *broadcasts.Views
 	JoinDomains     *joindomains.Module
 	Tracker         *messagetoken.Tracker
 	AppURL          origin.Origin

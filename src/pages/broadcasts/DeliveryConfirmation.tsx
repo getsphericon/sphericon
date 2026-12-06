@@ -1,8 +1,8 @@
 import { Skeleton, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
@@ -13,29 +13,40 @@ import {
   siteSegmentsPreviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  SiteBroadcastResource,
+  BroadcastChannel,
+  SiteBroadcastFields,
   SiteBroadcastOutsideWindowInput,
+  SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
 
+// What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience and Integration.
+type ConfirmedBroadcast = Pick<SiteBroadcastState, 'id'> &
+  Pick<SiteBroadcastFields, 'segmentId' | 'integrationId'>
+
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
 // take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
 // window would hold when it goes out (ADR 0134): at scheduledAt, the local date and time Schedule
 // names on the Workspace's clock (ADR 0206), or now for Send now (null); its review, who wrote it
-// and where it links (ADR 0132); and the lint's warnings of the saved message (ADR 0188). The count
-// and the review are two reads, each under its own boundary, and neither holds the confirm button
-// back: the review and the warnings warn. Nothing is armed until the person confirms.
+// and where it links (ADR 0132); and what its Channel's page adds under them (`notes`: email's lint
+// warnings of the saved message, ADR 0188). The count and the review are two reads, each under its
+// own boundary, and neither holds the confirm button back: the review and the notes warn. Nothing
+// is armed until the person confirms.
 export function DeliveryConfirmation({
   broadcast,
+  channel,
+  notes,
   scheduledAt,
   consequence,
   confirmLabel,
   onConfirm,
   onCancel,
 }: {
-  broadcast: SiteBroadcastResource
+  broadcast: ConfirmedBroadcast
+  channel: BroadcastChannel
+  notes: ReactNode
   scheduledAt: string | null
   // What confirming does, when the title does not say it all (Send now starts at once).
   consequence?: string
@@ -55,6 +66,7 @@ export function DeliveryConfirmation({
           {broadcast.segmentId ? (
             <Recipients
               broadcast={broadcast}
+              channel={channel}
               segmentId={broadcast.segmentId}
               scheduledAt={scheduledAt}
             />
@@ -66,7 +78,7 @@ export function DeliveryConfirmation({
       onConfirm={onConfirm}
       onCancel={onCancel}
     >
-      <LintWarnings warnings={broadcast.warnings} />
+      {notes}
     </ReviewConfirmation>
   )
 }
@@ -87,10 +99,12 @@ function Review({ broadcastId }: { broadcastId: string }) {
 // the count at Schedule; who receives it is settled when it sends.
 function Recipients({
   broadcast,
+  channel,
   segmentId,
   scheduledAt,
 }: {
-  broadcast: SiteBroadcastResource
+  broadcast: ConfirmedBroadcast
+  channel: BroadcastChannel
   segmentId: string
   scheduledAt: string | null
 }) {
@@ -101,7 +115,7 @@ function Recipients({
   )
   const audience = {
     condition: segment.condition,
-    channel: broadcast.channel,
+    channel,
     ...(broadcast.integrationId ? { integrationId: broadcast.integrationId } : {}),
   }
   const { data } = useSuspenseQuery(
@@ -111,7 +125,7 @@ function Recipients({
   return (
     <>
       <Text>{t(($) => $.broadcasts.scheduleConfirm.recipients, { count: recipients })}</Text>
-      {hasSendingWindow(broadcast.channel) && (
+      {hasSendingWindow(channel) && (
         <QueryBoundary
           fallback={<Skeleton height={24} />}
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.outsideWindowError)}
