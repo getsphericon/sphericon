@@ -13,30 +13,32 @@ import (
 // (as the raw byte or as the escape \u0000). PostgreSQL stores no NUL in text and cannot parse
 // the escape into jsonb, so such a value would otherwise reach a query and fail it as a 500, or
 // sit in a stored document until a later cast over it (an erasure's jsonb lookup) fails.
-// The body of a picture upload is not read: it is a binary file, which holds NUL bytes as data
-// and never reaches a text column (isImageUpload). Run it after bodyLimit: the body it reads is
-// already capped.
-func noNUL(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
-			problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
-			return
-		}
-		// ContentLength 0 is a request without a body (a GET): there is nothing to read.
-		if !isImageUpload(r) && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
-			body, err := io.ReadAll(r.Body)
-			if err != nil {
-				problem.ErrorHandler(r.Context(), w, r, err)
-				return
-			}
-			if containsNUL(body) {
+// The body of a binary upload (a picture, Uploads) is not read: it holds NUL bytes as data and
+// never reaches a text column. Run it after bodyLimit: the body it reads is already capped.
+func noNUL(files Uploads) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
 				problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
 				return
 			}
-			r.Body = io.NopCloser(bytes.NewReader(body))
-		}
-		next.ServeHTTP(w, r)
-	})
+			upload, isUpload := files.of(r)
+			// ContentLength 0 is a request without a body (a GET): there is nothing to read.
+			if !(isUpload && upload.binary) && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
+				body, err := io.ReadAll(r.Body)
+				if err != nil {
+					problem.ErrorHandler(r.Context(), w, r, err)
+					return
+				}
+				if containsNUL(body) {
+					problem.WriteDetail(r.Context(), w, http.StatusBadRequest, "NUL characters are not allowed")
+					return
+				}
+				r.Body = io.NopCloser(bytes.NewReader(body))
+			}
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // containsNUL reports whether a JSON document holds a NUL byte or the escape \u0000. A backslash

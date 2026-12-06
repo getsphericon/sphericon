@@ -192,7 +192,8 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 		// whole protection.
 		outer = append(outer, SchemaGuard(schema))
 	}
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, Timeouts(cfg.BodyLimits, site.Clock), bodyLimit(cfg.BodyLimits), noNUL, collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
+	files := NewUploads(siteSrv, cfg.BodyLimits)
+	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
@@ -298,7 +299,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		}
 		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
 	}
-	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits), noNUL).Handler(mux), nil
+	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), noNUL(Uploads{})).Handler(mux), nil
 }
 
 // --- cross-cutting net/http middleware ---
@@ -378,22 +379,21 @@ func recoverer(next http.Handler) http.Handler {
 func isCollectPath(path string) bool { return strings.HasPrefix(path, paths.Collect+"/") }
 
 // bodyLimit caps every request body before a handler or the ogen decoder reads it:
-// collect gets its own (smaller) caps (a batch of events, or a single event), the upload of a CSV
-// import and of a picture their own, everything else the default. An oversized body surfaces as
-// *http.MaxBytesError, which problem.ErrorHandler renders as 413 with the cap.
-func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
+// collect gets its own (smaller) caps (a batch of events, or a single event), the uploads their own
+// (uploads), everything else the default. An oversized body surfaces as *http.MaxBytesError, which
+// problem.ErrorHandler renders as 413 with the cap.
+func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			limit := limits.Default
+			upload, isUpload := files.of(r)
 			switch {
+			case isUpload:
+				limit = upload.limit
 			case r.URL.Path == paths.Collect+"/events":
 				limit = limits.Collect // a batch
 			case isCollectPath(r.URL.Path):
 				limit = limits.CollectEvent // one event
-			case isContactImportUpload(r):
-				limit = limits.CSVImport // a CSV file of Contacts (ADR 0138)
-			case isImageUpload(r):
-				limit = limits.Image // a picture for the image library (ADR 0078)
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 			next.ServeHTTP(w, r)
@@ -401,18 +401,65 @@ func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
 	}
 }
 
-// isContactImportUpload is the upload of a CSV import's file (POST
-// /site/workspaces/{workspaceId}/contact-imports), which has its own cap.
-func isContactImportUpload(r *http.Request) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, paths.Site+"/workspaces/")
-	return ok && r.Method == http.MethodPost && strings.Count(rest, "/") == 1 && strings.HasSuffix(rest, "/contact-imports")
+// siteRoutes finds the /site operation a request is for: the site ogen server's router, built from
+// the contract.
+type siteRoutes interface {
+	FindPath(method string, u *url.URL) (siteapi.Route, bool)
 }
 
-// isImageUpload is the upload of a picture to a Workspace's image library (POST
-// /site/workspaces/{workspaceId}/images), which has its own cap: the file is the body.
-func isImageUpload(r *http.Request) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, paths.Site+"/workspaces/")
-	return ok && r.Method == http.MethodPost && strings.Count(rest, "/") == 1 && strings.HasSuffix(rest, "/images")
+// fileBody is what an operation whose body is a file does differently from the rest: the cap of its
+// body, read from the limits, and whether the file is binary, which noNUL leaves unread (it holds
+// NUL bytes as data and never reaches a text column).
+type fileBody struct {
+	limit  func(config.BodyLimits) int64
+	binary bool
+}
+
+// fileBodies are the /site operations whose body is a file, by the contract's operation name: the
+// upload of a CSV import's file (ADR 0138) and of a picture to a Workspace's image library (ADR
+// 0078). Each has its own cap and a timeout that fits it (Timeouts).
+var fileBodies = map[siteapi.OperationName]fileBody{
+	siteapi.SiteContactImportsUploadOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
+	siteapi.SiteImagesUploadOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }, binary: true},
+}
+
+// Uploads tells which operation of fileBodies a request is, through the site router, and what its
+// cap and timeout are under the Instance's limits. The zero value knows none: a listener that
+// serves no /site (the internal one) has no upload.
+type Uploads struct {
+	routes siteRoutes
+	limits config.BodyLimits
+}
+
+// NewUploads is the uploads of the operations routes finds, under limits.
+func NewUploads(routes siteRoutes, limits config.BodyLimits) Uploads {
+	return Uploads{routes: routes, limits: limits}
+}
+
+// upload is a request whose body is a file: its operation, its cap, its timeout and whether it is
+// binary.
+type upload struct {
+	operation siteapi.OperationName
+	limit     int64
+	timeout   time.Duration
+	binary    bool
+}
+
+// of is the upload r is, if it is one.
+func (u Uploads) of(r *http.Request) (upload, bool) {
+	if u.routes == nil {
+		return upload{}, false
+	}
+	route, ok := u.routes.FindPath(r.Method, r.URL)
+	if !ok {
+		return upload{}, false
+	}
+	body, ok := fileBodies[route.Name()]
+	if !ok {
+		return upload{}, false
+	}
+	limit := body.limit(u.limits)
+	return upload{operation: route.Name(), limit: limit, timeout: uploadTimeout(limit), binary: body.binary}, true
 }
 
 func requestID(next http.Handler) http.Handler {
@@ -523,33 +570,34 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 // requestTimeout is how long a request may run before it is answered 504.
 const requestTimeout = 30 * time.Second * raceSlowdown
 
-// slowestUpload is the slowest upstream the upload of a CSV import's file or of a picture is given
-// time for: a megabit a second, in bytes.
+// slowestUpload is the slowest upstream an upload is given time for: a megabit a second, in bytes.
 const slowestUpload = 125_000
 
-// Timeouts answers 504 to a request that runs longer than it may (chi's Timeout): the upload of a
-// CSV import's file (ADR 0138) or of a picture (ADR 0078) the time its own cap takes at
-// slowestUpload beside the request timeout, every other request the request timeout. The server's
+// uploadTimeout is the time an upload of at most limit bytes may run: the time its cap takes at
+// slowestUpload beside the request timeout.
+func uploadTimeout(limit int64) time.Duration {
+	return requestTimeout + time.Duration(limit/slowestUpload)*time.Second
+}
+
+// Timeouts answers 504 to a request that runs longer than it may (chi's Timeout): an upload
+// (Uploads) the time its own cap takes, every other request the request timeout. The server's
 // ReadTimeout bounds the reading of the body too, so an upload also moves its read deadline, from
 // now, the Instance clock; a writer that cannot (a test's recorder) leaves it.
-func Timeouts(limits config.BodyLimits, now func() time.Time) func(http.Handler) http.Handler {
-	csvUpload := requestTimeout + time.Duration(limits.CSVImport/slowestUpload)*time.Second
-	imageUpload := requestTimeout + time.Duration(limits.Image/slowestUpload)*time.Second
+func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		standard := middleware.Timeout(requestTimeout)(next)
-		csvLong := middleware.Timeout(csvUpload)(next)
-		imageLong := middleware.Timeout(imageUpload)(next)
+		long := map[siteapi.OperationName]http.Handler{}
+		for operation, body := range fileBodies {
+			long[operation] = middleware.Timeout(uploadTimeout(body.limit(files.limits)))(next)
+		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			switch {
-			case isContactImportUpload(r):
-				extendRead(w, r, now().Add(csvUpload))
-				csvLong.ServeHTTP(w, r)
-			case isImageUpload(r):
-				extendRead(w, r, now().Add(imageUpload))
-				imageLong.ServeHTTP(w, r)
-			default:
+			upload, ok := files.of(r)
+			if !ok {
 				standard.ServeHTTP(w, r)
+				return
 			}
+			extendRead(w, r, now().Add(upload.timeout))
+			long[upload.operation].ServeHTTP(w, r)
 		})
 	}
 }
