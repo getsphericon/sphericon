@@ -3428,9 +3428,10 @@
     "channelSms": "SMS",
     "channelTelegram": "Telegram",
     "create": "Suppress",
+    "createDescription": "Nothing is sent to the destination on its channel, from any of the workspace's senders",
     "createError": "Failed to suppress address",
     "destinationColumn": "Destination",
-    "emailHint": "Sends to this address will be skipped",
+    "emailHint": "Letter case does not matter",
     "emailLabel": "Email address",
     "empty": "No suppressed addresses",
     "erasedNumber": "Erased number",
@@ -3449,9 +3450,9 @@
       "unsubscribed": "Unsubscribed"
     },
     "showLifted": "Show lifted",
-    "smsHint": "A phone number with its country code. Texts to it through any of the workspace's senders will be skipped.",
+    "smsHint": "With its country code, such as +1",
     "smsLabel": "Phone number",
-    "telegramHint": "The person's Telegram user id. Telegram sends to it through any of the workspace's bots will be skipped.",
+    "telegramHint": "The person's numeric user id, not the @username",
     "telegramLabel": "Telegram user id",
     "title": "Suppression list"
   },

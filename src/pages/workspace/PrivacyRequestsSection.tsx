@@ -84,6 +84,7 @@ function EraseAction({
           title: t(($) => $.settings.privacy.eraseConfirmTitle, { email }),
           description: t(($) => $.settings.privacy.eraseConfirmDescription),
           confirmLabel: t(($) => $.contacts.erase),
+          destructive: true,
           onConfirm: () => erase.mutate({ path: { workspaceId }, query: { email } }),
         })
       }

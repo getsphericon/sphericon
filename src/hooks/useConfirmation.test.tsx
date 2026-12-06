@@ -77,3 +77,41 @@ test('typed confirmation keeps the button disabled until the exact name is typed
   const calls = onConfirm.mock.calls
   expect(calls).toEqual([[]])
 })
+
+// Mantine names a Button's color in its inline style (--button-bg).
+const RED = /--button-bg: var\(--mantine-color-red-filled\)/
+
+test('confirms in red a destructive action', async () => {
+  const screen = await renderWithProviders(
+    <Harness
+      options={{
+        description: 'The tag is removed.',
+        destructive: true,
+        onConfirm: vi.fn<() => void>(),
+      }}
+    />,
+  )
+
+  await screen.getByRole('button', { name: OPEN }).click()
+
+  const deletion = screen.getByRole('button', { name: 'Delete' })
+  await expect.element(deletion).toHaveAttribute('style', expect.stringMatching(RED))
+})
+
+test('confirms any other action in the default color', async () => {
+  const screen = await renderWithProviders(
+    <Harness
+      options={{
+        description: 'The person gets an email asking them to confirm.',
+        confirmLabel: 'Send',
+        onConfirm: vi.fn<() => void>(),
+      }}
+    />,
+  )
+
+  await screen.getByRole('button', { name: OPEN }).click()
+
+  const send = screen.getByRole('button', { name: 'Send' })
+  await expect.element(send).toBeInTheDocument()
+  expect(send.element().getAttribute('style') ?? '').not.toMatch(RED)
+})

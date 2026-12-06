@@ -173,6 +173,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
       title: t(($) => $.joinDomains.removeConfirmTitle),
       description: t(($) => $.joinDomains.removeConfirmDescription),
       confirmLabel: t(($) => $.joinDomains.remove),
+      destructive: true,
       onConfirm: () => removeMutation.mutate({ path: { workspaceId, id } }),
     })
   }

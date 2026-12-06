@@ -118,6 +118,7 @@ export function DraftActions({
       title: t(($) => $.draft.revertUnsavedTitle),
       description: unsaved,
       confirmLabel: t(($) => $.draft.revert),
+      destructive: true,
       cancelLabel: t(($) => $.leave.stay),
       onConfirm: onRevert,
     })

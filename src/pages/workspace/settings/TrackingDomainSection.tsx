@@ -226,6 +226,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       title: t(($) => $.settings.trackingDomain.removeTitle),
       description: outcome + promotes,
       confirmLabel: t(($) => $.settings.trackingDomain.remove),
+      destructive: true,
       onConfirm: () => remove(domain.id),
     })
   }
@@ -234,6 +235,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       title: t(($) => $.settings.trackingDomain.forgetTitle),
       description: t(($) => $.settings.trackingDomain.forgetDescription, { host: domain.host }),
       confirmLabel: t(($) => $.settings.trackingDomain.forget),
+      destructive: true,
       onConfirm: () => remove(domain.id),
     })
   }

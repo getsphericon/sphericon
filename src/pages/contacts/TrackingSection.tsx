@@ -134,6 +134,7 @@ function TrackingRow({
         destination: consent.destination,
       }),
       confirmLabel: t(($) => $.contacts.trackingRefuse),
+      destructive: true,
       // Irreversible for a member and cascading (what was recorded is deleted): the typed tier.
       typedName: consent.destination,
       onConfirm: () => refuse.mutate({ path, body: body('denied') }),

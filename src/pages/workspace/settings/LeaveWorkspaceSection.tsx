@@ -28,6 +28,7 @@ export function LeaveWorkspaceSection({ workspace }: { workspace: SiteWorkspaceR
       title: t(($) => $.settings.danger.leaveConfirmTitle),
       description: t(($) => $.settings.danger.leaveConfirmDescription),
       confirmLabel: t(($) => $.settings.danger.leaveConfirm),
+      destructive: true,
       onConfirm: () => leaveMutation.mutate({ path: { workspaceId: workspace.id } }),
     })
 

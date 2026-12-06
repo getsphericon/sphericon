@@ -186,6 +186,7 @@ function ControlGroupSettings({
                   title: t(($) => $.settings.controlGroup.turnOffConfirmTitle),
                   description: t(($) => $.settings.controlGroup.turnOffDescription),
                   confirmLabel: t(($) => $.settings.controlGroup.turnOff),
+                  destructive: true,
                   onConfirm: () => change({ enabled: false }),
                 })
               }
