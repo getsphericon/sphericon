@@ -2756,6 +2756,16 @@ export const zSiteCreateBroadcastFields = z.object({
 });
 
 /**
+ * Request body for creating an email broadcast: an omitted field takes its default
+ */
+export const zSiteCreateEmailBroadcastInput = z.strictObject({
+  name: zName,
+  segmentId: zEntityId.exactOptional(),
+  integrationId: zEntityId.nullable().exactOptional(),
+  content: zEmailBroadcastContentInput.exactOptional()
+});
+
+/**
  * Mint a Personal token of the caller's own
  */
 export const zSiteCreatePersonalTokenInput = z.strictObject({
@@ -3986,6 +3996,21 @@ export const zSiteTestSendBroadcastResult = z.object({
 });
 
 /**
+ * Request body for the Test send of an email broadcast
+ */
+export const zSiteTestSendEmailBroadcastInput = z.strictObject({
+  email: zEmailAddress
+});
+
+/**
+ * What the Test send of an email broadcast did
+ */
+export const zSiteTestSendEmailBroadcastResult = z.object({
+  from: zEmailAddress,
+  captured: z.boolean()
+});
+
+/**
  * Request body for the Test send of an SMS broadcast
  */
 export const zSiteTestSendSmsBroadcastInput = z.strictObject({
@@ -4064,6 +4089,30 @@ export const zSiteUpdateCustomFieldInput = z.strictObject({
   revision: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   updatedAt: z.unknown().exactOptional()
+});
+
+/**
+ * Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export const zSiteUpdateEmailBroadcastInput = z.strictObject({
+  name: zName,
+  content: zSiteEmailBroadcastContentInput,
+  segmentId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable(),
+  id: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  holdReason: z.unknown().exactOptional(),
+  scheduledAt: z.unknown().exactOptional(),
+  sentAt: z.unknown().exactOptional(),
+  failedAt: z.unknown().exactOptional(),
+  stats: z.unknown().exactOptional(),
+  progress: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional(),
+  editorVersion: z.unknown().exactOptional(),
+  warnings: z.unknown().exactOptional()
 });
 
 /**
@@ -6230,6 +6279,30 @@ export const zSiteDeletedWorkspaceResource = z.object({
   discardedAt: zTimestamp,
   eraseAt: zTimestamp,
   onlyOwner: z.boolean()
+});
+
+/**
+ * An email broadcast as its editor and its report read it (ADR 0210)
+ */
+export const zSiteEmailBroadcastResource = z.object({
+  id: zEntityId,
+  status: zBroadcastStatus,
+  holdReason: zHoldReason.nullable(),
+  scheduledAt: zTimestamp.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  stats: zSiteBroadcastDetailStats,
+  progress: zSiteBroadcastProgress.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  name: zName,
+  content: zSiteEmailBroadcastContent,
+  segmentId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable(),
+  editorVersion: z.string().nullable(),
+  warnings: z.array(zLintFinding).exactOptional()
 });
 
 /**
@@ -9879,6 +9952,51 @@ export const zSiteBroadcastsCreatePath = z.object({
  * The request has succeeded and a new resource has been created as a result.
  */
 export const zSiteBroadcastsCreateResponse = zSiteBroadcastResource;
+
+export const zSiteEmailBroadcastsCreateBody = zSiteCreateEmailBroadcastInput;
+
+export const zSiteEmailBroadcastsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteEmailBroadcastsCreateResponse = zSiteEmailBroadcastResource;
+
+export const zSiteEmailBroadcastsGetPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEmailBroadcastsGetResponse = zSiteEmailBroadcastResource;
+
+export const zSiteEmailBroadcastsUpdateBody = zSiteUpdateEmailBroadcastInput;
+
+export const zSiteEmailBroadcastsUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEmailBroadcastsUpdateResponse = zSiteEmailBroadcastResource;
+
+export const zSiteEmailBroadcastsTestSendBody = zSiteTestSendEmailBroadcastInput;
+
+export const zSiteEmailBroadcastsTestSendPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteEmailBroadcastsTestSendResponse = zSiteTestSendEmailBroadcastResult;
 
 export const zSiteSmsBroadcastsCreateBody = zSiteCreateSmsBroadcastInput;
 

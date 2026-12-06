@@ -178,9 +178,9 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
 
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
-		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
+		&siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)

@@ -207,6 +207,11 @@ func DomainJoinGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/domain-join").Link(workspaceId)
 }
 
+// EmailBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/email/{id} (SiteEmailBroadcasts_get).
+func EmailBroadcastsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/email/{id}").Link(workspaceId, id)
+}
+
 // EngagementTrackingGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking (SiteEngagementTracking_get).
 func EngagementTrackingGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking").Link(workspaceId, contactId)

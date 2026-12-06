@@ -24483,6 +24483,71 @@ func (o OptEmailAddress) Ptr() *EmailAddress {
 	return &v
 }
 
+// NewOptEmailBroadcastContentInput returns new OptEmailBroadcastContentInput with value set to v.
+func NewOptEmailBroadcastContentInput(v EmailBroadcastContentInput) OptEmailBroadcastContentInput {
+	return OptEmailBroadcastContentInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEmailBroadcastContentInput is optional EmailBroadcastContentInput.
+type OptEmailBroadcastContentInput struct {
+	Value EmailBroadcastContentInput
+	Set   bool
+}
+
+// IsSet returns true if OptEmailBroadcastContentInput was set.
+func (o OptEmailBroadcastContentInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEmailBroadcastContentInput) Reset() {
+	var v EmailBroadcastContentInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEmailBroadcastContentInput) SetTo(v EmailBroadcastContentInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEmailBroadcastContentInput) Get() (v EmailBroadcastContentInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEmailBroadcastContentInput) Or(d EmailBroadcastContentInput) EmailBroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEmailBroadcastContentInputFromPtr returns new OptEmailBroadcastContentInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptEmailBroadcastContentInputFromPtr(v *EmailBroadcastContentInput) OptEmailBroadcastContentInput {
+	if v == nil {
+		return OptEmailBroadcastContentInput{}
+	}
+	return NewOptEmailBroadcastContentInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEmailBroadcastContentInput) Ptr() *EmailBroadcastContentInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptEnrollmentFailure returns new OptEnrollmentFailure with value set to v.
 func NewOptEnrollmentFailure(v EnrollmentFailure) OptEnrollmentFailure {
 	return OptEnrollmentFailure{
@@ -41346,6 +41411,62 @@ func (s *SiteCreateContactInput) SetTags(val []string) {
 	s.Tags = val
 }
 
+// Request body for creating an email broadcast: an omitted field takes its default.
+// Ref: #/components/schemas/SiteCreateEmailBroadcastInput
+type SiteCreateEmailBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 422.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
+	Content OptEmailBroadcastContentInput `json:"content"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateEmailBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteCreateEmailBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteCreateEmailBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteCreateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
+	return s.Content
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateEmailBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteCreateEmailBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteCreateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteCreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
+	s.Content = val
+}
+
 // Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test
 // inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is
 // refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before
@@ -42453,6 +42574,235 @@ func (s *SiteEmailBroadcastContentInputChannel) UnmarshalText(data []byte) error
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An email broadcast as its editor and its report read it (ADR 0210).
+// Ref: #/components/schemas/SiteEmailBroadcastResource
+type SiteEmailBroadcastResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Lifecycle status.
+	Status BroadcastStatus `json:"status"`
+	// Why sending is currently held, when it is.
+	HoldReason NilHoldReason `json:"holdReason"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteBroadcastDetailStats `json:"stats"`
+	// Progress and ETA while the broadcast is sending; null otherwise.
+	Progress NilSiteBroadcastProgress `json:"progress"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
+	// carry it, and it is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteEmailBroadcastContent `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
+	// Version of the editor that rendered the email document; null without one.
+	EditorVersion NilString `json:"editorVersion"`
+	// Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the
+	// response of a save, never block a save or Schedule.
+	Warnings []LintFinding `json:"warnings"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteEmailBroadcastResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteEmailBroadcastResource) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteEmailBroadcastResource) GetHoldReason() NilHoldReason {
+	return s.HoldReason
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteEmailBroadcastResource) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteEmailBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteEmailBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteEmailBroadcastResource) GetStats() SiteBroadcastDetailStats {
+	return s.Stats
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteEmailBroadcastResource) GetProgress() NilSiteBroadcastProgress {
+	return s.Progress
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteEmailBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteEmailBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteEmailBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteEmailBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetName returns the value of Name.
+func (s *SiteEmailBroadcastResource) GetName() Name {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *SiteEmailBroadcastResource) GetContent() SiteEmailBroadcastContent {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteEmailBroadcastResource) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteEmailBroadcastResource) GetIntegrationId() NilEntityId {
+	return s.IntegrationId
+}
+
+// GetEditorVersion returns the value of EditorVersion.
+func (s *SiteEmailBroadcastResource) GetEditorVersion() NilString {
+	return s.EditorVersion
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteEmailBroadcastResource) GetWarnings() []LintFinding {
+	return s.Warnings
+}
+
+// SetID sets the value of ID.
+func (s *SiteEmailBroadcastResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteEmailBroadcastResource) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteEmailBroadcastResource) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteEmailBroadcastResource) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteEmailBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteEmailBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteEmailBroadcastResource) SetStats(val SiteBroadcastDetailStats) {
+	s.Stats = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteEmailBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
+	s.Progress = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteEmailBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteEmailBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteEmailBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteEmailBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteEmailBroadcastResource) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteEmailBroadcastResource) SetContent(val SiteEmailBroadcastContent) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteEmailBroadcastResource) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteEmailBroadcastResource) SetIntegrationId(val NilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetEditorVersion sets the value of EditorVersion.
+func (s *SiteEmailBroadcastResource) SetEditorVersion(val NilString) {
+	s.EditorVersion = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteEmailBroadcastResource) SetWarnings(val []LintFinding) {
+	s.Warnings = val
 }
 
 // Request a change of the login email. The new address must be confirmed via a link sent to it before
@@ -52962,6 +53312,54 @@ func (s *SiteTestSendBroadcastResult) SetCaptured(val bool) {
 	s.Captured = val
 }
 
+// Request body for the Test send of an email broadcast.
+// Ref: #/components/schemas/SiteTestSendEmailBroadcastInput
+type SiteTestSendEmailBroadcastInput struct {
+	// Address to send the rendered preview to.
+	Email EmailAddress `json:"email"`
+}
+
+// GetEmail returns the value of Email.
+func (s *SiteTestSendEmailBroadcastInput) GetEmail() EmailAddress {
+	return s.Email
+}
+
+// SetEmail sets the value of Email.
+func (s *SiteTestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
+	s.Email = val
+}
+
+// What the Test send of an email broadcast did.
+// Ref: #/components/schemas/SiteTestSendEmailBroadcastResult
+type SiteTestSendEmailBroadcastResult struct {
+	// The From address of the preview. A Workspace with a verified Sending domain gets its own domain; one
+	// without gets the System sender, which is not the address Contacts will see.
+	From EmailAddress `json:"from"`
+	// True when the Integration the broadcast sends through keeps what it is sent (a Test inbox): the
+	// preview was captured there, not sent to the address named.
+	Captured bool `json:"captured"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteTestSendEmailBroadcastResult) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetCaptured returns the value of Captured.
+func (s *SiteTestSendEmailBroadcastResult) GetCaptured() bool {
+	return s.Captured
+}
+
+// SetFrom sets the value of From.
+func (s *SiteTestSendEmailBroadcastResult) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *SiteTestSendEmailBroadcastResult) SetCaptured(val bool) {
+	s.Captured = val
+}
+
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/SiteTestSendSmsBroadcastInput
 type SiteTestSendSmsBroadcastInput struct {
@@ -54664,6 +55062,233 @@ func (s *SiteUpdateCustomFieldInput) SetCreatedAt(val jx.Raw) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteUpdateCustomFieldInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
+}
+
+// Request body for updating a draft email broadcast: every field its editor writes, as the editor
+// holds them (ADR 0203).
+// Ref: #/components/schemas/SiteUpdateEmailBroadcastInput
+type SiteUpdateEmailBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteEmailBroadcastContentInput `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `holdReason` as read: taken and ignored.
+	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `scheduledAt` as read: taken and ignored.
+	ScheduledAt jx.Raw `json:"scheduledAt"`
+	// The resource's `sentAt` as read: taken and ignored.
+	SentAt jx.Raw `json:"sentAt"`
+	// The resource's `failedAt` as read: taken and ignored.
+	FailedAt jx.Raw `json:"failedAt"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
+	// The resource's `progress` as read: taken and ignored.
+	Progress jx.Raw `json:"progress"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+	// The resource's `editorVersion` as read: taken and ignored.
+	EditorVersion jx.Raw `json:"editorVersion"`
+	// The resource's `warnings` as read: taken and ignored.
+	Warnings jx.Raw `json:"warnings"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateEmailBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateEmailBroadcastInput) GetContent() SiteEmailBroadcastContentInput {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteUpdateEmailBroadcastInput) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteUpdateEmailBroadcastInput) GetIntegrationId() NilEntityId {
+	return s.IntegrationId
+}
+
+// GetID returns the value of ID.
+func (s *SiteUpdateEmailBroadcastInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteUpdateEmailBroadcastInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteUpdateEmailBroadcastInput) GetHoldReason() jx.Raw {
+	return s.HoldReason
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteUpdateEmailBroadcastInput) GetScheduledAt() jx.Raw {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteUpdateEmailBroadcastInput) GetSentAt() jx.Raw {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteUpdateEmailBroadcastInput) GetFailedAt() jx.Raw {
+	return s.FailedAt
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteUpdateEmailBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteUpdateEmailBroadcastInput) GetProgress() jx.Raw {
+	return s.Progress
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateEmailBroadcastInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateEmailBroadcastInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateEmailBroadcastInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateEmailBroadcastInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// GetEditorVersion returns the value of EditorVersion.
+func (s *SiteUpdateEmailBroadcastInput) GetEditorVersion() jx.Raw {
+	return s.EditorVersion
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *SiteUpdateEmailBroadcastInput) GetWarnings() jx.Raw {
+	return s.Warnings
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateEmailBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateEmailBroadcastInput) SetContent(val SiteEmailBroadcastContentInput) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteUpdateEmailBroadcastInput) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteUpdateEmailBroadcastInput) SetIntegrationId(val NilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateEmailBroadcastInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteUpdateEmailBroadcastInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteUpdateEmailBroadcastInput) SetHoldReason(val jx.Raw) {
+	s.HoldReason = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteUpdateEmailBroadcastInput) SetScheduledAt(val jx.Raw) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteUpdateEmailBroadcastInput) SetSentAt(val jx.Raw) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteUpdateEmailBroadcastInput) SetFailedAt(val jx.Raw) {
+	s.FailedAt = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateEmailBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteUpdateEmailBroadcastInput) SetProgress(val jx.Raw) {
+	s.Progress = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateEmailBroadcastInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateEmailBroadcastInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateEmailBroadcastInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateEmailBroadcastInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// SetEditorVersion sets the value of EditorVersion.
+func (s *SiteUpdateEmailBroadcastInput) SetEditorVersion(val jx.Raw) {
+	s.EditorVersion = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *SiteUpdateEmailBroadcastInput) SetWarnings(val jx.Raw) {
+	s.Warnings = val
 }
 
 // Request body for updating an integration from the console: the /api body without its `revision`,

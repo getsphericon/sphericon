@@ -459,6 +459,16 @@ type Converter interface {
 	// goverter:map SingleZone SingleZoneCount
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
 
+	// An email Broadcast as email's own endpoints answer it (ADR 0210). Its figures, its progress and
+	// the lint warnings of a draft are read beside the row, which the mapper cannot see: the handler
+	// attaches them.
+	// goverter:ignore Stats Progress Warnings
+	// goverter:map . Content
+	EmailBroadcastToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastResource
+	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
+	// inbox captured it.
+	EmailTestSendResultToResource(source outboundmessages.Result) siteapi.SiteTestSendEmailBroadcastResult
+
 	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210). Its figures and its progress are
 	// derived from its recipients, which the mapper cannot see: the handler attaches them.
 	// goverter:ignore Stats Progress

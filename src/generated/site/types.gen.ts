@@ -9378,6 +9378,28 @@ export type SiteCreateContactInput = {
 };
 
 /**
+ * Request body for creating an email broadcast: an omitted field takes its default
+ */
+export type SiteCreateEmailBroadcastInput = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422.
+   */
+  segmentId?: EntityId;
+  /**
+   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
+   */
+  integrationId?: EntityId | null;
+  /**
+   * What the broadcast says; omitted is an empty subject and body from the integration's default sender
+   */
+  content?: EmailBroadcastContentInput;
+};
+
+/**
  * Connect a provider from the console. The provider and channel are derived from `config.kind`. A Test inbox (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save; a refusal is a 422. A Twilio account (`twilio`) is checked with Twilio and its sender's callbacks set before the save; a refusal is a 422
  */
 export type SiteCreateIntegrationInput = {
@@ -9752,6 +9774,88 @@ export type SiteEmailBroadcastContentInput = {
    * The editor's JSON document the body is built from, an opaque object checked by the server against the schema `email_schema` returns; null when the body is written as HTML. A document that cannot be rendered is a 422 with the reason, and nothing is stored.
    */
   doc: EditorDocument | null;
+};
+
+/**
+ * An email broadcast as its editor and its report read it (ADR 0210)
+ */
+export type SiteEmailBroadcastResource = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Lifecycle status
+   */
+  status: BroadcastStatus;
+  /**
+   * Why sending is currently held, when it is
+   */
+  holdReason: HoldReason | null;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteBroadcastDetailStats;
+  /**
+   * Progress and ETA while the broadcast is sending; null otherwise
+   */
+  progress: SiteBroadcastProgress | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteEmailBroadcastContent;
+  /**
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * is kept, archived or not.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId: EntityId | null;
+  /**
+   * Version of the editor that rendered the email document; null without one
+   */
+  editorVersion: string | null;
+  /**
+   * Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule
+   */
+  warnings?: Array<LintFinding>;
 };
 
 /**
@@ -13099,6 +13203,32 @@ export type SiteTestSendBroadcastResult = {
 };
 
 /**
+ * Request body for the Test send of an email broadcast
+ */
+export type SiteTestSendEmailBroadcastInput = {
+  /**
+   * Address to send the rendered preview to
+   */
+  email: EmailAddress;
+};
+
+/**
+ * What the Test send of an email broadcast did
+ */
+export type SiteTestSendEmailBroadcastResult = {
+  /**
+   * The From address of the preview. A Workspace with a verified Sending domain gets its own
+   * domain; one without gets the System sender, which is not the address Contacts will see.
+   */
+  from: EmailAddress;
+  /**
+   * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
+   * the preview was captured there, not sent to the address named.
+   */
+  captured: boolean;
+};
+
+/**
  * Request body for the Test send of an SMS broadcast
  */
 export type SiteTestSendSmsBroadcastInput = {
@@ -13613,6 +13743,88 @@ export type SiteUpdateCustomFieldInput = {
    * The resource's `updatedAt` as read: taken and ignored
    */
   updatedAt?: unknown;
+};
+
+/**
+ * Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export type SiteUpdateEmailBroadcastInput = {
+  /**
+   * Internal broadcast name
+   */
+  name: Name;
+  /**
+   * What the broadcast says, in the shape of its Channel
+   */
+  content: SiteEmailBroadcastContentInput;
+  /**
+   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
+   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
+   * the segment's condition taken then, and this names the segment only as where its audience
+   * came from. A change to an archived segment is refused with 422; the stored one written again
+   * is kept, archived or not.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
+   */
+  integrationId: EntityId | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `status` as read: taken and ignored
+   */
+  status?: unknown;
+  /**
+   * The resource's `holdReason` as read: taken and ignored
+   */
+  holdReason?: unknown;
+  /**
+   * The resource's `scheduledAt` as read: taken and ignored
+   */
+  scheduledAt?: unknown;
+  /**
+   * The resource's `sentAt` as read: taken and ignored
+   */
+  sentAt?: unknown;
+  /**
+   * The resource's `failedAt` as read: taken and ignored
+   */
+  failedAt?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
+  /**
+   * The resource's `progress` as read: taken and ignored
+   */
+  progress?: unknown;
+  /**
+   * The resource's `archivedAt` as read: taken and ignored
+   */
+  archivedAt?: unknown;
+  /**
+   * The resource's `revision` as read: taken and ignored
+   */
+  revision?: unknown;
+  /**
+   * The resource's `createdAt` as read: taken and ignored
+   */
+  createdAt?: unknown;
+  /**
+   * The resource's `updatedAt` as read: taken and ignored
+   */
+  updatedAt?: unknown;
+  /**
+   * The resource's `editorVersion` as read: taken and ignored
+   */
+  editorVersion?: unknown;
+  /**
+   * The resource's `warnings` as read: taken and ignored
+   */
+  warnings?: unknown;
 };
 
 /**
@@ -20682,6 +20894,137 @@ export type SiteBroadcastsCreateResponses = {
 };
 
 export type SiteBroadcastsCreateResponse = SiteBroadcastsCreateResponses[keyof SiteBroadcastsCreateResponses];
+
+export type SiteEmailBroadcastsCreateData = {
+  body: SiteCreateEmailBroadcastInput;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/email';
+};
+
+export type SiteEmailBroadcastsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsCreateError = SiteEmailBroadcastsCreateErrors[keyof SiteEmailBroadcastsCreateErrors];
+
+export type SiteEmailBroadcastsCreateResponses = {
+  /**
+   * The request has succeeded and a new resource has been created as a result.
+   */
+  201: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsCreateResponse = SiteEmailBroadcastsCreateResponses[keyof SiteEmailBroadcastsCreateResponses];
+
+export type SiteEmailBroadcastsGetData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/email/{id}';
+};
+
+export type SiteEmailBroadcastsGetErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsGetError = SiteEmailBroadcastsGetErrors[keyof SiteEmailBroadcastsGetErrors];
+
+export type SiteEmailBroadcastsGetResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsGetResponse = SiteEmailBroadcastsGetResponses[keyof SiteEmailBroadcastsGetResponses];
+
+export type SiteEmailBroadcastsUpdateData = {
+  body: SiteUpdateEmailBroadcastInput;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/email/{id}';
+};
+
+export type SiteEmailBroadcastsUpdateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsUpdateError = SiteEmailBroadcastsUpdateErrors[keyof SiteEmailBroadcastsUpdateErrors];
+
+export type SiteEmailBroadcastsUpdateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteEmailBroadcastResource;
+};
+
+export type SiteEmailBroadcastsUpdateResponse = SiteEmailBroadcastsUpdateResponses[keyof SiteEmailBroadcastsUpdateResponses];
+
+export type SiteEmailBroadcastsTestSendData = {
+  body: SiteTestSendEmailBroadcastInput;
+  path: {
+    workspaceId: EntityId;
+    id: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/broadcasts/email/{id}/test-send';
+};
+
+export type SiteEmailBroadcastsTestSendErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteEmailBroadcastsTestSendError = SiteEmailBroadcastsTestSendErrors[keyof SiteEmailBroadcastsTestSendErrors];
+
+export type SiteEmailBroadcastsTestSendResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteTestSendEmailBroadcastResult;
+};
+
+export type SiteEmailBroadcastsTestSendResponse = SiteEmailBroadcastsTestSendResponses[keyof SiteEmailBroadcastsTestSendResponses];
 
 export type SiteBroadcastsOutsideWindowData = {
   body: SiteBroadcastOutsideWindowInput;

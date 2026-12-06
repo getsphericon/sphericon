@@ -652,6 +652,28 @@ func (c *InputsImpl) EmailBroadcastContentIn(source site.EmailBroadcastContentIn
 	broadcastsEmailContentInput.Doc = documentIn(source.Doc)
 	return broadcastsEmailContentInput
 }
+func (c *InputsImpl) EmailBroadcastCreate(source *site.SiteCreateEmailBroadcastInput) broadcasts.CreateInput {
+	var broadcastsCreateInput broadcasts.CreateInput
+	if source != nil {
+		pString := nameIn((*source).Name)
+		broadcastsCreateInput.Name = &pString
+		broadcastsCreateInput.Content = emailCreateContent(c, (*source).Content)
+		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
+		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
+	}
+	return broadcastsCreateInput
+}
+func (c *InputsImpl) EmailBroadcastUpdate(source *site.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput {
+	var broadcastsUpdateInput broadcasts.UpdateInput
+	if source != nil {
+		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
+		broadcastsUpdateInput.Name = nameSet((*source).Name)
+		broadcastsUpdateInput.Content = emailContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
+		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
+	}
+	return broadcastsUpdateInput
+}
 func (c *InputsImpl) EmailChange(source *site.SiteEmailChangeInput) users.EmailChangeInput {
 	var usersEmailChangeInput users.EmailChangeInput
 	if source != nil {
@@ -668,6 +690,14 @@ func (c *InputsImpl) EmailStepIn(source site.EmailStepInput) automationstep.Emai
 	automationstepEmail.Doc = nilDocumentIn(source.Doc)
 	// automationstepEmail.EditorVersion: ignore
 	return automationstepEmail
+}
+func (c *InputsImpl) EmailTestAddress(source *site.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress {
+	var outboundmessagesEmailTestAddress outboundmessages.EmailTestAddress
+	if source != nil {
+		outboundmessagesEmailTestAddress.Email = string((*source).Email)
+		// outboundmessagesEmailTestAddress.OnlyTo: ignore
+	}
+	return outboundmessagesEmailTestAddress
 }
 func (c *InputsImpl) EngagementTrackingByMember(source *site.SiteRecordEngagementTrackingInput) engagementtracking.MemberInput {
 	var engagementtrackingMemberInput engagementtracking.MemberInput

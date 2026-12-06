@@ -977,6 +977,48 @@ func (UnimplementedHandler) SiteDomainJoinSet(ctx context.Context, req *SiteSetD
 	return r, ht.ErrNotImplemented
 }
 
+// SiteEmailBroadcastsCreate implements SiteEmailBroadcasts_create operation.
+//
+// Create a draft email broadcast, which sends on email from then on.
+//
+// POST /workspaces/{workspaceId}/broadcasts/email
+func (UnimplementedHandler) SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (r *SiteEmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsGet implements SiteEmailBroadcasts_get operation.
+//
+// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
+// a draft.
+//
+// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (r *SiteEmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
+//
+// Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
+// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+// While the Workspace has no verified Sending domain the preview goes from the System sender and only
+// to the asking User's own address (ADR 0041): another address is refused with 422, the System
+// sender's caps answer 429.
+//
+// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *SiteTestSendEmailBroadcastResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
+//
+// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+func (UnimplementedHandler) SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (r *SiteEmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteEngagementTrackingCreate implements SiteEngagementTracking_create operation.
 //
 // Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the

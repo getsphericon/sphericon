@@ -1836,6 +1836,30 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 	}
 	return siteapiSiteEmailBroadcastContent
 }
+func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.SiteEmailBroadcastResource {
+	var siteapiSiteEmailBroadcastResource site.SiteEmailBroadcastResource
+	if source != nil {
+		siteapiSiteEmailBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		// siteapiSiteEmailBroadcastResource.Stats: ignore
+		// siteapiSiteEmailBroadcastResource.Progress: ignore
+		siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteEmailBroadcastResource.Revision = revision((*source).Revision)
+		siteapiSiteEmailBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteEmailBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		siteapiSiteEmailBroadcastResource.Name = site.Name((*source).Name)
+		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
+		siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteEmailBroadcastResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
+		// siteapiSiteEmailBroadcastResource.Warnings: ignore
+	}
+	return siteapiSiteEmailBroadcastResource
+}
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.EmailStep {
 	var siteapiEmailStep site.EmailStep
 	siteapiEmailStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -1871,6 +1895,12 @@ func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) [
 		siteapiSiteEmailTemplateResourceList[i] = c.EmailTemplateToResource(source[i])
 	}
 	return siteapiSiteEmailTemplateResourceList
+}
+func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) site.SiteTestSendEmailBroadcastResult {
+	var siteapiSiteTestSendEmailBroadcastResult site.SiteTestSendEmailBroadcastResult
+	siteapiSiteTestSendEmailBroadcastResult.From = site.EmailAddress(source.From)
+	siteapiSiteTestSendEmailBroadcastResult.Captured = source.Captured
+	return siteapiSiteTestSendEmailBroadcastResult
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) site.EndStep {
 	var siteapiEndStep site.EndStep
@@ -4721,6 +4751,24 @@ func (c *ConverterImpl) automationstepIDToSiteapiStepId(source automationstep.ID
 		siteapiStepId[i] = source[i]
 	}
 	return siteapiStepId
+}
+func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source ent.Broadcast) site.SiteEmailBroadcastContent {
+	var siteapiSiteEmailBroadcastContent site.SiteEmailBroadcastContent
+	siteapiSiteEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
+	if source.Subject != nil {
+		siteapiSiteEmailBroadcastContent.Subject = *source.Subject
+	}
+	if source.FromName != nil {
+		siteapiSiteEmailBroadcastContent.FromName = *source.FromName
+	}
+	if source.FromEmail != nil {
+		siteapiSiteEmailBroadcastContent.FromEmail = *source.FromEmail
+	}
+	if source.Body != nil {
+		siteapiSiteEmailBroadcastContent.Body = *source.Body
+	}
+	siteapiSiteEmailBroadcastContent.Doc = editorDocument(source.Doc)
+	return siteapiSiteEmailBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.Broadcast) site.SiteSmsBroadcastContent {
 	var siteapiSiteSmsBroadcastContent site.SiteSmsBroadcastContent

@@ -225,6 +225,21 @@ type Inputs interface {
 	// goverter:ignore OnlyTo
 	TestAddress(source *siteapi.TestSendBroadcastInput) outboundmessages.TestAddress
 
+	// Where an email Broadcast's Test send goes. OnlyTo is a Connection's (ADR 0132), which /site has
+	// none of.
+	// goverter:ignore OnlyTo
+	EmailTestAddress(source *siteapi.SiteTestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
+	// A new email Broadcast (ADR 0210): its content is email's, an omitted one an empty subject and
+	// body from the Integration's From.
+	// goverter:map Content | emailCreateContent
+	EmailBroadcastCreate(source *siteapi.SiteCreateEmailBroadcastInput) broadcasts.CreateInput
+	// An email Broadcast's update writes it whole (ADR 0203), as BroadcastUpdate.
+	// goverter:map Name | nameSet
+	// goverter:map Content | emailContentPatch
+	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
+
 	// Where an SMS Broadcast's Test send goes. EmailOnly is a Connection's (ADR 0132), which /site
 	// has none of.
 	// goverter:ignore EmailOnly
@@ -1105,6 +1120,17 @@ func siteBroadcastContentPatch(c Inputs, in siteapi.SiteBroadcastContentInput) (
 	default:
 		return nil, errUnknownChannel
 	}
+}
+
+// emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
+// email's defaults.
+func emailCreateContent(c Inputs, o siteapi.OptEmailBroadcastContentInput) broadcasts.ContentInput {
+	return c.EmailBroadcastContentIn(o.Or(siteapi.EmailBroadcastContentInput{}))
+}
+
+// emailContentPatch is the content of an email Broadcast's update, written whole (ADR 0203).
+func emailContentPatch(c Inputs, in siteapi.SiteEmailBroadcastContentInput) broadcasts.ContentPatch {
+	return c.SiteEmailBroadcastContentPatch(in)
 }
 
 // smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's

@@ -124,6 +124,29 @@ func SiteTelegramIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteTelegramB
 	return &in.Content.OneOf.SiteTelegramBroadcastContentInput
 }
 
+// SiteEmailContent is the email content of a Broadcast create on the site API's email endpoint
+// (ADR 0210), its Channel set, so a test writes only the fields it is about.
+func SiteEmailContent(c siteapi.EmailBroadcastContentInput) siteapi.OptEmailBroadcastContentInput {
+	c.Channel = siteapi.EmailBroadcastContentInputChannelEmail
+	return siteapi.NewOptEmailBroadcastContentInput(c)
+}
+
+// SiteEmailEdit is the update body of an email Broadcast on the site API's email endpoint
+// (ADR 0210), as its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as
+// SiteEdit.
+func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateEmailBroadcastInput)) *siteapi.SiteUpdateEmailBroadcastInput {
+	tb.Helper()
+	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
+	if err != nil {
+		tb.Fatalf("read email broadcast %d: %v", id, err)
+	}
+	in := Resend[siteapi.SiteUpdateEmailBroadcastInput](tb, b)
+	if edit != nil {
+		edit(&in)
+	}
+	return &in
+}
+
 // SiteSMSEdit is the update body of an SMS Broadcast on the site API's SMS endpoint (ADR 0210), as
 // its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as SiteEdit.
 func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateSmsBroadcastInput)) *siteapi.SiteUpdateSmsBroadcastInput {

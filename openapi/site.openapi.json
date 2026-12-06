@@ -4737,6 +4737,218 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/broadcasts/email": {
+      "post": {
+        "operationId": "SiteEmailBroadcasts_create",
+        "description": "Create a draft email broadcast, which sends on email from then on",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEmailBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCreateEmailBroadcastInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcasts/email/{id}": {
+      "get": {
+        "operationId": "SiteEmailBroadcasts_get",
+        "description": "Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEmailBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteEmailBroadcasts_update",
+        "description": "Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteEmailBroadcastResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateEmailBroadcastInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/broadcasts/email/{id}/test-send": {
+      "post": {
+        "operationId": "SiteEmailBroadcasts_testSend",
+        "description": "Send a one-off rendered preview of an email broadcast to the address given, through the\nbroadcast's Integration, with sample merge data. It skips Send-eligibility and leaves no message\nand no figure. While the Workspace has no verified Sending domain the preview goes from the\nSystem sender and only to the asking User's own address (ADR 0041): another address is refused\nwith 422, the System sender's caps answer 429.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteTestSendEmailBroadcastResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteTestSendEmailBroadcastInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/broadcasts/outside-window": {
       "post": {
         "operationId": "SiteBroadcasts_outsideWindow",
@@ -26074,6 +26286,48 @@
         "description": "Site request body for creating a contact: the fields the console edits, each from its default\n(ADR 0203). /api creates a contact with its subject id and custom fields, and tags it through its\nown operations. A field left out takes its default.",
         "additionalProperties": false
       },
+      "SiteCreateEmailBroadcastInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Internal broadcast name"
+          },
+          "segmentId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422."
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailBroadcastContentInput"
+              }
+            ],
+            "description": "What the broadcast says; omitted is an empty subject and body from the integration's default sender"
+          }
+        },
+        "description": "Request body for creating an email broadcast: an omitted field takes its default",
+        "additionalProperties": false
+      },
       "SiteCreateIntegrationInput": {
         "type": "object",
         "required": ["config"],
@@ -26668,6 +26922,186 @@
         },
         "description": "Email's content of a broadcast as its editor holds it (ADR 0203): read with the broadcast and\nwritten whole by an update. A text with no value is an empty string.",
         "additionalProperties": false
+      },
+      "SiteEmailBroadcastResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "holdReason",
+          "scheduledAt",
+          "sentAt",
+          "failedAt",
+          "stats",
+          "progress",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "name",
+          "content",
+          "segmentId",
+          "integrationId",
+          "editorVersion"
+        ],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Unique identifier"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastStatus"
+              }
+            ],
+            "description": "Lifecycle status"
+          },
+          "holdReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HoldReason"
+              }
+            ],
+            "nullable": true,
+            "description": "Why sending is currently held, when it is"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast is scheduled to send"
+          },
+          "sentAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast finished sending"
+          },
+          "failedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast failed"
+          },
+          "stats": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastDetailStats"
+              }
+            ],
+            "description": "Delivery figures, those of the broadcast's Channel"
+          },
+          "progress": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteBroadcastProgress"
+              }
+            ],
+            "nullable": true,
+            "description": "Progress and ETA while the broadcast is sending; null otherwise"
+          },
+          "archivedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "nullable": true,
+            "description": "When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived."
+          },
+          "revision": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Revision"
+              }
+            ],
+            "description": "The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)"
+          },
+          "createdAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "Last update timestamp"
+          },
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Internal broadcast name"
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailBroadcastContent"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
+          },
+          "segmentId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "editorVersion": {
+            "type": "string",
+            "nullable": true,
+            "description": "Version of the editor that rendered the email document; null without one"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LintFinding"
+            },
+            "description": "Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule"
+          }
+        },
+        "description": "An email broadcast as its editor and its report read it (ADR 0210)"
       },
       "SiteEmailChangeInput": {
         "type": "object",
@@ -31278,6 +31712,41 @@
         },
         "description": "What a test send did: on email the address the preview went out from"
       },
+      "SiteTestSendEmailBroadcastInput": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              }
+            ],
+            "description": "Address to send the rendered preview to"
+          }
+        },
+        "description": "Request body for the Test send of an email broadcast",
+        "additionalProperties": false
+      },
+      "SiteTestSendEmailBroadcastResult": {
+        "type": "object",
+        "required": ["from", "captured"],
+        "properties": {
+          "from": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              }
+            ],
+            "description": "The From address of the preview. A Workspace with a verified Sending domain gets its own\ndomain; one without gets the System sender, which is not the address Contacts will see."
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):\nthe preview was captured there, not sent to the address named."
+          }
+        },
+        "description": "What the Test send of an email broadcast did"
+      },
       "SiteTestSendSmsBroadcastInput": {
         "type": "object",
         "required": ["phone"],
@@ -31927,6 +32396,92 @@
           }
         },
         "description": "Request body for updating a custom field from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
+        "additionalProperties": false
+      },
+      "SiteUpdateEmailBroadcastInput": {
+        "type": "object",
+        "required": ["name", "content", "segmentId", "integrationId"],
+        "properties": {
+          "name": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              }
+            ],
+            "description": "Internal broadcast name"
+          },
+          "content": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteEmailBroadcastContentInput"
+              }
+            ],
+            "description": "What the broadcast says, in the shape of its Channel"
+          },
+          "segmentId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of\nthe segment's condition taken then, and this names the segment only as where its audience\ncame from. A change to an archived segment is refused with 422; the stored one written again\nis kept, archived or not."
+          },
+          "integrationId": {
+            "type": "string",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "nullable": true,
+            "description": "Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept."
+          },
+          "id": {
+            "description": "The resource's `id` as read: taken and ignored"
+          },
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "holdReason": {
+            "description": "The resource's `holdReason` as read: taken and ignored"
+          },
+          "scheduledAt": {
+            "description": "The resource's `scheduledAt` as read: taken and ignored"
+          },
+          "sentAt": {
+            "description": "The resource's `sentAt` as read: taken and ignored"
+          },
+          "failedAt": {
+            "description": "The resource's `failedAt` as read: taken and ignored"
+          },
+          "stats": {
+            "description": "The resource's `stats` as read: taken and ignored"
+          },
+          "progress": {
+            "description": "The resource's `progress` as read: taken and ignored"
+          },
+          "archivedAt": {
+            "description": "The resource's `archivedAt` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          },
+          "createdAt": {
+            "description": "The resource's `createdAt` as read: taken and ignored"
+          },
+          "updatedAt": {
+            "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "editorVersion": {
+            "description": "The resource's `editorVersion` as read: taken and ignored"
+          },
+          "warnings": {
+            "description": "The resource's `warnings` as read: taken and ignored"
+          }
+        },
+        "description": "Request body for updating a draft email broadcast: every field its editor writes, as the editor holds them (ADR 0203)",
         "additionalProperties": false
       },
       "SiteUpdateIntegrationInput": {

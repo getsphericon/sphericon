@@ -565,6 +565,19 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, id int64, to outbo
 	return m.out.SendBroadcastTest(ctx, s, b, to)
 }
 
+// SendEmailTest sends the email Broadcast id of the Workspace to the one address an author names,
+// with sample merge data, to preview it (outboundmessages.Module.SendEmailBroadcastTest): no
+// recipient rows, no tracking, never the audience. It keeps the own-address rule and the System
+// sender's cap while no Sending domain is verified (ADR 0041) and a Connection's one address
+// (ADR 0132). ErrNotFound for an unknown id and for a Broadcast of another Channel (ADR 0210).
+func (m *Module) SendEmailTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.EmailTestAddress) (outboundmessages.Result, error) {
+	b, err := m.GetOn(ctx, s, OnChannel{Channel: channels.Email, ID: id})
+	if err != nil {
+		return outboundmessages.Result{}, err
+	}
+	return m.out.SendEmailBroadcastTest(ctx, s, b, to)
+}
+
 // SendSMSTest sends the SMS Broadcast id of the Workspace to the one phone number an author names,
 // with sample merge data, to preview it (outboundmessages.Module.SendSMSBroadcastTest): no recipient
 // rows, no tracking, never the audience. ErrNotFound for an unknown id and for a Broadcast of

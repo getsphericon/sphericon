@@ -692,7 +692,7 @@ func TestSendTestOutcomes(t *testing.T) {
 	})
 }
 
-func TestSendBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
+func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	ctx := t.Context()
 	from, fromName := "hello@codebasics.dev", "CodeBasics"
 	broadcast := func(subject, body string) *ent.Broadcast {
@@ -701,7 +701,7 @@ func TestSendBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 
 	t.Run("sent", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		_, err := newModule(env).SendBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("Launch {{ first_name }}", htmlBody), outboundmessages.TestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("Launch {{ first_name }}", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.NoError(t, err)
 
 		msgs := env.CustomerMail.Messages()
@@ -715,7 +715,7 @@ func TestSendBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	t.Run("held", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		env.SuspendWorkspace(ctx, fixtures.AcmeID, time.Now())
-		_, err := newModule(env).SendBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.TestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorIs(t, err, outboundmessages.ErrHeld)
 		assert.Equal(t, "the message was not sent: sending is suspended for this workspace", validation.Message(err))
 	})
@@ -723,14 +723,14 @@ func TestSendBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	t.Run("send error", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		env.CustomerMail.SetErr(errors.New("smtp unavailable"))
-		_, err := newModule(env).SendBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.TestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorContains(t, err, "smtp unavailable")
 		assert.NotErrorIs(t, err, outboundmessages.ErrHeld, "a failed send is a fault, not a refusal")
 	})
 
 	t.Run("content does not render", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		_, err := newModule(env).SendBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("{% if %}broken", htmlBody), outboundmessages.TestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("{% if %}broken", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorIs(t, err, emailrender.ErrInvalidContent)
 		assert.Empty(t, env.CustomerMail.Messages())
 	})

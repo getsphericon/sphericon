@@ -699,6 +699,36 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/domain-join
 	SiteDomainJoinSet(ctx context.Context, req *SiteSetDomainJoinInput, params SiteDomainJoinSetParams) (*SiteDomainJoinResource, error)
+	// SiteEmailBroadcastsCreate implements SiteEmailBroadcasts_create operation.
+	//
+	// Create a draft email broadcast, which sends on email from then on.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/email
+	SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (*SiteEmailBroadcastResource, error)
+	// SiteEmailBroadcastsGet implements SiteEmailBroadcasts_get operation.
+	//
+	// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
+	// a draft.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+	SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (*SiteEmailBroadcastResource, error)
+	// SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
+	//
+	// Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
+	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+	// While the Workspace has no verified Sending domain the preview goes from the System sender and only
+	// to the asking User's own address (ADR 0041): another address is refused with 422, the System
+	// sender's caps answer 429.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+	SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*SiteTestSendEmailBroadcastResult, error)
+	// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
+	//
+	// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+	SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEngagementTrackingCreate implements SiteEngagementTracking_create operation.
 	//
 	// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the

@@ -21,9 +21,9 @@ func (c cookieSource) ApiKeyAuth(context.Context, siteapi.OperationName) (siteap
 func (w *Workspace) RequestTestSend(b Broadcast) string {
 	w.t.Helper()
 	created := w.createBroadcast(b)
-	res, err := w.site.SiteBroadcastsTestSend(w.t.Context(),
-		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(siteapi.EmailAddress(w.OwnerEmail))},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: w.workspaceID, ID: siteapi.EntityId(created)})
-	sent := ok[siteapi.SiteTestSendBroadcastResult](w.t, "test send", res, err)
-	return string(sent.From.Or(""))
+	res, err := w.site.SiteEmailBroadcastsTestSend(w.t.Context(),
+		&siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(w.OwnerEmail)},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: w.workspaceID, ID: siteapi.EntityId(created)})
+	sent := ok[siteapi.SiteTestSendEmailBroadcastResult](w.t, "test send", res, err)
+	return string(sent.From)
 }

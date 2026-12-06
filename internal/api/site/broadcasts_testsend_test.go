@@ -27,16 +27,16 @@ import (
 
 // Globex has no verified Sending domain and Jane owns it: the Test send falls back to the
 // System sender (ADR 0041).
-func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.SiteTestSendBroadcastResult, error) {
-	return c.SiteBroadcastsTestSend(context.Background(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(siteapi.EmailAddress(to))},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID)})
+func testSendAsJane(_ *testhelper.TestEnv, c *siteapi.Client, to string) (*siteapi.SiteTestSendEmailBroadcastResult, error) {
+	return c.SiteEmailBroadcastsTestSend(context.Background(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(to)},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.GlobexID, ID: idStr(fixtures.BroadcastGlobexID)})
 }
 
 // testSendOverHTTP is testSendAsJane's request sent by the User of email, answered whole: the
 // generated client keeps no header of a refusal, and a rate limit is told in its headers.
 func testSendOverHTTP(t *testing.T, env *testhelper.TestEnv, email, to string) *httptest.ResponseRecorder {
 	t.Helper()
-	path := fmt.Sprintf("/site/workspaces/%d/broadcasts/%s/test-send", fixtures.GlobexID, testhelper.ID(fixtures.BroadcastGlobexID))
+	path := fmt.Sprintf("/site/workspaces/%d/broadcasts/email/%s/test-send", fixtures.GlobexID, testhelper.ID(fixtures.BroadcastGlobexID))
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(`{"email":"`+to+`"}`))
 	req.Header.Set("Content-Type", "application/json")
 	req.AddCookie(testhelper.RequestCookie("JWT", env.SiteToken(t, email, nil)))
@@ -54,7 +54,7 @@ func TestSiteTestSendWithoutVerifiedDomainGoesFromTheSystemSenderToTheAskingUser
 	require.NoError(t, err)
 
 	got := res
-	assert.Equal(t, siteapi.NewOptEmailAddress(siteapi.EmailAddress(testhelper.SystemFrom)), got.From, "the response names the From it used")
+	assert.Equal(t, siteapi.EmailAddress(testhelper.SystemFrom), got.From, "the response names the From it used")
 
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -146,8 +146,8 @@ func TestSiteTestSendLeavesTheSentEmailStepTodo(t *testing.T) {
 	require.NoError(t, err)
 	c := env.SiteActor(t, fixtures.OwnerSallyEmail)
 
-	_, err = c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(siteapi.EmailAddress(fixtures.OwnerSallyEmail))},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.HooliID, ID: idStr(fixtures.BroadcastHooliID)})
+	_, err = c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: siteapi.EmailAddress(fixtures.OwnerSallyEmail)},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.HooliID, ID: idStr(fixtures.BroadcastHooliID)})
 	require.NoError(t, err)
 
 	sent := env.SystemMail.Messages()
@@ -199,12 +199,12 @@ func TestSiteTestSendWithAVerifiedDomainKeepsTheOrdinaryPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("anyone@example.com")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	res, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	got := res
-	assert.Equal(t, siteapi.NewOptEmailAddress(siteapi.EmailAddress("hello@codebasics.dev")), got.From, "the Workspace's own domain")
+	assert.Equal(t, siteapi.EmailAddress("hello@codebasics.dev"), got.From, "the Workspace's own domain")
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{"anyone@example.com"}, recipients, "through the Workspace's Integration, to an address the author names")
