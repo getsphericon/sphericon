@@ -67,7 +67,7 @@ func telegramPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows
 	}
 	return TelegramPeriod{
 		ChannelPeriod: periodOfSends(w, sendsOf(rows)),
-		Unsubscribed: counts[systemevent.TelegramUnsubscribed], Received: counts[systemevent.TelegramReceived],
+		Unsubscribed:  counts[systemevent.TelegramUnsubscribed], Received: counts[systemevent.TelegramReceived],
 	}, nil
 }
 

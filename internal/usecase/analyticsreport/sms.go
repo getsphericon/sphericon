@@ -110,7 +110,7 @@ func smsPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []sm
 	}
 	return SMSPeriod{
 		ChannelPeriod: periodOfSends(w, shared),
-		Delivered: delivered, Undelivered: undelivered, UndeliveredRate: ratio.Of(undelivered, shared.sent),
+		Delivered:     delivered, Undelivered: undelivered, UndeliveredRate: ratio.Of(undelivered, shared.sent),
 		UndeliveredCodes: codes,
 		Unsubscribed:     counts[systemevent.SmsUnsubscribed], Received: counts[systemevent.SmsReceived],
 	}, nil
