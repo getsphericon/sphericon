@@ -1212,3 +1212,59 @@
   condition: '{"kind":"group","combinator":"and","entries":[]}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  revision: 1
+  name: SQL workshop reminder
+  channel: sms
+  text: 'Your SQL workshop starts in an hour. Bring one question about joins. Reply STOP to opt out.'
+  integration_id: 22001
+  segment_id: 22001
+  status: sent
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"has"}]}'
+  sending_started_at: '{{hoursAgo 48}}'
+  sent_at: '{{hoursAgo 48}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 96}}'
+  updated_at: '{{hoursAgo 48}}'
+- id: 22002
+  revision: 1
+  name: Git challenge for the study club
+  channel: telegram
+  text: '<b>Git challenge</b>: undo the last commit and keep your changes. Which command did you use?'
+  buttons: '[]'
+  unsubscribe_button: Stop study club updates
+  integration_id: 22002
+  segment_id: 22002
+  status: sent
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"has"}]}'
+  sending_started_at: '{{hoursAgo 24}}'
+  sent_at: '{{hoursAgo 24}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 96}}'
+  updated_at: '{{hoursAgo 24}}'
+- id: 22003
+  revision: 1
+  name: Python lab registration
+  channel: sms
+  text: '{{`Hi {{ first_name }}, registration for the next Python lab is open: https://brightpath.localhost/signup. Reply STOP to opt out.`}}'
+  integration_id: 22001
+  segment_id: 22001
+  status: draft
+  workspace_id: 20
+  created_at: '{{hoursAgo 12}}'
+  updated_at: '{{hoursAgo 6}}'
+- id: 22004
+  revision: 1
+  name: Choose the next study session
+  channel: telegram
+  text: 'What should we practise next? Browse the courses and reply with your pick.'
+  buttons: '[{"label":"Browse courses","url":"https://brightpath.localhost/"}]'
+  unsubscribe_button: Stop study club updates
+  integration_id: 22002
+  segment_id: 22002
+  status: draft
+  workspace_id: 20
+  created_at: '{{hoursAgo 12}}'
+  updated_at: '{{hoursAgo 6}}'
