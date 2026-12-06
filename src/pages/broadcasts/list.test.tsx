@@ -8,7 +8,7 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { openFigure, page, testId } from '../../test/payloads.ts'
+import { page, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -22,7 +22,6 @@ const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const STATS = {
   recipientsTotal: 120,
-  openedCount: openFigure(45),
 }
 const DRAFT = {
   id: testId(1),
@@ -40,7 +39,7 @@ const HELD = {
   stats: STATS,
 }
 
-test('lists broadcasts with status, hold badge and counters', async () => {
+test('lists broadcasts with status, hold badge and recipients', async () => {
   worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, HELD]))))
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
@@ -50,13 +49,11 @@ test('lists broadcasts with status, hold badge and counters', async () => {
   await expect.element(draft).toBeInTheDocument()
   await expectAccessible()
   await expect.element(held).toBeInTheDocument()
-  await expect.element(draft.getByText('Low confidence', { exact: true })).toBeVisible()
-  await expect.element(held.getByText('Low confidence', { exact: true })).toBeVisible()
   await expect.element(draft.getByText('Draft')).toBeInTheDocument()
   await expect.element(held.getByText('Sending', { exact: true })).toBeInTheDocument()
   await expect.element(held.getByText('On hold')).toBeInTheDocument()
-  await expect.element(draft.getByText('45')).toBeInTheDocument()
-  await expect.element(held.getByText('45')).toBeInTheDocument()
+  await expect.element(draft.getByText('120')).toBeInTheDocument()
+  await expect.element(held.getByText('120')).toBeInTheDocument()
 })
 
 test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {

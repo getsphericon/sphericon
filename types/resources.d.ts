@@ -803,7 +803,6 @@ export default interface Resources {
       "noArchived": "No archived broadcasts",
       "noMatches": "No broadcasts match",
       "noRecords": "No broadcasts yet",
-      "openedLabel": "Opened",
       "progress": {
         "almostDone": "almost done",
         "label": "Sending progress",
