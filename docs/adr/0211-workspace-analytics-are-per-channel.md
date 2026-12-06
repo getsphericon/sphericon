@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 ---
 
 # Workspace analytics are per Channel
@@ -8,8 +8,9 @@ build: none
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the
 > Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] and
 > [[0073-the-overview-leads-with-what-needs-attention]] (the overview's open and click rates become
-> a Channel's), and [[0011-deliverability-rate-metrics]] (the overview no longer shows the Sending
-> domains' rates).
+> a Channel's), [[0011-deliverability-rate-metrics]] (the overview no longer shows the Sending
+> domains' rates) and [[0077-consent-on-the-new-channels]] (a Telegram return by `/start` records
+> an Event, and the SMS and Telegram consent Events are kept).
 
 ## Context
 
@@ -38,11 +39,13 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   segment hyphenated as in ADR 0210, read from `GET /workspaces/{id}/analytics/<channel>?range`
   with that Channel's model. Email metrics becomes `/analytics/email`; Opens by hour and
   Deliverability, which only email has, become its pages (`/analytics/email/opens-by-hour`,
-  `/analytics/email/deliverability`). The contract change is on `/site` alone: `/api` has no
-  analytics.
-- **What a Channel's report holds.** Email: the send cohort (sent, opened, clicked, untracked, the
-  open, click and click-to-open rates, machine opens beside them), bounced and complained, its
-  pages above. SMS: sent, delivered, undelivered with its rate over sent and its split by
+  `/analytics/email/deliverability`). `/analytics` opens on the report of the first Channel, in the
+  order email, Telegram, SMS, that has an Integration, and on email's when none has. The contract
+  change is on `/site` alone: `/api` has no analytics.
+- **What a Channel's report holds.** Every report splits its sent by surface (Broadcast,
+  Automation, Transactional) and counts its untracked messages. Email: the send cohort (sent,
+  opened, clicked, untracked, the open, click and click-to-open rates, machine opens beside them),
+  bounced and complained, its pages above. SMS: sent, delivered, undelivered with its rate over sent and its split by
   `undelivered_code`, clicked, the click rate, unsubscribed, received. Telegram: sent, clicked, the
   click rate, unsubscribed, received; its model has no delivered, and the page says in one line
   that Telegram reports no delivery. Each report has its daily series of its cohort (sent and
@@ -52,25 +55,36 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   email's. No rate is pooled across Channels: a pooled click rate moves with the mix of Channels,
   not with how the messages did, so it cannot be compared across periods. Counts may be summed.
 - **The overview shows what every Channel has**: sent, clicked, unsubscribed and Revenue. It is a
-  table with a row per Channel (sent, clicked, the click rate, unsubscribed) and a row of totals
-  that carries counts and no rate. A Channel has a row when it has an Integration or sent in the
+  table with a row per Channel and a row of totals that carries counts and no rate. A row holds
+  sent, every message of the Channel through every surface (ADR 0073); tracked, its send cohort;
+  clicked; the click rate, clicked over tracked; and unsubscribed. A Channel has a row when it has an Integration or sent in the
   period. The previous period stays beside every figure (ADR 0073). Its daily series is the sent of
   each Channel per Report day, stacked, with the clicked. Delivered is not among the shared figures,
   since Telegram has none; a delivery failure is the report of the Channel that has one.
 - **The overview drops what belongs to one Channel.** The Sending domains' rates leave it for the
   email report's Deliverability page; ADR 0011's rule that the core sets no limit and raises no
   Needs attention item for them stands. Its Contacts block keeps the total and the new Contacts; the
-  unsubscribed, which meant unsubscribed from email, moves to Subscribed people.
+  unsubscribed, which meant unsubscribed from email, moves to Subscribed people. The analytics
+  section's own Contacts and Automations blocks go: the overview has the total, New people the new
+  Contacts, and the overview's Sends the live Automations.
 - **Subscribed people is per Channel.** For each Channel: the current number, the Contacts a
-  marketing Broadcast on it would reach now, counted by the Broadcast audience's predicate
-  (`eligibility.BroadcastAudience`, ADR 0149), so the Destination, consent, a Channel stop and
-  Suppression all count; and the daily flow, subscribed (`marketing.confirmed` on email,
-  `sms.confirmed` on SMS, `telegram.bound` on Telegram) and unsubscribed (`<channel>.unsubscribed`).
-  The current number is read from state, never rebuilt from the flow. There is no number of the
-  Contacts reachable on any Channel.
+  marketing Broadcast on it would reach now, counted by the Broadcast audience's predicate (ADR
+  0149), so the Destination, consent, a Channel stop and Suppression all count; on Telegram, whose
+  audience is a bot's, a Contact counts once when it has an eligible Binding on any live bot of the
+  Workspace. And the daily flow: subscribed (`marketing.confirmed` on email, `sms.confirmed` on SMS,
+  `telegram.bound` and `telegram.resubscribed` on Telegram) and unsubscribed
+  (`<channel>.unsubscribed`). The current number is read from state, never rebuilt from the flow.
+  There is no number of the Contacts reachable on any Channel.
+- **The flow survives Event retention.** `sms.unsubscribed`, `telegram.unsubscribed`,
+  `telegram.bound` and the new `telegram.resubscribed` are kept like `email.unsubscribed` and
+  `sms.confirmed`: they are evidence of consent. A `/start` that lifts a Telegram opt-out without a
+  new Binding records `telegram.resubscribed`, as a fresh confirmation link records
+  `email.resubscribed`; until now it recorded nothing, and the flow would show only the leaving.
 - **Revenue stays one total, split by Channel.** `credited` and `creditedOrders` are split by the
-  Channel of the message an Order is credited to. One Attribution window and a click on any Channel
-  stay as ADR 0083 decided.
+  Channel of the click an Order is credited to, which the credit stores beside the message it names
+  (`credited_channel`): the message is deleted with age (ADR 0143), and the Channel is known when
+  the credit is set. One Attribution window and a click on any Channel stay as ADR 0083 decided. The
+  split is shown in the overview's revenue block; the section has no revenue page.
 - **Clicks by link, Events, New people and Recent activity stay shared.** Links and Events mix
   Channels; each link owner carries its Channel (ADR 0210). The comments and descriptions that still
   say email only are corrected.

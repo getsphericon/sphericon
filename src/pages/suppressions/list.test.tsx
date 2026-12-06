@@ -88,6 +88,30 @@ test('lists suppressed addresses with their reason', async () => {
     .toBe(`/workspaces/101/contacts/${testId(7)}`)
 })
 
+test('names the Channel of each suppressed destination', async () => {
+  worker.use(
+    list([
+      suppression(),
+      suppression({ id: testId(2), channel: 'sms', destination: '+14155550132', reason: 'manual' }),
+      suppression({
+        id: testId(3),
+        channel: 'telegram',
+        destination: '123456789',
+        reason: 'manual',
+      }),
+    ]),
+  )
+  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+
+  // Each row names its Channel in a cell of its own.
+  const channelOf = (row: RegExp, channel: string) =>
+    screen.getByRole('row', { name: row }).getByRole('cell', { name: channel, exact: true })
+  await expect.element(channelOf(/bounced@example\.com/, 'Email')).toBeInTheDocument()
+  await expect.element(channelOf(/\+14155550132/, 'SMS')).toBeInTheDocument()
+  await expect.element(channelOf(/123456789/, 'Telegram')).toBeInTheDocument()
+  await expect.element(screen.getByText('Destination', { exact: true })).toBeInTheDocument()
+})
+
 test('a number erased with its Contact shows as an erased number, never as its hash', async () => {
   const hash = 'a'.repeat(64)
   worker.use(
