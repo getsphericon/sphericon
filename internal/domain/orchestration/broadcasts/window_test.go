@@ -21,7 +21,7 @@ import (
 // Lacuna's texters Ada, Bea, Cyd and Dot have Boston numbers, in New York's zone alone; its
 // fixture window is open all day, so each test narrows it to 8:00 to 20:00 (env.WindowSMS), and
 // names its moment as the console does, a local date and time on the Workspace's clock (ADR 0206),
-// which it sets to New York's (onNewYorkClock). 2027-01-15 is a Friday.
+// which it gives as New York's (newYorkClock). 2027-01-15 is a Friday.
 
 // The condition of a Segment with no tests, which every Contact matches (ADR 0169).
 var everyone = conditiontree.Segment{Group: conditiontree.Empty()}
@@ -31,11 +31,8 @@ var (
 	losAngeles = lo.Must(time.LoadLocation("America/Los_Angeles"))
 )
 
-// onNewYorkClock sets Lacuna's Workspace time zone to New York's, its texters' own.
-func onNewYorkClock(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	env.DB.Workspace.UpdateOneID(fixtures.LacunaID).SetTimezone("America/New_York").ExecX(t.Context())
-}
+// newYorkClock is a Workspace time zone of New York's, Lacuna's texters' own.
+var newYorkClock = new("America/New_York")
 
 func outsideWindow(t *testing.T, env *testhelper.TestEnv, workspaceID int64, in broadcasts.WindowInput) broadcasts.OutsideWindow {
 	t.Helper()
@@ -47,10 +44,9 @@ func outsideWindow(t *testing.T, env *testhelper.TestEnv, workspaceID int64, in 
 func TestAnSMSBroadcastAt21InItsRecipientsZoneHoldsThemUntil8There(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	onNewYorkClock(t, env)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00",
+		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 4, got.Held, "Ada, Bea, Cyd and Dot; Uma has no Confirmation and Sal is suppressed")
@@ -61,10 +57,9 @@ func TestAnSMSBroadcastAt21InItsRecipientsZoneHoldsThemUntil8There(t *testing.T)
 func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	onNewYorkClock(t, env)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T14:00",
+		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T14:00", WorkspaceZone: newYorkClock,
 	})
 
 	assert.Zero(t, got.Held)
@@ -75,11 +70,10 @@ func TestAnSMSBroadcastInsideTheWindowHoldsNone(t *testing.T) {
 func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	onNewYorkClock(t, env)
 	textham := env.DB.Segment.GetX(t.Context(), fixtures.SegmentLacunaTexthamID)
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Condition: textham.Condition, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00",
+		Condition: textham.Condition, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 1, got.Held)
@@ -89,11 +83,10 @@ func TestTheWindowCountsOnlyTheAudienceOfTheCondition(t *testing.T) {
 func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	onNewYorkClock(t, env)
 	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("America/Los_Angeles").ExecX(t.Context())
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00",
+		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 4, got.Held)
@@ -106,11 +99,10 @@ func TestTheLastRecipientIsReachedWhenTheLatestWindowOpens(t *testing.T) {
 func TestARecipientWithNoLocalTimeIsNotHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
-	onNewYorkClock(t, env)
 	env.DB.Contact.UpdateOneID(fixtures.ContactLacunaAdaID).SetTimeZone("Asia/Bangkok").ExecX(t.Context())
 
 	got := outsideWindow(t, env, fixtures.LacunaID, broadcasts.WindowInput{
-		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00",
+		Condition: everyone, Channel: channels.SMS, ScheduledAt: "2027-01-15T21:00", WorkspaceZone: newYorkClock,
 	})
 
 	assert.Equal(t, 3, got.Held)

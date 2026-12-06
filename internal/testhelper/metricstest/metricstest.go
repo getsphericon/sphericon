@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	dto "github.com/prometheus/client_model/go"
 	"github.com/prometheus/common/expfmt"
 	"github.com/prometheus/common/model"
 	"github.com/stretchr/testify/require"
@@ -49,10 +50,7 @@ func ScrapeMetrics(t *testing.T) Scrape {
 // fails when there is none.
 func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float64 {
 	t.Helper()
-	parser := expfmt.NewTextParser(model.UTF8Validation)
-	families, err := parser.TextToMetricFamilies(strings.NewReader(string(s)))
-	require.NoError(t, err)
-	for _, metric := range families[name].GetMetric() {
+	for _, metric := range s.families(t)[name].GetMetric() {
 		have := map[string]string{}
 		for _, label := range metric.GetLabel() {
 			have[label.GetName()] = label.GetValue()
@@ -79,11 +77,8 @@ func (s Scrape) Value(t *testing.T, name string, labels map[string]string) float
 // number such as a duration may hold the same digits.
 func (s Scrape) LabelValues(t *testing.T, label string) []string {
 	t.Helper()
-	parser := expfmt.NewTextParser(model.UTF8Validation)
-	families, err := parser.TextToMetricFamilies(strings.NewReader(string(s)))
-	require.NoError(t, err)
 	var values []string
-	for _, family := range families {
+	for _, family := range s.families(t) {
 		for _, metric := range family.GetMetric() {
 			for _, l := range metric.GetLabel() {
 				if l.GetName() == label {
@@ -93,6 +88,15 @@ func (s Scrape) LabelValues(t *testing.T, label string) []string {
 		}
 	}
 	return values
+}
+
+// families parses the scrape into its metric families, keyed by name.
+func (s Scrape) families(t *testing.T) map[string]*dto.MetricFamily {
+	t.Helper()
+	parser := expfmt.NewTextParser(model.UTF8Validation)
+	families, err := parser.TextToMetricFamilies(strings.NewReader(string(s)))
+	require.NoError(t, err)
+	return families
 }
 
 // matches reports whether have carries every key/value of want.

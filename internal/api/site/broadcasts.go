@@ -130,7 +130,13 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 
 	id := int64(params.ID)
 
-	v, err := h.broadcastViews.Schedule(ctx, ws, id, inputs.BroadcastSchedule(req))
+	in := inputs.BroadcastSchedule(req)
+	zone, err := workspaceZone(ctx)
+	if err != nil {
+		return nil, err
+	}
+	in.WorkspaceZone = zone
+	v, err := h.broadcastViews.Schedule(ctx, ws, id, in)
 	if err != nil {
 		return nil, err
 	}
@@ -155,6 +161,9 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi.SiteBroadcastOutsideWindowInput, _ siteapi.SiteBroadcastsOutsideWindowParams) (*siteapi.SiteBroadcastOutsideWindowResult, error) {
 	in, err := inputs.BroadcastOutsideWindow(req)
 	if err != nil {
+		return nil, err
+	}
+	if in.WorkspaceZone, err = workspaceZone(ctx); err != nil {
 		return nil, err
 	}
 	held, err := h.broadcasts.OutsideWindow(ctx, workspaceScope(ctx), in)
@@ -189,4 +198,15 @@ func (h *Handlers) SiteBroadcastsReview(ctx context.Context, params siteapi.Site
 	}
 	res := mapper.BroadcastReviewToResource(r)
 	return &res, nil
+}
+
+// workspaceZone is the time zone of the operation's Workspace (ADR 0057), nil while none is set:
+// Access loaded the Workspace with the caller's Membership, so the module reads a console's local
+// date and time on its clock (ADR 0206) without reading the Workspace again.
+func workspaceZone(ctx context.Context) (*string, error) {
+	ws, err := callerMembership(ctx).Edges.WorkspaceOrErr()
+	if err != nil {
+		return nil, err
+	}
+	return ws.Timezone, nil
 }
