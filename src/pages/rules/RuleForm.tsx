@@ -19,6 +19,9 @@ import { ruleActionKinds, takesAutomation, takesCall, takesTag } from './actions
 import { HttpActionFields } from './HttpActionFields.tsx'
 import { blankRule, newAction } from './ruleValues.ts'
 
+// Mantine's Input adds half of xs below a description. These two groups render custom controls.
+const groupDescriptionProps = { mb: 'calc(var(--mantine-spacing-xs) / 2)' }
+
 // The fields of a Rule, which its create page and its edit page both render in a form of their
 // own: its name, its Trigger events, its Condition and its Actions. Each Action holds the fields of
 // every kind and shows those of its own; Save sends them all, and the server reads its kind's
@@ -67,6 +70,7 @@ export const RuleFields = withForm({
         <Input.Wrapper
           label={t(($) => $.rules.conditionLabel)}
           description={t(($) => $.rules.conditionHint)}
+          descriptionProps={groupDescriptionProps}
         >
           <form.AppField name="condition">
             {() => (
@@ -81,10 +85,11 @@ export const RuleFields = withForm({
         <Input.Wrapper
           label={t(($) => $.rules.actionsLabel)}
           description={t(($) => $.rules.actionsHint)}
+          descriptionProps={groupDescriptionProps}
         >
           <form.AppField name="actions" mode="array">
             {(actions) => (
-              <Stack gap="xs" mt="xs">
+              <Stack gap="xs">
                 {actions.state.value.map(({ type }, index) => (
                   // oxlint-disable-next-line react/no-array-index-key -- an Action's fields are named by its place in the form (`actions[0].tag`), as the library's array fields are
                   <Stack key={index} gap="xs">
