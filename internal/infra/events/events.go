@@ -330,6 +330,7 @@ var registry = map[string]func() DomainEvent{
 	systemevent.TelegramSent:                      func() DomainEvent { return &TelegramSent{} },
 	systemevent.TelegramClicked:                   func() DomainEvent { return &TelegramClicked{} },
 	systemevent.TelegramUnsubscribed:              func() DomainEvent { return &TelegramUnsubscribed{} },
+	systemevent.TelegramResubscribed:              func() DomainEvent { return &TelegramResubscribed{} },
 	systemevent.SmsReceived:                       func() DomainEvent { return &SmsReceived{} },
 	systemevent.SmsSent:                           func() DomainEvent { return &SmsSent{} },
 	systemevent.SmsDelivered:                      func() DomainEvent { return &SmsDelivery{} },

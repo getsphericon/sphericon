@@ -1801,6 +1801,7 @@ export default interface Resources {
       "telegramEngagementTrackingDenied": "Refused Telegram click tracking",
       "telegramEngagementTrackingGranted": "Agreed to Telegram click tracking",
       "telegramReceived": "Sent a Telegram message",
+      "telegramResubscribed": "Came back to Telegram",
       "telegramSent": "Was sent a Telegram message",
       "telegramUnbound": "Telegram chat unbound",
       "telegramUnsubscribed": "Unsubscribed from Telegram"
