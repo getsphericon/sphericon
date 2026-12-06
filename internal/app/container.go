@@ -816,7 +816,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*images.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL)
+		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL, cfg.Replicas)
 		if err != nil {
 			return nil, err
 		}

@@ -367,7 +367,7 @@ func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module) error
 // openBucket opens the storage of url.
 func openBucket(t *testing.T, url string) *blob.Bucket {
 	t.Helper()
-	bucket, err := blobstore.Open(t.Context(), url)
+	bucket, err := blobstore.Open(t.Context(), url, 1)
 	require.NoError(t, err)
 	return bucket
 }
