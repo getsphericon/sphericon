@@ -7,18 +7,23 @@ import { submitForm } from './submitForm.ts'
 // SaveForm is the `<form>` of a console form, written once so that every page submits and blocks
 // alike (ADR 0205): its submit is submitForm, and while its Save is pending a disabled fieldset
 // disables every input and button inside, which the bound fields leave to it. The page's buttons
-// go inside, its Save a `type="submit"` button.
+// go inside, its Save a `type="submit"` button. A row that also holds another form (the editor's
+// test send) cannot go inside, since a form cannot nest: its Save names this form by `id` with the
+// button's `form` attribute, and its buttons wait for the write themselves.
 export function SaveForm({
   form,
   pending,
+  id,
   children,
 }: {
   form: AnyFormApi
   pending: boolean
+  id?: string
   children: ReactNode
 }) {
   return (
     <form
+      id={id}
       onSubmit={(event) => {
         event.preventDefault()
         void submitForm(form)
