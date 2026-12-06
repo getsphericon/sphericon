@@ -466,6 +466,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   can set, with Mantine's CSS variables for colors and spacing, and the component is added to
   `allowedFor` of `react/forbid-component-props` in `oxlint.config.ts`; `check:css` refuses a
   stylesheet anywhere else.
+  A third-party component can expect its host app to supply styles its own stylesheet leaves out:
+  a CSS framework's utility classes in its markup, or that framework's reset. The framework does
+  not come into the app for it. The component's module supplies what the markup uses, for that
+  component only: each such class scoped under the component's own class
+  (`.root :global(.<class>)`), with the values the component was designed with rather than
+  Mantine's, and a reset reached through the component's documented styling hooks. The module
+  says what it supplies and why, and the list is checked against the component's markup when the
+  component is upgraded.
 - **A pull request runs the whole frontend suite (rule 12).** `*.test.ts` files are logic and run
   in Node (the `logic` project of `vite.config.ts`); `*.test.tsx` files render pages in Chromium
   and are written only for a critical path. A logic test that needs a page (the MSW worker, the DOM,
