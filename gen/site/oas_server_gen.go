@@ -1380,6 +1380,32 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/skipped-entries
 	SiteSkippedEntriesList(ctx context.Context, params SiteSkippedEntriesListParams) (*SiteSkippedEntriesListOK, error)
+	// SiteSmsBroadcastsCreate implements SiteSmsBroadcasts_create operation.
+	//
+	// Create a draft SMS broadcast, which sends on SMS from then on.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/sms
+	SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (*SiteSmsBroadcastResource, error)
+	// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
+	//
+	// Read an SMS broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+	SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error)
+	// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
+	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+	SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error
+	// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
+	//
+	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+	SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
 	//
 	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with

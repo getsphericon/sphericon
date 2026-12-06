@@ -231,10 +231,12 @@ func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, edit func(*si
 func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastSmsDraftID)
-	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		testhelper.SiteSMSIn(in).Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteSmsBroadcastsUpdate(t.Context(), testhelper.SiteSMSEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
+		in.Content.Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
 			`Yours: https://{{ contact.shop }}/offer`
-	})
+	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 

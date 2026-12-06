@@ -80,27 +80,19 @@ func ExternalTelegramOf(b *externalapi.BroadcastResource) externalapi.TelegramBr
 	return b.Content.OneOf.TelegramBroadcastContent
 }
 
-// SiteSMS is the SMS content of a Broadcast write on the site API with the text given.
-func SiteSMS(text string) siteapi.BroadcastContentInput {
-	c := siteapi.SmsBroadcastContentInput{Channel: siteapi.SmsBroadcastContentInputChannelSMS, Text: siteapi.NewOptString(text)}
-	return siteapi.BroadcastContentInput{OneOf: siteapi.NewSmsBroadcastContentInputBroadcastContentInputSum(c)}
+// SiteSMSContent is the SMS content of a Broadcast create on the site API with the text given.
+func SiteSMSContent(text string) siteapi.OptSmsBroadcastContentInput {
+	return siteapi.NewOptSmsBroadcastContentInput(siteapi.SmsBroadcastContentInput{Channel: siteapi.SmsBroadcastContentInputChannelSMS, Text: siteapi.NewOptString(text)})
 }
 
-// SiteSMSOf is the SMS content of a site API Broadcast resource; the zero value when the Broadcast
-// is on another Channel.
-func SiteSMSOf(b interface {
-	GetContent() siteapi.SiteBroadcastContent
-}) siteapi.SiteSmsBroadcastContent {
-	return b.GetContent().OneOf.SiteSmsBroadcastContent
-}
-
-// ExternalSMS is SiteSMS for the external API.
+// ExternalSMS is the SMS content of a Broadcast write on the external API with the text given.
 func ExternalSMS(text string) externalapi.BroadcastContentInput {
 	c := externalapi.SmsBroadcastContentInput{Channel: externalapi.SmsBroadcastContentInputChannelSMS, Text: externalapi.NewOptString(text)}
 	return externalapi.BroadcastContentInput{OneOf: externalapi.NewSmsBroadcastContentInputBroadcastContentInputSum(c)}
 }
 
-// ExternalSMSOf is SiteSMSOf for the external API.
+// ExternalSMSOf is the SMS content of an external API Broadcast resource; the zero value when the
+// Broadcast is on another Channel.
 func ExternalSMSOf(b *externalapi.BroadcastResource) externalapi.SmsBroadcastContent {
 	return b.Content.OneOf.SmsBroadcastContent
 }
@@ -108,7 +100,7 @@ func ExternalSMSOf(b *externalapi.BroadcastResource) externalapi.SmsBroadcastCon
 // SiteEdit is the update body of a site API Broadcast as its editor writes it (ADR 0203): the
 // Broadcast as the API reads it, changed by edit. The update takes the read whole and ignores what
 // it cannot write, the revision among it (ADR 0205, ADR 0206); a test changes only the fields it is
-// about, and SiteEmailIn, SiteTelegramIn and SiteSMSIn reach the content of a Channel.
+// about, and SiteEmailIn and SiteTelegramIn reach the content of a Channel.
 func SiteEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) *siteapi.SiteUpdateBroadcastInput {
 	tb.Helper()
 	b, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
@@ -132,9 +124,19 @@ func SiteTelegramIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteTelegramB
 	return &in.Content.OneOf.SiteTelegramBroadcastContentInput
 }
 
-// SiteSMSIn is SiteEmailIn for SMS.
-func SiteSMSIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteSmsBroadcastContentInput {
-	return &in.Content.OneOf.SiteSmsBroadcastContentInput
+// SiteSMSEdit is the update body of an SMS Broadcast on the site API's SMS endpoint (ADR 0210), as
+// its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as SiteEdit.
+func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateSmsBroadcastInput)) *siteapi.SiteUpdateSmsBroadcastInput {
+	tb.Helper()
+	b, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
+	if err != nil {
+		tb.Fatalf("read SMS broadcast %d: %v", id, err)
+	}
+	in := Resend[siteapi.SiteUpdateSmsBroadcastInput](tb, b)
+	if edit != nil {
+		edit(&in)
+	}
+	return &in
 }
 
 // PlaceRecipient moves the parked recipient of a Contact (Alice, Bob or Carol, parked on the archived

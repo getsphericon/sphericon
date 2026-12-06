@@ -1176,6 +1176,14 @@ func (c *InputsImpl) RuleUpdate(source *site.SiteUpdateRuleInput) (rules.UpdateI
 	}
 	return rulesUpdateInput, nil
 }
+func (c *InputsImpl) SMSTestAddress(source *site.SiteTestSendSmsBroadcastInput) outboundmessages.SMSTestAddress {
+	var outboundmessagesSMSTestAddress outboundmessages.SMSTestAddress
+	if source != nil {
+		outboundmessagesSMSTestAddress.Phone = (*source).Phone
+		// outboundmessagesSMSTestAddress.EmailOnly: ignore
+	}
+	return outboundmessagesSMSTestAddress
+}
 func (c *InputsImpl) SecondFactorConfirm(source *site.SiteSecondFactorConfirmInput) secondfactors.ConfirmInput {
 	var secondfactorsConfirmInput secondfactors.ConfirmInput
 	if source != nil {
@@ -1442,6 +1450,28 @@ func (c *InputsImpl) SmsBroadcastContentIn(source site.SmsBroadcastContentInput)
 	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
 	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
 	return broadcastsSMSContentInput
+}
+func (c *InputsImpl) SmsBroadcastCreate(source *site.SiteCreateSmsBroadcastInput) broadcasts.CreateInput {
+	var broadcastsCreateInput broadcasts.CreateInput
+	if source != nil {
+		pString := nameIn((*source).Name)
+		broadcastsCreateInput.Name = &pString
+		broadcastsCreateInput.Content = smsCreateContent(c, (*source).Content)
+		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
+		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
+	}
+	return broadcastsCreateInput
+}
+func (c *InputsImpl) SmsBroadcastUpdate(source *site.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput {
+	var broadcastsUpdateInput broadcasts.UpdateInput
+	if source != nil {
+		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
+		broadcastsUpdateInput.Name = nameSet((*source).Name)
+		broadcastsUpdateInput.Content = smsContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
+		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
+	}
+	return broadcastsUpdateInput
 }
 func (c *InputsImpl) SmsStepIn(source site.SmsStepInput) automationstep.SMS {
 	var automationstepSMS automationstep.SMS

@@ -874,6 +874,48 @@ func encodeSiteSignupSurveySubmitRequest(
 	return nil
 }
 
+func encodeSiteSmsBroadcastsCreateRequest(
+	req *SiteCreateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSmsBroadcastsTestSendRequest(
+	req *SiteTestSendSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSmsBroadcastsUpdateRequest(
+	req *SiteUpdateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteSmsConsentsConfirmRequest(
 	req *ConsentEvidence,
 	r *http.Request,

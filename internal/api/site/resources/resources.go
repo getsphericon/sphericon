@@ -459,6 +459,30 @@ type Converter interface {
 	// goverter:map SingleZone SingleZoneCount
 	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
 
+	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210). Its figures and its progress are
+	// derived from its recipients, which the mapper cannot see: the handler attaches them.
+	// goverter:ignore Stats Progress
+	// goverter:map . Content
+	SmsBroadcastToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastResource
+	// An SMS Broadcast's figures: those every Channel reports, the deliveries and the sends a
+	// Sending window judged by a single zone, which SMS always reports, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures
+
 	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
 	// the machine count and what the Broadcast earned beside them, which no list reads (ADR 0189,
 	// ADR 0191).

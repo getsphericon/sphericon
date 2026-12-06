@@ -1940,6 +1940,44 @@ func (UnimplementedHandler) SiteSkippedEntriesList(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSmsBroadcastsCreate implements SiteSmsBroadcasts_create operation.
+//
+// Create a draft SMS broadcast, which sends on SMS from then on.
+//
+// POST /workspaces/{workspaceId}/broadcasts/sms
+func (UnimplementedHandler) SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (r *SiteSmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
+//
+// Read an SMS broadcast, its progress included while it is sending.
+//
+// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (r *SiteSmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
+//
+// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
+// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+//
+// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
+//
+// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+func (UnimplementedHandler) SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (r *SiteSmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
 //
 // Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with

@@ -79,6 +79,7 @@ import "./resources/connections.tsp";
 import "./resources/personal-tokens.tsp";
 import "./resources/integrations.tsp";
 import "./resources/broadcasts.tsp";
+import "./resources/broadcasts-sms.tsp";
 import "./resources/templates.tsp";
 import "./resources/brand-kit.tsp";
 import "./resources/identity-secret.tsp";

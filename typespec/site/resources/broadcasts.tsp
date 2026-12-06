@@ -258,6 +258,114 @@ model SiteBroadcastFieldsOf<Content> {
   integrationId: EntityId | null;
 }
 
+/**
+ * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
+ * messages: each Channel's figures spread them beside the figures of its own (ADR 0210).
+ */
+model SiteBroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: int32;
+
+  /** Messages successfully handed to the provider */
+  sentCount: int32;
+
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: int32;
+
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+
+  /** Messages that failed to send */
+  failedCount: int32;
+
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: int32;
+
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: int32;
+
+  /** Tracked messages that were clicked */
+  clickedCount: int32;
+
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: int32;
+
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: int32;
+
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: float32;
+
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: float32;
+
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: float32;
+}
+
+/** What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it */
+model SiteBroadcastRevenue {
+  /** Orders credited to the Broadcast and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+
+  /** The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
+/** What every Channel's broadcast shows beside the fields its editor writes: its lifecycle and its figures, which each Channel's resource spreads (ADR 0210) */
+model SiteBroadcastStateOf<Figures> {
+  /** Unique identifier */
+  id: EntityId;
+
+  /** Lifecycle status */
+  status: BroadcastStatus;
+
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+
+  /** When the broadcast is scheduled to send */
+  scheduledAt: Timestamp | null;
+
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+
+  /** Delivery figures, those of the broadcast's Channel */
+  stats: Figures;
+
+  /** Progress and ETA while the broadcast is sending; null otherwise */
+  progress: SiteBroadcastProgress | null;
+
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+
+  /** Creation timestamp */
+  createdAt: Timestamp;
+
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/** The fields every Channel's create takes beside its content (ADR 0210) */
+model SiteCreateBroadcastFields {
+  /** Internal broadcast name */
+  name: Name;
+
+  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update names one. An archived segment is refused with 422. */
+  segmentId?: EntityId;
+
+  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
+  integrationId?: EntityId | null;
+}
+
 /** Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203) */
 @takesTheRead(SiteBroadcastResource)
 model SiteUpdateBroadcastInput {

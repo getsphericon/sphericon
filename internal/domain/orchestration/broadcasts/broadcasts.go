@@ -525,6 +525,21 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadca
 	return load(ctx, s, id)
 }
 
+// OnChannel names a Broadcast as a Channel's own pages and contract do (ADR 0210): its id and the
+// Channel it must be on, so a Broadcast of another Channel is not found through them.
+type OnChannel struct {
+	Channel channels.Channel
+	ID      int64
+}
+
+// GetOn returns one Broadcast of the Workspace on its Channel, archived or not: a Channel's own
+// pages and contract read it so (ADR 0210). ErrNotFound for an unknown id, and for a Broadcast of
+// another Channel, which is not found through this one's.
+func (m *Module) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (*ent.Broadcast, error) {
+	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID), broadcast.ChannelEQ(on.Channel)).Only(ctx)
+	return b, db.NotFoundAs(err, ErrNotFound)
+}
+
 // ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
 // id and name only: an id the Workspace has no Broadcast of is not a key.
 func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
@@ -548,6 +563,19 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, id int64, to outbo
 		return outboundmessages.Result{}, err
 	}
 	return m.out.SendBroadcastTest(ctx, s, b, to)
+}
+
+// SendSMSTest sends the SMS Broadcast id of the Workspace to the one phone number an author names,
+// with sample merge data, to preview it (outboundmessages.Module.SendSMSBroadcastTest): no recipient
+// rows, no tracking, never the audience. ErrNotFound for an unknown id and for a Broadcast of
+// another Channel (ADR 0210); a number that is no phone number with its country code is
+// outboundmessages.ErrTestPhoneInvalid.
+func (m *Module) SendSMSTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.SMSTestAddress) error {
+	b, err := m.GetOn(ctx, s, OnChannel{Channel: channels.SMS, ID: id})
+	if err != nil {
+		return err
+	}
+	return m.out.SendSMSBroadcastTest(ctx, s, b, to)
 }
 
 // ListFilter narrows the Broadcast list and orders it: the archived ones instead of the kept ones,
@@ -615,15 +643,31 @@ func (o Order) terms() []broadcast.OrderOption {
 // past it is ErrRevisionChanged and nothing is written. An edit that names none writes over
 // whatever revision the draft is at (ADR 0205).
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) (*ent.Broadcast, error) {
+	cur, err := m.Get(ctx, s, id)
+	if err != nil {
+		return nil, err
+	}
+	return m.update(ctx, s, cur, f)
+}
+
+// UpdateOn applies a patch to a draft on its Channel, as Update does: a Channel's own contract
+// saves it so (ADR 0210). A Broadcast of another Channel is ErrNotFound, as GetOn reads it.
+func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
+	cur, err := m.GetOn(ctx, s, on)
+	if err != nil {
+		return nil, err
+	}
+	return m.update(ctx, s, cur, f)
+}
+
+// update applies a patch to the draft cur (Update).
+func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, f UpdateInput) (*ent.Broadcast, error) {
+	id := cur.ID
 	name, err := validation.NamePatch(f.Name)
 	if err != nil {
 		return nil, err
 	}
 	f.Name = name
-	cur, err := m.Get(ctx, s, id)
-	if err != nil {
-		return nil, err
-	}
 	if err := refuseArchived(cur); err != nil {
 		return nil, err
 	}

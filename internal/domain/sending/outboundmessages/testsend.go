@@ -95,13 +95,48 @@ func (m *Module) SendBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Br
 		}
 		return m.sendEmailBroadcastTest(ctx, s, b, content, to.Email)
 	case SMSContent:
-		if to.OnlyTo != "" {
-			return Result{}, ErrTestOtherPhone
+		if err := m.sendSMSBroadcastTest(ctx, s, b, content, SMSTestAddress{Phone: to.Phone, EmailOnly: to.OnlyTo != ""}); err != nil {
+			return Result{}, err
 		}
-		return m.sendSMSTest(ctx, s, content, to.Phone, b.IntegrationID)
+		return Result{Outcome: Sent}, nil
 	default:
 		return Result{}, ErrNoTestSend
 	}
+}
+
+// SMSTestAddress is where the author asks the Test send of an SMS Broadcast to go: a phone number
+// with its country code.
+type SMSTestAddress struct {
+	Phone string
+	// EmailOnly is set when the Test send is asked through a Connection without mcp:send, which
+	// sends one only to its User's email address (ADR 0132): no phone receives it, so it is
+	// ErrTestOtherPhone.
+	EmailOnly bool
+}
+
+// SendSMSBroadcastTest sends the SMS Broadcast b to one phone number with sample merge data for an
+// author to preview it, through its Integration: ErrTestPhoneInvalid unless to.Phone is a number
+// with its country code. It is SendBroadcastTest's SMS Test send, refused and held the same way; a
+// Broadcast of another Channel is ErrNoTestSend.
+func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, to SMSTestAddress) error {
+	stored, err := BroadcastContent(b)
+	if err != nil {
+		return err
+	}
+	content, ok := stored.(SMSContent)
+	if !ok {
+		return ErrNoTestSend
+	}
+	return m.sendSMSBroadcastTest(ctx, s, b, content, to)
+}
+
+// sendSMSBroadcastTest is the Test send of the SMS Broadcast b, whose content is content.
+func (m *Module) sendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, content SMSContent, to SMSTestAddress) error {
+	if to.EmailOnly {
+		return ErrTestOtherPhone
+	}
+	_, err := m.sendSMSTest(ctx, s, content, to.Phone, b.IntegrationID)
+	return err
 }
 
 // testSampleEmail is the sample email merge value of a Test send that goes to no address.

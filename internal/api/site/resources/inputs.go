@@ -225,6 +225,21 @@ type Inputs interface {
 	// goverter:ignore OnlyTo
 	TestAddress(source *siteapi.TestSendBroadcastInput) outboundmessages.TestAddress
 
+	// Where an SMS Broadcast's Test send goes. EmailOnly is a Connection's (ADR 0132), which /site
+	// has none of.
+	// goverter:ignore EmailOnly
+	SMSTestAddress(source *siteapi.SiteTestSendSmsBroadcastInput) outboundmessages.SMSTestAddress
+	// A new SMS Broadcast (ADR 0210): its content is SMS's, an omitted one an empty text with link
+	// tracking on.
+	// goverter:map Content | smsCreateContent
+	SmsBroadcastCreate(source *siteapi.SiteCreateSmsBroadcastInput) broadcasts.CreateInput
+	// An SMS Broadcast's update writes it whole (ADR 0203), as BroadcastUpdate.
+	// goverter:map Name | nameSet
+	// goverter:map Content | smsContentPatch
+	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	SmsBroadcastUpdate(source *siteapi.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput
+
 	BroadcastCreate(source *siteapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
 	// An update writes the Broadcast whole (ADR 0203): every field is set, and null clears a
 	// reference.
@@ -1090,6 +1105,17 @@ func siteBroadcastContentPatch(c Inputs, in siteapi.SiteBroadcastContentInput) (
 	default:
 		return nil, errUnknownChannel
 	}
+}
+
+// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
+// defaults.
+func smsCreateContent(c Inputs, o siteapi.OptSmsBroadcastContentInput) broadcasts.ContentInput {
+	return c.SmsBroadcastContentIn(o.Or(siteapi.SmsBroadcastContentInput{}))
+}
+
+// smsContentPatch is the content of an SMS Broadcast's update, written whole (ADR 0203).
+func smsContentPatch(c Inputs, in siteapi.SiteSmsBroadcastContentInput) broadcasts.ContentPatch {
+	return c.SiteSmsBroadcastContentPatch(in)
 }
 
 // stringSet and boolSet are a field of a write that takes it whole.

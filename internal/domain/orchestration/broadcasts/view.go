@@ -74,6 +74,42 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) 
 	if err != nil {
 		return View{}, err
 	}
+	return v.read(ctx, s, b)
+}
+
+// GetOn returns the view of one Broadcast of the Workspace on its Channel, as Get does: a
+// Channel's own pages read it so (ADR 0210). A Broadcast of another Channel is ErrNotFound.
+func (v *Views) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (View, error) {
+	b, err := v.m.GetOn(ctx, s, on)
+	if err != nil {
+		return View{}, err
+	}
+	return v.read(ctx, s, b)
+}
+
+// UpdateOn applies a patch to a draft on its Channel (Module.UpdateOn) and returns its view as
+// GetOn reads it: a Channel's own contract answers its save with its read (ADR 0210).
+func (v *Views) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (View, error) {
+	b, err := v.m.UpdateOn(ctx, s, on, f)
+	if err != nil {
+		return View{}, err
+	}
+	return v.read(ctx, s, b)
+}
+
+// CreateRead makes a draft Broadcast (Module.Create) and returns its view as Get reads it: a
+// Channel's own contract answers its create with its read (ADR 0210).
+func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (View, error) {
+	b, err := v.m.Create(ctx, s, f)
+	if err != nil {
+		return View{}, err
+	}
+	return v.read(ctx, s, b)
+}
+
+// read builds the view of the one Broadcast b as its own read shows it: its figures, its Progress,
+// its machine opens, what it earned, its split by Mailbox provider and, on a draft, its lint.
+func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
 	view, err := v.detailed(ctx, s, b)
 	if err != nil {
 		return View{}, err

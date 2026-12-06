@@ -407,6 +407,11 @@ func SkippedEntriesList(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/skipped-entries").Link(workspaceId, automationId)
 }
 
+// SmsBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/sms/{id} (SiteSmsBroadcasts_get).
+func SmsBroadcastsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/sms/{id}").Link(workspaceId, id)
+}
+
 // SmsConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/sms-consent (SiteSmsConsents_get).
 func SmsConsentsGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/sms-consent").Link(workspaceId, contactId)
