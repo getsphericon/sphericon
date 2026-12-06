@@ -284,6 +284,8 @@ export function SuppressionsListPage() {
     title: t(($) => $.suppressions.liftConfirmTitle),
     consequence: t(($) => $.suppressions.liftConfirmDescription),
     confirmLabel: t(($) => $.suppressions.lift),
+    // Suppressing the destination again undoes a lift.
+    undoable: true,
   })
 
   return (

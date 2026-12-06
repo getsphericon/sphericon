@@ -141,7 +141,9 @@ words rather than the default text. How a row is removed (physically or archived
 `useConfirmation` and `useDeleteResource` take the consequence text as required input (there is no
 default) and `typedName` (the additional confirmation, the same `TypedConfirmation` component
 `DeleteWorkspaceControl` renders). A credential or endpoint something live depends on (an API key,
-a Webhook endpoint) takes the typed one.
+a Webhook endpoint) takes the typed one. Their confirm button is red, as only an action that
+cannot be undone is ("Lists and tables"); one that can (a Suppression's lift, undone by
+suppressing the destination again) passes `undoable` and confirms in the default color.
 
 ## Forms and validation
 

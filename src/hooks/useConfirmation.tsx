@@ -12,6 +12,9 @@ interface ConfirmationOptions {
   description: ReactNode
   confirmLabel?: ReactNode
   cancelLabel?: ReactNode
+  // The action can be undone (a lift, undone by suppressing again): its button is not red, which
+  // is kept for what cannot be (docs/standards/ui.md, "Lists and tables").
+  undoable?: boolean | undefined
   // The additional confirmation: the confirm button stays disabled until this exact name is typed.
   // For a deletion that cannot be undone, or a credential or endpoint something live depends on.
   typedName?: string | undefined
@@ -26,6 +29,7 @@ export function useConfirmation() {
     description,
     confirmLabel,
     cancelLabel,
+    undoable,
     typedName,
     onConfirm,
   }: ConfirmationOptions) => {
@@ -37,7 +41,7 @@ export function useConfirmation() {
         title: resolvedTitle,
         children: <Text>{description}</Text>,
         labels: { cancel: cancelLabel ?? t(($) => $.actions.cancel), confirm: resolvedLabel },
-        confirmProps: { color: 'red' },
+        confirmProps: undoable ? {} : { color: 'red' },
         onConfirm,
       })
       return
