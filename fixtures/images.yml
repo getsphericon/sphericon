@@ -1,11 +1,21 @@
-# The image library (ADR 0078). Globex's one picture, uploaded by its Owner; the file is not in a
-# test's storage, which starts empty. A test of an upload uploads its own file through the API.
+# The image library (ADR 0078): a picture of Globex, uploaded by its Owner, and one of Umbrella. Each
+# row's stored file is images/<key>, which the test harness puts in a test's storage, so its address
+# serves. A test of an upload uploads its own file through the API.
 - id: 1 # fixture: ImageGlobexLogo
   membership_id: 2
   type: png
-  size: 68
+  size: 69
   key: 9f1c2b7e4d3a5f60718293a4b5c6d7e8.png
   url: http://localhost:3000/media/9f1c2b7e4d3a5f60718293a4b5c6d7e8.png
   workspace_id: 2
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+- id: 2 # fixture: ImageUmbrellaBanner
+  membership_id: 10
+  type: png
+  size: 69
+  key: 3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png
+  url: http://localhost:3000/media/3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png
+  workspace_id: 4
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

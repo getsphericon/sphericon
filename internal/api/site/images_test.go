@@ -335,22 +335,18 @@ func TestOnlyAMemberListsTheLibrary(t *testing.T) {
 
 // A Workspace's pictures go with its erase, once its deletion window has passed: their addresses
 // are not found, while another Workspace's pictures still serve. The image route reads only the
-// storage, so an address that is not found is a key the storage no longer holds.
+// storage, so an address that is not found is a key the storage no longer holds. Umbrella's and
+// Globex's fixture Images are stored.
 func TestADeletedWorkspacesPicturesAreErasedWithIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	acmeFile, globexFile := pngFile(t, 2, 2), pngFile(t, 2, 2)
-	acme, err := uploadImage(t, uploader(t, env, fixtures.OwnerJohnEmail), acmeFile)
-	require.NoError(t, err)
-	globex, err := uploadImageTo(t, uploader(t, env, fixtures.OwnerJaneEmail), fixtures.GlobexID, globexFile)
-	require.NoError(t, err)
-	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now().Add(-testhelper.DeletionWindow-time.Hour))
+	env.DeleteWorkspace(t, fixtures.UmbrellaID, time.Now().Add(-testhelper.DeletionWindow-time.Hour))
 
-	_, err = testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
+	_, err := testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
 	require.NoError(t, err)
-	erased := fetch(t, env, acme.URL)
-	kept := fetch(t, env, globex.URL)
+	erased := fetch(t, env, onAppRoute(env, fixtures.ImageUmbrellaBannerKey))
+	kept := fetch(t, env, onAppRoute(env, fixtures.ImageGlobexLogoKey))
 
 	assert.Equal(t, http.StatusNotFound, erased.status)
 	assert.Equal(t, http.StatusOK, kept.status)
-	assert.Equal(t, globexFile, kept.body)
+	assert.Equal(t, "image/png", kept.header.Get("Content-Type"))
 }

@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/config"
@@ -245,6 +246,12 @@ type SystemSender struct {
 // SigninEndpoints replace where the Sign-in providers (ADR 0048) are reached, by name: a test's
 // fake; none in production.
 type SigninEndpoints map[string]signinprovider.Endpoints
+
+// Storage is the bucket of the image library's files (SPHERICON_BLOB_URL, ADR 0078), nil when the
+// Instance has none. The test harness puts the fixture Images' files in its own.
+type Storage struct {
+	Bucket *blob.Bucket
+}
 
 // OAuthFetcher downloads OAuth Client ID Metadata Documents (ADR 0016).
 type OAuthFetcher struct {
@@ -814,13 +821,14 @@ var contactsPackage = do.Package(
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
 			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*images.Module, error) {
+	// The storage of the image library (SPHERICON_BLOB_URL), a seam of the tests.
+	do.Lazy(func(i do.Injector) (Storage, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL, cfg.Replicas)
-		if err != nil {
-			return nil, err
-		}
-		return images.New(bucket, cfg.BodyLimits.Image), nil
+		return Storage{Bucket: bucket}, err
+	}),
+	do.Lazy(func(i do.Injector) (*images.Module, error) {
+		return images.New(do.MustInvoke[Storage](i).Bucket, do.MustInvoke[*config.Config](i).BodyLimits.Image), nil
 	}),
 	do.Lazy(func(i do.Injector) (*imageupload.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)

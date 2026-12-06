@@ -97,14 +97,14 @@ func TestAnAddressIssuedBeforeTheBaseChangesKeepsServing(t *testing.T) {
 	assert.Equal(t, file, onApp.body)
 }
 
-// A Broadcast whose body holds an upload's address on the media origin and one on the Instance's
+// A Broadcast whose body holds a picture's address on the media origin and one on the Instance's
 // image route lists neither host as new, though no send made them known: they are the Workspace's
 // own picture hosts. Another host stays new.
 func TestTheMediaAndInstanceHostsAreNeverNew(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MediaURL = mediaOrigin }))
 	id := int64(fixtures.BroadcastDraftID)
-	img := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), fixtures.AcmeID, pngFile(t, 2, 2))
-	writeBody(t, env, id, `<p><img src="`+img.URL+`"><img src="`+onAppRoute(env, keyOf(t, img.URL))+`">`+
+	key := fixtures.ImageGlobexLogoKey
+	writeBody(t, env, id, `<p><img src="`+mediaOrigin+"/"+key+`"><img src="`+onAppRoute(env, key)+`">`+
 		`<img src="https://cdn.shopfront.io/logo.png"></p>`)
 	appHost, err := url.Parse(env.AppURL)
 	require.NoError(t, err)
