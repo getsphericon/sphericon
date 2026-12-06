@@ -23084,6 +23084,35 @@
         "description": "Request body for adding a Join domain",
         "additionalProperties": false
       },
+      "SiteAnalyticsAutomationLinkOwner": {
+        "type": "object",
+        "required": ["kind", "id", "name", "clicks"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["automation"],
+            "description": "The Automation report is the one to open"
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Automation's name"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human clicks on the link in its messages during the range"
+          }
+        },
+        "description": "The clicks of one link in the messages of one Automation"
+      },
       "SiteAnalyticsAutomations": {
         "type": "object",
         "required": ["total", "active", "runsActive", "runsCompleted"],
@@ -23110,6 +23139,43 @@
           }
         },
         "description": "Automation counts (point-in-time snapshot)"
+      },
+      "SiteAnalyticsBroadcastLinkOwner": {
+        "type": "object",
+        "required": ["kind", "id", "name", "channel", "clicks"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["broadcast"],
+            "description": "The Broadcast report, its Channel's, is the one to open"
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Broadcast's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Broadcast's name"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel the Broadcast sends on"
+          },
+          "clicks": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Human clicks on the link in its messages during the range"
+          }
+        },
+        "description": "The clicks of one link in the messages of one Broadcast"
       },
       "SiteAnalyticsClicksByLink": {
         "type": "object",
@@ -23341,35 +23407,22 @@
       },
       "SiteAnalyticsLinkOwner": {
         "type": "object",
-        "required": ["kind", "id", "name", "clicks"],
-        "properties": {
-          "kind": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteAnalyticsOwnerKind"
-              }
-            ],
-            "description": "Whether the Broadcast report or the Automation report is the one to open"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteAnalyticsBroadcastLinkOwner"
           },
-          "id": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/EntityId"
-              }
-            ],
-            "description": "The Broadcast's or Automation's id"
-          },
-          "name": {
-            "type": "string",
-            "description": "The Broadcast's or Automation's name"
-          },
-          "clicks": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Human clicks on the link in its emails during the range"
+          {
+            "$ref": "#/components/schemas/SiteAnalyticsAutomationLinkOwner"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "broadcast": "#/components/schemas/SiteAnalyticsBroadcastLinkOwner",
+            "automation": "#/components/schemas/SiteAnalyticsAutomationLinkOwner"
           }
         },
-        "description": "The clicks of one link in the emails of one Broadcast or Automation"
+        "description": "The clicks of one link in the messages of one Broadcast or Automation, by `kind`"
       },
       "SiteAnalyticsOpensByHour": {
         "type": "object",
@@ -23467,11 +23520,6 @@
           }
         },
         "description": "Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range\nwith those of the period just before it to compare with"
-      },
-      "SiteAnalyticsOwnerKind": {
-        "type": "string",
-        "enum": ["broadcast", "automation"],
-        "description": "What carried a clicked link: a Broadcast or an Automation"
       },
       "SiteAnalyticsPeriod": {
         "type": "object",
@@ -23804,6 +23852,83 @@
         },
         "description": "A workspace API token (secret shown only once, at creation)"
       },
+      "SiteAttentionAutomationSubject": {
+        "type": "object",
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["automation"]
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name: the domain, the label, the name, or the endpoint's URL"
+          }
+        },
+        "description": "Any other object a Needs attention item is about, of the given `type`"
+      },
+      "SiteAttentionBroadcastSubject": {
+        "type": "object",
+        "required": ["type", "id", "name", "channel"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["broadcast"]
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Broadcast's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The Broadcast's name"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel the Broadcast sends on"
+          }
+        },
+        "description": "A Broadcast a Needs attention item is about, with the Channel whose pages open it"
+      },
+      "SiteAttentionIntegrationSubject": {
+        "type": "object",
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["integration"]
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name: the domain, the label, the name, or the endpoint's URL"
+          }
+        },
+        "description": "Any other object a Needs attention item is about, of the given `type`"
+      },
       "SiteAttentionItem": {
         "type": "object",
         "required": [
@@ -23824,7 +23949,6 @@
             "$ref": "#/components/schemas/AttentionSeverity"
           },
           "subject": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/SiteAttentionSubject"
@@ -23893,24 +24017,109 @@
         },
         "description": "What in the Workspace needs a member's action now, most urgent first and, within a severity,\nthe oldest first. Every item is true at the moment it is read; a Workspace suspension and a\nStaff hold are not items, the Workspace itself carries them."
       },
-      "SiteAttentionSubject": {
+      "SiteAttentionSendingDomainEnvelopeSubject": {
         "type": "object",
-        "required": ["id", "name"],
+        "required": ["type", "id", "name"],
         "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["sendingDomainEnvelope"]
+          },
           "id": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/EntityId"
               }
             ],
-            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`"
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`"
           },
           "name": {
             "type": "string",
             "description": "Its name: the domain, the label, the name, or the endpoint's URL"
           }
         },
-        "description": "The object a Needs attention item is about"
+        "description": "Any other object a Needs attention item is about, of the given `type`"
+      },
+      "SiteAttentionSendingDomainSubject": {
+        "type": "object",
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["sendingDomain"]
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name: the domain, the label, the name, or the endpoint's URL"
+          }
+        },
+        "description": "Any other object a Needs attention item is about, of the given `type`"
+      },
+      "SiteAttentionSubject": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SiteAttentionBroadcastSubject"
+          },
+          {
+            "$ref": "#/components/schemas/SiteAttentionSendingDomainSubject"
+          },
+          {
+            "$ref": "#/components/schemas/SiteAttentionSendingDomainEnvelopeSubject"
+          },
+          {
+            "$ref": "#/components/schemas/SiteAttentionIntegrationSubject"
+          },
+          {
+            "$ref": "#/components/schemas/SiteAttentionAutomationSubject"
+          },
+          {
+            "$ref": "#/components/schemas/SiteAttentionWebhookEndpointSubject"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "broadcast": "#/components/schemas/SiteAttentionBroadcastSubject",
+            "sendingDomain": "#/components/schemas/SiteAttentionSendingDomainSubject",
+            "sendingDomainEnvelope": "#/components/schemas/SiteAttentionSendingDomainEnvelopeSubject",
+            "integration": "#/components/schemas/SiteAttentionIntegrationSubject",
+            "automation": "#/components/schemas/SiteAttentionAutomationSubject",
+            "webhookEndpoint": "#/components/schemas/SiteAttentionWebhookEndpointSubject"
+          }
+        },
+        "description": "The object a Needs attention item is about, by `type`"
+      },
+      "SiteAttentionWebhookEndpointSubject": {
+        "type": "object",
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["webhookEndpoint"]
+          },
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name: the domain, the label, the name, or the endpoint's URL"
+          }
+        },
+        "description": "Any other object a Needs attention item is about, of the given `type`"
       },
       "SiteAuditFacets": {
         "type": "object",
@@ -27445,6 +27654,33 @@
         },
         "description": "Distinct event actions seen in a workspace (for segment/filter pickers)"
       },
+      "SiteEventBroadcastReference": {
+        "type": "object",
+        "required": ["id", "name", "channel"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Broadcast's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel it sends on, whose pages open it"
+          }
+        },
+        "description": "The Broadcast an event names, as the Workspace has it now"
+      },
       "SiteEventPropertyKeysResult": {
         "type": "object",
         "required": ["keys"],
@@ -27577,7 +27813,7 @@
             "type": "object",
             "allOf": [
               {
-                "$ref": "#/components/schemas/SiteEventReference"
+                "$ref": "#/components/schemas/SiteEventBroadcastReference"
               }
             ],
             "nullable": true,

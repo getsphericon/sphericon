@@ -15,7 +15,7 @@ import (
 // its own source, one that failed, and the scheduled ones the Send cap will not let out in full.
 
 // Held reads the Broadcasts still to send whose sending is held by a check of their own source
-// (holdreason.Source), in id order, each with its id, name and hold reason. A failed Broadcast keeps
+// (holdreason.Source), in id order, each with its id, name, Channel and hold reason. A failed Broadcast keeps
 // the reason it was held for, and is a failure, not a hold. A Workspace-level hold (a suspension, a
 // Staff hold, a pending deletion) is left out: it is no check of the Broadcast's own source.
 func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, error) {
@@ -25,16 +25,16 @@ func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, err
 			broadcast.HoldReasonIn(holdreason.Source()...),
 		).
 		Order(ent.Asc(broadcast.FieldID)).
-		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldHoldReason).
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldHoldReason).
 		All(ctx)
 }
 
-// FailedSince reads the Broadcasts that failed at or after since, each with its id, name and the
-// moment it failed.
+// FailedSince reads the Broadcasts that failed at or after since, each with its id, name, Channel
+// and the moment it failed.
 func (m *Module) FailedSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
 		Where(broadcast.StatusEQ(broadcast.StatusFailed), broadcast.FailedAtGTE(since)).
-		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldFailedAt).
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFailedAt).
 		All(ctx)
 }
 

@@ -2437,6 +2437,16 @@ export const zSiteAddJoinDomainInput = z.strictObject({
 });
 
 /**
+ * The clicks of one link in the messages of one Automation
+ */
+export const zSiteAnalyticsAutomationLinkOwner = z.object({
+  kind: z.enum(['automation']),
+  id: zEntityId,
+  name: z.string(),
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * Automation counts (point-in-time snapshot)
  */
 export const zSiteAnalyticsAutomations = z.object({
@@ -2444,6 +2454,17 @@ export const zSiteAnalyticsAutomations = z.object({
   active: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   runsActive: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   runsCompleted: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The clicks of one link in the messages of one Broadcast
+ */
+export const zSiteAnalyticsBroadcastLinkOwner = z.object({
+  kind: z.enum(['broadcast']),
+  id: zEntityId,
+  name: z.string(),
+  channel: zBroadcastChannel,
+  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -2476,36 +2497,12 @@ export const zSiteAnalyticsEmail = z.object({
 });
 
 /**
- * Human opens of one weekday and hour of day in the Workspace time zone
+ * The clicks of one link in the messages of one Broadcast or Automation, by `kind`
  */
-export const zSiteAnalyticsOpensCell = z.object({
-  weekday: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  hour: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  opens: zOpenCount
-});
-
-/**
- * Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out
- */
-export const zSiteAnalyticsOpensByHour = z.object({
-  cells: z.array(zSiteAnalyticsOpensCell),
-  opens: zOpenCount
-});
-
-/**
- * What carried a clicked link: a Broadcast or an Automation
- */
-export const zSiteAnalyticsOwnerKind = z.enum(['broadcast', 'automation']);
-
-/**
- * The clicks of one link in the emails of one Broadcast or Automation
- */
-export const zSiteAnalyticsLinkOwner = z.object({
-  kind: zSiteAnalyticsOwnerKind,
-  id: zEntityId,
-  name: z.string(),
-  clicks: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
+export const zSiteAnalyticsLinkOwner = z.discriminatedUnion('kind', [
+  zSiteAnalyticsBroadcastLinkOwner.extend({ kind: z.literal('broadcast') }),
+  zSiteAnalyticsAutomationLinkOwner.extend({ kind: z.literal('automation') })
+]);
 
 /**
  * One clicked link with its clicks in the range, split by the Broadcast or Automation that carried it
@@ -2522,6 +2519,23 @@ export const zSiteAnalyticsLink = z.object({
 export const zSiteAnalyticsClicksByLink = z.object({
   links: z.array(zSiteAnalyticsLink),
   eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * Human opens of one weekday and hour of day in the Workspace time zone
+ */
+export const zSiteAnalyticsOpensCell = z.object({
+  weekday: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  hour: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  opens: zOpenCount
+});
+
+/**
+ * Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out
+ */
+export const zSiteAnalyticsOpensByHour = z.object({
+  cells: z.array(zSiteAnalyticsOpensCell),
+  opens: zOpenCount
 });
 
 /**
@@ -2590,12 +2604,71 @@ export const zSiteAnalyticsSubscribedPeople = z.object({
 });
 
 /**
- * The object a Needs attention item is about
+ * Any other object a Needs attention item is about, of the given `type`
  */
-export const zSiteAttentionSubject = z.object({
+export const zSiteAttentionAutomationSubject = z.object({
+  type: z.enum(['automation']),
   id: zEntityId,
   name: z.string()
 });
+
+/**
+ * A Broadcast a Needs attention item is about, with the Channel whose pages open it
+ */
+export const zSiteAttentionBroadcastSubject = z.object({
+  type: z.enum(['broadcast']),
+  id: zEntityId,
+  name: z.string(),
+  channel: zBroadcastChannel
+});
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export const zSiteAttentionIntegrationSubject = z.object({
+  type: z.enum(['integration']),
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export const zSiteAttentionSendingDomainEnvelopeSubject = z.object({
+  type: z.enum(['sendingDomainEnvelope']),
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export const zSiteAttentionSendingDomainSubject = z.object({
+  type: z.enum(['sendingDomain']),
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export const zSiteAttentionWebhookEndpointSubject = z.object({
+  type: z.enum(['webhookEndpoint']),
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
+ * The object a Needs attention item is about, by `type`
+ */
+export const zSiteAttentionSubject = z.discriminatedUnion('type', [
+  zSiteAttentionBroadcastSubject.extend({ type: z.literal('broadcast') }),
+  zSiteAttentionSendingDomainSubject.extend({ type: z.literal('sendingDomain') }),
+  zSiteAttentionSendingDomainEnvelopeSubject.extend({ type: z.literal('sendingDomainEnvelope') }),
+  zSiteAttentionIntegrationSubject.extend({ type: z.literal('integration') }),
+  zSiteAttentionAutomationSubject.extend({ type: z.literal('automation') }),
+  zSiteAttentionWebhookEndpointSubject.extend({ type: z.literal('webhookEndpoint') })
+]);
 
 /**
  * The values that occur in a Workspace's Audit log, offered as the choices of its filter
@@ -2870,6 +2943,15 @@ export const zSiteEventActionsResult = z.object({
   eventsKeptDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   messageActions: z.array(z.string()),
   keptActions: z.array(z.string())
+});
+
+/**
+ * The Broadcast an event names, as the Workspace has it now
+ */
+export const zSiteEventBroadcastReference = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zBroadcastChannel
 });
 
 /**
@@ -6368,7 +6450,7 @@ export const zSiteEventResource = z.object({
   tag: zSiteEventReference.nullable(),
   customField: zSiteEventReference.nullable(),
   automation: zSiteEventReference.nullable(),
-  broadcast: zSiteEventReference.nullable(),
+  broadcast: zSiteEventBroadcastReference.nullable(),
   occurredAt: zTimestamp,
   createdAt: zTimestamp
 });

@@ -16,7 +16,7 @@ import (
 )
 
 // acmeEventActions is how many distinct actions Acme's fixture Events log.
-const acmeEventActions int32 = 42
+const acmeEventActions int32 = 43
 
 // A page of the distinct actions holds the ones at its place in the ascending order.
 func TestExternalEventActionsListPagesTheActionsAscending(t *testing.T) {

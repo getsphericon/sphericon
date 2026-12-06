@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { handleSiteAnalyticsClicksByLink } from '../../../generated/site/msw.gen.ts'
+import { BroadcastChannel } from '../../../generated/site/types.gen.ts'
 import type { SiteAnalyticsClicksByLink } from '../../../generated/site/types.gen.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -8,6 +9,7 @@ import { testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { ClicksByLinkPage } from './clicksByLink.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
@@ -21,7 +23,7 @@ const report: SiteAnalyticsClicksByLink = {
       url: 'https://shop.test/pricing',
       clicks: 3,
       owners: [
-        { kind: 'broadcast', id: testId(200), name: 'Spring sale', clicks: 2 },
+        { kind: 'broadcast', id: testId(200), name: 'Spring sale', channel: 'email', clicks: 2 },
         { kind: 'automation', id: testId(100), name: 'Welcome series', clicks: 1 },
       ],
     },
@@ -36,12 +38,40 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
   await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
   await expectAccessible()
   await expect
-    .element(screen.getByRole('link', { name: 'Spring sale' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(200)}/report`)
-  await expect
     .element(screen.getByRole('link', { name: 'Welcome series' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
 })
+
+test.each(Object.values(BroadcastChannel))(
+  'links a %s Broadcast to the report of its Channel',
+  async (channel) => {
+    const owner = {
+      kind: 'broadcast',
+      id: testId(200),
+      name: 'Spring sale',
+      channel,
+      clicks: 2,
+    } as const
+    worker.use(
+      handleSiteAnalyticsClicksByLink({
+        body: {
+          ...report,
+          links: [{ url: 'https://shop.test/pricing', clicks: 2, owners: [owner] }],
+        },
+      }),
+    )
+
+    const { screen, router } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
+
+    const { href } = router.buildLocation({
+      to: broadcastRoutes[channel].report,
+      params: { workspaceId: '101', broadcastId: testId(200) },
+    })
+    await expect
+      .element(screen.getByRole('link', { name: 'Spring sale' }))
+      .toHaveAttribute('href', href)
+  },
+)
 
 test('a window without clicks shows the empty state', async () => {
   worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, links: [] } }))

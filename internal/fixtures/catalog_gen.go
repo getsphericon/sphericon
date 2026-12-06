@@ -2261,6 +2261,12 @@ const (
 	EventRuleVipLiamAction = "rule_vip"
 	// EventRuleVipLiamID is from fixtures/events.
 	EventRuleVipLiamID = 9101
+	// EventSentSmsBroadcastAction is from fixtures/events.
+	EventSentSmsBroadcastAction = "sms.sent"
+	// EventSentSmsBroadcastEmail is from fixtures/events.
+	EventSentSmsBroadcastEmail = "feed.names@example.com"
+	// EventSentSmsBroadcastID is from fixtures/events.
+	EventSentSmsBroadcastID = 20444
 	// EventSoukClickAction is from fixtures/events.
 	EventSoukClickAction = "email.clicked"
 	// EventSoukClickEmail is from fixtures/events.

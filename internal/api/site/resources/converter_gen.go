@@ -121,6 +121,23 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.Sit
 	siteapiSitePostalAddress.PostalCode = source.PostalCode
 	return siteapiSitePostalAddress
 }
+func (c *ConverterImpl) AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsAutomationLinkOwner {
+	var siteapiSiteAnalyticsAutomationLinkOwner site.SiteAnalyticsAutomationLinkOwner
+	siteapiSiteAnalyticsAutomationLinkOwner.Kind = automationOwnerKind(source.Kind)
+	siteapiSiteAnalyticsAutomationLinkOwner.ID = site.EntityId(source.ID)
+	siteapiSiteAnalyticsAutomationLinkOwner.Name = source.Name
+	siteapiSiteAnalyticsAutomationLinkOwner.Clicks = count(source.Clicks)
+	return siteapiSiteAnalyticsAutomationLinkOwner
+}
+func (c *ConverterImpl) AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsBroadcastLinkOwner {
+	var siteapiSiteAnalyticsBroadcastLinkOwner site.SiteAnalyticsBroadcastLinkOwner
+	siteapiSiteAnalyticsBroadcastLinkOwner.Kind = broadcastOwnerKind(source.Kind)
+	siteapiSiteAnalyticsBroadcastLinkOwner.ID = site.EntityId(source.ID)
+	siteapiSiteAnalyticsBroadcastLinkOwner.Name = source.Name
+	siteapiSiteAnalyticsBroadcastLinkOwner.Channel = c.BroadcastChannelToResource(source.Channel)
+	siteapiSiteAnalyticsBroadcastLinkOwner.Clicks = count(source.Clicks)
+	return siteapiSiteAnalyticsBroadcastLinkOwner
+}
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
 	siteapiSiteAnalyticsContacts.Total = count(source.Total)
@@ -231,18 +248,6 @@ func (c *ConverterImpl) AnalyticsOverviewToResource(source *analyticsreport.Over
 	}
 	return pSiteapiSiteAnalyticsOverview
 }
-func (c *ConverterImpl) AnalyticsOwnerKindToResource(source linkclick.OwnerKind) site.SiteAnalyticsOwnerKind {
-	var siteapiSiteAnalyticsOwnerKind site.SiteAnalyticsOwnerKind
-	switch source {
-	case linkclick.OwnerAutomation:
-		siteapiSiteAnalyticsOwnerKind = site.SiteAnalyticsOwnerKindAutomation
-	case linkclick.OwnerBroadcast:
-		siteapiSiteAnalyticsOwnerKind = site.SiteAnalyticsOwnerKindBroadcast
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiSiteAnalyticsOwnerKind
-}
 func (c *ConverterImpl) AnalyticsPeriodToResource(source analyticsreport.Period) site.SiteAnalyticsPeriod {
 	var siteapiSiteAnalyticsPeriod site.SiteAnalyticsPeriod
 	siteapiSiteAnalyticsPeriod.From = source.From
@@ -278,6 +283,28 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.
 	siteapiApplyTagStep.Type = applyTagStepType(source.Type)
 	siteapiApplyTagStep.Tag = source.Tag
 	return siteapiApplyTagStep
+}
+func (c *ConverterImpl) AttentionAutomationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionAutomationSubject {
+	var siteapiSiteAttentionAutomationSubject site.SiteAttentionAutomationSubject
+	siteapiSiteAttentionAutomationSubject.Type = attentionAutomationType(source.Type)
+	siteapiSiteAttentionAutomationSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionAutomationSubject.Name = source.Name
+	return siteapiSiteAttentionAutomationSubject
+}
+func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionBroadcastSubject {
+	var siteapiSiteAttentionBroadcastSubject site.SiteAttentionBroadcastSubject
+	siteapiSiteAttentionBroadcastSubject.Type = attentionBroadcastType(source.Type)
+	siteapiSiteAttentionBroadcastSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionBroadcastSubject.Name = source.Name
+	siteapiSiteAttentionBroadcastSubject.Channel = c.BroadcastChannelToResource(source.Channel)
+	return siteapiSiteAttentionBroadcastSubject
+}
+func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
+	var siteapiSiteAttentionIntegrationSubject site.SiteAttentionIntegrationSubject
+	siteapiSiteAttentionIntegrationSubject.Type = attentionIntegrationType(source.Type)
+	siteapiSiteAttentionIntegrationSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionIntegrationSubject.Name = source.Name
+	return siteapiSiteAttentionIntegrationSubject
 }
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []site.SiteAttentionItem {
 	var siteapiSiteAttentionItemList []site.SiteAttentionItem
@@ -329,6 +356,20 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	}
 	return siteapiAttentionKind
 }
+func (c *ConverterImpl) AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainEnvelopeSubject {
+	var siteapiSiteAttentionSendingDomainEnvelopeSubject site.SiteAttentionSendingDomainEnvelopeSubject
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.Type = attentionSendingDomainEnvelopeType(source.Type)
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.Name = source.Name
+	return siteapiSiteAttentionSendingDomainEnvelopeSubject
+}
+func (c *ConverterImpl) AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainSubject {
+	var siteapiSiteAttentionSendingDomainSubject site.SiteAttentionSendingDomainSubject
+	siteapiSiteAttentionSendingDomainSubject.Type = attentionSendingDomainType(source.Type)
+	siteapiSiteAttentionSendingDomainSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionSendingDomainSubject.Name = source.Name
+	return siteapiSiteAttentionSendingDomainSubject
+}
 func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) site.AttentionSeverity {
 	var siteapiAttentionSeverity site.AttentionSeverity
 	switch source {
@@ -343,11 +384,12 @@ func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.
 	}
 	return siteapiAttentionSeverity
 }
-func (c *ConverterImpl) AttentionSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSubject {
-	var siteapiSiteAttentionSubject site.SiteAttentionSubject
-	siteapiSiteAttentionSubject.ID = site.EntityId(source.ID)
-	siteapiSiteAttentionSubject.Name = source.Name
-	return siteapiSiteAttentionSubject
+func (c *ConverterImpl) AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionWebhookEndpointSubject {
+	var siteapiSiteAttentionWebhookEndpointSubject site.SiteAttentionWebhookEndpointSubject
+	siteapiSiteAttentionWebhookEndpointSubject.Type = attentionWebhookEndpointType(source.Type)
+	siteapiSiteAttentionWebhookEndpointSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionWebhookEndpointSubject.Name = source.Name
+	return siteapiSiteAttentionWebhookEndpointSubject
 }
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) site.AuditActor {
 	var siteapiAuditActor site.AuditActor
@@ -2082,6 +2124,13 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 	}
 	return siteapiEntryPolicy
 }
+func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.BroadcastReference) site.SiteEventBroadcastReference {
+	var siteapiSiteEventBroadcastReference site.SiteEventBroadcastReference
+	siteapiSiteEventBroadcastReference.ID = site.EntityId(source.ID)
+	siteapiSiteEventBroadcastReference.Name = source.Name
+	siteapiSiteEventBroadcastReference.Channel = c.BroadcastChannelToResource(source.Channel)
+	return siteapiSiteEventBroadcastReference
+}
 func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.SiteEventResource {
 	var siteapiSiteEventResource site.SiteEventResource
 	var pInt64 *int64
@@ -2120,7 +2169,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	siteapiSiteEventResource.Tag = nilEventReference(c, source.Tag)
 	siteapiSiteEventResource.CustomField = nilEventReference(c, source.CustomField)
 	siteapiSiteEventResource.Automation = nilEventReference(c, source.Automation)
-	siteapiSiteEventResource.Broadcast = nilEventReference(c, source.Broadcast)
+	siteapiSiteEventResource.Broadcast = nilEventBroadcastReference(c, source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Event != nil {
 		pTimeTime = &source.Event.OccurredAt
@@ -4691,7 +4740,7 @@ func (c *ConverterImpl) analyticsreportLinkClicksToSiteapiSiteAnalyticsLink(sour
 	if source.Owners != nil {
 		siteapiSiteAnalyticsLink.Owners = make([]site.SiteAnalyticsLinkOwner, len(source.Owners))
 		for i := 0; i < len(source.Owners); i++ {
-			siteapiSiteAnalyticsLink.Owners[i] = c.analyticsreportOwnerClicksToSiteapiSiteAnalyticsLinkOwner(source.Owners[i])
+			siteapiSiteAnalyticsLink.Owners[i] = linkOwner(c, source.Owners[i])
 		}
 	}
 	return siteapiSiteAnalyticsLink
@@ -4704,14 +4753,6 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 	siteapiSiteNewPeoplePoint.Tracker = count(source.Tracker)
 	siteapiSiteNewPeoplePoint.Import = count(source.Import)
 	return siteapiSiteNewPeoplePoint
-}
-func (c *ConverterImpl) analyticsreportOwnerClicksToSiteapiSiteAnalyticsLinkOwner(source analyticsreport.OwnerClicks) site.SiteAnalyticsLinkOwner {
-	var siteapiSiteAnalyticsLinkOwner site.SiteAnalyticsLinkOwner
-	siteapiSiteAnalyticsLinkOwner.Kind = c.AnalyticsOwnerKindToResource(source.Kind)
-	siteapiSiteAnalyticsLinkOwner.ID = site.EntityId(source.ID)
-	siteapiSiteAnalyticsLinkOwner.Name = source.Name
-	siteapiSiteAnalyticsLinkOwner.Clicks = count(source.Clicks)
-	return siteapiSiteAnalyticsLinkOwner
 }
 func (c *ConverterImpl) analyticsreportPointToSiteapiSiteAnalyticsPoint(source analyticsreport.Point) site.SiteAnalyticsPoint {
 	var siteapiSiteAnalyticsPoint site.SiteAnalyticsPoint

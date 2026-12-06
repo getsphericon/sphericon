@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
@@ -39,7 +40,7 @@ func TestClicksByLinkSplitsEachLinkByTheBroadcastOrAutomationThatCarriedIt(t *te
 	require.Equal(t, []string{pricing, docs}, urls)
 	assert.Equal(t, 3, links[0].Clicks, "the machine click is left out")
 	assert.Equal(t, []analyticsreport.OwnerClicks{
-		{Kind: analyticsreport.OwnerBroadcast, ID: fixtures.BroadcastSentID, Name: "Python crash course is here", Clicks: 2},
+		{Kind: analyticsreport.OwnerBroadcast, ID: fixtures.BroadcastSentID, Name: "Python crash course is here", Channel: channels.Email, Clicks: 2},
 		{Kind: analyticsreport.OwnerAutomation, ID: fixtures.AutomationWinBackID, Name: "Win-back lapsed learners", Clicks: 1},
 	}, links[0].Owners)
 	assert.Equal(t, 1, links[1].Clicks)
@@ -59,7 +60,7 @@ func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 	require.NotEmpty(t, links)
 	assert.Equal(t, pricing, links[0].URL)
 	assert.Equal(t, []analyticsreport.OwnerClicks{
-		{Kind: analyticsreport.OwnerBroadcast, ID: fixtures.BroadcastSentID, Name: "Python crash course is here", Clicks: 2},
+		{Kind: analyticsreport.OwnerBroadcast, ID: fixtures.BroadcastSentID, Name: "Python crash course is here", Channel: channels.Email, Clicks: 2},
 		{Kind: analyticsreport.OwnerAutomation, ID: fixtures.AutomationWinBackID, Name: "Win-back lapsed learners", Clicks: 1},
 	}, links[0].Owners)
 }

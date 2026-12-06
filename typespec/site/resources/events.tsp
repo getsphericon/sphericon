@@ -57,7 +57,7 @@ model SiteEventResource {
    * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
    * null otherwise.
    */
-  broadcast: SiteEventReference | null;
+  broadcast: SiteEventBroadcastReference | null;
 
   /** When the event happened: the time the source gave, or when it was published if it gave none */
   occurredAt: Timestamp;
@@ -73,6 +73,18 @@ model SiteEventReference {
 
   /** Its name */
   name: string;
+}
+
+/** The Broadcast an event names, as the Workspace has it now */
+model SiteEventBroadcastReference {
+  /** The Broadcast's id */
+  id: EntityId;
+
+  /** Its name */
+  name: string;
+
+  /** The Channel it sends on, whose pages open it */
+  channel: BroadcastChannel;
 }
 
 /** Daily counts on the Contact's activity timeline, in Workspace report days. */

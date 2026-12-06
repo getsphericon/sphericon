@@ -541,13 +541,13 @@ func (m *Module) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (*ent.B
 }
 
 // ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
-// id and name only: an id the Workspace has no Broadcast of is not a key.
+// id, name and Channel only: an id the Workspace has no Broadcast of is not a key.
 func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
 	if len(ids) == 0 {
 		return map[int64]*ent.Broadcast{}, nil
 	}
 	found, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids...)).
-		Select(broadcast.FieldID, broadcast.FieldName).All(ctx)
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("look up broadcasts: %w", err)
 	}

@@ -198,7 +198,8 @@ func TestSiteAnalyticsClicksByLinkRequireAuth(t *testing.T) {
 }
 
 // Every Membership role reads the report; the handler maps the module's links with their
-// owners and the configured Event retention in days (rules are tested in internal/usecase/analyticsreport).
+// owners, a Broadcast with its Channel, and the configured Event retention in days (rules are tested
+// in internal/usecase/analyticsreport).
 func TestSiteAnalyticsClicksByLinkIsReadByAMemberAndCarriesTheRetention(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
@@ -215,8 +216,13 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMemberAndCarriesTheRetention(t *testi
 	assert.Equal(t, "https://codebasics.dev/pricing", report.Links[0].URL)
 	assert.Equal(t, int32(3), report.Links[0].Clicks)
 	assert.Equal(t, []siteapi.SiteAnalyticsLinkOwner{
-		{Kind: siteapi.SiteAnalyticsOwnerKindBroadcast, ID: siteapi.EntityId(fixtures.BroadcastSentID), Name: "Python crash course is here", Clicks: 2},
-		{Kind: siteapi.SiteAnalyticsOwnerKindAutomation, ID: siteapi.EntityId(fixtures.AutomationWinBackID), Name: "Win-back lapsed learners", Clicks: 1},
+		{OneOf: siteapi.NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(siteapi.SiteAnalyticsBroadcastLinkOwner{
+			Kind: siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast, ID: siteapi.EntityId(fixtures.BroadcastSentID), Name: "Python crash course is here",
+			Channel: siteapi.BroadcastChannelEmail, Clicks: 2,
+		})},
+		{OneOf: siteapi.NewSiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum(siteapi.SiteAnalyticsAutomationLinkOwner{
+			Kind: siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation, ID: siteapi.EntityId(fixtures.AutomationWinBackID), Name: "Win-back lapsed learners", Clicks: 1,
+		})},
 	}, report.Links[0].Owners)
 	assert.Equal(t, int32(400), report.EventsRetentionDays, "the default SPHERICON_EVENTS_RETENTION, in days")
 }
