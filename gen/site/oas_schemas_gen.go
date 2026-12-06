@@ -749,7 +749,7 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// How urgent an item is.
+// What happens to sending now; the list orders items by it, most urgent first.
 // Ref: #/components/schemas/AttentionSeverity
 type AttentionSeverity string
 

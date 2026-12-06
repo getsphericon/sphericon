@@ -155,7 +155,7 @@ export const AttentionKind = {
 export type AttentionKind = typeof AttentionKind[keyof typeof AttentionKind];
 
 /**
- * How urgent an item is
+ * What happens to sending now; the list orders items by it, most urgent first
  */
 export const AttentionSeverity = {
   BLOCKED: 'blocked',
@@ -164,7 +164,7 @@ export const AttentionSeverity = {
 } as const;
 
 /**
- * How urgent an item is
+ * What happens to sending now; the list orders items by it, most urgent first
  */
 export type AttentionSeverity = typeof AttentionSeverity[keyof typeof AttentionSeverity];
 

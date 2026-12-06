@@ -6273,7 +6273,7 @@
       "AttentionSeverity": {
         "type": "string",
         "enum": ["blocked", "degraded", "notice"],
-        "description": "How urgent an item is"
+        "description": "What happens to sending now; the list orders items by it, most urgent first"
       },
       "AttentionWebhookData": {
         "type": "object",

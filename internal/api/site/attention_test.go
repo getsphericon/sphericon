@@ -119,3 +119,29 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 	got := time.Time(item.EstimatedCompletionAt.Value)
 	assert.True(t, held.EstimatedCompletionAt.Truncate(time.Second).Equal(got), "expected %v in whole seconds, got %v", *held.EstimatedCompletionAt, got)
 }
+
+// Severity is what happens to sending now (ADR 0209): a Workspace without a postal address sends no
+// marketing email, so its item is blocked; a Sending domain without DMARC has its bulk mail rejected
+// or spam-foldered, so its item is degraded. Fixtures: Acme's Sending domain lost.acme.com lost its
+// DKIM record and two of its Webhook endpoints disabled themselves; its address and the DMARC record
+// of mail.acme.com are cleared here.
+func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.ClearPostalAddress(t, fixtures.AcmeID)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
+
+	items := attentionOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
+
+	type graded struct {
+		Kind     siteapi.AttentionKind
+		Severity siteapi.AttentionSeverity
+	}
+	assert.Equal(t, []graded{
+		{siteapi.AttentionKindSendingDomainVerificationLost, siteapi.AttentionSeverityBlocked},
+		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},
+		{siteapi.AttentionKindSendingDomainNotBulkReady, siteapi.AttentionSeverityDegraded},
+		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
+		{siteapi.AttentionKindWebhookDisabled, siteapi.AttentionSeverityNotice},
+	}, lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) graded { return graded{i.Kind, i.Severity} }))
+}

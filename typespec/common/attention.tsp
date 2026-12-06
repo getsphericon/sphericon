@@ -61,14 +61,14 @@ enum AttentionKind {
   postalAddressMissing,
 }
 
-/** How urgent an item is */
+/** What happens to sending now; the list orders items by it, most urgent first */
 enum AttentionSeverity {
-  /** Something does not send now */
+  /** Some mail does not go out at all */
   blocked,
 
-  /** It sends, slower or at risk */
+  /** Mail goes out later, in part or at risk */
   degraded,
 
-  /** Something failed and was not retried, or a setup that bulk mail needs is missing */
+  /** Sending is not hurt now: something failed or switched itself off */
   notice,
 }
