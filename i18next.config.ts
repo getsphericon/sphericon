@@ -14,6 +14,7 @@ export default defineConfig({
       'analytics.clicksByLink.automation',
       'analytics.clicksByLink.broadcast',
       'analytics.range.*',
+      'attention.kinds.*',
       'auditActions.*',
       'automations.enrollmentStatus.*',
       'automations.failureKind.*',
