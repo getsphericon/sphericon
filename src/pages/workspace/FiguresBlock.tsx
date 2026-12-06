@@ -10,8 +10,8 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { siteAnalyticsOverviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as subscribedPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { usePeriodComparison } from './analytics/periodChange.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 
 interface FiguresProps {
@@ -29,7 +29,7 @@ interface FiguresProps {
 // under it, with the change since; the number of the Contacts is a snapshot and has none.
 function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
-  const { formatChange } = useFormat()
+  const { comparisonOf } = usePeriodComparison(range)
   const overview = useSuspenseQuery(
     siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
   ).data
@@ -68,11 +68,10 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
               <StatCard
                 label={t(($) => $.overview.audience.new)}
                 value={current.newContacts}
-                comparison={{
-                  label: t(($) => $.overview.previous[range]),
-                  value: previous.newContacts,
-                  change: formatChange(current.newContacts, previous.newContacts),
-                }}
+                comparison={comparisonOf({
+                  current: current.newContacts,
+                  previous: previous.newContacts,
+                })}
               />
             </SimpleGrid>
           </Stack>

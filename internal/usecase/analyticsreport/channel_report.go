@@ -71,10 +71,12 @@ func (r ChannelRow) shared() ChannelRow { return r }
 type sharedRow interface{ shared() ChannelRow }
 
 // ownCount is a figure of one Channel's report: its messages that match, under alias, which the
-// Channel's row names in its sql tag.
+// Channel's row names in its sql tag. One ofCohort counts among the Channel's send cohort alone
+// (email's opens), which channelCounts already holds.
 type ownCount struct {
 	alias    string
 	matching predicate.OutboundMessage
+	ofCohort bool
 }
 
 // channelSentIn matches the messages of ch sent in w through a surface of the Workspace's: a
@@ -128,7 +130,11 @@ func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, ch channels.
 				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(cohort, outboundmessage.ClickedAtNotNil())), "clicked").
 				AppendSelectExprAs(aggregates.CountMatching(sel, untrackedOn(ch)), "untracked")
 			for _, c := range own {
-				sel.AppendSelectExprAs(aggregates.CountMatching(sel, c.matching), c.alias)
+				matching := c.matching
+				if c.ofCohort {
+					matching = outboundmessage.And(cohort, matching)
+				}
+				sel.AppendSelectExprAs(aggregates.CountMatching(sel, matching), c.alias)
 			}
 			sel.GroupBy(sel.C(outboundmessage.FieldKind))
 			if byDay {

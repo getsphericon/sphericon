@@ -8,10 +8,15 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 
-export interface PeriodChange {
+// OpenValue is an open figure (ADR 0189): only its own component (OpenFigure) reads its value and
+// shows its change, beside its confidence.
+type OpenValue = OpenCount | OpenRate
+
+// PeriodChange is a figure of the range and of the period before it: a number, or an open figure.
+export interface PeriodChange<T extends number | OpenValue = number> {
   // The figure of the range, and of as many Report days just before it.
-  current: number
-  previous: number
+  current: T
+  previous: T
   // A rate (0–1): its change is in percentage points.
   percent?: boolean
   // False when the previous period has no rate to compare with (its denominator was zero): there
@@ -19,14 +24,11 @@ export interface PeriodChange {
   comparable?: boolean
 }
 
-// OpenPeriodChange is an open figure (ADR 0189) of the range and of the period before it, whose
-// change only its own component shows (OpenFigure), beside its confidence.
-export interface OpenPeriodChange {
-  current: OpenCount | OpenRate
-  previous: OpenCount | OpenRate
-  percent?: boolean
-  comparable?: boolean
-}
+// ComparedFigure is a figure a report compares with the period before, either kind.
+export type ComparedFigure = PeriodChange | PeriodChange<OpenValue>
+
+const isOpen = (figure: ComparedFigure): figure is PeriodChange<OpenValue> =>
+  typeof figure.current === 'object'
 
 // clickRateChange is a click rate of the range and of the period before it. The rate is over the
 // tracked messages, so a previous period that tracked none has no rate to compare with.
@@ -60,19 +62,20 @@ function usePeriodChange() {
 
 // usePeriodComparison is the line under a figure of a report: its value in the period before,
 // named by range, and the change since. It knows no Channel and no page, and takes the range from
-// its caller, since the overview reads it outside the analytics section. An open figure's change is
-// left to OpenFigure, handed the figure to change to.
+// its caller, since the overview reads it outside the analytics section. comparisonOf builds a
+// card's comparison of a figure; an open figure's change is left to OpenFigure, handed the figure
+// to change to.
 export function usePeriodComparison(range: SiteAnalyticsRange) {
   const { t } = useTranslation()
   const change = usePeriodChange()
   const label = t(($) => $.overview.previous[range])
   return {
-    of: (figure: PeriodChange) => ({ label, value: figure.previous, change: change(figure) }),
-    ofOpen: ({ current, previous, comparable = true }: OpenPeriodChange) => ({
-      label,
-      value: previous,
-      change: null,
-      changeTo: comparable ? current : undefined,
-    }),
+    comparisonOf: (figure: ComparedFigure) => {
+      if (isOpen(figure)) {
+        const { current, previous, comparable = true } = figure
+        return { label, value: previous, change: null, changeTo: comparable ? current : undefined }
+      }
+      return { label, value: figure.previous, change: change(figure) }
+    },
   }
 }

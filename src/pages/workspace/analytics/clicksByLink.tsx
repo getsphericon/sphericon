@@ -1,6 +1,6 @@
 import { Alert, Group, Stack, Table, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
@@ -27,46 +27,37 @@ function windowDays(range: SiteAnalyticsRange): number {
 }
 
 // Owner is one Broadcast or Automation that carried a link, linked to its report, with its clicks.
-// A Broadcast names its Channel; an Automation spans Channels and names none.
+// A Broadcast opens on its Channel's report and names its Channel; an Automation spans Channels and
+// names none.
 function Owner({ workspaceId, owner }: { workspaceId: string; owner: SiteAnalyticsLinkOwner }) {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
-  const kind = t(($) => $.analytics.clicksByLink[owner.kind])
-  let link: ReactNode
+  let report
   let caption: string
   switch (owner.kind) {
     case 'broadcast':
-      link = (
-        <AnchorLink
-          to={broadcastRoutes[owner.channel].report}
-          params={{ workspaceId, broadcastId: owner.id }}
-          size="sm"
-        >
-          {owner.name}
-        </AnchorLink>
-      )
-      caption = t(($) => $.analytics.clicksByLink.channelOwnerClicks, {
-        kind,
+      report = linkOptions({
+        to: broadcastRoutes[owner.channel].report,
+        params: { workspaceId, broadcastId: owner.id },
+      })
+      caption = t(($) => $.analytics.clicksByLink.broadcastClicks, {
         channel: channelNames[owner.channel],
         clicks: owner.clicks,
       })
       break
     case 'automation':
-      link = (
-        <AnchorLink
-          to={automationReportRoute.to}
-          params={{ workspaceId, automationId: owner.id }}
-          size="sm"
-        >
-          {owner.name}
-        </AnchorLink>
-      )
-      caption = t(($) => $.analytics.clicksByLink.ownerClicks, { kind, clicks: owner.clicks })
+      report = linkOptions({
+        to: automationReportRoute.to,
+        params: { workspaceId, automationId: owner.id },
+      })
+      caption = t(($) => $.analytics.clicksByLink.automationClicks, { clicks: owner.clicks })
       break
   }
   return (
     <Group gap="xs" wrap="nowrap">
-      {link}
+      <AnchorLink {...report} size="sm">
+        {owner.name}
+      </AnchorLink>
       <Text size="xs" c="dimmed">
         {caption}
       </Text>

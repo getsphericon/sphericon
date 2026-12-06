@@ -15,6 +15,7 @@ import type {
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { usePeriodComparison } from './analytics/periodChange.ts'
 
 // creditedShare is the part of a period's revenue credited to messages, or null when the period had
 // no revenue to share out.
@@ -33,7 +34,8 @@ const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsCh
 function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
-  const { formatChange, formatMoney, formatPercent, formatPointChange } = useFormat()
+  const { formatMoney, formatPercent } = useFormat()
+  const { comparisonOf } = usePeriodComparison(range)
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
   const formatShare = (share: number | null) => (share === null ? '–' : formatPercent(share))
   const revenue = useSuspenseQuery(
@@ -45,14 +47,24 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
   }
 
   const { current, previous } = revenue
-  const label = t(($) => $.overview.previous[range])
+  // moneyComparison is an amount's comparison, the amount before shown in the currency.
+  const moneyComparison = (now: number, before: number) => ({
+    ...comparisonOf({ current: now, previous: before }),
+    value: formatMoney(before, currency),
+  })
   const share = creditedShare(current)
   const shareBefore = creditedShare(previous)
-  // The credited share is a rate: it changes by percentage points.
-  const shareChange =
-    share === null || shareBefore === null
-      ? null
-      : t(($) => $.overview.pointChange, { change: formatPointChange(share, shareBefore) })
+  // The credited share is a rate: it changes by percentage points, and not at all when either
+  // period had no revenue to share out (its share stands at 0 only to be left uncompared).
+  const shareComparison = {
+    ...comparisonOf({
+      current: share ?? 0,
+      previous: shareBefore ?? 0,
+      percent: true,
+      comparable: share !== null && shareBefore !== null,
+    }),
+    value: formatShare(shareBefore),
+  }
 
   return (
     <Card withBorder padding="lg">
@@ -62,25 +74,17 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
           <StatCard
             label={t(($) => $.overview.revenue.total)}
             value={formatMoney(current.total, currency)}
-            comparison={{
-              label,
-              value: formatMoney(previous.total, currency),
-              change: formatChange(current.total, previous.total),
-            }}
+            comparison={moneyComparison(current.total, previous.total)}
           />
           <StatCard
             label={t(($) => $.overview.revenue.credited)}
             value={formatShare(share)}
-            comparison={{ label, value: formatShare(shareBefore), change: shareChange }}
+            comparison={shareComparison}
           />
           <StatCard
             label={t(($) => $.overview.revenue.orders)}
             value={current.orders}
-            comparison={{
-              label,
-              value: previous.orders,
-              change: formatChange(current.orders, previous.orders),
-            }}
+            comparison={comparisonOf({ current: current.orders, previous: previous.orders })}
           />
         </SimpleGrid>
         <SimpleGrid cols={{ base: 1, sm: current.creditedByChannel.length }}>
@@ -93,11 +97,7 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
                   channel: channelNames[part.channel],
                 })}
                 value={formatMoney(part.credited, currency)}
-                comparison={{
-                  label,
-                  value: formatMoney(before, currency),
-                  change: formatChange(part.credited, before),
-                }}
+                comparison={moneyComparison(part.credited, before)}
               >
                 <Text size="sm">
                   {t(($) => $.overview.revenue.creditedOrders, { count: part.creditedOrders })}

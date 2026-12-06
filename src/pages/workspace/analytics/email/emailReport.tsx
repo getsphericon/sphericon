@@ -11,7 +11,7 @@ import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { Route as emailReportRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
-import { OpenPeriodStatCard, PeriodStatCard } from '../PeriodStatCard.tsx'
+import { PeriodStatCard } from '../PeriodStatCard.tsx'
 import { ReportBoundary } from '../ReportBoundary.tsx'
 import { ReportEmptyState } from '../ReportEmptyState.tsx'
 import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
@@ -70,7 +70,7 @@ function EmailReport() {
         </SimpleGrid>
         <ClickFigures current={current.cohort} previous={previous.cohort} />
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
-          <OpenPeriodStatCard
+          <PeriodStatCard
             label={t(($) => $.analytics.email.opened)}
             current={current.opened}
             previous={previous.opened}
@@ -79,15 +79,15 @@ function EmailReport() {
               figure={current.machineOpened}
               eventsRetentionDays={report.eventsRetentionDays}
             />
-          </OpenPeriodStatCard>
-          <OpenPeriodStatCard
+          </PeriodStatCard>
+          <PeriodStatCard
             label={t(($) => $.analytics.email.openRate)}
             current={current.openRate}
             previous={previous.openRate}
             percent
             comparable={previous.cohort.tracked > 0}
           />
-          <OpenPeriodStatCard
+          <PeriodStatCard
             label={t(($) => $.analytics.email.clickToOpenRate)}
             current={current.clickToOpenRate}
             previous={previous.clickToOpenRate}
