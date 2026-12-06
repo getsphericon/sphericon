@@ -1,7 +1,7 @@
 import { Card, Flex, Group, Stack, Text, ThemeIcon } from '@mantine/core'
 import { IconAlertCircle } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
-import type { TFunction } from 'i18next'
+import type { CustomTypeOptions, TFunction } from 'i18next'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -41,18 +41,28 @@ type Items = AttentionRow['items']
 
 type Say = (t: TFunction, items: Items, format: Format) => RowText
 
-// ObjectKind is a kind whose title and detail differ only by how many objects its row holds and
-// the name of the first.
-type ObjectKind =
-  | 'sendingDomainVerificationLost'
-  | 'integrationProviderStopped'
-  | 'integrationProviderRefused'
-  | 'providerLimitSpent'
-  | 'integrationProviderProbation'
-  | 'integrationProviderSandbox'
-  | 'broadcastFailed'
-  | 'webhookDisabled'
-  | 'sendingDomainNotBulkReady'
+type Kinds = CustomTypeOptions['resources']['translation']['attention']['kinds']
+
+// Plural is true for a translation with a singular and a plural form, which the generated types
+// give as a union of the two strings.
+type Plural<T> = [T] extends [
+  (T extends unknown ? (x: T) => void : never) extends (x: infer I) => void ? I : never,
+]
+  ? false
+  : true
+
+// ObjectKind is a kind whose title and detail both have a plural form: they differ only by how many
+// objects its row holds and the name of the first. The type is read from the translations so that
+// it repeats no list of the contract's kinds.
+type ObjectKind = {
+  [K in keyof Kinds]: Kinds[K] extends { title: infer T; detail: infer D }
+    ? Plural<T> extends true
+      ? Plural<D> extends true
+        ? K
+        : never
+      : never
+    : never
+}[keyof Kinds]
 
 // byObjects says a row of an ObjectKind: its title and detail, given its objects' count and the
 // first one's name.
