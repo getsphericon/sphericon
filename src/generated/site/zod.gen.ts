@@ -4991,6 +4991,28 @@ export const zSiteUpdateBroadcastInput = z.strictObject({
 });
 
 /**
+ * Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203)
+ */
+export const zSiteUpdateTelegramBroadcastInput = z.strictObject({
+  name: zName,
+  content: zSiteTelegramBroadcastContentInput,
+  segmentId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable(),
+  id: z.unknown().exactOptional(),
+  status: z.unknown().exactOptional(),
+  holdReason: z.unknown().exactOptional(),
+  scheduledAt: z.unknown().exactOptional(),
+  sentAt: z.unknown().exactOptional(),
+  failedAt: z.unknown().exactOptional(),
+  stats: z.unknown().exactOptional(),
+  progress: z.unknown().exactOptional(),
+  archivedAt: z.unknown().exactOptional(),
+  revision: z.unknown().exactOptional(),
+  createdAt: z.unknown().exactOptional(),
+  updatedAt: z.unknown().exactOptional()
+});
+
+/**
  * Telegram's content of a Broadcast (ADR 0078), the same Message content as a Telegram step. On
  * create an omitted field takes its default (an empty text, no image, no buttons, the link preview
  * on, no unsubscribe button); on update an omitted field keeps its value.
@@ -5021,6 +5043,16 @@ export const zCreateBroadcastInput = z.strictObject({
   content: zBroadcastContentInput,
   segmentId: zEntityId.exactOptional(),
   integrationId: zEntityId.nullable().exactOptional()
+});
+
+/**
+ * Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 422.
+ */
+export const zSiteCreateTelegramBroadcastInput = z.strictObject({
+  name: zName,
+  segmentId: zEntityId.exactOptional(),
+  integrationId: zEntityId.nullable().exactOptional(),
+  content: zTelegramBroadcastContentInput.exactOptional()
 });
 
 /**
@@ -6516,6 +6548,51 @@ export const zSiteTagResource = z.object({
   id: zEntityId,
   name: z.string(),
   createdAt: zTimestamp
+});
+
+/**
+ * The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.
+ * Telegram gives only the acceptance of a message, and cannot tell an open or a delivery.
+ */
+export const zSiteTelegramBroadcastFigures = z.object({
+  recipientsTotal: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sentCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  skippedByReason: z.array(zSkippedReasonCount),
+  waitingByCause: z.array(zDeferralCauseCount),
+  failedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pendingCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  cancelledCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clickedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  untrackedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clickRate: z.number(),
+  unsubscribeRate: z.number(),
+  failureRate: z.number(),
+  revenue: zMessageRevenue,
+  revenuePerRecipient: zRevenuePerRecipient
+});
+
+/**
+ * A Telegram broadcast as its editor and its report read it (ADR 0210)
+ */
+export const zSiteTelegramBroadcastResource = z.object({
+  id: zEntityId,
+  status: zBroadcastStatus,
+  holdReason: zHoldReason.nullable(),
+  scheduledAt: zTimestamp.nullable(),
+  sentAt: zTimestamp.nullable(),
+  failedAt: zTimestamp.nullable(),
+  stats: zSiteTelegramBroadcastFigures,
+  progress: zSiteBroadcastProgress.nullable(),
+  archivedAt: zTimestamp.nullable(),
+  revision: zRevision,
+  createdAt: zTimestamp,
+  updatedAt: zTimestamp,
+  name: zName,
+  content: zSiteTelegramBroadcastContent,
+  segmentId: zEntityId.nullable(),
+  integrationId: zEntityId.nullable()
 });
 
 /**
@@ -9924,6 +10001,39 @@ export const zSiteSmsBroadcastsTestSendPath = z.object({
  * There is no content to send for this request, but the headers may be useful.
  */
 export const zSiteSmsBroadcastsTestSendResponse = z.void();
+
+export const zSiteTelegramBroadcastsCreateBody = zSiteCreateTelegramBroadcastInput;
+
+export const zSiteTelegramBroadcastsCreatePath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded and a new resource has been created as a result.
+ */
+export const zSiteTelegramBroadcastsCreateResponse = zSiteTelegramBroadcastResource;
+
+export const zSiteTelegramBroadcastsGetPath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTelegramBroadcastsGetResponse = zSiteTelegramBroadcastResource;
+
+export const zSiteTelegramBroadcastsUpdateBody = zSiteUpdateTelegramBroadcastInput;
+
+export const zSiteTelegramBroadcastsUpdatePath = z.object({
+  workspaceId: zEntityId,
+  id: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteTelegramBroadcastsUpdateResponse = zSiteTelegramBroadcastResource;
 
 export const zSiteBroadcastLinksListPath = z.object({
   workspaceId: zEntityId,
