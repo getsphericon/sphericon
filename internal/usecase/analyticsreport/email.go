@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -22,18 +23,15 @@ type EmailReport struct {
 	EventsRetentionDays int
 }
 
-// EmailPeriod is the emails of one period of Report days. Sent is every email sent through a
-// surface, split by it in Surfaces; a confirmation email (ADR 0013) is no surface and is in no
-// figure, bounced and complained included. Cohort is the send cohort (ADR 0120); Opened is the
-// cohort's opened, with the open rate over tracked and the click-to-open rate over opened, and
+// EmailPeriod is the emails of one period of Report days. A confirmation email (ADR 0013) is no
+// surface and is in no figure but bounced and complained. Opened is the send cohort's (ADR 0120)
+// opened, with the open rate over tracked and the click-to-open rate over opened, and
 // MachineOpened the cohort's messages a machine opened, unknown when the period began before the
-// Event retention cutoff. Bounced and Complained are the stamps among every email sent.
+// Event retention cutoff. Bounced and Complained are the stamps among every email sent in the
+// period, a confirmation email included: list hygiene is every address mailed.
 type EmailPeriod struct {
-	// From and To are its first and last Report day, YYYY-MM-DD.
-	From, To                  string
-	Sent                      int
-	Surfaces                  Surfaces
-	Cohort                    ClickCohort
+	ChannelPeriod
+
 	Opened                    int
 	MachineOpened             *int
 	OpenRate, ClickToOpenRate float32
@@ -47,14 +45,11 @@ type EmailPoint struct {
 	Sent, Opened, Clicked int
 }
 
-// emailRow is a row of email's messages: the shared columns, the cohort's opens and the bounce and
-// complaint stamps.
+// emailRow is a row of email's messages: the shared columns and the cohort's opens.
 type emailRow struct {
 	ChannelRow
 
-	Opened     int `sql:"opened"`
-	Bounced    int `sql:"bounced"`
-	Complained int `sql:"complained"`
+	Opened int `sql:"opened"`
 }
 
 // Email computes the email report for the Workspace behind s over the window.
@@ -89,21 +84,45 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 
 func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]emailRow, error) {
 	return channelCounts[emailRow](ctx, s, channels.Email, w, byDay,
-		ownCount{alias: "opened", matching: outboundmessage.And(engagementCohort(), outboundmessage.OpenedAtNotNil())},
-		ownCount{alias: "bounced", matching: outboundmessage.BouncedAtNotNil()},
-		ownCount{alias: "complained", matching: outboundmessage.ComplainedAtNotNil()},
+		ownCount{alias: "opened", matching: outboundmessage.And(sendCohort(channels.Email), outboundmessage.OpenedAtNotNil())},
 	)
 }
 
-// emailPeriod is the period w from its rows, with the machine opens read beside them while the
-// Events of the whole period are kept.
+// listHygiene is the bounce and complaint stamps among every email sent in w, through a surface or
+// not: a confirmation email (ADR 0013), which channelCounts leaves out, bounces and draws
+// complaints like any other.
+type listHygiene struct {
+	Bounced    int `sql:"bounced"`
+	Complained int `sql:"complained"`
+}
+
+func listHygieneIn(ctx context.Context, s *ent.Scoped, w reportday.Window) (listHygiene, error) {
+	var rows []listHygiene
+	err := s.OutboundMessage().Query().
+		Where(outboundmessage.ChannelEQ(channels.Email), sentIn(w.Since, w.Until)).
+		Aggregate(
+			aggregates.CountSet(outboundmessage.FieldBouncedAt, "bounced"),
+			aggregates.CountSet(outboundmessage.FieldComplainedAt, "complained"),
+		).
+		Scan(ctx, &rows)
+	if err != nil {
+		return listHygiene{}, err
+	}
+	// An aggregate with no GROUP BY answers one row, of zeros when nothing was sent.
+	return rows[0], nil
+}
+
+// emailPeriod is the period w from its rows, with its list hygiene read beside them, and its
+// machine opens while the Events of the whole period are kept.
 func (m *UseCase) emailPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, now time.Time, rows []emailRow) (EmailPeriod, error) {
+	hygiene, err := listHygieneIn(ctx, s, w)
+	if err != nil {
+		return EmailPeriod{}, err
+	}
 	shared := sendsOf(rows)
-	p := EmailPeriod{From: w.First(), To: w.Last(), Sent: shared.sent, Surfaces: shared.surfaces, Cohort: shared.cohort}
+	p := EmailPeriod{ChannelPeriod: periodOfSends(w, shared), Bounced: hygiene.Bounced, Complained: hygiene.Complained}
 	for _, r := range rows {
 		p.Opened += r.Opened
-		p.Bounced += r.Bounced
-		p.Complained += r.Complained
 	}
 	p.OpenRate = ratio.Of(p.Opened, p.Cohort.Tracked)
 	p.ClickToOpenRate = ratio.Of(p.Cohort.Clicked, p.Opened)

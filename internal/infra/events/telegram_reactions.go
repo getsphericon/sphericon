@@ -31,19 +31,29 @@ func (e *TelegramStopObserved) Workspace() int64           { return e.WorkspaceI
 func (e *TelegramStopObserved) EventID() string            { return e.DedupID }
 func (e *TelegramStopObserved) ObservationTime() time.Time { return e.ObservedAt }
 
+// TelegramResumption is how a Telegram user asked a bot to send again (TelegramResumeObserved.By).
+type TelegramResumption string
+
+const (
+	// ResumedByUnblock: they unblocked the bot.
+	ResumedByUnblock TelegramResumption = "unblock"
+	// ResumedByStart: a `/start` that bound no chat anew, the return telegram.resubscribed records
+	// when it lifts an opt-out (ADR 0211).
+	ResumedByStart TelegramResumption = "start"
+	// ResumedByBinding: a `/start` that bound the chat anew, which telegram.bound records.
+	ResumedByBinding TelegramResumption = "binding"
+)
+
 // TelegramResumeObserved consumes a start or unblock independently of whether it lifts an opt-out.
-// ObservedAt and Sequence are as a stop's. Start says it is a `/start`, not an unblock, and Bound
-// that the `/start` bound the chat anew (telegram.bound): a `/start` that lifts an opt-out and
-// binds nothing is the return telegram.resubscribed records (ADR 0211).
+// ObservedAt and Sequence are as a stop's, and By is how the user asked.
 type TelegramResumeObserved struct {
-	WorkspaceID   int64     `json:"workspaceId"`
-	Destination   string    `json:"destination"`
-	IntegrationID int64     `json:"integrationId"`
-	Sequence      int64     `json:"sequence,omitempty"`
-	Start         bool      `json:"start,omitempty"`
-	Bound         bool      `json:"bound,omitempty"`
-	DedupID       string    `json:"dedupId,omitempty"`
-	ObservedAt    time.Time `json:"observedAt,omitzero"`
+	WorkspaceID   int64              `json:"workspaceId"`
+	Destination   string             `json:"destination"`
+	IntegrationID int64              `json:"integrationId"`
+	Sequence      int64              `json:"sequence,omitempty"`
+	By            TelegramResumption `json:"by"`
+	DedupID       string             `json:"dedupId,omitempty"`
+	ObservedAt    time.Time          `json:"observedAt,omitzero"`
 }
 
 func (*TelegramResumeObserved) EventName() string            { return NameTelegramResumeObserved }

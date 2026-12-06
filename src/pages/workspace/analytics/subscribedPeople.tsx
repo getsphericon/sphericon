@@ -8,10 +8,10 @@ import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { siteAnalyticsSubscribedPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
-import { useAnalyticsChannelNames } from './channelNames.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 // signed is a net with its sign spelled out, so a day that lost people reads at a glance.

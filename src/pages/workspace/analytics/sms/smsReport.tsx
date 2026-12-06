@@ -111,14 +111,14 @@ function UndeliveredCodes({ period }: { period: SiteAnalyticsSmsPeriod }) {
         <Table.Thead>
           <Table.Tr>
             <Table.Th>{t(($) => $.analytics.sms.code)}</Table.Th>
-            <Table.Th>{t(($) => $.analytics.sms.texts)}</Table.Th>
+            <Table.Th ta="right">{t(($) => $.analytics.sms.texts)}</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
           {period.undeliveredCodes.map(({ code, messages }) => (
             <Table.Tr key={code ?? ''}>
               <Table.Td>{code ?? t(($) => $.analytics.sms.noCode)}</Table.Td>
-              <Table.Td>{formatNumber(messages)}</Table.Td>
+              <Table.Td ta="right">{formatNumber(messages)}</Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>

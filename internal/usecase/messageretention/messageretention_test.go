@@ -415,8 +415,9 @@ func TestBroadcastMachineOpensKeepTheTrackedCohortUntilItsEventHorizon(t *testin
 	assert.Nil(t, frozenPast, "the frozen Broadcast keeps its horizon")
 }
 
-// A confirmation email past the window is pruned by its kind: Lumon has only one
-// (OutboundMessageLumonConfirmation), and nothing else past the window.
+// A confirmation email past the window is pruned by its kind: Lumon has only two
+// (OutboundMessageLumonConfirmation, OutboundMessageLumonBouncedConfirmation), and nothing else
+// past the window.
 func TestAConfirmationEmailPastTheWindowIsPruned(t *testing.T) {
 	env := setupPastTheWindow(t)
 	ctx := t.Context()
@@ -424,7 +425,9 @@ func TestAConfirmationEmailPastTheWindowIsPruned(t *testing.T) {
 	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(ctx, fixtures.LumonID, messageretention.Budget)
 
 	require.NoError(t, err)
-	assert.Equal(t, messageretention.Pruned{Confirmation: 1}, pruned)
-	left := env.DB.OutboundMessage.Query().Where(outboundmessage.ID(fixtures.OutboundMessageLumonConfirmationID)).IDsX(ctx)
+	assert.Equal(t, messageretention.Pruned{Confirmation: 2}, pruned)
+	left := env.DB.OutboundMessage.Query().
+		Where(outboundmessage.IDIn(fixtures.OutboundMessageLumonConfirmationID, fixtures.OutboundMessageLumonBouncedConfirmationID)).
+		IDsX(ctx)
 	assert.Empty(t, left)
 }

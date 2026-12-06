@@ -23,16 +23,13 @@ type SMSReport struct {
 	Series            []SMSPoint
 }
 
-// SMSPeriod is the texts of one period of Report days. Sent is every text sent through a surface,
-// split by it in Surfaces; Delivered and Undelivered are the final delivery stamps among them, and
+// SMSPeriod is the texts of one period of Report days. Delivered and Undelivered are the final
+// delivery stamps among the texts sent, and
 // UndeliveredRate undelivered over sent, its reasons in UndeliveredCodes. Unsubscribed and Received
 // are the sms.unsubscribed and sms.received Events of the period.
 type SMSPeriod struct {
-	// From and To are its first and last Report day, YYYY-MM-DD.
-	From, To               string
-	Sent                   int
-	Surfaces               Surfaces
-	Cohort                 ClickCohort
+	ChannelPeriod
+
 	Delivered, Undelivered int
 	UndeliveredRate        float32
 	UndeliveredCodes       []UndeliveredCode
@@ -112,18 +109,17 @@ func smsPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []sm
 		undelivered += r.Undelivered
 	}
 	return SMSPeriod{
-		From: w.First(), To: w.Last(),
-		Sent: shared.sent, Surfaces: shared.surfaces, Cohort: shared.cohort,
-		Delivered: delivered, Undelivered: undelivered, UndeliveredRate: ratio.Of(undelivered, shared.sent),
+		ChannelPeriod: periodOfSends(w, shared),
+		Delivered:     delivered, Undelivered: undelivered, UndeliveredRate: ratio.Of(undelivered, shared.sent),
 		UndeliveredCodes: codes,
 		Unsubscribed:     counts[systemevent.SmsUnsubscribed], Received: counts[systemevent.SmsReceived],
 	}, nil
 }
 
 func smsPoint(day string, rows []smsRow) SMSPoint {
-	p := SMSPoint{Date: day, Clicked: sendsOf(rows).cohort.Clicked}
+	shared := sendsOf(rows)
+	p := SMSPoint{Date: day, Sent: shared.sent, Clicked: shared.cohort.Clicked}
 	for _, r := range rows {
-		p.Sent += r.Sent
 		p.Undelivered += r.Undelivered
 	}
 	return p

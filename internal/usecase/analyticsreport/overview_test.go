@@ -142,6 +142,26 @@ func TestAChannelWithAnIntegrationAndNothingSentHasARowOfZeros(t *testing.T) {
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
 }
 
+// Read on 20 April in New York over 7 days, Gotham's current period is 14-20 April and the previous
+// one 7-13 April. Its two Telegram messages went out on 12 and 13 April and its two texts on 14 and
+// 15 April (outbound_messages.yml), and it has no Integration: Telegram stopped sending and keeps
+// its row, with zeros now and its sends in the previous period and in the previous totals.
+func TestAChannelThatSentOnlyInThePeriodBeforeKeepsItsRow(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 20, 12, 0, 0, 0, time.UTC))
+
+	order := rowChannels(ov)
+	telegram := rowOf(t, ov, channels.Telegram)
+	assert.Equal(t, []channels.Channel{channels.Telegram, channels.SMS}, order)
+	assert.Equal(t, analyticsreport.ChannelFigures{}, telegram.Current)
+	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 2}, telegram.Previous)
+	assert.Equal(t, analyticsreport.Totals{
+		Current:  analyticsreport.TotalFigures{Sent: 2},
+		Previous: analyticsreport.TotalFigures{Sent: 2},
+	}, ov.Totals)
+}
+
 // Fixtures (outbound_messages.yml): of Acme's emails, 11 Broadcast ones (2 clicked) and a
 // Transactional one went out three days ago. Each row has one point per Report day ending today, and each figure of its series sums
 // to the row's.

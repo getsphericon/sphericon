@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
@@ -21,7 +22,7 @@ type Overview struct {
 	// (reportday.Window.Previous, the rule of the Automation report).
 	Current, Previous Period
 	// Channels is a row per Channel the Workspace has a live Integration of or sent through in the
-	// window, in the order channels.All lists them.
+	// window or in the period just before it, in the order channels.All lists them.
 	Channels []OverviewChannel
 	Totals   Totals
 }
@@ -120,12 +121,13 @@ func periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window) (Period, e
 	return Period{From: w.First(), To: w.Last(), NewContacts: newContacts}, nil
 }
 
-// channelRows is the row of each Channel that has a live Integration (kept and enabled) or sent in
-// the window days. A Channel with neither has no row, so the table is not padded with zeros; one
-// whose Integrations are gone keeps its row while what it sent is in the window. A Channel that sent
-// only in the period before has none: its figures are in the totals of no row either.
+// channelRows is the row of each Channel that has a live Integration or sent in the window days or
+// in the period just before it. A Channel with none of them has no row, so the table is not padded
+// with zeros; one that stopped sending, or whose Integrations are gone, keeps its row while what it
+// sent is in either period, so the previous totals count its sends.
 func channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]OverviewChannel, error) {
-	live, err := s.Integration().Query().Where(integration.Enabled(true)).Select(integration.FieldChannel).Strings(ctx)
+	var live []channels.Channel
+	err := s.Integration().Query().Where(integrations.Live()).Select(integration.FieldChannel).Scan(ctx, &live)
 	if err != nil {
 		return nil, err
 	}
@@ -150,18 +152,18 @@ func channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]O
 		if err != nil {
 			return nil, err
 		}
-		now := sendsOf(byDay)
-		if now.sent == 0 && !lo.Contains(live, string(ch)) {
-			continue
-		}
 		before, err := channelCounts[ChannelRow](ctx, s, ch, prev, false)
 		if err != nil {
 			return nil, err
 		}
+		now, then := sendsOf(byDay), sendsOf(before)
+		if now.sent == 0 && then.sent == 0 && !lo.Contains(live, ch) {
+			continue
+		}
 		rows = append(rows, OverviewChannel{
 			Channel:  ch,
 			Current:  figuresOf(now, left[unsubscribes[i]]),
-			Previous: figuresOf(sendsOf(before), leftBefore[unsubscribes[i]]),
+			Previous: figuresOf(then, leftBefore[unsubscribes[i]]),
 			Series:   dailySeries(days, byDay, channelPoint),
 		})
 	}

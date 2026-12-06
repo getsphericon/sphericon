@@ -36009,8 +36009,9 @@ func (s *SiteAnalyticsDeliverabilityReport) SetMailboxProviders(val []MailboxPro
 }
 
 // The emails sent in one period of Report days. A confirmation email is no surface of the Workspace's
-// and is in no figure. Opens are counted among the send cohort, from the first human open stamped on
-// each message, so opened never exceeds tracked and every rate is within [0, 1].
+// and is in no figure but bounced and complained, which count every email. Opens are counted among the
+// send cohort, from the first human open stamped on each message, so opened never exceeds tracked and
+// every rate is within [0, 1].
 // Ref: #/components/schemas/SiteAnalyticsEmailPeriod
 type SiteAnalyticsEmailPeriod struct {
 	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
@@ -36032,9 +36033,9 @@ type SiteAnalyticsEmailPeriod struct {
 	OpenRate OpenRate `json:"openRate"`
 	// Clicked ÷ opened (0–1).
 	ClickToOpenRate OpenRate `json:"clickToOpenRate"`
-	// Emails sent in the period the provider reported bounced.
+	// Emails sent in the period the provider reported bounced, confirmation emails included.
 	Bounced int32 `json:"bounced"`
-	// Emails sent in the period a recipient marked as spam.
+	// Emails sent in the period a recipient marked as spam, confirmation emails included.
 	Complained int32 `json:"complained"`
 }
 
@@ -36499,8 +36500,8 @@ type SiteAnalyticsOverview struct {
 	Current SiteAnalyticsPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsPeriod `json:"previous"`
-	// A row per Channel the Workspace has a live Integration of or sent through in the range, in the order
-	// email, Telegram, SMS.
+	// A row per Channel the Workspace has a live Integration of or sent through in the range or in the
+	// period before it, in the order email, Telegram, SMS.
 	Channels []SiteAnalyticsOverviewChannel `json:"channels"`
 	// The rows' counts summed.
 	Totals SiteAnalyticsOverviewTotals `json:"totals"`

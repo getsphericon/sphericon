@@ -2641,7 +2641,7 @@ export const zSiteAnalyticsSurfaces = z.object({
 
 /**
  * The emails sent in one period of Report days. A confirmation email is no surface of the
- * Workspace's and is in no figure. Opens are counted among the send cohort, from the first human
+ * Workspace's and is in no figure but bounced and complained, which count every email. Opens are counted among the send cohort, from the first human
  * open stamped on each message, so opened never exceeds tracked and every rate is within [0, 1].
  */
 export const zSiteAnalyticsEmailPeriod = z.object({

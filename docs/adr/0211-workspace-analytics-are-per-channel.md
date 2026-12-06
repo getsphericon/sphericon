@@ -58,7 +58,8 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   table with a row per Channel and a row of totals that carries counts and no rate. A row holds
   sent, every message of the Channel through every surface (ADR 0073); tracked, its send cohort;
   clicked; the click rate, clicked over tracked; and unsubscribed. A Channel has a row when it has an Integration or sent in the
-  period. The previous period stays beside every figure (ADR 0073). Its daily series is the sent of
+  period or in the one before it, so a Channel that stopped sending keeps its row and its sends
+  count in the previous totals. The previous period stays beside every figure (ADR 0073). Its daily series is the sent of
   each Channel per Report day, stacked, with the clicked. Delivered is not among the shared figures,
   since Telegram has none; a delivery failure is the report of the Channel that has one.
 - **The overview drops what belongs to one Channel.** The Sending domains' rates leave it for the

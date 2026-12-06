@@ -95,14 +95,15 @@ func TestTheEmailRatesCountTrackedEmailsAndTheUntrackedOnesBeside(t *testing.T) 
 	}, withoutDays(report.Current))
 }
 
-// A confirmation email (ADR 0013) is no surface of the Workspace's own: Lumon's one, delivered two
-// days ago, is in no figure of the email report.
-func TestAConfirmationEmailIsInNoFigureOfTheEmailReport(t *testing.T) {
+// A confirmation email (ADR 0013) is no surface of the Workspace's own, so it is in no figure of
+// the email report but its bounces and complaints, which list hygiene counts on every email: of
+// Lumon's two, sent two days and a day ago, one was delivered and marked as spam and one bounced.
+func TestAConfirmationEmailCountsOnlyInTheEmailReportsBouncedAndComplained(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	report := emailAt(t, env, fixtures.LumonID, analyticsreport.Window7Days, env.FixturesNow())
 
-	assert.Equal(t, analyticsreport.EmailPeriod{MachineOpened: new(0)}, withoutDays(report.Current))
+	assert.Equal(t, analyticsreport.EmailPeriod{MachineOpened: new(0), Bounced: 1, Complained: 1}, withoutDays(report.Current))
 }
 
 // Read on 14 March over 7 days, Gotham's current period is 8-14 March in New York and the previous

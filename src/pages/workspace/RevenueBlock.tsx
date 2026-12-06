@@ -12,9 +12,9 @@ import type {
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
 } from '../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { useAnalyticsChannelNames } from './analytics/channelNames.ts'
 
 // creditedShare is the part of a period's revenue credited to messages, or null when the period had
 // no revenue to share out.
