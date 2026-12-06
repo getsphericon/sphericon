@@ -34,6 +34,7 @@ import (
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	externalresources "github.com/getsphericon/sphericon/internal/api/external/resources"
 	apihooks "github.com/getsphericon/sphericon/internal/api/hooks"
+	apimedia "github.com/getsphericon/sphericon/internal/api/media"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
@@ -58,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -108,6 +110,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -137,6 +140,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
+	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -808,6 +812,17 @@ var contactsPackage = do.Package(
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
 			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*images.Module, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL)
+		if err != nil {
+			return nil, err
+		}
+		return images.New(bucket, cfg.BodyLimits.Image), nil
+	}),
+	do.Lazy(func(i do.Injector) (*imageupload.UseCase, error) {
+		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*config.Config](i).AppURL), nil
+	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1302,6 +1317,7 @@ var surfacesPackage = do.Package(
 		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
 			do.MustInvoke[*apicollect.Handlers](i), linksSurface(i), apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
+			apimedia.New(do.MustInvoke[*images.Module](i)),
 			do.MustInvoke[*externalAPI](i).Handler, mcp, staff, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
 			return Handler{}, err
@@ -1446,6 +1462,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		ChannelStops:    do.MustInvoke[*channelstop.Module](i),
 		Exports:         dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
 		ContactImports:  do.MustInvoke[*contactimports.Module](i),
+		ImageUpload:     do.MustInvoke[*imageupload.UseCase](i),
 		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
 		BroadcastViews:  do.MustInvoke[*broadcasts.Views](i),
 		AutomationViews: do.MustInvoke[*automations.Views](i),

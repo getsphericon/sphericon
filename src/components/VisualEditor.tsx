@@ -3,7 +3,7 @@ import { EmailEditor } from '@react-email/editor'
 import type { EmailEditorRef } from '@react-email/editor'
 import { Inspector } from '@react-email/editor/ui'
 import type { ReactNode } from 'react'
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -28,16 +28,20 @@ export interface VisualEditorProps {
   theme: EditorTheme
   // The surface's own controls beside the merge tags (a Broadcast's template).
   actions?: ReactNode
+  // Stores a picture dropped or pasted into the message and answers its public address; a failure
+  // is the caller's to report, and its rejection takes the picture out. Without it nothing uploads.
+  uploadImage?: UploadImage
 }
+
+// What the editor's image node calls with a file it was given.
+export type UploadImage = (file: File) => Promise<{ url: string }>
 
 type Editor = NonNullable<EmailEditorRef['editor']>
 
 // The editor adds its image node to the schema only with an upload function; without the node it
-// drops a whole document that holds an image, text included. Upload is not offered, so the function
-// refuses, as the server render's does (packages/emaildoc). A module constant: the editor rebuilds
-// its extensions when the function changes.
-const refuseUpload = async (): Promise<{ url: string }> =>
-  Promise.reject(new Error('upload is not available'))
+// drops a whole document that holds an image, text included. Where upload is not offered the
+// function refuses, as the server render's does (packages/emaildoc).
+const refuseUpload: UploadImage = async () => Promise.reject(new Error('upload is not available'))
 
 // The only module that imports the editor, so MessageEditor loads it lazily and a page that
 // edits no message never pays for it.
@@ -48,9 +52,21 @@ export function VisualEditor({
   propertySources,
   theme,
   actions,
+  uploadImage,
 }: VisualEditorProps) {
   const { t } = useTranslation()
   const [tiptap, setTiptap] = useState<Editor | null>(null)
+
+  // The editor builds its image node with the first function it is given and keeps it, so the one it
+  // gets never changes and calls the caller's latest through a ref.
+  const upload = useRef(uploadImage)
+  useEffect(() => {
+    upload.current = uploadImage
+  }, [uploadImage])
+  const onUploadImage = useCallback<UploadImage>(
+    async (file) => (upload.current ?? refuseUpload)(file),
+    [],
+  )
 
   // Opening the menu moves the editor's selection to the start of the message, so the caret is
   // remembered while the editor has focus and the tag goes there.
@@ -108,7 +124,7 @@ export function VisualEditor({
           theme={theme}
           {...(initial && { content: initial })}
           placeholder={t(($) => $.messageEditor.placeholder)}
-          onUploadImage={refuseUpload}
+          onUploadImage={onUploadImage}
           onReady={(current) => {
             // The editable area is a textbox of its own, which the editor leaves without a name. Set on
             // its element: ProseMirror keeps an attribute it did not set, while `editorProps` would be

@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -1319,6 +1320,21 @@ func init() {
 	identitysecret.DefaultUpdatedAt = identitysecretDescUpdatedAt.Default.(func() time.Time)
 	// identitysecret.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	identitysecret.UpdateDefaultUpdatedAt = identitysecretDescUpdatedAt.UpdateDefault.(func() time.Time)
+	imageMixin := schema.Image{}.Mixin()
+	imageMixinFields0 := imageMixin[0].Fields()
+	_ = imageMixinFields0
+	imageFields := schema.Image{}.Fields()
+	_ = imageFields
+	// imageDescCreatedAt is the schema descriptor for created_at field.
+	imageDescCreatedAt := imageMixinFields0[0].Descriptor()
+	// image.DefaultCreatedAt holds the default value on creation for the created_at field.
+	image.DefaultCreatedAt = imageDescCreatedAt.Default.(func() time.Time)
+	// imageDescUpdatedAt is the schema descriptor for updated_at field.
+	imageDescUpdatedAt := imageMixinFields0[1].Descriptor()
+	// image.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	image.DefaultUpdatedAt = imageDescUpdatedAt.Default.(func() time.Time)
+	// image.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	image.UpdateDefaultUpdatedAt = imageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	instanceauditentryMixin := schema.InstanceAuditEntry{}.Mixin()
 	instanceauditentryMixinFields0 := instanceauditentryMixin[0].Fields()
 	_ = instanceauditentryMixinFields0

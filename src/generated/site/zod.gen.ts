@@ -1311,6 +1311,15 @@ export const zHttpBodyDropped = z.enum([
 ]);
 
 /**
+ * The type of an Image's file, read from its bytes
+ */
+export const zImageType = z.enum([
+  'png',
+  'jpeg',
+  'gif'
+]);
+
+/**
  * The https URL of an image
  */
 export const zImageUrl = z.string().max(2048).regex(/^https:\/\/\S+$/);
@@ -1959,7 +1968,8 @@ export const zProblemCode = z.enum([
   'migrations_pending',
   'revision_changed',
   'postal_address_required',
-  'confirmation_email_required'
+  'confirmation_email_required',
+  'image_storage_not_configured'
 ]);
 
 /**
@@ -6186,6 +6196,18 @@ export const zSiteEventResource = z.object({
   automation: zSiteEventReference.nullable(),
   broadcast: zSiteEventReference.nullable(),
   occurredAt: zTimestamp,
+  createdAt: zTimestamp
+});
+
+/**
+ * An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the
+ * permanent public address it is served at. A message shows it by that address.
+ */
+export const zSiteImage = z.object({
+  id: zEntityId,
+  url: z.string(),
+  type: zImageType,
+  size: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   createdAt: zTimestamp
 });
 
@@ -10487,6 +10509,17 @@ export const zSiteIdentitySecretRegeneratePath = z.object({
  * The request has succeeded.
  */
 export const zSiteIdentitySecretRegenerateResponse = zSiteIdentitySecretResource;
+
+export const zSiteImagesUploadBody = z.instanceof(Blob);
+
+export const zSiteImagesUploadPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteImagesUploadResponse = zSiteImage;
 
 export const zSiteIntegrationsListPath = z.object({
   workspaceId: zEntityId

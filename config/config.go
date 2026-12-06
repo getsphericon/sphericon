@@ -80,6 +80,13 @@ type Environment struct {
 	// `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
 	// Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
 	TrackerURL origin.Origin `env:"SPHERICON_TRACKER_URL"`
+	// Where the pictures Members upload to a Workspace's image library are stored, a
+	// `gocloud.dev/blob` URL: `file:///var/lib/sphericon/uploads` (a directory, such as a volume),
+	// `s3://bucket?region=…` (S3, or an S3-compatible store such as MinIO), `gs://bucket` or
+	// `azblob://container`, the credentials coming from each provider's own environment. Empty turns
+	// upload off; inserting a picture by its URL keeps working. A value that cannot be opened stops
+	// the start.
+	BlobURL string `env:"SPHERICON_BLOB_URL"`
 
 	// The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 	// token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
@@ -306,7 +313,8 @@ type Keyset struct {
 // BodyLimits are the request body caps in bytes. /collect is the public tracking
 // ingestion (its key ships in customer pages, so anyone can post to it): Collect
 // caps a batch (POST /collect/events), CollectEvent one event (an identify body, or
-// each event inside a batch). CSVImport caps the upload of a CSV import (ADR 0138). Default
+// each event inside a batch). CSVImport caps the upload of a CSV import (ADR 0138), Image the
+// upload of a picture (ADR 0078). Default
 // applies to every other surface.
 type BodyLimits struct {
 	// The largest request body, in bytes, accepted on every surface but `/collect`; a larger one is
@@ -320,6 +328,9 @@ type BodyLimits struct {
 	// The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 	// larger one is answered `413` with the limit. Raise it for a large migration.
 	CSVImport int64 `env:"SPHERICON_CSV_IMPORT_MAX_BYTES" envDefault:"52428800"`
+	// The largest picture a Member uploads to a Workspace's image library, in bytes (5 MiB by
+	// default); a larger one is refused before it is stored, answered `413` with the limit.
+	Image int64 `env:"SPHERICON_IMAGE_MAX_BYTES" envDefault:"5242880"`
 }
 
 // RateLimits are the per-policy request budgets (ADR 0025). Every limit has a default and 0

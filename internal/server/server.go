@@ -53,11 +53,12 @@ import (
 // collect handlers get none (ADR 0017). schema answers the development schema guard
 // (SchemaGuard). limiter is the process's request budgets, shared with the internal listener.
 // links serves the tracked links (`/e/`, `/c/`) and hooks the Ingest hook (`/hooks/`); the
-// container builds them (internal/api/tracking, internal/api/hooks), and domains is the
+// container builds them (internal/api/tracking, internal/api/hooks), media serves the pictures of
+// the Workspaces' image libraries (`/media/`, internal/api/media), and domains is the
 // Instance-wide Tracking host index the host gate reads (ADR 0038). collect is the handlers of the
 // Collect API, which the container builds over the use cases they call (ADR 0111). oauthServer is
 // the OAuth server's protocol endpoints, which the container builds over the API tokens module.
-func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, links, hooks, external, mcp, staff http.Handler, oauthServer *oauth.Server) (http.Handler, error) {
+func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, links, hooks, media, external, mcp, staff http.Handler, oauthServer *oauth.Server) (http.Handler, error) {
 	mux := http.NewServeMux()
 
 	// Login and logout are /site operations (ADR 0020), and the login operation is
@@ -142,6 +143,10 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// Inbound provider callbacks (ADR 0037): POST /hooks/{key}, the key of one
 	// Integration, read with that Integration's Preset.
 	mux.Handle(paths.Hooks, hooks)
+
+	// The image route (ADR 0078): GET /media/{key}, the pictures Members uploaded, public as a mail
+	// client loads them.
+	mux.Handle(paths.Media, media)
 
 	// Catch-all: the embedded SPA (release builds with -tags embed_spa). Most
 	// specific pattern wins, so this never shadows the API prefixes above.
@@ -358,7 +363,7 @@ func isCollectPath(path string) bool { return strings.HasPrefix(path, paths.Coll
 
 // bodyLimit caps every request body before a handler or the ogen decoder reads it:
 // collect gets its own (smaller) caps (a batch of events, or a single event), the upload of a CSV
-// import its own (larger) one, everything else the default. An oversized body surfaces as
+// import and of a picture their own, everything else the default. An oversized body surfaces as
 // *http.MaxBytesError, which problem.ErrorHandler renders as 413 with the cap.
 func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -371,6 +376,8 @@ func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
 				limit = limits.CollectEvent // one event
 			case isContactImportUpload(r):
 				limit = limits.CSVImport // a CSV file of Contacts (ADR 0138)
+			case isImageUpload(r):
+				limit = limits.Image // a picture for the image library (ADR 0078)
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 			next.ServeHTTP(w, r)
@@ -383,6 +390,13 @@ func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
 func isContactImportUpload(r *http.Request) bool {
 	rest, ok := strings.CutPrefix(r.URL.Path, paths.Site+"/workspaces/")
 	return ok && r.Method == http.MethodPost && strings.Count(rest, "/") == 1 && strings.HasSuffix(rest, "/contact-imports")
+}
+
+// isImageUpload is the upload of a picture to a Workspace's image library (POST
+// /site/workspaces/{workspaceId}/images), which has its own cap: the file is the body.
+func isImageUpload(r *http.Request) bool {
+	rest, ok := strings.CutPrefix(r.URL.Path, paths.Site+"/workspaces/")
+	return ok && r.Method == http.MethodPost && strings.Count(rest, "/") == 1 && strings.HasSuffix(rest, "/images")
 }
 
 func requestID(next http.Handler) http.Handler {
@@ -493,30 +507,41 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 // requestTimeout is how long a request may run before it is answered 504.
 const requestTimeout = 30 * time.Second * raceSlowdown
 
-// slowestUpload is the slowest upstream the upload of a CSV import's file is given time for: a
-// megabit a second, in bytes.
+// slowestUpload is the slowest upstream the upload of a CSV import's file or of a picture is given
+// time for: a megabit a second, in bytes.
 const slowestUpload = 125_000
 
 // Timeouts answers 504 to a request that runs longer than it may (chi's Timeout): the upload of a
-// CSV import's file (ADR 0138) the time its own cap takes at slowestUpload beside the request
-// timeout, every other request the request timeout. The server's ReadTimeout bounds the reading
-// of the body too, so the upload also moves its read deadline, from now, the Instance clock; a
-// writer that cannot (a test's recorder) leaves it.
+// CSV import's file (ADR 0138) or of a picture (ADR 0078) the time its own cap takes at
+// slowestUpload beside the request timeout, every other request the request timeout. The server's
+// ReadTimeout bounds the reading of the body too, so an upload also moves its read deadline, from
+// now, the Instance clock; a writer that cannot (a test's recorder) leaves it.
 func Timeouts(limits config.BodyLimits, now func() time.Time) func(http.Handler) http.Handler {
-	upload := requestTimeout + time.Duration(limits.CSVImport/slowestUpload)*time.Second
+	csvUpload := requestTimeout + time.Duration(limits.CSVImport/slowestUpload)*time.Second
+	imageUpload := requestTimeout + time.Duration(limits.Image/slowestUpload)*time.Second
 	return func(next http.Handler) http.Handler {
 		standard := middleware.Timeout(requestTimeout)(next)
-		long := middleware.Timeout(upload)(next)
+		csvLong := middleware.Timeout(csvUpload)(next)
+		imageLong := middleware.Timeout(imageUpload)(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !isContactImportUpload(r) {
+			switch {
+			case isContactImportUpload(r):
+				extendRead(w, r, now().Add(csvUpload))
+				csvLong.ServeHTTP(w, r)
+			case isImageUpload(r):
+				extendRead(w, r, now().Add(imageUpload))
+				imageLong.ServeHTTP(w, r)
+			default:
 				standard.ServeHTTP(w, r)
-				return
 			}
-			err := http.NewResponseController(w).SetReadDeadline(now().Add(upload))
-			if err != nil && !errors.Is(err, http.ErrNotSupported) {
-				slog.WarnContext(r.Context(), "the upload's read deadline was not moved", "err", err)
-			}
-			long.ServeHTTP(w, r)
 		})
+	}
+}
+
+// extendRead moves the read deadline of an upload's connection to until.
+func extendRead(w http.ResponseWriter, r *http.Request, until time.Time) {
+	err := http.NewResponseController(w).SetReadDeadline(until)
+	if err != nil && !errors.Is(err, http.ErrNotSupported) {
+		slog.WarnContext(r.Context(), "the upload's read deadline was not moved", "err", err)
 	}
 }

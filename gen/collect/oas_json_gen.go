@@ -1701,6 +1701,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodePostalAddressRequired
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
+	case ProblemCodeImageStorageNotConfigured:
+		*s = ProblemCodeImageStorageNotConfigured
 	default:
 		*s = ProblemCode(v)
 	}

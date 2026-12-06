@@ -35,7 +35,8 @@ const (
 )
 
 // handlers are the drivers that answer an HTTP request: the API surfaces, the OAuth server, the
-// public endpoints with no contract (the tracked links, the Ingest hook, the edge's TLS question) and
+// public endpoints with no contract (the tracked links, the Ingest hook, the edge's TLS question, the
+// image route) and
 // the Enterprise surfaces.
 var handlers = []string{
 	"internal/api/site",
@@ -46,6 +47,7 @@ var handlers = []string{
 	"internal/api/tracking",
 	"internal/api/hooks",
 	"internal/api/tlsask",
+	"internal/api/media",
 	"ee/api",
 }
 

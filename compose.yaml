@@ -10,6 +10,9 @@ x-sphericon: &sphericon
     SPHERICON_JWT_SECRET: ${SPHERICON_JWT_SECRET:?set SPHERICON_JWT_SECRET in .env}
     SPHERICON_ENCRYPTION_KEY: ${SPHERICON_ENCRYPTION_KEY:?set SPHERICON_ENCRYPTION_KEY in .env}
     SPHERICON_APP_URL: ${SPHERICON_APP_URL:?set SPHERICON_APP_URL in .env}
+    # The pictures Members upload, on the `uploads` volume. Its temporary files are written beside
+    # the files, on the volume: a rename from the container's /tmp would cross devices.
+    SPHERICON_BLOB_URL: file:///var/lib/sphericon/uploads?no_tmp_dir=true
 
 services:
   postgres:
@@ -43,6 +46,8 @@ services:
     stop_grace_period: 40s
     ports:
       - '3000:3000'
+    volumes:
+      - uploads:/var/lib/sphericon/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,3 +56,4 @@ services:
 
 volumes:
   postgres-data:
+  uploads:

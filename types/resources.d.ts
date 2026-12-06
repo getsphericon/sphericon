@@ -1884,7 +1884,11 @@ export default interface Resources {
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list, button or image",
       "sourceHint": "This message was written as HTML, so it opens as source. Saving keeps it as HTML.",
-      "sourceLabel": "Body"
+      "sourceLabel": "Body",
+      "uploadFailed": "The picture could not be uploaded. Try again.",
+      "uploadFailedTitle": "Picture not uploaded",
+      "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
+      "uploadRunningTitle": "Not saved yet"
     },
     "messageRevenue": {
       "orders": "Orders",

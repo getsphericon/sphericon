@@ -153,6 +153,9 @@ type Hold func(*sql.Selector)
 // IdentitySecret is the predicate function for identitysecret builders.
 type IdentitySecret func(*sql.Selector)
 
+// Image is the predicate function for image builders.
+type Image func(*sql.Selector)
+
 // InstanceAuditEntry is the predicate function for instanceauditentry builders.
 type InstanceAuditEntry func(*sql.Selector)
 

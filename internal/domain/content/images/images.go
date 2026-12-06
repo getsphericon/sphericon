@@ -1,0 +1,164 @@
+// Package images is a Workspace's image library (ADR 0078): the pictures its Members upload, each an
+// Image, the file kept in the storage the operator configures (gocloud.dev/blob) under a random key
+// and served at a public address that a message shows it by. The bytes are never in the database,
+// and nothing processes them: a file is stored as it was uploaded.
+package images
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"regexp"
+
+	"gocloud.dev/blob"
+	"gocloud.dev/gcerrors"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/image"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+)
+
+// Refusals of an upload: nothing is stored.
+var (
+	// ErrStorageNotConfigured means the Instance has no storage for uploads (SPHERICON_BLOB_URL).
+	ErrStorageNotConfigured = validation.Conflict("images: no storage is configured", i18n.ErrorsImageStorageNotConfigured).
+				Coded(validation.CodeImageStorageNotConfigured)
+	// ErrUnsupportedType means the file's bytes are not a PNG, a JPEG or a GIF.
+	ErrUnsupportedType = validation.Refuse("images: the file is not a PNG, JPEG or GIF", i18n.ErrorsImageUnsupportedType)
+	// ErrTooLarge means the file is larger than the Instance's image limit.
+	ErrTooLarge = validation.Refuse("images: the file is larger than the limit", i18n.ErrorsImageTooLarge)
+)
+
+// ErrNotFound means no file is stored under the key: an address never handed out, or one whose
+// Workspace's files are gone.
+var ErrNotFound = errors.New("images: no such image")
+
+// A key is drawn at random, so two never meet.
+var _ = db.Declare(db.Fault("image_key", "the key is 128 random bits drawn at upload"))
+
+// The types a picture may have, by what its bytes are (net/http's sniffing of the first bytes): the
+// MIME type it is served with and its key's extension.
+var types = map[string]struct {
+	typ image.Type
+	ext string
+}{
+	"image/png":  {image.TypePng, "png"},
+	"image/jpeg": {image.TypeJpeg, "jpg"},
+	"image/gif":  {image.TypeGif, "gif"},
+}
+
+// keyShape is every key the module draws: 128 random bits in hex and the type's extension, nothing
+// else. A key of another shape is never looked up.
+var keyShape = regexp.MustCompile(`^[0-9a-f]{32}\.(png|jpg|gif)$`)
+
+// Module keeps the Images of the Workspaces.
+type Module struct {
+	bucket   *blob.Bucket
+	maxBytes int64
+}
+
+// New is the image library over the storage bucket, nil when the Instance has none, and the
+// largest file it stores, in bytes (SPHERICON_IMAGE_MAX_BYTES).
+func New(bucket *blob.Bucket, maxBytes int64) *Module {
+	return &Module{bucket: bucket, maxBytes: maxBytes}
+}
+
+// UploadInput is an uploaded file, the Membership of the Member who uploads it and the origin its
+// address is built on.
+type UploadInput struct {
+	File         io.Reader
+	MembershipID int64
+	Base         origin.Origin
+}
+
+// Upload stores a picture as a new Image of the Workspace: its type read from its bytes (a PNG, a
+// JPEG or a GIF, anything else refused), at most the module's limit, kept as it is under a new random
+// key with the type's extension, and served at the address built on in.Base, which the Image keeps
+// for good. A refused file is not stored.
+func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*ent.Image, error) {
+	if m.bucket == nil {
+		return nil, ErrStorageNotConfigured
+	}
+	data, err := io.ReadAll(io.LimitReader(in.File, m.maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > m.maxBytes {
+		return nil, ErrTooLarge.Args(map[string]any{"Max": m.maxBytes})
+	}
+	mime := http.DetectContentType(data)
+	kind, ok := types[mime]
+	if !ok {
+		return nil, ErrUnsupportedType
+	}
+	key, err := newKey(kind.ext)
+	if err != nil {
+		return nil, err
+	}
+	err = m.bucket.WriteAll(ctx, key, data, &blob.WriterOptions{ContentType: mime})
+	if err != nil {
+		return nil, fmt.Errorf("store image: %w", err)
+	}
+	img, err := s.Image().Create().
+		SetMembershipID(in.MembershipID).
+		SetType(kind.typ).
+		SetSize(int64(len(data))).
+		SetKey(key).
+		SetURL(Address(in.Base, key)).
+		Save(ctx)
+	if err != nil {
+		// The file no row names would be served but listed nowhere.
+		cleanup.Report("delete the stored image of a refused row", m.bucket.Delete(context.WithoutCancel(ctx), key))
+		return nil, err
+	}
+	return img, nil
+}
+
+// Address is the public address of the file under key, served from base: the one place an Image's
+// address is built.
+func Address(base origin.Origin, key string) string {
+	return paths.MediaEndpoint.Link(key).On(base)
+}
+
+// File is a stored picture as the image route serves it: its bytes, its MIME type and its size.
+type File struct {
+	Body io.ReadCloser
+	Type string
+	Size int64
+}
+
+// Open reads the file stored under key, for the public image route: it needs no session, since the
+// key is drawn at random and listed nowhere. A key of another shape than the module draws, or one
+// under which nothing is stored, is ErrNotFound.
+func (m *Module) Open(ctx context.Context, key string) (File, error) {
+	if m.bucket == nil || !keyShape.MatchString(key) {
+		return File{}, ErrNotFound
+	}
+	r, err := m.bucket.NewReader(ctx, key, nil)
+	if gcerrors.Code(err) == gcerrors.NotFound {
+		return File{}, ErrNotFound
+	}
+	if err != nil {
+		return File{}, fmt.Errorf("open image: %w", err)
+	}
+	return File{Body: r, Type: r.ContentType(), Size: r.Size()}, nil
+}
+
+// newKey draws a key: 128 random bits in hex, then the extension.
+func newKey(ext string) (string, error) {
+	var raw [16]byte
+	_, err := rand.Read(raw[:])
+	if err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(raw[:]) + "." + ext, nil
+}

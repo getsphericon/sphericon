@@ -51,9 +51,11 @@ type MembershipEdges struct {
 	OauthCodes []*OAuthCode `json:"oauth_codes,omitempty"`
 	// ContactImports holds the value of the contact_imports edge.
 	ContactImports []*ContactImport `json:"contact_imports,omitempty"`
+	// Images holds the value of the images edge.
+	Images []*Image `json:"images,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [6]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -103,6 +105,15 @@ func (e MembershipEdges) ContactImportsOrErr() ([]*ContactImport, error) {
 		return e.ContactImports, nil
 	}
 	return nil, &NotLoadedError{edge: "contact_imports"}
+}
+
+// ImagesOrErr returns the Images value or an error if the edge
+// was not loaded in eager-loading.
+func (e MembershipEdges) ImagesOrErr() ([]*Image, error) {
+	if e.loadedTypes[5] {
+		return e.Images, nil
+	}
+	return nil, &NotLoadedError{edge: "images"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -216,6 +227,11 @@ func (_m *Membership) QueryOauthCodes() *OAuthCodeQuery {
 // QueryContactImports queries the "contact_imports" edge of the Membership entity.
 func (_m *Membership) QueryContactImports() *ContactImportQuery {
 	return NewMembershipClient(_m.config).QueryContactImports(_m)
+}
+
+// QueryImages queries the "images" edge of the Membership entity.
+func (_m *Membership) QueryImages() *ImageQuery {
+	return NewMembershipClient(_m.config).QueryImages(_m)
 }
 
 // Update returns a builder for updating this Membership.

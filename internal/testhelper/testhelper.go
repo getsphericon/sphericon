@@ -381,6 +381,9 @@ func testConfig(base *config.Config) config.Config {
 	cfg.ApplyMode(config.ModeSaaS)
 	cfg.RateLimits = config.RateLimits{}
 	cfg.TrackingCNAMETarget = TrackingCNAMETarget
+	// Uploaded pictures go to a bucket in memory, a new one for each test's Instance; a test of an
+	// Instance without storage clears it with WithConfig.
+	cfg.BlobURL = "mem://"
 	// The in-memory transport's requests come from httptest's address, 192.0.2.1: the harness
 	// stands where the Instance's reverse proxy stands, so a test's X-Forwarded-For is believed
 	// (ADR 0175).

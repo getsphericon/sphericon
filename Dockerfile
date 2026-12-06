@@ -40,13 +40,17 @@ RUN apk add --no-cache ca-certificates tzdata \
     && mkdir -p /rootfs/etc/ssl/certs /rootfs/usr/share \
     && cp /etc/ssl/certs/ca-certificates.crt /rootfs/etc/ssl/certs/ \
     && cp -R /usr/share/zoneinfo /rootfs/usr/share/ \
-    && mkdir -m 1777 /rootfs/tmp
+    && mkdir -m 1777 /rootfs/tmp \
+    && mkdir -p /rootfs/var/lib/sphericon/uploads
 
 # --- Stage 4: runtime ---
 # scratch: no shell and no package manager, only the static binary (CGO_ENABLED=0), the CA roots
-# for outbound TLS, the zoneinfo a TZ setting reads and an empty /tmp.
+# for outbound TLS, the zoneinfo a TZ setting reads, an empty /tmp and the directory of uploads.
 FROM scratch
 COPY --from=rootfs /rootfs/ /
+# The directory a volume of uploaded pictures mounts on (compose.yaml): a new volume takes its owner,
+# so the unprivileged process can write there.
+COPY --from=rootfs --chown=10001:10001 /rootfs/var/lib/sphericon /var/lib/sphericon
 COPY --from=gobuild /sphericon /usr/local/bin/sphericon
 # Run unprivileged from an empty directory, never as root in /.
 WORKDIR /app

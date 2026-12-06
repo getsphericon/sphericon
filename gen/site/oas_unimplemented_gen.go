@@ -1109,6 +1109,20 @@ func (UnimplementedHandler) SiteIdentitySecretRegenerate(ctx context.Context, pa
 	return r, ht.ErrNotImplemented
 }
 
+// SiteImagesUpload implements SiteImages_upload operation.
+//
+// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
+// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
+// (an animated one included); anything else, an SVG or a WebP among them, is refused (422). A file
+// larger than the Instance's image limit is refused before it is stored (413). The answer is 409 with
+// code `image_storage_not_configured` when the Instance has no storage for uploads. Every Member who
+// may edit a message may upload.
+//
+// POST /workspaces/{workspaceId}/images
+func (UnimplementedHandler) SiteImagesUpload(ctx context.Context, req SiteImagesUploadReq, params SiteImagesUploadParams) (r *SiteImage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteInstanceGetRelease implements SiteInstance_getRelease operation.
 //
 // The newer release the Release check found, for its banner. Refused (403) to a User who holds

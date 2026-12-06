@@ -110,6 +110,7 @@ const (
 	SiteIdentitiesUnlinkOperation                       OperationName = "SiteIdentitiesUnlink"
 	SiteIdentitySecretGetOperation                      OperationName = "SiteIdentitySecretGet"
 	SiteIdentitySecretRegenerateOperation               OperationName = "SiteIdentitySecretRegenerate"
+	SiteImagesUploadOperation                           OperationName = "SiteImagesUpload"
 	SiteInstanceGetReleaseOperation                     OperationName = "SiteInstanceGetRelease"
 	SiteIntegrationsCreateOperation                     OperationName = "SiteIntegrationsCreate"
 	SiteIntegrationsDeleteOperation                     OperationName = "SiteIntegrationsDelete"
