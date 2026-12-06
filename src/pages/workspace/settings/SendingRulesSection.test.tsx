@@ -144,8 +144,10 @@ test('a refusal of a window day shows under that day', async () => {
   await expect.element(screen.getByText('Could not save the sending rules')).not.toBeInTheDocument()
 })
 
-// A window open on no day is the window's as a whole, which no one input shows: the toast says it.
-test('a window that never opens is refused in a toast', async () => {
+// A window open on no day is the window's as a whole, which no one input shows: it shows under the
+// list of windows (showFieldErrors places it on the nearest field on screen), and no toast repeats
+// it.
+test('a window that never opens is refused under the windows', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['workspace:update'])] }),
     handleSiteWorkspacesGetSendingRules({ body: defaults }),
@@ -166,6 +168,6 @@ test('a window that never opens is refused in a toast', async () => {
   await screen.getByRole('checkbox', { name: 'Sunday' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByText('Could not save the sending rules')).toBeInTheDocument()
-  await expect.element(screen.getByText('The sending window never opens.')).toBeInTheDocument()
+  await expect.element(screen.getByText('The sending window never opens.')).toBeVisible()
+  await expect.element(screen.getByText('Could not save the sending rules')).not.toBeInTheDocument()
 })

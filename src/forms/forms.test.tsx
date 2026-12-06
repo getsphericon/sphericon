@@ -154,6 +154,43 @@ test('a refused list is saved again once one of its rows changed', async () => {
   await expect.poll(() => sent).toEqual([{ entries: [{ name: 'Grace' }] }])
 })
 
+test('a refusal of a part of a list no field renders shows under the list', async () => {
+  const unplaced: unknown[] = []
+  function Entries() {
+    const form = useAppForm({ defaultValues: { entries: [{ name: 'Ada', email: '' }] } })
+    return (
+      <form.AppField name="entries" mode="array">
+        {(list) => (
+          <>
+            <form.AppField name="entries[0].name">
+              {(field) => <field.TextField label="Name" />}
+            </form.AppField>
+            <list.ErrorText />
+            <Button
+              onClick={() => {
+                unplaced.push(
+                  showFieldErrors(form, {
+                    status: 422,
+                    errors: { 'entries[0].email': ['Enter a valid email address.'] },
+                  }),
+                )
+              }}
+            >
+              {REFUSE}
+            </Button>
+          </>
+        )}
+      </form.AppField>
+    )
+  }
+  const screen = await renderWithProviders(<Entries />)
+  await screen.getByRole('button', { name: 'Refuse' }).click()
+
+  await expect.element(screen.getByText('Enter a valid email address.')).toBeVisible()
+  await expect.element(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid')
+  expect(unplaced).toEqual([undefined])
+})
+
 test("a schema error shows once its field is touched, or on a Save, and the Save doesn't send", async () => {
   const sent: unknown[] = []
   function TooLong() {

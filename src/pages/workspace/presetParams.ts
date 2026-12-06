@@ -1,8 +1,8 @@
 import type { ErrorSchema, RJSFSchema, UiSchema } from '@rjsf/utils'
 import * as z from 'zod'
 
+import type { Refusal } from '../../forms/showFieldErrors.ts'
 import type { PresetResource } from '../../generated/site/types.gen.ts'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
 
 // The Preset params as the form holds them: each param by name.
 export type PresetParams = Record<string, unknown>
@@ -51,20 +51,16 @@ export function formUi(
   return ui
 }
 
-// The prefix of a refused param's field in a problem's `errors`.
-const PARAM_FIELD = 'params.'
-
-// The server's refusal of a param as the generated form takes it, on its field (params.<name>);
-// none is an empty schema. The Mantine theme shows no error of the params as a whole: InboundModal
-// shows that one. The problem's paths are the console form's (ADR 0206), and the generated form is
-// one field of it (`params`), whose own `extraErrors` is a tree rooted at that field's value: the
-// prefix comes off. The server names a param at the top level only (preset.ParamErrors), so the
-// rest is its name.
-export function serverErrors(error: unknown): ErrorSchema<PresetParams> {
+// The server's refusal of the params as the generated form takes it, each param's on its field:
+// showFieldErrors puts a refusal of `params.<name>` on the `params` field, which the generated form
+// is, at the path below it, and the server names a param at the top level only
+// (preset.ParamErrors), so that path is the param's name. A refusal of the params as a whole (path
+// '') the Mantine theme does not show: InboundModal does.
+export function paramErrors(refusals: Refusal[]): ErrorSchema<PresetParams> {
   const out: ErrorSchema<PresetParams> = {}
-  for (const [field, messages] of Object.entries(getProblemFieldErrors(error) ?? {})) {
-    if (field.startsWith(PARAM_FIELD)) {
-      out[field.slice(PARAM_FIELD.length)] = { __errors: messages }
+  for (const { path, message } of refusals) {
+    if (path !== '') {
+      out[path] = { __errors: [message] }
     }
   }
   return out

@@ -177,8 +177,12 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   The form's `onSubmit` calls the mutation's `mutate`, never `mutateAsync`, which `handleSubmit`
   would throw again.
 - **A refusal** reaches its fields through the form handed to `useResourceMutation` as its `form`
-  (`showFieldErrors`): each message of a field the form renders shows under it, at the path the
-  server wrote (`entries[1].name`), and only what no field shows is the toast. It comes from the
+  (`showFieldErrors`): each message shows under the field the form renders at the path the server
+  wrote (`entries[1].name`), or else under the nearest one above it (`params.user` on `params`,
+  `sendingWindows[0].days` on `sendingWindows`), whose next change takes it away; only a message
+  with no field on screen at or above its path is the toast. A field that shows the parts of its
+  value its own way (the generated params form of `InboundModal`) reads them from its error
+  (`refusalsOf`). It comes from the
   mutation's `onError`, not from a form validator (TanStack Form's `onSubmitAsync` returning
   `{ fields }`): a write of the form that is not its submit (a Broadcast's Send, its review) is
   refused onto the same fields.

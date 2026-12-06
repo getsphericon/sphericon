@@ -812,6 +812,38 @@ test("the server's refusal of the params as a whole shows in their form", async 
     .toBeVisible()
 })
 
+// A refusal of the Preset and of a param shows each under its field, and no toast repeats them.
+test('a refusal of the Preset and of a param shows each on its field and no toast', async () => {
+  worker.use(
+    ...list([smtp]),
+    handleSitePresetsList({ body: PRESETS }),
+    handleSiteIntegrationsUpdate(() =>
+      problem(422, {
+        errors: {
+          preset: ['the Preset is not offered here'],
+          'params.user': ['the user name is taken'],
+        },
+      }),
+    ),
+  )
+  const screen = await render()
+  await openInbound(screen)
+  await choosePreset(screen, 'postmark')
+  await screen.getByLabelText(/^Basic auth user name/).fill('hooks')
+  await screen.getByLabelText(/^Basic auth password/).fill('pw')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Preset' }))
+    .toHaveAccessibleDescription(/the Preset is not offered here/)
+  await expect
+    .element(screen.getByLabelText(/^Basic auth user name/))
+    .toHaveAccessibleDescription(/the user name is taken/)
+  await expect
+    .element(screen.getByText('Failed to save the inbound settings'))
+    .not.toBeInTheDocument()
+})
+
 test('a refusal of the params goes once they change, or the Preset does', async () => {
   worker.use(
     ...list([smtp]),
