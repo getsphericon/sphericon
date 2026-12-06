@@ -1,11 +1,11 @@
-import { Checkbox, Fieldset, Stack } from '@mantine/core'
+import { Checkbox, Fieldset, Group, Stack, Text, ThemeIcon } from '@mantine/core'
 import {
   MantineActionElement,
   MantineValueSelector,
   QueryBuilderMantine,
 } from '@react-querybuilder/mantine'
 import type { MantineActionProps, MantineValueSelectorProps } from '@react-querybuilder/mantine'
-import { IconPlus, IconX } from '@tabler/icons-react'
+import { IconAlertTriangle, IconPlus, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
@@ -43,6 +43,7 @@ import {
   customFieldId,
   eventFieldId,
   eventPresets,
+  ruleTestsOpen,
   sentByFieldId,
   sentByOperator,
   subjectFields,
@@ -70,7 +71,6 @@ import type {
   PropertyValues,
   ValueEditorContext,
 } from './valueEditorContext.ts'
-import { WeakOpenWarning } from './WeakOpenWarning.tsx'
 
 // Event conditions count the action (per-field overrides the global operator set): the presets
 // "performed" and "not performed", or at least / at most a number of times. EventCountEditor
@@ -270,7 +270,22 @@ function NamedRule(props: RuleProps) {
       aria-label={t(($) => $.conditions.builder.ruleNumbered, { place })}
     >
       <Rule {...props} />
+      {ruleTestsOpen(props.rule) ? <WeakOpenHint /> : null}
     </Fieldset>
+  )
+}
+
+// The caveat on a test of an open (ADR 0189), under the rule that makes it: a Condition may test
+// any Channel, so a warning over the whole builder would read as if it were about email.
+function WeakOpenHint() {
+  const { t } = useTranslation()
+  return (
+    <Group gap={6} wrap="nowrap" c="dimmed">
+      <ThemeIcon variant="transparent" color="yellow" size="xs" aria-hidden>
+        <IconAlertTriangle size={14} />
+      </ThemeIcon>
+      <Text size="xs">{t(($) => $.conditions.weakOpenWarning)}</Text>
+    </Group>
   )
 }
 
@@ -387,7 +402,6 @@ export function ConditionBuilder({
             }}
           />
         </QueryBuilderMantine>
-        <WeakOpenWarning test={value} />
       </Stack>
     </Fieldset>
   )

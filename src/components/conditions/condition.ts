@@ -755,6 +755,15 @@ export function toDraft(query: RuleGroupType, timeZone?: string): ConditionDraft
   }
 }
 
+// A rule of the builder whose result depends on an open (ADR 0189): a count of email.opened, or
+// the test that a send Step's message was opened. The builder warns under it.
+export function ruleTestsOpen(rule: Pick<RuleType, 'field' | 'operator'>): boolean {
+  return (
+    rule.field === eventFieldId(SystemEventAction.EMAIL_OPENED) ||
+    (rule.field.startsWith(stepMessageFieldPrefix) && rule.operator === MessageEngagement.OPENED)
+  )
+}
+
 // A Condition, Event matcher or awaited message whose result depends on an open (ADR 0189).
 export function testsOpen(
   test: NodeDraft | EventMatcherInput | Pick<AwaitedMessageInput, 'kind' | 'engagement'>,
