@@ -89,7 +89,9 @@ export const zAttentionKind = z.enum([
 ]);
 
 /**
- * How urgent an item is
+ * What happens to sending now; the list orders items by it, most urgent first. A closed set:
+ * `blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or at
+ * risk) and `notice` (sending is not hurt now: something failed or switched itself off).
  */
 export const zAttentionSeverity = z.enum([
   'blocked',

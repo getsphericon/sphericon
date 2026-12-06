@@ -1969,8 +1969,8 @@ postal address); degraded, mail goes out later, in part or at risk (the abuse de
 tier, a `NEEDS_WORK` in **Postmaster data** or a lost Postmaster grant, a spent Send cap or Provider
 limit, a Broadcast scheduled within a day that the Send cap will slow, a provider's probation or
 sandbox, a Sending domain without DMARC); notice, sending is not hurt now (what failed without a
-retry this week: Automation runs, a Broadcast, a Webhook endpoint that disabled itself). A Broadcast
-series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
+retry this week, Automation runs or a Broadcast, and a disabled Webhook endpoint, turned off by its
+deliveries or by a member). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
 Recommendation is not one either.
 _Avoid_: Alerts, notifications, issues, health

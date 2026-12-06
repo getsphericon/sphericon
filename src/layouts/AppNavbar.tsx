@@ -1,6 +1,7 @@
 import { Badge, NavLink, Stack } from '@mantine/core'
 import {
   IconActivity,
+  IconAlertCircle,
   IconBell,
   IconBolt,
   IconBrowser,
@@ -23,10 +24,12 @@ import {
   IconUsers,
   IconUsersGroup,
 } from '@tabler/icons-react'
+import { useQuery } from '@tanstack/react-query'
 import { useMatch, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { attentionRowsOptions } from '../hooks/useAttentionRows.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
@@ -36,6 +39,7 @@ import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/ana
 import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -85,6 +89,21 @@ function NavGroup({
         />
       ))}
     </NavLink>
+  )
+}
+
+// AttentionBadge is how many rows Needs attention holds, in a neutral badge whatever their
+// severity, and nothing while it holds none (ADR 0209). A plain query rather than a boundary: the
+// navigation stays mounted from page to page, so a read that failed or is still loading shows no
+// badge and holds nothing back, and the next read the page or a later visit makes brings it in.
+// The badge shows only on a successful read: TanStack Query keeps the last rows when a read
+// again fails, and their count would then be stale.
+function AttentionBadge({ workspaceId }: { workspaceId: string }) {
+  const { data: rows = [], isSuccess } = useQuery(attentionRowsOptions(workspaceId))
+  return !isSuccess || rows.length === 0 ? null : (
+    <Badge variant="light" color="gray">
+      {rows.length}
+    </Badge>
   )
 }
 
@@ -167,6 +186,15 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
           label: t(($) => $.nav.overview),
           icon: <IconLayoutDashboard size={18} />,
           exact: true,
+        }}
+      />
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: attentionRoute,
+          label: t(($) => $.attention.title),
+          icon: <IconAlertCircle size={18} />,
+          rightSection: <AttentionBadge workspaceId={workspaceId} />,
         }}
       />
       <NavGroup

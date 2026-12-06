@@ -49,6 +49,7 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId': i18n.t(($) => $.nav.overview),
   '/workspaces/$workspaceId/live-events': i18n.t(($) => $.liveEvents.title),
   '/workspaces/$workspaceId/analytics/recent-activity': i18n.t(($) => $.recentActivity.title),
+  '/workspaces/$workspaceId/attention': i18n.t(($) => $.attention.title),
   '/workspaces/$workspaceId/activity': i18n.t(($) => $.nav.activity),
   '/workspaces/$workspaceId/analytics': i18n.t(($) => $.nav.analytics),
   '/workspaces/$workspaceId/analytics/clicks-by-link': i18n.t(($) => $.analytics.nav.clicksByLink),

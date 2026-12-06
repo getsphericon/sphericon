@@ -49,7 +49,7 @@ enum AttentionKind {
   /** A Broadcast failed in the last 7 days */
   broadcastFailed,
 
-  /** A Webhook endpoint disabled itself after failing deliveries */
+  /** A Webhook endpoint is disabled, whether its deliveries turned it off or a member did */
   webhookDisabled,
 
   /** A verified Sending domain whose last DMARC lookup found no published record: it is not
@@ -61,14 +61,18 @@ enum AttentionKind {
   postalAddressMissing,
 }
 
-/** How urgent an item is */
+/**
+ * What happens to sending now; the list orders items by it, most urgent first. A closed set:
+ * `blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or at
+ * risk) and `notice` (sending is not hurt now: something failed or switched itself off).
+ */
 enum AttentionSeverity {
-  /** Something does not send now */
+  /** Some mail does not go out at all */
   blocked,
 
-  /** It sends, slower or at risk */
+  /** Mail goes out later, in part or at risk */
   degraded,
 
-  /** Something failed and was not retried, or a setup that bulk mail needs is missing */
+  /** Sending is not hurt now: something failed or switched itself off */
   notice,
 }

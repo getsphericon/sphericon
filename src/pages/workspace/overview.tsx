@@ -11,7 +11,7 @@ import { siteSetupChecklistGetOptions } from '../../generated/site/@tanstack/rea
 import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../generated/site/zod.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
-import { AttentionBlock } from './AttentionBlock.tsx'
+import { AttentionSummary } from './AttentionSummary.tsx'
 import { FiguresBlock } from './FiguresBlock.tsx'
 import { RevenueBlock } from './RevenueBlock.tsx'
 import { SendsBlock } from './SendsBlock.tsx'
@@ -28,9 +28,10 @@ function UnfinishedChecklist({ workspaceId }: { workspaceId: string }) {
 }
 
 // OverviewPage is the Workspace's landing page, ordered by urgency first and by how many
-// Workspaces a block applies to after: what needs attention now, the Setup checklist until it is
-// finished, what is going out and what went out, the period's sending and audience, and the
-// revenue of the Orders once the Workspace sends any. A block with nothing to show is not there.
+// Workspaces a block applies to after: how many things need attention now, the Setup checklist
+// until it is finished, what is going out and what went out, the period's sending and audience,
+// and the revenue of the Orders once the Workspace sends any. A block with nothing to show is not
+// there.
 export function OverviewPage() {
   const { t } = useTranslation()
   const { workspaceId } = overviewRoute.useParams()
@@ -40,7 +41,7 @@ export function OverviewPage() {
   return (
     <Stack>
       <PageHeader title={t(($) => $.nav.overview)} />
-      <AttentionBlock workspaceId={workspaceId} />
+      <AttentionSummary workspaceId={workspaceId} />
 
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.setupChecklist.loadError)}>
         <UnfinishedChecklist workspaceId={workspaceId} />

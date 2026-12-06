@@ -33,8 +33,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
 
-// Severity orders the items: what stops mail, then what slows it or puts it at risk, then what
-// failed and was not retried or what bulk mail needs set up.
+// Severity is what happens to sending now (ADR 0209), and orders the items: blocked, some mail does
+// not go out at all; degraded, mail goes out later, in part or at risk; notice, sending is not hurt
+// now (something failed or switched itself off).
 type Severity string
 
 const (
@@ -73,7 +74,7 @@ type Item struct {
 	Kind     Kind
 	Severity Severity
 	// Subject is the object the item is about; nil for the Workspace's own Send cap and postal
-	// address.
+	// address; the observer publishes a missing postal address as about the Workspace (ADR 0209).
 	Subject *Subject
 	// Count is how many the item stands for: failed runs of an Automation, the estimated audience
 	// of a Broadcast over the Send cap, 1 for the rest.
@@ -103,13 +104,12 @@ func severitiesOf(kind Kind) []Severity {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
 	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
-		KindBroadcastHeld, KindAutomationCannotSend:
+		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
-		KindIntegrationProviderProbation, KindIntegrationProviderSandbox:
+		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady:
 		return []Severity{SeverityDegraded}
-	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindSendingDomainNotBulkReady,
-		KindPostalAddressMissing:
+	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
 		return []Severity{SeverityNotice}
 	}
 	panic("needsattentionreport: no severity for kind " + string(kind))

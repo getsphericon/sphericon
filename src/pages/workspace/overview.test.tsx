@@ -22,6 +22,7 @@ import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/ind
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { openFigure, page, testId } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -144,78 +145,45 @@ beforeEach(() => {
   )
 })
 
-test('nothing that needs attention shows no block', async () => {
+// dmarc is an item about a Sending domain without DMARC, a kind the page says once for all of them.
+const dmarc = (id: string, name: string) => ({
+  kind: 'sendingDomainNotBulkReady' as const,
+  severity: 'degraded' as const,
+  since: null,
+  holdReason: null,
+  abuse: null,
+  estimatedCompletionAt: null,
+  ...about(id, name),
+})
+
+test('nothing that needs attention says nothing about it', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
   await expectAccessible()
 
   await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Needs attention')).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/need.* your attention/)).not.toBeInTheDocument()
 })
 
-test('broken envelopes explain whether SES rejects mail or falls back', async () => {
-  const baseItem = {
-    kind: 'sendingDomainEnvelopeBroken',
-    since: null,
-    holdReason: null,
-    abuse: null,
-    estimatedCompletionAt: null,
-  } as const
+test('open items are one sentence that counts the rows of the page and links to it', async () => {
   worker.use(
     handleSiteAttentionGet({
       body: {
         items: [
+          dmarc(testId(1), 'mail.acme.com'),
+          dmarc(testId(2), 'news.acme.com'),
+          dmarc(testId(3), 'shop.acme.com'),
           {
-            ...baseItem,
-            severity: 'blocked',
-            ...about(testId(1), 'bounce.news.test (Production)'),
-          },
-          { ...baseItem, severity: 'degraded', ...about(testId(2), 'bounce.news.test (Backup)') },
-        ],
-      },
-    }),
-  )
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-  await expect.element(screen.getByText(/bounce.news.test \(Production\).*reject/i)).toBeVisible()
-  await expect.element(screen.getByText(/bounce.news.test \(Backup\).*fall back/i)).toBeVisible()
-})
-
-test('each item says what is wrong and links to where it is fixed', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'sendingDomainVerificationLost',
-            severity: 'blocked',
-            subject: { id: testId(6), name: 'lost.acme.com' },
-            count: 1,
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
             kind: 'enrollmentsFailed',
             severity: 'notice',
-            subject: { id: testId(100), name: 'Welcome series' },
+            since: null,
+            holdReason: null,
+            abuse: null,
+            estimatedCompletionAt: null,
+            subject: { id: testId(4), name: 'Welcome series' },
             count: 2,
           },
-          {
-            subject: null,
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'sendCapSpent',
-            severity: 'degraded',
-            count: 1,
-          },
         ],
       },
     }),
@@ -223,36 +191,21 @@ test('each item says what is wrong and links to where it is fixed', async () => 
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Needs attention')).toBeInTheDocument()
   await expect
-    .element(screen.getByText(/The DKIM record of lost.acme.com is gone/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/channels/email')
-  await expect
-    .element(screen.getByText('2 runs of Welcome series failed this week'))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
-  await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
+    .element(screen.getByRole('link', { name: '2 things need your attention' }))
+    .toHaveAttribute('href', '/workspaces/101/attention')
+  await expect.element(screen.getByText(/mail.acme.com/)).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
-test('a refused integration links to the form that saves its credentials', async () => {
+test('items of one grouped kind count one', async () => {
   worker.use(
     handleSiteAttentionGet({
       body: {
         items: [
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'integrationProviderRefused',
-            severity: 'blocked',
-            ...about(testId(8), 'Twilio (+15017250604)'),
-          },
+          dmarc(testId(1), 'mail.acme.com'),
+          dmarc(testId(2), 'news.acme.com'),
+          dmarc(testId(3), 'shop.acme.com'),
         ],
       },
     }),
@@ -261,258 +214,17 @@ test('a refused integration links to the form that saves its credentials', async
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect
-    .element(screen.getByText(/Twilio \(\+15017250604\)'s credentials or account were refused/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Save its credentials' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
+    .element(screen.getByRole('link', { name: '1 thing needs your attention' }))
+    .toHaveAttribute('href', '/workspaces/101/attention')
 })
 
-test('refused integrations in one row each link to their own credentials', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'integrationProviderRefused',
-            severity: 'blocked',
-            ...about(testId(8), 'Twilio'),
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'integrationProviderRefused',
-            severity: 'blocked',
-            ...about(testId(9), 'News bot'),
-          },
-        ],
-      },
-    }),
-  )
+test('a failed read of what needs attention leaves the overview as it is', async () => {
+  worker.use(handleSiteAttentionGet(() => problem(500)))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect
-    .element(screen.getByText(/The credentials of 2 integrations were refused/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'News bot' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(9)}/credentials`)
-  await expect
-    .element(screen.getByRole('link', { name: 'Twilio' }))
-    .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
-})
-
-test('items of one kind are one sentence that names them all, with one link', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'webhookDisabled',
-            severity: 'notice',
-            ...about(testId(1), 'https://a.test/x'),
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
-            ...about(testId(2), 'mail.acme.com'),
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'webhookDisabled',
-            severity: 'notice',
-            ...about(testId(3), 'https://b.test/y'),
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
-            ...about(testId(4), 'news.acme.com'),
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
-            ...about(testId(5), 'shop.acme.com'),
-          },
-          {
-            since: null,
-            holdReason: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
-            ...about(testId(6), 'help.acme.com'),
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByText('2 webhooks disabled themselves after failing deliveries'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('https://a.test/x, https://b.test/y')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/4 sending domains have no published DMARC record/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText('mail.acme.com, news.acme.com, shop.acme.com and 1 more'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Open webhooks' })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open email settings' }))
-    .toBeInTheDocument()
-})
-
-test('items of a kind that carries its own figures are never grouped', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            subject: null,
-            since: null,
-            holdReason: null,
-            estimatedCompletionAt: null,
-            kind: 'deliverabilityWarning',
-            severity: 'degraded',
-            count: 1,
-            abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05 },
-          },
-          {
-            subject: null,
-            since: null,
-            holdReason: null,
-            estimatedCompletionAt: null,
-            kind: 'deliverabilityWarning',
-            severity: 'degraded',
-            count: 1,
-            abuse: { domain: 'b.test', metric: 'complaint', rate: 0.002 },
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText(/bounce rate on a.test is 5%/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/complaint rate on b.test is 0.2%/)).toBeInTheDocument()
-})
-
-test('grouped broadcasts link each by its name, and differ by what holds them', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            since: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'broadcastHeld',
-            severity: 'blocked',
-            ...about(testId(12), 'Spring launch'),
-            holdReason: 'unverified_domain',
-          },
-          {
-            since: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'broadcastHeld',
-            severity: 'blocked',
-            ...about(testId(13), 'Summer launch'),
-            holdReason: 'unverified_domain',
-          },
-          {
-            since: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'broadcastHeld',
-            severity: 'blocked',
-            ...about(testId(14), 'Autumn launch'),
-            holdReason: 'no_integration',
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(screen.getByText(/2 broadcasts are on hold. The sender domain is not verified/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Spring launch' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(12)}/report`)
-  await expect
-    .element(screen.getByRole('link', { name: 'Summer launch' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(13)}/report`)
-  await expect.element(screen.getByText(/Autumn launch is on hold/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(14)}/report`)
-})
-
-test('an automation that cannot send says why and links to it', async () => {
-  worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            since: null,
-            abuse: null,
-            estimatedCompletionAt: null,
-            kind: 'automationCannotSend',
-            severity: 'blocked',
-            subject: { id: testId(31), name: 'Welcome series' },
-            count: 1,
-            holdReason: 'provider_stopped',
-          },
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(
-      screen.getByText(
-        /Welcome series cannot send its emails.*Your email provider has stopped sending/,
-      ),
-    )
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}`)
+  await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText(/attention/)).not.toBeInTheDocument()
 })
 
 test('an unfinished checklist is shown with its steps', async () => {
