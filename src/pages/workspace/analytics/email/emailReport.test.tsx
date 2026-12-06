@@ -78,6 +78,27 @@ test('explains unavailable machine opens with the retention of the period', asyn
   await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })
 
+// Click-to-open is clicked over opened, so a previous period without an open has no rate to
+// change from, though it had tracked emails.
+test('shows no click-to-open change from a previous period without an open', async () => {
+  worker.use(
+    handleSiteAnalyticsEmailReport({
+      body: {
+        ...report,
+        previous: { ...period, opened: openFigure(0), clickToOpenRate: openFigure(0) },
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
+
+  const clickToOpen = screen.getByRole('article', { name: 'Click-to-open', exact: true })
+  await expect.element(clickToOpen.getByText(/Previous 30 days/)).toBeVisible()
+  await expect.element(clickToOpen.getByText(/pp/)).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('article', { name: 'Open rate', exact: true }).getByText(/pp/))
+    .toBeVisible()
+})
+
 test('marks the open figures as low confidence', async () => {
   worker.use(handleSiteAnalyticsEmailReport({ body: report }))
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)

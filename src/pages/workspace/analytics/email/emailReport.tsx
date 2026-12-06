@@ -2,6 +2,7 @@ import { Group, SimpleGrid, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { hasOpens } from '../../../../components/openFigure/hasOpens.ts'
 import { MachineOpensLine } from '../../../../components/openFigure/MachineOpensLine.tsx'
 import { EmailEngagementChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
 import { AnchorLink } from '../../../../components/RouterLink.tsx'
@@ -100,7 +101,7 @@ function EmailReport() {
               label,
               value: previous.clickToOpenRate,
               change: null,
-              changeTo: previous.cohort.tracked > 0 ? current.clickToOpenRate : undefined,
+              changeTo: hasOpens(previous.opened) ? current.clickToOpenRate : undefined,
             }}
           />
         </SimpleGrid>
