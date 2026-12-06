@@ -57,6 +57,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/revenue
 	SiteAnalyticsRevenue(ctx context.Context, params SiteAnalyticsRevenueParams) (*SiteAnalyticsRevenue, error)
+	// SiteAnalyticsSmsReport implements SiteAnalytics_smsReport operation.
+	//
+	// The SMS report: what the Workspace's texts did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/sms
+	SiteAnalyticsSmsReport(ctx context.Context, params SiteAnalyticsSmsReportParams) (*SiteAnalyticsSmsReport, error)
 	// SiteAnalyticsSubscribedPeople implements SiteAnalytics_subscribedPeople operation.
 	//
 	// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many

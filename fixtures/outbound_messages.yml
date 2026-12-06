@@ -5548,6 +5548,7 @@
   tracked: true
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
+  delivered_at: '{{daysAgo 5}}'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
@@ -5659,6 +5660,7 @@
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
   clicked_at: '{{daysAgo 1}}'
+  delivered_at: '{{daysAgo 5}}'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
@@ -5677,6 +5679,8 @@
   tracked: true
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
+  undelivered_at: '{{daysAgo 5}}'
+  undelivered_code: '30003'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
@@ -5695,6 +5699,8 @@
   tracked: true
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
+  undelivered_at: '{{daysAgo 5}}'
+  undelivered_code: '30006'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
@@ -5702,6 +5708,82 @@
   workspace_id: 76
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# The SMS report's messages beside the clicked ones above (Emporium's SMS, ADR 0211): of 7252-7254,
+# 7252 was delivered and 7253 and 7254 undelivered (Twilio codes 30003 and 30006). Then an untracked
+# Automation text undelivered with 30003, a tracked one undelivered with no code, a delivered
+# Transactional text, and a delivered one of the period before the last 7 days.
+- id: 7257
+  kind: automation
+  idempotency_key: 'automation:revenue:7257'
+  channel: sms
+  destination: '+14155557222'
+  contact_id: 7222
+  sending_source: automations
+  status: sent
+  tracked: false
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  undelivered_at: '{{daysAgo 4}}'
+  undelivered_code: '30003'
+  automation_id: 7201
+  automation_version_id: 7201
+  automation_version_number: 1
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
+  workspace_id: 76
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 7259
+  kind: automation
+  idempotency_key: 'automation:revenue:7259'
+  channel: sms
+  destination: '+14155557223'
+  contact_id: 7223
+  sending_source: automations
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 3}}'
+  claimed_at: '{{daysAgo 3}}'
+  undelivered_at: '{{daysAgo 3}}'
+  automation_id: 7201
+  automation_version_id: 7201
+  automation_version_number: 1
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
+  workspace_id: 76
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 7258
+  kind: transactional
+  idempotency_key: 'transactional:revenue:7258'
+  channel: sms
+  destination: '+14155557224'
+  contact_id: 7224
+  status: sent
+  tracked: false
+  sent_at: '{{daysAgo 2}}'
+  claimed_at: '{{daysAgo 2}}'
+  delivered_at: '{{daysAgo 2}}'
+  workspace_id: 76
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 7260
+  kind: automation
+  idempotency_key: 'automation:revenue:7260'
+  channel: sms
+  destination: '+14155557222'
+  contact_id: 7222
+  sending_source: automations
+  status: sent
+  tracked: true
+  sent_at: '{{daysAgo 10}}'
+  claimed_at: '{{daysAgo 10}}'
+  delivered_at: '{{daysAgo 10}}'
+  automation_id: 7201
+  automation_version_id: 7201
+  automation_version_number: 1
+  automation_step_id: '0245f8a8-d748-5892-a036-75c8761fefa4'
+  workspace_id: 76
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # The Broadcast email the no-message clicker clicked before the click that names no message.
 - id: 7256 # fixture: OutboundEmporiumNoMessageClicker
   kind: broadcast
@@ -5791,6 +5873,38 @@
   workspace_id: 78
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# Gotham's two Transactional texts around midnight in New York (EDT), for the SMS report's Report
+# days: the first is delivered at 23:30 on 14 April, the second undelivered at 00:30 on 15 April;
+# both fall on 15 April in UTC.
+- id: 31030
+  kind: transactional
+  idempotency_key: 'transactional:gotham-sms:31030'
+  channel: sms
+  destination: '+12125550130'
+  contact_id: 20049
+  status: sent
+  tracked: false
+  sent_at: '2026-04-15 03:30:00+00'
+  claimed_at: '2026-04-15 03:30:00+00'
+  delivered_at: '2026-04-15 03:31:00+00'
+  workspace_id: 61
+  created_at: '2026-04-15 03:30:00+00'
+  updated_at: '2026-04-15 03:30:00+00'
+- id: 31031
+  kind: transactional
+  idempotency_key: 'transactional:gotham-sms:31031'
+  channel: sms
+  destination: '+12125550131'
+  contact_id: 20050
+  status: sent
+  tracked: false
+  sent_at: '2026-04-15 04:30:00+00'
+  claimed_at: '2026-04-15 04:30:00+00'
+  undelivered_at: '2026-04-15 04:31:00+00'
+  undelivered_code: '30005'
+  workspace_id: 61
+  created_at: '2026-04-15 04:30:00+00'
+  updated_at: '2026-04-15 04:30:00+00'
 # Gotham results' messages, sent before the windows its reports read (2026-03).
 - id: 6100
   kind: automation

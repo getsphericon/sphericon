@@ -6681,6 +6681,55 @@
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 
+# Emporium's replies and opt-outs for the SMS report (ADR 0211): in the last 7 days two texts in
+# and one STOP, beside an email unsubscribe and a Telegram message in that count in no SMS figure;
+# and a STOP of the period before.
+- id: 7238
+  contact_id: 7222
+  email: sms-after-email@emporium.test
+  action: sms.received
+  properties: '{"text":"how much?"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 7239
+  contact_id: 7223
+  email: email-after-sms@emporium.test
+  action: sms.received
+  properties: '{"text":"thanks"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 7240
+  contact_id: 7224
+  email: sms-machine@emporium.test
+  action: sms.unsubscribed
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7241
+  contact_id: 7219
+  email: tg-after-email@emporium.test
+  action: telegram.received
+  properties: '{"text":"hi"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7242
+  contact_id: 7220
+  email: email-after-tg@emporium.test
+  action: email.unsubscribed
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7243
+  contact_id: 7222
+  email: sms-after-email@emporium.test
+  action: sms.unsubscribed
+  workspace_id: 76
+  occurred_at: '{{daysAgo 10}}'
+  created_at: '{{daysAgo 10}}'
+
 # Umbrella's tracking mix Broadcast (broadcasts.yml): a privacy proxy opened its tracked message and,
 # before its tracking was withdrawn, the withdrawn one. Its machine count is over the tracked one
 # (ADR 0189), before message retention deletes the messages and after.

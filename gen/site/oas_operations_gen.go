@@ -14,6 +14,7 @@ const (
 	SiteAnalyticsOverviewOperation                      OperationName = "SiteAnalyticsOverview"
 	SiteAnalyticsRecentActivityOperation                OperationName = "SiteAnalyticsRecentActivity"
 	SiteAnalyticsRevenueOperation                       OperationName = "SiteAnalyticsRevenue"
+	SiteAnalyticsSmsReportOperation                     OperationName = "SiteAnalyticsSmsReport"
 	SiteAnalyticsSubscribedPeopleOperation              OperationName = "SiteAnalyticsSubscribedPeople"
 	SiteAttentionGetOperation                           OperationName = "SiteAttentionGet"
 	SiteAuditExportOperation                            OperationName = "SiteAuditExport"
