@@ -210,7 +210,8 @@ export const zProblemCode = z.enum([
   'migrations_pending',
   'revision_changed',
   'postal_address_required',
-  'confirmation_email_required'
+  'confirmation_email_required',
+  'image_storage_not_configured'
 ]);
 
 /**

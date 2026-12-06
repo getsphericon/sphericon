@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -300,6 +301,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).ContactImportChunk, contactimportchunk.IDIn),
 		stepOf((*ent.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),
 		stepOf((*ent.Scoped).ContactImport, contactimport.IDIn),
+		stepOf((*ent.Scoped).Image, image.IDIn),
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
 		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),

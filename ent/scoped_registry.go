@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
@@ -2665,6 +2666,57 @@ func ScopedEntities() []*ScopedEntity {
 			Refs: []ScopedRef{},
 		},
 		{
+			Kind:         Kinds["Image"],
+			Name:         "Image",
+			Wrapper:      reflect.TypeFor[*ImageScoped](),
+			AuditActions: []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.Image.Query().Where(image.WorkspaceID(ws)).Order(Asc(image.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.Image().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Image().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Image().Update().Where(image.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.Image().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.Image().Delete().Where(image.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, remap func(string, int64) int64) (int64, error) {
+				src, err := s.c.Image.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.Image().Create()
+				if src.MembershipID != nil {
+					b.SetMembershipID(remap("Membership", *src.MembershipID))
+				}
+				b.SetType(src.Type)
+				b.SetSize(src.Size)
+				b.SetKey(src.Key)
+				b.SetURL(src.URL)
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "membership", Target: "Membership",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Image().UpdateOneID(id).SetMembershipID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
 			Kind:         Kinds["Integration"],
 			Name:         "Integration",
 			Wrapper:      reflect.TypeFor[*IntegrationScoped](),
@@ -3017,6 +3069,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "contact_imports", Target: "ContactImport",
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Membership().UpdateOneID(id).AddContactImportIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "images", Target: "Image",
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Membership().UpdateOneID(id).AddImageIDs(target).Exec(ctx)
 					},
 				},
 			},

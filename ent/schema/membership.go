@@ -65,6 +65,9 @@ func (Membership) Edges() []ent.Edge {
 		// stops (ADR 0138).
 		edge.To("contact_imports", ContactImport.Type).
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		// An Image outlives the Member who uploaded it: it may be in mail already sent.
+		edge.To("images", Image.Type).
+			Annotations(entsql.OnDelete(entsql.SetNull)),
 	}
 }
 

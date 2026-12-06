@@ -18,6 +18,7 @@ import {
   siteTemplatesUpdateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
@@ -29,6 +30,7 @@ export function TemplateCreatePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
+  const uploadRunning = useUploadGuard()
   const form = useAppForm({
     defaultValues: blankTemplate,
     validators: { onChange: templateUpdate },
@@ -45,6 +47,9 @@ export function TemplateCreatePage() {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: TemplateValues) {
+    if (uploadRunning(value)) {
+      return
+    }
     mutation.mutate({ path: { workspaceId }, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -87,6 +92,7 @@ function TemplateEdit() {
   const { data } = useSuspenseQuery(siteTemplatesGetOptions({ path }))
   // The read Template is the form's values as it is; it is typed as the values its fields edit.
   const template: TemplateValues = data
+  const uploadRunning = useUploadGuard()
   const form = useAppForm({
     defaultValues: template,
     validators: { onChange: templateUpdate },
@@ -100,6 +106,9 @@ function TemplateEdit() {
     onDone: (updated) => form.reset(updated),
   })
   function save(value: TemplateValues) {
+    if (uploadRunning(value)) {
+      return
+    }
     mutation.mutate({ path, body: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.

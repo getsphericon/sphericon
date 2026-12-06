@@ -5,6 +5,7 @@ import { userEvent } from 'vitest/browser'
 import {
   handleSiteBroadcastsGet,
   handleSiteBroadcastsUpdate,
+  handleSiteImagesUpload,
   handleSiteIntegrationsList,
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
@@ -23,6 +24,7 @@ import {
   TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -215,6 +217,76 @@ test('a message with an image opens with its picture and text, and an edit keeps
   expect(doc).toContain('"alt":"Our new product"')
   expect(doc).toContain('Before the picture')
   expect(doc).toContain('After the picture')
+})
+
+// A picture copied to the clipboard (a screenshot), pasted into the message.
+function pastePicture(screen: Screen) {
+  const files = new DataTransfer()
+  files.items.add(
+    new File([new Uint8Array([137, 80, 78, 71])], 'q3-draft.png', { type: 'image/png' }),
+  )
+  screen
+    .getByRole('textbox', { name: 'Message' })
+    .element()
+    .dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: files, bubbles: true, cancelable: true }),
+    )
+}
+
+// The address of the message's one picture, as the editor shows it.
+function pictureSrc() {
+  return document.querySelector('.ProseMirror img')?.getAttribute('src') ?? null
+}
+
+const UPLOADED = {
+  id: testId(30),
+  url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
+  type: 'png',
+  size: 4,
+  createdAt: TIMESTAMPS.createdAt,
+}
+
+// A pasted picture goes to the image library and lands in the message at its public address. While
+// it uploads the message points at a picture only this browser has, so Save refuses and says why.
+test('a pasted picture uploads, and Save refuses until it has its address', async () => {
+  const bodies: unknown[] = []
+  serve([], bodies)
+  // The upload answers when the test says so.
+  const upload = Promise.withResolvers<Response>()
+  worker.use(handleSiteImagesUpload(async () => upload.promise))
+  const screen = await openEditor('email', { ...BLANK.email, subject: 'Launch', doc: DOC })
+
+  await screen.getByText('Hello there').click()
+  pastePicture(screen)
+  await expect.poll(pictureSrc).toMatch(/^blob:/)
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .element(screen.getByText('A picture is still uploading.', { exact: false }))
+    .toBeVisible()
+  expect(bodies).toEqual([])
+  upload.resolve(HttpResponse.json(UPLOADED))
+  await expect.poll(pictureSrc).toBe(UPLOADED.url)
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => JSON.stringify(bodies)).toContain(`"src":"${UPLOADED.url}"`)
+})
+
+// The editor takes out a picture whose upload failed; the Member is told the server's reason.
+test('a failed upload shows its reason and leaves no picture', async () => {
+  serve([])
+  worker.use(
+    handleSiteImagesUpload(() =>
+      problem(422, { detail: 'the file is not a PNG, JPEG or GIF picture' }),
+    ),
+  )
+  const screen = await openEditor('email', { ...BLANK.email, subject: 'Launch', doc: DOC })
+
+  await screen.getByText('Hello there').click()
+  pastePicture(screen)
+
+  await expect.element(screen.getByText('the file is not a PNG, JPEG or GIF picture')).toBeVisible()
+  await expect.poll(pictureSrc).toBeNull()
 })
 
 test('a template written as HTML is copied as source and saves its body with no document', async () => {

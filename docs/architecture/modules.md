@@ -14,8 +14,9 @@ Enterprise module imports a handler (see [Enterprise Edition layout](enterprise.
 handlers and Problem mapping (`internal/api/auth`, `internal/api/problem`) and the modules `/site`
 and `/api` are both built from (`internal/api/surface`, component `api-surface`), the public endpoints
 with no contract (ADR 0111: the tracked links `internal/api/tracking`, the Ingest hook
-`internal/api/hooks` and the edge's TLS question `internal/api/tlsask`, components `api-tracking`,
-`api-hooks` and `api-tlsask`, with the surfaces' rules; `internal/server` keeps the router and the
+`internal/api/hooks`, the edge's TLS question `internal/api/tlsask` and the image route
+`internal/api/media`, components `api-tracking`, `api-hooks`, `api-tlsask` and `api-media`, with the
+surfaces' rules; `internal/server` keeps the router and the
 middleware), MCP (`internal/mcpserver`,
 component `mcp`, with the surfaces' rules), the job runner (`internal/jobs`, component `runner`), the Enterprise job runner (`ee/jobs`, component
 `ee-runner`, with the runner's rules, ADR 0111) and the command line (the `sphericon` binary's
@@ -128,9 +129,12 @@ row lock (`contactlock`) and the order of Consent observations (`consentstamps`,
 context above: not `broadcasts`, `automations` or `rules`, not `integrations` or
 `emailtemplates`, and no use case.
 Content, above contacts, is one component too (`domain-content`, the glob of
-`internal/domain/content`): `emailtemplates` and `brandkits`. `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
+`internal/domain/content`): `emailtemplates`, `brandkits` and `images` (a Workspace's image library,
+ADR 0078: the Image rows and the files in the storage the operator configures, read by key for the
+image route). `emailtemplates` reads the brand its lint compares a message to from `brandkits`,
 so the Brand kit's save, whose first save writes the starter Templates, is the use case
-`brandkitsaving` (ADR 0195). Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
+`brandkitsaving` (ADR 0195). An upload's address is built on an origin the use case `imageupload`
+chooses, since the Workspace's own picture hosts belong to sending, above content. Sending, above content, is `outboundmessages`, `holds`, `providerlimit`, `frequencycap`,
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `mailboxproviders` (the
 Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with two packages

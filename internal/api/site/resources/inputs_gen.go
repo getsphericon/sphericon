@@ -53,6 +53,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -777,6 +778,12 @@ func (c *InputsImpl) IdentityLinkStart(source *site.SiteIdentityLinkInput) signu
 		// signupLinkStartInput.Proof: ignore
 	}
 	return signupLinkStartInput
+}
+func (c *InputsImpl) ImageUpload(source site.SiteImagesUploadReq) imageupload.Input {
+	var imageuploadInput imageupload.Input
+	imageuploadInput.File = fileIn(source.Data)
+	// imageuploadInput.MembershipID: ignore
+	return imageuploadInput
 }
 func (c *InputsImpl) IntegrationCreate(source *site.SiteCreateIntegrationInput) (integrations.CreateInput, error) {
 	var integrationsCreateInput integrations.CreateInput

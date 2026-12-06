@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -672,6 +673,10 @@ type Converter interface {
 	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
 	ContactImportDateFormat(source csvimport.DateFormat) siteapi.ContactImportDateFormat
+	// goverter:map Size | imageSize
+	ImageToResource(source *ent.Image) siteapi.SiteImage
+	// goverter:enum:transform value
+	ImageType(source image.Type) siteapi.ImageType
 	// goverter:enum:transform value
 	ContactImportIssueReason(source csvimport.Reason) siteapi.ContactImportIssueReason
 	// goverter:enum:transform value
@@ -1183,6 +1188,9 @@ func providerDisplayName(provider string) string { return signinprovider.Display
 
 // count narrows a message count to the contract's int32.
 func count(n int) int32 { return narrow.Int32(n) }
+
+// imageSize is an Image's size in bytes, which the image limit keeps far below int32's bound.
+func imageSize(n int64) int32 { return narrow.Int32(n) }
 
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }

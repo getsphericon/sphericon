@@ -18,6 +18,7 @@ import (
 	contactimport "github.com/getsphericon/sphericon/ent/contactimport"
 	customfield "github.com/getsphericon/sphericon/ent/customfield"
 	engagementtrackingconsent "github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	image "github.com/getsphericon/sphericon/ent/image"
 	invitation "github.com/getsphericon/sphericon/ent/invitation"
 	membership "github.com/getsphericon/sphericon/ent/membership"
 	rule "github.com/getsphericon/sphericon/ent/rule"
@@ -2249,6 +2250,31 @@ func (c *ConverterImpl) IdentityToResource(source *ent.UserIdentity) site.SiteLi
 		siteapiSiteLinkedIdentity.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiSiteLinkedIdentity
+}
+func (c *ConverterImpl) ImageToResource(source *ent.Image) site.SiteImage {
+	var siteapiSiteImage site.SiteImage
+	if source != nil {
+		siteapiSiteImage.ID = site.EntityId((*source).ID)
+		siteapiSiteImage.URL = (*source).URL
+		siteapiSiteImage.Type = c.ImageType((*source).Type)
+		siteapiSiteImage.Size = imageSize((*source).Size)
+		siteapiSiteImage.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return siteapiSiteImage
+}
+func (c *ConverterImpl) ImageType(source image.Type) site.ImageType {
+	var siteapiImageType site.ImageType
+	switch source {
+	case image.TypeGif:
+		siteapiImageType = site.ImageTypeGIF
+	case image.TypeJpeg:
+		siteapiImageType = site.ImageTypeJpeg
+	case image.TypePng:
+		siteapiImageType = site.ImageTypePNG
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiImageType
 }
 func (c *ConverterImpl) InstanceReleaseToResource(source instancestates.Release) site.SiteInstanceRelease {
 	var siteapiSiteInstanceRelease site.SiteInstanceRelease

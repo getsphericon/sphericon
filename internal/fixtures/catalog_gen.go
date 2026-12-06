@@ -2557,6 +2557,12 @@ const (
 	IdentitySecretAcmeID = 1
 	// IdentitySecretGlobexID is from fixtures/identity_secrets.
 	IdentitySecretGlobexID = 900
+	// ImageGlobexLogoID is from fixtures/images.
+	ImageGlobexLogoID = 1
+	// ImageGlobexLogoKey is from fixtures/images.
+	ImageGlobexLogoKey = "9f1c2b7e4d3a5f60718293a4b5c6d7e8.png"
+	// ImageGlobexLogoURL is from fixtures/images.
+	ImageGlobexLogoURL = "http://localhost:3000/media/9f1c2b7e4d3a5f60718293a4b5c6d7e8.png"
 	// InitechAdminAdaEmail is from fixtures/users.
 	InitechAdminAdaEmail = "ada@initech.test"
 	// InitechAdminAdaID is from fixtures/users.

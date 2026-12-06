@@ -25,6 +25,8 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 		siteapiProblemCode = site.ProblemCodeConfirmationEmailRequired
 	case validation.CodeEmailVerificationRequired:
 		siteapiProblemCode = site.ProblemCodeEmailVerificationRequired
+	case validation.CodeImageStorageNotConfigured:
+		siteapiProblemCode = site.ProblemCodeImageStorageNotConfigured
 	case validation.CodeMigrationsPending:
 		siteapiProblemCode = site.ProblemCodeMigrationsPending
 	case validation.CodePermissionRequired:
@@ -76,6 +78,8 @@ func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode
 		collectapiProblemCode = collect.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		collectapiProblemCode = collect.ProblemCodeEmailVerificationRequired
+	case site.ProblemCodeImageStorageNotConfigured:
+		collectapiProblemCode = collect.ProblemCodeImageStorageNotConfigured
 	case site.ProblemCodeMigrationsPending:
 		collectapiProblemCode = collect.ProblemCodeMigrationsPending
 	case site.ProblemCodePermissionRequired:
@@ -145,6 +149,8 @@ func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCo
 		externalapiProblemCode = external.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		externalapiProblemCode = external.ProblemCodeEmailVerificationRequired
+	case site.ProblemCodeImageStorageNotConfigured:
+		externalapiProblemCode = external.ProblemCodeImageStorageNotConfigured
 	case site.ProblemCodeMigrationsPending:
 		externalapiProblemCode = external.ProblemCodeMigrationsPending
 	case site.ProblemCodePermissionRequired:
@@ -214,6 +220,8 @@ func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode
 		serviceapiProblemCode = service.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		serviceapiProblemCode = service.ProblemCodeEmailVerificationRequired
+	case site.ProblemCodeImageStorageNotConfigured:
+		serviceapiProblemCode = service.ProblemCodeImageStorageNotConfigured
 	case site.ProblemCodeMigrationsPending:
 		serviceapiProblemCode = service.ProblemCodeMigrationsPending
 	case site.ProblemCodePermissionRequired:
@@ -299,6 +307,8 @@ func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
 		staffapiProblemCode = staff.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		staffapiProblemCode = staff.ProblemCodeEmailVerificationRequired
+	case site.ProblemCodeImageStorageNotConfigured:
+		staffapiProblemCode = staff.ProblemCodeImageStorageNotConfigured
 	case site.ProblemCodeMigrationsPending:
 		staffapiProblemCode = staff.ProblemCodeMigrationsPending
 	case site.ProblemCodePermissionRequired:
@@ -368,6 +378,8 @@ func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode
 		staffeeapiProblemCode = staffee.ProblemCodeConfirmationEmailRequired
 	case site.ProblemCodeEmailVerificationRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeEmailVerificationRequired
+	case site.ProblemCodeImageStorageNotConfigured:
+		staffeeapiProblemCode = staffee.ProblemCodeImageStorageNotConfigured
 	case site.ProblemCodeMigrationsPending:
 		staffeeapiProblemCode = staffee.ProblemCodeMigrationsPending
 	case site.ProblemCodePermissionRequired:

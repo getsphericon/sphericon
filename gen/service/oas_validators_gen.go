@@ -156,6 +156,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "confirmation_email_required":
 		return nil
+	case "image_storage_not_configured":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

@@ -44,6 +44,12 @@ Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the
  - `SPHERICON_TRACKER_URL` - The public origin the tracker snippet loads `/t.js` from and posts `/collect` to, such as
 `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
 Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
+ - `SPHERICON_BLOB_URL` - Where the pictures Members upload to a Workspace's image library are stored, a
+`gocloud.dev/blob` URL: `file:///var/lib/sphericon/uploads` (a directory, such as a volume),
+`s3://bucket?region=…` (S3, or an S3-compatible store such as MinIO), `gs://bucket` or
+`azblob://container`, the credentials coming from each provider's own environment. Empty turns
+upload off; inserting a picture by its URL keeps working. A value that cannot be opened stops
+the start.
  - `SPHERICON_BOOTSTRAP_TOKEN` - The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
@@ -99,6 +105,8 @@ answered `413`.
 larger one is answered `413`.
    - `SPHERICON_CSV_IMPORT_MAX_BYTES` (default: `52428800`) - The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 larger one is answered `413` with the limit. Raise it for a large migration.
+   - `SPHERICON_IMAGE_MAX_BYTES` (default: `5242880`) - The largest picture a Member uploads to a Workspace's image library, in bytes (5 MiB by
+default); a larger one is refused before it is stored, answered `413` with the limit.
  - The per-policy rate limits (ADR 0025); `0` disables a limit.
    - `SPHERICON_RATE_LIMIT_HUMAN_PER_MINUTE` (default: `60`) - Requests per minute per client IP and endpoint on the public human-facing endpoints
 (signup, invitation accept, consent confirm); over it `429` with `Retry-After`.

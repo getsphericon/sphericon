@@ -18795,6 +18795,56 @@ func (s *HttpStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// The type of an Image's file, read from its bytes.
+// Ref: #/components/schemas/ImageType
+type ImageType string
+
+const (
+	ImageTypePNG  ImageType = "png"
+	ImageTypeJpeg ImageType = "jpeg"
+	ImageTypeGIF  ImageType = "gif"
+)
+
+// AllValues returns all ImageType values.
+func (ImageType) AllValues() []ImageType {
+	return []ImageType{
+		ImageTypePNG,
+		ImageTypeJpeg,
+		ImageTypeGIF,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ImageType) MarshalText() ([]byte, error) {
+	switch s {
+	case ImageTypePNG:
+		return []byte(s), nil
+	case ImageTypeJpeg:
+		return []byte(s), nil
+	case ImageTypeGIF:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ImageType) UnmarshalText(data []byte) error {
+	switch ImageType(data) {
+	case ImageTypePNG:
+		*s = ImageTypePNG
+		return nil
+	case ImageTypeJpeg:
+		*s = ImageTypeJpeg
+		return nil
+	case ImageTypeGIF:
+		*s = ImageTypeGIF
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The Test inbox has no settings.
 // Ref: #/components/schemas/InboxConfig
 type InboxConfig struct {
@@ -30693,6 +30743,7 @@ const (
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
+	ProblemCodeImageStorageNotConfigured ProblemCode = "image_storage_not_configured"
 )
 
 // AllValues returns all ProblemCode values.
@@ -30705,6 +30756,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
+		ProblemCodeImageStorageNotConfigured,
 	}
 }
 
@@ -30724,6 +30776,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
+		return []byte(s), nil
+	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -30753,6 +30807,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
+		return nil
+	case ProblemCodeImageStorageNotConfigured:
+		*s = ProblemCodeImageStorageNotConfigured
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -43016,6 +43073,86 @@ func (s *SiteIdentitySecretResource) GetSecret() OptString {
 // SetSecret sets the value of Secret.
 func (s *SiteIdentitySecretResource) SetSecret(val OptString) {
 	s.Secret = val
+}
+
+// An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the permanent
+// public address it is served at. A message shows it by that address.
+// Ref: #/components/schemas/SiteImage
+type SiteImage struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// The public address the picture is served at, chosen at upload and never changed: it carries no
+	// Workspace id and no file name.
+	URL  string    `json:"url"`
+	Type ImageType `json:"type"`
+	// The file's size in bytes.
+	Size int32 `json:"size"`
+	// Upload timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteImage) GetID() EntityId {
+	return s.ID
+}
+
+// GetURL returns the value of URL.
+func (s *SiteImage) GetURL() string {
+	return s.URL
+}
+
+// GetType returns the value of Type.
+func (s *SiteImage) GetType() ImageType {
+	return s.Type
+}
+
+// GetSize returns the value of Size.
+func (s *SiteImage) GetSize() int32 {
+	return s.Size
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteImage) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteImage) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetURL sets the value of URL.
+func (s *SiteImage) SetURL(val string) {
+	s.URL = val
+}
+
+// SetType sets the value of Type.
+func (s *SiteImage) SetType(val ImageType) {
+	s.Type = val
+}
+
+// SetSize sets the value of Size.
+func (s *SiteImage) SetSize(val int32) {
+	s.Size = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteImage) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+type SiteImagesUploadReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteImagesUploadReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
 }
 
 // What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner

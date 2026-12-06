@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MessageEditor } from '../../components/MessageEditor.tsx'
 import type { EditorDocument } from '../../generated/site/types.gen.ts'
+import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 
 // The side panel is narrow, so an email step's message is edited in a dialog opened from it. An
@@ -23,6 +24,14 @@ export function MessageControl({
 }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
+  // The step is saved with the Automation once the dialog is closed, and the editor that would put
+  // a picture's address in the message goes with it, so the dialog stays open while one uploads.
+  const uploadRunning = useUploadGuard()
+  const done = () => {
+    if (!uploadRunning(doc)) {
+      close()
+    }
+  }
 
   return (
     <Stack gap="xs">
@@ -31,7 +40,7 @@ export function MessageControl({
       </Button>
       <Modal
         opened={opened}
-        onClose={close}
+        onClose={done}
         title={t(($) => $.automations.emailBodyLabel)}
         size="xl"
       >
@@ -46,7 +55,7 @@ export function MessageControl({
               onChange('doc' in edit ? { doc: edit.doc, body } : { doc: null, body: edit.body })
             }}
           />
-          <Button onClick={close}>{t(($) => $.automations.messageDone)}</Button>
+          <Button onClick={done}>{t(($) => $.automations.messageDone)}</Button>
         </Stack>
       </Modal>
     </Stack>

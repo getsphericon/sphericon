@@ -59,6 +59,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/samber/lo"
@@ -435,6 +436,10 @@ type Inputs interface {
 	// goverter:map Data File | fileIn
 	// goverter:ignore MembershipID
 	ContactImportUpload(source siteapi.SiteContactImportsUploadReq) contactimports.UploadInput
+	// The Member who uploads is the caller, whose Membership the handler sets.
+	// goverter:map Data File | fileIn
+	// goverter:ignore MembershipID
+	ImageUpload(source siteapi.SiteImagesUploadReq) imageupload.Input
 	// The role a mapping is saved with is the caller's, which the handler sets.
 	// goverter:map . Mapping | contactImportMappingIn
 	// The Role of the Member who saves is the caller's, which the handler sets.

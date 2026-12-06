@@ -155,6 +155,8 @@ const (
 	EdgeContactImportChunks = "contact_import_chunks"
 	// EdgeContactImportReportRows holds the string denoting the contact_import_report_rows edge name in mutations.
 	EdgeContactImportReportRows = "contact_import_report_rows"
+	// EdgeImages holds the string denoting the images edge name in mutations.
+	EdgeImages = "images"
 	// EdgeSendingWindows holds the string denoting the sending_windows edge name in mutations.
 	EdgeSendingWindows = "sending_windows"
 	// EdgeBroadcasts holds the string denoting the broadcasts edge name in mutations.
@@ -489,6 +491,13 @@ const (
 	ContactImportReportRowsInverseTable = "contact_import_report_rows"
 	// ContactImportReportRowsColumn is the table column denoting the contact_import_report_rows relation/edge.
 	ContactImportReportRowsColumn = "workspace_id"
+	// ImagesTable is the table that holds the images relation/edge.
+	ImagesTable = "images"
+	// ImagesInverseTable is the table name for the Image entity.
+	// It exists in this package in order to avoid circular dependency with the "image" package.
+	ImagesInverseTable = "images"
+	// ImagesColumn is the table column denoting the images relation/edge.
+	ImagesColumn = "workspace_id"
 	// SendingWindowsTable is the table that holds the sending_windows relation/edge.
 	SendingWindowsTable = "sending_windows"
 	// SendingWindowsInverseTable is the table name for the SendingWindow entity.
@@ -1641,6 +1650,20 @@ func ByContactImportReportRows(term sql.OrderTerm, terms ...sql.OrderTerm) Order
 	}
 }
 
+// ByImagesCount orders the results by images count.
+func ByImagesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newImagesStep(), opts...)
+	}
+}
+
+// ByImages orders the results by images terms.
+func ByImages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newImagesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingWindowsCount orders the results by sending_windows count.
 func BySendingWindowsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2529,6 +2552,13 @@ func newContactImportReportRowsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ContactImportReportRowsTable, ContactImportReportRowsColumn),
 	)
 }
+func newImagesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ImagesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ImagesTable, ImagesColumn),
+	)
+}
 func newSendingWindowsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2998,6 +3028,10 @@ const (
 	ReadsOf_HasContactImportReportRowsWith        = "ContactImportReportRow"
 	ReadsOf_ByContactImportReportRowsCount        = "ContactImportReportRow"
 	ReadsOf_ByContactImportReportRows             = "ContactImportReportRow"
+	ReadsOf_HasImages                             = "Image"
+	ReadsOf_HasImagesWith                         = "Image"
+	ReadsOf_ByImagesCount                         = "Image"
+	ReadsOf_ByImages                              = "Image"
 	ReadsOf_HasSendingWindows                     = "SendingWindow"
 	ReadsOf_HasSendingWindowsWith                 = "SendingWindow"
 	ReadsOf_BySendingWindowsCount                 = "SendingWindow"

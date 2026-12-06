@@ -13912,6 +13912,78 @@ func decodeSiteIdentitySecretRegenerateParams(args [1]string, argsEscaped bool, 
 	return params, nil
 }
 
+// SiteImagesUploadParams is parameters of SiteImages_upload operation.
+type SiteImagesUploadParams struct {
+	WorkspaceId EntityId
+}
+
+func unpackSiteImagesUploadParams(packed middleware.Parameters) (params SiteImagesUploadParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteImagesUploadParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteImagesUploadParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToStringInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteIntegrationsCreateParams is parameters of SiteIntegrations_create operation.
 type SiteIntegrationsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
