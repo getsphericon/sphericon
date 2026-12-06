@@ -290,7 +290,8 @@ _Avoid_: Backup, dump, contact export (that is the **CSV export**)
 
 **Retention**:
 How long an Event is kept before it is deleted. Events split by purpose: **evidentiary** Events
-(consent proof such as `marketing.confirmed` and `sms.confirmed`, hard bounces and complaints, unsubscribes)
+(consent proof such as `marketing.confirmed` and `sms.confirmed`, hard bounces and complaints, unsubscribes
+and the returns that lift them on every Channel, Telegram Bindings)
 are the audit and dispute record and are never deleted by age; **analytical** Events (opens, clicks,
 deliveries, customer-tracked actions) are deleted once older than the instance's retention window,
 so segment conditions cannot look back past it. **Outbound messages** have a window of their own:
@@ -513,7 +514,9 @@ is recorded with the `telegram.unsubscribed` System event: `/stop`, a STOP keywo
 shared with SMS), a press on the message's unsubscribe button (a callback button with the fixed
 payload `unsubscribe`, attributed to the Broadcast or Automation of the message when its provider
 message id resolves to an Outbound message) and blocking the bot, which Telegram reports by an update
-or by refusing a send. A `/start`, bare or with a token, and unblocking the bot lift it. A deactivated
+or by refusing a send. A `/start`, bare or with a token, and unblocking the bot lift it; a `/start`
+that lifts it and binds no chat anew records `telegram.resubscribed` for every Contact the user is
+Bound to, one that binds records `telegram.bound` (ADR 0211). A deactivated
 user is no opt-out: the Binding goes (`telegram.unbound`). A stop from a Destination nobody is Bound to
 is still kept, and records nothing else.
 On WhatsApp, turning marketing messages off inside WhatsApp is such an opt-out, and turning them on

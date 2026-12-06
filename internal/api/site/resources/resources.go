@@ -332,11 +332,28 @@ type Converter interface {
 	// with no source fails generation. A figure the module does not hold (the Event retention) is
 	// attached by the handler.
 	// goverter:useEmptyOnNil:slice
-	// goverter:map Series Timeseries
 	AnalyticsOverviewToResource(source *analyticsreport.Overview) *siteapi.SiteAnalyticsOverview
-	// goverter:map Window WindowHours | windowHours
 	// goverter:useEmptyOnNil:slice
-	AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) siteapi.SiteAnalyticsDeliverability
+	// goverter:map Series Timeseries
+	AnalyticsOverviewChannelToResource(source analyticsreport.OverviewChannel) siteapi.SiteAnalyticsOverviewChannel
+	// A Channel's report (ADR 0211) maps whole the same way, its periods and points included.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Series Timeseries
+	AnalyticsEmailReportToResource(source *analyticsreport.EmailReport) *siteapi.SiteAnalyticsEmailReport
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Series Timeseries
+	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSmsReport
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Series Timeseries
+	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
+	// A Channel's period embeds what every Channel's has (analyticsreport.ChannelPeriod).
+	// goverter:autoMap ChannelPeriod
+	AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) siteapi.SiteAnalyticsEmailPeriod
+	// goverter:autoMap ChannelPeriod
+	// goverter:useEmptyOnNil:slice
+	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSmsPeriod
+	// goverter:autoMap ChannelPeriod
+	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
 	// goverter:map Deliverability.Window WindowHours | windowHours
 	// goverter:map Deliverability.Domains Domains
 	// goverter:useEmptyOnNil:slice
@@ -355,12 +372,6 @@ type Converter interface {
 	MailboxProviderToResource(source mailboxproviders.Provider) siteapi.MailboxProvider
 	AnalyticsContactsToResource(source analyticsreport.Contacts) siteapi.SiteAnalyticsContacts
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
-	// goverter:map Sent SentCount
-	// goverter:map Opened OpenedCount
-	// goverter:map MachineOpened MachineOpenedCount
-	// goverter:map Clicked ClickedCount
-	// goverter:map Untracked UntrackedCount
-	AnalyticsEmailToResource(source analyticsreport.Email) siteapi.SiteAnalyticsEmail
 	// The Events and Clicks by link reports are lists, which goverter cannot map onto their
 	// envelopes: the handler builds those, of one list each.
 	// goverter:useEmptyOnNil:slice
@@ -1126,6 +1137,8 @@ type Converter interface {
 	BroadcastStatusToResource(source broadcast.Status) siteapi.BroadcastStatus
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) siteapi.BroadcastChannel
+	// goverter:enum:transform value
+	AnalyticsChannelToResource(source channels.Channel) siteapi.SiteAnalyticsChannel
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value

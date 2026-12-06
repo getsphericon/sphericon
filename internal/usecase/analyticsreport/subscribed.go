@@ -2,30 +2,41 @@ package analyticsreport
 
 import (
 	"context"
+	"fmt"
 
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
-// SubscribedPeople is the Subscribed people report: the flow of subscriptions per Report day and
-// the number of subscribed people now. There is no reconstructed running total, so the series
-// never disagrees with Current after Contacts are deleted.
+// SubscribedPeople is the Subscribed people report, per Channel (ADR 0211): for each one the number
+// of subscribed people now and the flow of subscriptions per Report day. There is no reconstructed
+// running total, so a series never disagrees with its Current after Contacts are deleted, and no
+// number of the people reachable on any Channel.
 type SubscribedPeople struct {
-	// Current is the Contacts that are not globally opted out, read from current state.
+	// Channels is one part per Channel, in the order channels.All lists them.
+	Channels []ChannelSubscribers
+}
+
+// ChannelSubscribers is the Subscribed people of one Channel.
+type ChannelSubscribers struct {
+	Channel channels.Channel
+	// Current is the Contacts a marketing Broadcast on the Channel would reach now (ADR 0149),
+	// read from current state.
 	Current int
 	Series  []SubscribedPoint
 }
 
-// SubscribedPoint is one Report day: people who subscribed (marketing.confirmed Events), people
-// who unsubscribed (email.unsubscribed Events) and their difference.
+// SubscribedPoint is one Report day of a Channel: people who subscribed, people who unsubscribed
+// and their difference, each counted from the Channel's own Events (subscriptionActions).
 type SubscribedPoint struct {
 	Date                          string
 	Subscribed, Unsubscribed, Net int
@@ -37,39 +48,82 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window)
 	if err != nil {
 		return nil, err
 	}
-	// GloballyOptedOut is an OR of EXISTS, which is never NULL, so its negation keeps every Contact
-	// it does not match.
-	current, err := s.Contact().Query().Where(contact.Not(eligibility.GloballyOptedOut(channels.Email))).Count(ctx)
-	if err != nil {
-		return nil, err
+	all := channels.All()
+	out := &SubscribedPeople{Channels: make([]ChannelSubscribers, 0, len(all))}
+	for _, ch := range all {
+		dest, err := subscribersDestination(ctx, s, ch)
+		if err != nil {
+			return nil, err
+		}
+		current, err := s.Contact().Query().Where(eligibility.Audience(dest, eligibility.Marketing(eligibility.SourceBroadcasts))).Count(ctx)
+		if err != nil {
+			return nil, err
+		}
+		subscribed, unsubscribed := subscriptionActions(ch)
+		series, err := subscriptionSeries(ctx, s, days, subscribed, unsubscribed)
+		if err != nil {
+			return nil, err
+		}
+		out.Channels = append(out.Channels, ChannelSubscribers{Channel: ch, Current: current, Series: series})
 	}
-	series, err := subscriptionSeries(ctx, s, days)
-	if err != nil {
-		return nil, err
-	}
-	return &SubscribedPeople{Current: current, Series: series}, nil
+	return out, nil
 }
 
-// subscriptionSeries buckets the subscription Events by the Report day they happened on
-// (occurred_at, ADR 0044), zero-filled over the window.
+// subscribersDestination is where a marketing Broadcast on ch reaches a Contact, as Subscribed
+// people counts it: on email its address, on SMS its phone, the Broadcast audience's own
+// Destinations (eligibility.BroadcastAudience). A Telegram Broadcast reaches the Bindings of the
+// one bot it goes through; the Channel's audience is a Binding on any bot of the Workspace that can
+// send, kept and enabled, a Contact counting once.
+func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Channel) (eligibility.Destination, error) {
+	switch ch {
+	case channels.Email:
+		return eligibility.EmailDestination(), nil
+	case channels.SMS:
+		return eligibility.PhoneDestination(), nil
+	case channels.Telegram:
+		bots, err := s.Integration().Query().Where(integration.ChannelEQ(ch), integrations.Live()).IDs(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return eligibility.AnyBindingDestination(ch, bots), nil
+	}
+	return nil, fmt.Errorf("channel %q has no destination", ch)
+}
+
+// subscriptionActions is the Events that count a person in and out of ch's flow (ADR 0211): on
+// email a confirmed subscription (marketing.confirmed, so a Contact added without one is in the
+// current number but not in the flow); on SMS a Confirmation, a START included; on Telegram a chat
+// bound and a return by /start. Who leaves is the Channel's unsubscribe.
+func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed string) {
+	switch ch {
+	case channels.Email:
+		return []string{systemevent.MarketingConfirmed}, systemevent.EmailUnsubscribed
+	case channels.SMS:
+		return []string{systemevent.SmsConfirmed}, systemevent.SmsUnsubscribed
+	case channels.Telegram:
+		return []string{systemevent.TelegramBound, systemevent.TelegramResubscribed}, systemevent.TelegramUnsubscribed
+	}
+	return nil, ""
+}
+
+// subscriptionSeries buckets a Channel's subscription Events by the Report day they happened on
+// (occurred_at, ADR 0044), zero-filled over the window. The Events are kept whatever the Event
+// retention (systemevent.KeptActions), so the flow is as long as the window.
 // No machine filter applies: only opens and clicks are made by software (ADR 0053).
-func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]SubscribedPoint, error) {
+func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Window, subscribed []string, unsubscribed string) ([]SubscribedPoint, error) {
 	var rows []struct {
 		Day          string `sql:"day"`
 		Subscribed   int    `sql:"subscribed"`
 		Unsubscribed int    `sql:"unsubscribed"`
 	}
+	actions := append([]string{unsubscribed}, subscribed...)
 	err := s.Event().Query().
-		Where(event.OccurredAtGTE(days.Since), event.OccurredAtLT(days.Until)).
+		Where(event.OccurredAtGTE(days.Since), event.OccurredAtLT(days.Until), event.ActionIn(actions...)).
 		Modify(func(sel *sql.Selector) {
 			moment := sel.C(event.FieldOccurredAt)
-			action := sel.C(event.FieldAction)
-			sel.Select(
-				aggregates.CountEQ(event.FieldAction, systemevent.MarketingConfirmed, "subscribed")(sel),
-				aggregates.CountEQ(event.FieldAction, systemevent.EmailUnsubscribed, "unsubscribed")(sel),
-			)
-			sel.AppendSelectExprAs(reportday.Label(moment, days.Loc), "day").
-				Where(sql.In(action, systemevent.MarketingConfirmed, systemevent.EmailUnsubscribed)).
+			sel.Select(aggregates.CountEQ(event.FieldAction, unsubscribed, "unsubscribed")(sel))
+			sel.AppendSelectExprAs(aggregates.CountMatching(sel, event.ActionIn(subscribed...)), "subscribed").
+				AppendSelectExprAs(reportday.Label(moment, days.Loc), "day").
 				GroupBy("day")
 		}).
 		Scan(ctx, &rows)

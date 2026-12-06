@@ -159,23 +159,16 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 }
 
 // PublishTelegramStop records telegram.unsubscribed for every Contact a new Telegram opt-out
-// covers, read under contactlock (one gone since has nobody to name): only the stop's own
-// Contact's Event names the Broadcast or the Automation its message came from, and a press of the
-// button on a received message is attributed to it (message.unsubscribed). A stop that wrote
-// nothing records nothing. Run it inside the bus transaction of the stop.
+// covers (eachContact): only the stop's own Contact's Event names the Broadcast or the Automation
+// its message came from, and a press of the button on a received message is attributed to it
+// (message.unsubscribed). A stop that wrote nothing records nothing. Run it inside the bus
+// transaction of the stop.
 func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d TelegramStopped) error {
 	if !d.recorded {
 		return nil
 	}
 	st := d.stop
-	for _, id := range d.contactIDs {
-		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
-		if ent.IsNotFound(err) {
-			continue
-		}
-		if err != nil {
-			return fmt.Errorf("read contact: %w", err)
-		}
+	err := eachContact(ctx, s, d.contactIDs, func(c *ent.Contact) error {
 		e := &events.TelegramUnsubscribed{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email),
 			IntegrationID: st.IntegrationID, Via: st.Via, DedupID: fmt.Sprintf("%s/unsubscribed/%d", d.dedupKey, c.ID),
@@ -184,14 +177,62 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 			// The public Contact event names the source; anonymous attribution is published below.
 			e.BroadcastID, e.AutomationID = st.BroadcastID, st.AutomationID
 		}
-		if err := m.bus.PublishIn(ctx, s, e); err != nil {
-			return err
-		}
+		return m.bus.PublishIn(ctx, s, e)
+	})
+	if err != nil {
+		return err
 	}
 	// Only an action on a received message attributes the stop; a provider refusing a new send
 	// reports an existing refusal, not a reaction to that new Broadcast. A link's is its caller's.
 	if st.Via == events.UnsubscribedByButton && st.OutboundMessageID != 0 {
 		return m.bus.PublishIn(ctx, s, &events.MessageUnsubscribed{WorkspaceID: s.WorkspaceID(), OutboundMessageID: st.OutboundMessageID, ObservedAt: st.At})
+	}
+	return nil
+}
+
+// publishTelegramReturn records what a resumption that lifted the user's opt-out returns them by.
+// A `/start` that bound no chat anew records telegram.resubscribed for every Contact the user is
+// Bound to, on any bot (eachContact), as the stop recorded telegram.unsubscribed for each (ADR
+// 0211), each naming the bot started and occurring at at. A `/start` that bound the chat anew has
+// telegram.bound, its caller's, as the evidence, and an unblock records no return. Run it inside
+// the bus transaction of the observation.
+func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+	switch e.By {
+	case events.ResumedByStart:
+		return m.publishResubscribed(ctx, s, e, at)
+	case events.ResumedByBinding, events.ResumedByUnblock:
+		return nil
+	}
+	return fmt.Errorf("telegram resumption %q is none of the known ones", e.By)
+}
+
+func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *events.TelegramResumeObserved, at time.Time) error {
+	contactIDs, err := contactsOf(ctx, s, e.Destination)
+	if err != nil {
+		return err
+	}
+	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
+		return m.bus.PublishIn(ctx, s, &events.TelegramResubscribed{
+			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email), IntegrationID: e.IntegrationID,
+			DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
+		})
+	})
+}
+
+// eachContact calls publish with each Contact of ids, read under contactlock, in order: one gone
+// since has nobody to name and is skipped.
+func eachContact(ctx context.Context, s *ent.Scoped, ids []int64, publish func(*ent.Contact) error) error {
+	for _, id := range ids {
+		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
+		if ent.IsNotFound(err) {
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("read contact: %w", err)
+		}
+		if err := publish(c); err != nil {
+			return err
+		}
 	}
 	return nil
 }

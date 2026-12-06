@@ -2,7 +2,11 @@ import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
 
-import { handleSiteUserGetMe, handleSiteWorkspacesList } from './generated/site/msw.gen.ts'
+import {
+  handleSiteIntegrationsList,
+  handleSiteUserGetMe,
+  handleSiteWorkspacesList,
+} from './generated/site/msw.gen.ts'
 import { zIntegrationChannel } from './generated/site/zod.gen.ts'
 import { handleStaffMeGet } from './generated/staff/msw.gen.ts'
 import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
@@ -14,9 +18,13 @@ import { Route as indexRoute } from './routes/index.tsx'
 import { Route as loginRoute } from './routes/login.tsx'
 import { Route as oauthConsentRoute } from './routes/oauth/consent.tsx'
 import { Route as signupSurveyRoute } from './routes/signup-survey.tsx'
+import { Route as emailReportRoute } from './routes/workspaces/$workspaceId/analytics/email/index.tsx'
+import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analytics/index.tsx'
+import { Route as smsReportRoute } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
+import { Route as telegramReportRoute } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
-import { page, testId, workspace as workspacePayload } from './test/payloads.ts'
+import { emailIntegration, page, testId, workspace as workspacePayload } from './test/payloads.ts'
 import { problem } from './test/problem.ts'
 import { worker } from './test/worker.ts'
 
@@ -226,6 +234,54 @@ test('each configured channel has a page and an unknown channel has none', () =>
     expect(matches.at(-1)?.fullPath).toBe(`/workspaces/$workspaceId/settings/channels/${channel}`)
   }
   expect(router.matchRoutes(`${base}/fax`).some(({ _notFound: missing }) => missing)).toBe(true)
+})
+
+test.each([
+  { channel: 'email', route: emailReportRoute },
+  { channel: 'telegram', route: telegramReportRoute },
+  { channel: 'sms', route: smsReportRoute },
+])('the $channel analytics report has a page', ({ channel, route }) => {
+  const matches = newRouter().matchRoutes(`/workspaces/1/analytics/${channel}`)
+  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
+})
+
+// An Integration of the channel, enabled or not; the section reads only its channel and whether
+// it is enabled.
+const integrationIds = { email: 1, telegram: 2, sms: 3 } as const
+const integrationOf = (channel: keyof typeof integrationIds, enabled = true) =>
+  emailIntegration(testId(integrationIds[channel]), channel, { channel, enabled })
+
+test.each([
+  { workspace: 'only an SMS Integration', integrations: [integrationOf('sms')], lands: '/sms' },
+  {
+    workspace: 'Telegram and SMS Integrations',
+    integrations: [integrationOf('sms'), integrationOf('telegram')],
+    lands: '/telegram',
+  },
+  {
+    workspace: 'an email Integration beside the others',
+    integrations: [integrationOf('sms'), integrationOf('telegram'), integrationOf('email')],
+    lands: '/email',
+  },
+  {
+    workspace: 'a disabled Telegram Integration and an SMS one',
+    integrations: [integrationOf('telegram', false), integrationOf('sms')],
+    lands: '/sms',
+  },
+  { workspace: 'no Integration', integrations: [], lands: '/email' },
+])('a Workspace with $workspace opens the analytics on $lands', async ({ integrations, lands }) => {
+  const router = newRouter()
+  serveWorkspaces(['1'])
+  worker.use(handleSiteIntegrationsList({ body: integrations }))
+
+  await router.navigate({ to: analyticsRoute.to, params: { workspaceId: '1' } })
+
+  expect(router.state.location.pathname).toBe(`/workspaces/1/analytics${lands}`)
+})
+
+test('an analytics report of a channel the app does not know has no page', () => {
+  const unknown = newRouter().matchRoutes('/workspaces/1/analytics/fax')
+  expect(unknown.some(({ _notFound: missing }) => missing)).toBe(true)
 })
 
 // The route tree is typed: a path no route has, or a route without its params, fails to compile.

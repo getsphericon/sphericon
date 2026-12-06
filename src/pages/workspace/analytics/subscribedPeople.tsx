@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { siteAnalyticsSubscribedPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
@@ -17,7 +19,8 @@ function signed(net: number) {
   return net > 0 ? `+${net}` : `${net}`
 }
 
-// SubscribedPeoplePage is the Subscribed people report: the current number beside the daily flow.
+// SubscribedPeoplePage is the Subscribed people report: a section per Channel, its current number
+// beside its daily flow, and no number of the people reachable on any Channel (ADR 0211).
 export function SubscribedPeoplePage() {
   return (
     <ReportBoundary>
@@ -27,24 +30,49 @@ export function SubscribedPeoplePage() {
 }
 
 function SubscribedPeopleReport() {
-  const { t } = useTranslation()
-  const { formatDay, formatNumber } = useFormat()
   const { workspaceId } = subscribedPeopleRoute.useParams()
   const range = useAnalyticsRange()
+  const channelNames = useAnalyticsChannelNames()
 
   const report = useSuspenseQuery(
     siteAnalyticsSubscribedPeopleOptions({ path: { workspaceId }, query: { range } }),
   ).data
-  const changedDays = report.series.filter((p) => p.subscribed > 0 || p.unsubscribed > 0)
 
   return (
     <Stack gap="xl">
+      {report.channels.map((part) => (
+        <ChannelSubscribersSection
+          key={part.channel}
+          name={channelNames[part.channel]}
+          part={part}
+        />
+      ))}
+    </Stack>
+  )
+}
+
+// ChannelSubscribersSection is one Channel's Subscribed people: its current number beside its daily
+// flow. It names no Channel of its own: the report hands it the part and the Channel's name.
+function ChannelSubscribersSection({
+  name,
+  part,
+}: {
+  name: string
+  part: SiteAnalyticsChannelSubscribers
+}) {
+  const { t } = useTranslation()
+  const { formatDay, formatNumber } = useFormat()
+  const changedDays = part.series.filter((p) => p.subscribed > 0 || p.unsubscribed > 0)
+
+  return (
+    <Stack gap="md" component="section" aria-label={name}>
+      <Title order={2}>{name}</Title>
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
-        <StatCard label={t(($) => $.analytics.subscribedPeople.current)} value={report.current} />
+        <StatCard label={t(($) => $.analytics.subscribedPeople.current)} value={part.current} />
       </SimpleGrid>
 
       <Stack gap="xs">
-        <Title order={4}>{t(($) => $.analytics.subscribedPeople.flow)}</Title>
+        <Title order={3}>{t(($) => $.analytics.subscribedPeople.flow)}</Title>
         {changedDays.length === 0 ? (
           <CenteredEmptyState
             height={260}
@@ -55,7 +83,7 @@ function SubscribedPeopleReport() {
           <>
             <BarChart
               h={260}
-              data={report.series}
+              data={part.series}
               dataKey="date"
               xAxisProps={{ tickFormatter: formatDay }}
               valueFormatter={formatNumber}

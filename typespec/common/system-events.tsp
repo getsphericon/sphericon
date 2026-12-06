@@ -83,6 +83,9 @@ enum SystemEventAction {
   /** The Contact stopped the Workspace's Telegram marketing */
   telegramUnsubscribed: "telegram.unsubscribed",
 
+  /** The Contact came back to the Workspace's Telegram marketing by starting a bot, which lifted its opt-out */
+  telegramResubscribed: "telegram.resubscribed",
+
   /** The Contact sent a text to an SMS Integration's sender */
   smsReceived: "sms.received",
 

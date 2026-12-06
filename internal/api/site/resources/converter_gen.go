@@ -139,11 +139,23 @@ func (c *ConverterImpl) AnalyticsBroadcastLinkOwnerToResource(source analyticsre
 	siteapiSiteAnalyticsBroadcastLinkOwner.Clicks = count(source.Clicks)
 	return siteapiSiteAnalyticsBroadcastLinkOwner
 }
+func (c *ConverterImpl) AnalyticsChannelToResource(source channels.Channel) site.SiteAnalyticsChannel {
+	var siteapiSiteAnalyticsChannel site.SiteAnalyticsChannel
+	switch source {
+	case channels.Email:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelEmail
+	case channels.SMS:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelSMS
+	case channels.Telegram:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelTelegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAnalyticsChannel
+}
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
 	siteapiSiteAnalyticsContacts.Total = count(source.Total)
-	siteapiSiteAnalyticsContacts.Active = count(source.Active)
-	siteapiSiteAnalyticsContacts.Unsubscribed = count(source.Unsubscribed)
 	return siteapiSiteAnalyticsContacts
 }
 func (c *ConverterImpl) AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) site.SiteAnalyticsDeliverabilityReport {
@@ -159,15 +171,6 @@ func (c *ConverterImpl) AnalyticsDeliverabilityReportToResource(source analytics
 	}
 	return siteapiSiteAnalyticsDeliverabilityReport
 }
-func (c *ConverterImpl) AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) site.SiteAnalyticsDeliverability {
-	var siteapiSiteAnalyticsDeliverability site.SiteAnalyticsDeliverability
-	siteapiSiteAnalyticsDeliverability.WindowHours = windowHours(source.Window)
-	siteapiSiteAnalyticsDeliverability.Domains = make([]site.SiteSendingDomainRates, len(source.Domains))
-	for i := 0; i < len(source.Domains); i++ {
-		siteapiSiteAnalyticsDeliverability.Domains[i] = c.AnalyticsDomainRatesToResource(source.Domains[i])
-	}
-	return siteapiSiteAnalyticsDeliverability
-}
 func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.DomainRates) site.SiteSendingDomainRates {
 	var siteapiSiteSendingDomainRates site.SiteSendingDomainRates
 	siteapiSiteSendingDomainRates.SendingDomainId = site.EntityId(source.SendingDomainID)
@@ -177,18 +180,35 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 	siteapiSiteSendingDomainRates.BounceRate = c.AnalyticsRateToResource(source.Bounce)
 	return siteapiSiteSendingDomainRates
 }
-func (c *ConverterImpl) AnalyticsEmailToResource(source analyticsreport.Email) site.SiteAnalyticsEmail {
-	var siteapiSiteAnalyticsEmail site.SiteAnalyticsEmail
-	siteapiSiteAnalyticsEmail.SentCount = count(source.Sent)
-	siteapiSiteAnalyticsEmail.OpenedCount = openCount(source.Opened)
-	siteapiSiteAnalyticsEmail.MachineOpenedCount = nilOpenCount(source.MachineOpened)
-	siteapiSiteAnalyticsEmail.EventsRetentionDays = count(source.EventsRetentionDays)
-	siteapiSiteAnalyticsEmail.ClickedCount = count(source.Clicked)
-	siteapiSiteAnalyticsEmail.UntrackedCount = count(source.Untracked)
-	siteapiSiteAnalyticsEmail.OpenRate = openRate(source.OpenRate)
-	siteapiSiteAnalyticsEmail.ClickRate = source.ClickRate
-	siteapiSiteAnalyticsEmail.ClickToOpenRate = openRate(source.ClickToOpenRate)
-	return siteapiSiteAnalyticsEmail
+func (c *ConverterImpl) AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) site.SiteAnalyticsEmailPeriod {
+	var siteapiSiteAnalyticsEmailPeriod site.SiteAnalyticsEmailPeriod
+	siteapiSiteAnalyticsEmailPeriod.From = source.ChannelPeriod.From
+	siteapiSiteAnalyticsEmailPeriod.To = source.ChannelPeriod.To
+	siteapiSiteAnalyticsEmailPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsEmailPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
+	siteapiSiteAnalyticsEmailPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
+	siteapiSiteAnalyticsEmailPeriod.Opened = openCount(source.Opened)
+	siteapiSiteAnalyticsEmailPeriod.MachineOpened = nilOpenCount(source.MachineOpened)
+	siteapiSiteAnalyticsEmailPeriod.OpenRate = openRate(source.OpenRate)
+	siteapiSiteAnalyticsEmailPeriod.ClickToOpenRate = openRate(source.ClickToOpenRate)
+	siteapiSiteAnalyticsEmailPeriod.Bounced = count(source.Bounced)
+	siteapiSiteAnalyticsEmailPeriod.Complained = count(source.Complained)
+	return siteapiSiteAnalyticsEmailPeriod
+}
+func (c *ConverterImpl) AnalyticsEmailReportToResource(source *analyticsreport.EmailReport) *site.SiteAnalyticsEmailReport {
+	var pSiteapiSiteAnalyticsEmailReport *site.SiteAnalyticsEmailReport
+	if source != nil {
+		var siteapiSiteAnalyticsEmailReport site.SiteAnalyticsEmailReport
+		siteapiSiteAnalyticsEmailReport.Current = c.AnalyticsEmailPeriodToResource((*source).Current)
+		siteapiSiteAnalyticsEmailReport.Previous = c.AnalyticsEmailPeriodToResource((*source).Previous)
+		siteapiSiteAnalyticsEmailReport.Timeseries = make([]site.SiteAnalyticsEmailPoint, len((*source).Series))
+		for i := 0; i < len((*source).Series); i++ {
+			siteapiSiteAnalyticsEmailReport.Timeseries[i] = c.analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint((*source).Series[i])
+		}
+		siteapiSiteAnalyticsEmailReport.EventsRetentionDays = count((*source).EventsRetentionDays)
+		pSiteapiSiteAnalyticsEmailReport = &siteapiSiteAnalyticsEmailReport
+	}
+	return pSiteapiSiteAnalyticsEmailReport
 }
 func (c *ConverterImpl) AnalyticsEventActionsToResources(source []analyticsreport.EventAction) []site.SiteAnalyticsEventAction {
 	var siteapiSiteAnalyticsEventActionList []site.SiteAnalyticsEventAction
@@ -232,6 +252,17 @@ func (c *ConverterImpl) AnalyticsOpensByHourToResource(source *analyticsreport.O
 	}
 	return pSiteapiSiteAnalyticsOpensByHour
 }
+func (c *ConverterImpl) AnalyticsOverviewChannelToResource(source analyticsreport.OverviewChannel) site.SiteAnalyticsOverviewChannel {
+	var siteapiSiteAnalyticsOverviewChannel site.SiteAnalyticsOverviewChannel
+	siteapiSiteAnalyticsOverviewChannel.Channel = c.AnalyticsChannelToResource(source.Channel)
+	siteapiSiteAnalyticsOverviewChannel.Current = c.analyticsreportChannelFiguresToSiteapiSiteAnalyticsChannelFigures(source.Current)
+	siteapiSiteAnalyticsOverviewChannel.Previous = c.analyticsreportChannelFiguresToSiteapiSiteAnalyticsChannelFigures(source.Previous)
+	siteapiSiteAnalyticsOverviewChannel.Timeseries = make([]site.SiteAnalyticsChannelPoint, len(source.Series))
+	for i := 0; i < len(source.Series); i++ {
+		siteapiSiteAnalyticsOverviewChannel.Timeseries[i] = c.analyticsreportChannelPointToSiteapiSiteAnalyticsChannelPoint(source.Series[i])
+	}
+	return siteapiSiteAnalyticsOverviewChannel
+}
 func (c *ConverterImpl) AnalyticsOverviewToResource(source *analyticsreport.Overview) *site.SiteAnalyticsOverview {
 	var pSiteapiSiteAnalyticsOverview *site.SiteAnalyticsOverview
 	if source != nil {
@@ -240,11 +271,11 @@ func (c *ConverterImpl) AnalyticsOverviewToResource(source *analyticsreport.Over
 		siteapiSiteAnalyticsOverview.Automations = c.analyticsreportAutomationsToSiteapiSiteAnalyticsAutomations((*source).Automations)
 		siteapiSiteAnalyticsOverview.Current = c.AnalyticsPeriodToResource((*source).Current)
 		siteapiSiteAnalyticsOverview.Previous = c.AnalyticsPeriodToResource((*source).Previous)
-		siteapiSiteAnalyticsOverview.Timeseries = make([]site.SiteAnalyticsPoint, len((*source).Series))
-		for i := 0; i < len((*source).Series); i++ {
-			siteapiSiteAnalyticsOverview.Timeseries[i] = c.analyticsreportPointToSiteapiSiteAnalyticsPoint((*source).Series[i])
+		siteapiSiteAnalyticsOverview.Channels = make([]site.SiteAnalyticsOverviewChannel, len((*source).Channels))
+		for i := 0; i < len((*source).Channels); i++ {
+			siteapiSiteAnalyticsOverview.Channels[i] = c.AnalyticsOverviewChannelToResource((*source).Channels[i])
 		}
-		siteapiSiteAnalyticsOverview.Deliverability = c.AnalyticsDeliverabilityToResource((*source).Deliverability)
+		siteapiSiteAnalyticsOverview.Totals = c.analyticsreportTotalsToSiteapiSiteAnalyticsOverviewTotals((*source).Totals)
 		pSiteapiSiteAnalyticsOverview = &siteapiSiteAnalyticsOverview
 	}
 	return pSiteapiSiteAnalyticsOverview
@@ -253,8 +284,6 @@ func (c *ConverterImpl) AnalyticsPeriodToResource(source analyticsreport.Period)
 	var siteapiSiteAnalyticsPeriod site.SiteAnalyticsPeriod
 	siteapiSiteAnalyticsPeriod.From = source.From
 	siteapiSiteAnalyticsPeriod.To = source.To
-	siteapiSiteAnalyticsPeriod.Sending = c.analyticsreportSendingToSiteapiSiteAnalyticsSending(source.Sending)
-	siteapiSiteAnalyticsPeriod.Email = c.AnalyticsEmailToResource(source.Email)
 	siteapiSiteAnalyticsPeriod.NewContacts = count(source.NewContacts)
 	return siteapiSiteAnalyticsPeriod
 }
@@ -265,18 +294,74 @@ func (c *ConverterImpl) AnalyticsRateToResource(source reputation.Rate) site.Rat
 	siteapiRateTriple.Rate = site.NewNilFloat64FromPtr(source.Rate)
 	return siteapiRateTriple
 }
+func (c *ConverterImpl) AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) site.SiteAnalyticsSmsPeriod {
+	var siteapiSiteAnalyticsSmsPeriod site.SiteAnalyticsSmsPeriod
+	siteapiSiteAnalyticsSmsPeriod.From = source.ChannelPeriod.From
+	siteapiSiteAnalyticsSmsPeriod.To = source.ChannelPeriod.To
+	siteapiSiteAnalyticsSmsPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsSmsPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
+	siteapiSiteAnalyticsSmsPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
+	siteapiSiteAnalyticsSmsPeriod.Delivered = count(source.Delivered)
+	siteapiSiteAnalyticsSmsPeriod.Undelivered = count(source.Undelivered)
+	siteapiSiteAnalyticsSmsPeriod.UndeliveredRate = source.UndeliveredRate
+	siteapiSiteAnalyticsSmsPeriod.UndeliveredCodes = make([]site.SiteAnalyticsUndeliveredCode, len(source.UndeliveredCodes))
+	for i := 0; i < len(source.UndeliveredCodes); i++ {
+		siteapiSiteAnalyticsSmsPeriod.UndeliveredCodes[i] = c.analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUndeliveredCode(source.UndeliveredCodes[i])
+	}
+	siteapiSiteAnalyticsSmsPeriod.Unsubscribed = count(source.Unsubscribed)
+	siteapiSiteAnalyticsSmsPeriod.Received = count(source.Received)
+	return siteapiSiteAnalyticsSmsPeriod
+}
+func (c *ConverterImpl) AnalyticsSMSToResource(source *analyticsreport.SMSReport) *site.SiteAnalyticsSmsReport {
+	var pSiteapiSiteAnalyticsSmsReport *site.SiteAnalyticsSmsReport
+	if source != nil {
+		var siteapiSiteAnalyticsSmsReport site.SiteAnalyticsSmsReport
+		siteapiSiteAnalyticsSmsReport.Current = c.AnalyticsSMSPeriodToResource((*source).Current)
+		siteapiSiteAnalyticsSmsReport.Previous = c.AnalyticsSMSPeriodToResource((*source).Previous)
+		siteapiSiteAnalyticsSmsReport.Timeseries = make([]site.SiteAnalyticsSmsPoint, len((*source).Series))
+		for i := 0; i < len((*source).Series); i++ {
+			siteapiSiteAnalyticsSmsReport.Timeseries[i] = c.analyticsreportSMSPointToSiteapiSiteAnalyticsSmsPoint((*source).Series[i])
+		}
+		pSiteapiSiteAnalyticsSmsReport = &siteapiSiteAnalyticsSmsReport
+	}
+	return pSiteapiSiteAnalyticsSmsReport
+}
 func (c *ConverterImpl) AnalyticsSubscribedPeopleToResource(source *analyticsreport.SubscribedPeople) *site.SiteAnalyticsSubscribedPeople {
 	var pSiteapiSiteAnalyticsSubscribedPeople *site.SiteAnalyticsSubscribedPeople
 	if source != nil {
 		var siteapiSiteAnalyticsSubscribedPeople site.SiteAnalyticsSubscribedPeople
-		siteapiSiteAnalyticsSubscribedPeople.Current = count((*source).Current)
-		siteapiSiteAnalyticsSubscribedPeople.Series = make([]site.SiteAnalyticsSubscribedPoint, len((*source).Series))
-		for i := 0; i < len((*source).Series); i++ {
-			siteapiSiteAnalyticsSubscribedPeople.Series[i] = c.analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint((*source).Series[i])
+		siteapiSiteAnalyticsSubscribedPeople.Channels = make([]site.SiteAnalyticsChannelSubscribers, len((*source).Channels))
+		for i := 0; i < len((*source).Channels); i++ {
+			siteapiSiteAnalyticsSubscribedPeople.Channels[i] = c.analyticsreportChannelSubscribersToSiteapiSiteAnalyticsChannelSubscribers((*source).Channels[i])
 		}
 		pSiteapiSiteAnalyticsSubscribedPeople = &siteapiSiteAnalyticsSubscribedPeople
 	}
 	return pSiteapiSiteAnalyticsSubscribedPeople
+}
+func (c *ConverterImpl) AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) site.SiteAnalyticsTelegramPeriod {
+	var siteapiSiteAnalyticsTelegramPeriod site.SiteAnalyticsTelegramPeriod
+	siteapiSiteAnalyticsTelegramPeriod.From = source.ChannelPeriod.From
+	siteapiSiteAnalyticsTelegramPeriod.To = source.ChannelPeriod.To
+	siteapiSiteAnalyticsTelegramPeriod.Sent = count(source.ChannelPeriod.Sent)
+	siteapiSiteAnalyticsTelegramPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.ChannelPeriod.Surfaces)
+	siteapiSiteAnalyticsTelegramPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.ChannelPeriod.Cohort)
+	siteapiSiteAnalyticsTelegramPeriod.Unsubscribed = count(source.Unsubscribed)
+	siteapiSiteAnalyticsTelegramPeriod.Received = count(source.Received)
+	return siteapiSiteAnalyticsTelegramPeriod
+}
+func (c *ConverterImpl) AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *site.SiteAnalyticsTelegramReport {
+	var pSiteapiSiteAnalyticsTelegramReport *site.SiteAnalyticsTelegramReport
+	if source != nil {
+		var siteapiSiteAnalyticsTelegramReport site.SiteAnalyticsTelegramReport
+		siteapiSiteAnalyticsTelegramReport.Current = c.AnalyticsTelegramPeriodToResource((*source).Current)
+		siteapiSiteAnalyticsTelegramReport.Previous = c.AnalyticsTelegramPeriodToResource((*source).Previous)
+		siteapiSiteAnalyticsTelegramReport.Timeseries = make([]site.SiteAnalyticsTelegramPoint, len((*source).Series))
+		for i := 0; i < len((*source).Series); i++ {
+			siteapiSiteAnalyticsTelegramReport.Timeseries[i] = c.analyticsreportTelegramPointToSiteapiSiteAnalyticsTelegramPoint((*source).Series[i])
+		}
+		pSiteapiSiteAnalyticsTelegramReport = &siteapiSiteAnalyticsTelegramReport
+	}
+	return pSiteapiSiteAnalyticsTelegramReport
 }
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.ApplyTagStep {
 	var siteapiApplyTagStep site.ApplyTagStep
@@ -3283,9 +3368,13 @@ func (c *ConverterImpl) RevenuePeriodToResource(source orders.RevenuePeriod) sit
 	siteapiSiteAnalyticsRevenuePeriod.Credited = source.Credited
 	siteapiSiteAnalyticsRevenuePeriod.Orders = count(source.Orders)
 	siteapiSiteAnalyticsRevenuePeriod.CreditedOrders = count(source.CreditedOrders)
+	siteapiSiteAnalyticsRevenuePeriod.CreditedByChannel = make([]site.SiteAnalyticsChannelCredit, len(source.CreditedByChannel))
+	for i := 0; i < len(source.CreditedByChannel); i++ {
+		siteapiSiteAnalyticsRevenuePeriod.CreditedByChannel[i] = c.ordersChannelCreditToSiteapiSiteAnalyticsChannelCredit(source.CreditedByChannel[i])
+	}
 	siteapiSiteAnalyticsRevenuePeriod.OtherCurrencyOrders = make([]site.SiteOrdersInCurrency, len(source.OtherCurrencyOrders))
-	for i := 0; i < len(source.OtherCurrencyOrders); i++ {
-		siteapiSiteAnalyticsRevenuePeriod.OtherCurrencyOrders[i] = c.ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source.OtherCurrencyOrders[i])
+	for j := 0; j < len(source.OtherCurrencyOrders); j++ {
+		siteapiSiteAnalyticsRevenuePeriod.OtherCurrencyOrders[j] = c.ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source.OtherCurrencyOrders[j])
 	}
 	return siteapiSiteAnalyticsRevenuePeriod
 }
@@ -4713,12 +4802,56 @@ func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomati
 	siteapiSiteAnalyticsAutomations.RunsCompleted = count(source.RunsCompleted)
 	return siteapiSiteAnalyticsAutomations
 }
+func (c *ConverterImpl) analyticsreportChannelFiguresToSiteapiSiteAnalyticsChannelFigures(source analyticsreport.ChannelFigures) site.SiteAnalyticsChannelFigures {
+	var siteapiSiteAnalyticsChannelFigures site.SiteAnalyticsChannelFigures
+	siteapiSiteAnalyticsChannelFigures.Sent = count(source.Sent)
+	siteapiSiteAnalyticsChannelFigures.Tracked = count(source.Tracked)
+	siteapiSiteAnalyticsChannelFigures.Clicked = count(source.Clicked)
+	siteapiSiteAnalyticsChannelFigures.ClickRate = source.ClickRate
+	siteapiSiteAnalyticsChannelFigures.Unsubscribed = count(source.Unsubscribed)
+	return siteapiSiteAnalyticsChannelFigures
+}
+func (c *ConverterImpl) analyticsreportChannelPointToSiteapiSiteAnalyticsChannelPoint(source analyticsreport.ChannelPoint) site.SiteAnalyticsChannelPoint {
+	var siteapiSiteAnalyticsChannelPoint site.SiteAnalyticsChannelPoint
+	siteapiSiteAnalyticsChannelPoint.Date = source.Date
+	siteapiSiteAnalyticsChannelPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsChannelPoint.Clicked = count(source.Clicked)
+	return siteapiSiteAnalyticsChannelPoint
+}
+func (c *ConverterImpl) analyticsreportChannelSubscribersToSiteapiSiteAnalyticsChannelSubscribers(source analyticsreport.ChannelSubscribers) site.SiteAnalyticsChannelSubscribers {
+	var siteapiSiteAnalyticsChannelSubscribers site.SiteAnalyticsChannelSubscribers
+	siteapiSiteAnalyticsChannelSubscribers.Channel = c.AnalyticsChannelToResource(source.Channel)
+	siteapiSiteAnalyticsChannelSubscribers.Current = count(source.Current)
+	if source.Series != nil {
+		siteapiSiteAnalyticsChannelSubscribers.Series = make([]site.SiteAnalyticsSubscribedPoint, len(source.Series))
+		for i := 0; i < len(source.Series); i++ {
+			siteapiSiteAnalyticsChannelSubscribers.Series[i] = c.analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint(source.Series[i])
+		}
+	}
+	return siteapiSiteAnalyticsChannelSubscribers
+}
+func (c *ConverterImpl) analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source analyticsreport.ClickCohort) site.SiteAnalyticsClickCohort {
+	var siteapiSiteAnalyticsClickCohort site.SiteAnalyticsClickCohort
+	siteapiSiteAnalyticsClickCohort.Tracked = count(source.Tracked)
+	siteapiSiteAnalyticsClickCohort.Clicked = count(source.Clicked)
+	siteapiSiteAnalyticsClickCohort.Untracked = count(source.Untracked)
+	siteapiSiteAnalyticsClickCohort.ClickRate = source.ClickRate
+	return siteapiSiteAnalyticsClickCohort
+}
 func (c *ConverterImpl) analyticsreportContactTimelinePointToSiteapiSiteContactTimelinePoint(source analyticsreport.ContactTimelinePoint) site.SiteContactTimelinePoint {
 	var siteapiSiteContactTimelinePoint site.SiteContactTimelinePoint
 	siteapiSiteContactTimelinePoint.Day = source.Day
 	siteapiSiteContactTimelinePoint.Action = source.Action
 	siteapiSiteContactTimelinePoint.Count = count(source.Count)
 	return siteapiSiteContactTimelinePoint
+}
+func (c *ConverterImpl) analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint(source analyticsreport.EmailPoint) site.SiteAnalyticsEmailPoint {
+	var siteapiSiteAnalyticsEmailPoint site.SiteAnalyticsEmailPoint
+	siteapiSiteAnalyticsEmailPoint.Date = source.Date
+	siteapiSiteAnalyticsEmailPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsEmailPoint.Opened = openCount(source.Opened)
+	siteapiSiteAnalyticsEmailPoint.Clicked = count(source.Clicked)
+	return siteapiSiteAnalyticsEmailPoint
 }
 func (c *ConverterImpl) analyticsreportEventActionToSiteapiSiteAnalyticsEventAction(source analyticsreport.EventAction) site.SiteAnalyticsEventAction {
 	var siteapiSiteAnalyticsEventAction site.SiteAnalyticsEventAction
@@ -4756,15 +4889,6 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 	siteapiSiteNewPeoplePoint.Import = count(source.Import)
 	return siteapiSiteNewPeoplePoint
 }
-func (c *ConverterImpl) analyticsreportPointToSiteapiSiteAnalyticsPoint(source analyticsreport.Point) site.SiteAnalyticsPoint {
-	var siteapiSiteAnalyticsPoint site.SiteAnalyticsPoint
-	siteapiSiteAnalyticsPoint.Date = source.Date
-	siteapiSiteAnalyticsPoint.Sent = count(source.Sent)
-	siteapiSiteAnalyticsPoint.Opened = openCount(source.Opened)
-	siteapiSiteAnalyticsPoint.Clicked = count(source.Clicked)
-	siteapiSiteAnalyticsPoint.Untracked = count(source.Untracked)
-	return siteapiSiteAnalyticsPoint
-}
 func (c *ConverterImpl) analyticsreportRecentActivityItemToSiteapiSiteRecentActivityItem(source analyticsreport.RecentActivityItem) site.SiteRecentActivityItem {
 	var siteapiSiteRecentActivityItem site.SiteRecentActivityItem
 	siteapiSiteRecentActivityItem.ContactId = site.EntityId(source.ContactID)
@@ -4773,15 +4897,13 @@ func (c *ConverterImpl) analyticsreportRecentActivityItemToSiteapiSiteRecentActi
 	siteapiSiteRecentActivityItem.OccurredAt = timestamp(source.OccurredAt)
 	return siteapiSiteRecentActivityItem
 }
-func (c *ConverterImpl) analyticsreportSendingToSiteapiSiteAnalyticsSending(source analyticsreport.Sending) site.SiteAnalyticsSending {
-	var siteapiSiteAnalyticsSending site.SiteAnalyticsSending
-	siteapiSiteAnalyticsSending.Broadcast = count(source.Broadcast)
-	siteapiSiteAnalyticsSending.Automation = count(source.Automation)
-	siteapiSiteAnalyticsSending.Transactional = count(source.Transactional)
-	siteapiSiteAnalyticsSending.Delivered = count(source.Delivered)
-	siteapiSiteAnalyticsSending.Bounced = count(source.Bounced)
-	siteapiSiteAnalyticsSending.Complained = count(source.Complained)
-	return siteapiSiteAnalyticsSending
+func (c *ConverterImpl) analyticsreportSMSPointToSiteapiSiteAnalyticsSmsPoint(source analyticsreport.SMSPoint) site.SiteAnalyticsSmsPoint {
+	var siteapiSiteAnalyticsSmsPoint site.SiteAnalyticsSmsPoint
+	siteapiSiteAnalyticsSmsPoint.Date = source.Date
+	siteapiSiteAnalyticsSmsPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsSmsPoint.Clicked = count(source.Clicked)
+	siteapiSiteAnalyticsSmsPoint.Undelivered = count(source.Undelivered)
+	return siteapiSiteAnalyticsSmsPoint
 }
 func (c *ConverterImpl) analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint(source analyticsreport.SubscribedPoint) site.SiteAnalyticsSubscribedPoint {
 	var siteapiSiteAnalyticsSubscribedPoint site.SiteAnalyticsSubscribedPoint
@@ -4790,6 +4912,40 @@ func (c *ConverterImpl) analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubs
 	siteapiSiteAnalyticsSubscribedPoint.Unsubscribed = count(source.Unsubscribed)
 	siteapiSiteAnalyticsSubscribedPoint.Net = count(source.Net)
 	return siteapiSiteAnalyticsSubscribedPoint
+}
+func (c *ConverterImpl) analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source analyticsreport.Surfaces) site.SiteAnalyticsSurfaces {
+	var siteapiSiteAnalyticsSurfaces site.SiteAnalyticsSurfaces
+	siteapiSiteAnalyticsSurfaces.Broadcast = count(source.Broadcast)
+	siteapiSiteAnalyticsSurfaces.Automation = count(source.Automation)
+	siteapiSiteAnalyticsSurfaces.Transactional = count(source.Transactional)
+	return siteapiSiteAnalyticsSurfaces
+}
+func (c *ConverterImpl) analyticsreportTelegramPointToSiteapiSiteAnalyticsTelegramPoint(source analyticsreport.TelegramPoint) site.SiteAnalyticsTelegramPoint {
+	var siteapiSiteAnalyticsTelegramPoint site.SiteAnalyticsTelegramPoint
+	siteapiSiteAnalyticsTelegramPoint.Date = source.Date
+	siteapiSiteAnalyticsTelegramPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsTelegramPoint.Clicked = count(source.Clicked)
+	return siteapiSiteAnalyticsTelegramPoint
+}
+func (c *ConverterImpl) analyticsreportTotalFiguresToSiteapiSiteAnalyticsTotalFigures(source analyticsreport.TotalFigures) site.SiteAnalyticsTotalFigures {
+	var siteapiSiteAnalyticsTotalFigures site.SiteAnalyticsTotalFigures
+	siteapiSiteAnalyticsTotalFigures.Sent = count(source.Sent)
+	siteapiSiteAnalyticsTotalFigures.Tracked = count(source.Tracked)
+	siteapiSiteAnalyticsTotalFigures.Clicked = count(source.Clicked)
+	siteapiSiteAnalyticsTotalFigures.Unsubscribed = count(source.Unsubscribed)
+	return siteapiSiteAnalyticsTotalFigures
+}
+func (c *ConverterImpl) analyticsreportTotalsToSiteapiSiteAnalyticsOverviewTotals(source analyticsreport.Totals) site.SiteAnalyticsOverviewTotals {
+	var siteapiSiteAnalyticsOverviewTotals site.SiteAnalyticsOverviewTotals
+	siteapiSiteAnalyticsOverviewTotals.Current = c.analyticsreportTotalFiguresToSiteapiSiteAnalyticsTotalFigures(source.Current)
+	siteapiSiteAnalyticsOverviewTotals.Previous = c.analyticsreportTotalFiguresToSiteapiSiteAnalyticsTotalFigures(source.Previous)
+	return siteapiSiteAnalyticsOverviewTotals
+}
+func (c *ConverterImpl) analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUndeliveredCode(source analyticsreport.UndeliveredCode) site.SiteAnalyticsUndeliveredCode {
+	var siteapiSiteAnalyticsUndeliveredCode site.SiteAnalyticsUndeliveredCode
+	siteapiSiteAnalyticsUndeliveredCode.Code = site.NewNilStringFromPtr(source.Code)
+	siteapiSiteAnalyticsUndeliveredCode.Messages = count(source.Messages)
+	return siteapiSiteAnalyticsUndeliveredCode
 }
 func (c *ConverterImpl) automationsPathFiguresToSiteapiAutomationPathFigures(source automations.PathFigures) site.AutomationPathFigures {
 	var siteapiAutomationPathFigures site.AutomationPathFigures
@@ -4912,6 +5068,13 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
 	return siteapiSiteAttentionItem
+}
+func (c *ConverterImpl) ordersChannelCreditToSiteapiSiteAnalyticsChannelCredit(source orders.ChannelCredit) site.SiteAnalyticsChannelCredit {
+	var siteapiSiteAnalyticsChannelCredit site.SiteAnalyticsChannelCredit
+	siteapiSiteAnalyticsChannelCredit.Channel = c.AnalyticsChannelToResource(source.Channel)
+	siteapiSiteAnalyticsChannelCredit.Credited = source.Credited
+	siteapiSiteAnalyticsChannelCredit.CreditedOrders = count(source.CreditedOrders)
+	return siteapiSiteAnalyticsChannelCredit
 }
 func (c *ConverterImpl) ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source orders.CurrencyOrders) site.SiteOrdersInCurrency {
 	var siteapiSiteOrdersInCurrency site.SiteOrdersInCurrency

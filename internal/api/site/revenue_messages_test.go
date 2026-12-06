@@ -116,3 +116,29 @@ func TestTheOverviewCountsThePartOfRevenueCreditedToMessages(t *testing.T) {
 	assert.EqualValues(t, 2000, got.Current.Credited)
 	assert.EqualValues(t, 1, got.Current.CreditedOrders)
 }
+
+// Read on 14 March 2026 over 7 days, Gotham's credited revenue of each period is split by the
+// Channel of the click it is credited to (ADR 0211): its USD Orders were credited through email
+// clicks, 40.00 net in the current period and 25.00 in the previous one, and every other Channel is
+// there at zero, so the split sums to the credited figures of both periods.
+func TestTheRevenueSplitsWhatIsCreditedOfEachPeriodByTheChannelOfTheClick(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }))
+
+	got := revenueOf(t, env.SiteActor(t, fixtures.GothamOwnerGusEmail), fixtures.GothamID,
+		siteapi.NewOptSiteAnalyticsRevenueRange(siteapi.SiteAnalyticsRevenueRange7d))
+
+	assert.EqualValues(t, 4000, got.Current.Credited)
+	assert.EqualValues(t, 1, got.Current.CreditedOrders)
+	assert.Equal(t, []siteapi.SiteAnalyticsChannelCredit{
+		{Channel: siteapi.SiteAnalyticsChannelEmail, Credited: 4000, CreditedOrders: 1},
+		{Channel: siteapi.SiteAnalyticsChannelTelegram},
+		{Channel: siteapi.SiteAnalyticsChannelSMS},
+	}, got.Current.CreditedByChannel)
+	assert.EqualValues(t, 2500, got.Previous.Credited)
+	assert.EqualValues(t, 1, got.Previous.CreditedOrders)
+	assert.Equal(t, []siteapi.SiteAnalyticsChannelCredit{
+		{Channel: siteapi.SiteAnalyticsChannelEmail, Credited: 2500, CreditedOrders: 1},
+		{Channel: siteapi.SiteAnalyticsChannelTelegram},
+		{Channel: siteapi.SiteAnalyticsChannelSMS},
+	}, got.Previous.CreditedByChannel)
+}

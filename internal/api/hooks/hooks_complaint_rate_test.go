@@ -60,13 +60,14 @@ func apiCodebasicsRates(t *testing.T, env *testhelper.TestEnv) externalapi.Sendi
 	return externalapi.SendingDomainRatesResource{}
 }
 
-// siteCodebasicsRates is codebasics.dev's rates in the /site overview, over the last 24 hours.
+// siteCodebasicsRates is codebasics.dev's rates on the /site email report's Deliverability page,
+// over the last 7 days.
 func siteCodebasicsRates(t *testing.T, env *testhelper.TestEnv) siteapi.SiteSendingDomainRates {
 	t.Helper()
-	ov, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
-		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
+	report, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
-	for _, d := range ov.Deliverability.Domains {
+	for _, d := range report.Domains {
 		if d.Domain == fixtures.SendingDomainCodebasicsDomain {
 			return d
 		}

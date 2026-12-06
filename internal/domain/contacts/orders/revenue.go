@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
 
@@ -145,9 +146,22 @@ type RevenuePeriod struct {
 	Orders int
 	// CreditedOrders is the Orders completed in the period that are credited to one of them.
 	CreditedOrders int
+	// CreditedByChannel splits Credited and CreditedOrders by the Channel of the click each Order
+	// is credited to (ADR 0211): one entry per Channel, in the order channels.All lists them, at
+	// zero for a Channel nothing was credited through.
+	CreditedByChannel []ChannelCredit
 	// OtherCurrencyOrders is the Orders completed in the period in another currency, one entry
 	// per currency ordered by its code: stored and listed, counted in no sum.
 	OtherCurrencyOrders []CurrencyOrders
+}
+
+// ChannelCredit is the part of a period's credited revenue whose credited click was on one
+// Channel.
+type ChannelCredit struct {
+	Channel channels.Channel
+	// Credited is in the minor unit of the Reporting currency.
+	Credited       int64
+	CreditedOrders int
 }
 
 // CurrencyOrders is the Orders completed in one currency.
@@ -196,7 +210,7 @@ func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w re
 // revenuePeriodOf sums the Movements of the period w in the Reporting currency cur, and returns
 // them by Report day too. With no currency every figure is zero.
 func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportday.Window) (RevenuePeriod, map[string]RevenueDay, error) {
-	out := RevenuePeriod{From: w.First(), To: w.Last()}
+	out := RevenuePeriod{From: w.First(), To: w.Last(), CreditedByChannel: byChannel(nil)}
 	byDay := map[string]RevenueDay{}
 	if cur == nil {
 		return out, byDay, nil
@@ -223,20 +237,34 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		out.Orders += r.Orders
 	}
 	var credited []struct {
-		Amount *int64 `sql:"amount"`
-		Orders int    `sql:"orders"`
+		Channel *string `sql:"channel"`
+		Amount  *int64  `sql:"amount"`
+		Orders  int     `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
 		Where(inWindow...).
 		Where(ordermovement.HasOrderWith(order.Currency(*cur), creditedToMessages())).
-		Modify(netAndCompleted).Scan(ctx, &credited)
+		Modify(func(sel *sql.Selector) {
+			o := sql.Table(order.Table)
+			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			netAndCompleted(sel)
+			sel.AppendSelectAs(o.C(order.FieldCreditedChannel), "channel").GroupBy(o.C(order.FieldCreditedChannel))
+		}).Scan(ctx, &credited)
 	if err != nil {
 		return RevenuePeriod{}, nil, err
 	}
+	parts := map[channels.Channel]ChannelCredit{}
 	for _, r := range credited {
 		out.Credited += lo.FromPtr(r.Amount)
 		out.CreditedOrders += r.Orders
+		// A credit set before the Channel was stored has none (nothing is backfilled): it counts
+		// in Credited, and in no Channel's part.
+		if r.Channel != nil {
+			ch := channels.Channel(*r.Channel)
+			parts[ch] = ChannelCredit{Channel: ch, Credited: lo.FromPtr(r.Amount), CreditedOrders: r.Orders}
+		}
 	}
+	out.CreditedByChannel = byChannel(parts)
 	out.OtherCurrencyOrders, err = otherCurrencyOrders(ctx, s, *cur, inWindow)
 	if err != nil {
 		return RevenuePeriod{}, nil, err
@@ -285,6 +313,18 @@ func otherCurrencyOrders(ctx context.Context, s *ent.Scoped, cur string, inWindo
 		out = append(out, CurrencyOrders(r))
 	}
 	return out, nil
+}
+
+// byChannel is the part of every Channel, in the order channels.All lists them: the one parts holds,
+// or zero.
+func byChannel(parts map[channels.Channel]ChannelCredit) []ChannelCredit {
+	out := make([]ChannelCredit, 0, len(channels.All()))
+	for _, ch := range channels.All() {
+		part := parts[ch]
+		part.Channel = ch
+		out = append(out, part)
+	}
+	return out
 }
 
 // creditedToMessages is an Order credited to a Broadcast or an Automation: the one definition of

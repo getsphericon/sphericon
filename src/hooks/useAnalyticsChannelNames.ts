@@ -1,0 +1,14 @@
+import { useTranslation } from 'react-i18next'
+
+import type { SiteAnalyticsChannel } from '../generated/site/types.gen.ts'
+
+// The names of the Channels the analytics report on, one per Channel: a Channel the contract gains
+// fails the type until it is named here. The navigation and the reports read them alike.
+export function useAnalyticsChannelNames(): Record<SiteAnalyticsChannel, string> {
+  const { t } = useTranslation()
+  return {
+    email: t(($) => $.analytics.channels.email),
+    telegram: t(($) => $.analytics.channels.telegram),
+    sms: t(($) => $.analytics.channels.sms),
+  }
+}

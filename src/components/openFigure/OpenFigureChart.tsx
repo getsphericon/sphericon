@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next'
 
 import type {
   FigureConfidence,
+  SiteAnalyticsEmailPoint,
   SiteAnalyticsOpensByHour,
-  SiteAnalyticsPoint,
 } from '../../generated/site/types.gen.ts'
 import { zWeekday } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -87,9 +87,9 @@ function openedKey(confidence: FigureConfidence) {
   return `opened_${confidence}`
 }
 
-// EmailEngagementChart draws the analytics series by Report day, each opened series named with the
-// confidence of its counts.
-export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] }) {
+// EmailEngagementChart draws the email report's series by Report day, each opened series named with
+// the confidence of its counts.
+export function EmailEngagementChart({ points }: { points: SiteAnalyticsEmailPoint[] }) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
   const label = useOpenFigureConfidence()
@@ -108,7 +108,7 @@ export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] 
       withLegend
       curveType="monotone"
       series={[
-        { name: 'sent', label: t(($) => $.analytics.series.sent), color: 'blue.6' },
+        { name: 'sent', label: t(($) => $.analytics.report.sent), color: 'blue.6' },
         ...confidences.map((confidence) => ({
           name: openedKey(confidence),
           label: t(($) => $.analytics.series.opened, { confidence: label(confidence) }),
@@ -116,13 +116,8 @@ export function EmailEngagementChart({ points }: { points: SiteAnalyticsPoint[] 
         })),
         {
           name: 'clicked',
-          label: t(($) => $.analytics.series.clicked),
+          label: t(($) => $.analytics.report.clicked),
           color: 'grape.6',
-        },
-        {
-          name: 'untracked',
-          label: t(($) => $.analytics.series.untracked),
-          color: 'gray.5',
         },
       ]}
     />

@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsDeliverability } from '../../../generated/site/msw.gen.ts'
-import { Route as deliverabilityRoute } from '../../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
-import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { MAILBOX_PROVIDER_ROWS, testId } from '../../../test/payloads.ts'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../../test/routeMount.ts'
-import { worker } from '../../../test/worker.ts'
+import { handleSiteAnalyticsDeliverability } from '../../../../generated/site/msw.gen.ts'
+import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
+import { expectAccessible } from '../../../../test/expectAccessible.ts'
+import { MAILBOX_PROVIDER_ROWS, testId } from '../../../../test/payloads.ts'
+import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '../../../../test/routeMount.ts'
+import { worker } from '../../../../test/worker.ts'
 import { DeliverabilityPage } from './deliverability.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.

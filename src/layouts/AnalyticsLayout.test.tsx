@@ -9,7 +9,7 @@ import { routeMount, withSearch } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
 import { AnalyticsLayout } from './AnalyticsLayout.tsx'
 
-// The layout is mounted on a report other than the section's first (Email metrics), where a
+// The layout is mounted on a report other than the one the section opens on (the email report), where a
 // navigation to the section itself would land through its redirect, in a window not the default.
 async function renderReport() {
   worker.use(handleSiteAnalyticsEvents({ body: { actions: [] } }))

@@ -23,20 +23,20 @@ import (
 // (outbound_messages.yml).
 const globexUsageMessage = 901
 
-// globexOverview is Globex's analytics overview of the last 7 days, as its Owner reads it.
-func globexOverview(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalyticsOverview {
+// globexEmail is Globex's email report of the last 7 days, as its Owner reads it.
+func globexEmail(t *testing.T, env *testhelper.TestEnv) *siteapi.SiteAnalyticsEmailReport {
 	t.Helper()
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	ov, err := jane.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{
+	report, err := jane.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
 		WorkspaceId: fixtures.GlobexID,
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
-	return ov
+	return report
 }
 
 // With one tracked and one untracked Broadcast message in the window, the rates are over the
-// tracked one and the untracked one is counted beside them, in the window and in its Report day.
+// tracked one and the untracked one is counted beside them; the series has every email sent.
 func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *testing.T) {
 	env := testhelper.Setup(t)
 	globexTracking(t, env, fixtures.ContactGlobexReaderEmail, externalapi.EngagementTrackingStateDenied)
@@ -44,19 +44,19 @@ func TestTheEngagementRatesCountTrackedMessagesAndTheUntrackedOnesBeside(t *test
 	trackingGet(t, env, openPath(t, env, globexUsageMessage))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
-	ov := globexOverview(t, env)
+	report := globexEmail(t, env)
 
-	email := ov.Current.Email
-	assert.Equal(t, siteapi.FigureConfidenceLow, email.OpenedCount.Confidence)
+	email := report.Current
+	assert.Equal(t, siteapi.FigureConfidenceLow, email.Opened.Confidence)
 	assert.Equal(t, siteapi.FigureConfidenceLow, email.OpenRate.Confidence)
 	assert.Equal(t, siteapi.FigureConfidenceLow, email.ClickToOpenRate.Confidence)
-	assert.Equal(t, int32(1), email.SentCount, "the denominator is the tracked message")
-	assert.Equal(t, int32(1), email.UntrackedCount)
-	assert.Equal(t, int32(1), email.OpenedCount.Value)
+	assert.Equal(t, int32(1), email.Cohort.Tracked, "the denominator is the tracked message")
+	assert.Equal(t, int32(1), email.Cohort.Untracked)
+	assert.Equal(t, int32(1), email.Opened.Value)
 	assert.InDelta(t, 1, email.OpenRate.Value, 1e-6)
-	assert.Equal(t, int32(2), ov.Current.Sending.Broadcast, "both messages were sent")
-	untracked := lo.SumBy(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint) int32 { return p.Untracked })
-	assert.Equal(t, int32(1), untracked, "the series reconciles with the cards")
+	assert.Equal(t, int32(2), email.Surfaces.Broadcast, "both messages were sent")
+	sent := lo.SumBy(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) int32 { return p.Sent })
+	assert.Equal(t, int32(2), sent, "the series reconciles with the cards")
 }
 
 // A Broadcast's figures report its untracked count beside what it sent, on /site and on /api, and

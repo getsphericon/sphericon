@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preset"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -49,6 +50,13 @@ import (
 
 // detailKey is the template value that carries a provider's own words into a refusal.
 const detailKey = "Detail"
+
+// Live matches the Integrations a Workspace sends through: the enabled ones among those its scope's
+// Query keeps (a deleted one is discarded, ADR 0049). It is the one definition of a live
+// Integration, which Needs attention and the analytics read.
+func Live() predicate.Integration {
+	return integration.Enabled(true)
+}
 
 // ErrDefaultConflict means another default Integration already exists for the channel.
 var ErrDefaultConflict = validation.ConflictField(fieldname.IsDefault, "a default provider already exists for this channel", i18n.ErrorsIntegrationDefaultConflict)

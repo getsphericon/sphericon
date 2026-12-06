@@ -40,14 +40,15 @@ func (t telegram) InboundMessage(ctx context.Context, tx Tx, m preset.InboundMes
 	if m.CallbackID != "" {
 		return t.pressed(ctx, tx, m)
 	}
-	if err := t.chats.Redeem(ctx, tx.Scoped, tx.Integration.ID, bindings.Redemption{
+	bound, err := t.chats.Redeem(ctx, tx.Scoped, tx.Integration.ID, bindings.Redemption{
 		Destination: m.Destination, ChatID: m.ChatID, Text: m.Text, DedupKey: tx.DedupKey(m.ID),
-	}); err != nil {
+	})
+	if err != nil {
 		return err
 	}
 	switch command(m.Text) {
 	case "/start":
-		return t.resume(ctx, tx, m.Destination, m.ID, m.OccurredAt)
+		return t.resume(ctx, tx, resumption{destination: m.Destination, id: m.ID, at: m.OccurredAt, by: startedBy(bound)})
 	case "/stop":
 		return t.stop(ctx, tx, m, events.UnsubscribedByKeyword, nil)
 	}
@@ -116,7 +117,7 @@ func (telegram) stop(ctx context.Context, tx Tx, m preset.InboundMessage, via st
 func (t telegram) ReachabilityChange(ctx context.Context, tx Tx, c preset.ReachabilityChange) error {
 	switch {
 	case c.Reachable:
-		return t.resume(ctx, tx, c.Destination, c.ID, c.OccurredAt)
+		return t.resume(ctx, tx, resumption{destination: c.Destination, id: c.ID, at: c.OccurredAt, by: events.ResumedByUnblock})
 	case c.Reason == preset.Deactivated:
 		return t.chats.Remove(ctx, tx.Scoped, tx.Integration.ID, bindings.Removal{Destination: c.Destination, DedupKey: tx.DedupKey(c.ID)})
 	default:
@@ -163,13 +164,30 @@ func command(text string) string {
 	return name
 }
 
-func (telegram) resume(ctx context.Context, tx Tx, destination, id string, at time.Time) error {
-	seq, err := sequence(id)
+// resumption is a person asking a bot to send again, by a `/start`, which may have bound their
+// chat anew, or an unblock. id is the update's.
+type resumption struct {
+	destination, id string
+	at              time.Time
+	by              events.TelegramResumption
+}
+
+// startedBy is how a `/start` asked: by binding the chat anew when it did, else by the command
+// alone.
+func startedBy(bound bool) events.TelegramResumption {
+	if bound {
+		return events.ResumedByBinding
+	}
+	return events.ResumedByStart
+}
+
+func (telegram) resume(ctx context.Context, tx Tx, r resumption) error {
+	seq, err := sequence(r.id)
 	if err != nil {
 		return err
 	}
 	return tx.Pub.Publish(ctx, &events.TelegramResumeObserved{
-		WorkspaceID: tx.Scoped.WorkspaceID(), Destination: destination, IntegrationID: tx.Integration.ID,
-		Sequence: seq, DedupID: tx.DedupKey(id), ObservedAt: occurred(tx, at),
+		WorkspaceID: tx.Scoped.WorkspaceID(), Destination: r.destination, IntegrationID: tx.Integration.ID,
+		Sequence: seq, By: r.by, DedupID: tx.DedupKey(r.id), ObservedAt: occurred(tx, r.at),
 	})
 }

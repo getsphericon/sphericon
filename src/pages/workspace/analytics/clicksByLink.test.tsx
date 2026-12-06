@@ -73,6 +73,42 @@ test.each(Object.values(BroadcastChannel))(
   },
 )
 
+const channelNames: Record<BroadcastChannel, string> = {
+  email: 'Email',
+  telegram: 'Telegram',
+  sms: 'SMS',
+}
+
+test.each(Object.values(BroadcastChannel))(
+  'names the Channel of a %s Broadcast and none for an Automation, which spans Channels',
+  async (channel) => {
+    worker.use(
+      handleSiteAnalyticsClicksByLink({
+        body: {
+          ...report,
+          links: [
+            {
+              url: 'https://shop.test/pricing',
+              clicks: 3,
+              owners: [
+                { kind: 'broadcast', id: testId(200), name: 'Spring sale', channel, clicks: 2 },
+                { kind: 'automation', id: testId(100), name: 'Welcome series', clicks: 1 },
+              ],
+            },
+          ],
+        },
+      }),
+    )
+
+    const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
+
+    await expect
+      .element(screen.getByText(`Broadcast on ${channelNames[channel]}: 2`, { exact: true }))
+      .toBeInTheDocument()
+    await expect.element(screen.getByText('Automation: 1', { exact: true })).toBeInTheDocument()
+  },
+)
+
 test('a window without clicks shows the empty state', async () => {
   worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, links: [] } }))
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))

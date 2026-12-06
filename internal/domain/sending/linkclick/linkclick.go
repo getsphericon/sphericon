@@ -32,7 +32,7 @@ const (
 	OwnerAutomation OwnerKind = "automation"
 )
 
-// OwnerClicks is how often one link was clicked in the emails of one Broadcast or Automation.
+// OwnerClicks is how often one link was clicked in the messages of one Broadcast or Automation.
 type OwnerClicks struct {
 	URL    string
 	Kind   OwnerKind
@@ -52,8 +52,8 @@ type Module struct{}
 // New builds the count of the Link clicks.
 func New() *Module { return &Module{} }
 
-// ByLink counts the `email.clicked` Events that owner narrows to (the Events of one Broadcast or
-// Automation) within the span, by link, most clicked first. Every click is an Event, so these are
+// ByLink counts the click Events of every Channel that owner narrows to (the Events of one
+// Broadcast or Automation) within the span, by link, most clicked first. Every click is an Event, so these are
 // repeat counts that cover the Event retention window.
 func (m *Module) ByLink(ctx context.Context, s *ent.Scoped, in Between, owner predicate.Event) ([]Clicks, error) {
 	rows := []Clicks{}
@@ -67,8 +67,8 @@ func (m *Module) ByLink(ctx context.Context, s *ent.Scoped, in Between, owner pr
 	return rows, err
 }
 
-// ByOwner counts the human `email.clicked` Events of the whole Workspace within the span, by
-// link and by the Broadcast or Automation that carried it, most clicked first. A click that
+// ByOwner counts the human click Events of every Channel over the whole Workspace within the
+// span, by link and by the Broadcast or Automation that carried it, most clicked first. A click that
 // carries neither (a Transactional send) belongs to no report and is left out.
 func (m *Module) ByOwner(ctx context.Context, s *ent.Scoped, in Between) ([]OwnerClicks, error) {
 	var rows []struct {

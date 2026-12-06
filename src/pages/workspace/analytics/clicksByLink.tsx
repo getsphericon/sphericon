@@ -1,5 +1,6 @@
 import { Alert, Group, Stack, Table, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
@@ -12,6 +13,7 @@ import type {
   SiteAnalyticsLinkOwner,
   SiteAnalyticsRange,
 } from '../../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
@@ -24,23 +26,42 @@ function windowDays(range: SiteAnalyticsRange): number {
   return Number.parseInt(range, 10)
 }
 
-function OwnerLink({ workspaceId, owner }: { workspaceId: string; owner: SiteAnalyticsLinkOwner }) {
-  return owner.kind === 'broadcast' ? (
-    <AnchorLink
-      to={broadcastRoutes[owner.channel].report}
-      params={{ workspaceId, broadcastId: owner.id }}
-      size="sm"
-    >
-      {owner.name}
-    </AnchorLink>
-  ) : (
-    <AnchorLink
-      to={automationReportRoute.to}
-      params={{ workspaceId, automationId: owner.id }}
-      size="sm"
-    >
-      {owner.name}
-    </AnchorLink>
+// Owner is one Broadcast or Automation that carried a link, linked to its report, with its clicks.
+// A Broadcast opens on its Channel's report and names its Channel; an Automation spans Channels and
+// names none.
+function Owner({ workspaceId, owner }: { workspaceId: string; owner: SiteAnalyticsLinkOwner }) {
+  const { t } = useTranslation()
+  const channelNames = useAnalyticsChannelNames()
+  let report
+  let caption: string
+  switch (owner.kind) {
+    case 'broadcast':
+      report = linkOptions({
+        to: broadcastRoutes[owner.channel].report,
+        params: { workspaceId, broadcastId: owner.id },
+      })
+      caption = t(($) => $.analytics.clicksByLink.broadcastClicks, {
+        channel: channelNames[owner.channel],
+        clicks: owner.clicks,
+      })
+      break
+    case 'automation':
+      report = linkOptions({
+        to: automationReportRoute.to,
+        params: { workspaceId, automationId: owner.id },
+      })
+      caption = t(($) => $.analytics.clicksByLink.automationClicks, { clicks: owner.clicks })
+      break
+  }
+  return (
+    <Group gap="xs" wrap="nowrap">
+      <AnchorLink {...report} size="sm">
+        {owner.name}
+      </AnchorLink>
+      <Text size="xs" c="dimmed">
+        {caption}
+      </Text>
+    </Group>
   )
 }
 
@@ -101,15 +122,11 @@ function ClicksByLinkReport() {
                     <Table.Td>
                       <Stack gap={2}>
                         {link.owners.map((owner) => (
-                          <Group key={`${owner.kind}-${owner.id}`} gap="xs" wrap="nowrap">
-                            <OwnerLink workspaceId={workspaceId} owner={owner} />
-                            <Text size="xs" c="dimmed">
-                              {t(($) => $.analytics.clicksByLink.ownerClicks, {
-                                kind: t(($) => $.analytics.clicksByLink[owner.kind]),
-                                clicks: owner.clicks,
-                              })}
-                            </Text>
-                          </Group>
+                          <Owner
+                            key={`${owner.kind}-${owner.id}`}
+                            workspaceId={workspaceId}
+                            owner={owner}
+                          />
                         ))}
                       </Stack>
                     </Table.Td>

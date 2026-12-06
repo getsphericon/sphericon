@@ -46,21 +46,6 @@ func TestCheckFailsClosedOnStoreErrorAndUnknownWorkspace(t *testing.T) {
 	assert.ErrorContains(t, err, "workspace 987654 not found")
 }
 
-// GloballyOptedOut matches suppressed and unsubscribed-from-everything contacts,
-// but not a per-source opt-out and not a clean contact.
-func TestGloballyOptedOut(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	emails, err := env.DB.Scoped(fixtures.TyrellID).Contact().Query().
-		Where(eligibility.GloballyOptedOut(channels.Email)).
-		Select("email").Strings(t.Context())
-	require.NoError(t, err)
-	assert.ElementsMatch(t, []string{
-		fixtures.TyrellMatrixSuppressedEmail, fixtures.TyrellMatrixUnsubEverythingEmail,
-		fixtures.TyrellMatrixConfirmedSuppressedEmail,
-	}, emails)
-}
-
 func TestParseAutomationSource(t *testing.T) {
 	id, ok := eligibility.ParseAutomationSource(eligibility.AutomationSource(42))
 	assert.True(t, ok)

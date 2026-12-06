@@ -66,7 +66,7 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 	trackingGet(t, env, capturedClick.FindString(html))
 	readerOrders(t, env, "R-1")
 	before := globexBroadcast(t, env)
-	overviewBefore := globexOverview(t, env).Current.Email
+	emailBefore := globexEmail(t, env).Current
 	require.Equal(t, int32(1), before.OpenedCount.Value, "the open was counted")
 	require.Equal(t, int32(1), before.ClickedCount)
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
@@ -74,15 +74,15 @@ func TestARefusalDeletesTheOpensClicksAndCreditOfTheDestinationsEarlierEmail(t *
 	refuseReader(t, env)
 
 	after := globexBroadcast(t, env)
-	overviewAfter := globexOverview(t, env).Current.Email
+	emailAfter := globexEmail(t, env).Current
 	assert.Zero(t, after.OpenedCount.Value, "the open is gone")
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
-	assert.Equal(t, overviewBefore.OpenedCount.Value-1, overviewAfter.OpenedCount.Value, "the report lost the open")
-	assert.Equal(t, overviewBefore.ClickedCount-1, overviewAfter.ClickedCount, "and the click")
-	assert.Equal(t, overviewBefore.SentCount-1, overviewAfter.SentCount, "the message left the rates' cohort")
-	assert.Equal(t, overviewBefore.UntrackedCount+1, overviewAfter.UntrackedCount, "and is counted beside it")
+	assert.Equal(t, emailBefore.Opened.Value-1, emailAfter.Opened.Value, "the report lost the open")
+	assert.Equal(t, emailBefore.Cohort.Clicked-1, emailAfter.Cohort.Clicked, "and the click")
+	assert.Equal(t, emailBefore.Cohort.Tracked-1, emailAfter.Cohort.Tracked, "the message left the rates' cohort")
+	assert.Equal(t, emailBefore.Cohort.Untracked+1, emailAfter.Cohort.Untracked, "and is counted beside it")
 }
 
 // The reach-back is idempotent: working it a second time, as a retry or a repeated refusal does,
@@ -95,7 +95,7 @@ func TestARefusalsReachBackTwiceChangesNothingMore(t *testing.T) {
 	readerOrders(t, env, "R-2")
 	refuseReader(t, env)
 	once := globexBroadcast(t, env)
-	overviewOnce := globexOverview(t, env).Current.Email
+	emailOnce := globexEmail(t, env).Current
 
 	env.EnqueueJob(t, jobs.TrackingWithdrawalArgs{
 		WorkspaceID: fixtures.GlobexID, Channel: channels.Email, Destination: fixtures.ContactGlobexReaderEmail,
@@ -103,9 +103,9 @@ func TestARefusalsReachBackTwiceChangesNothingMore(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	twice := globexBroadcast(t, env)
-	overviewTwice := globexOverview(t, env).Current.Email
+	emailTwice := globexEmail(t, env).Current
 	assert.Equal(t, once, twice)
-	assert.Equal(t, overviewOnce, overviewTwice)
+	assert.Equal(t, emailOnce, emailTwice)
 }
 
 // What the open did stays (ADR 0120): the Enrollment the open started in an Automation triggered by
@@ -147,13 +147,13 @@ func TestARefusalLeavesAFrozenBroadcastsFiguresAsTheyAre(t *testing.T) {
 	trackingGet(t, env, openPath(t, env, globexUsageMessage))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	before := figures()
-	untrackedBefore := globexOverview(t, env).Current.Email.UntrackedCount
+	untrackedBefore := globexEmail(t, env).Current.Cohort.Untracked
 
 	globexTracking(t, env, "usage@globex.test", externalapi.EngagementTrackingStateDenied)
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := figures()
-	untrackedAfter := globexOverview(t, env).Current.Email.UntrackedCount
+	untrackedAfter := globexEmail(t, env).Current.Cohort.Untracked
 	assert.Equal(t, before, after, "the frozen figures stay as they were")
 	assert.Equal(t, untrackedBefore+1, untrackedAfter, "the message still kept was withdrawn")
 }

@@ -16,11 +16,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The credit of an Order names the Outbound message whose click earned it (ADR 0064, ADR 0083),
-// beside the Broadcast or Automation: a person follows a tracked link of a message, the shop
+// beside the Broadcast or Automation and the Channel of the click (ADR 0211): a person follows a tracked link of a message, the shop
 // reports an Order of theirs, and the orders job credits it. No surface shows the message yet, so
 // the Order is read where the credit is kept.
 
@@ -54,6 +55,7 @@ func TestAnOrderAfterAClickOnABroadcastEmailNamesTheClickedEmail(t *testing.T) {
 	assert.Nil(t, o.AutomationID)
 	require.NotNil(t, o.CreditedMessageID)
 	assert.EqualValues(t, fixtures.OutboundMessageTrackingSampleID, *o.CreditedMessageID)
+	assert.Equal(t, new(channels.Email), o.CreditedChannel)
 }
 
 // Bea follows a short link of the SMS Broadcast she was sent.
@@ -76,6 +78,7 @@ func TestAnOrderAfterAClickOnAnSMSShortLinkNamesTheClickedText(t *testing.T) {
 	assert.Equal(t, id, *o.BroadcastID)
 	require.NotNil(t, o.CreditedMessageID)
 	assert.Equal(t, text.ID, *o.CreditedMessageID)
+	assert.Equal(t, new(channels.SMS), o.CreditedChannel)
 }
 
 // Bob follows the short link of the text of the Telegram message an Automation sent him.
@@ -100,4 +103,5 @@ func TestAnOrderAfterAClickOnATelegramShortLinkNamesTheClickedMessage(t *testing
 	assert.Equal(t, automationID, *o.AutomationID)
 	require.NotNil(t, o.CreditedMessageID)
 	assert.Equal(t, sent.ID, *o.CreditedMessageID)
+	assert.Equal(t, new(channels.Telegram), o.CreditedChannel)
 }

@@ -37,10 +37,17 @@ type Invoker interface {
 	SiteAnalyticsClicksByLink(ctx context.Context, params SiteAnalyticsClicksByLinkParams) (*SiteAnalyticsClicksByLink, error)
 	// SiteAnalyticsDeliverability invokes SiteAnalytics_deliverability operation.
 	//
-	// Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
+	// A page of the email report: the Complaint and Bounce rates of each Sending domain over the range,
+	// and the emails sent in it by Mailbox provider.
 	//
-	// GET /workspaces/{workspaceId}/analytics/deliverability
+	// GET /workspaces/{workspaceId}/analytics/email/deliverability
 	SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverabilityReport, error)
+	// SiteAnalyticsEmailReport invokes SiteAnalytics_emailReport operation.
+	//
+	// The email report: what the Workspace's emails did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/email
+	SiteAnalyticsEmailReport(ctx context.Context, params SiteAnalyticsEmailReportParams) (*SiteAnalyticsEmailReport, error)
 	// SiteAnalyticsEvents invokes SiteAnalytics_events operation.
 	//
 	// Events in the range, grouped by action.
@@ -55,9 +62,9 @@ type Invoker interface {
 	SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams) (*SiteNewPeopleReport, error)
 	// SiteAnalyticsOpensByHour invokes SiteAnalytics_opensByHour operation.
 	//
-	// Human opens by hour of day and day of week in the Workspace time zone.
+	// A page of the email report: human opens by hour of day and day of week in the Workspace time zone.
 	//
-	// GET /workspaces/{workspaceId}/analytics/opens-by-hour
+	// GET /workspaces/{workspaceId}/analytics/email/opens-by-hour
 	SiteAnalyticsOpensByHour(ctx context.Context, params SiteAnalyticsOpensByHourParams) (*SiteAnalyticsOpensByHour, error)
 	// SiteAnalyticsOverview invokes SiteAnalytics_overview operation.
 	//
@@ -78,13 +85,25 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/revenue
 	SiteAnalyticsRevenue(ctx context.Context, params SiteAnalyticsRevenueParams) (*SiteAnalyticsRevenue, error)
+	// SiteAnalyticsSmsReport invokes SiteAnalytics_smsReport operation.
+	//
+	// The SMS report: what the Workspace's texts did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/sms
+	SiteAnalyticsSmsReport(ctx context.Context, params SiteAnalyticsSmsReportParams) (*SiteAnalyticsSmsReport, error)
 	// SiteAnalyticsSubscribedPeople invokes SiteAnalytics_subscribedPeople operation.
 	//
-	// Subscribed people report: who subscribed and unsubscribed per Report day, and how many are
-	// subscribed now.
+	// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
+	// are subscribed now.
 	//
 	// GET /workspaces/{workspaceId}/analytics/subscribed-people
 	SiteAnalyticsSubscribedPeople(ctx context.Context, params SiteAnalyticsSubscribedPeopleParams) (*SiteAnalyticsSubscribedPeople, error)
+	// SiteAnalyticsTelegramReport invokes SiteAnalytics_telegramReport operation.
+	//
+	// The Telegram report: what the Workspace's Telegram messages did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/telegram
+	SiteAnalyticsTelegramReport(ctx context.Context, params SiteAnalyticsTelegramReportParams) (*SiteAnalyticsTelegramReport, error)
 	// SiteAttentionGet invokes SiteAttention_get operation.
 	//
 	// What needs attention in the Workspace. Open to every member.
@@ -2138,9 +2157,10 @@ func (c *Client) sendSiteAnalyticsClicksByLink(ctx context.Context, params SiteA
 
 // SiteAnalyticsDeliverability invokes SiteAnalytics_deliverability operation.
 //
-// Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
+// A page of the email report: the Complaint and Bounce rates of each Sending domain over the range,
+// and the emails sent in it by Mailbox provider.
 //
-// GET /workspaces/{workspaceId}/analytics/deliverability
+// GET /workspaces/{workspaceId}/analytics/email/deliverability
 func (c *Client) SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverabilityReport, error) {
 	res, err := c.sendSiteAnalyticsDeliverability(ctx, params)
 	return res, err
@@ -2150,7 +2170,7 @@ func (c *Client) sendSiteAnalyticsDeliverability(ctx context.Context, params Sit
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAnalytics_deliverability"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/deliverability"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/email/deliverability"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2206,7 +2226,7 @@ func (c *Client) sendSiteAnalyticsDeliverability(ctx context.Context, params Sit
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/analytics/deliverability"
+	pathParts[2] = "/analytics/email/deliverability"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -2285,6 +2305,162 @@ func (c *Client) sendSiteAnalyticsDeliverability(ctx context.Context, params Sit
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteAnalyticsDeliverabilityResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAnalyticsEmailReport invokes SiteAnalytics_emailReport operation.
+//
+// The email report: what the Workspace's emails did over the range.
+//
+// GET /workspaces/{workspaceId}/analytics/email
+func (c *Client) SiteAnalyticsEmailReport(ctx context.Context, params SiteAnalyticsEmailReportParams) (*SiteAnalyticsEmailReport, error) {
+	res, err := c.sendSiteAnalyticsEmailReport(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteAnalyticsEmailReport(ctx context.Context, params SiteAnalyticsEmailReportParams) (res *SiteAnalyticsEmailReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAnalytics_emailReport"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/email"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAnalyticsEmailReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/analytics/email"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "range" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "range",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Range.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteAnalyticsEmailReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAnalyticsEmailReportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -2606,9 +2782,9 @@ func (c *Client) sendSiteAnalyticsNewPeople(ctx context.Context, params SiteAnal
 
 // SiteAnalyticsOpensByHour invokes SiteAnalytics_opensByHour operation.
 //
-// Human opens by hour of day and day of week in the Workspace time zone.
+// A page of the email report: human opens by hour of day and day of week in the Workspace time zone.
 //
-// GET /workspaces/{workspaceId}/analytics/opens-by-hour
+// GET /workspaces/{workspaceId}/analytics/email/opens-by-hour
 func (c *Client) SiteAnalyticsOpensByHour(ctx context.Context, params SiteAnalyticsOpensByHourParams) (*SiteAnalyticsOpensByHour, error) {
 	res, err := c.sendSiteAnalyticsOpensByHour(ctx, params)
 	return res, err
@@ -2618,7 +2794,7 @@ func (c *Client) sendSiteAnalyticsOpensByHour(ctx context.Context, params SiteAn
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAnalytics_opensByHour"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/opens-by-hour"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/email/opens-by-hour"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -2674,7 +2850,7 @@ func (c *Client) sendSiteAnalyticsOpensByHour(ctx context.Context, params SiteAn
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/analytics/opens-by-hour"
+	pathParts[2] = "/analytics/email/opens-by-hour"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -3229,10 +3405,166 @@ func (c *Client) sendSiteAnalyticsRevenue(ctx context.Context, params SiteAnalyt
 	return result, nil
 }
 
+// SiteAnalyticsSmsReport invokes SiteAnalytics_smsReport operation.
+//
+// The SMS report: what the Workspace's texts did over the range.
+//
+// GET /workspaces/{workspaceId}/analytics/sms
+func (c *Client) SiteAnalyticsSmsReport(ctx context.Context, params SiteAnalyticsSmsReportParams) (*SiteAnalyticsSmsReport, error) {
+	res, err := c.sendSiteAnalyticsSmsReport(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteAnalyticsSmsReport(ctx context.Context, params SiteAnalyticsSmsReportParams) (res *SiteAnalyticsSmsReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAnalytics_smsReport"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/sms"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAnalyticsSmsReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/analytics/sms"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "range" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "range",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Range.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteAnalyticsSmsReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAnalyticsSmsReportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteAnalyticsSubscribedPeople invokes SiteAnalytics_subscribedPeople operation.
 //
-// Subscribed people report: who subscribed and unsubscribed per Report day, and how many are
-// subscribed now.
+// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
+// are subscribed now.
 //
 // GET /workspaces/{workspaceId}/analytics/subscribed-people
 func (c *Client) SiteAnalyticsSubscribedPeople(ctx context.Context, params SiteAnalyticsSubscribedPeopleParams) (*SiteAnalyticsSubscribedPeople, error) {
@@ -3379,6 +3711,162 @@ func (c *Client) sendSiteAnalyticsSubscribedPeople(ctx context.Context, params S
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteAnalyticsSubscribedPeopleResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteAnalyticsTelegramReport invokes SiteAnalytics_telegramReport operation.
+//
+// The Telegram report: what the Workspace's Telegram messages did over the range.
+//
+// GET /workspaces/{workspaceId}/analytics/telegram
+func (c *Client) SiteAnalyticsTelegramReport(ctx context.Context, params SiteAnalyticsTelegramReportParams) (*SiteAnalyticsTelegramReport, error) {
+	res, err := c.sendSiteAnalyticsTelegramReport(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendSiteAnalyticsTelegramReport(ctx context.Context, params SiteAnalyticsTelegramReportParams) (res *SiteAnalyticsTelegramReport, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAnalytics_telegramReport"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/analytics/telegram"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAnalyticsTelegramReportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.WorkspaceId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/analytics/telegram"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "range" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "range",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Range.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:ApiKeyAuth"
+			switch err := c.securityApiKeyAuth(ctx, SiteAnalyticsTelegramReportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAnalyticsTelegramReportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

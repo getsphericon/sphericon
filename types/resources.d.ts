@@ -102,29 +102,20 @@ export default interface Resources {
       "transactionalEmailsLoadErrorTitle": "Failed to load transactional emails"
     },
     "analytics": {
-      "automations": {
-        "active": "Active",
-        "runsActive": "Active runs",
-        "runsCompleted": "Completed runs",
-        "total": "Total"
+      "channels": {
+        "email": "Email",
+        "sms": "SMS",
+        "telegram": "Telegram"
       },
       "clicksByLink": {
-        "automation": "Automation",
-        "broadcast": "Broadcast",
+        "automationClicks": "Automation: {{clicks, number}}",
+        "broadcastClicks": "Broadcast on {{channel}}: {{clicks, number}}",
         "carriedBy": "Sent in",
         "clicks": "Clicks",
         "empty": "No links were clicked in this window",
         "hint": "Every human click counts, so a link clicked twice by one person shows twice. Link scanners and other software are left out.",
-        "ownerClicks": "{{kind}}: {{clicks, number}}",
         "retentionNote": "Clicks are kept for {{days, number}} days on this instance, so this window counts only the last {{days, number}} days",
         "url": "Link"
-      },
-      "contacts": {
-        "active": "Active",
-        "empty": "No contacts yet",
-        "newInRange": "New in range",
-        "total": "Total",
-        "unsubscribed": "Unsubscribed"
       },
       "deliverability": {
         "bounceRate": "Bounce rate",
@@ -141,15 +132,12 @@ export default interface Resources {
         "tooFew": "Too little data"
       },
       "email": {
-        "clickRate": "Click rate",
+        "bounced": "Bounced",
         "clickToOpenRate": "Click-to-open",
-        "clicked": "Clicked",
+        "complained": "Complaints",
         "empty": "No email sent in this window",
         "openRate": "Open rate",
-        "opened": "Opened",
-        "rangeNote": "Aggregated over the selected window, from delivery logs. The rates count tracked messages only; the untracked ones (sent without tracking, or whose tracking was withdrawn) are counted beside them.",
-        "sent": "Sent (tracked)",
-        "untracked": "Untracked"
+        "opened": "Opened"
       },
       "events": {
         "action": "Action",
@@ -163,7 +151,6 @@ export default interface Resources {
       "nav": {
         "clicksByLink": "Clicks by link",
         "deliverability": "Deliverability",
-        "emailMetrics": "Email metrics",
         "events": "Events",
         "newPeople": "New people",
         "opensByHour": "Opens by hour",
@@ -185,16 +172,33 @@ export default interface Resources {
         "7d": "Last 7 days",
         "90d": "Last 90 days"
       },
-      "sections": {
-        "automations": "Automations",
-        "contacts": "Contacts",
-        "email": "Email engagement"
+      "report": {
+        "automation": "Automation",
+        "broadcast": "Broadcast",
+        "bySurface": "Sent by surface",
+        "clickRate": "Click rate",
+        "clicked": "Clicked",
+        "received": "Received",
+        "sent": "Sent",
+        "title": "{{channel}} report",
+        "tracked": "Tracked",
+        "transactional": "Transactional",
+        "unsubscribed": "Unsubscribed",
+        "untracked": "Untracked"
       },
       "series": {
-        "clicked": "Clicked",
-        "opened": "Opened ({{confidence}})",
-        "sent": "Sent (tracked)",
-        "untracked": "Untracked"
+        "opened": "Opened ({{confidence}})"
+      },
+      "sms": {
+        "code": "Code",
+        "delivered": "Delivered",
+        "empty": "No texts sent in this window",
+        "noCode": "No code reported",
+        "reasons": "Why texts were not delivered",
+        "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes.",
+        "texts": "Texts",
+        "undelivered": "Undelivered",
+        "undeliveredRate": "Undelivered rate"
       },
       "sources": {
         "api": "API",
@@ -210,6 +214,10 @@ export default interface Resources {
         "net": "Net",
         "subscribed": "Subscribed",
         "unsubscribed": "Unsubscribed"
+      },
+      "telegram": {
+        "empty": "No Telegram messages sent in this window",
+        "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure."
       }
     },
     "app": {
@@ -1806,6 +1814,7 @@ export default interface Resources {
       "telegramEngagementTrackingDenied": "Refused Telegram click tracking",
       "telegramEngagementTrackingGranted": "Agreed to Telegram click tracking",
       "telegramReceived": "Sent a Telegram message",
+      "telegramResubscribed": "Came back to Telegram",
       "telegramSent": "Was sent a Telegram message",
       "telegramUnbound": "Telegram chat unbound",
       "telegramUnsubscribed": "Unsubscribed from Telegram"
@@ -2165,13 +2174,16 @@ export default interface Resources {
     "overview": {
       "attention": "{{count, number}} thing needs your attention" | "{{count, number}} things need your attention",
       "audience": {
-        "clickRate": "Click rate",
         "new": "New contacts",
-        "openRate": "Open rate",
         "report": "Subscribed people",
-        "subscribed": "Subscribed",
         "title": "Audience",
-        "untracked": "The rates count tracked messages only. Untracked messages, beside them: {{untracked}}."
+        "total": "Contacts"
+      },
+      "channels": {
+        "channel": "Channel",
+        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix.",
+        "title": "Channels",
+        "total": "Total"
       },
       "figuresLoadError": "Failed to load the figures of the period",
       "pointChange": "{{change}} pp",
@@ -2183,24 +2195,14 @@ export default interface Resources {
       "revenue": {
         "changeCurrency": "Change the reporting currency",
         "credited": "Credited to messages",
+        "creditedOrders": "{{count, number}} order" | "{{count, number}} orders",
+        "creditedThrough": "Credited through {{channel}}",
         "loadError": "Failed to load revenue",
         "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
         "orders": "Orders",
         "otherCurrency": "{{count, number}} order in {{currency}} is not counted: revenue is summed in {{reportingCurrency}}." | "{{count, number}} orders in {{currency}} are not counted: revenue is summed in {{reportingCurrency}}.",
         "title": "Revenue",
         "total": "Total revenue"
-      },
-      "sending": {
-        "bounced": "Bounced",
-        "complained": "Complaints",
-        "deliverability": "Sending domains, last 24 hours",
-        "deliverabilityReport": "Deliverability",
-        "delivered": "Delivered",
-        "domainRates": "{{domain}}: Complaint rate {{complaintRate}} of {{delivered, number}} counted deliveries · Bounce rate {{bounceRate}} of {{sent, number}} sent",
-        "report": "Email metrics",
-        "sent": "Sent",
-        "split": "Broadcasts {{broadcast}} · Automations {{automation}} · Transactional {{transactional}}",
-        "title": "Sending"
       },
       "sends": {
         "allAutomations": "All automations",

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 // Order is the model entity for the Order schema.
@@ -47,6 +48,8 @@ type Order struct {
 	CreditedVersionID *int64 `json:"credited_version_id,omitempty"`
 	// CreditedStepID holds the value of the "credited_step_id" field.
 	CreditedStepID *automationstep.ID `json:"credited_step_id,omitempty"`
+	// CreditedChannel holds the value of the "credited_channel" field.
+	CreditedChannel *channels.Channel `json:"credited_channel,omitempty"`
 	// CreditedTrackingWithdrawnAt holds the value of the "credited_tracking_withdrawn_at" field.
 	CreditedTrackingWithdrawnAt *time.Time `json:"credited_tracking_withdrawn_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -147,7 +150,7 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
 			values[i] = new(sql.NullInt64)
-		case order.FieldOrderID, order.FieldCurrency:
+		case order.FieldOrderID, order.FieldCurrency, order.FieldCreditedChannel:
 			values[i] = new(sql.NullString)
 		case order.FieldCreatedAt, order.FieldUpdatedAt, order.FieldCreditedClickAt, order.FieldCreditedTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
@@ -250,6 +253,13 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CreditedStepID = new(automationstep.ID)
 				*_m.CreditedStepID = *value.S.(*automationstep.ID)
+			}
+		case order.FieldCreditedChannel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field credited_channel", values[i])
+			} else if value.Valid {
+				_m.CreditedChannel = new(channels.Channel)
+				*_m.CreditedChannel = channels.Channel(value.String)
 			}
 		case order.FieldCreditedTrackingWithdrawnAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -371,6 +381,11 @@ func (_m *Order) String() string {
 	builder.WriteString(", ")
 	if v := _m.CreditedStepID; v != nil {
 		builder.WriteString("credited_step_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CreditedChannel; v != nil {
+		builder.WriteString("credited_channel=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteString(", ")

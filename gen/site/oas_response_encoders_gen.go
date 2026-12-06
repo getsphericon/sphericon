@@ -41,6 +41,19 @@ func encodeSiteAnalyticsDeliverabilityResponse(response *SiteAnalyticsDeliverabi
 	return nil
 }
 
+func encodeSiteAnalyticsEmailReportResponse(response *SiteAnalyticsEmailReport, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteAnalyticsEventsResponse(response *SiteAnalyticsEvents, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -119,7 +132,33 @@ func encodeSiteAnalyticsRevenueResponse(response *SiteAnalyticsRevenue, w http.R
 	return nil
 }
 
+func encodeSiteAnalyticsSmsReportResponse(response *SiteAnalyticsSmsReport, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteAnalyticsSubscribedPeopleResponse(response *SiteAnalyticsSubscribedPeople, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAnalyticsTelegramReportResponse(response *SiteAnalyticsTelegramReport, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 

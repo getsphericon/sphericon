@@ -36,6 +36,7 @@ import (
 	"fmt"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
@@ -182,12 +183,21 @@ func (phoneDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predicate
 // one's Destination is checked on its own, so a Contact with one eligible Binding is in the audience
 // however many it has. An Integration of 0 names none and reaches nobody.
 func BindingDestination(channel channels.Channel, integrationID int64) Destination {
-	return bindingDestination{ch: channel, integration: integrationID}
+	return bindingDestination{ch: channel, integrations: []int64{integrationID}}
+}
+
+// AnyBindingDestination is BindingDestination over several Integrations of the Channel: the
+// Contact is reached at each of its own Bindings on any of them, so a Contact with one eligible
+// Binding on any is in the audience once, however many Bindings and Integrations it has. It is the
+// audience of a Channel whose Broadcast goes out through one bot, counted across every bot that can
+// send (Subscribed people, ADR 0211). No Integration reaches nobody.
+func AnyBindingDestination(channel channels.Channel, integrationIDs []int64) Destination {
+	return bindingDestination{ch: channel, integrations: integrationIDs}
 }
 
 type bindingDestination struct {
-	ch          channels.Channel
-	integration int64
+	ch           channels.Channel
+	integrations []int64
 }
 
 func (d bindingDestination) channel() channels.Channel { return d.ch }
@@ -201,7 +211,8 @@ func (d bindingDestination) reach(s *sql.Selector, eligible func(ref) *sql.Predi
 		contact:     contactID(s),
 	}
 	sub.Where(sql.And(
-		sql.EQ(b.C(entbinding.FieldIntegrationID), d.integration),
+		// No Integration is IN of nothing, which ent writes as FALSE.
+		sql.In(b.C(entbinding.FieldIntegrationID), lo.ToAnySlice(d.integrations)...),
 		sql.ColumnsEQ(b.C(entbinding.FieldContactID), s.C(contact.FieldID)),
 		eligible(r),
 	))
@@ -265,25 +276,6 @@ func BroadcastAudience(channel channels.Channel, integrationID int64) (predicate
 		return nil, fmt.Errorf("channel %q has no destination", channel)
 	}
 	return Audience(dest, Marketing(SourceBroadcasts)), nil
-}
-
-// GloballyOptedOut matches contacts whose destination is non-mailable on the given
-// channel regardless of source: suppressed, or unsubscribed from "everything".
-// Used for the "unsubscribed" analytics KPI — the derived, dashboard-level view of
-// "fully opted out", since there is no stored contact status (ADR 0001). A
-// per-source opt-out is deliberately not counted: that contact may still be
-// mailable from other sources.
-func GloballyOptedOut(channel channels.Channel) predicate.Contact {
-	return func(s *sql.Selector) {
-		r := contactRef(s)
-		var preds []*sql.Predicate
-		for _, l := range layers(r, channel, Marketing(SourceBroadcasts)) {
-			if l.reason == skipreason.Suppressed || l.reason == skipreason.UnsubscribedEverything {
-				preds = append(preds, l.blocks)
-			}
-		}
-		s.Where(sql.Or(preds...))
-	}
 }
 
 // UnconfirmedMailable matches the Contacts whose email address is mailable and holds no

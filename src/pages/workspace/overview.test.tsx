@@ -11,17 +11,19 @@ import {
 } from '../../generated/site/msw.gen.ts'
 import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import type {
+  SiteAnalyticsChannelFigures,
+  SiteAnalyticsChannelPoint,
   SiteAnalyticsOverview,
+  SiteAnalyticsOverviewChannel,
   SiteAnalyticsPeriod,
   SiteAnalyticsRevenue,
   SiteAnalyticsRevenuePeriod,
-  SiteAnalyticsSending,
   SiteBroadcastSummary,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { broadcastSummary, openFigure, page, SUMMARY_FIGURES, testId } from '../../test/payloads.ts'
+import { broadcastSummary, page, SUMMARY_FIGURES, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -46,6 +48,11 @@ const revenuePeriod: SiteAnalyticsRevenuePeriod = {
   credited: 0,
   orders: 0,
   creditedOrders: 0,
+  creditedByChannel: [
+    { channel: 'email', credited: 0, creditedOrders: 0 },
+    { channel: 'telegram', credited: 0, creditedOrders: 0 },
+    { channel: 'sms', credited: 0, creditedOrders: 0 },
+  ],
   otherCurrencyOrders: [],
 }
 
@@ -69,38 +76,39 @@ const withRevenue = (
 
 // The test router does not run the route's search validation, so the period is spelled out.
 const base = routeMount(overviewRoute, { workspaceId: '101' })
-const noSends: SiteAnalyticsSending = {
-  broadcast: 0,
-  automation: 0,
-  transactional: 0,
-  delivered: 0,
-  bounced: 0,
-  complained: 0,
+const period: SiteAnalyticsPeriod = { from: '2026-10-02', to: '2026-10-31', newContacts: 0 }
+const nothing: SiteAnalyticsChannelFigures = {
+  sent: 0,
+  tracked: 0,
+  clicked: 0,
+  clickRate: 0,
+  unsubscribed: 0,
 }
-const period: SiteAnalyticsPeriod = {
-  from: '2026-10-02',
-  to: '2026-10-31',
-  sending: noSends,
-  email: {
-    sentCount: 0,
-    openedCount: openFigure(0),
-    machineOpenedCount: openFigure(3),
-    eventsRetentionDays: 15,
-    clickedCount: 0,
-    untrackedCount: 0,
-    openRate: openFigure(0),
-    clickRate: 0,
-    clickToOpenRate: openFigure(0),
-  },
-  newContacts: 0,
-}
+const days: SiteAnalyticsChannelPoint[] = [
+  { date: '2026-10-30', sent: 0, clicked: 0 },
+  { date: '2026-10-31', sent: 0, clicked: 0 },
+]
+// row is a Channel's row with the given figures of the range and of the period before.
+const row = (
+  channel: SiteAnalyticsOverviewChannel['channel'],
+  current: Partial<SiteAnalyticsChannelFigures> = {},
+  previous: Partial<SiteAnalyticsChannelFigures> = {},
+): SiteAnalyticsOverviewChannel => ({
+  channel,
+  current: { ...nothing, ...current },
+  previous: { ...nothing, ...previous },
+  timeseries: days,
+})
 const overview: SiteAnalyticsOverview = {
-  contacts: { total: 0, active: 0, unsubscribed: 0 },
+  contacts: { total: 0 },
   automations: { total: 0, active: 0, runsActive: 0, runsCompleted: 0 },
   current: period,
   previous: { ...period, from: '2026-09-02', to: '2026-10-01' },
-  timeseries: [],
-  deliverability: { windowHours: 24, domains: [] },
+  channels: [],
+  totals: {
+    current: { sent: 0, tracked: 0, clicked: 0, unsubscribed: 0 },
+    previous: { sent: 0, tracked: 0, clicked: 0, unsubscribed: 0 },
+  },
 }
 
 const broadcast = (
@@ -324,6 +332,7 @@ test.each(Object.values(BroadcastChannel))(
 )
 
 test('a new Workspace sees what to do and no wall of zeros', async () => {
+  // No Integration and nothing sent: the overview answers no row and no Contact.
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
@@ -335,136 +344,8 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
     .element(screen.getByRole('link', { name: 'Add automation' }))
     .toHaveAttribute('href', '/workspaces/101/automations')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Sending', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Channels', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Audience', { exact: true })).not.toBeInTheDocument()
-})
-
-test('the period shows what was sent through every surface and the audience', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        contacts: { total: 120, active: 110, unsubscribed: 10 },
-        current: {
-          ...period,
-          sending: {
-            broadcast: 100,
-            automation: 30,
-            transactional: 5,
-            delivered: 130,
-            bounced: 4,
-            complained: 1,
-          },
-          newContacts: 7,
-        },
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('135', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Broadcasts 100 · Automations 30 · Transactional 5'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('110', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Email metrics' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/email-metrics?range=30d')
-})
-
-test('the Sending card shows each domain with its rates over their denominators and links to the report', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        current: { ...period, sending: { ...noSends, broadcast: 2, delivered: 2 } },
-        deliverability: {
-          windowHours: 24,
-          domains: [
-            {
-              sendingDomainId: testId(1),
-              domain: 'mail.acme.com',
-              complaintRate: { numerator: 1, denominator: 2, rate: 0.5 },
-              complaintCoverage: { numerator: 2, denominator: 2, rate: 1 },
-              bounceRate: { numerator: 0, denominator: 2, rate: 0 },
-            },
-            {
-              sendingDomainId: testId(2),
-              domain: 'news.acme.com',
-              complaintRate: { numerator: 0, denominator: 0, rate: null },
-              complaintCoverage: { numerator: 0, denominator: 0, rate: null },
-              bounceRate: { numerator: 1, denominator: 1, rate: 1 },
-            },
-          ],
-        },
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(
-      screen.getByText(
-        'mail.acme.com: Complaint rate 50% of 2 counted deliveries · Bounce rate 0% of 2 sent',
-      ),
-    )
-    .toBeInTheDocument()
-  await expect
-    .element(
-      screen.getByText(
-        'news.acme.com: Complaint rate – of 0 counted deliveries · Bounce rate 100% of 1 sent',
-      ),
-    )
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Deliverability' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/deliverability?range=30d')
-})
-
-test('the Sending card shows the rates of the last 24 hours even when the period sent nothing', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        deliverability: {
-          windowHours: 24,
-          domains: [
-            {
-              sendingDomainId: testId(1),
-              domain: 'mail.acme.com',
-              complaintRate: { numerator: 0, denominator: 3, rate: 0 },
-              complaintCoverage: { numerator: 3, denominator: 3, rate: 1 },
-              bounceRate: { numerator: 0, denominator: 3, rate: 0 },
-            },
-          ],
-        },
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect
-    .element(
-      screen.getByText(
-        'mail.acme.com: Complaint rate 0% of 3 counted deliveries · Bounce rate 0% of 3 sent',
-      ),
-    )
-    .toBeInTheDocument()
-})
-
-test('the Sending card has no deliverability lines for a Workspace whose domains had no traffic', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: { ...overview, current: { ...period, sending: { ...noSends, broadcast: 2 } } },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('Sending domains, last 24 hours')).not.toBeInTheDocument()
 })
 
 test('the contact step offers every way to add one and no single page', async () => {
@@ -519,44 +400,82 @@ test('a done contact step offers no action', async () => {
     .not.toBeInTheDocument()
 })
 
-test('each period figure shows the previous period and the change since', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        contacts: { total: 120, active: 110, unsubscribed: 10 },
-        current: {
-          ...period,
-          sending: { ...noSends, broadcast: 10, delivered: 9, bounced: 3, complained: 1 },
-          email: {
-            ...period.email,
-            sentCount: 10,
-            openedCount: openFigure(5),
-            openRate: openFigure(0.5),
-            clickRate: 0.2,
-          },
-          newContacts: 6,
-        },
-        previous: {
-          ...overview.previous,
-          sending: { ...noSends, broadcast: 5, delivered: 4, bounced: 2, complained: 2 },
-          email: {
-            ...period.email,
-            sentCount: 8,
-            openedCount: openFigure(2),
-            openRate: openFigure(0.25),
-            clickRate: 0.1,
-          },
-          newContacts: 4,
-        },
-      },
-    }),
-    handleSiteAnalyticsRevenue({ body: { ...revenue, firstOrderAt: null } }),
-  )
+// Emailed and texted: a row each, linked to its report, with the totals of the counts.
+const sentByEmailAndSMS: SiteAnalyticsOverview = {
+  ...overview,
+  contacts: { total: 120 },
+  current: { ...period, newContacts: 7 },
+  channels: [
+    row(
+      'email',
+      { sent: 100, tracked: 80, clicked: 20, clickRate: 0.25, unsubscribed: 3 },
+      { sent: 50, tracked: 40, clicked: 4, clickRate: 0.1, unsubscribed: 1 },
+    ),
+    row('sms', { sent: 30, tracked: 10, clicked: 1, clickRate: 0.1, unsubscribed: 1 }),
+  ],
+  totals: {
+    current: { sent: 130, tracked: 90, clicked: 21, unsubscribed: 4 },
+    previous: { sent: 50, tracked: 40, clicked: 4, unsubscribed: 1 },
+  },
+}
+
+test('the period shows a row per Channel and the totals of the counts with no rate', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  const previousFigures = screen.getByText(/^Previous 30 days/)
+  const email = screen.getByRole('row', { name: /^Email/ })
+  const sms = screen.getByRole('row', { name: /^SMS/ })
+  const totals = screen.getByRole('row', { name: /^Total/ })
+  await expect.element(email.getByText('100', { exact: true })).toBeInTheDocument()
+  await expect.element(email.getByText('25%', { exact: true })).toBeInTheDocument()
+  await expect.element(sms.getByText('30', { exact: true })).toBeInTheDocument()
+  await expect.element(sms.getByText('10%', { exact: true })).toBeInTheDocument()
+  await expect.element(totals.getByText('130', { exact: true })).toBeInTheDocument()
+  await expect.element(totals.getByText('21', { exact: true })).toBeInTheDocument()
+  // A rate is a figure of its own, "25%"; the changes under the counts are in parentheses.
+  await expect.element(totals.getByText(/^[\d.]+%$/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('row', { name: /^Telegram/ })).not.toBeInTheDocument()
+  await expect
+    .element(email.getByRole('link', { name: 'Email' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/email?range=30d')
+  await expect
+    .element(sms.getByRole('link', { name: 'SMS' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/sms?range=30d')
+  await expectAccessible()
+})
+
+test('a Channel with an Integration and nothing sent shows its row of zeros', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: { ...overview, channels: [row('telegram')] } }))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const telegram = screen.getByRole('row', { name: /^Telegram/ })
+  await expect.element(screen.getByText('Channels', { exact: true })).toBeInTheDocument()
+  await expect.element(telegram.getByText('0%', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Last 30 days')).toBeInTheDocument()
+})
+
+test('the overview shows no open rate, no delivery and no Sending domain rate', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
+  await expect.element(screen.getByText('Open rate')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Delivered')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Bounced')).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Complaint rate/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Deliverability' })).not.toBeInTheDocument()
+})
+
+test('each figure of a row shows the previous period and the change since', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const email = screen.getByRole('row', { name: /^Email/ })
+  const previousFigures = email.getByText(/^Previous 30 days/)
   await expect
     .poll(() =>
       previousFigures
@@ -566,71 +485,44 @@ test('each period figure shows the previous period and the change since', async 
     )
     .toEqual(
       [
-        'Previous 30 days: 5 (+100%)',
-        'Previous 30 days: 4 (+125%)',
-        'Previous 30 days: 2 (+50%)',
-        'Previous 30 days: 2 (-50%)',
-        'Previous 30 days: 4 (+50%)',
-        'Previous 30 days: 25% (+25 pp) Low confidence',
-        'Previous 30 days: 10% (+10 pp)',
-        'Previous 30 days: 2 (+150%) Low confidence',
+        'Previous 30 days: 50 (+100%)',
+        'Previous 30 days: 40 (+100%)',
+        'Previous 30 days: 4 (+400%)',
+        'Previous 30 days: 10% (+15 pp)',
+        'Previous 30 days: 1 (+200%)',
       ].toSorted(),
     )
   await expect
-    .element(
-      screen.getByText(/^Previous 30 days: 25%/).getByText('Low confidence', { exact: true }),
-    )
-    .toBeVisible()
-  await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
+    .element(screen.getByRole('row', { name: /^Total/ }).getByText('Previous 30 days: 50 (+160%)'))
+    .toBeInTheDocument()
 })
 
-test('a figure the previous period had nothing of shows no change', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        contacts: { total: 120, active: 110, unsubscribed: 10 },
-        current: {
-          ...period,
-          sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 10, openRate: openFigure(0.5) },
-        },
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('10', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 0%')).toBeInTheDocument()
-  await expect.element(screen.getByText(/Previous 30 days: .*\(/)).not.toBeInTheDocument()
-})
-
-// The rates count tracked messages only (ADR 0120); the untracked ones are named beside them.
-test('the audience says how many messages the rates leave out as untracked', async () => {
-  worker.use(
-    handleSiteAnalyticsOverview({
-      body: {
-        ...overview,
-        contacts: { total: 120, active: 110, unsubscribed: 10 },
-        current: {
-          ...period,
-          sending: { ...noSends, broadcast: 10 },
-          email: { ...period.email, sentCount: 7, untrackedCount: 3, openRate: openFigure(0.5) },
-        },
-      },
-    }),
-  )
+// A click rate is over the tracked messages: with none in the previous period, there is no rate
+// to compare with.
+test('a click rate the previous period tracked nothing for shows no change', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect
-    .element(
-      screen.getByText(
-        'The rates count tracked messages only. Untracked messages, beside them: 3.',
-      ),
-    )
+    .element(screen.getByRole('row', { name: /^SMS/ }).getByText('Previous 30 days: 0%'))
     .toBeInTheDocument()
+})
+
+test('the audience is the number of Contacts and the new ones of the period', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  await expect
+    .element(screen.getByRole('article', { name: 'Contacts' }).getByText('120'))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('article', { name: 'New contacts' }).getByText('7', { exact: true }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'Subscribed people' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/subscribed-people?range=30d')
 })
 
 test('revenue compares the total, the credited share and the orders with the previous period', async () => {
@@ -667,6 +559,51 @@ test('revenue shows the total, the credited share and the orders in the Reportin
     .toBeInTheDocument()
 })
 
+test('revenue shows the part credited through each Channel, with the previous period', async () => {
+  worker.use(
+    handleSiteAnalyticsRevenue({
+      body: withRevenue(
+        {
+          total: 123456,
+          credited: 40000,
+          orders: 17,
+          creditedOrders: 5,
+          creditedByChannel: [
+            { channel: 'email', credited: 25000, creditedOrders: 3 },
+            { channel: 'telegram', credited: 0, creditedOrders: 0 },
+            { channel: 'sms', credited: 15000, creditedOrders: 2 },
+          ],
+        },
+        {
+          total: 50000,
+          credited: 20000,
+          orders: 4,
+          creditedOrders: 1,
+          creditedByChannel: [
+            { channel: 'email', credited: 0, creditedOrders: 0 },
+            { channel: 'telegram', credited: 20000, creditedOrders: 1 },
+            { channel: 'sms', credited: 0, creditedOrders: 0 },
+          ],
+        },
+      ),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const email = screen.getByRole('article', { name: 'Credited through Email' })
+  const telegram = screen.getByRole('article', { name: 'Credited through Telegram' })
+  const sms = screen.getByRole('article', { name: 'Credited through SMS' })
+  await expect.element(email.getByText('$250.00')).toBeInTheDocument()
+  await expect.element(email.getByText('3 orders')).toBeInTheDocument()
+  await expect.element(email.getByText('Previous 30 days: $0.00')).toBeInTheDocument()
+  await expect.element(telegram.getByText('$0.00', { exact: true })).toBeInTheDocument()
+  await expect.element(telegram.getByText('Previous 30 days: $200.00 (-100%)')).toBeInTheDocument()
+  await expect.element(sms.getByText('$150.00')).toBeInTheDocument()
+  await expect.element(sms.getByText('2 orders')).toBeInTheDocument()
+  await expectAccessible()
+})
+
 test('the period of the URL is the one sent to the server', async () => {
   const ranges: (string | null)[] = []
   worker.use(
@@ -684,7 +621,7 @@ test('the period of the URL is the one sent to the server', async () => {
 test('picking a period puts it in the URL', async () => {
   worker.use(
     handleSiteAnalyticsOverview({
-      body: { ...overview, contacts: { total: 3, active: 3, unsubscribed: 0 } },
+      body: { ...overview, contacts: { total: 3 } },
     }),
   )
   const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
@@ -701,7 +638,7 @@ test('the default period is the absent param: opened bare, the URL stays bare, a
   const ranges: (string | null)[] = []
   worker.use(
     handleSiteAnalyticsOverview({
-      body: { ...overview, contacts: { total: 3, active: 3, unsubscribed: 0 } },
+      body: { ...overview, contacts: { total: 3 } },
     }),
     handleSiteAnalyticsRevenue(({ request }) => {
       ranges.push(new URL(request.url).searchParams.get('range'))

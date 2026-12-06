@@ -12,9 +12,14 @@ func AnalyticsClicksByLink(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/clicks-by-link").Link(workspaceId)
 }
 
-// AnalyticsDeliverability is the link of GET /site/workspaces/{workspaceId}/analytics/deliverability (SiteAnalytics_deliverability).
+// AnalyticsDeliverability is the link of GET /site/workspaces/{workspaceId}/analytics/email/deliverability (SiteAnalytics_deliverability).
 func AnalyticsDeliverability(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/deliverability").Link(workspaceId)
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/email/deliverability").Link(workspaceId)
+}
+
+// AnalyticsEmailReport is the link of GET /site/workspaces/{workspaceId}/analytics/email (SiteAnalytics_emailReport).
+func AnalyticsEmailReport(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/email").Link(workspaceId)
 }
 
 // AnalyticsEvents is the link of GET /site/workspaces/{workspaceId}/analytics/events (SiteAnalytics_events).
@@ -27,9 +32,9 @@ func AnalyticsNewPeople(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/new-people").Link(workspaceId)
 }
 
-// AnalyticsOpensByHour is the link of GET /site/workspaces/{workspaceId}/analytics/opens-by-hour (SiteAnalytics_opensByHour).
+// AnalyticsOpensByHour is the link of GET /site/workspaces/{workspaceId}/analytics/email/opens-by-hour (SiteAnalytics_opensByHour).
 func AnalyticsOpensByHour(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/opens-by-hour").Link(workspaceId)
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/email/opens-by-hour").Link(workspaceId)
 }
 
 // AnalyticsOverview is the link of GET /site/workspaces/{workspaceId}/analytics/overview (SiteAnalytics_overview).
@@ -47,9 +52,19 @@ func AnalyticsRevenue(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/revenue").Link(workspaceId)
 }
 
+// AnalyticsSmsReport is the link of GET /site/workspaces/{workspaceId}/analytics/sms (SiteAnalytics_smsReport).
+func AnalyticsSmsReport(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/sms").Link(workspaceId)
+}
+
 // AnalyticsSubscribedPeople is the link of GET /site/workspaces/{workspaceId}/analytics/subscribed-people (SiteAnalytics_subscribedPeople).
 func AnalyticsSubscribedPeople(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/subscribed-people").Link(workspaceId)
+}
+
+// AnalyticsTelegramReport is the link of GET /site/workspaces/{workspaceId}/analytics/telegram (SiteAnalytics_telegramReport).
+func AnalyticsTelegramReport(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/telegram").Link(workspaceId)
 }
 
 // AttentionGet is the link of GET /site/workspaces/{workspaceId}/attention (SiteAttention_get).
