@@ -7378,6 +7378,51 @@ export type SiteAnalyticsChannelCredit = {
 };
 
 /**
+ * What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never
+ * pooled with another Channel's.
+ */
+export type SiteAnalyticsChannelFigures = {
+  /**
+   * Messages of the Channel sent in the period, through every surface
+   */
+  sent: number;
+  /**
+   * Tracked Broadcast and Automation messages of the Channel sent in the period: its send cohort and the click rate's denominator
+   */
+  tracked: number;
+  /**
+   * Tracked messages sent in the period that were clicked
+   */
+  clicked: number;
+  /**
+   * Clicked ÷ tracked (0–1)
+   */
+  clickRate: number;
+  /**
+   * People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`)
+   */
+  unsubscribed: number;
+};
+
+/**
+ * One Report day of a Channel's row, zero-filled across the range
+ */
+export type SiteAnalyticsChannelPoint = {
+  /**
+   * The Report day, `YYYY-MM-DD` in the Workspace time zone
+   */
+  date: string;
+  /**
+   * Messages of the Channel sent that day, through every surface
+   */
+  sent: number;
+  /**
+   * Tracked messages of the Channel sent that day that were clicked
+   */
+  clicked: number;
+};
+
+/**
  * The Subscribed people of one Channel (ADR 0211)
  */
 export type SiteAnalyticsChannelSubscribers = {
@@ -7438,21 +7483,14 @@ export type SiteAnalyticsClicksByLink = {
 };
 
 /**
- * Current contact counts (point-in-time snapshot, not range-scoped)
+ * The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed
+ * is a Channel's: Subscribed people counts it per Channel.
  */
 export type SiteAnalyticsContacts = {
   /**
    * All contacts in the workspace
    */
   total: number;
-  /**
-   * Contacts with status = active
-   */
-  active: number;
-  /**
-   * Contacts with status = unsubscribed
-   */
-  unsubscribed: number;
 };
 
 /**
@@ -7488,53 +7526,6 @@ export type SiteAnalyticsDeliverabilityReport = {
    * The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up
    */
   mailboxProviders: Array<MailboxProviderFigures>;
-};
-
-/**
- * Email engagement for the tracked Broadcast and Automation messages sent in the selected range
- * (the send cohort; a Transactional message is not in it, and neither is a message sent untracked
- * or whose tracking was withdrawn since, ADR 0120), from delivery logs. Each message counts once,
- * not each person. Opens/clicks are the first human open/click stamped on the message and are
- * counted among that cohort, so the counts reconcile and the rates stay in [0,1]. The untracked
- * messages are counted beside it.
- */
-export type SiteAnalyticsEmail = {
-  /**
-   * Tracked messages sent within the range: the rates' denominator
-   */
-  sentCount: number;
-  /**
-   * Tracked messages sent in the range that were opened
-   */
-  openedCount: OpenCount;
-  /**
-   * Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate.
-   */
-  machineOpenedCount: OpenCount | null;
-  /**
-   * Event retention in whole days, 0 when Events are kept forever
-   */
-  eventsRetentionDays: number;
-  /**
-   * Tracked messages sent in the range that were clicked
-   */
-  clickedCount: number;
-  /**
-   * Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate.
-   */
-  untrackedCount: number;
-  /**
-   * Opened ÷ sent (0–1)
-   */
-  openRate: OpenRate;
-  /**
-   * Clicked ÷ sent (0–1)
-   */
-  clickRate: number;
-  /**
-   * Clicked ÷ opened (0–1)
-   */
-  clickToOpenRate: OpenRate;
 };
 
 /**
@@ -7736,8 +7727,9 @@ export type SiteAnalyticsOpensCell = {
 };
 
 /**
- * Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range
- * with those of the period just before it to compare with
+ * Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per
+ * Channel of the figures every Channel has, for the range and the period just before it, with
+ * their totals
  */
 export type SiteAnalyticsOverview = {
   contacts: SiteAnalyticsContacts;
@@ -7751,13 +7743,49 @@ export type SiteAnalyticsOverview = {
    */
   previous: SiteAnalyticsPeriod;
   /**
-   * Daily engagement series of the current period, oldest first, one point per day in the range
+   * A row per Channel the Workspace has a live Integration of or sent through in the range, in the order email, Telegram, SMS
    */
-  timeseries: Array<SiteAnalyticsPoint>;
+  channels: Array<SiteAnalyticsOverviewChannel>;
   /**
-   * The Sending domains' rates over the trailing 24 hours; the range does not change them
+   * The rows' counts summed
    */
-  deliverability: SiteAnalyticsDeliverability;
+  totals: SiteAnalyticsOverviewTotals;
+};
+
+/**
+ * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day
+ */
+export type SiteAnalyticsOverviewChannel = {
+  /**
+   * The Channel
+   */
+  channel: SiteAnalyticsChannel;
+  /**
+   * The range ending today
+   */
+  current: SiteAnalyticsChannelFigures;
+  /**
+   * As many Report days just before it
+   */
+  previous: SiteAnalyticsChannelFigures;
+  /**
+   * One point per Report day of the range, oldest first
+   */
+  timeseries: Array<SiteAnalyticsChannelPoint>;
+};
+
+/**
+ * The totals row of the overview: the rows' counts summed
+ */
+export type SiteAnalyticsOverviewTotals = {
+  /**
+   * The range ending today
+   */
+  current: SiteAnalyticsTotalFigures;
+  /**
+   * As many Report days just before it
+   */
+  previous: SiteAnalyticsTotalFigures;
 };
 
 /**
@@ -7771,7 +7799,7 @@ export const SiteAnalyticsOwnerKind = { BROADCAST: 'broadcast', AUTOMATION: 'aut
 export type SiteAnalyticsOwnerKind = typeof SiteAnalyticsOwnerKind[keyof typeof SiteAnalyticsOwnerKind];
 
 /**
- * The figures of one period of Report days
+ * The figures of one period of Report days that belong to no Channel
  */
 export type SiteAnalyticsPeriod = {
   /**
@@ -7782,39 +7810,10 @@ export type SiteAnalyticsPeriod = {
    * The period's last Report day, included
    */
   to: string;
-  sending: SiteAnalyticsSending;
-  email: SiteAnalyticsEmail;
   /**
    * Contacts created in the period
    */
   newContacts: number;
-};
-
-/**
- * One Report day of the cohort (ADR 0057), zero-filled across the range. Opened/clicked
- * count the tracked messages sent that day that were later opened/clicked.
- */
-export type SiteAnalyticsPoint = {
-  /**
-   * The Report day, `YYYY-MM-DD` in the Workspace time zone
-   */
-  date: string;
-  /**
-   * Tracked messages sent that day
-   */
-  sent: number;
-  /**
-   * Tracked messages sent that day that were opened
-   */
-  opened: OpenCount;
-  /**
-   * Tracked messages sent that day that were clicked
-   */
-  clicked: number;
-  /**
-   * Broadcast and Automation messages sent that day that are not tracked
-   */
-  untracked: number;
 };
 
 /**
@@ -7902,38 +7901,6 @@ export type SiteAnalyticsRevenuePeriod = {
    * code: they are listed with the Workspace's Events but counted in no sum
    */
   otherCurrencyOrders: Array<SiteOrdersInCurrency>;
-};
-
-/**
- * The messages sent in the range through every surface, read from the Outbound messages
- * themselves (ADR 0053): what went out and what the provider said became of it. A Workspace that
- * only runs Automations or Transactional sends has its sends here, not in `email`.
- */
-export type SiteAnalyticsSending = {
-  /**
-   * Messages of Broadcasts sent in the range
-   */
-  broadcast: number;
-  /**
-   * Messages of Automations sent in the range
-   */
-  automation: number;
-  /**
-   * Transactional messages sent in the range
-   */
-  transactional: number;
-  /**
-   * Of all the messages sent in the range, those the provider reported delivered
-   */
-  delivered: number;
-  /**
-   * Of all the messages sent in the range, those the provider reported bounced
-   */
-  bounced: number;
-  /**
-   * Of all the messages sent in the range, those a recipient marked as spam
-   */
-  complained: number;
 };
 
 /**
@@ -8149,6 +8116,28 @@ export type SiteAnalyticsTelegramReport = {
    * One point per Report day of the range, oldest first
    */
   timeseries: Array<SiteAnalyticsTelegramPoint>;
+};
+
+/**
+ * The counts of the rows summed for one period. There is no rate: a rate over several Channels moves with their mix, not with how the messages did.
+ */
+export type SiteAnalyticsTotalFigures = {
+  /**
+   * Messages sent in the period on the Channels that have a row
+   */
+  sent: number;
+  /**
+   * Tracked messages sent in the period on the Channels that have a row
+   */
+  tracked: number;
+  /**
+   * Tracked messages sent in the period that were clicked, on the Channels that have a row
+   */
+  clicked: number;
+  /**
+   * People who unsubscribed in the period from a Channel that has a row; one who left two Channels counts twice
+   */
+  unsubscribed: number;
 };
 
 /**

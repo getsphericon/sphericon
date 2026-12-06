@@ -51,18 +51,18 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	usagePixel := openPath(t, env, fixtures.OutboundMessageGlobexUsageID)
 	trackingGet(t, env, usagePixel)
 	hit(t, env, usagePixel, scannerUA, personAddr)
-	machineOpened := globexOverview(t, env).Current.Email.MachineOpenedCount.Value.Value
+	machineOpened := globexEmail(t, env).Current.MachineOpened.Value.Value
 	require.EqualValues(t, 1, machineOpened)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
 
-	email := globexOverview(t, env).Current.Email
-	assert.Equal(t, int32(1), email.SentCount, "the granted reader's message stays tracked")
-	assert.Equal(t, int32(1), email.UntrackedCount, "the usage message is withdrawn")
-	assert.Equal(t, int32(1), email.OpenedCount.Value, "the rates count the tracked message's open")
-	assert.Equal(t, siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}), email.MachineOpenedCount, "a withdrawn message leaves the machine count too")
+	email := globexEmail(t, env).Current
+	assert.Equal(t, int32(1), email.Cohort.Tracked, "the granted reader's message stays tracked")
+	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message is withdrawn")
+	assert.Equal(t, int32(1), email.Opened.Value, "the rates count the tracked message's open")
+	assert.Equal(t, siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}), email.MachineOpened, "a withdrawn message leaves the machine count too")
 	kept := globexOpensOf(t, env, fixtures.OutboundMessageGlobexUsageDestination)
 	keptFor := lo.Map(kept, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
 	assert.Equal(t, []string{fixtures.OutboundMessageGlobexUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")
@@ -77,9 +77,9 @@ func TestADefaultTurnedBackToTrackRestoresNothing(t *testing.T) {
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
 	withdraw(t, env)
 
-	email := globexOverview(t, env).Current.Email
-	assert.Zero(t, email.SentCount)
-	assert.Equal(t, int32(1), email.UntrackedCount, "the usage message stays withdrawn")
+	email := globexEmail(t, env).Current
+	assert.Zero(t, email.Cohort.Tracked)
+	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message stays withdrawn")
 }
 
 // A message sent after the default was turned back to track is tracked, even when the withdrawal of
@@ -94,9 +94,9 @@ func TestAMessageSentAfterTheDefaultTurnedBackToTrackIsTracked(t *testing.T) {
 
 	withdraw(t, env)
 
-	email := globexOverview(t, env).Current.Email
-	assert.Equal(t, int32(1), email.SentCount, "the reader's new message is tracked")
-	assert.Equal(t, int32(1), email.UntrackedCount, "the usage message, sent before the turn, is withdrawn")
+	email := globexEmail(t, env).Current
+	assert.Equal(t, int32(1), email.Cohort.Tracked, "the reader's new message is tracked")
+	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message, sent before the turn, is withdrawn")
 }
 
 // Turning the default to dont_track again withdraws nothing more than the first turn did.
@@ -106,16 +106,16 @@ func TestTurningTheDefaultToDontTrackAgainWithdrawsNothingMore(t *testing.T) {
 	sendToReader(t, env)
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
-	once := globexOverview(t, env).Current.Email
+	once := globexEmail(t, env).Current
 
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionTrack)
 	setGlobexDefault(t, env, siteapi.EngagementTrackingDecisionDontTrack)
 	withdraw(t, env)
-	twice := globexOverview(t, env).Current.Email
+	twice := globexEmail(t, env).Current
 
-	assert.Equal(t, int32(1), once.UntrackedCount)
-	assert.Equal(t, once.SentCount, twice.SentCount)
-	assert.Equal(t, once.UntrackedCount, twice.UntrackedCount)
+	assert.Equal(t, int32(1), once.Cohort.Untracked)
+	assert.Equal(t, once.Cohort.Tracked, twice.Cohort.Tracked)
+	assert.Equal(t, once.Cohort.Untracked, twice.Cohort.Untracked)
 }
 
 // An open that arrives after the default turned to dont_track, before its withdrawal reached the

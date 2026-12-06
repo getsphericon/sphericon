@@ -91,25 +91,25 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		{siteapi.SiteAnalyticsRange30d, 30},
 		{siteapi.SiteAnalyticsRange90d, 90},
 	} {
-		res, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{
+		res, err := jane.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{
 			WorkspaceId: fixtures.GlobexID, Range: siteapi.NewOptSiteAnalyticsRange(tc.r),
 		})
 		require.NoError(t, err)
-		ov := res
-		dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
+		report := res
+		dates := lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date })
 		assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), tc.days), dates, string(tc.r))
-		// Globex's one marketing message (a usage fixture, sent an hour ago) is in every cohort, unengaged.
-		assert.Equal(t, int32(1), ov.Current.Email.SentCount)
-		assert.Zero(t, ov.Current.Email.OpenedCount.Value)
-		assert.Zero(t, ov.Current.Email.OpenRate.Value)
-		assert.Zero(t, ov.Current.Email.ClickRate)
-		assert.Zero(t, ov.Current.Email.ClickToOpenRate.Value)
+		// Globex's one marketing email (a usage fixture, sent an hour ago) is in every cohort, unengaged.
+		assert.Equal(t, int32(1), report.Current.Cohort.Tracked)
+		assert.Zero(t, report.Current.Opened.Value)
+		assert.Zero(t, report.Current.OpenRate.Value)
+		assert.Zero(t, report.Current.Cohort.ClickRate)
+		assert.Zero(t, report.Current.ClickToOpenRate.Value)
 	}
 
 	// No range given defaults to 7 days.
-	def, err := jane.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GlobexID})
+	def, err := jane.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GlobexID})
 	require.NoError(t, err)
-	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
+	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), defaultDates)
 }
 

@@ -278,25 +278,6 @@ func BroadcastAudience(channel channels.Channel, integrationID int64) (predicate
 	return Audience(dest, Marketing(SourceBroadcasts)), nil
 }
 
-// GloballyOptedOut matches contacts whose destination is non-mailable on the given
-// channel regardless of source: suppressed, or unsubscribed from "everything".
-// Used for the "unsubscribed" analytics KPI — the derived, dashboard-level view of
-// "fully opted out", since there is no stored contact status (ADR 0001). A
-// per-source opt-out is deliberately not counted: that contact may still be
-// mailable from other sources.
-func GloballyOptedOut(channel channels.Channel) predicate.Contact {
-	return func(s *sql.Selector) {
-		r := contactRef(s)
-		var preds []*sql.Predicate
-		for _, l := range layers(r, channel, Marketing(SourceBroadcasts)) {
-			if l.reason == skipreason.Suppressed || l.reason == skipreason.UnsubscribedEverything {
-				preds = append(preds, l.blocks)
-			}
-		}
-		s.Where(sql.Or(preds...))
-	}
-}
-
 // UnconfirmedMailable matches the Contacts whose email address is mailable and holds no
 // Confirmation: the ones turning confirmed opt-in on grandfathers (ADR 0013). Mailable is what the
 // negative layers decide whatever the source, no Suppression and no opt-out of everything; a

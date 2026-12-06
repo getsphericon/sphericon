@@ -69,6 +69,37 @@ model SiteAnalyticsEmailReport {
   eventsRetentionDays: int32;
 }
 
+/** The Complaint and Bounce rates of one Sending domain over a window */
+model SiteSendingDomainRates {
+  /** Sending domain id */
+  sendingDomainId: EntityId;
+
+  /** The domain the rates are for */
+  domain: string;
+
+  /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
+   * is null while those deliveries are under the volume floor */
+  complaintRate: RateTriple;
+
+  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
+   * delivery; the rate is null when nothing was delivered */
+  complaintCoverage: RateTriple;
+
+  /** Hard bounces over sent */
+  bounceRate: RateTriple;
+}
+
+/** The Sending domains' deliverability over a window: one entry per domain that had sends or
+ * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
+ * sets no limit on them, and holds back only a Complaint rate under its volume floor. */
+model SiteAnalyticsDeliverability {
+  /** Length of the window, in hours */
+  windowHours: int32;
+
+  /** The domains with traffic in the window */
+  domains: SiteSendingDomainRates[];
+}
+
 /** The Deliverability report: the Sending domains' rates over the range, and beside them the email
  * messages sent in it split by Mailbox provider (ADR 0185) */
 model SiteAnalyticsDeliverabilityReport {
