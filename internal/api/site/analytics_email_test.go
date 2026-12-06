@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -134,4 +135,33 @@ func everyWeekHour() [][2]int32 {
 		}
 	}
 	return slots
+}
+
+// At 05:00 UTC on March 14, the current period started exactly six days ago
+// (March 8 midnight EST). A single nanosecond decides whether its count is complete.
+func TestTheEmailReportsMachineOpensUseEachPeriodsLocalMidnight(t *testing.T) {
+	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
+	zero := siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow})
+	unknown := siteapi.NilOpenCount{Null: true}
+	for _, tc := range []struct {
+		name              string
+		retention         time.Duration
+		days              int32
+		current, previous siteapi.NilOpenCount
+	}{
+		{"at cutoff", 6 * 24 * time.Hour, 6, zero, unknown},
+		{"past cutoff", 6*24*time.Hour - time.Nanosecond, 6, unknown, unknown},
+		{"one hour", time.Hour, 1, unknown, unknown},
+		{"forever", 0, 0, zero, zero},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = tc.retention }))
+			client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+			report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GothamID})
+			require.NoError(t, err)
+			assert.Equal(t, tc.days, report.EventsRetentionDays)
+			assert.Equal(t, tc.current, report.Current.MachineOpened)
+			assert.Equal(t, tc.previous, report.Previous.MachineOpened)
+		})
+	}
 }

@@ -325,7 +325,8 @@ func TestTheComplaintRateIsJudgedAgainstItsOwnFloor(t *testing.T) {
 }
 
 // The Staff console shows the Complaint rate and its share as /api and /site do: launch.acme.com's
-// last 24 hours (fixtures/events.yml) read the same on all three.
+// last 24 hours (fixtures/events.yml), its only traffic, read the same on all three, /site over
+// the email report's default week.
 func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) {
 	h := newHarness(t, testhelper.WithComplaintRateFloor(1))
 	c, _ := h.staffSession(t)
@@ -334,15 +335,15 @@ func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) 
 	api, err := h.env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead).SendingDomainRatesList(t.Context(),
 		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
-		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
+	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 
 	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)
 	apiLaunch, _ := lo.Find(api.Items, func(r externalapi.SendingDomainRatesResource) bool {
 		return r.Domain == fixtures.SendingDomainLaunchDomain
 	})
-	siteLaunch, _ := lo.Find(site.Deliverability.Domains, func(r siteapi.SiteSendingDomainRates) bool { return r.Domain == fixtures.SendingDomainLaunchDomain })
+	siteLaunch, _ := lo.Find(site.Domains, func(r siteapi.SiteSendingDomainRates) bool { return r.Domain == fixtures.SendingDomainLaunchDomain })
 
 	want := complaintFigures{Complaints: 1, Counted: 5, Rate: 0.2, Delivered: 6, Share: 5.0 / 6.0}
 	assert.Equal(t, want, complaintFigures{

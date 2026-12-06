@@ -15,19 +15,10 @@ import (
 
 // The rows are in fixtures/events.yml ("Sending-domain rates of the last 24 hours"): the Acme
 // domains launch, lost and old have no other traffic, so what the fixture gives them is all they
-// have.
+// have, in the report of any window.
 
 func ratesOf(domains []siteapi.SiteSendingDomainRates, domain string) (siteapi.SiteSendingDomainRates, bool) {
 	return lo.Find(domains, func(d siteapi.SiteSendingDomainRates) bool { return d.Domain == domain })
-}
-
-func overviewDeliverability(t *testing.T, env *testhelper.TestEnv) siteapi.SiteAnalyticsDeliverability {
-	t.Helper()
-	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsOverview(t.Context(),
-		siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
-	require.NoError(t, err)
-	ov := res
-	return ov.Deliverability
 }
 
 func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverabilityReport {
@@ -41,17 +32,17 @@ func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, r
 	return *report
 }
 
-// Without any license, the overview carries each domain's rates over the last 24 hours as the
-// triples they are made of: launch.acme.com has 1 complaint on the 5 counted of its 6 deliveries
-// (one came through a Preset that declares no complaint) and 2 hard bounces on 7 sent. The
-// Complaint rate's floor is lowered to one delivery here.
-func TestOverviewCarriesTheSendingDomainRatesOfTheLast24Hours(t *testing.T) {
+// Without any license, the report carries each domain's rates as the triples they are made of:
+// launch.acme.com, whose traffic is all of the last 24 hours, has 1 complaint on the 5 counted of
+// its 6 deliveries (one came through a Preset that declares no complaint) and 2 hard bounces on 7
+// sent. The Complaint rate's floor is lowered to one delivery here.
+func TestTheReportCarriesEachSendingDomainsRatesAsTheirTriples(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithComplaintRateFloor(1))
 
-	deliverability := overviewDeliverability(t, env)
+	deliverability := deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d)
 	rates, listed := ratesOf(deliverability.Domains, fixtures.SendingDomainLaunchDomain)
 
-	assert.EqualValues(t, 24, deliverability.WindowHours)
+	assert.EqualValues(t, 7*24, deliverability.WindowHours)
 	require.True(t, listed)
 	assert.EqualValues(t, 1, rates.ComplaintRate.Numerator)
 	assert.EqualValues(t, 5, rates.ComplaintRate.Denominator)
@@ -66,10 +57,10 @@ func TestOverviewCarriesTheSendingDomainRatesOfTheLast24Hours(t *testing.T) {
 
 // The Bounce rate has no display floor: one send and one hard bounce are a Bounce rate of 1.0, and
 // with nothing delivered the Complaint rate and its share are undefined, never 0.
-func TestOverviewShowsTheBounceRateWithoutAFloorAndNullWithoutADenominator(t *testing.T) {
+func TestTheReportShowsTheBounceRateWithoutAFloorAndNullWithoutADenominator(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rates, listed := ratesOf(overviewDeliverability(t, env).Domains, fixtures.SendingDomainLostDomain)
+	rates, listed := ratesOf(deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d).Domains, fixtures.SendingDomainLostDomain)
 
 	require.True(t, listed)
 	assert.EqualValues(t, 1, rates.BounceRate.Denominator)
@@ -79,18 +70,15 @@ func TestOverviewShowsTheBounceRateWithoutAFloorAndNullWithoutADenominator(t *te
 	assert.True(t, rates.ComplaintCoverage.Rate.Null)
 }
 
-// Mail sent 3 days ago is in the 7d report and not in the overview's 24-hour cut.
-func TestMailOfThreeDaysAgoIsInTheReportAndNotInTheOverview(t *testing.T) {
+// Mail sent 3 days ago is in the 7d report, sent being the Bounce rate's denominator.
+func TestMailOfThreeDaysAgoIsInTheWeeksReport(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	inOverview, _ := ratesOf(overviewDeliverability(t, env).Domains, fixtures.SendingDomainArchivedDomain)
 	report := deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d)
 	inReport, listed := ratesOf(report.Domains, fixtures.SendingDomainArchivedDomain)
 
-	assert.Zero(t, inOverview.BounceRate.Denominator, "the 4 sends of 3 days ago are outside the last 24 hours")
 	require.True(t, listed)
 	assert.EqualValues(t, 4, inReport.BounceRate.Denominator, "sent is the Bounce rate's denominator")
-	assert.EqualValues(t, 7*24, report.WindowHours)
 }
 
 // A domain with no traffic in the window is not listed; an archived one that got a complaint in it is.
@@ -108,19 +96,13 @@ func TestReportListsOnlyDomainsWithTrafficArchivedOnesIncluded(t *testing.T) {
 	assert.True(t, mail, "the fixture traffic of the last 7 days")
 }
 
-// Every member reads both the report and the overview's rates, as with the rest of analytics.
-func TestEveryRoleReadsTheDeliverabilityReportAndTheOverviewRates(t *testing.T) {
+// Every member reads the report, as with the rest of analytics.
+func TestEveryRoleReadsTheDeliverabilityReport(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
 		report := deliverabilityReport(t, env, email, siteapi.SiteAnalyticsRange7d)
-		assert.NotEmpty(t, report.Domains, email)
-
-		res, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(),
-			siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
-		require.NoError(t, err, email)
-		overview := res
-		_, listed := ratesOf(overview.Deliverability.Domains, fixtures.SendingDomainLaunchDomain)
+		_, listed := ratesOf(report.Domains, fixtures.SendingDomainLaunchDomain)
 		assert.True(t, listed, email)
 	}
 }

@@ -1,0 +1,318 @@
+package analyticsreport_test
+
+import (
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+)
+
+func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.Overview {
+	t.Helper()
+	m := newReport(env, func() time.Time { return now })
+	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), w)
+	require.NoError(t, err)
+	return ov
+}
+
+// overviewIn is the Workspace's overview over env on the clock the fixtures count from.
+func overviewIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
+	t.Helper()
+	return overviewAt(t, env, ws, w, env.FixturesNow())
+}
+
+// rowChannels is the Channel of each row of the overview, in order.
+func rowChannels(ov *analyticsreport.Overview) []channels.Channel {
+	return lo.Map(ov.Channels, func(r analyticsreport.OverviewChannel, _ int) channels.Channel { return r.Channel })
+}
+
+// rowOf is the overview's row of ch; the test fails when it has none.
+func rowOf(t *testing.T, ov *analyticsreport.Overview, ch channels.Channel) analyticsreport.OverviewChannel {
+	t.Helper()
+	row, found := lo.Find(ov.Channels, func(r analyticsreport.OverviewChannel) bool { return r.Channel == ch })
+	require.True(t, found, "no row of %s", ch)
+	return row
+}
+
+// rowsNow and rowsBefore are each row's figures of a period, by its Channel.
+func rowsNow(ov *analyticsreport.Overview) map[channels.Channel]analyticsreport.ChannelFigures {
+	return lo.SliceToMap(ov.Channels, func(r analyticsreport.OverviewChannel) (channels.Channel, analyticsreport.ChannelFigures) {
+		return r.Channel, r.Current
+	})
+}
+
+func rowsBefore(ov *analyticsreport.Overview) map[channels.Channel]analyticsreport.ChannelFigures {
+	return lo.SliceToMap(ov.Channels, func(r analyticsreport.OverviewChannel) (channels.Channel, analyticsreport.ChannelFigures) {
+		return r.Channel, r.Previous
+	})
+}
+
+// pointDates is the Date of each point of a series, in order.
+func pointDates(series []analyticsreport.ChannelPoint) []string {
+	return lo.Map(series, func(p analyticsreport.ChannelPoint, _ int) string { return p.Date })
+}
+
+// sentPerDay is a series' sent by Report day.
+func sentPerDay(series []analyticsreport.ChannelPoint) map[string]int {
+	days := map[string]int{}
+	for _, p := range series {
+		days[p.Date] = p.Sent
+	}
+	return days
+}
+
+// sentOnSomeDay is a series' points that sent anything, by Report day.
+func sentOnSomeDay(series []analyticsreport.ChannelPoint) map[string]analyticsreport.ChannelPoint {
+	return lo.SliceToMap(lo.Filter(series, func(p analyticsreport.ChannelPoint, _ int) bool { return p.Sent > 0 }),
+		func(p analyticsreport.ChannelPoint) (string, analyticsreport.ChannelPoint) { return p.Date, p })
+}
+
+// Fixtures (Emporium, outbound_messages.yml and events.yml), the last 7 days: seven emails (six
+// tracked Broadcast and Automation ones, one of them clicked, and a Transactional one), five
+// Telegram messages (three tracked, one clicked, one untracked and a Transactional one) and six
+// texts (four tracked, one clicked, one untracked and a Transactional one), and one person who left
+// each Channel. Each row counts its own Channel's alone: an SMS or Telegram click is in no email
+// figure, and no rate is pooled. Emporium has no Integration: a row is there because its Channel
+// sent.
+func TestEachChannelRowCountsOnlyItsChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewIn(t, env, fixtures.EmporiumID, analyticsreport.Window7Days)
+
+	order := rowChannels(ov)
+	current := rowsNow(ov)
+	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram, channels.SMS}, order)
+	assert.Equal(t, map[channels.Channel]analyticsreport.ChannelFigures{
+		channels.Email:    {Sent: 7, Tracked: 6, Clicked: 1, ClickRate: float32(1) / 6, Unsubscribed: 1},
+		channels.Telegram: {Sent: 5, Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3, Unsubscribed: 1},
+		channels.SMS:      {Sent: 6, Tracked: 4, Clicked: 1, ClickRate: 0.25, Unsubscribed: 1},
+	}, current)
+}
+
+// The period before Emporium's last 7 days has one tracked Telegram message and one tracked text,
+// neither clicked, a person who left the bot and one who sent STOP.
+func TestEachChannelRowHasThePeriodJustBeforeTheWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewIn(t, env, fixtures.EmporiumID, analyticsreport.Window7Days)
+
+	previous := rowsBefore(ov)
+	assert.Equal(t, map[channels.Channel]analyticsreport.ChannelFigures{
+		channels.Email:    {},
+		channels.Telegram: {Sent: 1, Tracked: 1, Unsubscribed: 1},
+		channels.SMS:      {Sent: 1, Tracked: 1, Unsubscribed: 1},
+	}, previous)
+}
+
+// The totals row sums the rows' counts, every message sent through every surface on every Channel
+// among them, and has no rate: a rate over the mix of Channels would move with the mix.
+func TestTheTotalsRowSumsTheCountsOfTheRows(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewIn(t, env, fixtures.EmporiumID, analyticsreport.Window7Days)
+
+	assert.Equal(t, analyticsreport.Totals{
+		Current:  analyticsreport.TotalFigures{Sent: 18, Tracked: 13, Clicked: 3, Unsubscribed: 3},
+		Previous: analyticsreport.TotalFigures{Sent: 2, Tracked: 2, Unsubscribed: 2},
+	}, ov.Totals)
+}
+
+// Globex has email and Telegram Integrations and no SMS one (integrations.yml), and in the last 7
+// days sent one email and nothing on Telegram or SMS: Telegram has a row of zeros, SMS none.
+func TestAChannelWithAnIntegrationAndNothingSentHasARowOfZeros(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window7Days)
+
+	order := rowChannels(ov)
+	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram}, order)
+	telegram := rowOf(t, ov, channels.Telegram)
+	assert.Equal(t, analyticsreport.ChannelFigures{}, telegram.Current)
+	assert.Equal(t, analyticsreport.ChannelFigures{}, telegram.Previous)
+	sent := sentOnSomeDay(telegram.Series)
+	dates := pointDates(telegram.Series)
+	assert.Empty(t, sent, "a zero point for every day")
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
+}
+
+// Fixtures (outbound_messages.yml): of Acme's emails, 11 Broadcast ones (2 clicked) and a
+// Transactional one went out three days ago. Each row has one point per Report day ending today, and each figure of its series sums
+// to the row's.
+func TestEachRowsSeriesIsOneZeroFilledPointPerDayEndingToday(t *testing.T) {
+	env := testhelper.Setup(t)
+	now := env.FixturesNow()
+
+	email := rowOf(t, overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window7Days, now), channels.Email)
+
+	dates := pointDates(email.Series)
+	assert.Equal(t, testhelper.TrailingDays(now.UTC(), 7), dates)
+	sent := lo.SumBy(email.Series, func(p analyticsreport.ChannelPoint) int { return p.Sent })
+	clicked := lo.SumBy(email.Series, func(p analyticsreport.ChannelPoint) int { return p.Clicked })
+	assert.Equal(t, email.Current.Sent, sent, "the series reconciles with the row")
+	assert.Equal(t, email.Current.Clicked, clicked, "the series reconciles with the row")
+	threeDaysAgo := email.Series[3]
+	assert.Equal(t, 12, threeDaysAgo.Sent)
+	assert.Equal(t, 2, threeDaysAgo.Clicked)
+	assert.Equal(t, analyticsreport.ChannelPoint{Date: email.Series[0].Date}, email.Series[0], "an empty day is all zeros")
+}
+
+func TestSeriesLengthFollowsTheWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	now := env.FixturesNow()
+
+	month := rowOf(t, overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window30Days, now), channels.Email)
+	quarter := rowOf(t, overviewAt(t, env, fixtures.AcmeID, analyticsreport.Window90Days, now), channels.Email)
+
+	monthDates := pointDates(month.Series)
+	quarterDates := pointDates(quarter.Series)
+	assert.Equal(t, testhelper.TrailingDays(now.UTC(), 30), monthDates)
+	assert.Equal(t, testhelper.TrailingDays(now.UTC(), 90), quarterDates)
+}
+
+// The snapshot of the Contacts is their number now, whatever they opted out of: Initech's Erin is
+// suppressed after a bounce, and Globex's Pat opted out of Broadcasts.
+func TestContactsAreTheirTotal(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	initech := overviewIn(t, env, fixtures.InitechID, analyticsreport.Window30Days)
+	globex := overviewIn(t, env, fixtures.GlobexID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Contacts{Total: 2}, initech.Contacts)
+	assert.Equal(t, analyticsreport.Contacts{Total: 2}, globex.Contacts)
+}
+
+// The snapshot counts the Automations, the active ones among them, and the runs still active or
+// completed: Duff has one active Automation of three, and Gotham's one Automation has a run in
+// every state, of which one is active and three completed.
+func TestAutomationsSnapshot(t *testing.T) {
+	env := testhelper.Setup(t)
+	duff := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+	gotham := overviewIn(t, env, fixtures.GothamID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Automations{Total: 3, Active: 1}, duff.Automations)
+	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0, RunsActive: 1, RunsCompleted: 3}, gotham.Automations,
+		"a run that reached its goal, exited or failed is not counted")
+}
+
+// An archived Automation is out of the counts, active or not: of Duff's three (automations.yml:
+// AutomationDuffDraft, AutomationDuffActive, AutomationDuffInactive), the active one and the
+// inactive one are archived, and only the draft is left.
+func TestArchivedAutomationsAreNotCounted(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	duff := env.DB.Scoped(fixtures.DuffID)
+	require.NoError(t, duff.Automation().Archive(ctx, fixtures.AutomationDuffActiveID, env.FixturesNow()))
+	require.NoError(t, duff.Automation().Archive(ctx, fixtures.AutomationDuffInactiveID, env.FixturesNow()))
+
+	after := overviewIn(t, env, fixtures.DuffID, analyticsreport.Window30Days)
+
+	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0}, after.Automations)
+}
+
+// Read on 14 March over 7 days, Gotham's current period is 8-14 March in New York and the previous
+// one 1-7 March. Send A and the manual sign-up at 23:59 EST on 7 March (8 March in UTC) fall in the
+// previous period; sends B (clicked), C and D and the five later sign-ups (one imported) in the
+// current one, and two people unsubscribed from email on 8 and 9 March (events.yml). Gotham has no
+// Integration and sent nothing else in the window: email is its one row.
+func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC))
+
+	assert.Equal(t, analyticsreport.Period{From: "2026-03-08", To: "2026-03-14", NewContacts: 5}, ov.Current)
+	assert.Equal(t, analyticsreport.Period{From: "2026-03-01", To: "2026-03-07", NewContacts: 1}, ov.Previous)
+	order := rowChannels(ov)
+	require.Equal(t, []channels.Channel{channels.Email}, order)
+	email := ov.Channels[0]
+	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 3, Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3, Unsubscribed: 2}, email.Current)
+	assert.Equal(t, analyticsreport.ChannelFigures{Sent: 1, Tracked: 1}, email.Previous)
+	dates := pointDates(email.Series)
+	want := reportDays(t, "2026-03-14", 7)
+	assert.Equal(t, want, dates, "the series is the current period's")
+}
+
+// Fixtures (Gotham, America/New_York): sends at 2026-03-08 04:59Z (23:59 EST on 7 March), 05:00Z
+// (midnight EST, clicked), 2026-03-09 03:59Z (23:59 EDT on 8 March) and 04:00Z (9 March); and at
+// 2026-11-01 03:59Z (23:59 EDT on 31 October), 04:00Z, 2026-11-02 04:59Z (23:59 EST on 1 November,
+// clicked) and 05:00Z (2 November).
+func TestTheSpringForwardDayIsOneTwentyThreeHourBucket(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)), channels.Email)
+
+	assert.Equal(t, map[string]int{
+		"2026-03-04": 0, "2026-03-05": 0, "2026-03-06": 0, "2026-03-07": 1,
+		"2026-03-08": 2, "2026-03-09": 1, "2026-03-10": 0,
+	}, sentPerDay(email.Series))
+	dates := pointDates(email.Series)
+	want := reportDays(t, "2026-03-10", 7)
+	assert.Equal(t, want, dates, "no day is skipped or doubled")
+	assert.Equal(t, 4, email.Current.Sent, "the row and the series agree on the window")
+}
+
+func TestTheFallBackDayIsOneTwentyFiveHourBucket(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 11, 3, 12, 0, 0, 0, time.UTC)), channels.Email)
+
+	assert.Equal(t, map[string]int{
+		"2026-10-28": 0, "2026-10-29": 0, "2026-10-30": 0, "2026-10-31": 1,
+		"2026-11-01": 2, "2026-11-02": 1, "2026-11-03": 0,
+	}, sentPerDay(email.Series))
+	dates := pointDates(email.Series)
+	want := reportDays(t, "2026-11-03", 7)
+	assert.Equal(t, want, dates, "no day is skipped or doubled")
+	assert.Equal(t, 1, email.Series[4].Clicked)
+}
+
+func TestAZoneChangeMovesTheSameSendsToOtherDays(t *testing.T) {
+	env := testhelper.Setup(t)
+	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
+	inNewYork := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now), channels.Email).Series)
+
+	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GothamID).SetTimezone("UTC").Exec(t.Context()))
+	inUTC := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now), channels.Email).Series)
+
+	assert.Equal(t, 1, inNewYork["2026-03-07"])
+	assert.Equal(t, 0, inUTC["2026-03-07"])
+	assert.Equal(t, 2, inUTC["2026-03-08"])
+	assert.Equal(t, 2, inUTC["2026-03-09"])
+}
+
+func TestTodayIsTheLocalDayNotTheUTCDay(t *testing.T) {
+	env := testhelper.Setup(t)
+	// 02:00 UTC on 9 March is still 8 March (22:00 EDT) in New York.
+	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 9, 2, 0, 0, 0, time.UTC)), channels.Email)
+
+	assert.Equal(t, "2026-03-08", email.Series[6].Date)
+	assert.Equal(t, 2, email.Series[6].Sent)
+}
+
+// Read on 16 April in New York, Gotham's Telegram messages went out at 23:30 EDT on 12 April and
+// half past midnight on 13 April, and its texts at 23:30 EDT on 14 April and half past midnight on
+// 15 April (outbound_messages.yml): each Channel's series is cut in the Workspace time zone.
+func TestEveryChannelsSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
+
+	order := rowChannels(ov)
+	telegram := sentOnSomeDay(rowOf(t, ov, channels.Telegram).Series)
+	sms := sentOnSomeDay(rowOf(t, ov, channels.SMS).Series)
+	assert.Equal(t, []channels.Channel{channels.Telegram, channels.SMS}, order)
+	assert.Equal(t, map[string]analyticsreport.ChannelPoint{
+		"2026-04-12": {Date: "2026-04-12", Sent: 1},
+		"2026-04-13": {Date: "2026-04-13", Sent: 1},
+	}, telegram)
+	assert.Equal(t, map[string]analyticsreport.ChannelPoint{
+		"2026-04-14": {Date: "2026-04-14", Sent: 1},
+		"2026-04-15": {Date: "2026-04-15", Sent: 1},
+	}, sms)
+}

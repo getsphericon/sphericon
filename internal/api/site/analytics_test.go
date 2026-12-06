@@ -1,7 +1,10 @@
 package site_test
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -9,7 +12,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -70,90 +72,87 @@ func TestSiteAnalyticsRequireOwnedWorkspace(t *testing.T) {
 }
 
 // The handler only maps the Analytics report use case's Overview (rules are tested in
-// internal/usecase/analyticsreport): the range param picks the window and the fields carry over.
+// internal/usecase/analyticsreport). Read on 16 April 2026 in New York, Gotham has no Integration
+// and sent two Telegram messages, at 23:30 EDT on 12 April and half past midnight on 13 April, and
+// two texts, at 23:30 EDT on 14 April and half past midnight on 15 April, one of them undelivered
+// (outbound_messages.yml): a row each, cut in the Workspace time zone, and none for email.
 func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	// The report runs on the instant the fixtures count from, so its days are known.
-	clock.Set(env.FixturesNow())
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	res, err := c.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{
-		WorkspaceId: fixtures.AcmeID,
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
-	require.NoError(t, err)
-	ov := res
-
-	dates := lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
-	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
-	confidences := lo.Uniq(lo.Map(ov.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) siteapi.FigureConfidence { return p.Opened.Confidence }))
-	assert.Equal(t, []siteapi.FigureConfidence{siteapi.FigureConfidenceLow}, confidences, "every Report day's opened count is an open figure")
-	// 11 Broadcast sends three days ago and 4 unengaged marketing messages of the last 30 hours.
-	assert.Equal(t, int32(15), ov.Current.Email.SentCount)
-	assert.Equal(t, int32(5), ov.Current.Email.OpenedCount.Value)
-	assert.Equal(t, int32(2), ov.Current.Email.ClickedCount)
-	assert.Positive(t, ov.Contacts.Total)
-	assert.Positive(t, ov.Automations.Total)
-
-	res, err = c.SiteAnalyticsOverview(ctx, siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
-	require.NoError(t, err)
-	defaultDates := lo.Map(res.Timeseries, func(p siteapi.SiteAnalyticsPoint, _ int) string { return p.Date })
-	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), defaultDates, "7d is the default window")
-}
-
-// Read on 14 March 2026 over 7 days, Gotham's periods are cut in New York: 8-14 March and 1-7
-// March. Its Broadcast send of 23:59 EST on 7 March, 8 March in UTC, is in the previous period; the
-// three sends after midnight are in the current one (outbound_messages.yml).
-func TestSiteAnalyticsOverviewHasThePeriodBeforeTheRangeInTheWorkspaceTimeZone(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }))
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC) }))
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
-	res, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{
+	ov, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{
 		WorkspaceId: fixtures.GothamID,
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
-	ov := res
 
-	assert.Equal(t, "2026-03-08", ov.Current.From)
-	assert.Equal(t, "2026-03-14", ov.Current.To)
-	assert.Equal(t, "2026-03-01", ov.Previous.From)
-	assert.Equal(t, "2026-03-07", ov.Previous.To)
-	assert.Equal(t, siteapi.SiteAnalyticsSending{Broadcast: 3}, ov.Current.Sending)
-	assert.Equal(t, siteapi.SiteAnalyticsSending{Broadcast: 1}, ov.Previous.Sending)
-	assert.Equal(t, int32(1), ov.Previous.Email.SentCount)
-	assert.Equal(t, ov.Current.From, ov.Timeseries[0].Date, "the series is the current period's")
+	assert.Equal(t, siteapi.SiteAnalyticsPeriod{From: "2026-04-10", To: "2026-04-16"}, ov.Current)
+	assert.Equal(t, siteapi.SiteAnalyticsPeriod{From: "2026-04-03", To: "2026-04-09"}, ov.Previous)
+	assert.Equal(t, siteapi.SiteAnalyticsAutomations{Total: 1, RunsActive: 1, RunsCompleted: 3}, ov.Automations)
+	figures := lo.Map(ov.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsOverviewChannel {
+		r.Timeseries = nil
+		return r
+	})
+	assert.Equal(t, []siteapi.SiteAnalyticsOverviewChannel{
+		{Channel: siteapi.SiteAnalyticsChannelTelegram, Current: siteapi.SiteAnalyticsChannelFigures{Sent: 2}},
+		{Channel: siteapi.SiteAnalyticsChannelSMS, Current: siteapi.SiteAnalyticsChannelFigures{Sent: 2}},
+	}, figures)
+	assert.Equal(t, siteapi.SiteAnalyticsOverviewTotals{Current: siteapi.SiteAnalyticsTotalFigures{Sent: 4}}, ov.Totals)
+	smsDays := sentDays(ov.Channels[1].Timeseries)
+	assert.Equal(t, map[string]int32{"2026-04-14": 1, "2026-04-15": 1}, smsDays)
+	dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.Date })
+	assert.Equal(t, testhelper.TrailingDays(time.Date(2026, 4, 16, 0, 0, 0, 0, time.UTC), 7), dates, "a point per Report day")
 }
 
-// At 05:00 UTC on March 14, the current period started exactly six days ago
-// (March 8 midnight EST). A single nanosecond decides whether its count is complete.
-func TestAnalyticsMachineOpensUseEachPeriodsLocalMidnight(t *testing.T) {
-	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
-	zero := siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow})
-	unknown := siteapi.NilOpenCount{Null: true}
-	for _, tc := range []struct {
-		name              string
-		retention         time.Duration
-		days              int32
-		current, previous siteapi.NilOpenCount
-	}{
-		{"at cutoff", 6 * 24 * time.Hour, 6, zero, unknown},
-		{"past cutoff", 6*24*time.Hour - time.Nanosecond, 6, unknown, unknown},
-		{"one hour", time.Hour, 1, unknown, unknown},
-		{"forever", 0, 0, zero, zero},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = tc.retention }))
-			client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
-			report, err := client.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.GothamID})
-			require.NoError(t, err)
-			assert.Equal(t, tc.days, report.Current.Email.EventsRetentionDays)
-			assert.Equal(t, tc.days, report.Previous.Email.EventsRetentionDays)
-			assert.Equal(t, tc.current, report.Current.Email.MachineOpenedCount)
-			assert.Equal(t, tc.previous, report.Previous.Email.MachineOpenedCount)
-		})
+// sentDays is a series' sent on each Report day that sent anything.
+func sentDays(series []siteapi.SiteAnalyticsChannelPoint) map[string]int32 {
+	days := map[string]int32{}
+	for _, p := range lo.Filter(series, func(p siteapi.SiteAnalyticsChannelPoint, _ int) bool { return p.Sent > 0 }) {
+		days[p.Date] = p.Sent
+	}
+	return days
+}
+
+// The overview carries what every Channel has and nothing of one Channel's (ADR 0211): no email
+// block with its opens, no Sending block with its deliveries and bounces, and no Sending domains'
+// rates, which are the email report's. The body is read as JSON, as a client gets it.
+func TestSiteAnalyticsOverviewAnswersNoEmailBlockAndNoDeliverability(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	path := fmt.Sprintf("/site/workspaces/%d/analytics/overview", fixtures.AcmeID)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+	req.AddCookie(testhelper.RequestCookie("JWT", token))
+
+	rec := env.Serve(req)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var body struct {
+		Current map[string]json.RawMessage `json:"current"`
+	}
+	var fields map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &fields))
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	keys := lo.Keys(fields)
+	periodKeys := lo.Keys(body.Current)
+	assert.ElementsMatch(t, []string{"contacts", "automations", "current", "previous", "channels", "totals"}, keys)
+	assert.ElementsMatch(t, []string{"from", "to", "newContacts"}, periodKeys)
+}
+
+// Every Member reads the overview, and a request that names no window reads the last 7 days.
+// Acme has a live Integration of every Channel (integrations.yml), so each has a row.
+func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow())
+	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
+		ov, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceId: fixtures.AcmeID})
+		require.NoError(t, err, email)
+		rows := lo.Map(ov.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsChannel { return r.Channel })
+		dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.Date })
+		assert.Equal(t, []siteapi.SiteAnalyticsChannel{
+			siteapi.SiteAnalyticsChannelEmail, siteapi.SiteAnalyticsChannelTelegram, siteapi.SiteAnalyticsChannelSMS,
+		}, rows, email)
+		assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates, email)
 	}
 }
 

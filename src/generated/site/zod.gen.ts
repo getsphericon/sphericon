@@ -2465,6 +2465,27 @@ export const zSiteAnalyticsChannelCredit = z.object({
 });
 
 /**
+ * What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never
+ * pooled with another Channel's.
+ */
+export const zSiteAnalyticsChannelFigures = z.object({
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  tracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clickRate: z.number(),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * One Report day of a Channel's row, zero-filled across the range
+ */
+export const zSiteAnalyticsChannelPoint = z.object({
+  date: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
  * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
  * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
@@ -2477,32 +2498,11 @@ export const zSiteAnalyticsClickCohort = z.object({
 });
 
 /**
- * Current contact counts (point-in-time snapshot, not range-scoped)
+ * The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed
+ * is a Channel's: Subscribed people counts it per Channel.
  */
 export const zSiteAnalyticsContacts = z.object({
-  total: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  active: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
- * Email engagement for the tracked Broadcast and Automation messages sent in the selected range
- * (the send cohort; a Transactional message is not in it, and neither is a message sent untracked
- * or whose tracking was withdrawn since, ADR 0120), from delivery logs. Each message counts once,
- * not each person. Opens/clicks are the first human open/click stamped on the message and are
- * counted among that cohort, so the counts reconcile and the rates stay in [0,1]. The untracked
- * messages are counted beside it.
- */
-export const zSiteAnalyticsEmail = z.object({
-  sentCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  openedCount: zOpenCount,
-  machineOpenedCount: zOpenCount.nullable(),
-  eventsRetentionDays: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  clickedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  untrackedCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  openRate: zOpenRate,
-  clickRate: z.number(),
-  clickToOpenRate: zOpenRate
+  total: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -2530,6 +2530,16 @@ export const zSiteAnalyticsOpensCell = z.object({
 export const zSiteAnalyticsOpensByHour = z.object({
   cells: z.array(zSiteAnalyticsOpensCell),
   opens: zOpenCount
+});
+
+/**
+ * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day
+ */
+export const zSiteAnalyticsOverviewChannel = z.object({
+  channel: zSiteAnalyticsChannel,
+  current: zSiteAnalyticsChannelFigures,
+  previous: zSiteAnalyticsChannelFigures,
+  timeseries: z.array(zSiteAnalyticsChannelPoint)
 });
 
 /**
@@ -2565,15 +2575,12 @@ export const zSiteAnalyticsClicksByLink = z.object({
 });
 
 /**
- * One Report day of the cohort (ADR 0057), zero-filled across the range. Opened/clicked
- * count the tracked messages sent that day that were later opened/clicked.
+ * The figures of one period of Report days that belong to no Channel
  */
-export const zSiteAnalyticsPoint = z.object({
-  date: z.string(),
-  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  opened: zOpenCount,
-  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  untracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+export const zSiteAnalyticsPeriod = z.object({
+  from: z.string(),
+  to: z.string(),
+  newContacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
 /**
@@ -2584,31 +2591,6 @@ export const zSiteAnalyticsRange = z.enum([
   '30d',
   '90d'
 ]);
-
-/**
- * The messages sent in the range through every surface, read from the Outbound messages
- * themselves (ADR 0053): what went out and what the provider said became of it. A Workspace that
- * only runs Automations or Transactional sends has its sends here, not in `email`.
- */
-export const zSiteAnalyticsSending = z.object({
-  broadcast: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  automation: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  transactional: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  delivered: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
-  complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
-
-/**
- * The figures of one period of Report days
- */
-export const zSiteAnalyticsPeriod = z.object({
-  from: z.string(),
-  to: z.string(),
-  sending: zSiteAnalyticsSending,
-  email: zSiteAnalyticsEmail,
-  newContacts: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
-});
 
 /**
  * One Report day of the texts sent on it, zero-filled across the range
@@ -2716,6 +2698,38 @@ export const zSiteAnalyticsTelegramReport = z.object({
   current: zSiteAnalyticsTelegramPeriod,
   previous: zSiteAnalyticsTelegramPeriod,
   timeseries: z.array(zSiteAnalyticsTelegramPoint)
+});
+
+/**
+ * The counts of the rows summed for one period. There is no rate: a rate over several Channels moves with their mix, not with how the messages did.
+ */
+export const zSiteAnalyticsTotalFigures = z.object({
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  tracked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The totals row of the overview: the rows' counts summed
+ */
+export const zSiteAnalyticsOverviewTotals = z.object({
+  current: zSiteAnalyticsTotalFigures,
+  previous: zSiteAnalyticsTotalFigures
+});
+
+/**
+ * Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per
+ * Channel of the figures every Channel has, for the range and the period just before it, with
+ * their totals
+ */
+export const zSiteAnalyticsOverview = z.object({
+  contacts: zSiteAnalyticsContacts,
+  automations: zSiteAnalyticsAutomations,
+  current: zSiteAnalyticsPeriod,
+  previous: zSiteAnalyticsPeriod,
+  channels: z.array(zSiteAnalyticsOverviewChannel),
+  totals: zSiteAnalyticsOverviewTotals
 });
 
 /**
@@ -3760,19 +3774,6 @@ export const zSiteAnalyticsDeliverabilityReport = z.object({
   windowHours: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   domains: z.array(zSiteSendingDomainRates),
   mailboxProviders: z.array(zMailboxProviderFigures)
-});
-
-/**
- * Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range
- * with those of the period just before it to compare with
- */
-export const zSiteAnalyticsOverview = z.object({
-  contacts: zSiteAnalyticsContacts,
-  automations: zSiteAnalyticsAutomations,
-  current: zSiteAnalyticsPeriod,
-  previous: zSiteAnalyticsPeriod,
-  timeseries: z.array(zSiteAnalyticsPoint),
-  deliverability: zSiteAnalyticsDeliverability
 });
 
 /**

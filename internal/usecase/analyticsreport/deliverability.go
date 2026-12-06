@@ -10,10 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 )
 
-// OverviewDeliverabilityWindow is the trailing window of the overview's deliverability: it does
-// not follow the overview's range.
-const OverviewDeliverabilityWindow = 24 * time.Hour
-
 // DomainRates are the Complaint and Bounce rates of one Sending domain, as the (numerator,
 // denominator, rate) triples of ADR 0011: Complaint is complaints over deliveries, both to the
 // Mailbox providers that report complaints (ADR 0185), with ComplaintCoverage the share of the
@@ -31,9 +27,9 @@ type Deliverability struct {
 	Domains []DomainRates
 }
 
-// DeliverabilityReport is the Deliverability report: the Sending domains' rates, and the email
-// messages sent in the window split by the Mailbox provider of their recipient domain (ADR 0185),
-// which the overview does not show.
+// DeliverabilityReport is the Deliverability report, a page of the email report: the Sending
+// domains' rates, and the email messages sent in the window split by the Mailbox provider of their
+// recipient domain (ADR 0185).
 type DeliverabilityReport struct {
 	Deliverability
 
@@ -61,16 +57,6 @@ func (m *UseCase) Deliverability(ctx context.Context, s *ent.Scoped, w Window) (
 		return nil, err
 	}
 	return &DeliverabilityReport{Deliverability: *domains, MailboxProviders: providers}, nil
-}
-
-// overviewDeliverability is the overview's cut: the trailing 24 hours ending now.
-func (m *UseCase) overviewDeliverability(ctx context.Context, s *ent.Scoped) (Deliverability, error) {
-	now := m.now()
-	d, err := m.deliverability(ctx, s, reputation.Window{Since: now.Add(-OverviewDeliverabilityWindow), Until: now}, OverviewDeliverabilityWindow)
-	if err != nil {
-		return Deliverability{}, err
-	}
-	return *d, nil
 }
 
 func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, w reputation.Window, length time.Duration) (*Deliverability, error) {

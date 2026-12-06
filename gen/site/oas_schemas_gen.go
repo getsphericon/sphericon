@@ -35709,6 +35709,114 @@ func (s *SiteAnalyticsChannelCredit) SetCreditedOrders(val int32) {
 	s.CreditedOrders = val
 }
 
+// What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never pooled
+// with another Channel's.
+// Ref: #/components/schemas/SiteAnalyticsChannelFigures
+type SiteAnalyticsChannelFigures struct {
+	// Messages of the Channel sent in the period, through every surface.
+	Sent int32 `json:"sent"`
+	// Tracked Broadcast and Automation messages of the Channel sent in the period: its send cohort and the
+	// click rate's denominator.
+	Tracked int32 `json:"tracked"`
+	// Tracked messages sent in the period that were clicked.
+	Clicked int32 `json:"clicked"`
+	// Clicked ÷ tracked (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`).
+	Unsubscribed int32 `json:"unsubscribed"`
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsChannelFigures) GetSent() int32 {
+	return s.Sent
+}
+
+// GetTracked returns the value of Tracked.
+func (s *SiteAnalyticsChannelFigures) GetTracked() int32 {
+	return s.Tracked
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsChannelFigures) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *SiteAnalyticsChannelFigures) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *SiteAnalyticsChannelFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsChannelFigures) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetTracked sets the value of Tracked.
+func (s *SiteAnalyticsChannelFigures) SetTracked(val int32) {
+	s.Tracked = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsChannelFigures) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *SiteAnalyticsChannelFigures) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *SiteAnalyticsChannelFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// One Report day of a Channel's row, zero-filled across the range.
+// Ref: #/components/schemas/SiteAnalyticsChannelPoint
+type SiteAnalyticsChannelPoint struct {
+	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
+	Date string `json:"date"`
+	// Messages of the Channel sent that day, through every surface.
+	Sent int32 `json:"sent"`
+	// Tracked messages of the Channel sent that day that were clicked.
+	Clicked int32 `json:"clicked"`
+}
+
+// GetDate returns the value of Date.
+func (s *SiteAnalyticsChannelPoint) GetDate() string {
+	return s.Date
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsChannelPoint) GetSent() int32 {
+	return s.Sent
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsChannelPoint) GetClicked() int32 {
+	return s.Clicked
+}
+
+// SetDate sets the value of Date.
+func (s *SiteAnalyticsChannelPoint) SetDate(val string) {
+	s.Date = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsChannelPoint) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsChannelPoint) SetClicked(val int32) {
+	s.Clicked = val
+}
+
 // The Subscribed people of one Channel (ADR 0211).
 // Ref: #/components/schemas/SiteAnalyticsChannelSubscribers
 type SiteAnalyticsChannelSubscribers struct {
@@ -35838,15 +35946,12 @@ func (s *SiteAnalyticsClicksByLink) SetEventsRetentionDays(val int32) {
 	s.EventsRetentionDays = val
 }
 
-// Current contact counts (point-in-time snapshot, not range-scoped).
+// The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed is a
+// Channel's: Subscribed people counts it per Channel.
 // Ref: #/components/schemas/SiteAnalyticsContacts
 type SiteAnalyticsContacts struct {
 	// All contacts in the workspace.
 	Total int32 `json:"total"`
-	// Contacts with status = active.
-	Active int32 `json:"active"`
-	// Contacts with status = unsubscribed.
-	Unsubscribed int32 `json:"unsubscribed"`
 }
 
 // GetTotal returns the value of Total.
@@ -35854,60 +35959,9 @@ func (s *SiteAnalyticsContacts) GetTotal() int32 {
 	return s.Total
 }
 
-// GetActive returns the value of Active.
-func (s *SiteAnalyticsContacts) GetActive() int32 {
-	return s.Active
-}
-
-// GetUnsubscribed returns the value of Unsubscribed.
-func (s *SiteAnalyticsContacts) GetUnsubscribed() int32 {
-	return s.Unsubscribed
-}
-
 // SetTotal sets the value of Total.
 func (s *SiteAnalyticsContacts) SetTotal(val int32) {
 	s.Total = val
-}
-
-// SetActive sets the value of Active.
-func (s *SiteAnalyticsContacts) SetActive(val int32) {
-	s.Active = val
-}
-
-// SetUnsubscribed sets the value of Unsubscribed.
-func (s *SiteAnalyticsContacts) SetUnsubscribed(val int32) {
-	s.Unsubscribed = val
-}
-
-// The Sending domains' deliverability over a window: one entry per domain that had sends or deliveries
-// in it, archived ones included (ADR 0049), oldest first. Numbers only: the core sets no limit on
-// them, and holds back only a Complaint rate under its volume floor.
-// Ref: #/components/schemas/SiteAnalyticsDeliverability
-type SiteAnalyticsDeliverability struct {
-	// Length of the window, in hours.
-	WindowHours int32 `json:"windowHours"`
-	// The domains with traffic in the window.
-	Domains []SiteSendingDomainRates `json:"domains"`
-}
-
-// GetWindowHours returns the value of WindowHours.
-func (s *SiteAnalyticsDeliverability) GetWindowHours() int32 {
-	return s.WindowHours
-}
-
-// GetDomains returns the value of Domains.
-func (s *SiteAnalyticsDeliverability) GetDomains() []SiteSendingDomainRates {
-	return s.Domains
-}
-
-// SetWindowHours sets the value of WindowHours.
-func (s *SiteAnalyticsDeliverability) SetWindowHours(val int32) {
-	s.WindowHours = val
-}
-
-// SetDomains sets the value of Domains.
-func (s *SiteAnalyticsDeliverability) SetDomains(val []SiteSendingDomainRates) {
-	s.Domains = val
 }
 
 // The Deliverability report: the Sending domains' rates over the range, and beside them the email
@@ -35952,126 +36006,6 @@ func (s *SiteAnalyticsDeliverabilityReport) SetDomains(val []SiteSendingDomainRa
 // SetMailboxProviders sets the value of MailboxProviders.
 func (s *SiteAnalyticsDeliverabilityReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
-}
-
-// Email engagement for the tracked Broadcast and Automation messages sent in the selected range (the
-// send cohort; a Transactional message is not in it, and neither is a message sent untracked or whose
-// tracking was withdrawn since, ADR 0120), from delivery logs. Each message counts once, not each
-// person. Opens/clicks are the first human open/click stamped on the message and are counted among
-// that cohort, so the counts reconcile and the rates stay in [0,1]. The untracked messages are counted
-// beside it.
-// Ref: #/components/schemas/SiteAnalyticsEmail
-type SiteAnalyticsEmail struct {
-	// Tracked messages sent within the range: the rates' denominator.
-	SentCount int32 `json:"sentCount"`
-	// Tracked messages sent in the range that were opened.
-	OpenedCount OpenCount `json:"openedCount"`
-	// Tracked messages sent in the range with a machine open, or null when the first Report day predates
-	// Event retention. Machine opens enter no rate.
-	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
-	// Event retention in whole days, 0 when Events are kept forever.
-	EventsRetentionDays int32 `json:"eventsRetentionDays"`
-	// Tracked messages sent in the range that were clicked.
-	ClickedCount int32 `json:"clickedCount"`
-	// Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose
-	// tracking was withdrawn since. They are in no rate.
-	UntrackedCount int32 `json:"untrackedCount"`
-	// Opened ÷ sent (0–1).
-	OpenRate OpenRate `json:"openRate"`
-	// Clicked ÷ sent (0–1).
-	ClickRate float32 `json:"clickRate"`
-	// Clicked ÷ opened (0–1).
-	ClickToOpenRate OpenRate `json:"clickToOpenRate"`
-}
-
-// GetSentCount returns the value of SentCount.
-func (s *SiteAnalyticsEmail) GetSentCount() int32 {
-	return s.SentCount
-}
-
-// GetOpenedCount returns the value of OpenedCount.
-func (s *SiteAnalyticsEmail) GetOpenedCount() OpenCount {
-	return s.OpenedCount
-}
-
-// GetMachineOpenedCount returns the value of MachineOpenedCount.
-func (s *SiteAnalyticsEmail) GetMachineOpenedCount() NilOpenCount {
-	return s.MachineOpenedCount
-}
-
-// GetEventsRetentionDays returns the value of EventsRetentionDays.
-func (s *SiteAnalyticsEmail) GetEventsRetentionDays() int32 {
-	return s.EventsRetentionDays
-}
-
-// GetClickedCount returns the value of ClickedCount.
-func (s *SiteAnalyticsEmail) GetClickedCount() int32 {
-	return s.ClickedCount
-}
-
-// GetUntrackedCount returns the value of UntrackedCount.
-func (s *SiteAnalyticsEmail) GetUntrackedCount() int32 {
-	return s.UntrackedCount
-}
-
-// GetOpenRate returns the value of OpenRate.
-func (s *SiteAnalyticsEmail) GetOpenRate() OpenRate {
-	return s.OpenRate
-}
-
-// GetClickRate returns the value of ClickRate.
-func (s *SiteAnalyticsEmail) GetClickRate() float32 {
-	return s.ClickRate
-}
-
-// GetClickToOpenRate returns the value of ClickToOpenRate.
-func (s *SiteAnalyticsEmail) GetClickToOpenRate() OpenRate {
-	return s.ClickToOpenRate
-}
-
-// SetSentCount sets the value of SentCount.
-func (s *SiteAnalyticsEmail) SetSentCount(val int32) {
-	s.SentCount = val
-}
-
-// SetOpenedCount sets the value of OpenedCount.
-func (s *SiteAnalyticsEmail) SetOpenedCount(val OpenCount) {
-	s.OpenedCount = val
-}
-
-// SetMachineOpenedCount sets the value of MachineOpenedCount.
-func (s *SiteAnalyticsEmail) SetMachineOpenedCount(val NilOpenCount) {
-	s.MachineOpenedCount = val
-}
-
-// SetEventsRetentionDays sets the value of EventsRetentionDays.
-func (s *SiteAnalyticsEmail) SetEventsRetentionDays(val int32) {
-	s.EventsRetentionDays = val
-}
-
-// SetClickedCount sets the value of ClickedCount.
-func (s *SiteAnalyticsEmail) SetClickedCount(val int32) {
-	s.ClickedCount = val
-}
-
-// SetUntrackedCount sets the value of UntrackedCount.
-func (s *SiteAnalyticsEmail) SetUntrackedCount(val int32) {
-	s.UntrackedCount = val
-}
-
-// SetOpenRate sets the value of OpenRate.
-func (s *SiteAnalyticsEmail) SetOpenRate(val OpenRate) {
-	s.OpenRate = val
-}
-
-// SetClickRate sets the value of ClickRate.
-func (s *SiteAnalyticsEmail) SetClickRate(val float32) {
-	s.ClickRate = val
-}
-
-// SetClickToOpenRate sets the value of ClickToOpenRate.
-func (s *SiteAnalyticsEmail) SetClickToOpenRate(val OpenRate) {
-	s.ClickToOpenRate = val
 }
 
 // The emails sent in one period of Report days. A confirmation email is no surface of the Workspace's
@@ -36555,8 +36489,8 @@ func (s *SiteAnalyticsOpensCell) SetOpens(val OpenCount) {
 	s.Opens = val
 }
 
-// Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range
-// with those of the period just before it to compare with.
+// Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per Channel
+// of the figures every Channel has, for the range and the period just before it, with their totals.
 // Ref: #/components/schemas/SiteAnalyticsOverview
 type SiteAnalyticsOverview struct {
 	Contacts    SiteAnalyticsContacts    `json:"contacts"`
@@ -36565,10 +36499,11 @@ type SiteAnalyticsOverview struct {
 	Current SiteAnalyticsPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsPeriod `json:"previous"`
-	// Daily engagement series of the current period, oldest first, one point per day in the range.
-	Timeseries []SiteAnalyticsPoint `json:"timeseries"`
-	// The Sending domains' rates over the trailing 24 hours; the range does not change them.
-	Deliverability SiteAnalyticsDeliverability `json:"deliverability"`
+	// A row per Channel the Workspace has a live Integration of or sent through in the range, in the order
+	// email, Telegram, SMS.
+	Channels []SiteAnalyticsOverviewChannel `json:"channels"`
+	// The rows' counts summed.
+	Totals SiteAnalyticsOverviewTotals `json:"totals"`
 }
 
 // GetContacts returns the value of Contacts.
@@ -36591,14 +36526,14 @@ func (s *SiteAnalyticsOverview) GetPrevious() SiteAnalyticsPeriod {
 	return s.Previous
 }
 
-// GetTimeseries returns the value of Timeseries.
-func (s *SiteAnalyticsOverview) GetTimeseries() []SiteAnalyticsPoint {
-	return s.Timeseries
+// GetChannels returns the value of Channels.
+func (s *SiteAnalyticsOverview) GetChannels() []SiteAnalyticsOverviewChannel {
+	return s.Channels
 }
 
-// GetDeliverability returns the value of Deliverability.
-func (s *SiteAnalyticsOverview) GetDeliverability() SiteAnalyticsDeliverability {
-	return s.Deliverability
+// GetTotals returns the value of Totals.
+func (s *SiteAnalyticsOverview) GetTotals() SiteAnalyticsOverviewTotals {
+	return s.Totals
 }
 
 // SetContacts sets the value of Contacts.
@@ -36621,14 +36556,97 @@ func (s *SiteAnalyticsOverview) SetPrevious(val SiteAnalyticsPeriod) {
 	s.Previous = val
 }
 
+// SetChannels sets the value of Channels.
+func (s *SiteAnalyticsOverview) SetChannels(val []SiteAnalyticsOverviewChannel) {
+	s.Channels = val
+}
+
+// SetTotals sets the value of Totals.
+func (s *SiteAnalyticsOverview) SetTotals(val SiteAnalyticsOverviewTotals) {
+	s.Totals = val
+}
+
+// One Channel's row of the overview: its figures of the range and of the period just before it, and
+// the range by Report day.
+// Ref: #/components/schemas/SiteAnalyticsOverviewChannel
+type SiteAnalyticsOverviewChannel struct {
+	// The Channel.
+	Channel SiteAnalyticsChannel `json:"channel"`
+	// The range ending today.
+	Current SiteAnalyticsChannelFigures `json:"current"`
+	// As many Report days just before it.
+	Previous SiteAnalyticsChannelFigures `json:"previous"`
+	// One point per Report day of the range, oldest first.
+	Timeseries []SiteAnalyticsChannelPoint `json:"timeseries"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteAnalyticsOverviewChannel) GetChannel() SiteAnalyticsChannel {
+	return s.Channel
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsOverviewChannel) GetCurrent() SiteAnalyticsChannelFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SiteAnalyticsOverviewChannel) GetPrevious() SiteAnalyticsChannelFigures {
+	return s.Previous
+}
+
+// GetTimeseries returns the value of Timeseries.
+func (s *SiteAnalyticsOverviewChannel) GetTimeseries() []SiteAnalyticsChannelPoint {
+	return s.Timeseries
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteAnalyticsOverviewChannel) SetChannel(val SiteAnalyticsChannel) {
+	s.Channel = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsOverviewChannel) SetCurrent(val SiteAnalyticsChannelFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SiteAnalyticsOverviewChannel) SetPrevious(val SiteAnalyticsChannelFigures) {
+	s.Previous = val
+}
+
 // SetTimeseries sets the value of Timeseries.
-func (s *SiteAnalyticsOverview) SetTimeseries(val []SiteAnalyticsPoint) {
+func (s *SiteAnalyticsOverviewChannel) SetTimeseries(val []SiteAnalyticsChannelPoint) {
 	s.Timeseries = val
 }
 
-// SetDeliverability sets the value of Deliverability.
-func (s *SiteAnalyticsOverview) SetDeliverability(val SiteAnalyticsDeliverability) {
-	s.Deliverability = val
+// The totals row of the overview: the rows' counts summed.
+// Ref: #/components/schemas/SiteAnalyticsOverviewTotals
+type SiteAnalyticsOverviewTotals struct {
+	// The range ending today.
+	Current SiteAnalyticsTotalFigures `json:"current"`
+	// As many Report days just before it.
+	Previous SiteAnalyticsTotalFigures `json:"previous"`
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsOverviewTotals) GetCurrent() SiteAnalyticsTotalFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SiteAnalyticsOverviewTotals) GetPrevious() SiteAnalyticsTotalFigures {
+	return s.Previous
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsOverviewTotals) SetCurrent(val SiteAnalyticsTotalFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SiteAnalyticsOverviewTotals) SetPrevious(val SiteAnalyticsTotalFigures) {
+	s.Previous = val
 }
 
 // What carried a clicked link: a Broadcast or an Automation.
@@ -36674,15 +36692,13 @@ func (s *SiteAnalyticsOwnerKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// The figures of one period of Report days.
+// The figures of one period of Report days that belong to no Channel.
 // Ref: #/components/schemas/SiteAnalyticsPeriod
 type SiteAnalyticsPeriod struct {
 	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
 	From string `json:"from"`
 	// The period's last Report day, included.
-	To      string               `json:"to"`
-	Sending SiteAnalyticsSending `json:"sending"`
-	Email   SiteAnalyticsEmail   `json:"email"`
+	To string `json:"to"`
 	// Contacts created in the period.
 	NewContacts int32 `json:"newContacts"`
 }
@@ -36695,16 +36711,6 @@ func (s *SiteAnalyticsPeriod) GetFrom() string {
 // GetTo returns the value of To.
 func (s *SiteAnalyticsPeriod) GetTo() string {
 	return s.To
-}
-
-// GetSending returns the value of Sending.
-func (s *SiteAnalyticsPeriod) GetSending() SiteAnalyticsSending {
-	return s.Sending
-}
-
-// GetEmail returns the value of Email.
-func (s *SiteAnalyticsPeriod) GetEmail() SiteAnalyticsEmail {
-	return s.Email
 }
 
 // GetNewContacts returns the value of NewContacts.
@@ -36722,85 +36728,9 @@ func (s *SiteAnalyticsPeriod) SetTo(val string) {
 	s.To = val
 }
 
-// SetSending sets the value of Sending.
-func (s *SiteAnalyticsPeriod) SetSending(val SiteAnalyticsSending) {
-	s.Sending = val
-}
-
-// SetEmail sets the value of Email.
-func (s *SiteAnalyticsPeriod) SetEmail(val SiteAnalyticsEmail) {
-	s.Email = val
-}
-
 // SetNewContacts sets the value of NewContacts.
 func (s *SiteAnalyticsPeriod) SetNewContacts(val int32) {
 	s.NewContacts = val
-}
-
-// One Report day of the cohort (ADR 0057), zero-filled across the range. Opened/clicked count the
-// tracked messages sent that day that were later opened/clicked.
-// Ref: #/components/schemas/SiteAnalyticsPoint
-type SiteAnalyticsPoint struct {
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
-	// Tracked messages sent that day.
-	Sent int32 `json:"sent"`
-	// Tracked messages sent that day that were opened.
-	Opened OpenCount `json:"opened"`
-	// Tracked messages sent that day that were clicked.
-	Clicked int32 `json:"clicked"`
-	// Broadcast and Automation messages sent that day that are not tracked.
-	Untracked int32 `json:"untracked"`
-}
-
-// GetDate returns the value of Date.
-func (s *SiteAnalyticsPoint) GetDate() string {
-	return s.Date
-}
-
-// GetSent returns the value of Sent.
-func (s *SiteAnalyticsPoint) GetSent() int32 {
-	return s.Sent
-}
-
-// GetOpened returns the value of Opened.
-func (s *SiteAnalyticsPoint) GetOpened() OpenCount {
-	return s.Opened
-}
-
-// GetClicked returns the value of Clicked.
-func (s *SiteAnalyticsPoint) GetClicked() int32 {
-	return s.Clicked
-}
-
-// GetUntracked returns the value of Untracked.
-func (s *SiteAnalyticsPoint) GetUntracked() int32 {
-	return s.Untracked
-}
-
-// SetDate sets the value of Date.
-func (s *SiteAnalyticsPoint) SetDate(val string) {
-	s.Date = val
-}
-
-// SetSent sets the value of Sent.
-func (s *SiteAnalyticsPoint) SetSent(val int32) {
-	s.Sent = val
-}
-
-// SetOpened sets the value of Opened.
-func (s *SiteAnalyticsPoint) SetOpened(val OpenCount) {
-	s.Opened = val
-}
-
-// SetClicked sets the value of Clicked.
-func (s *SiteAnalyticsPoint) SetClicked(val int32) {
-	s.Clicked = val
-}
-
-// SetUntracked sets the value of Untracked.
-func (s *SiteAnalyticsPoint) SetUntracked(val int32) {
-	s.Untracked = val
 }
 
 // Selectable window for the analytics overview.
@@ -37075,85 +37005,6 @@ func (s *SiteAnalyticsRevenueRange) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// The messages sent in the range through every surface, read from the Outbound messages themselves
-// (ADR 0053): what went out and what the provider said became of it. A Workspace that only runs
-// Automations or Transactional sends has its sends here, not in `email`.
-// Ref: #/components/schemas/SiteAnalyticsSending
-type SiteAnalyticsSending struct {
-	// Messages of Broadcasts sent in the range.
-	Broadcast int32 `json:"broadcast"`
-	// Messages of Automations sent in the range.
-	Automation int32 `json:"automation"`
-	// Transactional messages sent in the range.
-	Transactional int32 `json:"transactional"`
-	// Of all the messages sent in the range, those the provider reported delivered.
-	Delivered int32 `json:"delivered"`
-	// Of all the messages sent in the range, those the provider reported bounced.
-	Bounced int32 `json:"bounced"`
-	// Of all the messages sent in the range, those a recipient marked as spam.
-	Complained int32 `json:"complained"`
-}
-
-// GetBroadcast returns the value of Broadcast.
-func (s *SiteAnalyticsSending) GetBroadcast() int32 {
-	return s.Broadcast
-}
-
-// GetAutomation returns the value of Automation.
-func (s *SiteAnalyticsSending) GetAutomation() int32 {
-	return s.Automation
-}
-
-// GetTransactional returns the value of Transactional.
-func (s *SiteAnalyticsSending) GetTransactional() int32 {
-	return s.Transactional
-}
-
-// GetDelivered returns the value of Delivered.
-func (s *SiteAnalyticsSending) GetDelivered() int32 {
-	return s.Delivered
-}
-
-// GetBounced returns the value of Bounced.
-func (s *SiteAnalyticsSending) GetBounced() int32 {
-	return s.Bounced
-}
-
-// GetComplained returns the value of Complained.
-func (s *SiteAnalyticsSending) GetComplained() int32 {
-	return s.Complained
-}
-
-// SetBroadcast sets the value of Broadcast.
-func (s *SiteAnalyticsSending) SetBroadcast(val int32) {
-	s.Broadcast = val
-}
-
-// SetAutomation sets the value of Automation.
-func (s *SiteAnalyticsSending) SetAutomation(val int32) {
-	s.Automation = val
-}
-
-// SetTransactional sets the value of Transactional.
-func (s *SiteAnalyticsSending) SetTransactional(val int32) {
-	s.Transactional = val
-}
-
-// SetDelivered sets the value of Delivered.
-func (s *SiteAnalyticsSending) SetDelivered(val int32) {
-	s.Delivered = val
-}
-
-// SetBounced sets the value of Bounced.
-func (s *SiteAnalyticsSending) SetBounced(val int32) {
-	s.Bounced = val
-}
-
-// SetComplained sets the value of Complained.
-func (s *SiteAnalyticsSending) SetComplained(val int32) {
-	s.Complained = val
 }
 
 // The texts sent in one period of Report days. Delivered and undelivered are the final delivery stamps
@@ -37672,6 +37523,61 @@ func (s *SiteAnalyticsTelegramReport) SetPrevious(val SiteAnalyticsTelegramPerio
 // SetTimeseries sets the value of Timeseries.
 func (s *SiteAnalyticsTelegramReport) SetTimeseries(val []SiteAnalyticsTelegramPoint) {
 	s.Timeseries = val
+}
+
+// The counts of the rows summed for one period. There is no rate: a rate over several Channels moves
+// with their mix, not with how the messages did.
+// Ref: #/components/schemas/SiteAnalyticsTotalFigures
+type SiteAnalyticsTotalFigures struct {
+	// Messages sent in the period on the Channels that have a row.
+	Sent int32 `json:"sent"`
+	// Tracked messages sent in the period on the Channels that have a row.
+	Tracked int32 `json:"tracked"`
+	// Tracked messages sent in the period that were clicked, on the Channels that have a row.
+	Clicked int32 `json:"clicked"`
+	// People who unsubscribed in the period from a Channel that has a row; one who left two Channels
+	// counts twice.
+	Unsubscribed int32 `json:"unsubscribed"`
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsTotalFigures) GetSent() int32 {
+	return s.Sent
+}
+
+// GetTracked returns the value of Tracked.
+func (s *SiteAnalyticsTotalFigures) GetTracked() int32 {
+	return s.Tracked
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsTotalFigures) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *SiteAnalyticsTotalFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsTotalFigures) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetTracked sets the value of Tracked.
+func (s *SiteAnalyticsTotalFigures) SetTracked(val int32) {
+	s.Tracked = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsTotalFigures) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *SiteAnalyticsTotalFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
 }
 
 // The undelivered texts of one code their provider reported.

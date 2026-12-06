@@ -57,78 +57,11 @@ model SiteAnalyticsClickCohort {
   clickRate: float32;
 }
 
-/** Current contact counts (point-in-time snapshot, not range-scoped) */
+/** The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed
+ * is a Channel's: Subscribed people counts it per Channel. */
 model SiteAnalyticsContacts {
   /** All contacts in the workspace */
   total: int32;
-
-  /** Contacts with status = active */
-  active: int32;
-
-  /** Contacts with status = unsubscribed */
-  unsubscribed: int32;
-}
-
-/**
- * The messages sent in the range through every surface, read from the Outbound messages
- * themselves (ADR 0053): what went out and what the provider said became of it. A Workspace that
- * only runs Automations or Transactional sends has its sends here, not in `email`.
- */
-model SiteAnalyticsSending {
-  /** Messages of Broadcasts sent in the range */
-  broadcast: int32;
-
-  /** Messages of Automations sent in the range */
-  automation: int32;
-
-  /** Transactional messages sent in the range */
-  transactional: int32;
-
-  /** Of all the messages sent in the range, those the provider reported delivered */
-  delivered: int32;
-
-  /** Of all the messages sent in the range, those the provider reported bounced */
-  bounced: int32;
-
-  /** Of all the messages sent in the range, those a recipient marked as spam */
-  complained: int32;
-}
-
-/**
- * Email engagement for the tracked Broadcast and Automation messages sent in the selected range
- * (the send cohort; a Transactional message is not in it, and neither is a message sent untracked
- * or whose tracking was withdrawn since, ADR 0120), from delivery logs. Each message counts once,
- * not each person. Opens/clicks are the first human open/click stamped on the message and are
- * counted among that cohort, so the counts reconcile and the rates stay in [0,1]. The untracked
- * messages are counted beside it.
- */
-model SiteAnalyticsEmail {
-  /** Tracked messages sent within the range: the rates' denominator */
-  sentCount: int32;
-
-  /** Tracked messages sent in the range that were opened */
-  openedCount: OpenCount;
-
-  /** Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate. */
-  machineOpenedCount: OpenCount | null;
-
-  /** Event retention in whole days, 0 when Events are kept forever */
-  eventsRetentionDays: int32;
-
-  /** Tracked messages sent in the range that were clicked */
-  clickedCount: int32;
-
-  /** Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate. */
-  untrackedCount: int32;
-
-  /** Opened ÷ sent (0–1) */
-  openRate: OpenRate;
-
-  /** Clicked ÷ sent (0–1) */
-  clickRate: float32;
-
-  /** Clicked ÷ opened (0–1) */
-  clickToOpenRate: OpenRate;
 }
 
 /** Automation counts (point-in-time snapshot) */
@@ -146,70 +79,89 @@ model SiteAnalyticsAutomations {
   runsCompleted: int32;
 }
 
-/**
- * One Report day of the cohort (ADR 0057), zero-filled across the range. Opened/clicked
- * count the tracked messages sent that day that were later opened/clicked.
- */
-model SiteAnalyticsPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
-
-  /** Tracked messages sent that day */
-  sent: int32;
-
-  /** Tracked messages sent that day that were opened */
-  opened: OpenCount;
-
-  /** Tracked messages sent that day that were clicked */
-  clicked: int32;
-
-  /** Broadcast and Automation messages sent that day that are not tracked */
-  untracked: int32;
-}
-
-/** The Complaint and Bounce rates of one Sending domain over a window */
-model SiteSendingDomainRates {
-  /** Sending domain id */
-  sendingDomainId: EntityId;
-
-  /** The domain the rates are for */
-  domain: string;
-
-  /** Complaints over deliveries, both to the mailbox providers that report complaints; the rate
-   * is null while those deliveries are under the volume floor */
-  complaintRate: RateTriple;
-
-  /** The share of the window's deliveries the Complaint rate counts: its deliveries over every
-   * delivery; the rate is null when nothing was delivered */
-  complaintCoverage: RateTriple;
-
-  /** Hard bounces over sent */
-  bounceRate: RateTriple;
-}
-
-/** The Sending domains' deliverability over a window: one entry per domain that had sends or
- * deliveries in it, archived ones included (ADR 0049), oldest first. Numbers only: the core
- * sets no limit on them, and holds back only a Complaint rate under its volume floor. */
-model SiteAnalyticsDeliverability {
-  /** Length of the window, in hours */
-  windowHours: int32;
-
-  /** The domains with traffic in the window */
-  domains: SiteSendingDomainRates[];
-}
-
-/** The figures of one period of Report days */
+/** The figures of one period of Report days that belong to no Channel */
 model SiteAnalyticsPeriod {
   ...SiteReportPeriod;
-  sending: SiteAnalyticsSending;
-  email: SiteAnalyticsEmail;
 
   /** Contacts created in the period */
   newContacts: int32;
 }
 
-/** Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range
- * with those of the period just before it to compare with */
+/**
+ * What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never
+ * pooled with another Channel's.
+ */
+model SiteAnalyticsChannelFigures {
+  /** Messages of the Channel sent in the period, through every surface */
+  sent: int32;
+
+  /** Tracked Broadcast and Automation messages of the Channel sent in the period: its send cohort and the click rate's denominator */
+  tracked: int32;
+
+  /** Tracked messages sent in the period that were clicked */
+  clicked: int32;
+
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: float32;
+
+  /** People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`) */
+  unsubscribed: int32;
+}
+
+/** One Report day of a Channel's row, zero-filled across the range */
+model SiteAnalyticsChannelPoint {
+  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
+  date: string;
+
+  /** Messages of the Channel sent that day, through every surface */
+  sent: int32;
+
+  /** Tracked messages of the Channel sent that day that were clicked */
+  clicked: int32;
+}
+
+/** One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day */
+model SiteAnalyticsOverviewChannel {
+  /** The Channel */
+  channel: SiteAnalyticsChannel;
+
+  /** The range ending today */
+  current: SiteAnalyticsChannelFigures;
+
+  /** As many Report days just before it */
+  previous: SiteAnalyticsChannelFigures;
+
+  /** One point per Report day of the range, oldest first */
+  timeseries: SiteAnalyticsChannelPoint[];
+}
+
+/** The counts of the rows summed for one period. There is no rate: a rate over several Channels moves with their mix, not with how the messages did. */
+model SiteAnalyticsTotalFigures {
+  /** Messages sent in the period on the Channels that have a row */
+  sent: int32;
+
+  /** Tracked messages sent in the period on the Channels that have a row */
+  tracked: int32;
+
+  /** Tracked messages sent in the period that were clicked, on the Channels that have a row */
+  clicked: int32;
+
+  /** People who unsubscribed in the period from a Channel that has a row; one who left two Channels counts twice */
+  unsubscribed: int32;
+}
+
+/** The totals row of the overview: the rows' counts summed */
+model SiteAnalyticsOverviewTotals {
+  /** The range ending today */
+  current: SiteAnalyticsTotalFigures;
+
+  /** As many Report days just before it */
+  previous: SiteAnalyticsTotalFigures;
+}
+
+/** Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per
+ * Channel of the figures every Channel has, for the range and the period just before it, with
+ * their totals */
 model SiteAnalyticsOverview {
   contacts: SiteAnalyticsContacts;
   automations: SiteAnalyticsAutomations;
@@ -220,11 +172,11 @@ model SiteAnalyticsOverview {
   /** As many Report days just before it */
   previous: SiteAnalyticsPeriod;
 
-  /** Daily engagement series of the current period, oldest first, one point per day in the range */
-  timeseries: SiteAnalyticsPoint[];
+  /** A row per Channel the Workspace has a live Integration of or sent through in the range, in the order email, Telegram, SMS */
+  channels: SiteAnalyticsOverviewChannel[];
 
-  /** The Sending domains' rates over the trailing 24 hours; the range does not change them */
-  deliverability: SiteAnalyticsDeliverability;
+  /** The rows' counts summed */
+  totals: SiteAnalyticsOverviewTotals;
 }
 
 /**

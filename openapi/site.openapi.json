@@ -22720,6 +22720,59 @@
         },
         "description": "The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)"
       },
+      "SiteAnalyticsChannelFigures": {
+        "type": "object",
+        "required": ["sent", "tracked", "clicked", "clickRate", "unsubscribed"],
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages of the Channel sent in the period, through every surface"
+          },
+          "tracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked Broadcast and Automation messages of the Channel sent in the period: its send cohort and the click rate's denominator"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period that were clicked"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Clicked ÷ tracked (0–1)"
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`)"
+          }
+        },
+        "description": "What every Channel has of one period (ADR 0211). The click rate is the Channel's own, never\npooled with another Channel's."
+      },
+      "SiteAnalyticsChannelPoint": {
+        "type": "object",
+        "required": ["date", "sent", "clicked"],
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages of the Channel sent that day, through every surface"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages of the Channel sent that day that were clicked"
+          }
+        },
+        "description": "One Report day of a Channel's row, zero-filled across the range"
+      },
       "SiteAnalyticsChannelSubscribers": {
         "type": "object",
         "required": ["channel", "current", "series"],
@@ -22795,25 +22848,15 @@
       },
       "SiteAnalyticsContacts": {
         "type": "object",
-        "required": ["total", "active", "unsubscribed"],
+        "required": ["total"],
         "properties": {
           "total": {
             "type": "integer",
             "format": "int32",
             "description": "All contacts in the workspace"
-          },
-          "active": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Contacts with status = active"
-          },
-          "unsubscribed": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Contacts with status = unsubscribed"
           }
         },
-        "description": "Current contact counts (point-in-time snapshot, not range-scoped)"
+        "description": "The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed\nis a Channel's: Subscribed people counts it per Channel."
       },
       "SiteAnalyticsDeliverability": {
         "type": "object",
@@ -22859,82 +22902,6 @@
           }
         },
         "description": "The Deliverability report: the Sending domains' rates over the range, and beside them the email\nmessages sent in it split by Mailbox provider (ADR 0185)"
-      },
-      "SiteAnalyticsEmail": {
-        "type": "object",
-        "required": [
-          "sentCount",
-          "openedCount",
-          "machineOpenedCount",
-          "eventsRetentionDays",
-          "clickedCount",
-          "untrackedCount",
-          "openRate",
-          "clickRate",
-          "clickToOpenRate"
-        ],
-        "properties": {
-          "sentCount": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Tracked messages sent within the range: the rates' denominator"
-          },
-          "openedCount": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OpenCount"
-              }
-            ],
-            "description": "Tracked messages sent in the range that were opened"
-          },
-          "machineOpenedCount": {
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OpenCount"
-              }
-            ],
-            "nullable": true,
-            "description": "Tracked messages sent in the range with a machine open, or null when the first Report day predates Event retention. Machine opens enter no rate."
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Event retention in whole days, 0 when Events are kept forever"
-          },
-          "clickedCount": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Tracked messages sent in the range that were clicked"
-          },
-          "untrackedCount": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Broadcast and Automation messages sent in the range that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate."
-          },
-          "openRate": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OpenRate"
-              }
-            ],
-            "description": "Opened ÷ sent (0–1)"
-          },
-          "clickRate": {
-            "type": "number",
-            "format": "float",
-            "description": "Clicked ÷ sent (0–1)"
-          },
-          "clickToOpenRate": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OpenRate"
-              }
-            ],
-            "description": "Clicked ÷ opened (0–1)"
-          }
-        },
-        "description": "Email engagement for the tracked Broadcast and Automation messages sent in the selected range\n(the send cohort; a Transactional message is not in it, and neither is a message sent untracked\nor whose tracking was withdrawn since, ADR 0120), from delivery logs. Each message counts once,\nnot each person. Opens/clicks are the first human open/click stamped on the message and are\ncounted among that cohort, so the counts reconcile and the rates stay in [0,1]. The untracked\nmessages are counted beside it."
       },
       "SiteAnalyticsEmailPeriod": {
         "type": "object",
@@ -23238,14 +23205,7 @@
       },
       "SiteAnalyticsOverview": {
         "type": "object",
-        "required": [
-          "contacts",
-          "automations",
-          "current",
-          "previous",
-          "timeseries",
-          "deliverability"
-        ],
+        "required": ["contacts", "automations", "current", "previous", "channels", "totals"],
         "properties": {
           "contacts": {
             "$ref": "#/components/schemas/SiteAnalyticsContacts"
@@ -23269,23 +23229,84 @@
             ],
             "description": "As many Report days just before it"
           },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsOverviewChannel"
+            },
+            "description": "A row per Channel the Workspace has a live Integration of or sent through in the range, in the order email, Telegram, SMS"
+          },
+          "totals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsOverviewTotals"
+              }
+            ],
+            "description": "The rows' counts summed"
+          }
+        },
+        "description": "Workspace analytics overview powering the dashboard (ADR 0211): the snapshots, and a row per\nChannel of the figures every Channel has, for the range and the period just before it, with\ntheir totals"
+      },
+      "SiteAnalyticsOverviewChannel": {
+        "type": "object",
+        "required": ["channel", "current", "previous", "timeseries"],
+        "properties": {
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsChannel"
+              }
+            ],
+            "description": "The Channel"
+          },
+          "current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsChannelFigures"
+              }
+            ],
+            "description": "The range ending today"
+          },
+          "previous": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsChannelFigures"
+              }
+            ],
+            "description": "As many Report days just before it"
+          },
           "timeseries": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SiteAnalyticsPoint"
+              "$ref": "#/components/schemas/SiteAnalyticsChannelPoint"
             },
-            "description": "Daily engagement series of the current period, oldest first, one point per day in the range"
-          },
-          "deliverability": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteAnalyticsDeliverability"
-              }
-            ],
-            "description": "The Sending domains' rates over the trailing 24 hours; the range does not change them"
+            "description": "One point per Report day of the range, oldest first"
           }
         },
-        "description": "Workspace analytics overview powering the dashboard: the snapshots, and the figures of the range\nwith those of the period just before it to compare with"
+        "description": "One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day"
+      },
+      "SiteAnalyticsOverviewTotals": {
+        "type": "object",
+        "required": ["current", "previous"],
+        "properties": {
+          "current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsTotalFigures"
+              }
+            ],
+            "description": "The range ending today"
+          },
+          "previous": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsTotalFigures"
+              }
+            ],
+            "description": "As many Report days just before it"
+          }
+        },
+        "description": "The totals row of the overview: the rows' counts summed"
       },
       "SiteAnalyticsOwnerKind": {
         "type": "string",
@@ -23294,7 +23315,7 @@
       },
       "SiteAnalyticsPeriod": {
         "type": "object",
-        "required": ["from", "to", "sending", "email", "newContacts"],
+        "required": ["from", "to", "newContacts"],
         "properties": {
           "from": {
             "type": "string",
@@ -23304,53 +23325,13 @@
             "type": "string",
             "description": "The period's last Report day, included"
           },
-          "sending": {
-            "$ref": "#/components/schemas/SiteAnalyticsSending"
-          },
-          "email": {
-            "$ref": "#/components/schemas/SiteAnalyticsEmail"
-          },
           "newContacts": {
             "type": "integer",
             "format": "int32",
             "description": "Contacts created in the period"
           }
         },
-        "description": "The figures of one period of Report days"
-      },
-      "SiteAnalyticsPoint": {
-        "type": "object",
-        "required": ["date", "sent", "opened", "clicked", "untracked"],
-        "properties": {
-          "date": {
-            "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
-          },
-          "sent": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Tracked messages sent that day"
-          },
-          "opened": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OpenCount"
-              }
-            ],
-            "description": "Tracked messages sent that day that were opened"
-          },
-          "clicked": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Tracked messages sent that day that were clicked"
-          },
-          "untracked": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Broadcast and Automation messages sent that day that are not tracked"
-          }
-        },
-        "description": "One Report day of the cohort (ADR 0057), zero-filled across the range. Opened/clicked\ncount the tracked messages sent that day that were later opened/clicked."
+        "description": "The figures of one period of Report days that belong to no Channel"
       },
       "SiteAnalyticsRange": {
         "type": "string",
@@ -23464,50 +23445,6 @@
           }
         },
         "description": "The revenue of one period of Report days, in the Reporting currency"
-      },
-      "SiteAnalyticsSending": {
-        "type": "object",
-        "required": [
-          "broadcast",
-          "automation",
-          "transactional",
-          "delivered",
-          "bounced",
-          "complained"
-        ],
-        "properties": {
-          "broadcast": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Messages of Broadcasts sent in the range"
-          },
-          "automation": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Messages of Automations sent in the range"
-          },
-          "transactional": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Transactional messages sent in the range"
-          },
-          "delivered": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Of all the messages sent in the range, those the provider reported delivered"
-          },
-          "bounced": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Of all the messages sent in the range, those the provider reported bounced"
-          },
-          "complained": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Of all the messages sent in the range, those a recipient marked as spam"
-          }
-        },
-        "description": "The messages sent in the range through every surface, read from the Outbound messages\nthemselves (ADR 0053): what went out and what the provider said became of it. A Workspace that\nonly runs Automations or Transactional sends has its sends here, not in `email`."
       },
       "SiteAnalyticsSmsPeriod": {
         "type": "object",
@@ -23803,6 +23740,33 @@
           }
         },
         "description": "The Telegram report: the range ending today, the period just before it, and the range by Report day"
+      },
+      "SiteAnalyticsTotalFigures": {
+        "type": "object",
+        "required": ["sent", "tracked", "clicked", "unsubscribed"],
+        "properties": {
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent in the period on the Channels that have a row"
+          },
+          "tracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period on the Channels that have a row"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period that were clicked, on the Channels that have a row"
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "People who unsubscribed in the period from a Channel that has a row; one who left two Channels counts twice"
+          }
+        },
+        "description": "The counts of the rows summed for one period. There is no rate: a rate over several Channels moves with their mix, not with how the messages did."
       },
       "SiteAnalyticsUndeliveredCode": {
         "type": "object",
