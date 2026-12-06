@@ -74,6 +74,10 @@ func New(bucket *blob.Bucket, maxBytes int64) *Module {
 	return &Module{bucket: bucket, maxBytes: maxBytes}
 }
 
+// Available reports whether the Instance has storage for uploads (SPHERICON_BLOB_URL): without it
+// every upload is refused, and the console offers none.
+func (m *Module) Available() bool { return m.bucket != nil }
+
 // UploadInput is an uploaded file, the Membership of the Member who uploads it and the base its
 // address is built on.
 type UploadInput struct {

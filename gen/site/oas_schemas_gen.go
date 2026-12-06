@@ -47048,6 +47048,8 @@ type SiteRequireSecondFactorInput struct {
 	SendCap jx.Raw `json:"sendCap"`
 	// The resource's `accountLinkAvailable` as read: taken and ignored.
 	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -47182,6 +47184,11 @@ func (s *SiteRequireSecondFactorInput) GetSendCap() jx.Raw {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteRequireSecondFactorInput) GetAccountLinkAvailable() jx.Raw {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteRequireSecondFactorInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -47322,6 +47329,11 @@ func (s *SiteRequireSecondFactorInput) SetSendCap(val jx.Raw) {
 // SetAccountLinkAvailable sets the value of AccountLinkAvailable.
 func (s *SiteRequireSecondFactorInput) SetAccountLinkAvailable(val jx.Raw) {
 	s.AccountLinkAvailable = val
+}
+
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteRequireSecondFactorInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -49724,6 +49736,8 @@ type SiteSetConfirmedOptInInput struct {
 	SendCap jx.Raw `json:"sendCap"`
 	// The resource's `accountLinkAvailable` as read: taken and ignored.
 	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -49863,6 +49877,11 @@ func (s *SiteSetConfirmedOptInInput) GetSendCap() jx.Raw {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteSetConfirmedOptInInput) GetAccountLinkAvailable() jx.Raw {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteSetConfirmedOptInInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -50010,6 +50029,11 @@ func (s *SiteSetConfirmedOptInInput) SetAccountLinkAvailable(val jx.Raw) {
 	s.AccountLinkAvailable = val
 }
 
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteSetConfirmedOptInInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteSetConfirmedOptInInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
@@ -50106,6 +50130,8 @@ type SiteSetEngagementTrackingDefaultInput struct {
 	SendCap jx.Raw `json:"sendCap"`
 	// The resource's `accountLinkAvailable` as read: taken and ignored.
 	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -50240,6 +50266,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) GetSendCap() jx.Raw {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteSetEngagementTrackingDefaultInput) GetAccountLinkAvailable() jx.Raw {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteSetEngagementTrackingDefaultInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -50382,6 +50413,11 @@ func (s *SiteSetEngagementTrackingDefaultInput) SetAccountLinkAvailable(val jx.R
 	s.AccountLinkAvailable = val
 }
 
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteSetEngagementTrackingDefaultInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteSetEngagementTrackingDefaultInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
@@ -50450,6 +50486,8 @@ type SiteSetLinkIdentityInput struct {
 	SendCap jx.Raw `json:"sendCap"`
 	// The resource's `accountLinkAvailable` as read: taken and ignored.
 	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -50584,6 +50622,11 @@ func (s *SiteSetLinkIdentityInput) GetSendCap() jx.Raw {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteSetLinkIdentityInput) GetAccountLinkAvailable() jx.Raw {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteSetLinkIdentityInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -50724,6 +50767,11 @@ func (s *SiteSetLinkIdentityInput) SetSendCap(val jx.Raw) {
 // SetAccountLinkAvailable sets the value of AccountLinkAvailable.
 func (s *SiteSetLinkIdentityInput) SetAccountLinkAvailable(val jx.Raw) {
 	s.AccountLinkAvailable = val
+}
+
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteSetLinkIdentityInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -55501,6 +55549,8 @@ type SiteUpdateWorkspaceInput struct {
 	SendCap jx.Raw `json:"sendCap"`
 	// The resource's `accountLinkAvailable` as read: taken and ignored.
 	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -55635,6 +55685,11 @@ func (s *SiteUpdateWorkspaceInput) GetSendCap() jx.Raw {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteUpdateWorkspaceInput) GetAccountLinkAvailable() jx.Raw {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteUpdateWorkspaceInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -55775,6 +55830,11 @@ func (s *SiteUpdateWorkspaceInput) SetSendCap(val jx.Raw) {
 // SetAccountLinkAvailable sets the value of AccountLinkAvailable.
 func (s *SiteUpdateWorkspaceInput) SetAccountLinkAvailable(val jx.Raw) {
 	s.AccountLinkAvailable = val
+}
+
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteUpdateWorkspaceInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -56472,6 +56532,10 @@ type SiteWorkspaceResource struct {
 	// Whether the authenticated User may open the Account link: true only for an Owner, and only on an
 	// installation configured for it.
 	AccountLinkAvailable bool `json:"accountLinkAvailable"`
+	// Whether a picture may be uploaded to the Workspace's image library: false when the instance has no
+	// storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers image_storage_not_configured
+	// and a picture goes in by its URL only.
+	ImageUploadAvailable bool `json:"imageUploadAvailable"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// The revision of the Workspace this answer shows (ADR 0119): a change of its settings may carry it,
@@ -56609,6 +56673,11 @@ func (s *SiteWorkspaceResource) GetSendCap() NilSendCap {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteWorkspaceResource) GetAccountLinkAvailable() bool {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteWorkspaceResource) GetImageUploadAvailable() bool {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -56751,6 +56820,11 @@ func (s *SiteWorkspaceResource) SetAccountLinkAvailable(val bool) {
 	s.AccountLinkAvailable = val
 }
 
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteWorkspaceResource) SetImageUploadAvailable(val bool) {
+	s.ImageUploadAvailable = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteWorkspaceResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
@@ -56816,6 +56890,8 @@ type SiteWorkspaceTimezoneInput struct {
 	SendCap jx.Raw `json:"sendCap"`
 	// The resource's `accountLinkAvailable` as read: taken and ignored.
 	AccountLinkAvailable jx.Raw `json:"accountLinkAvailable"`
+	// The resource's `imageUploadAvailable` as read: taken and ignored.
+	ImageUploadAvailable jx.Raw `json:"imageUploadAvailable"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `revision` as read: taken and ignored.
@@ -56950,6 +57026,11 @@ func (s *SiteWorkspaceTimezoneInput) GetSendCap() jx.Raw {
 // GetAccountLinkAvailable returns the value of AccountLinkAvailable.
 func (s *SiteWorkspaceTimezoneInput) GetAccountLinkAvailable() jx.Raw {
 	return s.AccountLinkAvailable
+}
+
+// GetImageUploadAvailable returns the value of ImageUploadAvailable.
+func (s *SiteWorkspaceTimezoneInput) GetImageUploadAvailable() jx.Raw {
+	return s.ImageUploadAvailable
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -57090,6 +57171,11 @@ func (s *SiteWorkspaceTimezoneInput) SetSendCap(val jx.Raw) {
 // SetAccountLinkAvailable sets the value of AccountLinkAvailable.
 func (s *SiteWorkspaceTimezoneInput) SetAccountLinkAvailable(val jx.Raw) {
 	s.AccountLinkAvailable = val
+}
+
+// SetImageUploadAvailable sets the value of ImageUploadAvailable.
+func (s *SiteWorkspaceTimezoneInput) SetImageUploadAvailable(val jx.Raw) {
+	s.ImageUploadAvailable = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.

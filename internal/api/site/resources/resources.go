@@ -260,6 +260,7 @@ type Converter interface {
 	// goverter:ignore Role
 	// goverter:ignore Permissions
 	// goverter:ignore AccountLinkAvailable
+	// goverter:ignore ImageUploadAvailable
 	// The active holds are read through the Workspace's scope, which the mapper cannot
 	// see: the handler attaches them.
 	// goverter:ignore Holds
