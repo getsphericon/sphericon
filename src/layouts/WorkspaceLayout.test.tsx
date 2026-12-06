@@ -174,7 +174,7 @@ test('the switcher navigates to the chosen workspace overview', async () => {
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await screen.getByRole('combobox').click()
-  await screen.getByRole('option', { name: 'Beta 102' }).click()
+  await screen.getByRole('option', { name: 'Beta ID: 102' }).click()
 
   await expect
     .poll(() => router.state.location.pathname)
