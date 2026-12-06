@@ -2081,6 +2081,34 @@ func (UnimplementedHandler) SiteTagsRemove(ctx context.Context, params SiteTagsR
 	return ht.ErrNotImplemented
 }
 
+// SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
+//
+// Create a draft Telegram broadcast, which sends on Telegram from then on.
+//
+// POST /workspaces/{workspaceId}/broadcasts/telegram
+func (UnimplementedHandler) SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (r *SiteTelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteTelegramBroadcastsGet implements SiteTelegramBroadcasts_get operation.
+//
+// Read a Telegram broadcast, its progress included while it is sending.
+//
+// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+func (UnimplementedHandler) SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (r *SiteTelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteTelegramBroadcastsUpdate implements SiteTelegramBroadcasts_update operation.
+//
+// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+func (UnimplementedHandler) SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (r *SiteTelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.
 //
 // Issue a Telegram start link for a contact. Each call issues a new link.

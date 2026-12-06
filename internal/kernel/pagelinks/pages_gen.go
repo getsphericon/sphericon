@@ -254,6 +254,26 @@ func WorkspacesWorkspaceIdBroadcastsBroadcastIdReport(workspaceId, broadcastId s
 	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/{broadcastId}/report").Link(workspaceId, broadcastId)
 }
 
+// WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.
+func WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.
+func WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/sms/{broadcastId}/report").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEdit is the link of the app's page /workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.
+func WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEdit(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}/edit").Link(workspaceId, broadcastId)
+}
+
+// WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReport is the link of the app's page /workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.
+func WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReport(workspaceId, broadcastId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/broadcasts/telegram/{broadcastId}/report").Link(workspaceId, broadcastId)
+}
+
 // WorkspacesWorkspaceIdCapturedMessages is the link of the app's page /workspaces/$workspaceId/captured-messages.
 func WorkspacesWorkspaceIdCapturedMessages(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/captured-messages").Link(workspaceId)

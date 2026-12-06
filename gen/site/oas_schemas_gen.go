@@ -28622,6 +28622,71 @@ func (o OptSuppressionChannel) Ptr() *SuppressionChannel {
 	return &v
 }
 
+// NewOptTelegramBroadcastContentInput returns new OptTelegramBroadcastContentInput with value set to v.
+func NewOptTelegramBroadcastContentInput(v TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
+	return OptTelegramBroadcastContentInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTelegramBroadcastContentInput is optional TelegramBroadcastContentInput.
+type OptTelegramBroadcastContentInput struct {
+	Value TelegramBroadcastContentInput
+	Set   bool
+}
+
+// IsSet returns true if OptTelegramBroadcastContentInput was set.
+func (o OptTelegramBroadcastContentInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTelegramBroadcastContentInput) Reset() {
+	var v TelegramBroadcastContentInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTelegramBroadcastContentInput) SetTo(v TelegramBroadcastContentInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTelegramBroadcastContentInput) Get() (v TelegramBroadcastContentInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTelegramBroadcastContentInput) Or(d TelegramBroadcastContentInput) TelegramBroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTelegramBroadcastContentInputFromPtr returns new OptTelegramBroadcastContentInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptTelegramBroadcastContentInputFromPtr(v *TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
+	if v == nil {
+		return OptTelegramBroadcastContentInput{}
+	}
+	return NewOptTelegramBroadcastContentInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTelegramBroadcastContentInput) Ptr() *TelegramBroadcastContentInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptTimestamp returns new OptTimestamp with value set to v.
 func NewOptTimestamp(v Timestamp) OptTimestamp {
 	return OptTimestamp{
@@ -42596,6 +42661,64 @@ func (s *SiteCreateSuppressionInput) SetDestination(val string) {
 	s.Destination = val
 }
 
+// Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with
+// no Telegram integration is refused with 422.
+// Ref: #/components/schemas/SiteCreateTelegramBroadcastInput
+type SiteCreateTelegramBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 422.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
+	// no unsubscribe button.
+	Content OptTelegramBroadcastContentInput `json:"content"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateTelegramBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteCreateTelegramBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteCreateTelegramBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *SiteCreateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentInput {
+	return s.Content
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateTelegramBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteCreateTelegramBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteCreateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteCreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
+	s.Content = val
+}
+
 // Request body for creating a template from the console: the fields its form holds, a blank text `”`
 // and no document `null` (ADR 0206). A template is written in the editor (`doc`) or as HTML (`body`,
 // with a null `doc`); the server reads the one its kind uses and ignores the other.
@@ -53601,6 +53724,415 @@ func (s *SiteTelegramBroadcastContentInputChannel) UnmarshalText(data []byte) er
 	}
 }
 
+// The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.
+// Telegram gives only the acceptance of a message, and cannot tell an open or a delivery.
+// Ref: #/components/schemas/SiteTelegramBroadcastFigures
+type SiteTelegramBroadcastFigures struct {
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
+	// Orders credited to the Broadcast and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+}
+
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *SiteTelegramBroadcastFigures) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *SiteTelegramBroadcastFigures) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetSkippedCount returns the value of SkippedCount.
+func (s *SiteTelegramBroadcastFigures) GetSkippedCount() int32 {
+	return s.SkippedCount
+}
+
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *SiteTelegramBroadcastFigures) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
+}
+
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *SiteTelegramBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
+}
+
+// GetFailedCount returns the value of FailedCount.
+func (s *SiteTelegramBroadcastFigures) GetFailedCount() int32 {
+	return s.FailedCount
+}
+
+// GetPendingCount returns the value of PendingCount.
+func (s *SiteTelegramBroadcastFigures) GetPendingCount() int32 {
+	return s.PendingCount
+}
+
+// GetCancelledCount returns the value of CancelledCount.
+func (s *SiteTelegramBroadcastFigures) GetCancelledCount() int32 {
+	return s.CancelledCount
+}
+
+// GetClickedCount returns the value of ClickedCount.
+func (s *SiteTelegramBroadcastFigures) GetClickedCount() int32 {
+	return s.ClickedCount
+}
+
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *SiteTelegramBroadcastFigures) GetUntrackedCount() int32 {
+	return s.UntrackedCount
+}
+
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *SiteTelegramBroadcastFigures) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *SiteTelegramBroadcastFigures) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *SiteTelegramBroadcastFigures) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
+}
+
+// GetFailureRate returns the value of FailureRate.
+func (s *SiteTelegramBroadcastFigures) GetFailureRate() float32 {
+	return s.FailureRate
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteTelegramBroadcastFigures) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteTelegramBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *SiteTelegramBroadcastFigures) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *SiteTelegramBroadcastFigures) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetSkippedCount sets the value of SkippedCount.
+func (s *SiteTelegramBroadcastFigures) SetSkippedCount(val int32) {
+	s.SkippedCount = val
+}
+
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *SiteTelegramBroadcastFigures) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
+}
+
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *SiteTelegramBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
+}
+
+// SetFailedCount sets the value of FailedCount.
+func (s *SiteTelegramBroadcastFigures) SetFailedCount(val int32) {
+	s.FailedCount = val
+}
+
+// SetPendingCount sets the value of PendingCount.
+func (s *SiteTelegramBroadcastFigures) SetPendingCount(val int32) {
+	s.PendingCount = val
+}
+
+// SetCancelledCount sets the value of CancelledCount.
+func (s *SiteTelegramBroadcastFigures) SetCancelledCount(val int32) {
+	s.CancelledCount = val
+}
+
+// SetClickedCount sets the value of ClickedCount.
+func (s *SiteTelegramBroadcastFigures) SetClickedCount(val int32) {
+	s.ClickedCount = val
+}
+
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *SiteTelegramBroadcastFigures) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
+}
+
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *SiteTelegramBroadcastFigures) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *SiteTelegramBroadcastFigures) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *SiteTelegramBroadcastFigures) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
+}
+
+// SetFailureRate sets the value of FailureRate.
+func (s *SiteTelegramBroadcastFigures) SetFailureRate(val float32) {
+	s.FailureRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteTelegramBroadcastFigures) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteTelegramBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// A Telegram broadcast as its editor and its report read it (ADR 0210).
+// Ref: #/components/schemas/SiteTelegramBroadcastResource
+type SiteTelegramBroadcastResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Lifecycle status.
+	Status BroadcastStatus `json:"status"`
+	// Why sending is currently held, when it is.
+	HoldReason NilHoldReason `json:"holdReason"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteTelegramBroadcastFigures `json:"stats"`
+	// Progress and ETA while the broadcast is sending; null otherwise.
+	Progress NilSiteBroadcastProgress `json:"progress"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
+	// carry it, and it is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteTelegramBroadcastContent `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteTelegramBroadcastResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteTelegramBroadcastResource) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteTelegramBroadcastResource) GetHoldReason() NilHoldReason {
+	return s.HoldReason
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteTelegramBroadcastResource) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteTelegramBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteTelegramBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteTelegramBroadcastResource) GetStats() SiteTelegramBroadcastFigures {
+	return s.Stats
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteTelegramBroadcastResource) GetProgress() NilSiteBroadcastProgress {
+	return s.Progress
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteTelegramBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteTelegramBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteTelegramBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteTelegramBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetName returns the value of Name.
+func (s *SiteTelegramBroadcastResource) GetName() Name {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *SiteTelegramBroadcastResource) GetContent() SiteTelegramBroadcastContent {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteTelegramBroadcastResource) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteTelegramBroadcastResource) GetIntegrationId() NilEntityId {
+	return s.IntegrationId
+}
+
+// SetID sets the value of ID.
+func (s *SiteTelegramBroadcastResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteTelegramBroadcastResource) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteTelegramBroadcastResource) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteTelegramBroadcastResource) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteTelegramBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteTelegramBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteTelegramBroadcastResource) SetStats(val SiteTelegramBroadcastFigures) {
+	s.Stats = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteTelegramBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
+	s.Progress = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteTelegramBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteTelegramBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteTelegramBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteTelegramBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteTelegramBroadcastResource) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteTelegramBroadcastResource) SetContent(val SiteTelegramBroadcastContent) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteTelegramBroadcastResource) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteTelegramBroadcastResource) SetIntegrationId(val NilEntityId) {
+	s.IntegrationId = val
+}
+
 // A Telegram bot of the Workspace's own.
 // Ref: #/components/schemas/SiteTelegramConfig
 type SiteTelegramConfig struct {
@@ -56553,6 +57085,209 @@ func (s *SiteUpdateSmsBroadcastInput) SetCreatedAt(val jx.Raw) {
 
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteUpdateSmsBroadcastInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor
+// holds them (ADR 0203).
+// Ref: #/components/schemas/SiteUpdateTelegramBroadcastInput
+type SiteUpdateTelegramBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteTelegramBroadcastContentInput `json:"content"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's
+	// condition taken then, and this names the segment only as where its audience came from. A change to
+	// an archived segment is refused with 422; the stored one written again is kept, archived or not.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId NilEntityId `json:"integrationId"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `status` as read: taken and ignored.
+	Status jx.Raw `json:"status"`
+	// The resource's `holdReason` as read: taken and ignored.
+	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `scheduledAt` as read: taken and ignored.
+	ScheduledAt jx.Raw `json:"scheduledAt"`
+	// The resource's `sentAt` as read: taken and ignored.
+	SentAt jx.Raw `json:"sentAt"`
+	// The resource's `failedAt` as read: taken and ignored.
+	FailedAt jx.Raw `json:"failedAt"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
+	// The resource's `progress` as read: taken and ignored.
+	Progress jx.Raw `json:"progress"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateTelegramBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateTelegramBroadcastInput) GetContent() SiteTelegramBroadcastContentInput {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SiteUpdateTelegramBroadcastInput) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *SiteUpdateTelegramBroadcastInput) GetIntegrationId() NilEntityId {
+	return s.IntegrationId
+}
+
+// GetID returns the value of ID.
+func (s *SiteUpdateTelegramBroadcastInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetStatus returns the value of Status.
+func (s *SiteUpdateTelegramBroadcastInput) GetStatus() jx.Raw {
+	return s.Status
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteUpdateTelegramBroadcastInput) GetHoldReason() jx.Raw {
+	return s.HoldReason
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SiteUpdateTelegramBroadcastInput) GetScheduledAt() jx.Raw {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteUpdateTelegramBroadcastInput) GetSentAt() jx.Raw {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteUpdateTelegramBroadcastInput) GetFailedAt() jx.Raw {
+	return s.FailedAt
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteUpdateTelegramBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteUpdateTelegramBroadcastInput) GetProgress() jx.Raw {
+	return s.Progress
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateTelegramBroadcastInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateTelegramBroadcastInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateTelegramBroadcastInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateTelegramBroadcastInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateTelegramBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateTelegramBroadcastInput) SetContent(val SiteTelegramBroadcastContentInput) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SiteUpdateTelegramBroadcastInput) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *SiteUpdateTelegramBroadcastInput) SetIntegrationId(val NilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateTelegramBroadcastInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SiteUpdateTelegramBroadcastInput) SetStatus(val jx.Raw) {
+	s.Status = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteUpdateTelegramBroadcastInput) SetHoldReason(val jx.Raw) {
+	s.HoldReason = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SiteUpdateTelegramBroadcastInput) SetScheduledAt(val jx.Raw) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteUpdateTelegramBroadcastInput) SetSentAt(val jx.Raw) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteUpdateTelegramBroadcastInput) SetFailedAt(val jx.Raw) {
+	s.FailedAt = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateTelegramBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteUpdateTelegramBroadcastInput) SetProgress(val jx.Raw) {
+	s.Progress = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateTelegramBroadcastInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateTelegramBroadcastInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateTelegramBroadcastInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateTelegramBroadcastInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 

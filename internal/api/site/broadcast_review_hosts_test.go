@@ -252,12 +252,13 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastTelegramDraftID)
-	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		g := testhelper.SiteTelegramIn(in)
-		g.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
-		g.ImageUrl = "https://cdn.shopfront.io/cover.png"
-		g.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
-	})
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateTelegramBroadcastInput) {
+		in.Content.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
+		in.Content.ImageUrl = "https://cdn.shopfront.io/cover.png"
+		in.Content.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
+	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 

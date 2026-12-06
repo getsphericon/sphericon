@@ -4158,6 +4158,58 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 	}
 	return siteapiSiteTelegramBroadcastContent
 }
+func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteTelegramBroadcastFigures {
+	var siteapiSiteTelegramBroadcastFigures site.SiteTelegramBroadcastFigures
+	siteapiSiteTelegramBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteTelegramBroadcastFigures.SentCount = count(source.Figures.Sent)
+	siteapiSiteTelegramBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
+	if source.Figures.SkippedByReason != nil {
+		siteapiSiteTelegramBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+			siteapiSiteTelegramBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+		}
+	}
+	if source.Figures.WaitingByCause != nil {
+		siteapiSiteTelegramBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+			siteapiSiteTelegramBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+		}
+	}
+	siteapiSiteTelegramBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteTelegramBroadcastFigures.PendingCount = count(source.Figures.Pending)
+	siteapiSiteTelegramBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteTelegramBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteTelegramBroadcastFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteTelegramBroadcastFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteTelegramBroadcastFigures.ClickRate = source.Figures.ClickRate
+	siteapiSiteTelegramBroadcastFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteTelegramBroadcastFigures.FailureRate = source.Figures.FailureRate
+	siteapiSiteTelegramBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteTelegramBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	return siteapiSiteTelegramBroadcastFigures
+}
+func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) site.SiteTelegramBroadcastResource {
+	var siteapiSiteTelegramBroadcastResource site.SiteTelegramBroadcastResource
+	if source != nil {
+		siteapiSiteTelegramBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		// siteapiSiteTelegramBroadcastResource.Stats: ignore
+		// siteapiSiteTelegramBroadcastResource.Progress: ignore
+		siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteTelegramBroadcastResource.Revision = revision((*source).Revision)
+		siteapiSiteTelegramBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteTelegramBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		siteapiSiteTelegramBroadcastResource.Name = site.Name((*source).Name)
+		siteapiSiteTelegramBroadcastResource.Content = c.entBroadcastToSiteapiSiteTelegramBroadcastContent((*source))
+		siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+	}
+	return siteapiSiteTelegramBroadcastResource
+}
 func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) site.TelegramButton {
 	var siteapiTelegramButton site.TelegramButton
 	siteapiTelegramButton.Label = source.Label
@@ -4771,6 +4823,27 @@ func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.
 	}
 	siteapiSiteSmsBroadcastContent.LinkTracking = source.LinkTracking
 	return siteapiSiteSmsBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToSiteapiSiteTelegramBroadcastContent(source ent.Broadcast) site.SiteTelegramBroadcastContent {
+	var siteapiSiteTelegramBroadcastContent site.SiteTelegramBroadcastContent
+	siteapiSiteTelegramBroadcastContent.Channel = telegramContentChannel(source.Channel)
+	if source.Text != nil {
+		siteapiSiteTelegramBroadcastContent.Text = *source.Text
+	}
+	if source.ImageURL != nil {
+		siteapiSiteTelegramBroadcastContent.ImageUrl = *source.ImageURL
+	}
+	if source.Buttons != nil {
+		siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len(source.Buttons))
+		for i := 0; i < len(source.Buttons); i++ {
+			siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+		}
+	}
+	siteapiSiteTelegramBroadcastContent.LinkPreview = source.LinkPreview
+	if source.UnsubscribeButton != nil {
+		siteapiSiteTelegramBroadcastContent.UnsubscribeButton = *source.UnsubscribeButton
+	}
+	return siteapiSiteTelegramBroadcastContent
 }
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
