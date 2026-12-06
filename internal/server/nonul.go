@@ -23,8 +23,9 @@ func noNUL(files Uploads) func(http.Handler) http.Handler {
 				return
 			}
 			upload, isUpload := files.of(r)
+			binary := isUpload && upload.binary
 			// ContentLength 0 is a request without a body (a GET): there is nothing to read.
-			if !(isUpload && upload.binary) && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
+			if !binary && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
 					problem.ErrorHandler(r.Context(), w, r, err)
