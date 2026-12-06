@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"regexp"
 	"testing"
+	"time"
 
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
@@ -25,14 +26,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
 // uploadImage uploads file to Acme's image library.
 func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.SiteImage, error) {
 	t.Helper()
+	return uploadImageTo(t, client, fixtures.AcmeID, file)
+}
+
+// uploadImageTo uploads file to the image library of the Workspace ws.
+func uploadImageTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityId, file []byte) (*siteapi.SiteImage, error) {
+	t.Helper()
 	return client.SiteImagesUpload(t.Context(),
 		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(file)},
-		siteapi.SiteImagesUploadParams{WorkspaceId: fixtures.AcmeID})
+		siteapi.SiteImagesUploadParams{WorkspaceId: ws})
 }
 
 // onTheWire is a transport that hands the server a request as the network does: with the length
@@ -255,4 +263,26 @@ func TestAnImageKeepsItsUploader(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, new(int64(fixtures.AcmeMemberMembershipID)), stored.MembershipID)
+}
+
+// A Workspace's pictures go with its erase, once its deletion window has passed: their addresses
+// are not found, while another Workspace's pictures still serve. The image route reads only the
+// storage, so an address that is not found is a key the storage no longer holds.
+func TestADeletedWorkspacesPicturesAreErasedWithIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	acmeFile, globexFile := pngFile(t, 2, 2), pngFile(t, 2, 2)
+	acme, err := uploadImage(t, uploader(t, env, fixtures.OwnerJohnEmail), acmeFile)
+	require.NoError(t, err)
+	globex, err := uploadImageTo(t, uploader(t, env, fixtures.OwnerJaneEmail), fixtures.GlobexID, globexFile)
+	require.NoError(t, err)
+	env.DeleteWorkspace(t, fixtures.AcmeID, time.Now().Add(-testhelper.DeletionWindow-time.Hour))
+
+	_, err = testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
+	require.NoError(t, err)
+	erased := fetch(t, env, acme.URL)
+	kept := fetch(t, env, globex.URL)
+
+	assert.Equal(t, http.StatusNotFound, erased.status)
+	assert.Equal(t, http.StatusOK, kept.status)
+	assert.Equal(t, globexFile, kept.body)
 }
