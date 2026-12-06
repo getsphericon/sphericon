@@ -23,6 +23,40 @@ model SiteReportPeriod {
   to: string;
 }
 
+/**
+ * What one Channel sent in a period, by the surface that asked for it. Every Channel's report
+ * splits its sent this way (ADR 0211).
+ */
+model SiteAnalyticsSurfaces {
+  /** Messages of Broadcasts sent in the period */
+  broadcast: int32;
+
+  /** Messages of Automations sent in the period */
+  automation: int32;
+
+  /** Transactional messages sent in the period */
+  transactional: int32;
+}
+
+/**
+ * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
+ * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
+ * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
+ */
+model SiteAnalyticsClickCohort {
+  /** Tracked Broadcast and Automation messages sent in the period: the click rate's denominator */
+  tracked: int32;
+
+  /** Tracked messages sent in the period that were clicked */
+  clicked: int32;
+
+  /** Broadcast and Automation messages sent in the period that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate. */
+  untracked: int32;
+
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: float32;
+}
+
 /** Current contact counts (point-in-time snapshot, not range-scoped) */
 model SiteAnalyticsContacts {
   /** All contacts in the workspace */

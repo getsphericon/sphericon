@@ -3241,6 +3241,56 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/analytics/sms": {
+      "get": {
+        "operationId": "SiteAnalytics_smsReport",
+        "description": "The SMS report: what the Workspace's texts did over the range",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "Window to report over (defaults to 7d)",
+            "schema": {
+              "$ref": "#/components/schemas/SiteAnalyticsRange"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAnalyticsSmsReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Analytics"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/analytics/subscribed-people": {
       "get": {
         "operationId": "SiteAnalytics_subscribedPeople",
@@ -22570,6 +22620,33 @@
         },
         "description": "The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)"
       },
+      "SiteAnalyticsClickCohort": {
+        "type": "object",
+        "required": ["tracked", "clicked", "untracked", "clickRate"],
+        "properties": {
+          "tracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked Broadcast and Automation messages sent in the period: the click rate's denominator"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages sent in the period that were clicked"
+          },
+          "untracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Broadcast and Automation messages sent in the period that are not tracked: sent untracked, or whose tracking was withdrawn since. They are in no rate."
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Clicked ÷ tracked (0–1)"
+          }
+        },
+        "description": "One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages\nand those a person clicked, with the click rate over them. The rate is the Channel's own, never\npooled with another Channel's (ADR 0211). The untracked messages are counted beside it."
+      },
       "SiteAnalyticsClicksByLink": {
         "type": "object",
         "required": ["links", "eventsRetentionDays"],
@@ -23149,6 +23226,142 @@
         },
         "description": "The messages sent in the range through every surface, read from the Outbound messages\nthemselves (ADR 0053): what went out and what the provider said became of it. A Workspace that\nonly runs Automations or Transactional sends has its sends here, not in `email`."
       },
+      "SiteAnalyticsSmsPeriod": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "surfaces",
+          "cohort",
+          "delivered",
+          "undelivered",
+          "undeliveredRate",
+          "undeliveredCodes",
+          "unsubscribed",
+          "received"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The period's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The period's last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts sent in the period, through every surface"
+          },
+          "surfaces": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsSurfaces"
+              }
+            ],
+            "description": "The texts sent, by surface"
+          },
+          "cohort": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsClickCohort"
+              }
+            ],
+            "description": "The tracked texts and their clicks"
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts sent in the period the provider reported delivered"
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts sent in the period the provider reported undelivered"
+          },
+          "undeliveredRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Undelivered ÷ sent (0–1)"
+          },
+          "undeliveredCodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsUndeliveredCode"
+            },
+            "description": "The undelivered texts split by their code, the most texts first, then by code, the texts with no code last"
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "People who stopped texts from the Workspace in the period, by STOP or otherwise"
+          },
+          "received": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts received from people in the period"
+          }
+        },
+        "description": "The texts sent in one period of Report days. Delivered and undelivered are the final delivery\nstamps of those texts; SMS has no opens, bounces or complaints."
+      },
+      "SiteAnalyticsSmsPoint": {
+        "type": "object",
+        "required": ["date", "sent", "clicked", "undelivered"],
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts sent that day, through every surface"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked texts sent that day that were clicked"
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts sent that day the provider reported undelivered"
+          }
+        },
+        "description": "One Report day of the texts sent on it, zero-filled across the range"
+      },
+      "SiteAnalyticsSmsReport": {
+        "type": "object",
+        "required": ["current", "previous", "timeseries"],
+        "properties": {
+          "current": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsSmsPeriod"
+              }
+            ],
+            "description": "The range ending today"
+          },
+          "previous": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteAnalyticsSmsPeriod"
+              }
+            ],
+            "description": "As many Report days just before it"
+          },
+          "timeseries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAnalyticsSmsPoint"
+            },
+            "description": "One point per Report day of the range, oldest first"
+          }
+        },
+        "description": "The SMS report: the range ending today, the period just before it, and the range by Report day"
+      },
       "SiteAnalyticsSubscribedPeople": {
         "type": "object",
         "required": ["current", "series"],
@@ -23193,6 +23406,45 @@
           }
         },
         "description": "One Report day of the Subscribed people report, zero-filled across the range"
+      },
+      "SiteAnalyticsSurfaces": {
+        "type": "object",
+        "required": ["broadcast", "automation", "transactional"],
+        "properties": {
+          "broadcast": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages of Broadcasts sent in the period"
+          },
+          "automation": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages of Automations sent in the period"
+          },
+          "transactional": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Transactional messages sent in the period"
+          }
+        },
+        "description": "What one Channel sent in a period, by the surface that asked for it. Every Channel's report\nsplits its sent this way (ADR 0211)."
+      },
+      "SiteAnalyticsUndeliveredCode": {
+        "type": "object",
+        "required": ["code", "messages"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "description": "The provider's error code stored with the undelivered stamp, or null when it reported none"
+          },
+          "messages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Undelivered texts sent in the period with that code"
+          }
+        },
+        "description": "The undelivered texts of one code their provider reported"
       },
       "SiteApiTokenResource": {
         "type": "object",

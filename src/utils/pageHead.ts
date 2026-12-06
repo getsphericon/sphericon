@@ -60,6 +60,9 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/analytics/events': i18n.t(($) => $.analytics.nav.events),
   '/workspaces/$workspaceId/analytics/new-people': i18n.t(($) => $.analytics.nav.newPeople),
   '/workspaces/$workspaceId/analytics/opens-by-hour': i18n.t(($) => $.analytics.nav.opensByHour),
+  '/workspaces/$workspaceId/analytics/sms': i18n.t(($) => $.analytics.report.title, {
+    channel: i18n.t(($) => $.analytics.channels.sms),
+  }),
   '/workspaces/$workspaceId/analytics/subscribed-people': i18n.t(
     ($) => $.analytics.nav.subscribedPeople,
   ),

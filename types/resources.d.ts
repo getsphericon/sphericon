@@ -189,6 +189,17 @@ export default interface Resources {
         "7d": "Last 7 days",
         "90d": "Last 90 days"
       },
+      "report": {
+        "automation": "Automation",
+        "broadcast": "Broadcast",
+        "bySurface": "Sent by surface",
+        "clickRate": "Click rate",
+        "clicked": "Clicked",
+        "title": "{{channel}} report",
+        "tracked": "Tracked",
+        "transactional": "Transactional",
+        "untracked": "Untracked"
+      },
       "sections": {
         "automations": "Automations",
         "contacts": "Contacts",
@@ -199,6 +210,20 @@ export default interface Resources {
         "opened": "Opened ({{confidence}})",
         "sent": "Sent (tracked)",
         "untracked": "Untracked"
+      },
+      "sms": {
+        "code": "Code",
+        "delivered": "Delivered",
+        "empty": "No texts sent in this window",
+        "noCode": "No code reported",
+        "reasons": "Why texts were not delivered",
+        "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes.",
+        "received": "Received",
+        "sent": "Sent",
+        "texts": "Texts",
+        "undelivered": "Undelivered",
+        "undeliveredRate": "Undelivered rate",
+        "unsubscribed": "Unsubscribed"
       },
       "sources": {
         "api": "API",
