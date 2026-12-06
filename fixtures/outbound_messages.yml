@@ -5319,6 +5319,9 @@
 # The messages the clicks of the attribution tests were on (events.yml, Emporium, workspace 76),
 # whose ids those clicks carry: the Broadcast's emails have the id of their Contact, the
 # Automation's messages that id plus 30. An Order credited by a click names its message.
+# The analytics overview reads the messages' stamps, not the Events: the Automation's email to the
+# clicker (7241) is stamped opened and clicked, and its Telegram and SMS messages that were clicked
+# (7249, 7252) clicked.
 - id: 7210 # fixture: OutboundEmporiumBroadcastClick
   kind: broadcast
   idempotency_key: 'broadcast:revenue:7210'
@@ -5525,6 +5528,8 @@
   tracked: true
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
+  opened_at: '{{daysAgo 1}}'
+  clicked_at: '{{daysAgo 1}}'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
@@ -5597,6 +5602,7 @@
   tracked: true
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
+  clicked_at: '{{daysAgo 1}}'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
@@ -5652,6 +5658,7 @@
   tracked: true
   sent_at: '{{daysAgo 5}}'
   claimed_at: '{{daysAgo 5}}'
+  clicked_at: '{{daysAgo 1}}'
   automation_id: 7201
   automation_version_id: 7201
   automation_version_number: 1
