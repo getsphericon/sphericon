@@ -5,6 +5,7 @@ import type {
   SiteAnalyticsClickCohort,
   SiteAnalyticsSurfaces,
 } from '../../../generated/site/types.gen.ts'
+import { clickRateChange } from './periodChange.ts'
 import { PeriodStatCard } from './PeriodStatCard.tsx'
 
 // The figures every Channel's report shows (ADR 0211), each with the previous period under it.
@@ -67,10 +68,7 @@ export function ClickFigures({
       />
       <PeriodStatCard
         label={t(($) => $.analytics.report.clickRate)}
-        current={current.clickRate}
-        previous={previous.clickRate}
-        percent
-        comparable={previous.tracked > 0}
+        {...clickRateChange(current, previous)}
       />
       <PeriodStatCard
         label={t(($) => $.analytics.report.untracked)}

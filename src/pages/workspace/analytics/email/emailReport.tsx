@@ -6,13 +6,12 @@ import { hasOpens } from '../../../../components/openFigure/hasOpens.ts'
 import { MachineOpensLine } from '../../../../components/openFigure/MachineOpensLine.tsx'
 import { EmailEngagementChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
 import { AnchorLink } from '../../../../components/RouterLink.tsx'
-import { StatCard } from '../../../../components/StatCard.tsx'
 import { siteAnalyticsEmailReportOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { Route as emailReportRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
-import { PeriodStatCard } from '../PeriodStatCard.tsx'
+import { OpenPeriodStatCard, PeriodStatCard } from '../PeriodStatCard.tsx'
 import { ReportBoundary } from '../ReportBoundary.tsx'
 import { ReportEmptyState } from '../ReportEmptyState.tsx'
 import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
@@ -35,7 +34,6 @@ function EmailReport() {
     siteAnalyticsEmailReportOptions({ path: { workspaceId }, query: { range } }),
   ).data
   const { current, previous } = report
-  const label = t(($) => $.overview.previous[range])
 
   return (
     <Stack gap="xl">
@@ -72,37 +70,29 @@ function EmailReport() {
         </SimpleGrid>
         <ClickFigures current={current.cohort} previous={previous.cohort} />
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
-          <StatCard
+          <OpenPeriodStatCard
             label={t(($) => $.analytics.email.opened)}
-            value={current.opened}
-            comparison={{ label, value: previous.opened, change: null, changeTo: current.opened }}
+            current={current.opened}
+            previous={previous.opened}
           >
             <MachineOpensLine
               figure={current.machineOpened}
               eventsRetentionDays={report.eventsRetentionDays}
             />
-          </StatCard>
-          <StatCard
+          </OpenPeriodStatCard>
+          <OpenPeriodStatCard
             label={t(($) => $.analytics.email.openRate)}
-            value={current.openRate}
+            current={current.openRate}
+            previous={previous.openRate}
             percent
-            comparison={{
-              label,
-              value: previous.openRate,
-              change: null,
-              changeTo: previous.cohort.tracked > 0 ? current.openRate : undefined,
-            }}
+            comparable={previous.cohort.tracked > 0}
           />
-          <StatCard
+          <OpenPeriodStatCard
             label={t(($) => $.analytics.email.clickToOpenRate)}
-            value={current.clickToOpenRate}
+            current={current.clickToOpenRate}
+            previous={previous.clickToOpenRate}
             percent
-            comparison={{
-              label,
-              value: previous.clickToOpenRate,
-              change: null,
-              changeTo: hasOpens(previous.opened) ? current.clickToOpenRate : undefined,
-            }}
+            comparable={hasOpens(previous.opened)}
           />
         </SimpleGrid>
       </Stack>

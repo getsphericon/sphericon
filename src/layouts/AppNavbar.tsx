@@ -29,16 +29,14 @@ import { useMatch, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAnalyticsChannelNames } from '../hooks/useAnalyticsChannelNames.ts'
 import { attentionRowsOptions } from '../hooks/useAttentionRows.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
-import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
-import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
@@ -55,6 +53,7 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { analyticsChannels, analyticsReportRoutes } from '../utils/analyticsReports.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -111,6 +110,7 @@ function AttentionBadge({ workspaceId }: { workspaceId: string }) {
 // section's route or anything under it (the overview only on itself).
 export function AppNavbar({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
+  const channelNames = useAnalyticsChannelNames()
   // The analytics window rides along from one report to the next; outside analytics, the overview
   // included, it is the default.
   const range = useMatch({
@@ -167,12 +167,15 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
 
   // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
   // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
+  // The Channels' reports come from their table, in the contract's order, so a Channel the contract
+  // gains has its entry once it has its report.
   const reports = [
     { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
     { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
-    { route: emailReportRoute, label: t(($) => $.analytics.channels.email) },
-    { route: telegramReportRoute, label: t(($) => $.analytics.channels.telegram) },
-    { route: smsReportRoute, label: t(($) => $.analytics.channels.sms) },
+    ...analyticsChannels.map((channel) => ({
+      route: analyticsReportRoutes[channel],
+      label: channelNames[channel],
+    })),
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
     { route: recentActivityRoute, label: t(($) => $.recentActivity.title) },
     { route: eventsRoute, label: t(($) => $.analytics.nav.events) },

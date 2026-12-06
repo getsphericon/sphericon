@@ -13,13 +13,17 @@ export const analyticsReportRoutes = {
   sms: smsReportRoute,
 } as const satisfies Record<SiteAnalyticsChannel, { to: string }>
 
+// The Channels the analytics report on, in the contract's order (email, Telegram, SMS): the order of
+// the navigation's reports and of the landing's pick.
+export const analyticsChannels = zSiteAnalyticsChannel.options
+
 // landingChannel is the Channel whose report the analytics section opens on: the first, in the
 // contract's order (email, Telegram, SMS), that has an enabled Integration, and email when none
 // has. The list holds no deleted Integration.
 export function landingChannel(
   integrations: readonly Pick<SiteIntegrationResource, 'channel' | 'enabled'>[],
 ): SiteAnalyticsChannel {
-  const used = zSiteAnalyticsChannel.options.find((channel) =>
+  const used = analyticsChannels.find((channel) =>
     integrations.some((integration) => integration.enabled && integration.channel === channel),
   )
   return used ?? 'email'

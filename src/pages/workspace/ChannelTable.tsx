@@ -11,10 +11,11 @@ import type {
   SiteAnalyticsOverviewChannel,
   SiteAnalyticsRange,
 } from '../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
-import { useAnalyticsChannelNames } from './analytics/channelNames.ts'
-import { usePeriodChange } from './analytics/periodChange.ts'
+import type { PeriodChange } from './analytics/periodChange.ts'
+import { clickRateChange, usePeriodComparison } from './analytics/periodChange.ts'
 
 // The color of each Channel's part of the stacked series: a Channel the contract gains fails the
 // type until it has one.
@@ -28,31 +29,20 @@ const channelColors = {
 type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate'>
 
 // PeriodFigure is one figure of the table: its value in the range, and under it its value in the
-// period before with the change since.
-function PeriodFigure({
-  current,
-  previous,
-  previousLabel,
-  percent = false,
-  comparable = true,
-}: {
-  current: number
-  previous: number
-  previousLabel: string
-  percent?: boolean
-  comparable?: boolean
-}) {
+// period before with the change since, as a report's card shows it (usePeriodComparison).
+function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalyticsRange }) {
   const { formatNumber, formatPercent } = useFormat()
-  const change = usePeriodChange()({ current, previous, percent, comparable })
-  const format = percent ? formatPercent : formatNumber
+  const { of } = usePeriodComparison(range)
+  const comparison = of(figure)
+  const format = figure.percent ? formatPercent : formatNumber
   return (
     <Stack gap={0} align="flex-end">
       <Text size="sm" fw={500}>
-        {format(current)}
+        {format(figure.current)}
       </Text>
       <Text size="xs" c="dimmed">
-        {previousLabel}: {format(previous)}
-        {change === null ? null : ` (${change})`}
+        {comparison.label}: {format(comparison.value)}
+        {comparison.change === null ? null : ` (${comparison.change})`}
       </Text>
     </Stack>
   )
@@ -74,7 +64,6 @@ export function ChannelTable({
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
   const { formatDay, formatNumber } = useFormat()
-  const previousLabel = t(($) => $.overview.previous[range])
   const { totals } = overview
 
   const countColumn = (count: Count, title: string) => ({
@@ -82,17 +71,13 @@ export function ChannelTable({
     title,
     textAlign: 'right' as const,
     render: (row: SiteAnalyticsOverviewChannel) => (
-      <PeriodFigure
-        current={row.current[count]}
-        previous={row.previous[count]}
-        previousLabel={previousLabel}
-      />
+      <PeriodFigure current={row.current[count]} previous={row.previous[count]} range={range} />
     ),
     footer: (
       <PeriodFigure
         current={totals.current[count]}
         previous={totals.previous[count]}
-        previousLabel={previousLabel}
+        range={range}
       />
     ),
   })
@@ -144,13 +129,7 @@ export function ChannelTable({
             title: t(($) => $.analytics.report.clickRate),
             textAlign: 'right',
             render: (row) => (
-              <PeriodFigure
-                current={row.current.clickRate}
-                previous={row.previous.clickRate}
-                previousLabel={previousLabel}
-                percent
-                comparable={row.previous.tracked > 0}
-              />
+              <PeriodFigure {...clickRateChange(row.current, row.previous)} range={range} />
             ),
           },
           countColumn(
