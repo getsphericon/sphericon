@@ -24,12 +24,12 @@ import {
   IconUsers,
   IconUsersGroup,
 } from '@tabler/icons-react'
+import { useQuery } from '@tanstack/react-query'
 import { useMatch, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { useAttentionRows } from '../hooks/useAttentionRows.ts'
+import { attentionRowsOptions } from '../hooks/useAttentionRows.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
@@ -92,29 +92,16 @@ function NavGroup({
   )
 }
 
-// AttentionCount is how many rows Needs attention holds, in a neutral badge whatever their
-// severity, and nothing while it holds none (ADR 0209).
-function AttentionCount({ workspaceId }: { workspaceId: string }) {
-  const count = useAttentionRows(workspaceId).length
-  return count === 0 ? null : (
-    <Badge variant="light" color="gray">
-      {count}
-    </Badge>
-  )
-}
-
-// AttentionBadge is the count of Needs attention once it is read: while it loads or when the read
-// fails the entry shows none, so a slow or failed read never holds the navigation back.
+// AttentionBadge is how many rows Needs attention holds, in a neutral badge whatever their
+// severity, and nothing while it holds none (ADR 0209). A plain query rather than a boundary: the
+// navigation stays mounted from page to page, so a read that failed or is still loading shows no
+// badge and holds nothing back, and the next read the page or a later visit makes brings it in.
 function AttentionBadge({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-  return (
-    <QueryBoundary
-      fallback={null}
-      errorTitle={t(($) => $.attention.loadError)}
-      renderError={() => null}
-    >
-      <AttentionCount workspaceId={workspaceId} />
-    </QueryBoundary>
+  const { data: rows = [] } = useQuery(attentionRowsOptions(workspaceId))
+  return rows.length === 0 ? null : (
+    <Badge variant="light" color="gray">
+      {rows.length}
+    </Badge>
   )
 }
 

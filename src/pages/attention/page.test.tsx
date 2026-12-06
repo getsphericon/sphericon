@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 
 import { handleSiteAttentionGet } from '../../generated/site/msw.gen.ts'
+import type { SiteAttentionItem } from '../../generated/site/types.gen.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
@@ -15,12 +16,9 @@ const mount = routeMount(attentionRoute, { workspaceId: '101' })
 // about is an item's object, for an item that stands for one failure.
 const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
 
-type Kind = 'sendingDomainNotBulkReady' | 'webhookDisabled' | 'broadcastFailed'
-type Severity = 'blocked' | 'degraded' | 'notice'
-
 // item is an item of the read with no figures, about the given object.
 const item = (
-  { kind, severity }: { kind: Kind; severity: Severity },
+  { kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>,
   id: string,
   name: string,
 ) => ({

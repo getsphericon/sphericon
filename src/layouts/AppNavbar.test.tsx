@@ -12,6 +12,7 @@ import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspa
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
+import { idle } from '../test/queryClients.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -183,6 +184,7 @@ test('items of one grouped kind count one', async () => {
 test('Needs attention stays without a badge while nothing is open', async () => {
   worker.use(handleSiteAttentionGet({ body: { items: [] } }))
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+  await idle()
 
   await expect
     .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
@@ -192,6 +194,7 @@ test('Needs attention stays without a badge while nothing is open', async () => 
 test('Needs attention stays without a badge when the read fails', async () => {
   worker.use(handleSiteAttentionGet(() => problem(500)))
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+  await idle()
 
   await expect
     .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
