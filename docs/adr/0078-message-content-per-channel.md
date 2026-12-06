@@ -22,9 +22,9 @@ found no product that shares one body across channels.
   Telegram: text in the HTML subset Telegram accepts, an optional image, link buttons. Web push:
   title, text, the link opened on click and an optional image; the icon is the Integration's.
   Mobile push: title, text, a link or deep link and an optional image, handed to the push service
-  as they are. WhatsApp: a WhatsApp template reference. Media are referenced by their address, never
-  carried inside the message: an email's image is an Image the Instance stores in the Workspace's
-  image library, at its public address, or any https URL; the other Channels' media are https URLs.
+  as they are. WhatsApp: a WhatsApp template reference. An email's image is referenced by its
+  address and never carried inside the email: an Image the Instance stores in the Workspace's image
+  library, at its public address, or any https URL. The other Channels' media are https URLs.
 - **One merge-tag language.** Liquid with the same bindings on every Channel.
 - **Templates stay email-only.** On the other Channels the text is written in the Broadcast or the
   Automation step, where it is short enough that a library adds little; a Template with a Channel
