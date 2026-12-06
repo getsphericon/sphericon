@@ -6694,3 +6694,108 @@
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  contact_id: 20012
+  phone: '+12125550112'
+  action: sms.confirmed
+  properties: '{"provenance":"imported","wording":"Text me Brightpath workshop reminders. Reply STOP to opt out.","source":"workshop signup form","brand":"Brightpath"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 160}}'
+  created_at: '{{hoursAgo 160}}'
+- id: 22002
+  contact_id: 20029
+  phone: '+14155550129'
+  action: sms.confirmed
+  properties: '{"provenance":"imported","wording":"Text me Brightpath workshop reminders. Reply STOP to opt out.","source":"workshop signup form","brand":"Brightpath"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 160}}'
+  created_at: '{{hoursAgo 160}}'
+- id: 22003
+  contact_id: 20044
+  phone: '+13035550144'
+  email: tyler.brooks@tailspin.example
+  action: sms.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 30}}'
+  created_at: '{{hoursAgo 30}}'
+- id: 22004
+  contact_id: 20012
+  email: ethan.walker@tailspin.example
+  action: telegram.bound
+  properties: '{"integrationId":22002}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 144}}'
+  created_at: '{{hoursAgo 144}}'
+- id: 22005
+  contact_id: 20015
+  email: mei.lin@proseware.example
+  action: telegram.bound
+  properties: '{"integrationId":22002}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 144}}'
+  created_at: '{{hoursAgo 144}}'
+- id: 22006
+  contact_id: 20012
+  broadcast_id: 22001
+  email: ethan.walker@tailspin.example
+  action: sms.sent
+  properties: '{"destination":"+12125550112","outboundMessageId":22001,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+- id: 22010
+  contact_id: 20012
+  broadcast_id: 22001
+  email: ethan.walker@tailspin.example
+  action: sms.delivered
+  properties: '{"destination":"+12125550112","outboundMessageId":22001,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 47}}'
+  created_at: '{{hoursAgo 47}}'
+- id: 22007
+  contact_id: 20029
+  broadcast_id: 22001
+  email: grace.taylor@litware.example
+  action: sms.sent
+  properties: '{"destination":"+14155550129","outboundMessageId":22002,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 48}}'
+  created_at: '{{hoursAgo 48}}'
+- id: 22011
+  contact_id: 20029
+  broadcast_id: 22001
+  email: grace.taylor@litware.example
+  action: sms.undelivered
+  properties: '{"destination":"+14155550129","outboundMessageId":22002,"integrationId":22001,"broadcastId":22001,"surface":"broadcast","sendingSource":"broadcasts","errorCode":"30003"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 47}}'
+  created_at: '{{hoursAgo 47}}'
+- id: 22008
+  contact_id: 20012
+  broadcast_id: 22002
+  email: ethan.walker@tailspin.example
+  action: telegram.sent
+  properties: '{"destination":"220120","outboundMessageId":22003,"integrationId":22002,"broadcastId":22002,"surface":"broadcast","sendingSource":"broadcasts"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 24}}'
+  created_at: '{{hoursAgo 24}}'
+- id: 22009
+  contact_id: 20015
+  broadcast_id: 22002
+  email: mei.lin@proseware.example
+  action: telegram.sent
+  properties: '{"destination":"220121","outboundMessageId":22004,"integrationId":22002,"broadcastId":22002,"surface":"broadcast","sendingSource":"broadcasts"}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 24}}'
+  created_at: '{{hoursAgo 24}}'
+- id: 22012
+  contact_id: 20015
+  email: mei.lin@proseware.example
+  action: telegram.received
+  properties: '{"integrationId":22002,"text":"I used git reset --soft HEAD~1 so the changes stayed staged."}'
+  workspace_id: 20
+  occurred_at: '{{hoursAgo 22}}'
+  created_at: '{{hoursAgo 22}}'

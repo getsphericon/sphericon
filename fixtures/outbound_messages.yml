@@ -5942,3 +5942,80 @@
   workspace_id: 55
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  kind: broadcast
+  idempotency_key: 'broadcast:22001'
+  channel: sms
+  destination: '+12125550112'
+  contact_id: 20012
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  broadcast_id: 22001
+  broadcast_recipient_id: 22001
+  integration_id: 22001
+  claimed_at: '{{hoursAgo 48}}'
+  sent_at: '{{hoursAgo 48}}'
+  provider_message_id: 'SM00000000000000000000000000022001'
+  window_zones: one_zone
+  delivered_at: '{{hoursAgo 47}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 47}}'
+- id: 22002
+  kind: broadcast
+  idempotency_key: 'broadcast:22002'
+  channel: sms
+  destination: '+14155550129'
+  contact_id: 20029
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  broadcast_id: 22001
+  broadcast_recipient_id: 22002
+  integration_id: 22001
+  claimed_at: '{{hoursAgo 48}}'
+  sent_at: '{{hoursAgo 48}}'
+  provider_message_id: 'SM00000000000000000000000000022002'
+  window_zones: one_zone
+  undelivered_at: '{{hoursAgo 47}}'
+  undelivered_code: '30003'
+  workspace_id: 20
+  created_at: '{{hoursAgo 48}}'
+  updated_at: '{{hoursAgo 47}}'
+- id: 22003
+  kind: broadcast
+  idempotency_key: 'broadcast:22003'
+  channel: telegram
+  destination: '220120'
+  contact_id: 20012
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  broadcast_id: 22002
+  broadcast_recipient_id: 22003
+  integration_id: 22002
+  claimed_at: '{{hoursAgo 24}}'
+  sent_at: '{{hoursAgo 24}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 24}}'
+  updated_at: '{{hoursAgo 24}}'
+- id: 22004
+  kind: broadcast
+  idempotency_key: 'broadcast:22004'
+  channel: telegram
+  destination: '220121'
+  contact_id: 20015
+  sending_source: broadcasts
+  status: sent
+  tracked: true
+  broadcast_id: 22002
+  broadcast_recipient_id: 22004
+  integration_id: 22002
+  claimed_at: '{{hoursAgo 24}}'
+  sent_at: '{{hoursAgo 24}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 24}}'
+  updated_at: '{{hoursAgo 24}}'
