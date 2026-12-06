@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2234, 2235, 2237, 2241]
 ---
 
 # A Destination's consent history is read from its evidentiary Events

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [2232, 2233, 2234, 2235, 2236, 2238, 2239, 2240, 2242]
 ---
 
 # A Channel state is one value, and opt-outs are seen through the Contact
