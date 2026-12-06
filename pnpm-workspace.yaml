@@ -22,7 +22,7 @@ minimumReleaseAgeExclude:
   - '@mantine/*'
   - '@react-email/render@2.3.1'
   - i18next@27.2.1
-  - knip@6.46.1 || 6.51.0
+  - knip@6.46.1 || 6.51.0 || 6.53.0
   - libphonenumber-js@1.13.16 || 1.13.18
   - '@react-querybuilder/core@8.27.1 || 8.28.0 || 8.29.0'
   - '@react-querybuilder/mantine@8.27.1 || 8.28.0 || 8.29.0'
@@ -52,10 +52,10 @@ minimumReleaseAgeExclude:
   - '@sentry/react@11.16.0 || 11.19.0'
   - '@sentry/replay-canvas@11.16.0 || 11.19.0'
   - '@sentry/replay@11.16.0 || 11.19.0'
-  - '@tanstack/query-core@5.108.2'
-  - '@tanstack/query-devtools@5.108.2'
-  - '@tanstack/react-query-devtools@5.108.2'
-  - '@tanstack/react-query@5.108.2'
+  - '@tanstack/query-core@5.108.2 || 5.108.6'
+  - '@tanstack/query-devtools@5.108.2 || 5.108.6'
+  - '@tanstack/react-query-devtools@5.108.2 || 5.108.6'
+  - '@tanstack/react-query@5.108.2 || 5.108.6'
   - i18next-cli@1.93.1
   - mantine-datatable@9.8.3 || 9.8.5
   - oxlint-tsgolint@7.0.2008 || 7.0.2009
@@ -82,6 +82,8 @@ minimumReleaseAgeExclude:
   - '@tanstack/router-cli@1.168.1'
   - '@tanstack/router-generator@1.169.0'
   - '@tanstack/router-plugin@1.170.0'
+  - '@tanstack/eslint-plugin-query@5.108.6'
+  - xstate@5.33.5
 # Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
 # release whichever package asks for them.
 overrides:

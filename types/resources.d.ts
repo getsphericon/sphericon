@@ -195,7 +195,7 @@ export default interface Resources {
         "empty": "No texts sent in this window",
         "noCode": "No code reported",
         "reasons": "Why texts were not delivered",
-        "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes.",
+        "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes",
         "texts": "Texts",
         "undelivered": "Undelivered",
         "undeliveredRate": "Undelivered rate"
@@ -217,7 +217,7 @@ export default interface Resources {
       },
       "telegram": {
         "empty": "No Telegram messages sent in this window",
-        "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure."
+        "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure"
       }
     },
     "app": {
@@ -2181,7 +2181,7 @@ export default interface Resources {
       },
       "channels": {
         "channel": "Channel",
-        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix.",
+        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix",
         "title": "Channels",
         "total": "Total"
       },
