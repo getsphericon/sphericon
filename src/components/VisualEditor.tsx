@@ -287,9 +287,9 @@ export function VisualEditor({
       <Paper
         withBorder
         display="flex"
-        p="md"
-        // The space on the left is the editable area's own, where the block handle stands.
-        pl={0}
+        // The sheet has no padding of its own: the text's is the message's, the block handle's room is
+        // the editable area's, and the Inspector's is its own (VisualEditor.module.css).
+        p={0}
         h={expanded ? undefined : 560}
         flex={expanded ? 1 : undefined}
         mih={0}
