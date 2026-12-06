@@ -421,6 +421,7 @@ export const SMS_BROADCAST_FIGURES = {
   singleZoneCount: 0,
   deliveredCount: 0,
   undeliveredCount: 0,
+  deliveryRate: 0,
 }
 
 // Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.

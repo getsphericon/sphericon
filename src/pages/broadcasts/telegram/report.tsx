@@ -6,11 +6,20 @@ import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { TelegramPreview } from '../../../components/telegram/TelegramPreview.tsx'
 import { siteTelegramBroadcastsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.tsx'
+import type { ChannelFigures } from '../BroadcastFigures.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 
-// A Telegram Broadcast's report (ADR 0210), read through Telegram's endpoint: its figures (no
-// opens and no deliveries, which Telegram cannot tell) and its message as a preview.
+// Telegram adds no figure to those every Channel has: it gives only the acceptance of a message,
+// and cannot tell an open or a delivery.
+const TELEGRAM_FIGURES: ChannelFigures = {
+  headlines: [],
+  rows: { sending: [], delivery: [], engagement: [] },
+}
+
+// A Telegram Broadcast's report (ADR 0210), read through Telegram's endpoint: the figures every
+// Channel has (no opens and no deliveries, which Telegram cannot tell; no tab or line of its own)
+// and its message as a preview.
 export function TelegramBroadcastReportPage() {
   const { t } = useTranslation()
   return (
@@ -33,6 +42,11 @@ function TelegramBroadcastReport() {
   return (
     <BroadcastReportView
       broadcast={broadcast}
+      channel={broadcast.content.channel}
+      stats={broadcast.stats}
+      figures={TELEGRAM_FIGURES}
+      tabs={[]}
+      details={null}
       preview={
         <BroadcastPreviewButton mergeTags={false}>
           <TelegramPreview content={broadcast.content} />

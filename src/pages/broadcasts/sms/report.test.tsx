@@ -27,8 +27,9 @@ function serve(broadcast: object) {
 // The audience line reads the Segment; these reports name none.
 const NO_AUDIENCE = { segmentId: null }
 
-// SMS reports delivered and undelivered texts, and no opens, bounces or complaints.
-test('an SMS broadcast shows its delivered and undelivered figures', async () => {
+// SMS reports delivered and undelivered texts and the delivery rate the server gives, and no opens,
+// bounces or complaints.
+test('an SMS broadcast shows its delivered and undelivered figures and its delivery rate', async () => {
   serve(
     smsBroadcast({
       ...NO_AUDIENCE,
@@ -41,6 +42,8 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
         clickRate: 0.125,
         deliveredCount: 150,
         undeliveredCount: 17,
+        // The server's rate, not one the page works out of the counts (78.95%).
+        deliveryRate: 0.8,
       },
     }),
   )
@@ -49,13 +52,15 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
 
   await expect
     .element(screen.getByRole('row', { name: /^Delivered/ }))
-    .toHaveTextContent('Delivered15078.95%of sent')
+    .toHaveTextContent('Delivered15080%of sent')
   await expect
     .element(screen.getByRole('row', { name: /^Undelivered/ }))
     .toHaveTextContent('Undelivered178.95%of sent')
-  await expect
-    .element(screen.getByRole('article', { name: 'Click rate', exact: true }).getByText('12.5%'))
-    .toBeVisible()
+  const card = (name: string) => screen.getByRole('article', { name, exact: true })
+  await expect.element(card('Delivery rate').getByText('80%')).toBeVisible()
+  await expect.element(card('Delivery rate').getByText('of 190 sent')).toBeVisible()
+  await expect.element(card('Sent').getByText('95%')).toBeVisible()
+  await expect.element(card('Click rate').getByText('12.5%')).toBeVisible()
   for (const absent of ['Opened', 'Bounced', 'Spam complaints', 'Open rate']) {
     const absentMessage = screen.getByText(absent, { exact: true }).elements()
     expect(absentMessage).toEqual([])

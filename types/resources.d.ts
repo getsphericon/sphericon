@@ -937,6 +937,7 @@ export default interface Resources {
         "clickToOpenRate": "Click-to-open",
         "clicked": "Clicked",
         "delivered": "Delivered",
+        "deliveryRate": "Delivery rate",
         "failed": "Failed",
         "openRate": "Open rate",
         "opened": "Opened",

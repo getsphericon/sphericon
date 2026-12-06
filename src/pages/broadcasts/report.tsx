@@ -5,7 +5,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
-import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
@@ -18,13 +17,15 @@ import type {
   BroadcastChannel,
   BroadcastStatus,
   EntityId,
-  SiteTelegramBroadcastResource,
+  SiteBroadcastFields,
+  SiteBroadcastFigures,
+  SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
-import type { ReportedFigures } from './BroadcastFigures.tsx'
+import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
@@ -101,41 +102,43 @@ function BroadcastLinks({
   )
 }
 
-// What the report reads of a Broadcast of any Channel (ADR 0210): what every Channel's resource
-// holds, its content's Channel and its figures.
-export type ReportedBroadcast = Pick<
-  SiteTelegramBroadcastResource,
-  'id' | 'name' | 'status' | 'archivedAt' | 'sentAt' | 'segmentId' | 'holdReason' | 'progress'
-> & {
-  content: { channel: BroadcastChannel }
-  stats: ReportedFigures
+// A tab a Channel's report adds beside All figures and Clicked links.
+export interface ReportTab {
+  value: string
+  label: string
+  panel: ReactNode
 }
 
-// A Broadcast's report, whatever its Channel: its header (Edit on a draft, its Channel's preview past
-// it), its status, its audience, its key figures and a table of every figure its Channel reports,
-// the split by mailbox provider where its Channel reports one, and its links. `subject` is the line
-// beside the status on a Channel whose message has one.
+// A Broadcast's report, whatever its Channel (ADR 0210): its header (Edit on a draft, its Channel's
+// preview past it), its status, its audience, the key figures and the table of the figures every
+// Channel has, typed by the shared figures model, and its links. Its Channel's page reads the rest
+// from its own figures model and hands it here: its own key figures and rows (`figures`), its own
+// tabs, and `details`, its line beside the status. Every one of them is named by every Channel's
+// page, so a Channel added later states what it adds.
 export function BroadcastReportView({
   broadcast,
+  channel,
+  stats,
+  figures,
+  tabs,
+  details,
   preview,
-  subject = null,
 }: {
-  broadcast: ReportedBroadcast
+  broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name' | 'segmentId'>
+  channel: BroadcastChannel
+  stats: SiteBroadcastFigures
+  figures: ChannelFigures
+  tabs: ReportTab[]
+  details: ReactNode
   preview: ReactNode
-  subject?: string | null
 }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const kind = useBroadcastKind(broadcast.content.channel)
-  const { edit } = broadcastRoutes[broadcast.content.channel]
-  // A split by provider with no message sent to any has no tab, as MailboxProviderTable has no
-  // table for it: a row of zeros says nothing.
-  const providers = broadcast.stats.mailboxProviders?.some((row) => row.delivered.denominator > 0)
-    ? broadcast.stats.mailboxProviders
-    : null
+  const kind = useBroadcastKind(channel)
+  const { edit } = broadcastRoutes[channel]
 
   return (
     <Stack>
@@ -154,7 +157,7 @@ export function BroadcastReportView({
               <Menu.Item
                 color="red"
                 leftSection={<IconX size={16} />}
-                onClick={() => cancelBroadcast(broadcast)}
+                onClick={() => cancelBroadcast({ ...broadcast, stats })}
               >
                 {t(($) => $.broadcasts.cancel.action)}
               </Menu.Item>
@@ -165,9 +168,7 @@ export function BroadcastReportView({
       {/* What the Broadcast is now, its status first; its Channel is in the header. */}
       <Group gap="lg" c="dimmed">
         <BroadcastStatusBadge status={broadcast.status} />
-        {subject !== null && (
-          <Text size="sm">{t(($) => $.broadcastReport.subject, { subject })}</Text>
-        )}
+        {details}
         {broadcast.sentAt && (
           <Text size="sm">
             {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
@@ -182,22 +183,26 @@ export function BroadcastReportView({
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
       {broadcast.progress && <BroadcastProgress progress={broadcast.progress} />}
 
-      <BroadcastHeadline stats={broadcast.stats} />
+      <BroadcastHeadline stats={stats} channel={figures} />
 
       <Tabs defaultValue="figures">
         <Tabs.List>
           <Tabs.Tab value="figures">{t(($) => $.broadcastReport.allFigures)}</Tabs.Tab>
-          {providers && <Tabs.Tab value="providers">{t(($) => $.mailboxProviders.title)}</Tabs.Tab>}
+          {tabs.map((tab) => (
+            <Tabs.Tab key={tab.value} value={tab.value}>
+              {tab.label}
+            </Tabs.Tab>
+          ))}
           <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
-          <BroadcastFigureTable status={broadcast.status} stats={broadcast.stats} />
+          <BroadcastFigureTable status={broadcast.status} stats={stats} channel={figures} />
         </Tabs.Panel>
-        {providers && (
-          <Tabs.Panel value="providers" pt="md">
-            <MailboxProviderTable rows={providers} withTitle={false} />
+        {tabs.map((tab) => (
+          <Tabs.Panel key={tab.value} value={tab.value} pt="md">
+            {tab.panel}
           </Tabs.Panel>
-        )}
+        ))}
         <Tabs.Panel value="links" pt="md">
           <BroadcastLinks workspaceId={workspaceId} broadcastId={broadcastId} />
         </Tabs.Panel>

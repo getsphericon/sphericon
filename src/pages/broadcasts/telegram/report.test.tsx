@@ -55,10 +55,13 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
   await expect
     .element(screen.getByRole('article', { name: 'Click rate', exact: true }).getByText('12.5%'))
     .toBeVisible()
-  // The share of the sent is the delivery rate, which a Channel that reports no delivery has not.
+  // The share of the sent is over the recipients, a figure every Channel has: no dash.
   await expect
     .element(screen.getByRole('row', { name: /^Sent/ }))
-    .toHaveTextContent('Sent190–of recipients')
+    .toHaveTextContent('Sent19095%of recipients')
+  const sent = screen.getByRole('article', { name: 'Sent', exact: true })
+  await expect.element(sent.getByText('95%')).toBeVisible()
+  await expect.element(sent.getByText('of 200 recipients')).toBeVisible()
   for (const absent of [
     'Opened',
     'Delivered',
@@ -67,7 +70,7 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
     'Spam complaints',
     'Click-to-open',
     'Open rate',
-    'of 200 recipients',
+    'Delivery rate',
     'Delivery',
   ]) {
     const absentMessage = screen.getByText(absent, { exact: true }).elements()

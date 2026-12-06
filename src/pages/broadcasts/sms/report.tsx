@@ -7,10 +7,12 @@ import { siteSmsBroadcastsGetOptions } from '../../../generated/site/@tanstack/r
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
+import { useSmsFigures } from './SmsFigures.tsx'
 import { SmsMessage } from './SmsMessage.tsx'
 
 // An SMS Broadcast's report (ADR 0210), read through SMS's endpoint: its figures (delivered and
-// undelivered texts; no opens, bounces or complaints) and its text as a preview.
+// undelivered texts and the delivery rate; no opens, bounces or complaints, and no tab or line of
+// its own) and its text as a preview.
 export function SmsBroadcastReportPage() {
   const { t } = useTranslation()
   return (
@@ -31,6 +33,11 @@ function SmsBroadcastReport() {
   return (
     <BroadcastReportView
       broadcast={broadcast}
+      channel={broadcast.content.channel}
+      stats={broadcast.stats}
+      figures={useSmsFigures(broadcast.stats)}
+      tabs={[]}
+      details={null}
       preview={
         <BroadcastPreviewButton mergeTags>
           <SmsMessage text={broadcast.content.text} />
