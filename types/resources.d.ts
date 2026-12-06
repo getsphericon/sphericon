@@ -195,9 +195,12 @@ export default interface Resources {
         "bySurface": "Sent by surface",
         "clickRate": "Click rate",
         "clicked": "Clicked",
+        "received": "Received",
+        "sent": "Sent",
         "title": "{{channel}} report",
         "tracked": "Tracked",
         "transactional": "Transactional",
+        "unsubscribed": "Unsubscribed",
         "untracked": "Untracked"
       },
       "sections": {
@@ -218,12 +221,9 @@ export default interface Resources {
         "noCode": "No code reported",
         "reasons": "Why texts were not delivered",
         "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes.",
-        "received": "Received",
-        "sent": "Sent",
         "texts": "Texts",
         "undelivered": "Undelivered",
-        "undeliveredRate": "Undelivered rate",
-        "unsubscribed": "Unsubscribed"
+        "undeliveredRate": "Undelivered rate"
       },
       "sources": {
         "api": "API",
@@ -239,6 +239,10 @@ export default interface Resources {
         "net": "Net",
         "subscribed": "Subscribed",
         "unsubscribed": "Unsubscribed"
+      },
+      "telegram": {
+        "empty": "No Telegram messages sent in this window",
+        "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure."
       }
     },
     "app": {

@@ -400,8 +400,9 @@ func TestAConfirmationEmailCountsOnlyInWhatBecameOfIt(t *testing.T) {
 // Fixtures (outbound_messages.yml), Emporium over the last 7 days: six tracked marketing emails
 // (five Automation ones five days ago, one of them opened and clicked, and a Broadcast one three
 // days ago), and beside them three tracked Telegram and three tracked SMS messages of the same
-// Automation, one of each clicked, and the SMS report's further texts (two through the Automation
-// and a Transactional one). The email figures and the series are the emails' alone: an SMS or
+// Automation, one of each clicked, the SMS report's further texts (two through the Automation and a
+// Transactional one) and the Telegram report's (one through the Automation and a Transactional
+// one). The email figures and the series are the emails' alone: an SMS or
 // Telegram click has no open, so counting it would push the click-to-open rate past 1. Sending
 // still counts every message sent, and its delivered the email and the two texts delivered.
 func TestTheEmailFiguresCountOnlyEmailMessages(t *testing.T) {
@@ -419,5 +420,5 @@ func TestTheEmailFiguresCountOnlyEmailMessages(t *testing.T) {
 		series.Untracked += p.Untracked
 	}
 	assert.Equal(t, analyticsreport.Point{Sent: 6, Opened: 1, Clicked: 1}, series, "the series reconciles with the cards")
-	assert.Equal(t, analyticsreport.Sending{Broadcast: 1, Automation: 13, Transactional: 2, Delivered: 3}, ov.Current.Sending)
+	assert.Equal(t, analyticsreport.Sending{Broadcast: 1, Automation: 14, Transactional: 3, Delivered: 3}, ov.Current.Sending)
 }

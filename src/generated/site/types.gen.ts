@@ -7968,6 +7968,77 @@ export type SiteAnalyticsSurfaces = {
 };
 
 /**
+ * The Telegram messages sent in one period of Report days. Telegram reports no delivery and no
+ * open, so the period has no delivered, failed or opened figure.
+ */
+export type SiteAnalyticsTelegramPeriod = {
+  /**
+   * The period's first Report day, `YYYY-MM-DD` in the Workspace time zone
+   */
+  from: string;
+  /**
+   * The period's last Report day, included
+   */
+  to: string;
+  /**
+   * Telegram messages sent in the period, through every surface
+   */
+  sent: number;
+  /**
+   * The messages sent, by surface
+   */
+  surfaces: SiteAnalyticsSurfaces;
+  /**
+   * The tracked messages and their clicks
+   */
+  cohort: SiteAnalyticsClickCohort;
+  /**
+   * People who left the Workspace's Telegram messages in the period
+   */
+  unsubscribed: number;
+  /**
+   * Telegram messages received from people in the period
+   */
+  received: number;
+};
+
+/**
+ * One Report day of the Telegram messages sent on it, zero-filled across the range
+ */
+export type SiteAnalyticsTelegramPoint = {
+  /**
+   * The Report day, `YYYY-MM-DD` in the Workspace time zone
+   */
+  date: string;
+  /**
+   * Telegram messages sent that day, through every surface
+   */
+  sent: number;
+  /**
+   * Tracked Telegram messages sent that day that were clicked
+   */
+  clicked: number;
+};
+
+/**
+ * The Telegram report: the range ending today, the period just before it, and the range by Report day
+ */
+export type SiteAnalyticsTelegramReport = {
+  /**
+   * The range ending today
+   */
+  current: SiteAnalyticsTelegramPeriod;
+  /**
+   * As many Report days just before it
+   */
+  previous: SiteAnalyticsTelegramPeriod;
+  /**
+   * One point per Report day of the range, oldest first
+   */
+  timeseries: Array<SiteAnalyticsTelegramPoint>;
+};
+
+/**
  * The undelivered texts of one code their provider reported
  */
 export type SiteAnalyticsUndeliveredCode = {
@@ -19337,6 +19408,43 @@ export type SiteAnalyticsSubscribedPeopleResponses = {
 };
 
 export type SiteAnalyticsSubscribedPeopleResponse = SiteAnalyticsSubscribedPeopleResponses[keyof SiteAnalyticsSubscribedPeopleResponses];
+
+export type SiteAnalyticsTelegramReportData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Window to report over (defaults to 7d)
+     */
+    range?: SiteAnalyticsRange;
+  };
+  url: '/workspaces/{workspaceId}/analytics/telegram';
+};
+
+export type SiteAnalyticsTelegramReportErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteAnalyticsTelegramReportError = SiteAnalyticsTelegramReportErrors[keyof SiteAnalyticsTelegramReportErrors];
+
+export type SiteAnalyticsTelegramReportResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteAnalyticsTelegramReport;
+};
+
+export type SiteAnalyticsTelegramReportResponse = SiteAnalyticsTelegramReportResponses[keyof SiteAnalyticsTelegramReportResponses];
 
 export type SiteAttentionGetData = {
   body?: never;

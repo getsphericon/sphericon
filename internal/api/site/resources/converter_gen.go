@@ -300,6 +300,20 @@ func (c *ConverterImpl) AnalyticsSubscribedPeopleToResource(source *analyticsrep
 	}
 	return pSiteapiSiteAnalyticsSubscribedPeople
 }
+func (c *ConverterImpl) AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *site.SiteAnalyticsTelegramReport {
+	var pSiteapiSiteAnalyticsTelegramReport *site.SiteAnalyticsTelegramReport
+	if source != nil {
+		var siteapiSiteAnalyticsTelegramReport site.SiteAnalyticsTelegramReport
+		siteapiSiteAnalyticsTelegramReport.Current = c.analyticsreportTelegramPeriodToSiteapiSiteAnalyticsTelegramPeriod((*source).Current)
+		siteapiSiteAnalyticsTelegramReport.Previous = c.analyticsreportTelegramPeriodToSiteapiSiteAnalyticsTelegramPeriod((*source).Previous)
+		siteapiSiteAnalyticsTelegramReport.Timeseries = make([]site.SiteAnalyticsTelegramPoint, len((*source).Series))
+		for i := 0; i < len((*source).Series); i++ {
+			siteapiSiteAnalyticsTelegramReport.Timeseries[i] = c.analyticsreportTelegramPointToSiteapiSiteAnalyticsTelegramPoint((*source).Series[i])
+		}
+		pSiteapiSiteAnalyticsTelegramReport = &siteapiSiteAnalyticsTelegramReport
+	}
+	return pSiteapiSiteAnalyticsTelegramReport
+}
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.ApplyTagStep {
 	var siteapiApplyTagStep site.ApplyTagStep
 	siteapiApplyTagStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -4679,6 +4693,24 @@ func (c *ConverterImpl) analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(so
 	siteapiSiteAnalyticsSurfaces.Automation = count(source.Automation)
 	siteapiSiteAnalyticsSurfaces.Transactional = count(source.Transactional)
 	return siteapiSiteAnalyticsSurfaces
+}
+func (c *ConverterImpl) analyticsreportTelegramPeriodToSiteapiSiteAnalyticsTelegramPeriod(source analyticsreport.TelegramPeriod) site.SiteAnalyticsTelegramPeriod {
+	var siteapiSiteAnalyticsTelegramPeriod site.SiteAnalyticsTelegramPeriod
+	siteapiSiteAnalyticsTelegramPeriod.From = source.From
+	siteapiSiteAnalyticsTelegramPeriod.To = source.To
+	siteapiSiteAnalyticsTelegramPeriod.Sent = count(source.Sent)
+	siteapiSiteAnalyticsTelegramPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.Surfaces)
+	siteapiSiteAnalyticsTelegramPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.Cohort)
+	siteapiSiteAnalyticsTelegramPeriod.Unsubscribed = count(source.Unsubscribed)
+	siteapiSiteAnalyticsTelegramPeriod.Received = count(source.Received)
+	return siteapiSiteAnalyticsTelegramPeriod
+}
+func (c *ConverterImpl) analyticsreportTelegramPointToSiteapiSiteAnalyticsTelegramPoint(source analyticsreport.TelegramPoint) site.SiteAnalyticsTelegramPoint {
+	var siteapiSiteAnalyticsTelegramPoint site.SiteAnalyticsTelegramPoint
+	siteapiSiteAnalyticsTelegramPoint.Date = source.Date
+	siteapiSiteAnalyticsTelegramPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsTelegramPoint.Clicked = count(source.Clicked)
+	return siteapiSiteAnalyticsTelegramPoint
 }
 func (c *ConverterImpl) analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUndeliveredCode(source analyticsreport.UndeliveredCode) site.SiteAnalyticsUndeliveredCode {
 	var siteapiSiteAnalyticsUndeliveredCode site.SiteAnalyticsUndeliveredCode

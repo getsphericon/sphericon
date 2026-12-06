@@ -37225,6 +37225,178 @@ func (s *SiteAnalyticsSurfaces) SetTransactional(val int32) {
 	s.Transactional = val
 }
 
+// The Telegram messages sent in one period of Report days. Telegram reports no delivery and no open,
+// so the period has no delivered, failed or opened figure.
+// Ref: #/components/schemas/SiteAnalyticsTelegramPeriod
+type SiteAnalyticsTelegramPeriod struct {
+	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The period's last Report day, included.
+	To string `json:"to"`
+	// Telegram messages sent in the period, through every surface.
+	Sent int32 `json:"sent"`
+	// The messages sent, by surface.
+	Surfaces SiteAnalyticsSurfaces `json:"surfaces"`
+	// The tracked messages and their clicks.
+	Cohort SiteAnalyticsClickCohort `json:"cohort"`
+	// People who left the Workspace's Telegram messages in the period.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// Telegram messages received from people in the period.
+	Received int32 `json:"received"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsTelegramPeriod) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsTelegramPeriod) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsTelegramPeriod) GetSent() int32 {
+	return s.Sent
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *SiteAnalyticsTelegramPeriod) GetSurfaces() SiteAnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetCohort returns the value of Cohort.
+func (s *SiteAnalyticsTelegramPeriod) GetCohort() SiteAnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *SiteAnalyticsTelegramPeriod) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetReceived returns the value of Received.
+func (s *SiteAnalyticsTelegramPeriod) GetReceived() int32 {
+	return s.Received
+}
+
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsTelegramPeriod) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsTelegramPeriod) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsTelegramPeriod) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *SiteAnalyticsTelegramPeriod) SetSurfaces(val SiteAnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *SiteAnalyticsTelegramPeriod) SetCohort(val SiteAnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *SiteAnalyticsTelegramPeriod) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetReceived sets the value of Received.
+func (s *SiteAnalyticsTelegramPeriod) SetReceived(val int32) {
+	s.Received = val
+}
+
+// One Report day of the Telegram messages sent on it, zero-filled across the range.
+// Ref: #/components/schemas/SiteAnalyticsTelegramPoint
+type SiteAnalyticsTelegramPoint struct {
+	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
+	Date string `json:"date"`
+	// Telegram messages sent that day, through every surface.
+	Sent int32 `json:"sent"`
+	// Tracked Telegram messages sent that day that were clicked.
+	Clicked int32 `json:"clicked"`
+}
+
+// GetDate returns the value of Date.
+func (s *SiteAnalyticsTelegramPoint) GetDate() string {
+	return s.Date
+}
+
+// GetSent returns the value of Sent.
+func (s *SiteAnalyticsTelegramPoint) GetSent() int32 {
+	return s.Sent
+}
+
+// GetClicked returns the value of Clicked.
+func (s *SiteAnalyticsTelegramPoint) GetClicked() int32 {
+	return s.Clicked
+}
+
+// SetDate sets the value of Date.
+func (s *SiteAnalyticsTelegramPoint) SetDate(val string) {
+	s.Date = val
+}
+
+// SetSent sets the value of Sent.
+func (s *SiteAnalyticsTelegramPoint) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *SiteAnalyticsTelegramPoint) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// The Telegram report: the range ending today, the period just before it, and the range by Report day.
+// Ref: #/components/schemas/SiteAnalyticsTelegramReport
+type SiteAnalyticsTelegramReport struct {
+	// The range ending today.
+	Current SiteAnalyticsTelegramPeriod `json:"current"`
+	// As many Report days just before it.
+	Previous SiteAnalyticsTelegramPeriod `json:"previous"`
+	// One point per Report day of the range, oldest first.
+	Timeseries []SiteAnalyticsTelegramPoint `json:"timeseries"`
+}
+
+// GetCurrent returns the value of Current.
+func (s *SiteAnalyticsTelegramReport) GetCurrent() SiteAnalyticsTelegramPeriod {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *SiteAnalyticsTelegramReport) GetPrevious() SiteAnalyticsTelegramPeriod {
+	return s.Previous
+}
+
+// GetTimeseries returns the value of Timeseries.
+func (s *SiteAnalyticsTelegramReport) GetTimeseries() []SiteAnalyticsTelegramPoint {
+	return s.Timeseries
+}
+
+// SetCurrent sets the value of Current.
+func (s *SiteAnalyticsTelegramReport) SetCurrent(val SiteAnalyticsTelegramPeriod) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *SiteAnalyticsTelegramReport) SetPrevious(val SiteAnalyticsTelegramPeriod) {
+	s.Previous = val
+}
+
+// SetTimeseries sets the value of Timeseries.
+func (s *SiteAnalyticsTelegramReport) SetTimeseries(val []SiteAnalyticsTelegramPoint) {
+	s.Timeseries = val
+}
+
 // The undelivered texts of one code their provider reported.
 // Ref: #/components/schemas/SiteAnalyticsUndeliveredCode
 type SiteAnalyticsUndeliveredCode struct {

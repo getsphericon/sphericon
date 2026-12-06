@@ -40,6 +40,7 @@ import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/
 import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
@@ -171,6 +172,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
     { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
     { route: emailMetricsRoute, label: t(($) => $.analytics.nav.emailMetrics) },
+    { route: telegramReportRoute, label: t(($) => $.analytics.channels.telegram) },
     { route: smsReportRoute, label: t(($) => $.analytics.channels.sms) },
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
     { route: opensByHourRoute, label: t(($) => $.analytics.nav.opensByHour) },

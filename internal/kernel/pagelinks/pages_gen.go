@@ -214,6 +214,11 @@ func WorkspacesWorkspaceIdAnalyticsSubscribedPeople(workspaceId string) applink.
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/subscribed-people").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdAnalyticsTelegram is the link of the app's page /workspaces/$workspaceId/analytics/telegram.
+func WorkspacesWorkspaceIdAnalyticsTelegram(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/telegram").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdAttention is the link of the app's page /workspaces/$workspaceId/attention.
 func WorkspacesWorkspaceIdAttention(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/attention").Link(workspaceId)

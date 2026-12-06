@@ -70,6 +70,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/subscribed-people
 	SiteAnalyticsSubscribedPeople(ctx context.Context, params SiteAnalyticsSubscribedPeopleParams) (*SiteAnalyticsSubscribedPeople, error)
+	// SiteAnalyticsTelegramReport implements SiteAnalytics_telegramReport operation.
+	//
+	// The Telegram report: what the Workspace's Telegram messages did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/telegram
+	SiteAnalyticsTelegramReport(ctx context.Context, params SiteAnalyticsTelegramReportParams) (*SiteAnalyticsTelegramReport, error)
 	// SiteAttentionGet implements SiteAttention_get operation.
 	//
 	// What needs attention in the Workspace. Open to every member.
