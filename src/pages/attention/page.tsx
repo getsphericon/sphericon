@@ -4,6 +4,7 @@ import { linkOptions } from '@tanstack/react-router'
 import type { CustomTypeOptions, TFunction } from 'i18next'
 import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { And, IsUnion } from 'type-fest'
 
 import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -43,23 +44,14 @@ type Say = (t: TFunction, items: Items, format: Format) => RowText
 
 type Kinds = CustomTypeOptions['resources']['translation']['attention']['kinds']
 
-// Plural is true for a translation with a singular and a plural form, which the generated types
-// give as a union of the two strings.
-type Plural<T> = [T] extends [
-  (T extends unknown ? (x: T) => void : never) extends (x: infer I) => void ? I : never,
-]
-  ? false
-  : true
-
-// ObjectKind is a kind whose title and detail both have a plural form: they differ only by how many
-// objects its row holds and the name of the first. The type is read from the translations so that
-// it repeats no list of the contract's kinds.
+// ObjectKind is a kind whose title and detail both have a plural form (the generated types give
+// such a translation as a union of its forms): they differ only by how many objects its row holds
+// and the name of the first. The type is read from the translations so that it repeats no list of
+// the contract's kinds.
 type ObjectKind = {
   [K in keyof Kinds]: Kinds[K] extends { title: infer T; detail: infer D }
-    ? Plural<T> extends true
-      ? Plural<D> extends true
-        ? K
-        : never
+    ? And<IsUnion<T>, IsUnion<D>> extends true
+      ? K
       : never
     : never
 }[keyof Kinds]
