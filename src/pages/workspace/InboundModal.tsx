@@ -121,6 +121,7 @@ function InboundForm({
         ? t(($) => $.settings.integrations.inbound.telegramRegenerateConfirm)
         : t(($) => $.settings.integrations.inbound.regenerateConfirm),
       confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
+      destructive: true,
       onConfirm: () => regenerate.mutate({ path }),
     })
   }

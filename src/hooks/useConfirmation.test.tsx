@@ -81,9 +81,15 @@ test('typed confirmation keeps the button disabled until the exact name is typed
 // Mantine names a Button's color in its inline style (--button-bg).
 const RED = /--button-bg: var\(--mantine-color-red-filled\)/
 
-test('confirms in red an action that cannot be undone', async () => {
+test('confirms in red a destructive action', async () => {
   const screen = await renderWithProviders(
-    <Harness options={{ description: 'The tag is removed.', onConfirm: vi.fn<() => void>() }} />,
+    <Harness
+      options={{
+        description: 'The tag is removed.',
+        destructive: true,
+        onConfirm: vi.fn<() => void>(),
+      }}
+    />,
   )
 
   await screen.getByRole('button', { name: OPEN }).click()
@@ -92,13 +98,12 @@ test('confirms in red an action that cannot be undone', async () => {
   await expect.element(deletion).toHaveAttribute('style', expect.stringMatching(RED))
 })
 
-test('does not confirm in red an action that can be undone', async () => {
+test('confirms any other action in the default color', async () => {
   const screen = await renderWithProviders(
     <Harness
       options={{
-        description: 'The address will receive mail again.',
-        confirmLabel: 'Lift',
-        undoable: true,
+        description: 'The person gets an email asking them to confirm.',
+        confirmLabel: 'Send',
         onConfirm: vi.fn<() => void>(),
       }}
     />,
@@ -106,7 +111,7 @@ test('does not confirm in red an action that can be undone', async () => {
 
   await screen.getByRole('button', { name: OPEN }).click()
 
-  const lift = screen.getByRole('button', { name: 'Lift' })
-  await expect.element(lift).toBeInTheDocument()
-  expect(lift.element().getAttribute('style') ?? '').not.toMatch(RED)
+  const send = screen.getByRole('button', { name: 'Send' })
+  await expect.element(send).toBeInTheDocument()
+  expect(send.element().getAttribute('style') ?? '').not.toMatch(RED)
 })

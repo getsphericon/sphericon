@@ -460,6 +460,7 @@ const EmailBroadcastForm = withForm({
         title: t(($) => $.broadcasts.templateReplace.title),
         description: t(($) => $.broadcasts.templateReplace.description, { template: name }),
         confirmLabel: t(($) => $.broadcasts.templateReplace.confirm),
+        destructive: true,
         onConfirm: () => copy.mutate(id),
       })
     }

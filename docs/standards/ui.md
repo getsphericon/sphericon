@@ -141,9 +141,10 @@ words rather than the default text. How a row is removed (physically or archived
 `useConfirmation` and `useDeleteResource` take the consequence text as required input (there is no
 default) and `typedName` (the additional confirmation, the same `TypedConfirmation` component
 `DeleteWorkspaceControl` renders). A credential or endpoint something live depends on (an API key,
-a Webhook endpoint) takes the typed one. Their confirm button is red, as only an action that
-cannot be undone is ("Lists and tables"); one that can (a Suppression's lift, undone by
-suppressing the destination again) passes `undoable` and confirms in the default color.
+a Webhook endpoint) takes the typed one. A confirmation is in the default color; one of a
+destructive action passes `destructive` and is red ("Lists and tables"). `useDeleteResource` is
+destructive unless told otherwise (a Suppression's lift is not), and the typed confirmation is
+always red.
 
 ## Forms and validation
 
@@ -229,8 +230,10 @@ the confirmation.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
-  that page enables it). Only an action that cannot be undone is red: Delete is, Archive (undone by
-  Restore) is not.
+  that page enables it). Only a destructive action is red: one that deletes or loses what cannot
+  be restored (Delete, Erase, a secret regenerated, a draft's unsaved edits reverted). Archive
+  (undone by Restore) is not, nor is an action that loses nothing (Lift, Send confirmation
+  request).
 - Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the
   left of its label, and an action has the same icon wherever it appears: View an eye, Edit a
   pencil, an export a download, Delete and Erase a trash can, Archive and Restore an archive box,

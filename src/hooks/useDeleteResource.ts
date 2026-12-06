@@ -23,8 +23,9 @@ interface DeleteResourceOptions<TData, TError, TCtx> extends ResourceMutationOpt
   // The confirmation's title and button, for a removal not worded as a deletion (a revoke, a lift).
   title?: ReactNode
   confirmLabel?: ReactNode
-  // The removal can be undone (a lift): its confirm button is not red.
-  undoable?: boolean
+  // A deletion is destructive, so its confirm button is red; a removal that loses nothing (a
+  // Suppression's lift, undone by suppressing again) passes false.
+  destructive?: boolean
 }
 
 // Confirm, delete by id, refresh the list and toast: the delete action every resource list
@@ -35,7 +36,7 @@ export function useDeleteResource<TData, TError, TCtx>({
   consequence,
   title,
   confirmLabel,
-  undoable,
+  destructive = true,
   ...mutationOptions
 }: DeleteResourceOptions<TData, TError, TCtx>) {
   const confirmDelete = useConfirmation()
@@ -46,7 +47,7 @@ export function useDeleteResource<TData, TError, TCtx>({
       title,
       description: consequence,
       confirmLabel,
-      undoable,
+      destructive,
       typedName,
       onConfirm: () => deletion.mutate({ path: { workspaceId, id } }),
     })

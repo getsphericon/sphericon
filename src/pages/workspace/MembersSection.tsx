@@ -57,6 +57,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
+      destructive: true,
       onConfirm: () => resetMutation.mutate({ path: { workspaceId, id } }),
     })
 

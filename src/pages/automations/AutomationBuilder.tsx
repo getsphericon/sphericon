@@ -240,6 +240,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
           count: branch.unknown?.steps.length ?? 0,
         }),
         confirmLabel: t(($) => $.automations.removeConfirm),
+        destructive: true,
         onConfirm: () => edit((current) => setUnknownPath(current, branch.id, false)),
       }),
   })
@@ -255,7 +256,12 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       onConfirm()
       return
     }
-    confirm({ ...texts, confirmLabel: t(($) => $.automations.removeConfirm), onConfirm })
+    confirm({
+      ...texts,
+      confirmLabel: t(($) => $.automations.removeConfirm),
+      destructive: true,
+      onConfirm,
+    })
   }
   const removeWithSteps = (count: number, label: string, onConfirm: () => void) =>
     confirmIfSteps(
