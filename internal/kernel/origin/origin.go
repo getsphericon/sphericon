@@ -60,6 +60,10 @@ func asciiHost(u *url.URL) (string, error) {
 	return ascii, nil
 }
 
+// HTTPS is the https origin of host, a name the Instance already holds in its normalized form (a
+// Tracking domain's host): the origin a link or an address served on that host is built on.
+func HTTPS(host string) Origin { return Origin("https://" + host) }
+
 // UnmarshalText reads a variable that holds an origin, such as https://app.example.com.
 func (o *Origin) UnmarshalText(text []byte) error {
 	parsed, err := Parse(string(text))
