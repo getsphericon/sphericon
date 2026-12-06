@@ -4780,6 +4780,7 @@ export const zSystemEventAction = z.enum([
   'telegram.sent',
   'telegram.clicked',
   'telegram.unsubscribed',
+  'telegram.resubscribed',
   'sms.received',
   'sms.sent',
   'sms.delivered',

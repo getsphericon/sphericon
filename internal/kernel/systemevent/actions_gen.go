@@ -32,6 +32,7 @@ const (
 	TelegramSent                      = "telegram.sent"
 	TelegramClicked                   = "telegram.clicked"
 	TelegramUnsubscribed              = "telegram.unsubscribed"
+	TelegramResubscribed              = "telegram.resubscribed"
 	SmsReceived                       = "sms.received"
 	SmsSent                           = "sms.sent"
 	SmsDelivered                      = "sms.delivered"
@@ -76,6 +77,7 @@ var Actions = []string{
 	TelegramSent,
 	TelegramClicked,
 	TelegramUnsubscribed,
+	TelegramResubscribed,
 	SmsReceived,
 	SmsSent,
 	SmsDelivered,

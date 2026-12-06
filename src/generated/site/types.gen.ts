@@ -14927,6 +14927,7 @@ export const SystemEventAction = {
   TELEGRAM_SENT: 'telegram.sent',
   TELEGRAM_CLICKED: 'telegram.clicked',
   TELEGRAM_UNSUBSCRIBED: 'telegram.unsubscribed',
+  TELEGRAM_RESUBSCRIBED: 'telegram.resubscribed',
   SMS_RECEIVED: 'sms.received',
   SMS_SENT: 'sms.sent',
   SMS_DELIVERED: 'sms.delivered',

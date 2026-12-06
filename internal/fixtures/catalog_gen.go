@@ -2189,6 +2189,30 @@ const (
 	EventOldSmsConfirmedID = 311
 	// EventOldSmsConfirmedPhone is from fixtures/events.
 	EventOldSmsConfirmedPhone = "+14155550311"
+	// EventOldSmsUnsubscribedAction is from fixtures/events.
+	EventOldSmsUnsubscribedAction = "sms.unsubscribed"
+	// EventOldSmsUnsubscribedID is from fixtures/events.
+	EventOldSmsUnsubscribedID = 312
+	// EventOldSmsUnsubscribedPhone is from fixtures/events.
+	EventOldSmsUnsubscribedPhone = "+14155550312"
+	// EventOldTelegramBoundAction is from fixtures/events.
+	EventOldTelegramBoundAction = "telegram.bound"
+	// EventOldTelegramBoundEmail is from fixtures/events.
+	EventOldTelegramBoundEmail = "old314@example.com"
+	// EventOldTelegramBoundID is from fixtures/events.
+	EventOldTelegramBoundID = 314
+	// EventOldTelegramResubscribedAction is from fixtures/events.
+	EventOldTelegramResubscribedAction = "telegram.resubscribed"
+	// EventOldTelegramResubscribedEmail is from fixtures/events.
+	EventOldTelegramResubscribedEmail = "old315@example.com"
+	// EventOldTelegramResubscribedID is from fixtures/events.
+	EventOldTelegramResubscribedID = 315
+	// EventOldTelegramUnsubscribedAction is from fixtures/events.
+	EventOldTelegramUnsubscribedAction = "telegram.unsubscribed"
+	// EventOldTelegramUnsubscribedEmail is from fixtures/events.
+	EventOldTelegramUnsubscribedEmail = "old313@example.com"
+	// EventOldTelegramUnsubscribedID is from fixtures/events.
+	EventOldTelegramUnsubscribedID = 313
 	// EventOldUnsubscribedAction is from fixtures/events.
 	EventOldUnsubscribedAction = "email.unsubscribed"
 	// EventOldUnsubscribedEmail is from fixtures/events.
