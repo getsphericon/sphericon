@@ -688,7 +688,7 @@ export default interface Resources {
       "emailTitle": "The email as sent",
       "from": "From: {{from}}",
       "fromDefault": "the provider's default sender",
-      "mergeTags": "Merge tags show as written: each recipient got their own values.",
+      "mergeTags": "Merge tags show as written: each recipient got their own values",
       "title": "What this broadcast sends"
     },
     "broadcastReport": {
