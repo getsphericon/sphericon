@@ -6273,7 +6273,7 @@
       "AttentionSeverity": {
         "type": "string",
         "enum": ["blocked", "degraded", "notice"],
-        "description": "What happens to sending now; the list orders items by it, most urgent first"
+        "description": "What happens to sending now; the list orders items by it, most urgent first. A closed set:\n`blocked` (some mail does not go out at all), `degraded` (mail goes out later, in part or at\nrisk) and `notice` (sending is not hurt now: something failed or switched itself off)."
       },
       "AttentionWebhookData": {
         "type": "object",

@@ -909,7 +909,9 @@ func (s *AttentionObjectType) UnmarshalText(data []byte) error {
 	}
 }
 
-// What happens to sending now; the list orders items by it, most urgent first.
+// What happens to sending now; the list orders items by it, most urgent first. A closed set: `blocked`
+// (some mail does not go out at all), `degraded` (mail goes out later, in part or at risk) and
+// `notice` (sending is not hurt now: something failed or switched itself off).
 // Ref: #/components/schemas/AttentionSeverity
 type AttentionSeverity string
 
