@@ -111,6 +111,7 @@ export default interface Resources {
         "automation": "Automation",
         "broadcast": "Broadcast",
         "carriedBy": "Sent in",
+        "channelOwnerClicks": "{{kind}} on {{channel}}: {{clicks, number}}",
         "clicks": "Clicks",
         "empty": "No links were clicked in this window",
         "hint": "Every human click counts, so a link clicked twice by one person shows twice. Link scanners and other software are left out.",
