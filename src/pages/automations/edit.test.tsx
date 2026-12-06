@@ -129,7 +129,7 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('order.completed')
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByLabelText('Event property name').fill('status')
   await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await save(screen)
@@ -162,7 +162,7 @@ test("saving sends the Trigger's filter edited on the canvas with the Event's pr
 test('a filter left half-typed shows as it was left when the Trigger opens again, and the Save stops on it', async () => {
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
   await nodeButton(screen, 'Wait').click()
   await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
@@ -184,7 +184,7 @@ test("an exit event's filter left half-typed shows as it was left when the Trigg
   await screen.getByRole('button', { name: 'Add exit event' }).click()
   const exit = screen.getByRole('group', { name: 'Exit event 1' })
   await exit.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
-  await exit.getByRole('button', { name: /Rule/ }).click()
+  await exit.getByRole('button', { name: 'Add rule' }).click()
   await exit.getByRole('textbox', { name: 'Value' }).fill('cancelled')
   await nodeButton(screen, 'Wait').click()
   await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
@@ -259,7 +259,7 @@ test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag teste
 
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Trigger event' }).fill('contact.tagged')
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByLabelText('Event property name').fill('tag')
   await screen.getByRole('combobox', { name: 'Value' }).click()
 
@@ -273,7 +273,7 @@ test('saving sends a goal event added on the canvas, an Event matcher with its f
   await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
   await screen
     .getByRole('group', { name: 'Goal event' })
-    .getByRole('button', { name: /Rule/ })
+    .getByRole('button', { name: 'Add rule' })
     .click()
   await screen.getByLabelText('Event property name').fill('status')
   await screen.getByRole('textbox', { name: 'Value' }).fill('paid')

@@ -22,8 +22,10 @@ import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
 import 'mantine-datatable/styles.css'
 import '@react-email/editor/themes/default.css'
-// Structural layout only; the Mantine compat package handles the visuals.
-import 'react-querybuilder/dist/query-builder-layout.css'
+// The Condition builder's own stylesheet: its layout, a group's frame and the branch lines that tie
+// a group's rules together. The Mantine compat package draws the controls; the `--rqb-*` variables
+// the stylesheet reads point at Mantine's (src/queryBuilderCssVariables.ts).
+import 'react-querybuilder/dist/query-builder.css'
 // The Automation editor's canvas: its viewport, nodes and edges are placed by these rules.
 import '@xyflow/react/dist/style.css'
 

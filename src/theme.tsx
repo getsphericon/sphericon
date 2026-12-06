@@ -20,6 +20,7 @@ import { IconInbox } from '@tabler/icons-react'
 
 import { editorVariables } from './editorCssVariables.ts'
 import { i18n } from './i18n.ts'
+import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
 // Gray 6 is the color of Mantine's secondary text (dimmed text, a toast's message under its title),
 // and at 3.3:1 on white it falls short of WCAG AA's 4.5:1. Darkened by a quarter it holds on white
@@ -159,6 +160,11 @@ const darkContrastVariables = {
 // the theme.
 export const cssVariablesResolver: CSSVariablesResolver = (mantineTheme) => ({
   variables: {},
-  light: { ...editorVariables, ...contrastVariables, ...readableColorVariables(mantineTheme) },
-  dark: { ...editorVariables, ...darkContrastVariables },
+  light: {
+    ...editorVariables,
+    ...queryBuilderVariables,
+    ...contrastVariables,
+    ...readableColorVariables(mantineTheme),
+  },
+  dark: { ...editorVariables, ...queryBuilderVariables, ...darkContrastVariables },
 })

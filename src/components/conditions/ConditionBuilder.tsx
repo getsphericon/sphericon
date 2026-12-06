@@ -1,5 +1,11 @@
 import { Checkbox, Fieldset, Stack } from '@mantine/core'
-import { QueryBuilderMantine } from '@react-querybuilder/mantine'
+import {
+  MantineActionElement,
+  MantineValueSelector,
+  QueryBuilderMantine,
+} from '@react-querybuilder/mantine'
+import type { MantineActionProps, MantineValueSelectorProps } from '@react-querybuilder/mantine'
+import { IconPlus, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
@@ -154,8 +160,8 @@ function builderTranslations(t: TFunction): Partial<Translations> {
       label: t(($) => $.conditions.builder.addGroup),
       title: t(($) => $.conditions.builder.addGroupTitle),
     },
-    removeRule: { label: '⨯', title: t(($) => $.conditions.builder.removeRule) },
-    removeGroup: { label: '⨯', title: t(($) => $.conditions.builder.removeGroup) },
+    removeRule: { title: t(($) => $.conditions.builder.removeRule) },
+    removeGroup: { title: t(($) => $.conditions.builder.removeGroup) },
   }
 }
 
@@ -208,7 +214,48 @@ interface ConditionBuilderProps {
 // Module-level, so the builder's memoized rules see the same props on every render.
 const getInputType = (_field: string, operator: string, { fieldData }: { fieldData: Field }) =>
   inputTypeOf(operator, fieldData)
-const controlElements = { valueEditor: ConditionValueEditor, rule: NamedRule }
+const controlElements = {
+  valueEditor: ConditionValueEditor,
+  rule: NamedRule,
+  addRuleAction: AddAction,
+  addGroupAction: AddAction,
+  removeRuleAction: RemoveAction,
+  removeGroupAction: RemoveAction,
+  combinatorSelector: CombinatorSelector,
+}
+
+// The compat package's controls take Mantine's props, which set their weight: the builder's rules
+// take the eye, its controls do not. An adder is the theme's `quiet` button, as a page header's Add
+// is.
+function AddAction(props: MantineActionProps) {
+  return <MantineActionElement {...props} variant="quiet" leftSection={<IconPlus size={16} />} />
+}
+
+// A remover is a gray icon at the end of its row, named by its title.
+function RemoveAction(props: MantineActionProps) {
+  return (
+    <MantineActionElement
+      {...props}
+      label={<IconX size={16} />}
+      variant="subtle"
+      color="gray"
+      px="xs"
+      ml="auto"
+    />
+  )
+}
+
+const COMBINATOR_WIDTH = 80
+
+// The combinator stands between a group's rules (showCombinatorsBetweenRules): a small select that
+// reads as the word joining them.
+function CombinatorSelector(props: MantineValueSelectorProps) {
+  return <MantineValueSelector {...props} size="xs" w={COMBINATOR_WIDTH} />
+}
+
+// The library's documented switch for the branch lines that tie a group's rules together: a class
+// of its own stylesheet on the builder, not a style of ours.
+const withBranches = { queryBuilder: 'queryBuilder-branches' }
 
 // A rule of the builder, named by its place ("Rule 2.1": the first rule of the second entry's
 // group), which react-querybuilder leaves unnamed: a person on a screen reader and a test tell the
@@ -227,9 +274,10 @@ function NamedRule(props: RuleProps) {
   )
 }
 
-// ConditionBuilder is the visual Condition editor (react-querybuilder + the official
-// Mantine compat package — no hand-rolled condition rows, no custom CSS). It edits the
-// API's typed rule group and hands every edit to its form as a draft.
+// ConditionBuilder is the visual Condition editor (react-querybuilder + the official Mantine compat
+// package — no hand-rolled condition rows, no custom CSS: the library's stylesheet frames a group and
+// draws the branches). It edits the API's typed rule group and hands every edit to its form as a
+// draft.
 export function ConditionBuilder({
   workspaceId,
   label,
@@ -326,6 +374,8 @@ export function ConditionBuilder({
             getInputType={getInputType}
             query={query}
             enableMountQueryChange={false}
+            controlClassnames={withBranches}
+            showCombinatorsBetweenRules
             controlElements={controlElements}
             translations={translations}
             context={context}

@@ -71,7 +71,7 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   await expectAccessible()
   await panel
     .getByRole('group', { name: 'Condition' })
-    .getByRole('button', { name: /Rule/ })
+    .getByRole('button', { name: 'Add rule' })
     .click()
   await panel.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
