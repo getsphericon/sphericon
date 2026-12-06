@@ -660,7 +660,11 @@ async function openTestSend(screen: Screen) {
 test('a test send goes to the signed-in User unless another address is typed', async () => {
   const bodies: unknown[] = []
   serveDraft()
-  worker.use(handleSiteEmailBroadcastsTestSend(recording(bodies, { captured: false })))
+  worker.use(
+    handleSiteEmailBroadcastsTestSend(
+      recording(bodies, { from: 'noreply@sphericon.test', captured: false }),
+    ),
+  )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await openTestSend(screen)

@@ -221,5 +221,6 @@ func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *t
 
 	got := res
 	assert.True(t, got.Captured, "the Broadcast's own Test inbox keeps it")
+	assert.NotEmpty(t, got.From, "a captured preview still names the From it went out from")
 	assert.Empty(t, env.SystemMail.Messages(), "not the System sender")
 }
