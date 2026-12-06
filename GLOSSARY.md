@@ -253,7 +253,7 @@ _Avoid_: Upload, bulk create, migration
 
 **CSV export**:
 A streamed download of a Segment's Contacts, or all, with the columns a Member chooses, each
-Channel's state (may receive, needs confirmation, opted out, suppressed) among them, so a Workspace
+**Channel state** among them, so a Workspace
 that leaves takes its refusals with it. Its headers are a CSV import's own, so a file it writes
 imports into another Workspace as it is. Distinct from a Data export (one Contact) and Export streams (a warehouse).
 _Avoid_: Backup, dump
@@ -411,6 +411,14 @@ and _everything_ when the Workspace asked for it, and Suppression only when the 
 **Confirmation request**); a **Preference page** fresh link meets Suppression and, on Telegram, a
 **Channel stop**. Consent is per-channel: an email opt-out never silences SMS.
 
+**Channel state**:
+A Destination's standing on its Channel as a Broadcast meets it: may receive, needs confirmation,
+opted out (of everything or of all Broadcasts), suppressed, or none when the Contact has no Destination
+there. It is the first layer of Send-eligibility that blocks a Broadcast, so an address that left only
+an Automation may receive; its opt-outs per Sending source are listed beside it, never folded into it.
+The Contact's page, the Contacts list, a Segment and the CSV export read the same one.
+_Avoid_: Subscription status, reachability, consent status
+
 **Control group**:
 A share of a Workspace's Contacts, chosen by a hash and turned on by the Workspace, that receives no
 marketing message on any Channel (Transactional messages and those the person asked for still go), so
@@ -504,6 +512,8 @@ Absence means subscribed — there is no positive subscription row and no "subsc
 the Contact. The default in-email link unsubscribes from the _sending source_ only;
 "unsubscribe from everything" is a distinct, deliberate action. A bounce or complaint is not
 an Unsubscribe; those are Suppression entries.
+On every Channel the record keeps how the person stopped; on email that is the link of a message, a
+mailbox provider's one-click button, a hand or an import.
 On the other Channels an opt-out the person makes in the Channel itself — a STOP keyword, `/stop`
 or a blocked bot, WhatsApp's stop, an unsubscribe button — has the `everything` scope of that
 Channel, as the law and WhatsApp treat it; a source-scoped opt-out there is only a link to the

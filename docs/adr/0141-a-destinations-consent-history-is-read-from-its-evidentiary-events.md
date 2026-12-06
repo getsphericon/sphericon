@@ -1,5 +1,6 @@
 ---
 status: accepted
+build: none
 ---
 
 # A Destination's consent history is read from its evidentiary Events
@@ -9,6 +10,9 @@ status: accepted
 
 > **Amended by [[0154-consent-observations-apply-in-the-order-they-occurred]]:** an observation
 > older than the standing state is shown at its own time as one that changed nothing.
+
+> **Amended by [[0213-a-channel-state-is-one-value-and-opt-outs-are-seen-through-the-contact]]:** one
+> consent read of a Contact replaces the SMS consent read, and the email section is built first.
 
 A Workspace asked by a regulator or by a person "what consent do you hold, and did you honour my
 opt-out?" has the facts but no place that shows them together. Consent facts are keyed by
