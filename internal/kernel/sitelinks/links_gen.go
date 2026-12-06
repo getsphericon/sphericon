@@ -252,6 +252,11 @@ func IdentitySecretGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/identity-secret").Link(workspaceId)
 }
 
+// ImagesList is the link of GET /site/workspaces/{workspaceId}/images (SiteImages_list).
+func ImagesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/images").Link(workspaceId)
+}
+
 // InstanceGetRelease is the link of GET /site/instance/release (SiteInstance_getRelease).
 func InstanceGetRelease() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/instance/release").Link()

@@ -43141,6 +43141,70 @@ func (s *SiteImage) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// Paginated response.
+type SiteImagesListOK struct {
+	// List of items.
+	Items []SiteImage `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteImagesListOK) GetItems() []SiteImage {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteImagesListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteImagesListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteImagesListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteImagesListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteImagesListOK) SetItems(val []SiteImage) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteImagesListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteImagesListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteImagesListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteImagesListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 type SiteImagesUploadReq struct {
 	Data io.Reader
 }

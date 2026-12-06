@@ -1109,6 +1109,16 @@ func (UnimplementedHandler) SiteIdentitySecretRegenerate(ctx context.Context, pa
 	return r, ht.ErrNotImplemented
 }
 
+// SiteImagesList implements SiteImages_list operation.
+//
+// List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
+// to reuse one by its address. Every Member who may edit a message may list it.
+//
+// GET /workspaces/{workspaceId}/images
+func (UnimplementedHandler) SiteImagesList(ctx context.Context, params SiteImagesListParams) (r *SiteImagesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteImagesUpload implements SiteImages_upload operation.
 //
 // Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.

@@ -1463,6 +1463,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Exports:         dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
 		ContactImports:  do.MustInvoke[*contactimports.Module](i),
 		ImageUpload:     do.MustInvoke[*imageupload.UseCase](i),
+		Images:          do.MustInvoke[*images.Module](i),
 		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
 		BroadcastViews:  do.MustInvoke[*broadcasts.Views](i),
 		AutomationViews: do.MustInvoke[*automations.Views](i),

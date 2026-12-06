@@ -10510,6 +10510,26 @@ export const zSiteIdentitySecretRegeneratePath = z.object({
  */
 export const zSiteIdentitySecretRegenerateResponse = zSiteIdentitySecretResource;
 
+export const zSiteImagesListPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteImagesListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25)
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteImagesListResponse = z.object({
+  items: z.array(zSiteImage),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
 export const zSiteImagesUploadBody = z.instanceof(Blob);
 
 export const zSiteImagesUploadPath = z.object({
