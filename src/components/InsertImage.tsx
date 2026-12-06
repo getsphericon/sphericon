@@ -9,6 +9,7 @@ import {
   Paper,
   SimpleGrid,
   Stack,
+  Text,
   TextInput,
   Title,
   UnstyledButton,
@@ -41,12 +42,15 @@ const PICTURE_SCHEMES = new Set(['http:', 'https:'])
 export function InsertImage({
   disabled,
   upload,
+  uploadOff,
   onInsert,
 }: {
   disabled: boolean
   // Stores a picked file in the library and answers its address; it reports its own failure.
   // Without it the dialog offers no upload.
   upload?: Upload | undefined
+  // Why the dialog offers no upload, said where "Upload new" would be.
+  uploadOff?: string | undefined
   onInsert: (src: string) => void
 }) {
   const { t } = useTranslation()
@@ -73,7 +77,13 @@ export function InsertImage({
         closeOnClickOutside={!uploading}
       >
         <Stack>
-          {upload === undefined ? null : (
+          {upload === undefined ? (
+            uploadOff !== undefined && (
+              <Text size="sm" c="dimmed">
+                {uploadOff}
+              </Text>
+            )
+          ) : (
             <UploadNew
               upload={upload}
               uploading={uploading}

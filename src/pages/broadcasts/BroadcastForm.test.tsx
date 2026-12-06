@@ -398,6 +398,51 @@ test('"Upload new" uploads the picture chosen and inserts it', async () => {
   await expect.poll(() => between(bodies, UPLOADED.url)).toSatisfy(([a, b, c]) => a < b && b < c)
 })
 
+// An instance with no storage for uploads offers none: the dialog says so and keeps the earlier
+// uploads and insert by URL, and a pasted picture is not sent anywhere and says why it is gone.
+test('without storage the editor offers no upload, says so, and keeps insert by URL', async () => {
+  const bodies: unknown[] = []
+  serve([], bodies)
+  const uploads: unknown[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [{ ...workspace, imageUploadAvailable: false }] }),
+    handleSiteImagesList(() => HttpResponse.json(page([EARLIER]))),
+    handleSiteImagesUpload(recording(uploads, UPLOADED)),
+  )
+  const screen = await openInsertImage()
+
+  const dialog = screen.getByRole('dialog', { name: 'Insert image' })
+  await expect
+    .element(
+      dialog.getByText('This instance has no storage for uploaded pictures', { exact: false }),
+    )
+    .toBeVisible()
+  await expect
+    .element(dialog.getByRole('button', { name: 'GIF uploaded 11/03/2025' }))
+    .toBeVisible()
+  expect(dialog.getByRole('button', { name: 'Upload new' }).elements()).toEqual([])
+  await expectAccessible()
+  await dialog
+    .getByRole('textbox', { name: 'Picture URL' })
+    .fill('https://cdn.example.com/banner.png')
+  await dialog.getByRole('button', { name: 'Insert', exact: true }).click()
+  await expect.poll(pictureSrc).toBe('https://cdn.example.com/banner.png')
+
+  await screen.getByText('Closing line').click()
+  pastePicture(screen)
+  await expect
+    .element(
+      screen.getByText('This instance has no storage for uploaded pictures', { exact: false }),
+    )
+    .toBeVisible()
+  await expect
+    .poll(() =>
+      [...document.querySelectorAll('.ProseMirror img')].map((img) => img.getAttribute('src')),
+    )
+    .toEqual(['https://cdn.example.com/banner.png'])
+  expect(uploads).toEqual([])
+})
+
 test('a template written as HTML is copied as source and saves its body with no document', async () => {
   const bodies: unknown[] = []
   serve([template(2, 'Plain')], bodies)
