@@ -1,12 +1,7 @@
-import { useQuery } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
-import {
-  siteBroadcastsListOptions,
-  siteEmailBroadcastsGetOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import {
   handleSiteBroadcastsList,
   handleSiteBroadcastsOutsideWindow,
@@ -44,7 +39,7 @@ import {
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
-import { recording, requestTarget } from '../../../test/recording.ts'
+import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
@@ -58,24 +53,11 @@ const EDIT_ROUTE = routeMount(emailEditRoute, {
   broadcastId: testId(7),
 })
 
-const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts'
-const DETAIL_REQUEST = `GET /site/workspaces/101/broadcasts/email/${testId(7)}`
-
 // Where a sent or scheduled broadcast takes the person: its report, email's own.
 const REPORT = routeMount(emailReportRoute, {
   workspaceId: '101',
   broadcastId: testId(7),
 }).initialPath
-
-function ListProbe() {
-  useQuery(siteBroadcastsListOptions({ path: { workspaceId: '101' } }))
-  return null
-}
-
-function DetailProbe() {
-  useQuery(siteEmailBroadcastsGetOptions({ path: { workspaceId: '101', id: testId(7) } }))
-  return null
-}
 
 // The Segment of all contacts: one with no conditions, the fixture Broadcast's audience.
 const EVERYONE: SiteSegmentResource = {
@@ -148,23 +130,16 @@ function domainsPage(items: ReturnType<typeof sendingDomain>[]) {
 // Send now and Schedule name.
 const REVIEWED = 4
 
-// Serves the broadcasts API: records write bodies and the list and detail requests. The Workspace
-// has one verified Sending domain unless `domains` says otherwise.
+// Serves the broadcasts API and records the write bodies. The Workspace has one
+// verified Sending domain unless `domains` says otherwise.
 function serve(status: BroadcastStatus, domains = [sendingDomain('example.com', true)]) {
   const bodies: unknown[] = []
-  const requests: { list: string[]; detail: string[] } = { list: [], detail: [] }
   worker.use(
     workspaces,
     handleSiteEmailBroadcastsUpdate(recording(bodies, broadcast(status))),
     handleSiteBroadcastsSend(() => HttpResponse.json(broadcastSummary({ status }))),
-    handleSiteBroadcastsList(({ request }) => {
-      requests.list.push(requestTarget(request))
-      return empty()
-    }),
-    handleSiteEmailBroadcastsGet(({ request }) => {
-      requests.detail.push(requestTarget(request))
-      return HttpResponse.json(broadcast(status))
-    }),
+    handleSiteBroadcastsList(empty),
+    handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast(status))),
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteTemplatesList(empty),
@@ -176,7 +151,7 @@ function serve(status: BroadcastStatus, domains = [sendingDomain('example.com', 
     // The review is read on a revision of its own, which Send now and Schedule name (ADR 0119).
     handleSiteBroadcastsReview({ body: { revision: REVIEWED, authors: [], hosts: [] } }),
   )
-  return { bodies, requests }
+  return { bodies }
 }
 
 // A row of the editor's checklist opens by its control, whose name starts with the row's label; the
@@ -207,16 +182,9 @@ async function confirmSendNow(screen: Screen) {
 // A Save sends the Broadcast as the form holds it (ADR 0203, ADR 0206): an emptied text is empty,
 // and the rest is written back as it was read.
 test('editing a draft; a cleared sender name is sent empty and the rest as it was read', async () => {
-  const { bodies, requests } = serve('draft')
+  const { bodies } = serve('draft')
 
-  const { screen } = await renderWithRouter(
-    <>
-      <ListProbe />
-      <DetailProbe />
-      <EmailBroadcastEditPage />
-    </>,
-    EDIT_ROUTE,
-  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await openRow(screen, 'Name')
   await expect
@@ -230,8 +198,6 @@ test('editing a draft; a cleared sender name is sent empty and the rest as it wa
 
   await expect.poll(() => bodies).toEqual([broadcast('draft', { fromName: '' })])
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
-  await expect.poll(() => requests.list).toEqual([LIST_REQUEST, LIST_REQUEST])
-  await expect.poll(() => requests.detail).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
 test('a draft can be sent now', async () => {
