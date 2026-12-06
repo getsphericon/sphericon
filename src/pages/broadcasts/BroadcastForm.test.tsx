@@ -338,9 +338,9 @@ test('"Insert image" inserts an earlier upload at the caret', async () => {
   const screen = await openInsertImage()
 
   const dialog = screen.getByRole('dialog', { name: 'Insert image' })
-  await expect.element(dialog.getByRole('button', { name: /^Uploaded / }).first()).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: / uploaded / }).first()).toBeVisible()
   await expectAccessible()
-  await dialog.getByRole('button', { name: 'Uploaded 11/03/2025' }).click()
+  await dialog.getByRole('button', { name: 'GIF uploaded 11/03/2025' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => between(bodies, EARLIER.url)).toSatisfy(([a, b, c]) => a < b && b < c)
@@ -365,23 +365,34 @@ test('"Insert image" inserts a picture by its URL', async () => {
     .toSatisfy(([a, b, c]) => a < b && b < c)
 })
 
-// "Upload new" opens the file picker; the file chosen is uploaded and goes in at its address.
+// "Upload new" opens the file picker; the file chosen is uploaded and goes in at its address. Until
+// then the picture is in no message, so the dialog stays open.
 test('"Upload new" uploads the picture chosen and inserts it', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
+  // The upload answers when the test says so.
+  const upload = Promise.withResolvers<Response>()
   worker.use(
     handleSiteImagesList(() => HttpResponse.json(page([]))),
-    handleSiteImagesUpload(() => HttpResponse.json(UPLOADED)),
+    handleSiteImagesUpload(async () => upload.promise),
   )
   const screen = await openInsertImage()
 
-  await expect.element(screen.getByRole('button', { name: 'Upload new' })).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Insert image' })
+  await expect.element(dialog.getByRole('button', { name: 'Upload new' })).toBeVisible()
   // Mantine's FileButton opens the picker of a hidden file input, which takes the file.
   await userEvent.upload(
     screen.container.querySelector('input[type="file"]') ?? document.body,
     new File([new Uint8Array([137, 80, 78, 71])], 'q3-draft.png', { type: 'image/png' }),
   )
+  await expect
+    .element(dialog.getByRole('button', { name: 'Upload new' }))
+    .toHaveAttribute('data-loading')
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).toBeVisible()
+  upload.resolve(HttpResponse.json(UPLOADED))
   await expect.poll(pictureSrc).toBe(UPLOADED.url)
+  await expect.element(dialog).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => between(bodies, UPLOADED.url)).toSatisfy(([a, b, c]) => a < b && b < c)

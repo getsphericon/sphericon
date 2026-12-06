@@ -1776,7 +1776,7 @@ export default interface Resources {
       "open": "Insert image",
       "title": "Insert image",
       "upload": "Upload new",
-      "uploaded": "Uploaded {{date}}",
+      "uploaded": "{{type}} uploaded {{date}}",
       "urlHint": "The http or https address of a picture hosted elsewhere",
       "urlInvalid": "Enter an http or https address",
       "urlLabel": "Picture URL"

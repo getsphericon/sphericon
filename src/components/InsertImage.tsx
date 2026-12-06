@@ -15,7 +15,7 @@ import {
 } from '@mantine/core'
 import { getHotkeyHandler, useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { startTransition, useState } from 'react'
+import { startTransition, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteImagesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
@@ -51,6 +51,9 @@ export function InsertImage({
 }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
+  // A picture still uploading is in no message yet, so no Save would wait for it: the dialog stays
+  // open until it is in.
+  const [uploading, setUploading] = useState(false)
   const insert = (src: string) => {
     onInsert(src)
     close()
@@ -61,9 +64,23 @@ export function InsertImage({
       <Button variant="default" size="xs" disabled={disabled} onClick={open}>
         {t(($) => $.insertImage.open)}
       </Button>
-      <Modal opened={opened} onClose={close} title={t(($) => $.insertImage.title)}>
+      <Modal
+        opened={opened}
+        onClose={close}
+        title={t(($) => $.insertImage.title)}
+        withCloseButton={!uploading}
+        closeOnEscape={!uploading}
+        closeOnClickOutside={!uploading}
+      >
         <Stack>
-          {upload === undefined ? null : <UploadNew upload={upload} onInsert={insert} />}
+          {upload === undefined ? null : (
+            <UploadNew
+              upload={upload}
+              uploading={uploading}
+              setUploading={setUploading}
+              onInsert={insert}
+            />
+          )}
           <ByUrl onInsert={insert} />
           <Stack gap="xs">
             <Title order={3} size="h5">
@@ -83,14 +100,26 @@ export function InsertImage({
 }
 
 // UploadNew opens the file picker and inserts the picture once the library holds it. A failed
-// upload is reported by upload itself, and the dialog stays open for another try.
-function UploadNew({ upload, onInsert }: { upload: Upload; onInsert: (src: string) => void }) {
+// upload is reported by upload itself, and the dialog stays open for another try, of the same file
+// too: the picker is emptied after each pick.
+function UploadNew({
+  upload,
+  uploading,
+  setUploading,
+  onInsert,
+}: {
+  upload: Upload
+  uploading: boolean
+  setUploading: (uploading: boolean) => void
+  onInsert: (src: string) => void
+}) {
   const { t } = useTranslation()
-  const [uploading, setUploading] = useState(false)
+  const reset = useRef<() => void>(null)
   const pick = async (file: File | null) => {
     if (file === null) {
       return
     }
+    reset.current?.()
     setUploading(true)
     // A refusal answers null: upload told the Member why.
     const url = await upload(file).then(
@@ -104,7 +133,11 @@ function UploadNew({ upload, onInsert }: { upload: Upload; onInsert: (src: strin
   }
 
   return (
-    <FileButton onChange={(file) => void pick(file)} accept="image/png,image/jpeg,image/gif">
+    <FileButton
+      onChange={(file) => void pick(file)}
+      accept="image/png,image/jpeg,image/gif"
+      resetRef={reset}
+    >
       {(props) => (
         <Button {...props} variant="default" loading={uploading}>
           {t(($) => $.insertImage.upload)}
@@ -174,6 +207,7 @@ function Library({ onInsert }: { onInsert: (src: string) => void }) {
           <UnstyledButton
             key={image.id}
             aria-label={t(($) => $.insertImage.uploaded, {
+              type: image.type.toUpperCase(),
               date: formatDate(image.createdAt, i18n.language),
             })}
             onClick={() => onInsert(image.url)}
