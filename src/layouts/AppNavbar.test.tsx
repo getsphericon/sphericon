@@ -1,15 +1,20 @@
 import { expect, test } from 'vitest'
 
+import { handleSiteAttentionGet } from '../generated/site/msw.gen.ts'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
+import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
+import { testId } from '../test/payloads.ts'
+import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
+import { worker } from '../test/worker.ts'
 import { AppNavbar } from './AppNavbar.tsx'
 
 test('an analytics report links in the default window outside the section, which the URL leaves out', async () => {
@@ -60,6 +65,9 @@ test('only the section being viewed is current, the overview not on a page under
   await expect
     .element(screen.getByRole('link', { name: 'Overview', exact: true }))
     .not.toHaveAttribute('aria-current')
+  await expect
+    .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
+    .not.toHaveAttribute('aria-current')
 })
 
 test('the people sections sit under one group, closed until one of them is viewed', async () => {
@@ -104,4 +112,103 @@ test('the website group announces its pages as coming soon, without links', asyn
 
   await expect.element(screen.getByText('Popups', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Popups' })).not.toBeInTheDocument()
+})
+
+// dmarc is an item about a Sending domain without DMARC, a kind the page says once for all of them.
+const dmarc = (id: string, name: string) => ({
+  kind: 'sendingDomainNotBulkReady' as const,
+  severity: 'degraded' as const,
+  since: null,
+  holdReason: null,
+  abuse: null,
+  estimatedCompletionAt: null,
+  subject: { id, name },
+  count: 1,
+})
+
+const failedRuns = {
+  kind: 'enrollmentsFailed' as const,
+  severity: 'notice' as const,
+  since: null,
+  holdReason: null,
+  abuse: null,
+  estimatedCompletionAt: null,
+  subject: { id: testId(9), name: 'Welcome series' },
+  count: 2,
+}
+
+test('Needs attention sits right below the overview and counts the rows of its page', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          dmarc(testId(1), 'mail.acme.com'),
+          dmarc(testId(2), 'news.acme.com'),
+          failedRuns,
+          dmarc(testId(3), 'shop.acme.com'),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  const links = screen.getByRole('link')
+  await expect.element(links.nth(0)).toHaveAccessibleName('Overview')
+  await expect.element(links.nth(1)).toHaveAccessibleName(/^Needs attention/)
+  await expect
+    .element(links.nth(1))
+    .toHaveAttribute('href', routeMount(attentionRoute, { workspaceId: '1' }).initialPath)
+  await expect.element(links.nth(1).getByText('2', { exact: true })).toBeVisible()
+  await expectAccessible()
+})
+
+test('items of one grouped kind count one', async () => {
+  worker.use(
+    handleSiteAttentionGet({
+      body: {
+        items: [
+          dmarc(testId(1), 'mail.acme.com'),
+          dmarc(testId(2), 'news.acme.com'),
+          dmarc(testId(3), 'shop.acme.com'),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  const entry = screen.getByRole('link', { name: /^Needs attention/ })
+  await expect.element(entry.getByText('1', { exact: true })).toBeVisible()
+})
+
+test('Needs attention stays without a badge while nothing is open', async () => {
+  worker.use(handleSiteAttentionGet({ body: { items: [] } }))
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
+    .toBeVisible()
+})
+
+test('Needs attention stays without a badge when the read fails', async () => {
+  worker.use(handleSiteAttentionGet(() => problem(500)))
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
+    .toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Overview', exact: true })).toBeVisible()
+})
+
+test('Needs attention is current on its page, and the overview is not', async () => {
+  const { screen } = await renderWithRouter(
+    <AppNavbar workspaceId="1" />,
+    routeMount(attentionRoute, { workspaceId: '1' }),
+  )
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
+  await expect
+    .element(screen.getByRole('link', { name: 'Overview', exact: true }))
+    .not.toHaveAttribute('aria-current')
 })

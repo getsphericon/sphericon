@@ -39,7 +39,7 @@ export default defineConfig({
       'mailboxProviders.provider.*',
       'outcomes.deferralCause.*',
       'outcomes.skippedReason.*',
-      'overview.attention.metrics.*',
+      'attention.metrics.*',
       'review.uses.*',
       'rules.dryRunOutcome.*',
       'rules.firingStatus.*',

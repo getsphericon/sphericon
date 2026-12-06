@@ -5,11 +5,13 @@ import type { WorkspacePage } from '../components/RouterLink.tsx'
 import type { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
 
 // A page of a Workspace's sidebar. It is current on its route and anything under it; an `exact`
-// page (the index of an area) only on itself.
+// page (the index of an area) only on itself. `rightSection` sits at the end of the link, such as
+// the count of Needs attention.
 export interface WorkspaceNavPage {
   route: { to: WorkspacePage }
   label: string
   icon?: ReactNode
+  rightSection?: ReactNode
   exact?: boolean
 }
 
@@ -37,6 +39,7 @@ export function WorkspaceNavLink({
       {...(search ? { search } : {})}
       label={page.label}
       leftSection={page.icon}
+      rightSection={page.rightSection}
       activeOptions={{ exact: page.exact ?? false }}
     />
   )

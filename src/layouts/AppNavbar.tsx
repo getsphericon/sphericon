@@ -1,6 +1,7 @@
 import { Badge, NavLink, Stack } from '@mantine/core'
 import {
   IconActivity,
+  IconAlertCircle,
   IconBell,
   IconBolt,
   IconBrowser,
@@ -27,6 +28,8 @@ import { useMatch, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { useAttentionRows } from '../hooks/useAttentionRows.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as deliverabilityRoute } from '../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
 import { Route as emailMetricsRoute } from '../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
@@ -36,6 +39,7 @@ import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/ana
 import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
 import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
+import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -85,6 +89,32 @@ function NavGroup({
         />
       ))}
     </NavLink>
+  )
+}
+
+// AttentionCount is how many rows Needs attention holds, in a neutral badge whatever their
+// severity, and nothing while it holds none (ADR 0209).
+function AttentionCount({ workspaceId }: { workspaceId: string }) {
+  const count = useAttentionRows(workspaceId).length
+  return count === 0 ? null : (
+    <Badge variant="light" color="gray">
+      {count}
+    </Badge>
+  )
+}
+
+// AttentionBadge is the count of Needs attention once it is read: while it loads or when the read
+// fails the entry shows none, so a slow or failed read never holds the navigation back.
+function AttentionBadge({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={null}
+      errorTitle={t(($) => $.attention.loadError)}
+      renderError={() => null}
+    >
+      <AttentionCount workspaceId={workspaceId} />
+    </QueryBoundary>
   )
 }
 
@@ -167,6 +197,15 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
           label: t(($) => $.nav.overview),
           icon: <IconLayoutDashboard size={18} />,
           exact: true,
+        }}
+      />
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: attentionRoute,
+          label: t(($) => $.attention.title),
+          icon: <IconAlertCircle size={18} />,
+          rightSection: <AttentionBadge workspaceId={workspaceId} />,
         }}
       />
       <NavGroup
