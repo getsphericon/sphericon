@@ -46,12 +46,17 @@ func committedFile(t *testing.T, key string) []byte {
 // committed file, and its size and its type are the row's.
 func TestAFixtureImagesFileIsStored(t *testing.T) {
 	env := testhelper.Setup(t)
+	acmeFile := committedFile(t, fixtures.ImageAcmeLogoKey)
 	globexFile := committedFile(t, fixtures.ImageGlobexLogoKey)
 	umbrellaFile := committedFile(t, fixtures.ImageUmbrellaBannerKey)
 
+	acme := storedFileOf(t, env, fixtures.ImageAcmeLogoID)
 	globex := storedFileOf(t, env, fixtures.ImageGlobexLogoID)
 	umbrella := storedFileOf(t, env, fixtures.ImageUmbrellaBannerID)
 
+	assert.Equal(t, acmeFile, acme.data)
+	assert.Equal(t, acme.rows, acme.size)
+	assert.Equal(t, acme.row, acme.typ)
 	assert.Equal(t, globexFile, globex.data)
 	assert.Equal(t, globex.rows, globex.size)
 	assert.Equal(t, globex.row, globex.typ)

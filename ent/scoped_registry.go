@@ -2699,7 +2699,7 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetType(src.Type)
 				b.SetSize(src.Size)
-				b.SetKey(src.Key)
+				b.SetKey(src.Key + "-replanted")
 				b.SetURL(src.URL)
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -2954,7 +2954,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.JoinDomain().Create()
-				b.SetDomain(src.Domain)
+				b.SetDomain(src.Domain + "-replanted")
 				b.SetToken(src.Token)
 				if src.VerifiedAt != nil {
 					b.SetVerifiedAt(*src.VerifiedAt)
@@ -4536,7 +4536,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.TrackingDomain().Create()
-				b.SetHost(src.Host)
+				b.SetHost(src.Host + "-replanted")
 				b.SetOwnershipToken(src.OwnershipToken)
 				b.SetRole(src.Role)
 				b.SetState(src.State)

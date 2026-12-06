@@ -65,6 +65,7 @@ func (s *Schema) Funcs() template.FuncMap {
 			})
 		},
 		"replantFields":     s.replantFields,
+		"uniqueString":      uniqueString,
 		"scopedEdges":       s.scopedEdges,
 		"builderEdge":       s.builderEdge,
 		"scopedEdgeMutable": scopedEdgeMutable,
@@ -217,6 +218,18 @@ func (s *Schema) replantFields(n *gen.Type) []*gen.Field {
 	e := s.entities[n]
 	return slices.DeleteFunc(slices.Clone(n.Fields), func(f *gen.Field) bool {
 		return f == e.workspace || slices.Contains(e.timestamps, f)
+	})
+}
+
+// uniqueString reports whether f is a string column of n that two rows may not share: a unique
+// field, or the one column of a unique index, partial ones included (Image's key, a verified
+// Tracking domain's host), so a re-created row makes its value unique again.
+func uniqueString(n *gen.Type, f *gen.Field) bool {
+	if f.Type.String() != "string" {
+		return false
+	}
+	return f.Unique || slices.ContainsFunc(n.Indexes, func(i *gen.Index) bool {
+		return i.Unique && slices.Equal(i.Columns, []string{f.StorageKey()})
 	})
 }
 

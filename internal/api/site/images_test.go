@@ -83,7 +83,8 @@ func fetch(t *testing.T, env *testhelper.TestEnv, address string) fetched {
 	return fetched{status: res.StatusCode, header: res.Header, body: body}
 }
 
-// acmeImages is the keys of the Images Acme's library holds.
+// acmeImages is the keys of the Images Acme's library holds: its fixture Image's alone until an
+// upload stores another.
 func acmeImages(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
 	keys, err := env.DB.Image.Query().Where(entimage.HasWorkspaceWith(workspace.ID(fixtures.AcmeID))).Select(entimage.FieldKey).Strings(t.Context())
@@ -191,7 +192,7 @@ func TestAnUnknownAddressIsNotFound(t *testing.T) {
 }
 
 // A file whose bytes are not a PNG, a JPEG or a GIF is refused, whatever it is called or sent as,
-// and nothing is stored.
+// and nothing is stored: the library holds its fixture Image alone.
 func TestAnUploadOfAnotherTypeIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := uploader(t, env, fixtures.OwnerJohnEmail)
@@ -208,7 +209,7 @@ func TestAnUploadOfAnotherTypeIsRefused(t *testing.T) {
 	assert.Contains(t, refusedDisguised.Detail.Value, "not a PNG, JPEG or GIF")
 	assert.Contains(t, refusedSVG.Detail.Value, "not a PNG, JPEG or GIF")
 	assert.Contains(t, refusedWebP.Detail.Value, "not a PNG, JPEG or GIF")
-	assert.Empty(t, stored)
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 }
 
 // A file over the Instance's image limit is refused with the limit before anything is stored.
@@ -221,7 +222,7 @@ func TestAnUploadOverTheLimitIsRefused(t *testing.T) {
 
 	tooLarge := testhelper.SiteRefusal(t, err, http.StatusRequestEntityTooLarge)
 	assert.Contains(t, tooLarge.Detail.Value, "64 bytes")
-	assert.Empty(t, stored)
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 }
 
 // Every Member of the Workspace may upload, as every Member may edit a message; someone outside it
@@ -253,7 +254,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeImageStorageNotConfigured, refused.Code.Value)
-	assert.Empty(t, stored)
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 	assert.False(t, view.ImageUploadAvailable)
 }
 
@@ -292,7 +293,8 @@ func urls(page *siteapi.SiteImagesListOK) []string {
 }
 
 // The library lists the Workspace's uploads newest first, a page at a time, for a Member to reuse
-// one; another Workspace's pictures are not among them.
+// one; another Workspace's pictures are not among them. Acme's fixture Image, uploaded days ago, is
+// its oldest.
 func TestTheLibraryListsTheWorkspacesUploadsNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := uploader(t, env, fixtures.MemberMaryEmail)
@@ -311,8 +313,8 @@ func TestTheLibraryListsTheWorkspacesUploadsNewestFirst(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{third.URL, second.URL}, urls(newest))
-	assert.Equal(t, []string{first.URL}, urls(oldest))
-	assert.Equal(t, int32(3), newest.TotalItems)
+	assert.Equal(t, []string{first.URL, fixtures.ImageAcmeLogoURL}, urls(oldest))
+	assert.Equal(t, int32(4), newest.TotalItems)
 	assert.Equal(t, int32(2), newest.TotalPages)
 	assert.Equal(t, []string{fixtures.ImageGlobexLogoURL}, urls(globex))
 }
