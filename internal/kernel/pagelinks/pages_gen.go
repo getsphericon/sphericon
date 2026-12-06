@@ -219,14 +219,14 @@ func WorkspacesWorkspaceIdAutomations(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/automations").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdAutomationsAutomationId is the link of the app's page /workspaces/$workspaceId/automations/$automationId.
-func WorkspacesWorkspaceIdAutomationsAutomationId(workspaceId, automationId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/automations/{automationId}").Link(workspaceId, automationId)
-}
-
 // WorkspacesWorkspaceIdAutomationsAutomationIdEdit is the link of the app's page /workspaces/$workspaceId/automations/$automationId/edit.
 func WorkspacesWorkspaceIdAutomationsAutomationIdEdit(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/automations/{automationId}/edit").Link(workspaceId, automationId)
+}
+
+// WorkspacesWorkspaceIdAutomationsAutomationIdReport is the link of the app's page /workspaces/$workspaceId/automations/$automationId/report.
+func WorkspacesWorkspaceIdAutomationsAutomationIdReport(workspaceId, automationId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/automations/{automationId}/report").Link(workspaceId, automationId)
 }
 
 // WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntries is the link of the app's page /workspaces/$workspaceId/automations/$automationId/skipped-entries.

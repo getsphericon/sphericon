@@ -39,6 +39,7 @@ export default interface Resources {
       "delete": "Delete",
       "edit": "Edit",
       "more": "More actions",
+      "report": "Report",
       "retry": "Try again",
       "save": "Save",
       "unarchive": "Restore",
@@ -911,7 +912,6 @@ export default interface Resources {
         "summary": "Sent {{processed, number}} of {{total, number}}"
       },
       "recipientsLabel": "Recipients",
-      "report": "Report",
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
         "countError": "Could not count the recipients",
@@ -2204,6 +2204,7 @@ export default interface Resources {
     },
     "pageTitles": {
       "automation": "Automation",
+      "automationReport": "Automation report",
       "broadcastReport": "Broadcast report",
       "capturedMessage": "Captured message",
       "confirmEmail": "Confirm email change",

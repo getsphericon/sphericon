@@ -100,7 +100,7 @@ test('lists automations with their status: Draft until first published', async (
 
   await expect
     .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/report`)
   await expectAccessible()
   // In the table: the state filter above it offers the same words.
   const table = screen.getByRole('table')
@@ -350,6 +350,9 @@ test('the archived view lists archived automations and restores one', async () =
   await expect.poll(() => flags).toEqual(['true'])
 
   await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(2)}/report`)
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
 
   await expect.poll(() => restored).toEqual([testId(2)])

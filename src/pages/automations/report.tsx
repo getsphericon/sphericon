@@ -7,7 +7,6 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftControls } from '../../components/DraftControls.tsx'
 import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
@@ -19,12 +18,12 @@ import {
 import type { AutomationVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { enrollmentsListQuery } from '../../utils/listQueries.ts'
+import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
-import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 import { automationDraftActions } from './draftActions.ts'
 import { stepLabel } from './stepLabel.ts'
 import { editedFlow } from './submission.ts'
@@ -126,24 +125,24 @@ function AutomationVersionSummary({
   )
 }
 
-export function AutomationDetailPage() {
+export function AutomationReportPage() {
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
     >
-      <AutomationDetail />
+      <AutomationReportContent />
     </QueryBoundary>
   )
 }
 
-function AutomationDetail() {
+function AutomationReportContent() {
   const { formatDateTime } = useFormat()
-  const search = automationsDetailRoute.useSearch()
-  const pageNavigate = automationsDetailRoute.useNavigate()
+  const search = automationsReportRoute.useSearch()
+  const pageNavigate = automationsReportRoute.useNavigate()
   const { t } = useTranslation()
-  const { workspaceId, automationId } = automationsDetailRoute.useParams()
+  const { workspaceId, automationId } = automationsReportRoute.useParams()
   const navigate = useNavigate()
   const automation = useSuspenseQuery(
     siteAutomationsGetOptions({ path: { workspaceId, id: automationId } }),
@@ -159,10 +158,7 @@ function AutomationDetail() {
   return (
     <Stack>
       {publishReview.modal}
-      <PageHeader
-        title={automation.name}
-        rightSection={<AutomationStatusBadge automation={automation} />}
-      >
+      <AutomationHeader automation={automation}>
         {/* An archived automation is read-only until it is unarchived (ADR 0100). */}
         {automation.archivedAt ? null : (
           <DraftControls
@@ -183,7 +179,7 @@ function AutomationDetail() {
             />
           </DraftControls>
         )}
-      </PageHeader>
+      </AutomationHeader>
 
       {sendsEmail && !automation.archivedAt ? (
         <PostalAddressNotice workspaceId={workspaceId} />

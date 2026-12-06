@@ -44,9 +44,16 @@ export interface AttentionRow {
 // the oldest still come first. The navigation's badge, the overview's sentence and the page all
 // count these rows, so their counts agree (ADR 0209).
 export function attentionRows(items: SiteAttentionItem[]): AttentionRow[] {
-  const groups = Map.groupBy(items, (item, index) =>
-    isGroupedKind(item.kind) ? `${item.kind}:${item.holdReason ?? ''}` : `${item.kind}#${index}`,
-  )
+  // The expanded row keeps its identity when a fresh read changes the order.
+  const groups = Map.groupBy(items, (item) => {
+    if (isGroupedKind(item.kind)) {
+      return `${item.kind}:${item.holdReason ?? ''}`
+    }
+    if (item.abuse) {
+      return `${item.kind}:${item.abuse.domain}:${item.abuse.metric}`
+    }
+    return `${item.kind}:${item.subject?.id ?? ''}`
+  })
   return [...groups].flatMap(([key, [first, ...rest]]) =>
     first === undefined ? [] : [{ key, items: [first, ...rest] }],
   )
