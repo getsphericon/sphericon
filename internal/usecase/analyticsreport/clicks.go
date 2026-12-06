@@ -79,8 +79,8 @@ type owner struct {
 }
 
 // owners reads the names of the Broadcasts and Automations the clicks name from their owners, with
-// each Broadcast's Channel, archived ones too: clicks are history (ADR 0099). An owner the
-// Workspace no longer has is no key.
+// each Broadcast's Channel, archived ones too: clicks are history (ADR 0099). Every owner is a key:
+// an Event's Broadcast and Automation go only with the Workspace's erase, after its Events.
 func (m *UseCase) owners(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]owner, error) {
 	if len(rows) == 0 {
 		return nil, nil
