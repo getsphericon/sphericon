@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Code,
+  DownloadTrigger,
   EmptyState,
   Group,
   Modal,
@@ -21,14 +22,12 @@ import { IconChevronDown, IconChevronRight, IconDownload, IconHistory } from '@t
 import { useSelector } from '@tanstack/react-form'
 import {
   hashKey,
-  useMutation,
   useQuery,
   useQueryClient,
   useSuspenseInfiniteQuery,
   useSuspenseQuery,
 } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
-import { saveAs } from 'file-saver'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -387,33 +386,35 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
   const notify = useNotify()
   const queryClient = useQueryClient()
   const timeZone = useTimeZone()
-  const exportCsv = useMutation({
-    meta: { invalidates: false },
-    mutationFn: async () =>
-      queryClient.query({
-        ...siteAuditExportOptions({ path: { workspaceId }, query: auditQuery(filter, timeZone) }),
-        staleTime: 0,
-        gcTime: 0,
-      }),
-    onSuccess: (csv) =>
-      saveAs(new Blob([csv], { type: 'text/csv' }), `audit-log-${workspaceId}.csv`),
-    onError: () =>
-      notify({
-        outcome: 'error',
-        message: t(($) => $.settings.auditLog.exportError),
-      }),
-  })
   if (!offered) {
     return null
   }
 
+  // A read, not a write: the CSV is fetched on the click and saved, and nothing stored changes.
   return (
-    <TableToolbarAction
-      label={t(($) => $.settings.auditLog.exportCsv)}
-      icon={<IconDownload size={16} />}
-      loading={exportCsv.isPending}
-      onClick={() => exportCsv.mutate()}
-    />
+    <DownloadTrigger
+      data={async () =>
+        queryClient.query({
+          ...siteAuditExportOptions({ path: { workspaceId }, query: auditQuery(filter, timeZone) }),
+          staleTime: 0,
+          gcTime: 0,
+        })
+      }
+      fileName={`audit-log-${workspaceId}.csv`}
+      mimeType="text/csv"
+      onError={() => {
+        notify({ outcome: 'error', message: t(($) => $.settings.auditLog.exportError) })
+      }}
+    >
+      {({ download, loading }) => (
+        <TableToolbarAction
+          label={t(($) => $.settings.auditLog.exportCsv)}
+          icon={<IconDownload size={16} />}
+          loading={loading}
+          onClick={download}
+        />
+      )}
+    </DownloadTrigger>
   )
 }
 

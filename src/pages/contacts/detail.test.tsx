@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { beforeEach, expect, test, vi } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
 import {
@@ -29,6 +29,7 @@ import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { recordDownloads } from '../../test/downloads.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   page,
@@ -43,14 +44,6 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactDetailPage, ContactEventsPage, ContactChannelsPage } from './detail.tsx'
-
-const saved = vi.hoisted((): (string | undefined)[] => [])
-
-vi.mock('file-saver', () => ({
-  saveAs: (_data: Blob | string, filename?: string) => {
-    saved.push(filename)
-  },
-}))
 
 const mount = routeMount(contactsDetailRoute, {
   workspaceId: '101',
@@ -471,6 +464,7 @@ test('a contact with no email has no confirmation request', async () => {
 })
 
 test('exporting a contact saves the document under the filename the server suggested', async () => {
+  const saved = recordDownloads()
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,

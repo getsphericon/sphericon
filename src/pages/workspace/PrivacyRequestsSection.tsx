@@ -1,4 +1,14 @@
-import { Alert, Box, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
+import {
+  Alert,
+  Box,
+  Button,
+  DownloadTrigger,
+  Group,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +20,7 @@ import {
 import type { SiteContactHoldings } from '../../generated/site/types.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useContactExport } from '../../hooks/useContactExport.ts'
+import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 
@@ -126,14 +136,21 @@ function LookupResult({
       <Text>{t(($) => $.settings.privacy.unsubscribes, { n: held.unsubscribes })}</Text>
       <Text>{t(($) => $.settings.privacy.suppressions, { n: held.suppressions })}</Text>
       <Group>
-        <Button
-          variant="default"
-          disabled={!held.contactHeld}
-          loading={exportMutation.isPending}
-          onClick={() => exportMutation.mutate({ email })}
+        <DownloadTrigger
+          data={async () => exportMutation.mutateAsync({ email })}
+          onError={exportRefused}
         >
-          {t(($) => $.contacts.export)}
-        </Button>
+          {({ download, loading }) => (
+            <Button
+              variant="default"
+              disabled={!held.contactHeld}
+              loading={loading}
+              onClick={download}
+            >
+              {t(($) => $.contacts.export)}
+            </Button>
+          )}
+        </DownloadTrigger>
         <EraseAction workspaceId={workspaceId} email={email} held={held} />
       </Group>
     </Stack>

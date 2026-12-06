@@ -1,7 +1,8 @@
-import { Menu } from '@mantine/core'
+import { DownloadTrigger, Menu } from '@mantine/core'
 import { IconDownload, IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { exportRefused } from '../../hooks/useContactExport.ts'
 import type { ContactActions } from './useContactActions.ts'
 
 // Export data, then Erase last and red behind a divider. `afterOthers` draws the divider when
@@ -21,13 +22,17 @@ export function ContactActionItems({
   return (
     <>
       {actions.canExport && (
-        <Menu.Item
-          leftSection={<IconDownload size={16} />}
-          disabled={actions.exporting}
-          onClick={() => actions.exportData(contactId)}
-        >
-          {t(($) => $.contacts.export)}
-        </Menu.Item>
+        <DownloadTrigger data={async () => actions.exportFile(contactId)} onError={exportRefused}>
+          {({ download }) => (
+            <Menu.Item
+              leftSection={<IconDownload size={16} />}
+              disabled={actions.exporting}
+              onClick={download}
+            >
+              {t(($) => $.contacts.export)}
+            </Menu.Item>
+          )}
+        </DownloadTrigger>
       )}
       {actions.canErase && (afterOthers || actions.canExport) && <Menu.Divider />}
       {actions.canErase && (

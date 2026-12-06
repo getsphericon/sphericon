@@ -1,5 +1,4 @@
 import { parse } from 'content-disposition-header'
-import { saveAs } from 'file-saver'
 import { useTranslation } from 'react-i18next'
 
 import { siteContactsExport } from '../generated/site/sdk.gen.ts'
@@ -7,30 +6,39 @@ import type { SiteContactsExportData } from '../generated/site/types.gen.ts'
 import { useResourceMutation } from './useResourceMutation.ts'
 
 // The filename the server suggested in Content-Disposition (RFC 6266, `filename*` included).
-function exportFilename(response: Response): string | undefined {
+function exportFilename(response: Response): string {
   const header = response.headers.get('Content-Disposition')
-  return header ? parse(header).parameters.filename : undefined
+  return (header ? parse(header).parameters.filename : undefined) ?? ''
 }
 
-// useContactExport downloads a Contact's ContactExportDocument (by id or by email) as a
-// file. The generated mutation helper drops the response; the filename is the server's
-// (Content-Disposition), so call the generated SDK function and keep both. The server
-// streams the document as a download; it is read as the contract's typed
-// ContactExportDocument and written out as the saved file.
+// useContactExport reads a Contact's ContactExportDocument (by id or by email) as a File named as
+// the server suggested (Content-Disposition), for a DownloadTrigger to save: its mutateAsync is the
+// trigger's data. The generated mutation helper drops the response, so the generated SDK function
+// is called to keep both. A refusal shows the mutation's toast and rejects, so the trigger saves
+// nothing; its onError is exportRefused.
 export function useContactExport(workspaceId: string) {
   const { t } = useTranslation()
   return useResourceMutation({
     mutation: {
-      mutationFn: async (query: NonNullable<SiteContactsExportData['query']>) =>
-        siteContactsExport({ path: { workspaceId }, query, parseAs: 'json', throwOnError: true }),
+      mutationFn: async (query: NonNullable<SiteContactsExportData['query']>) => {
+        const { data, response } = await siteContactsExport({
+          path: { workspaceId },
+          query,
+          parseAs: 'json',
+          throwOnError: true,
+        })
+        return new File([JSON.stringify(data, null, 2)], exportFilename(response), {
+          type: 'application/json',
+        })
+      },
     },
     invalidate: false,
     errorTitle: t(($) => $.alerts.exportErrorTitle),
-    onDone: ({ data, response }) => {
-      saveAs(
-        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-        exportFilename(response),
-      )
-    },
   })
+}
+
+// The onError of a DownloadTrigger fed by useContactExport: the mutation's toast has already told
+// the Member why nothing was saved.
+export function exportRefused() {
+  return undefined
 }
