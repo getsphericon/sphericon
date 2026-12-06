@@ -13,7 +13,9 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"strings"
 
+	"github.com/samber/lo"
 	"gocloud.dev/blob"
 	"gocloud.dev/gcerrors"
 
@@ -47,20 +49,24 @@ var ErrNotFound = errors.New("images: no such image")
 // A key is drawn at random, so two never meet.
 var _ = db.Declare(db.Fault("image_key", "the key is 128 random bits drawn at upload"))
 
-// The types a picture may have, by what its bytes are (net/http's sniffing of the first bytes): the
-// MIME type it is served with and its key's extension.
-var types = map[string]struct {
+// fileType is a type a picture may have: the ent type of its Image and its key's extension.
+type fileType struct {
 	typ image.Type
 	ext string
-}{
+}
+
+// The types a picture may have, by the MIME type its bytes are (net/http's sniffing of the first
+// bytes), which it is served with.
+var types = map[string]fileType{
 	"image/png":  {image.TypePng, "png"},
 	"image/jpeg": {image.TypeJpeg, "jpg"},
 	"image/gif":  {image.TypeGif, "gif"},
 }
 
-// keyShape is every key the module draws: 128 random bits in hex and the type's extension, nothing
-// else. A key of another shape is never looked up.
-var keyShape = regexp.MustCompile(`^[0-9a-f]{32}\.(png|jpg|gif)$`)
+// keyShape is every key the module draws: 128 random bits in hex and the extension of one of the
+// types, nothing else. A key of another shape is never looked up.
+var keyShape = regexp.MustCompile(`^[0-9a-f]{32}\.(` +
+	strings.Join(lo.MapToSlice(types, func(_ string, t fileType) string { return regexp.QuoteMeta(t.ext) }), "|") + `)$`)
 
 // Module keeps the Images of the Workspaces.
 type Module struct {
@@ -111,7 +117,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 	}
 	data, err := io.ReadAll(io.LimitReader(in.File, m.maxBytes+1))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("read image: %w", err)
 	}
 	if int64(len(data)) > m.maxBytes {
 		return nil, ErrTooLarge.Args(map[string]any{"Max": m.maxBytes})
@@ -123,7 +129,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 	}
 	key, err := newKey(kind.ext)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("draw image key: %w", err)
 	}
 	err = m.bucket.WriteAll(ctx, key, data, &blob.WriterOptions{ContentType: mime})
 	if err != nil {
@@ -139,7 +145,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 	if err != nil {
 		// The file no row names would be served but listed nowhere.
 		cleanup.Report("delete the stored image of a refused row", m.bucket.Delete(context.WithoutCancel(ctx), key))
-		return nil, err
+		return nil, fmt.Errorf("save image: %w", err)
 	}
 	return img, nil
 }
@@ -194,7 +200,7 @@ func (m *Module) DeleteFiles(ctx context.Context, s *ent.Scoped, ids []int64) er
 	}
 	keys, err := s.Image().Query().Where(image.IDIn(ids...)).Select(image.FieldKey).Strings(ctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("read image keys: %w", err)
 	}
 	for _, key := range keys {
 		err := m.bucket.Delete(ctx, key)
@@ -210,7 +216,7 @@ func newKey(ext string) (string, error) {
 	var raw [16]byte
 	_, err := rand.Read(raw[:])
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("read random bits: %w", err)
 	}
 	return hex.EncodeToString(raw[:]) + "." + ext, nil
 }

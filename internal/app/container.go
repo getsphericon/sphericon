@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/config"
@@ -131,6 +132,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/server"
@@ -244,6 +246,12 @@ type SystemSender struct {
 // SigninEndpoints replace where the Sign-in providers (ADR 0048) are reached, by name: a test's
 // fake; none in production.
 type SigninEndpoints map[string]signinprovider.Endpoints
+
+// Storage is the bucket of the image library's files (SPHERICON_BLOB_URL, ADR 0078), nil when the
+// Instance has none. The test harness puts the fixture Images' files in its own.
+type Storage struct {
+	Bucket *blob.Bucket
+}
 
 // OAuthFetcher downloads OAuth Client ID Metadata Documents (ADR 0016).
 type OAuthFetcher struct {
@@ -813,13 +821,14 @@ var contactsPackage = do.Package(
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
 			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*images.Module, error) {
+	// The storage of the image library (SPHERICON_BLOB_URL), a seam of the tests.
+	do.Lazy(func(i do.Injector) (Storage, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL)
-		if err != nil {
-			return nil, err
-		}
-		return images.New(bucket, cfg.BodyLimits.Image), nil
+		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL, cfg.Replicas)
+		return Storage{Bucket: bucket}, err
+	}),
+	do.Lazy(func(i do.Injector) (*images.Module, error) {
+		return images.New(do.MustInvoke[Storage](i).Bucket, do.MustInvoke[*config.Config](i).BodyLimits.Image), nil
 	}),
 	do.Lazy(func(i do.Injector) (*imageupload.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1055,10 +1064,15 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
-	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host.
+	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
+	// the operator set one.
 	do.Lazy(func(i do.Injector) (*knownhosts.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return knownhosts.New(cfg.AppURL.Host(), cfg.MediaURL.Host()), nil
+		own := []origin.Origin{cfg.AppURL}
+		if cfg.MediaURL != "" {
+			own = append(own, cfg.MediaURL)
+		}
+		return knownhosts.New(own...), nil
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
@@ -1323,9 +1337,14 @@ var surfacesPackage = do.Package(
 		}
 		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
-			do.MustInvoke[*apicollect.Handlers](i), linksSurface(i), apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
-			apimedia.New(do.MustInvoke[*images.Module](i)),
-			do.MustInvoke[*externalAPI](i).Handler, mcp, staff, do.MustInvoke[*oauth.Server](i))
+			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
+				Links:    linksSurface(i),
+				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
+				Media:    apimedia.New(do.MustInvoke[*images.Module](i)),
+				External: do.MustInvoke[*externalAPI](i).Handler,
+				MCP:      mcp,
+				Staff:    staff,
+			}, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
 			return Handler{}, err
 		}

@@ -23,6 +23,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { can } from '../../utils/permissions.ts'
+import { isPictureAddress } from '../../utils/pictures.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { LogoUpload } from './LogoUpload.tsx'
 
@@ -32,12 +33,6 @@ const FOOTER = zSiteSaveBrandKitInput.shape.footerText
 
 // The kit as the form holds it: the save's input, which the read is.
 type BrandKitValues = z.input<typeof zSiteSaveBrandKitInput>
-
-// shown is whether the page loads the logo's address as a picture: an http or https address.
-function shown(address: string): boolean {
-  const url = URL.parse(address.trim())
-  return url !== null && (url.protocol === 'http:' || url.protocol === 'https:')
-}
 
 // What the page shows of the stored kit under its form: the first save's hint, the recreation of
 // the starter Templates once it is saved, or that the person may only read it. The recreation acts
@@ -236,7 +231,7 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                       onUploaded={(url) => form.setFieldValue('logoUrl', url)}
                     />
                   )}
-                  {shown(logoUrl) && (
+                  {isPictureAddress(logoUrl) && (
                     <Image
                       src={logoUrl.trim()}
                       alt={t(($) => $.brandKit.logoAlt)}

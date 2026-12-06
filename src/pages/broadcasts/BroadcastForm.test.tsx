@@ -346,7 +346,8 @@ test('"Insert image" inserts an earlier upload at the caret', async () => {
   await expect.poll(() => between(bodies, EARLIER.url)).toSatisfy(([a, b, c]) => a < b && b < c)
 })
 
-// A library with nothing in it says so, and a picture hosted elsewhere goes in by its address.
+// A library with nothing in it says so, and a picture hosted elsewhere goes in by its address,
+// with Enter as with the button; an address of another scheme is refused under the field.
 test('"Insert image" inserts a picture by its URL', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
@@ -354,10 +355,14 @@ test('"Insert image" inserts a picture by its URL', async () => {
   const screen = await openInsertImage()
 
   await expect.element(screen.getByText('No uploads yet')).toBeVisible()
-  await screen
-    .getByRole('textbox', { name: 'Picture URL' })
-    .fill('https://cdn.example.com/banner.png')
+  const url = screen.getByRole('textbox', { name: 'Picture URL' })
+  await url.fill('ftp://cdn.example.com/banner.png')
   await screen.getByRole('button', { name: 'Insert', exact: true }).click()
+  await expect.element(screen.getByText('Enter an http or https address')).toBeVisible()
+  await url.fill('https://cdn.example.com/banner.png')
+  await userEvent.keyboard('{Enter}')
+  await expect.poll(pictureSrc).toBe('https://cdn.example.com/banner.png')
+  expect(bodies).toEqual([])
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
@@ -365,9 +370,19 @@ test('"Insert image" inserts a picture by its URL', async () => {
     .toSatisfy(([a, b, c]) => a < b && b < c)
 })
 
-// "Upload new" opens the file picker; the file chosen is uploaded and goes in at its address. Until
-// then the picture is in no message, so the dialog stays open.
-test('"Upload new" uploads the picture chosen and inserts it', async () => {
+// The file a test picks with "Upload new": Mantine's FileButton opens the picker of a hidden file
+// input, which takes the file.
+async function pickFile(screen: Screen) {
+  await userEvent.upload(
+    screen.container.querySelector('input[type="file"]') ?? document.body,
+    new File([new Uint8Array([137, 80, 78, 71])], 'q3-draft.png', { type: 'image/png' }),
+  )
+}
+
+// "Upload new" opens the file picker; the file chosen shows at the caret at once from a local
+// address, as a dropped one does, and the dialog closes. Save refuses until the upload answers,
+// then the picture is at its public address.
+test('"Upload new" shows the picture chosen at once and swaps in its address', async () => {
   const bodies: unknown[] = []
   serve([], bodies)
   // The upload answers when the test says so.
@@ -380,22 +395,36 @@ test('"Upload new" uploads the picture chosen and inserts it', async () => {
 
   const dialog = screen.getByRole('dialog', { name: 'Insert image' })
   await expect.element(dialog.getByRole('button', { name: 'Upload new' })).toBeVisible()
-  // Mantine's FileButton opens the picker of a hidden file input, which takes the file.
-  await userEvent.upload(
-    screen.container.querySelector('input[type="file"]') ?? document.body,
-    new File([new Uint8Array([137, 80, 78, 71])], 'q3-draft.png', { type: 'image/png' }),
-  )
+  await pickFile(screen)
+  await expect.poll(pictureSrc).toMatch(/^blob:/)
+  await expect.element(dialog).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Save' }).click()
   await expect
-    .element(dialog.getByRole('button', { name: 'Upload new' }))
-    .toHaveAttribute('data-loading')
-  await userEvent.keyboard('{Escape}')
-  await expect.element(dialog).toBeVisible()
+    .element(screen.getByText('A picture is still uploading.', { exact: false }))
+    .toBeVisible()
+  expect(bodies).toEqual([])
   upload.resolve(HttpResponse.json(UPLOADED))
   await expect.poll(pictureSrc).toBe(UPLOADED.url)
-  await expect.element(dialog).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => between(bodies, UPLOADED.url)).toSatisfy(([a, b, c]) => a < b && b < c)
+})
+
+// A picture chosen with "Upload new" whose upload fails is taken out, and the Member is told why.
+test('"Upload new" takes out a picture whose upload failed and says why', async () => {
+  serve([])
+  worker.use(
+    handleSiteImagesList(() => HttpResponse.json(page([]))),
+    handleSiteImagesUpload(() =>
+      problem(422, { detail: 'the file is not a PNG, JPEG or GIF picture' }),
+    ),
+  )
+  const screen = await openInsertImage()
+
+  await pickFile(screen)
+
+  await expect.element(screen.getByText('the file is not a PNG, JPEG or GIF picture')).toBeVisible()
+  await expect.poll(pictureSrc).toBeNull()
 })
 
 // An instance with no storage for uploads offers none: the dialog says so and keeps the earlier

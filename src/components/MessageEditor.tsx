@@ -1,5 +1,5 @@
 import { Group, Input, Stack, Textarea } from '@mantine/core'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { lazy, Suspense, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,16 +8,15 @@ import {
   siteBrandKitGetOptions,
   siteImagesUploadMutation,
 } from '../generated/site/@tanstack/react-query.gen.ts'
-import { useNotify } from '../hooks/useNotify.ts'
+import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { getApiErrorMessage } from '../utils/apiErrors.ts'
 import { brandTheme } from '../utils/brandTheme.ts'
 import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
+import type { PictureUploads } from '../utils/pictures.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { BlockSkeleton } from './Skeletons.tsx'
-import type { UploadImage } from './VisualEditor.tsx'
 
 // The editor's code is its own chunk: it loads when a message is first edited visually.
 const VisualEditor = lazy(async () =>
@@ -70,30 +69,24 @@ export function MessageEditor({
   // from rebuilding its extensions on every keystroke.
   const theme = useMemo(() => brandTheme(isNew ? brandKit.data : undefined), [isNew, brandKit.data])
 
-  // A picture dropped or pasted into the message goes to the Workspace's image library (ADR 0078),
-  // which every Member who edits a message may upload to; the message holds its public address. The
-  // editor takes a failed picture out and only logs why, so the Member is told here. An instance
-  // with no storage for uploads offers none, and the editor says so instead.
-  const notify = useNotify()
+  // A picture put into the message goes to the Workspace's image library (ADR 0078), which every
+  // Member who edits a message may upload to; the message holds its public address. The editor
+  // takes a failed picture out and only logs why, so the Member is told by the mutation's toast. An
+  // instance with no storage for uploads offers none, and the editor says so instead.
   const workspace = useQuery(workspaceOptions(workspaceId))
-  const uploadOn = workspace.data?.imageUploadAvailable === true
-  const upload = useMutation(siteImagesUploadMutation())
-  const uploadImage: UploadImage = async (file) => {
-    try {
-      const image = await upload.mutateAsync({ path: { workspaceId }, body: file })
-      return { url: image.url }
-    } catch (error) {
-      notify({
-        outcome: 'error',
-        title: t(($) => $.messageEditor.uploadFailedTitle),
-        message: getApiErrorMessage(
-          error,
-          t(($) => $.messageEditor.uploadFailed),
-        ),
-      })
-      throw error
-    }
-  }
+  const upload = useResourceMutation({
+    mutation: siteImagesUploadMutation(),
+    errorTitle: t(($) => $.messageEditor.uploadFailedTitle),
+  })
+  const uploads: PictureUploads =
+    workspace.data?.imageUploadAvailable === true
+      ? {
+          upload: async (file) => {
+            const image = await upload.mutateAsync({ path: { workspaceId }, body: file })
+            return { url: image.url }
+          },
+        }
+      : { off: t(($) => $.messageEditor.storageOff) }
 
   if (asSource) {
     return (
@@ -123,7 +116,7 @@ export function MessageEditor({
             propertySources={bound.sources}
             theme={theme}
             actions={actions}
-            {...(uploadOn ? { uploadImage } : { uploadOff: t(($) => $.messageEditor.storageOff) })}
+            uploads={uploads}
             onChange={(next) => onChange({ doc: next })}
           />
         </Suspense>

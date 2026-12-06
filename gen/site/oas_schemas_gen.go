@@ -43086,7 +43086,7 @@ type SiteImage struct {
 	URL  string    `json:"url"`
 	Type ImageType `json:"type"`
 	// The file's size in bytes.
-	Size int32 `json:"size"`
+	Size int64 `json:"size"`
 	// Upload timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
@@ -43107,7 +43107,7 @@ func (s *SiteImage) GetType() ImageType {
 }
 
 // GetSize returns the value of Size.
-func (s *SiteImage) GetSize() int32 {
+func (s *SiteImage) GetSize() int64 {
 	return s.Size
 }
 
@@ -43132,7 +43132,7 @@ func (s *SiteImage) SetType(val ImageType) {
 }
 
 // SetSize sets the value of Size.
-func (s *SiteImage) SetSize(val int32) {
+func (s *SiteImage) SetSize(val int64) {
 	s.Size = val
 }
 

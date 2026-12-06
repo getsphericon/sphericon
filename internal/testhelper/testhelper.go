@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -381,8 +382,9 @@ func testConfig(base *config.Config) config.Config {
 	cfg.ApplyMode(config.ModeSaaS)
 	cfg.RateLimits = config.RateLimits{}
 	cfg.TrackingCNAMETarget = TrackingCNAMETarget
-	// Uploaded pictures go to a bucket in memory, a new one for each test's Instance; a test of an
-	// Instance without storage clears it with WithConfig.
+	// Uploaded pictures go to a bucket in memory, a new one for each test's Instance, which holds the
+	// fixture Images' files (fixtureStorage); a test of an Instance without storage clears it with
+	// WithConfig.
 	cfg.BlobURL = "mem://"
 	// The in-memory transport's requests come from httptest's address, 192.0.2.1: the harness
 	// stands where the Instance's reverse proxy stands, so a test's X-Forwarded-For is believed
@@ -469,6 +471,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	st.provideDNS(injector)
 	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
+	do.OverrideValue(injector, fixtureStorage(t, &cfg))
 	do.OverrideValue(injector, presets)
 	do.OverrideValue(injector, Renderer())
 	do.OverrideValue(injector, migrated)
@@ -796,4 +799,19 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 // MailRecipients is the To address of each sent message, in the order they were sent.
 func MailRecipients(msgs []messaging.EmailMessage) []string {
 	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+}
+
+// fixtureStorage is the image library's storage of a test's Instance: the bucket of its
+// SPHERICON_BLOB_URL, holding the files of the fixture Images, as their rows say it does. None
+// without the setting.
+func fixtureStorage(t *testing.T, cfg *config.Config) app.Storage {
+	t.Helper()
+	bucket, err := blobstore.Open(t.Context(), cfg.BlobURL, cfg.Replicas)
+	require.NoError(t, err, "open the test storage")
+	if bucket == nil {
+		return app.Storage{}
+	}
+	t.Cleanup(func() { cleanup.Close(bucket, "the test storage") })
+	require.NoError(t, fixtures.StoreFiles(t.Context(), bucket, filepath.Join(projectRoot(), "fixtures", "images")), "store the fixture files")
+	return app.Storage{Bucket: bucket}
 }

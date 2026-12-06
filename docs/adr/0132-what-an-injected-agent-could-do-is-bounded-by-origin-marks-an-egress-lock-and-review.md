@@ -32,8 +32,10 @@ build: [1548, 1617, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 
 
 > **Amended by #2179:** the media host (the host of `SPHERICON_MEDIA_URL`, where the operator serves
 > the Images a Workspace uploads) and the Instance host count as the Workspace's own hosts, like its
-> Sending and Tracking domains: Schedule and Publish never mark them new, and a preview that shows
-> the pictures of known hosts at once shows theirs.
+> Sending and Tracking domains. The list holds for every review that reads Known hosts, as the
+> Sending and Tracking domains always did: a Broadcast's Schedule, an Automation's Publish (its
+> messages and its HTTP steps) and a Rule's Publish (its HTTP Actions) never mark them new, and a
+> preview that shows the pictures of known hosts at once shows theirs.
 
 An agent operates a Workspace through MCP, a projection of the external API (ADR 0016). Much of what
 it reads was written by strangers: a Contact's name, its Custom fields, the properties of its

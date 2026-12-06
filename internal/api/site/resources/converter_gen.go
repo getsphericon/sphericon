@@ -2257,7 +2257,7 @@ func (c *ConverterImpl) ImageToResource(source *ent.Image) site.SiteImage {
 		siteapiSiteImage.ID = site.EntityId((*source).ID)
 		siteapiSiteImage.URL = (*source).URL
 		siteapiSiteImage.Type = c.ImageType((*source).Type)
-		siteapiSiteImage.Size = imageSize((*source).Size)
+		siteapiSiteImage.Size = (*source).Size
 		siteapiSiteImage.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiSiteImage

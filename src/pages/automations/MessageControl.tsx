@@ -24,8 +24,9 @@ export function MessageControl({
 }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
-  // The step is saved with the Automation once the dialog is closed, and the editor that would put
-  // a picture's address in the message goes with it, so the dialog stays open while one uploads.
+  // Closing the dialog takes the editor away, and with it the swap of a picture still uploading for
+  // its address, which would leave the step pointing at a picture only this browser has: the dialog
+  // stays open until the upload answers. (A Save while one uploads is refused for every write.)
   const uploadRunning = useUploadGuard()
   const done = () => {
     if (!uploadRunning(doc)) {

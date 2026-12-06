@@ -430,33 +430,8 @@ func Load(envName string) (*Config, error) {
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("read the environment: %w", err)
 	}
-	if err := cfg.checkSharedStorage(); err != nil {
-		return nil, err
-	}
 	cfg.ApplyMode(cfg.Mode)
 	return cfg, nil
-}
-
-// unsharedStorage are the storage schemes only the process that opened them sees.
-var unsharedStorage = []string{"file", "mem"}
-
-// checkSharedStorage refuses several replicas on storage one replica alone sees, or on none: an
-// upload would land on one replica and its address answer 404 on the others.
-func (c *Config) checkSharedStorage() error {
-	if c.Replicas <= 1 {
-		return nil
-	}
-	if c.BlobURL == "" {
-		return fmt.Errorf("SPHERICON_REPLICAS=%d needs SPHERICON_BLOB_URL set to storage every replica shares (s3://, gs:// or azblob://)", c.Replicas)
-	}
-	u, err := url.Parse(c.BlobURL)
-	if err != nil {
-		return fmt.Errorf("SPHERICON_BLOB_URL: %w", err)
-	}
-	if slices.Contains(unsharedStorage, u.Scheme) {
-		return fmt.Errorf("SPHERICON_REPLICAS=%d needs SPHERICON_BLOB_URL on storage every replica shares (s3://, gs:// or azblob://), not %s://, which one replica alone sees", c.Replicas, u.Scheme)
-	}
-	return nil
 }
 
 // Port is PORT as the process sees it, without loading the rest of the config: the

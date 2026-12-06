@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"strings"
 	"testing"
 	"time"
 
@@ -12,7 +11,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gocloud.dev/blob"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
@@ -28,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -364,44 +361,33 @@ func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module) error
 	return err
 }
 
-// openBucket opens the storage of url.
-func openBucket(t *testing.T, url string) *blob.Bucket {
+// downStorage is a storage that refuses every delete, as one that is down does: a closed bucket.
+func downStorage(t *testing.T) *images.Module {
 	t.Helper()
-	bucket, err := blobstore.Open(t.Context(), url)
+	bucket, err := blobstore.Open(t.Context(), "mem://", 1)
 	require.NoError(t, err)
-	return bucket
+	require.NoError(t, bucket.Close())
+	return images.New(bucket, 1024)
 }
 
 // A stored file that fails to go keeps the Workspace pending its erase, with the Image's row that
-// names the file; the next erase deletes the file and finishes.
+// names the file; the next erase deletes the file and finishes. Umbrella's fixture Image is stored.
 func TestAFileThatFailsToGoIsRetriedByTheNextErase(t *testing.T) {
 	env := testhelper.Setup(t)
-	storage := "file://" + t.TempDir()
-	refusing := openBucket(t, storage)
-	img, err := images.New(refusing, 1024).Upload(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), images.UploadInput{
-		File:         strings.NewReader("\x89PNG\r\n\x1a\nnot really pixels"),
-		MembershipID: fixtures.UmbrellaRitaMembershipID,
-		Base:         images.OnRoute("http://localhost:3000"),
-	})
-	require.NoError(t, err)
-	// A closed bucket refuses every delete, as a storage that is down does.
-	require.NoError(t, refusing.Close())
 	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
+	working := testhelper.Module[*images.Module](env)
 
-	failed := eraseWith(t, env, images.New(refusing, 1024))
+	failed := eraseWith(t, env, downStorage(t))
 	pending := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 	kept := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
-	reopened := openBucket(t, storage)
-	defer cleanup.Close(reopened, "the reopened storage")
-	working := images.New(reopened, 1024)
 	retried := eraseWith(t, env, working)
 	erased := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
 	left := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
-	_, gone := working.Open(t.Context(), img.Key)
+	_, gone := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
 
 	require.Error(t, failed)
 	assert.Nil(t, pending.ErasedAt)
-	assert.Equal(t, []int64{img.ID}, kept)
+	assert.Equal(t, []int64{fixtures.ImageUmbrellaBannerID}, kept)
 	require.NoError(t, retried)
 	assert.NotNil(t, erased.ErasedAt)
 	assert.Empty(t, left)

@@ -62,5 +62,5 @@ func (u *UseCase) base(ctx context.Context, s *ent.Scoped) (images.Base, error) 
 	if host == "" {
 		return images.OnRoute(u.appURL), nil
 	}
-	return images.OnRoute(origin.Origin("https://" + host)), nil
+	return images.OnRoute(origin.HTTPS(host)), nil
 }
