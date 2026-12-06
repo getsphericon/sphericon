@@ -58,6 +58,7 @@ import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './rout
 import { Route as WorkspacesWorkspaceIdAnalyticsNewPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsOpensByHourRouteImport } from './routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport } from './routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsSmsRouteImport } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRouteImport } from './routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsIndexRouteImport } from './routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsIndexRouteImport } from './routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -476,6 +477,16 @@ const WorkspacesWorkspaceIdAnalyticsRecentActivityRoute =
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/analytics/recent-activity.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdAnalyticsSmsRoute =
+  WorkspacesWorkspaceIdAnalyticsSmsRouteImport.update({
+    id: '/sms',
+    path: '/sms',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/analytics/sms.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1014,6 +1025,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
+  '/workspaces/$workspaceId/analytics/sms': typeof WorkspacesWorkspaceIdAnalyticsSmsRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
@@ -1105,6 +1117,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
+  '/workspaces/$workspaceId/analytics/sms': typeof WorkspacesWorkspaceIdAnalyticsSmsRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
@@ -1205,6 +1218,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/analytics/new-people': typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   '/workspaces/$workspaceId/analytics/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   '/workspaces/$workspaceId/analytics/recent-activity': typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
+  '/workspaces/$workspaceId/analytics/sms': typeof WorkspacesWorkspaceIdAnalyticsSmsRoute
   '/workspaces/$workspaceId/analytics/subscribed-people': typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   '/workspaces/$workspaceId/contacts/import': typeof WorkspacesWorkspaceIdContactsImportRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
@@ -1304,6 +1318,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/new-people'
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
+    | '/workspaces/$workspaceId/analytics/sms'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
@@ -1395,6 +1410,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/new-people'
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
+    | '/workspaces/$workspaceId/analytics/sms'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
@@ -1494,6 +1510,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/analytics/new-people'
     | '/workspaces/$workspaceId/analytics/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/recent-activity'
+    | '/workspaces/$workspaceId/analytics/sms'
     | '/workspaces/$workspaceId/analytics/subscribed-people'
     | '/workspaces/$workspaceId/contacts/import'
     | '/workspaces/$workspaceId/rules/new'
@@ -1909,6 +1926,13 @@ declare module '@tanstack/react-router' {
       path: '/recent-activity'
       fullPath: '/workspaces/$workspaceId/analytics/recent-activity'
       preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
+    }
+    '/workspaces/$workspaceId/analytics/sms': {
+      id: '/workspaces/$workspaceId/analytics/sms'
+      path: '/sms'
+      fullPath: '/workspaces/$workspaceId/analytics/sms'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsSmsRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
     }
     '/workspaces/$workspaceId/analytics/subscribed-people': {
@@ -2331,6 +2355,7 @@ interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsNewPeopleRoute: typeof WorkspacesWorkspaceIdAnalyticsNewPeopleRoute
   WorkspacesWorkspaceIdAnalyticsOpensByHourRoute: typeof WorkspacesWorkspaceIdAnalyticsOpensByHourRoute
   WorkspacesWorkspaceIdAnalyticsRecentActivityRoute: typeof WorkspacesWorkspaceIdAnalyticsRecentActivityRoute
+  WorkspacesWorkspaceIdAnalyticsSmsRoute: typeof WorkspacesWorkspaceIdAnalyticsSmsRoute
   WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute: typeof WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute
   WorkspacesWorkspaceIdAnalyticsIndexRoute: typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
 }
@@ -2351,6 +2376,8 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteChildren: WorkspacesWorkspaceIdAna
       WorkspacesWorkspaceIdAnalyticsOpensByHourRoute,
     WorkspacesWorkspaceIdAnalyticsRecentActivityRoute:
       WorkspacesWorkspaceIdAnalyticsRecentActivityRoute,
+    WorkspacesWorkspaceIdAnalyticsSmsRoute:
+      WorkspacesWorkspaceIdAnalyticsSmsRoute,
     WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute:
       WorkspacesWorkspaceIdAnalyticsSubscribedPeopleRoute,
     WorkspacesWorkspaceIdAnalyticsIndexRoute:
