@@ -5,7 +5,7 @@ live here. `AGENTS.md` points here before any of them runs.
 
 ## Advisor before /to-spec
 
-Before running the `to-spec` skill, call the `advisor` tool first and take its advice into account. The skill is vendored, so this rule lives here rather than in the skill.
+A `to-spec` run starts by calling the `advisor` tool and takes its advice into account. The skill is vendored, so this rule lives here rather than in the skill.
 
 ## Ready only on a built base
 
@@ -23,9 +23,9 @@ mechanical part.
 When `to-spec` or `to-tickets` writes that another ticket builds a part ("is #N's", "comes with #N",
 "whichever lands second"), it reads #N first and finds that part there. When #N lacks it, the same
 run adds the part to #N's body, or files the ticket or spec that owns it and names that one instead.
-A "whichever lands second" line stands on both tickets, each naming the other. Before `to-spec`,
-list the open specs that change the same modules (a send path, an eligibility check, a shared
-grammar) and say in the spec how it meets each. The skills are vendored, so this rule lives here
+A "whichever lands second" line stands on both tickets, each naming the other. A `to-spec` run
+first lists the open specs that change the same modules (a send path, an eligibility check, a shared
+grammar) and says in the spec how it meets each. The skills are vendored, so this rule lives here
 rather than in them.
 
 ## Research notes stay out of this repository

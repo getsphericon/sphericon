@@ -250,6 +250,6 @@ changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
 
 ### Vendored skills
 
-Before running a vendored skill (`to-spec`, `to-tickets`, `implement-spec`, `pr`, `research`,
-`wayfinder`, `supabase-postgres-best-practices`), read `docs/agents/skill-overrides.md`: this
-repository's rules that override the skill.
+A run of a vendored skill (`to-spec`, `to-tickets`, `implement-spec`, `pr`, `research`,
+`wayfinder`, `supabase-postgres-best-practices`) starts by reading `docs/agents/skill-overrides.md`:
+this repository's rules that override the skill.
