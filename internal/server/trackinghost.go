@@ -12,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// trackingHostGate serves a verified Tracking host link paths and the first-party tracker
-// only (ADR 0038, 0059, 0071). The host is the configured header when the peer is inside the edge
+// trackingHostGate serves a verified Tracking host link paths, the first-party tracker and the
+// image route only (ADR 0038, 0059, 0071, 0078). The host is the configured header when the peer is inside the edge
 // ranges, else the connection's Host. A host that is not a Tracking domain in dns_verified or
 // serving (in any role: a retired host still serves what was sent on it) goes to next
 // unchanged, so the Instance's own hosts serve everything as before; the one exception is a
@@ -58,6 +58,10 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 			// The first-party tracker (ADR 0059): the script and the ingestion, which refuses
 			// another Workspace's collect key on this host.
 			next.ServeHTTP(w, r.WithContext(auth.WithHostWorkspace(r.Context(), ws)))
+		case strings.HasPrefix(r.URL.Path, paths.Media):
+			// The image route (ADR 0078): an upload's address is on the Tracking domain while it
+			// serves. A key is drawn at random, so the route serves it whatever the host.
+			next.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}

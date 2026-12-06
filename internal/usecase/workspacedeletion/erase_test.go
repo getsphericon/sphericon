@@ -18,10 +18,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -40,7 +42,7 @@ func deleteUmbrella(t *testing.T, env *testhelper.TestEnv, ago time.Duration) {
 func runErase(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	clock := func() time.Time { return now }
-	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)
+	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
 	_, err := m.EraseDue(t.Context())
 	require.NoError(t, err)
 }
@@ -349,4 +351,45 @@ func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateCompleted}, states)
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries)
+}
+
+// eraseWith is one erase at now whose image library is imgs.
+func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module) error {
+	t.Helper()
+	clock := func() time.Time { return now }
+	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, clock).EraseDue(t.Context())
+	return err
+}
+
+// downStorage is a storage that refuses every delete, as one that is down does: a closed bucket.
+func downStorage(t *testing.T) *images.Module {
+	t.Helper()
+	bucket, err := blobstore.Open(t.Context(), "mem://", 1)
+	require.NoError(t, err)
+	require.NoError(t, bucket.Close())
+	return images.New(bucket, 1024)
+}
+
+// A stored file that fails to go keeps the Workspace pending its erase, with the Image's row that
+// names the file; the next erase deletes the file and finishes. Umbrella's fixture Image is stored.
+func TestAFileThatFailsToGoIsRetriedByTheNextErase(t *testing.T) {
+	env := testhelper.Setup(t)
+	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
+	working := testhelper.Module[*images.Module](env)
+
+	failed := eraseWith(t, env, downStorage(t))
+	pending := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	kept := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
+	retried := eraseWith(t, env, working)
+	erased := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	left := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
+	_, gone := working.Open(t.Context(), fixtures.ImageUmbrellaBannerKey)
+
+	require.Error(t, failed)
+	assert.Nil(t, pending.ErasedAt)
+	assert.Equal(t, []int64{fixtures.ImageUmbrellaBannerID}, kept)
+	require.NoError(t, retried)
+	assert.NotNil(t, erased.ErasedAt)
+	assert.Empty(t, left)
+	assert.ErrorIs(t, gone, images.ErrNotFound)
 }

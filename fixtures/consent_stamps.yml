@@ -38,3 +38,29 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  channel: sms
+  destination: bb57530aecee3ab4c5d742d7955017ec9ddfd40aa154b7c5ca10dcfb4201b17e
+  sending_source: everything
+  confirmation_occurred_at: '{{hoursAgo 160}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 160}}'
+  updated_at: '{{hoursAgo 160}}'
+- id: 22002
+  channel: sms
+  destination: bb9f17cbbbd3b849bd77f4f915e9214ddf4d01ebe04a84f882dbf76c54dcba46
+  sending_source: everything
+  confirmation_occurred_at: '{{hoursAgo 160}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 160}}'
+  updated_at: '{{hoursAgo 160}}'
+- id: 22003
+  channel: sms
+  destination: 26de4314469201bcd650d4c82a184ee1d66bc6849e863123d21b39d42812339d
+  sending_source: everything
+  opt_out_occurred_at: '{{hoursAgo 30}}'
+  workspace_id: 20
+  created_at: '{{hoursAgo 30}}'
+  updated_at: '{{hoursAgo 30}}'

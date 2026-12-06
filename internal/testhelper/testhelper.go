@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -381,6 +382,10 @@ func testConfig(base *config.Config) config.Config {
 	cfg.ApplyMode(config.ModeSaaS)
 	cfg.RateLimits = config.RateLimits{}
 	cfg.TrackingCNAMETarget = TrackingCNAMETarget
+	// Uploaded pictures go to a bucket in memory, a new one for each test's Instance, which holds the
+	// fixture Images' files (fixtureStorage); a test of an Instance without storage clears it with
+	// WithConfig.
+	cfg.BlobURL = "mem://"
 	// The in-memory transport's requests come from httptest's address, 192.0.2.1: the harness
 	// stands where the Instance's reverse proxy stands, so a test's X-Forwarded-For is believed
 	// (ADR 0175).
@@ -466,6 +471,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	st.provideDNS(injector)
 	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
+	do.Override(injector, fixtureStorage)
 	do.OverrideValue(injector, presets)
 	do.OverrideValue(injector, Renderer())
 	do.OverrideValue(injector, migrated)
@@ -487,6 +493,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	handler, err := do.Invoke[app.Handler](injector)
 	require.NoError(t, err, "build server")
+	if storage := do.MustInvoke[app.Storage](injector); storage.Bucket != nil {
+		t.Cleanup(func() { cleanup.Close(storage.Bucket, "the test storage") })
+	}
 	internal, err := do.Invoke[app.InternalHandler](injector)
 	require.NoError(t, err, "build internal handler")
 	edition := do.MustInvoke[*ee.Edition](injector)
@@ -793,4 +802,24 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 // MailRecipients is the To address of each sent message, in the order they were sent.
 func MailRecipients(msgs []messaging.EmailMessage) []string {
 	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
+}
+
+// fixtureStorage provides the image library's storage of a test's Instance, in place of the
+// container's own: the bucket of its SPHERICON_BLOB_URL, holding the files of the fixture Images,
+// as their rows say it does. None without the setting. Like the container's provider it takes no
+// context and opens with a background one: Setup, which has none to pass, only names it, so a test
+// that holds a context is not asked to pass one to Setup (contextcheck).
+func fixtureStorage(i do.Injector) (app.Storage, error) {
+	cfg := do.MustInvoke[*config.Config](i)
+	ctx := context.Background()
+	bucket, err := blobstore.Open(ctx, cfg.BlobURL, cfg.Replicas)
+	if err != nil || bucket == nil {
+		return app.Storage{}, err
+	}
+	err = fixtures.StoreFiles(ctx, bucket, filepath.Join(projectRoot(), "fixtures", "images"))
+	if err != nil {
+		cleanup.Close(bucket, "the test storage")
+		return app.Storage{}, fmt.Errorf("store the fixture files: %w", err)
+	}
+	return app.Storage{Bucket: bucket}, nil
 }

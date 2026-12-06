@@ -4,6 +4,12 @@ status: accepted
 
 # Message content per Channel
 
+> **Amended by #2179:** an email's images are no longer only https URLs hosted elsewhere. The
+> Instance stores the pictures a Member uploads in the Workspace's image library, each an Image
+> served at a permanent public address, and the content references that address as it references
+> any picture's, so the document, the render and every Channel stay as they are. The pictures travel
+> as links, never inside the email. Telegram's and push's images stay https URLs.
+
 Message content was email's subject plus HTML with Liquid merge tags (ADR 0040), and a Template is
 a saved copy of it. The new Channels (ADR 0074) carry different things: a text on SMS, formatted
 text with media and buttons on Telegram, a title and a link on push, and on WhatsApp only a message
@@ -16,8 +22,9 @@ found no product that shares one body across channels.
   Telegram: text in the HTML subset Telegram accepts, an optional image, link buttons. Web push:
   title, text, the link opened on click and an optional image; the icon is the Integration's.
   Mobile push: title, text, a link or deep link and an optional image, handed to the push service
-  as they are. WhatsApp: a WhatsApp template reference. Media are https URLs; sphericon stores no
-  uploads for them.
+  as they are. WhatsApp: a WhatsApp template reference. An email's image is referenced by its
+  address and never carried inside the email: an Image the Instance stores in the Workspace's image
+  library, at its public address, or any https URL. The other Channels' media are https URLs.
 - **One merge-tag language.** Liquid with the same bindings on every Channel.
 - **Templates stay email-only.** On the other Channels the text is written in the Broadcast or the
   Automation step, where it is short enough that a library adds little; a Template with a Channel

@@ -40,3 +40,31 @@ func TestQueueingWorkNeedsNoJobClient(t *testing.T) {
 			"%s was built", s.Service)
 	}
 }
+
+// The image library's storage is checked where the container opens it: with more than one replica,
+// storage only one of them sees is refused, naming the setting that fixes it.
+func TestStorageOneReplicaSeesRefused(t *testing.T) {
+	_, err := do.Invoke[app.Storage](storageContainer(t, 2))
+	require.ErrorContains(t, err, "SPHERICON_BLOB_URL")
+}
+
+// One replica keeps storage only it sees.
+func TestStorageOfOneReplicaOpens(t *testing.T) {
+	storage, err := do.Invoke[app.Storage](storageContainer(t, 1))
+	require.NoError(t, err)
+	bucket := storage.Bucket
+	assert.NotNil(t, bucket)
+}
+
+// storageContainer is the container of an Instance of the given replicas on in-memory storage.
+func storageContainer(t *testing.T, replicas int) *do.RootScope {
+	t.Helper()
+	noDatabase(t)
+	t.Setenv("SPHERICON_BLOB_URL", "mem://")
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	cfg.Replicas = replicas
+	injector := app.Container(cfg)
+	t.Cleanup(func() { cleanup.Shutdown(injector.ShutdownWithContext(context.WithoutCancel(t.Context()))) })
+	return injector
+}

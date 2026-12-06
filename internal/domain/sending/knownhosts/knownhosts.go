@@ -3,7 +3,8 @@
 // User in their session confirms the hosts its messages and HTTP calls reach, in its own
 // transaction; anything a token or a Connection did confirms none, so an agent
 // cannot make its own host familiar. The review of a send marks every other host new, but the
-// Workspace's Sending and Tracking domains, which count as known without a row.
+// Workspace's own hosts, which count as known without a row: its Sending and Tracking domains, the
+// media host its uploaded pictures are served from and the Instance host.
 package knownhosts
 
 import (
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
 // The unique constraint of the Known hosts: a confirmation inserts ON CONFLICT on it.
@@ -26,11 +28,17 @@ var _ = db.Declare(
 		"a confirmation inserts ON CONFLICT DO NOTHING on it: a host confirmed again keeps its first row"),
 )
 
-// Module is the Known hosts module. It is stateless.
-type Module struct{}
+// Module is the Known hosts module. It holds no state but the Instance's own hosts.
+type Module struct {
+	// own is the hosts every Workspace knows, normalized: the Instance host and the media host.
+	own []string
+}
 
-// New builds the module.
-func New() *Module { return &Module{} }
+// New builds the module over the Instance's own origins, whose hosts every Workspace knows: the
+// origin of SPHERICON_APP_URL and that of SPHERICON_MEDIA_URL when it is set.
+func New(own ...origin.Origin) *Module {
+	return &Module{own: lo.Map(own, func(o origin.Origin, _ int) string { return contenthosts.Normalize(o.Host()) })}
+}
 
 // Reviewed is a host a message reaches as its review shows it: New when the Workspace does not know
 // it. A URL whose host is decided per recipient is never new: no host of it is known yet.
@@ -70,8 +78,8 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, hosts []contenthost
 	return nil
 }
 
-// Review marks each of the hosts new unless the scoped Workspace knows it: a Known host, or one of
-// its Sending or Tracking domains. Hosts compare exactly, so a subdomain of a known host is new.
+// Review marks each of the hosts new unless the scoped Workspace knows it: a Known host, one of
+// its Sending or Tracking domains, or one of the Instance's own hosts. Hosts compare exactly, so a subdomain of a known host is new.
 func (m *Module) Review(ctx context.Context, s *ent.Scoped, hosts []contenthosts.Host) ([]Reviewed, error) {
 	names := named(hosts)
 	known := map[string]bool{}
@@ -106,6 +114,9 @@ func (m *Module) known(ctx context.Context, s *ent.Scoped, names []string) (map[
 	}
 	for _, h := range append(sending, tracking...) {
 		known[contenthosts.Normalize(h)] = true
+	}
+	for _, h := range m.own {
+		known[h] = true
 	}
 	return known, nil
 }

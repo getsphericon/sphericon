@@ -16,6 +16,14 @@
       }
     },
     "replicaCount": { "type": "integer", "minimum": 1 },
+    "blobUrl": {
+      "type": "string",
+      "description": "Storage for uploaded pictures (SPHERICON_BLOB_URL); more than one replica needs s3://, gs:// or azblob://"
+    },
+    "mediaUrl": {
+      "type": "string",
+      "description": "Public origin of your own domain that serves the stored pictures (SPHERICON_MEDIA_URL)"
+    },
     "containerPort": { "type": "integer", "minimum": 1, "maximum": 65535 },
     "metrics": {
       "type": "object",

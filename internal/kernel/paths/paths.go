@@ -77,3 +77,11 @@ var HookEndpoint = applink.NewEndpoint(Hooks + "{key}")
 
 // MCP is where the MCP resource is served, and the path of its canonical URI (RFC 8707).
 const MCP = "/mcp"
+
+// Media is the prefix of the image route: the pictures of a Workspace's image library (ADR 0078),
+// each served at its object key, public and without a session. An Image's address is built on it.
+const Media = "/media/"
+
+// MediaEndpoint is an Image's public address on the Instance: the images module builds the address
+// at upload, and the image route's handler registers it.
+var MediaEndpoint = applink.NewEndpoint(Media + "{key}")

@@ -139,6 +139,7 @@ const (
 	Identifier                         = "identifier"
 	IdentityToken                      = "identityToken"
 	ImageURL                           = "imageUrl"
+	ImageUploadAvailable               = "imageUploadAvailable"
 	ImportID                           = "importId"
 	IncludeMachine                     = "includeMachine"
 	IntegrationID                      = "integrationId"

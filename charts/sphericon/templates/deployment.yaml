@@ -33,6 +33,10 @@ spec:
             {{- include "sphericon.envFrom" . | nindent 12 }}
           env:
             {{- include "sphericon.env" . | nindent 12 }}
+            # The app refuses more than one replica on storage one replica alone sees. The migrate
+            # Job is no replica and does not get it.
+            - name: SPHERICON_REPLICAS
+              value: {{ .Values.replicaCount | quote }}
           ports:
             - name: http
               containerPort: {{ .Values.containerPort }}

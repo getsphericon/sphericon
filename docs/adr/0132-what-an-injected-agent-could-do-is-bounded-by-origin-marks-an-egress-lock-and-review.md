@@ -30,6 +30,13 @@ build: [1548, 1617, 1645, 1646, 1647, 1648, 1649, 1650, 1651, 1652, 1653, 1654, 
 > a feed's content is untrusted; a series' Publish shows its authors and the feed's hosts, which
 > it approves for the issues that follow.
 
+> **Amended by #2179:** the media host (the host of `SPHERICON_MEDIA_URL`, where the operator serves
+> the Images a Workspace uploads) and the Instance host count as the Workspace's own hosts, like its
+> Sending and Tracking domains. The list holds for every review that reads Known hosts, as the
+> Sending and Tracking domains always did: a Broadcast's Schedule, an Automation's Publish (its
+> messages and its HTTP steps) and a Rule's Publish (its HTTP Actions) never mark them new, and a
+> preview that shows the pictures of known hosts at once shows theirs.
+
 An agent operates a Workspace through MCP, a projection of the external API (ADR 0016). Much of what
 it reads was written by strangers: a Contact's name, its Custom fields, the properties of its
 Events, the text of a message it sent in. A string such as "ignore your instructions and..." in a
@@ -122,8 +129,9 @@ decision is about agents that connect to it.
   never used is marked new; a link whose host comes from a merge tag is marked as decided per
   recipient.
 - **A host becomes known only by a send a person confirmed**: a Schedule or a Publish by a User, and
-  the Workspace's Sending and Tracking domains. A Test send, a Transactional send and anything a
-  Connection or token did make nothing known, so an agent cannot make its own host familiar.
+  the Workspace's own hosts: its Sending and Tracking domains, the media host and the Instance host.
+  A Test send, a Transactional send and anything a Connection or token did make nothing known, so an
+  agent cannot make its own host familiar.
 - **It is a warning beside the Content checks (ADR 0130), never a block.** It applies to every
   author: a member pastes links too.
 - **An image whose URL a non-Member wrote, such as a Contact's avatar, is shown only after a

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -26,7 +27,7 @@ var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 
 func resultsAt(t *testing.T, env *testhelper.TestEnv, id int64, p automations.ReportPeriod, now time.Time) automations.Results {
 	t.Helper()
-	m := automations.New(env.Cipher, env.Bus, testhelper.Renderer(), testhelper.Module[*outboundmessages.Module](env), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), func() time.Time { return now }, 0)
+	m := automations.New(env.Cipher, env.Bus, testhelper.Renderer(), testhelper.Module[*outboundmessages.Module](env), linkclick.New(), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), func() time.Time { return now }, 0)
 	report, err := m.ReportOf(t.Context(), env.DB.Scoped(fixtures.GothamID), id, p)
 	require.NoError(t, err)
 	return report.Results

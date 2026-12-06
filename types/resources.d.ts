@@ -762,6 +762,10 @@ export default interface Resources {
       "footerTextLabel": "Footer",
       "headingFontLabel": "Heading font",
       "loadErrorTitle": "Could not load the Brand kit",
+      "logoAlt": "Logo",
+      "logoStorageOff": "This instance has no storage for uploaded pictures, so the logo goes in by its address. Its operator can set storage up.",
+      "logoUpload": "Upload logo",
+      "logoUploadErrorTitle": "Could not upload the logo",
       "logoUrlDescription": "A public http or https address of the image",
       "logoUrlLabel": "Logo address",
       "readOnly": "Only owners and admins can change the Brand kit",
@@ -1862,6 +1866,20 @@ export default interface Resources {
       "rowNumbered": "Header {{number}}",
       "valueLabel": "Header value"
     },
+    "insertImage": {
+      "insert": "Insert",
+      "libraryEmpty": "No uploads yet",
+      "libraryEmptyHint": "Pictures uploaded to this workspace show here to reuse",
+      "libraryFailed": "Could not load the uploads",
+      "libraryTitle": "Earlier uploads",
+      "open": "Insert image",
+      "title": "Insert image",
+      "upload": "Upload new",
+      "uploaded": "{{type}} uploaded {{date}}",
+      "urlHint": "The http or https address of a picture hosted elsewhere",
+      "urlInvalid": "Enter an http or https address",
+      "urlLabel": "Picture URL"
+    },
     "instance": {
       "update": {
         "description": "Version {{version}} of Sphericon has been released. Run `sphericon upgrade` to update this instance, or see the upgrade guide for your deployment.",
@@ -1980,9 +1998,13 @@ export default interface Resources {
     "messageEditor": {
       "inspector": "Styles",
       "label": "Message",
-      "placeholder": "Write your message, or type / to add a heading, list, button or image",
+      "placeholder": "Write your message, or type / to add a heading, list or button",
       "sourceHint": "This message was written as HTML, so it opens as source. Saving keeps it as HTML.",
-      "sourceLabel": "Body"
+      "sourceLabel": "Body",
+      "storageOff": "This instance has no storage for uploaded pictures, so a picture goes in by its URL or from the earlier uploads. Its operator can set storage up.",
+      "uploadFailedTitle": "Picture not uploaded",
+      "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
+      "uploadRunningTitle": "Not saved yet"
     },
     "messageRevenue": {
       "orders": "Orders",

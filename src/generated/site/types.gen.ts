@@ -5010,6 +5010,20 @@ export type HttpStepInput = {
 };
 
 /**
+ * The type of an Image's file, read from its bytes
+ */
+export const ImageType = {
+  PNG: 'png',
+  JPEG: 'jpeg',
+  GIF: 'gif'
+} as const;
+
+/**
+ * The type of an Image's file, read from its bytes
+ */
+export type ImageType = typeof ImageType[keyof typeof ImageType];
+
+/**
  * The https URL of an image
  */
 export type ImageUrl = string;
@@ -5898,7 +5912,8 @@ export const ProblemCode = {
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
-  CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required'
+  CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
 } as const;
 
 /**
@@ -10122,6 +10137,31 @@ export type SiteIdentitySecretResource = {
 };
 
 /**
+ * An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the
+ * permanent public address it is served at. A message shows it by that address.
+ */
+export type SiteImage = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * The public address the picture is served at, chosen at upload and never changed: it carries
+   * no Workspace id and no file name
+   */
+  url: string;
+  type: ImageType;
+  /**
+   * The file's size in bytes
+   */
+  size: number;
+  /**
+   * Upload timestamp
+   */
+  createdAt: Timestamp;
+};
+
+/**
  * What the Release check found (ADR 0032): the one part of the Instance's state a Workspace Owner
  * sees. The Instance's settings are the Staff console's (ADR 0063).
  */
@@ -11337,6 +11377,10 @@ export type SiteRequireSecondFactorInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -12320,6 +12364,10 @@ export type SiteSetConfirmedOptInInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -12454,6 +12502,10 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -12574,6 +12626,10 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `accountLinkAvailable` as read: taken and ignored
    */
   accountLinkAvailable?: unknown;
+  /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
   /**
    * The resource's `createdAt` as read: taken and ignored
    */
@@ -14573,6 +14629,10 @@ export type SiteUpdateWorkspaceInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -14888,6 +14948,12 @@ export type SiteWorkspaceResource = {
    */
   accountLinkAvailable: boolean;
   /**
+   * Whether a picture may be uploaded to the Workspace's image library: false when the instance
+   * has no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers
+   * image_storage_not_configured and a picture goes in by its URL only.
+   */
+  imageUploadAvailable: boolean;
+  /**
    * Creation timestamp
    */
   createdAt: Timestamp;
@@ -15005,6 +15071,10 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `accountLinkAvailable` as read: taken and ignored
    */
   accountLinkAvailable?: unknown;
+  /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
   /**
    * The resource's `createdAt` as read: taken and ignored
    */
@@ -23764,6 +23834,100 @@ export type SiteIdentitySecretRegenerateResponses = {
 };
 
 export type SiteIdentitySecretRegenerateResponse = SiteIdentitySecretRegenerateResponses[keyof SiteIdentitySecretRegenerateResponses];
+
+export type SiteImagesListData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: {
+    /**
+     * Page number (1-based)
+     */
+    page?: number;
+    /**
+     * Page size
+     */
+    pageSize?: number;
+  };
+  url: '/workspaces/{workspaceId}/images';
+};
+
+export type SiteImagesListErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteImagesListError = SiteImagesListErrors[keyof SiteImagesListErrors];
+
+export type SiteImagesListResponses = {
+  /**
+   * Paginated response
+   */
+  200: {
+    /**
+     * List of items
+     */
+    items: Array<SiteImage>;
+    /**
+     * Page number (1-based)
+     */
+    page: number;
+    /**
+     * Page size
+     */
+    pageSize: number;
+    /**
+     * Total number of elements
+     */
+    totalItems: number;
+    /**
+     * Total number of pages
+     */
+    totalPages: number;
+  };
+};
+
+export type SiteImagesListResponse = SiteImagesListResponses[keyof SiteImagesListResponses];
+
+export type SiteImagesUploadData = {
+  body: Blob | File;
+  path: {
+    workspaceId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/images';
+};
+
+export type SiteImagesUploadErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteImagesUploadError = SiteImagesUploadErrors[keyof SiteImagesUploadErrors];
+
+export type SiteImagesUploadResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: SiteImage;
+};
+
+export type SiteImagesUploadResponse = SiteImagesUploadResponses[keyof SiteImagesUploadResponses];
 
 export type SiteIntegrationsListData = {
   body?: never;

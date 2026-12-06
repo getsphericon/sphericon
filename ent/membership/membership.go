@@ -39,6 +39,8 @@ const (
 	EdgeOauthCodes = "oauth_codes"
 	// EdgeContactImports holds the string denoting the contact_imports edge name in mutations.
 	EdgeContactImports = "contact_imports"
+	// EdgeImages holds the string denoting the images edge name in mutations.
+	EdgeImages = "images"
 	// Table holds the table name of the membership in the database.
 	Table = "memberships"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -76,6 +78,13 @@ const (
 	ContactImportsInverseTable = "contact_imports"
 	// ContactImportsColumn is the table column denoting the contact_imports relation/edge.
 	ContactImportsColumn = "membership_id"
+	// ImagesTable is the table that holds the images relation/edge.
+	ImagesTable = "images"
+	// ImagesInverseTable is the table name for the Image entity.
+	// It exists in this package in order to avoid circular dependency with the "image" package.
+	ImagesInverseTable = "images"
+	// ImagesColumn is the table column denoting the images relation/edge.
+	ImagesColumn = "membership_id"
 )
 
 // Columns holds all SQL columns for membership fields.
@@ -255,6 +264,20 @@ func ByContactImports(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newContactImportsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByImagesCount orders the results by images count.
+func ByImagesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newImagesStep(), opts...)
+	}
+}
+
+// ByImages orders the results by images terms.
+func ByImages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newImagesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -290,6 +313,13 @@ func newContactImportsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ContactImportsTable, ContactImportsColumn),
 	)
 }
+func newImagesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ImagesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ImagesTable, ImagesColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -312,6 +342,10 @@ const (
 	ReadsOf_HasContactImportsWith = "ContactImport"
 	ReadsOf_ByContactImportsCount = "ContactImport"
 	ReadsOf_ByContactImports      = "ContactImport"
+	ReadsOf_HasImages             = "Image"
+	ReadsOf_HasImagesWith         = "Image"
+	ReadsOf_ByImagesCount         = "Image"
+	ReadsOf_ByImages              = "Image"
 )
 
 // Values is every value of the Role enum, in the schema's order.

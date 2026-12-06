@@ -2563,6 +2563,24 @@ const (
 	IdentitySecretAcmeID = 1
 	// IdentitySecretGlobexID is from fixtures/identity_secrets.
 	IdentitySecretGlobexID = 900
+	// ImageAcmeLogoID is from fixtures/images.
+	ImageAcmeLogoID = 3
+	// ImageAcmeLogoKey is from fixtures/images.
+	ImageAcmeLogoKey = "4409e46050e88edd07ed96e789489bc3.png"
+	// ImageAcmeLogoURL is from fixtures/images.
+	ImageAcmeLogoURL = "http://localhost:3000/media/4409e46050e88edd07ed96e789489bc3.png"
+	// ImageGlobexLogoID is from fixtures/images.
+	ImageGlobexLogoID = 1
+	// ImageGlobexLogoKey is from fixtures/images.
+	ImageGlobexLogoKey = "9f1c2b7e4d3a5f60718293a4b5c6d7e8.png"
+	// ImageGlobexLogoURL is from fixtures/images.
+	ImageGlobexLogoURL = "http://localhost:3000/media/9f1c2b7e4d3a5f60718293a4b5c6d7e8.png"
+	// ImageUmbrellaBannerID is from fixtures/images.
+	ImageUmbrellaBannerID = 2
+	// ImageUmbrellaBannerKey is from fixtures/images.
+	ImageUmbrellaBannerKey = "3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png"
+	// ImageUmbrellaBannerURL is from fixtures/images.
+	ImageUmbrellaBannerURL = "http://localhost:3000/media/3b8e6d1f0a2c4e5f7a9b1c3d5e7f9a0b.png"
 	// InitechAdminAdaEmail is from fixtures/users.
 	InitechAdminAdaEmail = "ada@initech.test"
 	// InitechAdminAdaID is from fixtures/users.

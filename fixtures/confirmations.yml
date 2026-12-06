@@ -268,3 +268,27 @@
   workspace_id: 96
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  channel: sms
+  destination: '+12125550112'
+  provenance: imported
+  wording: Text me Brightpath workshop reminders. Reply STOP to opt out.
+  source: workshop signup form
+  brand: Brightpath
+  contact_id: 20012
+  workspace_id: 20
+  created_at: '{{hoursAgo 160}}'
+  updated_at: '{{hoursAgo 160}}'
+- id: 22002
+  channel: sms
+  destination: '+14155550129'
+  provenance: imported
+  wording: Text me Brightpath workshop reminders. Reply STOP to opt out.
+  source: workshop signup form
+  brand: Brightpath
+  contact_id: 20029
+  workspace_id: 20
+  created_at: '{{hoursAgo 160}}'
+  updated_at: '{{hoursAgo 160}}'

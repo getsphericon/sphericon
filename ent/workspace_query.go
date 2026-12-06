@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
@@ -139,6 +140,7 @@ type WorkspaceQuery struct {
 	withContactImports                 *ContactImportQuery
 	withContactImportChunks            *ContactImportChunkQuery
 	withContactImportReportRows        *ContactImportReportRowQuery
+	withImages                         *ImageQuery
 	withSendingWindows                 *SendingWindowQuery
 	withBroadcasts                     *BroadcastQuery
 	withBroadcastAuthors               *BroadcastAuthorQuery
@@ -964,6 +966,28 @@ func (_q *WorkspaceQuery) QueryContactImportReportRows() *ContactImportReportRow
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(contactimportreportrow.Table, contactimportreportrow.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ContactImportReportRowsTable, workspace.ContactImportReportRowsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryImages chains the current query on the "images" edge.
+func (_q *WorkspaceQuery) QueryImages() *ImageQuery {
+	query := (&ImageClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(image.Table, image.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ImagesTable, workspace.ImagesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2231,6 +2255,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withContactImports:                 _q.withContactImports.Clone(),
 		withContactImportChunks:            _q.withContactImportChunks.Clone(),
 		withContactImportReportRows:        _q.withContactImportReportRows.Clone(),
+		withImages:                         _q.withImages.Clone(),
 		withSendingWindows:                 _q.withSendingWindows.Clone(),
 		withBroadcasts:                     _q.withBroadcasts.Clone(),
 		withBroadcastAuthors:               _q.withBroadcastAuthors.Clone(),
@@ -2656,6 +2681,17 @@ func (_q *WorkspaceQuery) WithContactImportReportRows(opts ...func(*ContactImpor
 		opt(query)
 	}
 	_q.withContactImportReportRows = query
+	return _q
+}
+
+// WithImages tells the query-builder to eager-load the nodes that are connected to
+// the "images" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithImages(opts ...func(*ImageQuery)) *WorkspaceQuery {
+	query := (&ImageClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withImages = query
 	return _q
 }
 
@@ -3254,7 +3290,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [81]bool{
+		loadedTypes = [82]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3289,6 +3325,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withContactImports != nil,
 			_q.withContactImportChunks != nil,
 			_q.withContactImportReportRows != nil,
+			_q.withImages != nil,
 			_q.withSendingWindows != nil,
 			_q.withBroadcasts != nil,
 			_q.withBroadcastAuthors != nil,
@@ -3602,6 +3639,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace, e *ContactImportReportRow) {
 				n.Edges.ContactImportReportRows = append(n.Edges.ContactImportReportRows, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withImages; query != nil {
+		if err := _q.loadImages(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.Images = []*Image{} },
+			func(n *Workspace, e *Image) { n.Edges.Images = append(n.Edges.Images, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4980,6 +5024,36 @@ func (_q *WorkspaceQuery) loadContactImportReportRows(ctx context.Context, query
 	}
 	query.Where(predicate.ContactImportReportRow(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ContactImportReportRowsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadImages(ctx context.Context, query *ImageQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *Image)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(image.FieldWorkspaceID)
+	}
+	query.Where(predicate.Image(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ImagesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

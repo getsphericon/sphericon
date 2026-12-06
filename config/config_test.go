@@ -100,6 +100,7 @@ func TestConfigLoadRefusesAnUnknownValueOfOurTypes(t *testing.T) {
 		"SPHERICON_APP_URL":        "https://app.example/app",
 		"SPHERICON_MCP_URL":        "mcp.example",
 		"SPHERICON_TRACKER_URL":    "https://t.example?x=1",
+		"SPHERICON_MEDIA_URL":      "https://media.example/uploads",
 	}
 	for name, value := range cases {
 		t.Run(name, func(t *testing.T) {

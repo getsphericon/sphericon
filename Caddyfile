@@ -34,7 +34,7 @@
 	import backend_down
 
 	# API → Go backend
-	@api path /site* /staff* /collect* /auth* /avatar* /api* /.well-known/* /oauth/authorize /oauth/token /oauth/register
+	@api path /site* /staff* /collect* /auth* /avatar* /api* /media/* /.well-known/* /oauth/authorize /oauth/token /oauth/register
 	reverse_proxy @api localhost:{$BACKEND_PORT}
 
 	# MCP: the SDK refuses a non-loopback Host on a loopback listener (DNS rebinding guard), and

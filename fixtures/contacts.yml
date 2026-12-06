@@ -578,6 +578,7 @@
 - id: 20006
   revision: 1
   email: 'oliver.bennett@adatum.example'
+  phone: '+447700900006'
   first_name: 'Oliver'
   last_name: 'Bennett'
   time_zone: 'Europe/London'
@@ -650,6 +651,7 @@
 - id: 20012
   revision: 1
   email: 'ethan.walker@tailspin.example'
+  phone: '+12125550112'
   first_name: 'Ethan'
   last_name: 'Walker'
   time_zone: 'America/New_York'
@@ -854,6 +856,7 @@
 - id: 20029
   revision: 1
   email: 'grace.taylor@litware.example'
+  phone: '+14155550129'
   first_name: 'Grace'
   last_name: 'Taylor'
   time_zone: 'America/Los_Angeles'
@@ -1034,6 +1037,7 @@
 - id: 20044
   revision: 1
   email: 'tyler.brooks@tailspin.example'
+  phone: '+13035550144'
   first_name: 'Tyler'
   last_name: 'Brooks'
   time_zone: 'America/Denver'

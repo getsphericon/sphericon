@@ -112,6 +112,8 @@ type Tx struct {
 	Hold *HoldClient
 	// IdentitySecret is the client for interacting with the IdentitySecret builders.
 	IdentitySecret *IdentitySecretClient
+	// Image is the client for interacting with the Image builders.
+	Image *ImageClient
 	// InstanceAuditEntry is the client for interacting with the InstanceAuditEntry builders.
 	InstanceAuditEntry *InstanceAuditEntryClient
 	// InstanceState is the client for interacting with the InstanceState builders.
@@ -412,6 +414,7 @@ func (tx *Tx) init() {
 	tx.HeldOrderEvent = NewHeldOrderEventClient(tx.config)
 	tx.Hold = NewHoldClient(tx.config)
 	tx.IdentitySecret = NewIdentitySecretClient(tx.config)
+	tx.Image = NewImageClient(tx.config)
 	tx.InstanceAuditEntry = NewInstanceAuditEntryClient(tx.config)
 	tx.InstanceState = NewInstanceStateClient(tx.config)
 	tx.Integration = NewIntegrationClient(tx.config)

@@ -609,3 +609,33 @@
   workspace_id: 96
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  revision: 1
+  ingest_key: omik_test_brightpath_22001
+  name: Workshop reminders
+  channel: sms
+  provider: twilio
+  config_encrypted: '{{ encrypt "{\"account_sid\":\"AC00000000000000000000000000022001\",\"secret\":\"fixturebrightpathtwilioauthtoken\",\"from\":\"+13125550100\",\"callbacks_set\":true}" }}'
+  preset: twilio
+  params_encrypted: '{{ encrypt "{\"auth_token\":\"fixturebrightpathtwilioauthtoken\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 20
+  created_at: '{{hoursAgo 720}}'
+  updated_at: '{{hoursAgo 720}}'
+- id: 22002
+  revision: 1
+  ingest_key: omik_test_brightpath_22002
+  name: Study club bot
+  channel: telegram
+  provider: telegram
+  config_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\",\"bot_id\":22002,\"username\":\"brightpath_study_fixture_bot\"}" }}'
+  preset: telegram
+  params_encrypted: '{{ encrypt "{\"secret\":\"fixture-brightpath-webhook-secret\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 20
+  created_at: '{{hoursAgo 720}}'
+  updated_at: '{{hoursAgo 720}}'

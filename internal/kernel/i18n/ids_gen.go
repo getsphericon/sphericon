@@ -251,6 +251,9 @@ var (
 	ErrorsIdentityProofRequired                           = ID{key: "errors.identity_proof_required"}
 	ErrorsIdentityTokenInvalid                            = ID{key: "errors.identity_token_invalid"}
 	ErrorsIdentityTokenKeyMismatch                        = ID{key: "errors.identity_token_key_mismatch"}
+	ErrorsImageStorageNotConfigured                       = ID{key: "errors.image_storage_not_configured"}
+	ErrorsImageTooLarge                                   = ID{key: "errors.image_too_large"}
+	ErrorsImageUnsupportedType                            = ID{key: "errors.image_unsupported_type"}
 	ErrorsIntegrationConfigInvalid                        = ID{key: "errors.integration_config_invalid"}
 	ErrorsIntegrationDefaultConflict                      = ID{key: "errors.integration_default_conflict"}
 	ErrorsIntegrationFieldRequired                        = ID{key: "errors.integration_field_required"}

@@ -1313,6 +1313,15 @@ export const zHttpBodyDropped = z.enum([
 ]);
 
 /**
+ * The type of an Image's file, read from its bytes
+ */
+export const zImageType = z.enum([
+  'png',
+  'jpeg',
+  'gif'
+]);
+
+/**
  * The https URL of an image
  */
 export const zImageUrl = z.string().max(2048).regex(/^https:\/\/\S+$/);
@@ -1961,7 +1970,8 @@ export const zProblemCode = z.enum([
   'migrations_pending',
   'revision_changed',
   'postal_address_required',
-  'confirmation_email_required'
+  'confirmation_email_required',
+  'image_storage_not_configured'
 ]);
 
 /**
@@ -3476,6 +3486,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -3808,6 +3819,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -3850,6 +3862,7 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -3884,6 +3897,7 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -4341,6 +4355,7 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -5402,6 +5417,7 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -6364,6 +6380,18 @@ export const zSiteEventResource = z.object({
 });
 
 /**
+ * An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the
+ * permanent public address it is served at. A message shows it by that address.
+ */
+export const zSiteImage = z.object({
+  id: zEntityId,
+  url: z.string(),
+  type: zImageType,
+  size: z.string().regex(/^[0-9]+$/),
+  createdAt: zTimestamp
+});
+
+/**
  * A pending invitation of an email address to join the workspace
  */
 export const zSiteInvitationResource = z.object({
@@ -6748,6 +6776,7 @@ export const zSiteWorkspaceResource = z.object({
   secondFactorRequirementGraceEndsAt: zTimestamp.nullable(),
   sendCap: zSendCap.nullable(),
   accountLinkAvailable: z.boolean(),
+  imageUploadAvailable: z.boolean(),
   createdAt: zTimestamp,
   revision: zRevision
 });
@@ -10833,6 +10862,37 @@ export const zSiteIdentitySecretRegeneratePath = z.object({
  * The request has succeeded.
  */
 export const zSiteIdentitySecretRegenerateResponse = zSiteIdentitySecretResource;
+
+export const zSiteImagesListPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteImagesListQuery = z.object({
+  page: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(1),
+  pageSize: z.int().gte(1).lte(100).optional().default(25)
+});
+
+/**
+ * Paginated response
+ */
+export const zSiteImagesListResponse = z.object({
+  items: z.array(zSiteImage),
+  page: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  pageSize: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalItems: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  totalPages: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSiteImagesUploadBody = z.instanceof(Blob);
+
+export const zSiteImagesUploadPath = z.object({
+  workspaceId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteImagesUploadResponse = zSiteImage;
 
 export const zSiteIntegrationsListPath = z.object({
   workspaceId: zEntityId

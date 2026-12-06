@@ -6,6 +6,8 @@ image:
 
 imagePullSecrets: []
 
+# Replicas of the app, also passed to it as SPHERICON_REPLICAS. With more than one the app refuses to
+# start unless blobUrl names storage every replica shares (see blobUrl).
 replicaCount: 2
 
 # Required. Name of an existing Secret with the keys SPHERICON_DATABASE_URL, SPHERICON_JWT_SECRET and
@@ -16,6 +18,30 @@ existingSecret: ''
 
 # Public base URL of the instance (SPHERICON_APP_URL).
 appUrl: ''
+
+# Storage for the pictures Members upload to a Workspace's image library (SPHERICON_BLOB_URL), a
+# gocloud.dev/blob URL; the chart sets none. Empty turns upload off: the editor and the Brand kit say
+# so and take a picture by its URL. With more than one replica the app refuses to start unless it is
+# storage every replica shares:
+#   - S3: s3://bucket?region=eu-west-1
+#   - an S3-compatible store such as MinIO:
+#     s3://bucket?endpoint=https://minio.example.com&use_path_style=true&region=us-east-1
+#   - Google Cloud Storage: gs://bucket
+#   - Azure Blob Storage: azblob://container
+# A directory (file://) needs a persistent volume, which the chart does not mount, and serves one
+# replica only. S3 and Azure take credentials from their own variables (AWS_ACCESS_KEY_ID and
+# AWS_SECRET_ACCESS_KEY, AZURE_STORAGE_ACCOUNT and AZURE_STORAGE_KEY) through existingSecret, or from
+# the workload's identity; Google Cloud Storage from the workload's identity (Workload Identity), as
+# the chart mounts no key file. An object's key is in the address of mail
+# already sent: when the storage moves, copy every object under its key as it is.
+blobUrl: ''
+
+# Public origin of a domain of your own that serves the stored pictures at their keys
+# (SPHERICON_MEDIA_URL), such as a CDN or a public bucket domain. Empty serves them on the Workspace's
+# Tracking domain, else on appUrl. Pick it once and never change it: mail already sent keeps the
+# addresses it was sent with. The largest upload is SPHERICON_IMAGE_MAX_BYTES (5 MiB by default),
+# set through extraEnv.
+mediaUrl: ''
 
 # Extra plain environment variables for the Deployment and the migrate Job
 # (name/value or valueFrom entries, e.g. SPHERICON_SMTP_HOST, SPHERICON_APP_LOCALE).

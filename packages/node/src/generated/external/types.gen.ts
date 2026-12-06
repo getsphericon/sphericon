@@ -6640,7 +6640,8 @@ export const ProblemCode = {
   MIGRATIONS_PENDING: 'migrations_pending',
   REVISION_CHANGED: 'revision_changed',
   POSTAL_ADDRESS_REQUIRED: 'postal_address_required',
-  CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required'
+  CONFIRMATION_EMAIL_REQUIRED: 'confirmation_email_required',
+  IMAGE_STORAGE_NOT_CONFIGURED: 'image_storage_not_configured'
 } as const;
 
 /**

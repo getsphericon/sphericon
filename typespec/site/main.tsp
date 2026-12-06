@@ -56,6 +56,7 @@ import "./resources/sms-consent.tsp";
 import "./resources/engagement-tracking.tsp";
 import "./resources/contacts.tsp";
 import "./resources/contact-imports.tsp";
+import "./resources/images.tsp";
 import "./resources/custom-fields.tsp";
 import "./resources/segments.tsp";
 import "./resources/contact-csv-export.tsp";

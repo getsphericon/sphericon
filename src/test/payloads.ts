@@ -184,6 +184,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     linkIdentityHosts: [],
     timezone: 'UTC',
     accountLinkAvailable: false,
+    imageUploadAvailable: true,
     permissions: [],
     mcpUrl: 'https://sphericon.test',
     trackerUrl: 'https://t.sphericon.test',
