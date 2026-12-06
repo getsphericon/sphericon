@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -80,7 +81,7 @@ func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Chan
 	case channels.SMS:
 		return eligibility.PhoneDestination(), nil
 	case channels.Telegram:
-		bots, err := s.Integration().Query().Where(integration.ChannelEQ(ch), integration.Enabled(true)).IDs(ctx)
+		bots, err := s.Integration().Query().Where(integration.ChannelEQ(ch), integrations.Live()).IDs(ctx)
 		if err != nil {
 			return nil, err
 		}

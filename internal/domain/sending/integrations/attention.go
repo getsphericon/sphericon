@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
 
@@ -26,7 +25,7 @@ type ProviderStanding struct {
 // provider last reported it, and whether it sent its Provider limit over the last 24 hours at the
 // Provider limit's clock.
 func (m *Module) ProviderStandings(ctx context.Context, s *ent.Scoped) ([]ProviderStanding, error) {
-	integs, err := s.Integration().Query().Where(integration.Enabled(true)).WithProviderState().All(ctx)
+	integs, err := s.Integration().Query().Where(Live()).WithProviderState().All(ctx)
 	if err != nil {
 		return nil, err
 	}

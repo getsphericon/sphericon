@@ -23234,7 +23234,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteAnalyticsOverviewChannel"
             },
-            "description": "A row per Channel the Workspace has a live Integration of or sent through in the range, in the order email, Telegram, SMS"
+            "description": "A row per Channel the Workspace has a live Integration of or sent through in the range or in the period before it, in the order email, Telegram, SMS"
           },
           "totals": {
             "allOf": [

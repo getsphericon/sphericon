@@ -172,7 +172,7 @@ model SiteAnalyticsOverview {
   /** As many Report days just before it */
   previous: SiteAnalyticsPeriod;
 
-  /** A row per Channel the Workspace has a live Integration of or sent through in the range, in the order email, Telegram, SMS */
+  /** A row per Channel the Workspace has a live Integration of or sent through in the range or in the period before it, in the order email, Telegram, SMS */
   channels: SiteAnalyticsOverviewChannel[];
 
   /** The rows' counts summed */
