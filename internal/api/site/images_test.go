@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"testing"
 
+	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -32,6 +33,28 @@ func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.Si
 	return client.SiteImagesUpload(t.Context(),
 		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(file)},
 		siteapi.SiteImagesUploadParams{WorkspaceId: fixtures.AcmeID})
+}
+
+// onTheWire is a transport that hands the server a request as the network does: with the length
+// of its body, which the in-memory transport leaves at zero, so every layer that reads a body by
+// its length reads the picture.
+type onTheWire struct{ inner ht.Client }
+
+func (w onTheWire) Do(r *http.Request) (*http.Response, error) {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		return nil, err
+	}
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	r.ContentLength = int64(len(body))
+	return w.inner.Do(r)
+}
+
+// uploader is a client of the Member with email whose requests reach the server as over
+// the network.
+func uploader(t *testing.T, env *testhelper.TestEnv, email string) *siteapi.Client {
+	t.Helper()
+	return env.SiteActorVia(t, email, func(inner ht.Client) ht.Client { return onTheWire{inner} })
 }
 
 // fetched is the image route's answer: its status, headers and body.
@@ -102,7 +125,7 @@ func animatedGIF(t *testing.T) []byte {
 // with its own type, never sniffed, and cached for good, since the bytes under a key never change.
 func TestAnUploadedPictureIsServedAtItsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	member := uploader(t, env, fixtures.MemberMaryEmail)
 	cases := []struct {
 		name string
 		file []byte
@@ -137,7 +160,7 @@ func TestAnUploadedPictureIsServedAtItsAddress(t *testing.T) {
 // a cap of its own.
 func TestAPictureOverTheDefaultBodyCapIsStored(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Default = 64 }))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := uploader(t, env, fixtures.OwnerJohnEmail)
 	file := pngFile(t, 8, 8)
 
 	img, err := uploadImage(t, owner, file)
@@ -162,7 +185,7 @@ func TestAnUnknownAddressIsNotFound(t *testing.T) {
 // and nothing is stored.
 func TestAnUploadOfAnotherTypeIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := uploader(t, env, fixtures.OwnerJohnEmail)
 
 	_, disguised := uploadImage(t, owner, []byte("<html><body><script>alert(1)</script></body></html>"))
 	_, svg := uploadImage(t, owner, []byte(`<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`))
@@ -182,7 +205,7 @@ func TestAnUploadOfAnotherTypeIsRefused(t *testing.T) {
 // A file over the Instance's image limit is refused with the limit before anything is stored.
 func TestAnUploadOverTheLimitIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Image = 64 }))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := uploader(t, env, fixtures.OwnerJohnEmail)
 
 	_, err := uploadImage(t, owner, pngFile(t, 8, 8))
 	stored := acmeImages(t, env)
@@ -198,9 +221,9 @@ func TestOnlyAMemberUploadsToTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	file := pngFile(t, 2, 2)
 
-	_, member := uploadImage(t, env.SiteActor(t, fixtures.MemberMaryEmail), file)
-	_, outsider := uploadImage(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), file)
-	_, otherWorkspace := uploadImage(t, env.SiteActor(t, fixtures.OwnerJaneEmail), file)
+	_, member := uploadImage(t, uploader(t, env, fixtures.MemberMaryEmail), file)
+	_, outsider := uploadImage(t, uploader(t, env, fixtures.OutsiderOscarEmail), file)
+	_, otherWorkspace := uploadImage(t, uploader(t, env, fixtures.OwnerJaneEmail), file)
 	_, anonymous := uploadImage(t, env.SiteAnonymous(t), file)
 
 	require.NoError(t, member)
@@ -212,7 +235,7 @@ func TestOnlyAMemberUploadsToTheWorkspace(t *testing.T) {
 // An Instance whose operator set no storage refuses an upload with a code the console branches on.
 func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BlobURL = "" }))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := uploader(t, env, fixtures.OwnerJohnEmail)
 
 	_, err := uploadImage(t, owner, pngFile(t, 2, 2))
 	stored := acmeImages(t, env)
@@ -226,7 +249,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 func TestAnImageKeepsItsUploader(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	img, err := uploadImage(t, env.SiteActor(t, fixtures.MemberMaryEmail), pngFile(t, 2, 2))
+	img, err := uploadImage(t, uploader(t, env, fixtures.MemberMaryEmail), pngFile(t, 2, 2))
 	require.NoError(t, err)
 	stored, err := env.DB.Image.Get(t.Context(), int64(img.ID))
 	require.NoError(t, err)

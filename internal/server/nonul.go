@@ -13,7 +13,9 @@ import (
 // (as the raw byte or as the escape \u0000). PostgreSQL stores no NUL in text and cannot parse
 // the escape into jsonb, so such a value would otherwise reach a query and fail it as a 500, or
 // sit in a stored document until a later cast over it (an erasure's jsonb lookup) fails.
-// Run it after bodyLimit: the body it reads is already capped.
+// The body of a picture upload is not read: it is a binary file, which holds NUL bytes as data
+// and never reaches a text column (isImageUpload). Run it after bodyLimit: the body it reads is
+// already capped.
 func noNUL(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
@@ -21,7 +23,7 @@ func noNUL(next http.Handler) http.Handler {
 			return
 		}
 		// ContentLength 0 is a request without a body (a GET): there is nothing to read.
-		if r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
+		if !isImageUpload(r) && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
 			body, err := io.ReadAll(r.Body)
 			if err != nil {
 				problem.ErrorHandler(r.Context(), w, r, err)
