@@ -87,6 +87,15 @@ type Environment struct {
 	// upload off; inserting a picture by its URL keeps working. A value that cannot be opened stops
 	// the start.
 	BlobURL string `env:"SPHERICON_BLOB_URL"`
+	// The public origin of a domain of your own that serves the stored pictures at their keys, such
+	// as `https://media.example.com`: a CDN or a public bucket domain over `SPHERICON_BLOB_URL`, whose
+	// root answers `/<key>` with the stored file (a CDN whose origin is the Instance maps it to the
+	// Instance's `/media/<key>`). New uploads' addresses are built on it; empty builds them on the
+	// Workspace's Tracking domain while it serves, else on `SPHERICON_APP_URL`. An address is kept as
+	// it was built, so a change applies to new uploads only, and mail already sent keeps the old
+	// host: pick the domain once and never change it. The Instance's `/media/<key>` keeps serving
+	// every key. A value that is not an origin stops the start.
+	MediaURL origin.Origin `env:"SPHERICON_MEDIA_URL"`
 
 	// The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 	// token of the oldest Workspace without a caller token. Empty refuses every bootstrap.

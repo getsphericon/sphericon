@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -72,13 +73,28 @@ func New(bucket *blob.Bucket, maxBytes int64) *Module {
 	return &Module{bucket: bucket, maxBytes: maxBytes}
 }
 
-// UploadInput is an uploaded file, the Membership of the Member who uploads it and the origin its
+// UploadInput is an uploaded file, the Membership of the Member who uploads it and the base its
 // address is built on.
 type UploadInput struct {
 	File         io.Reader
 	MembershipID int64
-	Base         origin.Origin
+	Base         Base
 }
+
+// Base is where an Image's address starts: the Instance's image route on one of its origins, or
+// the operator's media origin (SPHERICON_MEDIA_URL), which serves the same keys at its root.
+type Base struct {
+	origin origin.Origin
+	// route is whether the address goes through the image route's prefix.
+	route bool
+}
+
+// OnRoute is the base of the image route on o: the Instance's own origin or a Tracking domain.
+func OnRoute(o origin.Origin) Base { return Base{origin: o, route: true} }
+
+// AtRoot is the base of a media origin that serves each key at its root, such as the operator's
+// CDN or public bucket domain.
+func AtRoot(o origin.Origin) Base { return Base{origin: o} }
 
 // Upload stores a picture as a new Image of the Workspace: its type read from its bytes (a PNG, a
 // JPEG or a GIF, anything else refused), at most the module's limit, kept as it is under a new random
@@ -125,8 +141,11 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 
 // Address is the public address of the file under key, served from base: the one place an Image's
 // address is built.
-func Address(base origin.Origin, key string) string {
-	return paths.MediaEndpoint.Link(key).On(base)
+func Address(base Base, key string) string {
+	if base.route {
+		return paths.MediaEndpoint.Link(key).On(base.origin)
+	}
+	return applink.At("", key).On(base.origin)
 }
 
 // File is a stored picture as the image route serves it: its bytes, its MIME type and its size.

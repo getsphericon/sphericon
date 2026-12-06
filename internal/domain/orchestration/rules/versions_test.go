@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -34,7 +35,7 @@ func appliedTags(t *testing.T, v *ent.RuleVersion) []string {
 func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	r, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now).Create(t.Context(), acme(env), rules.CreateInput{
+	r, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now).Create(t.Context(), acme(env), rules.CreateInput{
 		Name: "new", TriggerEvents: []string{"signed_up"}, Actions: tagAction("fresh"),
 	})
 
@@ -54,7 +55,7 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	triggers := []string{"rule_vip", "rule_vip_again"}
 	cond := `{"kind":"group","combinator":"and","entries":[]}`
 	actions := tagAction("rule-vip-edited")
@@ -97,7 +98,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 func TestARewrittenDraftKeepsTheFieldsAnEditLeavesOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	actions := tagAction("rule-clicked-v3")
 
 	r, err := m.Update(ctx, acme(env), fixtures.RuleTagClickedID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleTagClickedID)), Actions: &actions})
@@ -114,7 +115,7 @@ func TestARewrittenDraftKeepsTheFieldsAnEditLeavesOut(t *testing.T) {
 func TestAnUnchangedDefinitionMakesNoDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	name := "Renamed"
 	triggers := []string{"rule_vip"}
 	cond := `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`
@@ -132,7 +133,7 @@ func TestAnUnchangedDefinitionMakesNoDraft(t *testing.T) {
 func TestSavingTheEmptyConditionAgainMakesNoDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	empty := `{"kind":"group","combinator":"and","entries":[]}`
 	triggers := []string{"rule_multi_a", "rule_multi_b"}
 
@@ -146,7 +147,7 @@ func TestSavingTheEmptyConditionAgainMakesNoDraft(t *testing.T) {
 func TestPublishRefusesADraftWithNoActions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	none := []ruleaction.Action{}
 	_, err := m.Update(ctx, acme(env), fixtures.RuleTagClickedID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleTagClickedID)), Actions: &none})
 	require.NoError(t, err)
@@ -185,7 +186,7 @@ func TestADraftThatNamesATagUsesIt(t *testing.T) {
 func TestOnlyTheLiveVersionOfAnActiveRuleEnrollsInAnAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	enroll := []ruleaction.Action{{Type: ruleaction.Enroll, AutomationID: fixtures.AutomationJobsWaitFirstID}}
 	_, err := m.Update(ctx, acme(env), fixtures.RuleInactiveID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleInactiveID)), Actions: &enroll})
 	require.NoError(t, err)
