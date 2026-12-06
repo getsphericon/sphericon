@@ -60,7 +60,12 @@ func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, w Window) ([]
 			links = append(links, LinkClicks{URL: r.URL})
 		}
 		links[i].Clicks += r.Clicks
-		o := owners[ownerKey{r.Kind, r.ID}]
+		o, found := owners[ownerKey{r.Kind, r.ID}]
+		if !found {
+			// An owner the lookup misses (see owners) has no name and no Channel to link by: its
+			// clicks count on the link, and it is named as none of its owners.
+			continue
+		}
 		links[i].Owners = append(links[i].Owners, OwnerClicks{Kind: r.Kind, ID: r.ID, Name: o.name, Channel: o.channel, Clicks: r.Clicks})
 	}
 	return links, nil
@@ -79,8 +84,9 @@ type owner struct {
 }
 
 // owners reads the names of the Broadcasts and Automations the clicks name from their owners, with
-// each Broadcast's Channel, archived ones too: clicks are history (ADR 0099). Every owner is a key:
-// an Event's Broadcast and Automation go only with the Workspace's erase, after its Events.
+// each Broadcast's Channel, archived ones too: clicks are history (ADR 0099). An Event's Broadcast
+// and Automation go only with the Workspace's erase, after its Events, so an owner is missed only
+// when that erase lands between the clicks' read and this one: it is no key.
 func (m *UseCase) owners(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]owner, error) {
 	if len(rows) == 0 {
 		return nil, nil
