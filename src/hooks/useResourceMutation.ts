@@ -6,6 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { showFieldErrors } from '../forms/showFieldErrors.ts'
 import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
+import { useUploadGuard } from './useUploadGuard.ts'
+
+// The refusal of a write whose message still holds a picture that uploads: the guard told the
+// Member, and nothing was sent.
+class UploadRunning extends Error {}
 
 // Options layered on top of a generated mutation: the toasts every CRUD mutation of this app shows
 // on success and on failure collapse into declarative fields. What a write changed is read again by
@@ -54,10 +59,22 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
   const { t } = useTranslation()
   const apiErrorMessage = useApiErrorMessage()
   const notify = useNotify()
+  const uploadRunning = useUploadGuard()
+  const { mutationFn } = mutation
 
   return useMutation({
     ...mutation,
     ...(invalidate === false && { meta: { ...mutation.meta, invalidates: false } }),
+    // Every write of the console passes here, so a message still holding a picture that uploads is
+    // never sent, from whichever editor: it would point at a picture only this browser has.
+    ...(mutationFn && {
+      mutationFn: async (...args: Parameters<typeof mutationFn>) => {
+        if (uploadRunning(args[0])) {
+          throw new UploadRunning()
+        }
+        return mutationFn(...args)
+      },
+    }),
     onSuccess: async (data, variables) => {
       if (successMessage !== undefined) {
         notify({
@@ -69,6 +86,9 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       await onDone?.(data, variables)
     },
     onError: async (error) => {
+      if (error instanceof UploadRunning) {
+        return
+      }
       if ((await handleError?.(error)) || (form && showFieldErrors(form, error) === undefined)) {
         return
       }

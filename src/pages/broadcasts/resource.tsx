@@ -27,7 +27,6 @@ import { zSiteUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
-import { useUploadGuard } from '../../hooks/useUploadGuard.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -103,12 +102,8 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
     form,
     onDone: (updated) => form.reset(updated),
   })
-  const uploadRunning = useUploadGuard()
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: BroadcastValues) {
-    if (uploadRunning(value)) {
-      return
-    }
     update.mutate({ path, body: value })
   }
 
