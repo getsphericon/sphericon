@@ -168,7 +168,7 @@ type Invoker interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /broadcasts/{id}/archive
-	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastResource, error)
+	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummary, error)
 	// BroadcastsCancel invokes Broadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -178,13 +178,7 @@ type Invoker interface {
 	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /broadcasts/{id}/cancel
-	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastResource, error)
-	// BroadcastsCreate invokes Broadcasts_create operation.
-	//
-	// Create a resource.
-	//
-	// POST /broadcasts
-	BroadcastsCreate(ctx context.Context, request *CreateBroadcastInput) (*BroadcastResource, error)
+	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummary, error)
 	// BroadcastsEmailCreate invokes BroadcastsEmail_create operation.
 	//
 	// Create a draft email broadcast, which sends on email from then on.
@@ -200,12 +194,13 @@ type Invoker interface {
 	// BroadcastsEmailTestSend invokes BroadcastsEmail_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
-	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
+	// answer names the From address the preview went out from, and whether a Test inbox captured it.
 	// Through a Connection without mcp:send, only to the email address of the User the Connection acts
 	// for: another address is refused with 422 (ADR 0132).
 	//
 	// POST /broadcasts/email/{id}/test-send
-	BroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) error
+	BroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// BroadcastsEmailUpdate invokes BroadcastsEmail_update operation.
 	//
 	// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
@@ -214,13 +209,13 @@ type Invoker interface {
 	BroadcastsEmailUpdate(ctx context.Context, request *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (*EmailBroadcastResource, error)
 	// BroadcastsGet invokes Broadcasts_get operation.
 	//
-	// Get a resource by ID.
+	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
 	//
 	// GET /broadcasts/{id}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastResource, error)
+	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummary, error)
 	// BroadcastsList invokes Broadcasts_list operation.
 	//
-	// List resources with pagination.
+	// List the broadcasts of every Channel, each as its summary.
 	//
 	// GET /broadcasts
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastsListOK, error)
@@ -253,14 +248,14 @@ type Invoker interface {
 	// needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
-	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastResource, error)
+	BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummary, error)
 	// BroadcastsSetSegment invokes Broadcasts_setSegment operation.
 	//
 	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
 	// broadcast is a 409.
 	//
 	// PUT /broadcasts/{id}/segment
-	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastResource, error)
+	BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummary, error)
 	// BroadcastsSmsCreate invokes BroadcastsSms_create operation.
 	//
 	// Create a draft SMS broadcast, which sends on SMS from then on.
@@ -306,22 +301,12 @@ type Invoker interface {
 	//
 	// PUT /broadcasts/telegram/{id}
 	BroadcastsTelegramUpdate(ctx context.Context, request *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (*TelegramBroadcastResource, error)
-	// BroadcastsTestSend invokes Broadcasts_testSend operation.
-	//
-	// Send a rendered preview with sample merge data to a single address: an email broadcast to the
-	// `email` given, an SMS broadcast to the `phone` given, through the broadcast's Integration. Never
-	// sends to the audience, and leaves no message and no figure. Telegram has no Test send (ADR 0080), so
-	// a Telegram broadcast is a 422. Through a Connection without mcp:send, only to the email address of
-	// the User the Connection acts for, and never to a phone (ADR 0132).
-	//
-	// POST /broadcasts/{id}/test-send
-	BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) error
 	// BroadcastsUnarchive invokes Broadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the status it had.
 	//
 	// POST /broadcasts/{id}/unarchive
-	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastResource, error)
+	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummary, error)
 	// BroadcastsUnschedule invokes Broadcasts_unschedule operation.
 	//
 	// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
@@ -329,13 +314,7 @@ type Invoker interface {
 	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/unschedule
-	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastResource, error)
-	// BroadcastsUpdate invokes Broadcasts_update operation.
-	//
-	// Update a resource.
-	//
-	// PUT /broadcasts/{id}
-	BroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastResource, error)
+	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummary, error)
 	// CapturedMessagesDelete invokes CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
@@ -3807,12 +3786,12 @@ func (c *Client) sendBrandKitGet(ctx context.Context) (res *BrandKitResource, er
 // archived (409). Archiving an archived broadcast changes nothing.
 //
 // POST /broadcasts/{id}/archive
-func (c *Client) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsArchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3946,12 +3925,12 @@ func (c *Client) sendBroadcastsArchive(ctx context.Context, params BroadcastsArc
 // it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /broadcasts/{id}/cancel
-func (c *Client) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsCancel(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4069,122 +4048,6 @@ func (c *Client) sendBroadcastsCancel(ctx context.Context, params BroadcastsCanc
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsCancelResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsCreate invokes Broadcasts_create operation.
-//
-// Create a resource.
-//
-// POST /broadcasts
-func (c *Client) BroadcastsCreate(ctx context.Context, request *CreateBroadcastInput) (*BroadcastResource, error) {
-	res, err := c.sendBroadcastsCreate(ctx, request)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsCreate(ctx context.Context, request *CreateBroadcastInput) (res *BroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Broadcasts_create"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsCreateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [1]string
-	pathParts[0] = "/broadcasts"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsCreateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsCreateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -4445,17 +4308,18 @@ func (c *Client) sendBroadcastsEmailGet(ctx context.Context, params BroadcastsEm
 // BroadcastsEmailTestSend invokes BroadcastsEmail_testSend operation.
 //
 // Send a rendered preview of an email broadcast with sample merge data to the address given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
+// answer names the From address the preview went out from, and whether a Test inbox captured it.
 // Through a Connection without mcp:send, only to the email address of the User the Connection acts
 // for: another address is refused with 422 (ADR 0132).
 //
 // POST /broadcasts/email/{id}/test-send
-func (c *Client) BroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) error {
-	_, err := c.sendBroadcastsEmailTestSend(ctx, request, params)
-	return err
+func (c *Client) BroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (*TestSendEmailBroadcastResult, error) {
+	res, err := c.sendBroadcastsEmailTestSend(ctx, request, params)
+	return res, err
 }
 
-func (c *Client) sendBroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (res *BroadcastsEmailTestSendNoContent, err error) {
+func (c *Client) sendBroadcastsEmailTestSend(ctx context.Context, request *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (res *TestSendEmailBroadcastResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("BroadcastsEmail_testSend"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4722,15 +4586,15 @@ func (c *Client) sendBroadcastsEmailUpdate(ctx context.Context, request *UpdateE
 
 // BroadcastsGet invokes Broadcasts_get operation.
 //
-// Get a resource by ID.
+// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
 //
 // GET /broadcasts/{id}
-func (c *Client) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsGet(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4856,7 +4720,7 @@ func (c *Client) sendBroadcastsGet(ctx context.Context, params BroadcastsGetPara
 
 // BroadcastsList invokes Broadcasts_list operation.
 //
-// List resources with pagination.
+// List the broadcasts of every Channel, each as its summary.
 //
 // GET /broadcasts
 func (c *Client) BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastsListOK, error) {
@@ -5326,12 +5190,12 @@ func (c *Client) sendBroadcastsReview(ctx context.Context, params BroadcastsRevi
 // needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
-func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsSchedule(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBroadcastInput, params BroadcastsScheduleParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_schedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5465,12 +5329,12 @@ func (c *Client) sendBroadcastsSchedule(ctx context.Context, request *ScheduleBr
 // broadcast is a 409.
 //
 // PUT /broadcasts/{id}/segment
-func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsSetSegment(ctx, request, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsSetSegment(ctx context.Context, request *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_setSegment"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -6513,159 +6377,17 @@ func (c *Client) sendBroadcastsTelegramUpdate(ctx context.Context, request *Upda
 	return result, nil
 }
 
-// BroadcastsTestSend invokes Broadcasts_testSend operation.
-//
-// Send a rendered preview with sample merge data to a single address: an email broadcast to the
-// `email` given, an SMS broadcast to the `phone` given, through the broadcast's Integration. Never
-// sends to the audience, and leaves no message and no figure. Telegram has no Test send (ADR 0080), so
-// a Telegram broadcast is a 422. Through a Connection without mcp:send, only to the email address of
-// the User the Connection acts for, and never to a phone (ADR 0132).
-//
-// POST /broadcasts/{id}/test-send
-func (c *Client) BroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) error {
-	_, err := c.sendBroadcastsTestSend(ctx, request, params)
-	return err
-}
-
-func (c *Client) sendBroadcastsTestSend(ctx context.Context, request *TestSendBroadcastInput, params BroadcastsTestSendParams) (res *BroadcastsTestSendNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Broadcasts_testSend"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/broadcasts/{id}/test-send"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsTestSendOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/broadcasts/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/test-send"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsTestSendRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsTestSendOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsTestSendResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // BroadcastsUnarchive invokes Broadcasts_unarchive operation.
 //
 // Bring an archived broadcast back to the list, in the status it had.
 //
 // POST /broadcasts/{id}/unarchive
-func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsUnarchive(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6797,12 +6519,12 @@ func (c *Client) sendBroadcastsUnarchive(ctx context.Context, params BroadcastsU
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/unschedule
-func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastResource, error) {
+func (c *Client) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummary, error) {
 	res, err := c.sendBroadcastsUnschedule(ctx, params)
 	return res, err
 }
 
-func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (res *BroadcastResource, err error) {
+func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (res *BroadcastSummary, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Broadcasts_unschedule"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6920,143 +6642,6 @@ func (c *Client) sendBroadcastsUnschedule(ctx context.Context, params Broadcasts
 
 	stage = "DecodeResponse"
 	result, err := decodeBroadcastsUnscheduleResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// BroadcastsUpdate invokes Broadcasts_update operation.
-//
-// Update a resource.
-//
-// PUT /broadcasts/{id}
-func (c *Client) BroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastResource, error) {
-	res, err := c.sendBroadcastsUpdate(ctx, request, params)
-	return res, err
-}
-
-func (c *Client) sendBroadcastsUpdate(ctx context.Context, request *UpdateBroadcastInput, params BroadcastsUpdateParams) (res *BroadcastResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("Broadcasts_update"),
-		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/broadcasts/{id}"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, BroadcastsUpdateOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [2]string
-	pathParts[0] = "/broadcasts/"
-	{
-		// Encode "id" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "id",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ID); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "PUT", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeBroadcastsUpdateRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, BroadcastsUpdateOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeBroadcastsUpdateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

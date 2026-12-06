@@ -4889,7 +4889,7 @@ func decodeSiteBroadcastLinksListResponse(resp *http.Response) (res *SiteBroadca
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsArchiveResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
+func decodeSiteBroadcastsArchiveResponse(resp *http.Response) (res *SiteBroadcastSummary, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -4905,7 +4905,7 @@ func decodeSiteBroadcastsArchiveResponse(resp *http.Response) (res *SiteBroadcas
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteBroadcastResource
+			var response SiteBroadcastSummary
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4990,7 +4990,7 @@ func decodeSiteBroadcastsArchiveResponse(resp *http.Response) (res *SiteBroadcas
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsCancelResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
+func decodeSiteBroadcastsCancelResponse(resp *http.Response) (res *SiteBroadcastSummary, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5006,7 +5006,7 @@ func decodeSiteBroadcastsCancelResponse(resp *http.Response) (res *SiteBroadcast
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteBroadcastResource
+			var response SiteBroadcastSummary
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5091,108 +5091,7 @@ func decodeSiteBroadcastsCancelResponse(resp *http.Response) (res *SiteBroadcast
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsCreateResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
-	switch resp.StatusCode {
-	case 201:
-		// Code 201.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response SiteBroadcastResource
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCode, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			return &ProblemDetailsStatusCode{
-				StatusCode: resp.StatusCode,
-				Response:   response,
-			}, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSiteBroadcastsGetResponse(resp *http.Response) (res *SiteBroadcastDetail, _ error) {
+func decodeSiteBroadcastsGetResponse(resp *http.Response) (res *SiteBroadcastSummary, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5208,7 +5107,7 @@ func decodeSiteBroadcastsGetResponse(resp *http.Response) (res *SiteBroadcastDet
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteBroadcastDetail
+			var response SiteBroadcastSummary
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5587,7 +5486,7 @@ func decodeSiteBroadcastsReviewResponse(resp *http.Response) (res *BroadcastRevi
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsScheduleResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
+func decodeSiteBroadcastsScheduleResponse(resp *http.Response) (res *SiteBroadcastSummary, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5603,7 +5502,7 @@ func decodeSiteBroadcastsScheduleResponse(resp *http.Response) (res *SiteBroadca
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteBroadcastResource
+			var response SiteBroadcastSummary
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5688,7 +5587,7 @@ func decodeSiteBroadcastsScheduleResponse(resp *http.Response) (res *SiteBroadca
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsSendResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
+func decodeSiteBroadcastsSendResponse(resp *http.Response) (res *SiteBroadcastSummary, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5704,7 +5603,7 @@ func decodeSiteBroadcastsSendResponse(resp *http.Response) (res *SiteBroadcastRe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteBroadcastResource
+			var response SiteBroadcastSummary
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5789,7 +5688,7 @@ func decodeSiteBroadcastsSendResponse(resp *http.Response) (res *SiteBroadcastRe
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteBroadcastsTestSendResponse(resp *http.Response) (res *SiteTestSendBroadcastResult, _ error) {
+func decodeSiteBroadcastsUnarchiveResponse(resp *http.Response) (res *SiteBroadcastSummary, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -5805,209 +5704,7 @@ func decodeSiteBroadcastsTestSendResponse(resp *http.Response) (res *SiteTestSen
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteTestSendBroadcastResult
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCode, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			return &ProblemDetailsStatusCode{
-				StatusCode: resp.StatusCode,
-				Response:   response,
-			}, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSiteBroadcastsUnarchiveResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
-	switch resp.StatusCode {
-	case 200:
-		// Code 200.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response SiteBroadcastResource
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			return &response, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}
-	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCode, err error) {
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/problem+json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response ProblemDetails
-			if err := func() error {
-				if err := response.Decode(d); err != nil {
-					return err
-				}
-				if err := d.Skip(); err != io.EOF {
-					return errors.New("unexpected trailing data")
-				}
-				return nil
-			}(); err != nil {
-				err = &ogenerrors.DecodeBodyError{
-					ContentType: ct,
-					Body:        buf,
-					Err:         err,
-				}
-				return res, err
-			}
-			// Validate response.
-			if err := func() error {
-				if err := response.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return res, errors.Wrap(err, "validate")
-			}
-			return &ProblemDetailsStatusCode{
-				StatusCode: resp.StatusCode,
-				Response:   response,
-			}, nil
-		default:
-			return res, validate.InvalidContentType(ct)
-		}
-	}()
-	if err != nil {
-		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
-	}
-	return res, errors.Wrap(defRes, "error")
-}
-
-func decodeSiteBroadcastsUpdateResponse(resp *http.Response) (res *SiteBroadcastResource, _ error) {
-	switch resp.StatusCode {
-	case 200:
-		// Code 200.
-		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
-		if err != nil {
-			return res, errors.Wrap(err, "parse media type")
-		}
-		switch {
-		case ct == "application/json":
-			buf, err := io.ReadAll(resp.Body)
-			if err != nil {
-				return res, err
-			}
-			d := jx.DecodeBytes(buf)
-
-			var response SiteBroadcastResource
+			var response SiteBroadcastSummary
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9260,7 +8957,7 @@ func decodeSiteEmailBroadcastsGetResponse(resp *http.Response) (res *SiteEmailBr
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteEmailBroadcastsTestSendResponse(resp *http.Response) (res *SiteTestSendEmailBroadcastResult, _ error) {
+func decodeSiteEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSendEmailBroadcastResult, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9276,7 +8973,7 @@ func decodeSiteEmailBroadcastsTestSendResponse(resp *http.Response) (res *SiteTe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteTestSendEmailBroadcastResult
+			var response TestSendEmailBroadcastResult
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

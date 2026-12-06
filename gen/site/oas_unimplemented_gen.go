@@ -546,7 +546,7 @@ func (UnimplementedHandler) SiteBroadcastLinksList(ctx context.Context, params S
 // archived (409). Archiving an archived broadcast changes nothing.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/archive
-func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -558,31 +558,23 @@ func (UnimplementedHandler) SiteBroadcastsArchive(ctx context.Context, params Si
 // sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
-func (UnimplementedHandler) SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (r *SiteBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteBroadcastsCreate implements SiteBroadcasts_create operation.
-//
-// Create a resource from the site UI.
-//
-// POST /workspaces/{workspaceId}/broadcasts
-func (UnimplementedHandler) SiteBroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params SiteBroadcastsCreateParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteBroadcastsGet implements SiteBroadcasts_get operation.
 //
-// Get a resource by ID for the site UI.
+// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
+// rest of its figures.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{id}
-func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastDetail, _ error) {
+func (UnimplementedHandler) SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteBroadcastsList implements SiteBroadcasts_list operation.
 //
-// List resources for the site UI.
+// List the broadcasts of every Channel, each as its summary.
 //
 // GET /workspaces/{workspaceId}/broadcasts
 func (UnimplementedHandler) SiteBroadcastsList(ctx context.Context, params SiteBroadcastsListParams) (r *SiteBroadcastsListOK, _ error) {
@@ -625,7 +617,7 @@ func (UnimplementedHandler) SiteBroadcastsReview(ctx context.Context, params Sit
 // no postal address (postal_address_required, ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -638,21 +630,7 @@ func (UnimplementedHandler) SiteBroadcastsSchedule(ctx context.Context, req *Sit
 // (ADR 0156).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/send
-func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (r *SiteBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteBroadcastsTestSend implements SiteBroadcasts_testSend operation.
-//
-// Send a one-off rendered preview to a single address: an email broadcast to the `email` given, an SMS
-// broadcast to the `phone` given, through the broadcast's Integration. It skips Send-eligibility and
-// leaves no message and no figure. Telegram has no Test send, the author would need a Binding of their
-// own (ADR 0080), so a Telegram broadcast is a 422. While the Workspace has no verified Sending domain
-// an email preview goes from the System sender and only to the asking User's own address (ADR 0041):
-// another address is refused with 422, the System sender's caps answer 429.
-//
-// POST /workspaces/{workspaceId}/broadcasts/{id}/test-send
-func (UnimplementedHandler) SiteBroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params SiteBroadcastsTestSendParams) (r *SiteTestSendBroadcastResult, _ error) {
+func (UnimplementedHandler) SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -661,16 +639,7 @@ func (UnimplementedHandler) SiteBroadcastsTestSend(ctx context.Context, req *Tes
 // Bring an archived broadcast back to the list, in the status it had.
 //
 // POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
-func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (r *SiteBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteBroadcastsUpdate implements SiteBroadcasts_update operation.
-//
-// Update a resource from the site UI.
-//
-// PUT /workspaces/{workspaceId}/broadcasts/{id}
-func (UnimplementedHandler) SiteBroadcastsUpdate(ctx context.Context, req *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (r *SiteBroadcastResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (r *SiteBroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1005,7 +974,7 @@ func (UnimplementedHandler) SiteEmailBroadcastsGet(ctx context.Context, params S
 // sender's caps answer 429.
 //
 // POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
-func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *SiteTestSendEmailBroadcastResult, _ error) {
+func (UnimplementedHandler) SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

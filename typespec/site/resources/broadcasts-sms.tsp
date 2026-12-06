@@ -12,7 +12,7 @@ namespace Sphericon;
  * provider reports (ADR 0079). SMS reports no opens, bounces or complaints.
  */
 model SiteSmsBroadcastFigures {
-  ...SiteBroadcastFigures;
+  ...BroadcastFigures;
   ...SiteBroadcastRevenue;
 
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours */

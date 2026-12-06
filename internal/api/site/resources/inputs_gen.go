@@ -255,21 +255,6 @@ func (c *InputsImpl) BroadcastChannel(source site.BroadcastChannel) channels.Cha
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) BroadcastCreate(source *site.CreateBroadcastInput) (broadcasts.CreateInput, error) {
-	var broadcastsCreateInput broadcasts.CreateInput
-	if source != nil {
-		pString := nameIn((*source).Name)
-		broadcastsCreateInput.Name = &pString
-		broadcastsContentInput, err := broadcastContentIn(c, (*source).Content)
-		if err != nil {
-			return broadcastsCreateInput, err
-		}
-		broadcastsCreateInput.Content = broadcastsContentInput
-		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-	}
-	return broadcastsCreateInput, nil
-}
 func (c *InputsImpl) BroadcastOutsideWindow(source *site.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error) {
 	var broadcastsWindowInput broadcasts.WindowInput
 	if source != nil {
@@ -323,21 +308,6 @@ func (c *InputsImpl) BroadcastStatuses(source []site.BroadcastStatus) []broadcas
 		}
 	}
 	return broadcastStatusList
-}
-func (c *InputsImpl) BroadcastUpdate(source *site.SiteUpdateBroadcastInput) (broadcasts.UpdateInput, error) {
-	var broadcastsUpdateInput broadcasts.UpdateInput
-	if source != nil {
-		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
-		broadcastsUpdateInput.Name = nameSet((*source).Name)
-		broadcastsContentPatch, err := siteBroadcastContentPatch(c, (*source).Content)
-		if err != nil {
-			return broadcastsUpdateInput, err
-		}
-		broadcastsUpdateInput.Content = broadcastsContentPatch
-		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
-		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
-	}
-	return broadcastsUpdateInput, nil
 }
 func (c *InputsImpl) BroadcastsListFilter(source site.SiteBroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
@@ -1657,15 +1627,6 @@ func (c *InputsImpl) TemplateUpdate(source *site.SiteUpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Doc = nilDocumentPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
-}
-func (c *InputsImpl) TestAddress(source *site.TestSendBroadcastInput) outboundmessages.TestAddress {
-	var outboundmessagesTestAddress outboundmessages.TestAddress
-	if source != nil {
-		outboundmessagesTestAddress.Email = emailIn((*source).Email)
-		outboundmessagesTestAddress.Phone = stringIn((*source).Phone)
-		// outboundmessagesTestAddress.OnlyTo: ignore
-	}
-	return outboundmessagesTestAddress
 }
 func (c *InputsImpl) TimezoneSet(source *site.SiteWorkspaceTimezoneInput) workspaceview.SetTimezoneInput {
 	var workspaceviewSetTimezoneInput workspaceview.SetTimezoneInput

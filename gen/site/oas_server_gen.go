@@ -394,7 +394,7 @@ type Handler interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
-	SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsCancel implements SiteBroadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -403,22 +403,17 @@ type Handler interface {
 	// sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
-	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastResource, error)
-	// SiteBroadcastsCreate implements SiteBroadcasts_create operation.
-	//
-	// Create a resource from the site UI.
-	//
-	// POST /workspaces/{workspaceId}/broadcasts
-	SiteBroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params SiteBroadcastsCreateParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsGet implements SiteBroadcasts_get operation.
 	//
-	// Get a resource by ID for the site UI.
+	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
+	// rest of its figures.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastDetail, error)
+	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsList implements SiteBroadcasts_list operation.
 	//
-	// List resources for the site UI.
+	// List the broadcasts of every Channel, each as its summary.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts
 	SiteBroadcastsList(ctx context.Context, params SiteBroadcastsListParams) (*SiteBroadcastsListOK, error)
@@ -452,7 +447,7 @@ type Handler interface {
 	// no postal address (postal_address_required, ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsSend implements SiteBroadcasts_send operation.
 	//
 	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
@@ -462,30 +457,13 @@ type Handler interface {
 	// (ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
-	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastResource, error)
-	// SiteBroadcastsTestSend implements SiteBroadcasts_testSend operation.
-	//
-	// Send a one-off rendered preview to a single address: an email broadcast to the `email` given, an SMS
-	// broadcast to the `phone` given, through the broadcast's Integration. It skips Send-eligibility and
-	// leaves no message and no figure. Telegram has no Test send, the author would need a Binding of their
-	// own (ADR 0080), so a Telegram broadcast is a 422. While the Workspace has no verified Sending domain
-	// an email preview goes from the System sender and only to the asking User's own address (ADR 0041):
-	// another address is refused with 422, the System sender's caps answer 429.
-	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/test-send
-	SiteBroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params SiteBroadcastsTestSendParams) (*SiteTestSendBroadcastResult, error)
+	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsUnarchive implements SiteBroadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the status it had.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
-	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastResource, error)
-	// SiteBroadcastsUpdate implements SiteBroadcasts_update operation.
-	//
-	// Update a resource from the site UI.
-	//
-	// PUT /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsUpdate(ctx context.Context, req *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
 	// SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
@@ -721,7 +699,7 @@ type Handler interface {
 	// sender's caps answer 429.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
-	SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*SiteTestSendEmailBroadcastResult, error)
+	SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
 	//
 	// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past

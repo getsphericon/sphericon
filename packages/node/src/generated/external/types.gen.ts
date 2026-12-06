@@ -1872,26 +1872,106 @@ export const BroadcastChannel = {
 export type BroadcastChannel = typeof BroadcastChannel[keyof typeof BroadcastChannel];
 
 /**
- * What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * the figures of its own (ADR 0210).
  */
-export type BroadcastContent = ({
-  channel: 'email';
-} & EmailBroadcastContent) | ({
-  channel: 'telegram';
-} & TelegramBroadcastContent) | ({
-  channel: 'sms';
-} & SmsBroadcastContent);
+export type BroadcastFigures = {
+  /**
+   * Number of recipients the broadcast targets
+   */
+  recipientsTotal: number;
+  /**
+   * Messages successfully handed to the provider
+   */
+  sentCount: number;
+  /**
+   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
+   */
+  skippedCount: number;
+  /**
+   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
+   */
+  skippedByReason: Array<SkippedReasonCount>;
+  /**
+   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
+   */
+  waitingByCause: Array<DeferralCauseCount>;
+  /**
+   * Messages that failed to send
+   */
+  failedCount: number;
+  /**
+   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
+   */
+  pendingCount: number;
+  /**
+   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
+   */
+  cancelledCount: number;
+  /**
+   * Tracked messages that were clicked
+   */
+  clickedCount: number;
+  /**
+   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.
+   */
+  untrackedCount: number;
+  /**
+   * Recipients that unsubscribed via this broadcast
+   */
+  unsubscribedCount: number;
+  /**
+   * Unique clicks ÷ tracked messages sent (0–1)
+   */
+  clickRate: number;
+  /**
+   * Unsubscribes ÷ messages sent (0–1)
+   */
+  unsubscribeRate: number;
+  /**
+   * Send failures ÷ recipients targeted (0–1)
+   */
+  failureRate: number;
+};
 
 /**
- * What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
  */
-export type BroadcastContentInput = ({
-  channel: 'email';
-} & EmailBroadcastContentInput) | ({
-  channel: 'telegram';
-} & TelegramBroadcastContentInput) | ({
-  channel: 'sms';
-} & SmsBroadcastContentInput);
+export type BroadcastLifecycle = {
+  /**
+   * Lifecycle status. Broadcasts created here are always drafts.
+   */
+  status: BroadcastStatus;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+};
 
 /**
  * Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does
@@ -2011,72 +2091,6 @@ export type BroadcastReport = {
 };
 
 /**
- * Broadcast resource
- */
-export type BroadcastResource = {
-  /**
-   * Unique identifier
-   */
-  id: EntityId;
-  /**
-   * Internal broadcast name
-   */
-  name: string;
-  /**
-   * The Channel the broadcast sends on, fixed when it was created
-   */
-  channel: BroadcastChannel;
-  /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: BroadcastContent;
-  /**
-   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
-   */
-  segmentId: EntityId | null;
-  /**
-   * Lifecycle status. Broadcasts created here are always drafts.
-   */
-  status: BroadcastStatus;
-  /**
-   * When the broadcast is scheduled to send
-   */
-  scheduledAt: Timestamp | null;
-  /**
-   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
-   */
-  recipients?: number;
-  /**
-   * The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
-   */
-  unsent?: number;
-  /**
-   * When the broadcast finished sending
-   */
-  sentAt: Timestamp | null;
-  /**
-   * When the broadcast failed
-   */
-  failedAt: Timestamp | null;
-  /**
-   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
-   */
-  archivedAt: Timestamp | null;
-  /**
-   * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
-   */
-  revision: Revision;
-  /**
-   * Creation timestamp
-   */
-  createdAt: Timestamp;
-  /**
-   * Last update timestamp
-   */
-  updatedAt: Timestamp;
-};
-
-/**
  * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none.
  */
 export type BroadcastReview = {
@@ -2114,6 +2128,78 @@ export const BroadcastStatus = {
  * Broadcast lifecycle status
  */
 export type BroadcastStatus = typeof BroadcastStatus[keyof typeof BroadcastStatus];
+
+/**
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+ * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ */
+export type BroadcastSummary = {
+  /**
+   * Unique identifier
+   */
+  id: EntityId;
+  /**
+   * Internal broadcast name
+   */
+  name: string;
+  /**
+   * The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's
+   */
+  channel: BroadcastChannel;
+  /**
+   * Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and this names the segment only as where its audience came from.
+   */
+  segmentId: EntityId | null;
+  /**
+   * Lifecycle status. Broadcasts created here are always drafts.
+   */
+  status: BroadcastStatus;
+  /**
+   * When the broadcast is scheduled to send
+   */
+  scheduledAt: Timestamp | null;
+  /**
+   * When the broadcast finished sending
+   */
+  sentAt: Timestamp | null;
+  /**
+   * When the broadcast failed
+   */
+  failedAt: Timestamp | null;
+  /**
+   * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
+   */
+  archivedAt: Timestamp | null;
+  /**
+   * The revision of the state this answer shows (ADR 0119): an update, a change of its segment and Schedule name it
+   */
+  revision: Revision;
+  /**
+   * Creation timestamp
+   */
+  createdAt: Timestamp;
+  /**
+   * Last update timestamp
+   */
+  updatedAt: Timestamp;
+  /**
+   * Why sending is currently held, when it is
+   */
+  holdReason: HoldReason | null;
+  /**
+   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
+   */
+  recipients?: number;
+  /**
+   * The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
+   */
+  unsent?: number;
+  /**
+   * The delivery figures every Channel reports; the report adds the rest
+   */
+  stats: BroadcastFigures;
+};
 
 /**
  * What a Captured message list shows of each message: everything but the content
@@ -3215,28 +3301,6 @@ export type CreateBroadcastFields = {
    * Internal broadcast name
    */
   name: Name;
-  /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
-   */
-  segmentId?: EntityId;
-  /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
-   */
-  integrationId?: EntityId | null;
-};
-
-/**
- * Request body for creating a broadcast
- */
-export type CreateBroadcastInput = {
-  /**
-   * Internal broadcast name
-   */
-  name: Name;
-  /**
-   * What the broadcast says. Its `channel` is the Channel the broadcast sends on, fixed from now on: a broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS integration is refused with 422.
-   */
-  content: BroadcastContentInput;
   /**
    * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
    */
@@ -9104,21 +9168,6 @@ export type TemplateResource = {
 };
 
 /**
- * Request body for a test send: where the preview goes, in the field of the broadcast's Channel.
- * The field of the other Channel is not read.
- */
-export type TestSendBroadcastInput = {
-  /**
-   * Address to send the rendered preview of an email broadcast to; required on email
-   */
-  email?: EmailAddress;
-  /**
-   * Phone number to send the rendered text of an SMS broadcast to, in international format with its country code (+14155550100); required on SMS, and a value that is no such number is a 422
-   */
-  phone?: string;
-};
-
-/**
  * Request body for the Test send of an email broadcast
  */
 export type TestSendEmailBroadcastInput = {
@@ -9126,6 +9175,22 @@ export type TestSendEmailBroadcastInput = {
    * Address to send the rendered preview to
    */
   email: EmailAddress;
+};
+
+/**
+ * What the Test send of an email broadcast did
+ */
+export type TestSendEmailBroadcastResult = {
+  /**
+   * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
+   * System sender, which is not the address Contacts will see (ADR 0041).
+   */
+  from: EmailAddress;
+  /**
+   * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
+   * the preview was captured there, not sent to the address named.
+   */
+  captured: boolean;
 };
 
 /**
@@ -9459,32 +9524,6 @@ export type UpdateBroadcastFields = {
    * Internal broadcast name
    */
   name?: Name;
-  /**
-   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
-   */
-  segmentId?: EntityId;
-  /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-   */
-  integrationId?: EntityId | null;
-};
-
-/**
- * Request body for updating a draft broadcast: an omitted field keeps its value, null clears it
- */
-export type UpdateBroadcastInput = {
-  /**
-   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
-   * Internal broadcast name
-   */
-  name?: Name;
-  /**
-   * What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps the content.
-   */
-  content?: BroadcastContentInput;
   /**
    * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
    */
@@ -10674,7 +10713,7 @@ export type AutomationsListFilter = boolean;
 /**
  * Unique identifier
  */
-export type BroadcastResourceKey = EntityId;
+export type BroadcastSummaryKey = EntityId;
 
 /**
  * true lists the archived broadcasts instead of the kept ones; the default hides them
@@ -11691,7 +11730,7 @@ export type BroadcastsListResponses = {
     /**
      * List of items
      */
-    items: Array<BroadcastResource>;
+    items: Array<BroadcastSummary>;
     /**
      * Page number (1-based)
      */
@@ -11712,36 +11751,6 @@ export type BroadcastsListResponses = {
 };
 
 export type BroadcastsListResponse = BroadcastsListResponses[keyof BroadcastsListResponses];
-
-export type BroadcastsCreateData = {
-  body: CreateBroadcastInput;
-  path?: never;
-  query?: never;
-  url: '/broadcasts';
-};
-
-export type BroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsCreateError = BroadcastsCreateErrors[keyof BroadcastsCreateErrors];
-
-export type BroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: BroadcastResource;
-};
-
-export type BroadcastsCreateResponse = BroadcastsCreateResponses[keyof BroadcastsCreateResponses];
 
 export type BroadcastsEmailCreateData = {
   body: CreateEmailBroadcastInput;
@@ -11862,9 +11871,9 @@ export type BroadcastsEmailTestSendError = BroadcastsEmailTestSendErrors[keyof B
 
 export type BroadcastsEmailTestSendResponses = {
   /**
-   * There is no content to send for this request, but the headers may be useful.
+   * The request has succeeded.
    */
-  204: void;
+  200: TestSendEmailBroadcastResult;
 };
 
 export type BroadcastsEmailTestSendResponse = BroadcastsEmailTestSendResponses[keyof BroadcastsEmailTestSendResponses];
@@ -12119,45 +12128,10 @@ export type BroadcastsGetResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsGetResponse = BroadcastsGetResponses[keyof BroadcastsGetResponses];
-
-export type BroadcastsUpdateData = {
-  body: UpdateBroadcastInput;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/broadcasts/{id}';
-};
-
-export type BroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsUpdateError = BroadcastsUpdateErrors[keyof BroadcastsUpdateErrors];
-
-export type BroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: BroadcastResource;
-};
-
-export type BroadcastsUpdateResponse = BroadcastsUpdateResponses[keyof BroadcastsUpdateResponses];
 
 export type BroadcastsArchiveData = {
   body?: never;
@@ -12189,7 +12163,7 @@ export type BroadcastsArchiveResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsArchiveResponse = BroadcastsArchiveResponses[keyof BroadcastsArchiveResponses];
@@ -12224,7 +12198,7 @@ export type BroadcastsCancelResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsCancelResponse = BroadcastsCancelResponses[keyof BroadcastsCancelResponses];
@@ -12329,7 +12303,7 @@ export type BroadcastsScheduleResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsScheduleResponse = BroadcastsScheduleResponses[keyof BroadcastsScheduleResponses];
@@ -12364,45 +12338,10 @@ export type BroadcastsSetSegmentResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsSetSegmentResponse = BroadcastsSetSegmentResponses[keyof BroadcastsSetSegmentResponses];
-
-export type BroadcastsTestSendData = {
-  body: TestSendBroadcastInput;
-  path: {
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/broadcasts/{id}/test-send';
-};
-
-export type BroadcastsTestSendErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type BroadcastsTestSendError = BroadcastsTestSendErrors[keyof BroadcastsTestSendErrors];
-
-export type BroadcastsTestSendResponses = {
-  /**
-   * There is no content to send for this request, but the headers may be useful.
-   */
-  204: void;
-};
-
-export type BroadcastsTestSendResponse = BroadcastsTestSendResponses[keyof BroadcastsTestSendResponses];
 
 export type BroadcastsUnarchiveData = {
   body?: never;
@@ -12434,7 +12373,7 @@ export type BroadcastsUnarchiveResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsUnarchiveResponse = BroadcastsUnarchiveResponses[keyof BroadcastsUnarchiveResponses];
@@ -12469,7 +12408,7 @@ export type BroadcastsUnscheduleResponses = {
   /**
    * The request has succeeded.
    */
-  200: BroadcastResource;
+  200: BroadcastSummary;
 };
 
 export type BroadcastsUnscheduleResponse = BroadcastsUnscheduleResponses[keyof BroadcastsUnscheduleResponses];

@@ -49,8 +49,8 @@ var (
 	ErrHeld = validation.Refuse("outbound: sending is held", i18n.ErrorsSendingHeld)
 	// ErrTestRefused: the System sender will not make this Test send (ADR 0041).
 	ErrTestRefused = validation.Refuse("outbound: the test send is refused", i18n.ErrorsTestSendRefused)
-	// ErrNoTestSend: the Broadcast's Channel has no Test send. Telegram has none: the author would
-	// need a Binding of their own (ADR 0080).
+	// ErrNoTestSend: the Broadcast is not of the Channel whose Test send was asked. Telegram has no
+	// Test send at all: the author would need a Binding of their own (ADR 0080).
 	ErrNoTestSend = validation.Refuse("outbound: the channel has no test send", i18n.ErrorsBroadcastNoTestSend)
 	// ErrTestEmailRequired: a Test send of an email Broadcast names no address.
 	ErrTestEmailRequired = validation.RefuseField(fieldname.Email, "outbound: the test send names no email address", i18n.ErrorsTestSendEmailRequired)
@@ -59,47 +59,10 @@ var (
 	ErrTestPhoneInvalid = validation.RefuseField(fieldname.Phone, "outbound: the test number is not a phone number in international format", i18n.ErrorsPhoneInvalid)
 	// ErrTestOtherEmail: a Test send limited to one address (EmailTestAddress.OnlyTo) names another.
 	ErrTestOtherEmail = validation.RefuseField(fieldname.Email, "outbound: the test send may go only to the asking user's address", i18n.ErrorsTestSendOwnAddressOnly)
-	// ErrTestOtherPhone: a Test send limited to one email address (TestAddress.OnlyTo) is of an SMS
-	// Broadcast, which no email address can receive.
+	// ErrTestOtherPhone: a Test send limited to one email address (SMSTestAddress.EmailOnly) is of an
+	// SMS Broadcast, which no email address can receive.
 	ErrTestOtherPhone = validation.RefuseField(fieldname.Phone, "outbound: the test send may go only to the asking user's email address", i18n.ErrorsTestSendNoPhoneWithoutSend)
 )
-
-// TestAddress is where the author asks a Test send of a Broadcast to go: Email on an email
-// Broadcast, Phone on an SMS one. The field of the other Channel is not read.
-type TestAddress struct {
-	Email string
-	Phone string
-	// OnlyTo, when set, is the one email address the Test send may go to: the address of the User a
-	// Connection without mcp:send acts for (ADR 0132). Another email is ErrTestOtherEmail, and an
-	// SMS Broadcast's Test send is ErrTestOtherPhone.
-	OnlyTo string
-}
-
-// SendBroadcastTest sends the Broadcast to one address with sample merge data for an author to
-// preview it: an email Broadcast to to.Email (ErrTestEmailRequired without one), an SMS Broadcast
-// to to.Phone (ErrTestPhoneInvalid unless it is a number with its country code). A Broadcast of a
-// Channel with no Test send is ErrNoTestSend. A Held or Refused Test send is ErrHeld or
-// ErrTestRefused made With the reason worded by Detail, content that does not render is
-// emailrender.ErrInvalidContent with its reason, and a failed send is returned as the error it is,
-// so every surface answers a refused preview the same way. Who asks is the scope's actor, as for
-// SendTest, and the System sender's cap is its *ratelimit.WaitError.
-func (m *Module) SendBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, to TestAddress) (Result, error) {
-	stored, err := BroadcastContent(b)
-	if err != nil {
-		return Result{}, err
-	}
-	switch content := stored.(type) {
-	case EmailContent:
-		return m.sendEmailBroadcastTest(ctx, s, b, content, EmailTestAddress{Email: to.Email, OnlyTo: to.OnlyTo})
-	case SMSContent:
-		if err := m.sendSMSBroadcastTest(ctx, s, b, content, SMSTestAddress{Phone: to.Phone, EmailOnly: to.OnlyTo != ""}); err != nil {
-			return Result{}, err
-		}
-		return Result{Outcome: Sent}, nil
-	default:
-		return Result{}, ErrNoTestSend
-	}
-}
 
 // EmailTestAddress is where the author asks the Test send of an email Broadcast to go: an email
 // address.
@@ -114,8 +77,10 @@ type EmailTestAddress struct {
 // author to preview it, through its Integration: ErrTestEmailRequired without an address, and
 // ErrTestOtherEmail for an address other than to.OnlyTo when that is set (ADR 0132). Asked by a User
 // while the Workspace has no verified Sending domain, it goes from the System sender, only to that
-// User's own address and within its cap (SendTest, ADR 0041). It is SendBroadcastTest's email Test
-// send, refused and held the same way; a Broadcast of another Channel is ErrNoTestSend.
+// User's own address and within its cap, its *ratelimit.WaitError (SendTest, ADR 0041). A Held or
+// Refused Test send is ErrHeld or ErrTestRefused made With the reason worded by Detail, and content
+// that does not render is emailrender.ErrInvalidContent with its reason, so every surface answers a
+// refused preview the same way; a Broadcast of another Channel is ErrNoTestSend.
 func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, to EmailTestAddress) (Result, error) {
 	stored, err := BroadcastContent(b)
 	if err != nil {
@@ -140,8 +105,8 @@ type SMSTestAddress struct {
 
 // SendSMSBroadcastTest sends the SMS Broadcast b to one phone number with sample merge data for an
 // author to preview it, through its Integration: ErrTestPhoneInvalid unless to.Phone is a number
-// with its country code. It is SendBroadcastTest's SMS Test send, refused and held the same way; a
-// Broadcast of another Channel is ErrNoTestSend.
+// with its country code, and ErrTestOtherPhone when to.EmailOnly is set (ADR 0132). It is held and
+// refused as SendEmailBroadcastTest is; a Broadcast of another Channel is ErrNoTestSend.
 func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, to SMSTestAddress) error {
 	stored, err := BroadcastContent(b)
 	if err != nil {

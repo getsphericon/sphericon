@@ -110,8 +110,6 @@ import (
 // goverter:extend nilObjectIn
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
-// goverter:extend broadcastContentIn
-// goverter:extend broadcastContentPatch
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend consentIn
 // goverter:extend engagementTrackingIn
@@ -128,10 +126,7 @@ type Inputs interface {
 	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
 
-	BroadcastCreate(source *externalapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
-	// goverter:map SegmentId SegmentID | entityIDPatch
-	BroadcastUpdate(source *externalapi.UpdateBroadcastInput) (broadcasts.UpdateInput, error)
-	// The arms of a Broadcast's content, which broadcastContentIn and broadcastContentPatch pick.
+	// The content of each Channel's create and update.
 	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	EmailBroadcastContentPatch(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
 	TelegramBroadcastContentIn(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
@@ -311,10 +306,6 @@ type Inputs interface {
 	// The Engagement tracking consent a batch item carries.
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
-	// Where a Broadcast's Test send goes: the address on email, the number on sms. OnlyTo is the
-	// handler's to set.
-	// goverter:ignore OnlyTo
-	TestAddress(source *externalapi.TestSendBroadcastInput) outboundmessages.TestAddress
 	// Where an email Broadcast's Test send goes. OnlyTo is the handler's to set (ADR 0132).
 	// goverter:ignore OnlyTo
 	EmailTestAddress(source *externalapi.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
@@ -845,43 +836,6 @@ func nilObjectPatch(o externalapi.OptNilJsonObject) patch.Field[map[string]any] 
 
 func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
 	return convert.PtrVia(o, func(v T) int { return int(v) })
-}
-
-// errUnknownChannel: content whose channel the contract does not know, which the decoder never
-// lets through.
-var errUnknownChannel = errors.New("unsupported channel")
-
-// broadcastContentIn maps a Broadcast's content union onto the module's input of its Channel; a
-// oneOf is beyond goverter, so only the switch is written here.
-func broadcastContentIn(c Inputs, in externalapi.BroadcastContentInput) (broadcasts.ContentInput, error) {
-	switch in.OneOf.Type {
-	case externalapi.EmailBroadcastContentInputBroadcastContentInputSum:
-		return c.EmailBroadcastContentIn(in.OneOf.EmailBroadcastContentInput), nil
-	case externalapi.TelegramBroadcastContentInputBroadcastContentInputSum:
-		return c.TelegramBroadcastContentIn(in.OneOf.TelegramBroadcastContentInput), nil
-	case externalapi.SmsBroadcastContentInputBroadcastContentInputSum:
-		return c.SmsBroadcastContentIn(in.OneOf.SmsBroadcastContentInput), nil
-	default:
-		return nil, errUnknownChannel
-	}
-}
-
-// broadcastContentPatch is the content of an update: absent keeps the content.
-func broadcastContentPatch(c Inputs, o externalapi.OptBroadcastContentInput) (broadcasts.ContentPatch, error) {
-	in, ok := o.Get()
-	if !ok {
-		return nil, nil
-	}
-	switch in.OneOf.Type {
-	case externalapi.EmailBroadcastContentInputBroadcastContentInputSum:
-		return c.EmailBroadcastContentPatch(in.OneOf.EmailBroadcastContentInput), nil
-	case externalapi.TelegramBroadcastContentInputBroadcastContentInputSum:
-		return c.TelegramBroadcastContentPatch(in.OneOf.TelegramBroadcastContentInput), nil
-	case externalapi.SmsBroadcastContentInputBroadcastContentInputSum:
-		return c.SmsBroadcastContentPatch(in.OneOf.SmsBroadcastContentInput), nil
-	default:
-		return nil, errUnknownChannel
-	}
 }
 
 // emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes

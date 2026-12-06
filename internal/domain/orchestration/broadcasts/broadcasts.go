@@ -554,17 +554,6 @@ func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int
 	return lo.KeyBy(found, func(b *ent.Broadcast) int64 { return b.ID }), nil
 }
 
-// SendTest sends the Broadcast id of the Workspace to the one address an author names, with sample
-// merge data, to preview it (outboundmessages.Module.SendBroadcastTest): no recipient rows, no
-// tracking, never the audience. The scope's actor is who asks; ErrNotFound for an unknown id.
-func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.TestAddress) (outboundmessages.Result, error) {
-	b, err := m.Get(ctx, s, id)
-	if err != nil {
-		return outboundmessages.Result{}, err
-	}
-	return m.out.SendBroadcastTest(ctx, s, b, to)
-}
-
 // SendEmailTest sends the email Broadcast id of the Workspace to the one address an author names,
 // with sample merge data, to preview it (outboundmessages.Module.SendEmailBroadcastTest): no
 // recipient rows, no tracking, never the audience. It keeps the own-address rule and the System
@@ -646,25 +635,16 @@ func (o Order) terms() []broadcast.OrderOption {
 	return []broadcast.OrderOption{newest}
 }
 
-// Update applies a patch to a draft and returns it. The UPDATE only matches a draft row, so a
-// Broadcast that was claimed for sending in the meantime is never edited. A new name is held to
-// the name rule (validation.Name); a Segment or Integration changed here is checked as on Create,
-// while an unchanged one is not checked again, so a draft whose Segment was archived since stays
-// editable (as its From does); content of another
-// Channel than the Broadcast's is ErrChannelFixed, since a Broadcast is never converted (ADR 0080).
-// The UPDATE also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved
-// past it is ErrRevisionChanged and nothing is written. An edit that names none writes over
-// whatever revision the draft is at (ADR 0205).
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) (*ent.Broadcast, error) {
-	cur, err := m.Get(ctx, s, id)
-	if err != nil {
-		return nil, err
-	}
-	return m.update(ctx, s, cur, f)
-}
-
-// UpdateOn applies a patch to a draft on its Channel, as Update does: a Channel's own contract
-// saves it so (ADR 0210). A Broadcast of another Channel is ErrNotFound, as GetOn reads it.
+// UpdateOn applies a patch to a draft on its Channel and returns it: a Channel's own contract saves
+// it so (ADR 0210), and a Broadcast of another Channel is ErrNotFound, as GetOn reads it. The UPDATE
+// only matches a draft row, so a Broadcast that was claimed for sending in the meantime is never
+// edited. A new name is held to the name rule (validation.Name); a Segment or Integration changed
+// here is checked as on Create, while an unchanged one is not checked again, so a draft whose
+// Segment was archived since stays editable (as its From does); content of another Channel than
+// the Broadcast's is ErrChannelFixed, since a Broadcast is never converted (ADR 0080). The UPDATE
+// also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved past it is
+// ErrRevisionChanged and nothing is written. An edit that names none writes over whatever revision
+// the draft is at (ADR 0205).
 func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
 	cur, err := m.GetOn(ctx, s, on)
 	if err != nil {
@@ -673,7 +653,7 @@ func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f Up
 	return m.update(ctx, s, cur, f)
 }
 
-// update applies a patch to the draft cur (Update).
+// update applies a patch to the draft cur (UpdateOn).
 func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, f UpdateInput) (*ent.Broadcast, error) {
 	id := cur.ID
 	name, err := validation.NamePatch(f.Name)

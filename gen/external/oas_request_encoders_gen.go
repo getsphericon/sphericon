@@ -108,20 +108,6 @@ func encodeAutomationsUpdateRequest(
 	return nil
 }
 
-func encodeBroadcastsCreateRequest(
-	req *CreateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeBroadcastsEmailCreateRequest(
 	req *CreateEmailBroadcastInput,
 	r *http.Request,
@@ -250,34 +236,6 @@ func encodeBroadcastsTelegramCreateRequest(
 
 func encodeBroadcastsTelegramUpdateRequest(
 	req *UpdateTelegramBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsTestSendRequest(
-	req *TestSendBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsUpdateRequest(
-	req *UpdateBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

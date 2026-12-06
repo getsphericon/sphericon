@@ -367,7 +367,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilCurrencyCode
 // goverter:extend durationSeconds
 // goverter:extend eventAction
-// goverter:extend broadcastContent
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat64FromPtr
 // goverter:extend emailContentChannel
 // goverter:extend automationPath
@@ -425,17 +424,34 @@ type Converter interface {
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
+	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
+	// 0210). Its figures are derived from its recipients and their Outbound messages, which the
+	// mapper cannot see: the handler attaches them (BroadcastFiguresToResource).
+	// goverter:ignore Stats
 	// Recipients are counted by Schedule (ADR 0149): the handler attaches them to its answer.
 	// goverter:ignore Recipients
 	// The unsent are counted by Cancel (ADR 0150): the handler attaches them to its answer.
 	// goverter:ignore Unsent
-	// goverter:map . Content | broadcastContent
-	BroadcastToResource(source *ent.Broadcast) externalapi.BroadcastResource
-	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
+	BroadcastToSummary(source *ent.Broadcast) externalapi.BroadcastSummary
+	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
+	// goverter:map Recipients RecipientsTotal
+	// goverter:map Sent SentCount
+	// goverter:map Skipped SkippedCount
+	// goverter:map Pending PendingCount
+	// goverter:map Clicked ClickedCount
+	// goverter:map Unsubscribed UnsubscribedCount
+	// goverter:map Failed FailedCount
+	// goverter:map Cancelled CancelledCount
+	// goverter:map Untracked UntrackedCount
+	BroadcastFiguresToResource(source broadcasts.Figures) externalapi.BroadcastFigures
+	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
+	// inbox captured it.
+	EmailTestSendResultToResource(source outboundmessages.Result) externalapi.TestSendEmailBroadcastResult
+	// The email content of an email Broadcast, which its resource carries.
 	EmailBroadcastContentToResource(source *ent.Broadcast) externalapi.EmailBroadcastContent
-	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.
+	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
-	// The SMS content of an SMS Broadcast, the arm of its content that broadcastContent wraps.
+	// The SMS content of an SMS Broadcast, which its resource carries.
 	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
 	// A Broadcast as its Channel's own endpoints answer it (ADR 0210): its content is that Channel's.
 	// goverter:map . Content
@@ -444,8 +460,6 @@ type Converter interface {
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SmsBroadcastResource
 	// goverter:map . Content
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
-	// goverter:useEmptyOnNil:slice
-	BroadcastsToResources(source []*ent.Broadcast) []externalapi.BroadcastResource
 
 	// The figures are the report's Figures, as the Broadcast's Channel reports them: one it does not
 	// report is null.
@@ -893,7 +907,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *externalapi.TemplatesListOK
 	// goverter:useEmptyOnNil:slice
-	BroadcastsListPage(source pagination.Page[*ent.Broadcast]) *externalapi.BroadcastsListOK
+	// goverter:skipCopySameType
+	BroadcastsListPage(source pagination.Page[externalapi.BroadcastSummary]) *externalapi.BroadcastsListOK
 	// goverter:useEmptyOnNil:slice
 	AutomationsListPage(source pagination.Page[*ent.Automation]) (*externalapi.AutomationsListOK, error)
 	// goverter:useEmptyOnNil:slice
@@ -1133,31 +1148,17 @@ func jsonObject(m map[string]any) externalapi.NilJsonObject {
 	return convert.NilObject[externalapi.NilJsonObject](convert.RawObject[externalapi.JsonObject](m))
 }
 
-// broadcastContent is a Broadcast's content in the arm of its Channel: a oneOf is beyond
-// goverter, so only the switch is written here.
-func broadcastContent(c Converter, b *ent.Broadcast) externalapi.BroadcastContent {
-	switch b.Channel {
-	case channels.Email:
-		return externalapi.BroadcastContent{OneOf: externalapi.NewEmailBroadcastContentBroadcastContentSum(c.EmailBroadcastContentToResource(b))}
-	case channels.Telegram:
-		return externalapi.BroadcastContent{OneOf: externalapi.NewTelegramBroadcastContentBroadcastContentSum(c.TelegramBroadcastContentToResource(b))}
-	case channels.SMS:
-		return externalapi.BroadcastContent{OneOf: externalapi.NewSmsBroadcastContentBroadcastContentSum(c.SmsBroadcastContentToResource(b))}
-	}
-	return externalapi.BroadcastContent{}
-}
-
-// smsContentChannel is the discriminator of SMS's content arm.
+// smsContentChannel is the Channel SMS's content names.
 func smsContentChannel(channels.Channel) externalapi.SmsBroadcastContentChannel {
 	return externalapi.SmsBroadcastContentChannelSMS
 }
 
-// telegramContentChannel is the discriminator of Telegram's content arm.
+// telegramContentChannel is the Channel Telegram's content names.
 func telegramContentChannel(channels.Channel) externalapi.TelegramBroadcastContentChannel {
 	return externalapi.TelegramBroadcastContentChannelTelegram
 }
 
-// emailContentChannel is the discriminator of email's content arm.
+// emailContentChannel is the Channel email's content names.
 func emailContentChannel(channels.Channel) externalapi.EmailBroadcastContentChannel {
 	return externalapi.EmailBroadcastContentChannelEmail
 }

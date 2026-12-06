@@ -153,21 +153,6 @@ func (c *InputsImpl) BroadcastChannel(source external.BroadcastChannel) channels
 	}
 	return channelsChannel
 }
-func (c *InputsImpl) BroadcastCreate(source *external.CreateBroadcastInput) (broadcasts.CreateInput, error) {
-	var broadcastsCreateInput broadcasts.CreateInput
-	if source != nil {
-		pString := nameIn((*source).Name)
-		broadcastsCreateInput.Name = &pString
-		broadcastsContentInput, err := broadcastContentIn(c, (*source).Content)
-		if err != nil {
-			return broadcastsCreateInput, err
-		}
-		broadcastsCreateInput.Content = broadcastsContentInput
-		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-	}
-	return broadcastsCreateInput, nil
-}
 func (c *InputsImpl) BroadcastSchedule(source *external.ScheduleBroadcastInput) broadcasts.ScheduleInput {
 	var broadcastsScheduleInput broadcasts.ScheduleInput
 	if source != nil {
@@ -183,21 +168,6 @@ func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInp
 		broadcastsSetSegmentInput.SegmentID = int64((*source).SegmentId)
 	}
 	return broadcastsSetSegmentInput
-}
-func (c *InputsImpl) BroadcastUpdate(source *external.UpdateBroadcastInput) (broadcasts.UpdateInput, error) {
-	var broadcastsUpdateInput broadcasts.UpdateInput
-	if source != nil {
-		broadcastsUpdateInput.Revision = revisionPtrIn((*source).Revision)
-		broadcastsUpdateInput.Name = namePatch((*source).Name)
-		broadcastsContentPatch, err := broadcastContentPatch(c, (*source).Content)
-		if err != nil {
-			return broadcastsUpdateInput, err
-		}
-		broadcastsUpdateInput.Content = broadcastsContentPatch
-		broadcastsUpdateInput.SegmentID = entityIDPatch((*source).SegmentId)
-		broadcastsUpdateInput.IntegrationID = nilEntityIDPatch((*source).IntegrationId)
-	}
-	return broadcastsUpdateInput, nil
 }
 func (c *InputsImpl) BroadcastsListFilter(source external.BroadcastsListParams) broadcasts.ListFilter {
 	var broadcastsListFilter broadcasts.ListFilter
@@ -947,15 +917,6 @@ func (c *InputsImpl) TemplateUpdate(source *external.UpdateTemplateInput) emailt
 		emailtemplatesUpdateInput.Doc = documentPatch((*source).Doc)
 	}
 	return emailtemplatesUpdateInput
-}
-func (c *InputsImpl) TestAddress(source *external.TestSendBroadcastInput) outboundmessages.TestAddress {
-	var outboundmessagesTestAddress outboundmessages.TestAddress
-	if source != nil {
-		outboundmessagesTestAddress.Email = emailIn((*source).Email)
-		outboundmessagesTestAddress.Phone = stringIn((*source).Phone)
-		// outboundmessagesTestAddress.OnlyTo: ignore
-	}
-	return outboundmessagesTestAddress
 }
 func (c *InputsImpl) WaitStepIn(source external.WaitStepInput) automationstep.Wait {
 	var automationstepWait automationstep.Wait

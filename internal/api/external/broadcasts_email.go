@@ -50,12 +50,17 @@ func (h *Handlers) BroadcastsEmailUpdate(ctx context.Context, req *externalapi.U
 // BroadcastsEmailTestSend renders an email Broadcast with sample merge data and sends it to one
 // address: no recipient rows, no tracking, never the audience. A token is no User, so the Test send
 // never goes from the System sender. A Connection without mcp:send sends it only to its User's
-// address (ADR 0132): the test is for the author to see the mail, not a way past the send lock.
-func (h *Handlers) BroadcastsEmailTestSend(ctx context.Context, req *externalapi.TestSendEmailBroadcastInput, params externalapi.BroadcastsEmailTestSendParams) error {
+// address (ADR 0132): the test is for the author to see the mail, not a way past the send lock. It
+// answers the address the preview went out from and whether a Test inbox captured it.
+func (h *Handlers) BroadcastsEmailTestSend(ctx context.Context, req *externalapi.TestSendEmailBroadcastInput, params externalapi.BroadcastsEmailTestSendParams) (*externalapi.TestSendEmailBroadcastResult, error) {
 	to := inputs.EmailTestAddress(req)
 	if a := auth.GetTokenAuth(ctx); auth.SendLocked(a) {
 		to.OnlyTo = a.Membership.Edges.User.Email
 	}
-	_, err := h.broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), int64(params.ID), to)
-	return err
+	res, err := h.broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), int64(params.ID), to)
+	if err != nil {
+		return nil, err
+	}
+	out := mapper.EmailTestSendResultToResource(res)
+	return &out, nil
 }

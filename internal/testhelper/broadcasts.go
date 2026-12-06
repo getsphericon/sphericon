@@ -12,57 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 )
 
-// SiteEmail is the email content of a Broadcast write on the site API, its Channel set, so a test
-// writes only the fields it is about instead of the generated union.
-func SiteEmail(c siteapi.EmailBroadcastContentInput) siteapi.BroadcastContentInput {
-	c.Channel = siteapi.EmailBroadcastContentInputChannelEmail
-	return siteapi.BroadcastContentInput{OneOf: siteapi.NewEmailBroadcastContentInputBroadcastContentInputSum(c)}
-}
-
-// ExternalEmail is SiteEmail for the external API.
-func ExternalEmail(c externalapi.EmailBroadcastContentInput) externalapi.BroadcastContentInput {
-	c.Channel = externalapi.EmailBroadcastContentInputChannelEmail
-	return externalapi.BroadcastContentInput{OneOf: externalapi.NewEmailBroadcastContentInputBroadcastContentInputSum(c)}
-}
-
-// SiteEmailOf is the email content of a site API Broadcast resource; the zero value when the
-// Broadcast is on another Channel.
-func SiteEmailOf(b interface {
-	GetContent() siteapi.SiteBroadcastContent
-}) siteapi.SiteEmailBroadcastContent {
-	return b.GetContent().OneOf.SiteEmailBroadcastContent
-}
-
-// ExternalEmailOf is SiteEmailOf for the external API.
-func ExternalEmailOf(b *externalapi.BroadcastResource) externalapi.EmailBroadcastContent {
-	return b.Content.OneOf.EmailBroadcastContent
-}
-
 // SiteSMSContent is the SMS content of a Broadcast create on the site API with the text given.
 func SiteSMSContent(text string) siteapi.OptSmsBroadcastContentInput {
 	return siteapi.NewOptSmsBroadcastContentInput(siteapi.SmsBroadcastContentInput{Channel: siteapi.SmsBroadcastContentInputChannelSMS, Text: siteapi.NewOptString(text)})
-}
-
-// SiteEdit is the update body of a site API Broadcast as its editor writes it (ADR 0203): the
-// Broadcast as the API reads it, changed by edit. The update takes the read whole and ignores what
-// it cannot write, the revision among it (ADR 0205, ADR 0206); a test changes only the fields it is
-// about, and SiteEmailIn reaches the content of an email Broadcast.
-func SiteEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) *siteapi.SiteUpdateBroadcastInput {
-	tb.Helper()
-	b, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
-	if err != nil {
-		tb.Fatalf("read broadcast %d: %v", id, err)
-	}
-	in := Resend[siteapi.SiteUpdateBroadcastInput](tb, b)
-	if edit != nil {
-		edit(&in)
-	}
-	return &in
-}
-
-// SiteEmailIn is the email content of a site API update body, for an edit to change.
-func SiteEmailIn(in *siteapi.SiteUpdateBroadcastInput) *siteapi.SiteEmailBroadcastContentInput {
-	return &in.Content.OneOf.SiteEmailBroadcastContentInput
 }
 
 // SiteEmailContent is the email content of a Broadcast create on the site API's email endpoint
@@ -73,8 +25,9 @@ func SiteEmailContent(c siteapi.EmailBroadcastContentInput) siteapi.OptEmailBroa
 }
 
 // SiteEmailEdit is the update body of an email Broadcast on the site API's email endpoint
-// (ADR 0210), as its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as
-// SiteEdit.
+// (ADR 0210), as its editor writes it (ADR 0203): the Broadcast as that endpoint reads it, changed by
+// edit. The update takes the read whole and ignores what it cannot write, the revision among it (ADR
+// 0205, ADR 0206); a test changes only the fields it is about.
 func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateEmailBroadcastInput)) *siteapi.SiteUpdateEmailBroadcastInput {
 	tb.Helper()
 	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})
@@ -89,7 +42,7 @@ func SiteEmailEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, worksp
 }
 
 // SiteSMSEdit is the update body of an SMS Broadcast on the site API's SMS endpoint (ADR 0210), as
-// its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as SiteEdit.
+// its editor writes it: the Broadcast as that endpoint reads it, changed by edit, as SiteEmailEdit.
 func SiteSMSEdit(ctx context.Context, tb testing.TB, c *siteapi.Client, workspaceID, id int64, edit func(*siteapi.SiteUpdateSmsBroadcastInput)) *siteapi.SiteUpdateSmsBroadcastInput {
 	tb.Helper()
 	b, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: siteapi.EntityId(workspaceID), ID: siteapi.EntityId(id)})

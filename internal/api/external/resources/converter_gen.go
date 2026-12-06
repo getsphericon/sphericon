@@ -645,6 +645,34 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 	}
 	return externalapiBroadcastChannel
 }
+func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) external.BroadcastFigures {
+	var externalapiBroadcastFigures external.BroadcastFigures
+	externalapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
+	externalapiBroadcastFigures.SentCount = count(source.Sent)
+	externalapiBroadcastFigures.SkippedCount = count(source.Skipped)
+	if source.SkippedByReason != nil {
+		externalapiBroadcastFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
+		for i := 0; i < len(source.SkippedByReason); i++ {
+			externalapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
+		}
+	}
+	if source.WaitingByCause != nil {
+		externalapiBroadcastFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
+		for j := 0; j < len(source.WaitingByCause); j++ {
+			externalapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
+		}
+	}
+	externalapiBroadcastFigures.FailedCount = count(source.Failed)
+	externalapiBroadcastFigures.PendingCount = count(source.Pending)
+	externalapiBroadcastFigures.CancelledCount = count(source.Cancelled)
+	externalapiBroadcastFigures.ClickedCount = count(source.Clicked)
+	externalapiBroadcastFigures.UntrackedCount = count(source.Untracked)
+	externalapiBroadcastFigures.UnsubscribedCount = count(source.Unsubscribed)
+	externalapiBroadcastFigures.ClickRate = source.ClickRate
+	externalapiBroadcastFigures.UnsubscribeRate = source.UnsubscribeRate
+	externalapiBroadcastFigures.FailureRate = source.FailureRate
+	return externalapiBroadcastFigures
+}
 func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipient) external.ContactExportBroadcastRecipient {
 	var externalapiContactExportBroadcastRecipient external.ContactExportBroadcastRecipient
 	if source != nil {
@@ -733,43 +761,36 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) exter
 	}
 	return externalapiBroadcastStatus
 }
-func (c *ConverterImpl) BroadcastToResource(source *ent.Broadcast) external.BroadcastResource {
-	var externalapiBroadcastResource external.BroadcastResource
+func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) external.BroadcastSummary {
+	var externalapiBroadcastSummary external.BroadcastSummary
 	if source != nil {
-		externalapiBroadcastResource.ID = external.EntityId((*source).ID)
-		externalapiBroadcastResource.Name = (*source).Name
-		externalapiBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
-		externalapiBroadcastResource.Content = broadcastContent(c, source)
-		externalapiBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		externalapiBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		// externalapiBroadcastResource.Recipients: ignore
-		// externalapiBroadcastResource.Unsent: ignore
-		externalapiBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		externalapiBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		externalapiBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		externalapiBroadcastResource.Revision = revision((*source).Revision)
-		externalapiBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiBroadcastSummary.ID = external.EntityId((*source).ID)
+		externalapiBroadcastSummary.Name = (*source).Name
+		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
+		externalapiBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiBroadcastSummary.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiBroadcastSummary.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiBroadcastSummary.SentAt = nilTimestamp((*source).SentAt)
+		externalapiBroadcastSummary.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiBroadcastSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiBroadcastSummary.Revision = revision((*source).Revision)
+		externalapiBroadcastSummary.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiBroadcastSummary.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiBroadcastSummary.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		// externalapiBroadcastSummary.Recipients: ignore
+		// externalapiBroadcastSummary.Unsent: ignore
+		// externalapiBroadcastSummary.Stats: ignore
 	}
-	return externalapiBroadcastResource
+	return externalapiBroadcastSummary
 }
-func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[*ent.Broadcast]) *external.BroadcastsListOK {
+func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[external.BroadcastSummary]) *external.BroadcastsListOK {
 	var externalapiBroadcastsListOK external.BroadcastsListOK
-	externalapiBroadcastsListOK.Items = c.BroadcastsToResources(source.Items)
+	externalapiBroadcastsListOK.Items = source.Items
 	externalapiBroadcastsListOK.Page = count(source.Page)
 	externalapiBroadcastsListOK.PageSize = count(source.PageSize)
 	externalapiBroadcastsListOK.TotalItems = count(source.TotalItems)
 	externalapiBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &externalapiBroadcastsListOK
-}
-func (c *ConverterImpl) BroadcastsToResources(source []*ent.Broadcast) []external.BroadcastResource {
-	var externalapiBroadcastResourceList []external.BroadcastResource
-	externalapiBroadcastResourceList = make([]external.BroadcastResource, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiBroadcastResourceList[i] = c.BroadcastToResource(source[i])
-	}
-	return externalapiBroadcastResourceList
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.Surface) external.CapturedMessageSurface {
 	var externalapiCapturedMessageSurface external.CapturedMessageSurface
@@ -1275,6 +1296,12 @@ func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) [
 		externalapiTemplateResourceList[i] = c.EmailTemplateToResource(source[i])
 	}
 	return externalapiTemplateResourceList
+}
+func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) external.TestSendEmailBroadcastResult {
+	var externalapiTestSendEmailBroadcastResult external.TestSendEmailBroadcastResult
+	externalapiTestSendEmailBroadcastResult.From = external.EmailAddress(source.From)
+	externalapiTestSendEmailBroadcastResult.Captured = source.Captured
+	return externalapiTestSendEmailBroadcastResult
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) external.EndStep {
 	var externalapiEndStep external.EndStep

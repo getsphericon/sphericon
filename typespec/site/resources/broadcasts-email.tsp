@@ -14,7 +14,7 @@ namespace Sphericon;
  * the split by Mailbox provider. Email has no Sending window and no undelivered message.
  */
 model SiteEmailBroadcastFigures {
-  ...SiteBroadcastFigures;
+  ...BroadcastFigures;
   ...SiteBroadcastRevenue;
 
   /** Tracked messages that were opened */
@@ -83,21 +83,6 @@ model SiteTestSendEmailBroadcastInput {
   email: EmailAddress;
 }
 
-/** What the Test send of an email broadcast did */
-model SiteTestSendEmailBroadcastResult {
-  /**
-   * The From address of the preview. A Workspace with a verified Sending domain gets its own
-   * domain; one without gets the System sender, which is not the address Contacts will see.
-   */
-  from: EmailAddress;
-
-  /**
-   * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
-   * the preview was captured there, not sent to the address named.
-   */
-  captured: boolean;
-}
-
 /**
  * An email broadcast's create, read, save and Test send (ADR 0210). A broadcast of another Channel
  * is not found through them (404), as one that does not exist.
@@ -150,5 +135,5 @@ interface SiteEmailBroadcasts {
     @path workspaceId: EntityId,
     @path id: EntityId,
     @body body: SiteTestSendEmailBroadcastInput,
-  ): SiteTestSendEmailBroadcastResult | Problem;
+  ): TestSendEmailBroadcastResult | Problem;
 }

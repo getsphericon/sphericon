@@ -276,20 +276,6 @@ func encodeSiteBrandKitSaveRequest(
 	return nil
 }
 
-func encodeSiteBroadcastsCreateRequest(
-	req *CreateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteBroadcastsOutsideWindowRequest(
 	req *SiteBroadcastOutsideWindowInput,
 	r *http.Request,
@@ -320,34 +306,6 @@ func encodeSiteBroadcastsScheduleRequest(
 
 func encodeSiteBroadcastsSendRequest(
 	req *RevisionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteBroadcastsTestSendRequest(
-	req *TestSendBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteBroadcastsUpdateRequest(
-	req *SiteUpdateBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

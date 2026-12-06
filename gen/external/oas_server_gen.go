@@ -147,7 +147,7 @@ type Handler interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /broadcasts/{id}/archive
-	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastResource, error)
+	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummary, error)
 	// BroadcastsCancel implements Broadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -157,13 +157,7 @@ type Handler interface {
 	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /broadcasts/{id}/cancel
-	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastResource, error)
-	// BroadcastsCreate implements Broadcasts_create operation.
-	//
-	// Create a resource.
-	//
-	// POST /broadcasts
-	BroadcastsCreate(ctx context.Context, req *CreateBroadcastInput) (*BroadcastResource, error)
+	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummary, error)
 	// BroadcastsEmailCreate implements BroadcastsEmail_create operation.
 	//
 	// Create a draft email broadcast, which sends on email from then on.
@@ -179,12 +173,13 @@ type Handler interface {
 	// BroadcastsEmailTestSend implements BroadcastsEmail_testSend operation.
 	//
 	// Send a rendered preview of an email broadcast with sample merge data to the address given, through
-	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
+	// answer names the From address the preview went out from, and whether a Test inbox captured it.
 	// Through a Connection without mcp:send, only to the email address of the User the Connection acts
 	// for: another address is refused with 422 (ADR 0132).
 	//
 	// POST /broadcasts/email/{id}/test-send
-	BroadcastsEmailTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) error
+	BroadcastsEmailTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (*TestSendEmailBroadcastResult, error)
 	// BroadcastsEmailUpdate implements BroadcastsEmail_update operation.
 	//
 	// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
@@ -193,13 +188,13 @@ type Handler interface {
 	BroadcastsEmailUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (*EmailBroadcastResource, error)
 	// BroadcastsGet implements Broadcasts_get operation.
 	//
-	// Get a resource by ID.
+	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
 	//
 	// GET /broadcasts/{id}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastResource, error)
+	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummary, error)
 	// BroadcastsList implements Broadcasts_list operation.
 	//
-	// List resources with pagination.
+	// List the broadcasts of every Channel, each as its summary.
 	//
 	// GET /broadcasts
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastsListOK, error)
@@ -232,14 +227,14 @@ type Handler interface {
 	// needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/schedule
-	BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastResource, error)
+	BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummary, error)
 	// BroadcastsSetSegment implements Broadcasts_setSegment operation.
 	//
 	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. An archived
 	// broadcast is a 409.
 	//
 	// PUT /broadcasts/{id}/segment
-	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastResource, error)
+	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummary, error)
 	// BroadcastsSmsCreate implements BroadcastsSms_create operation.
 	//
 	// Create a draft SMS broadcast, which sends on SMS from then on.
@@ -285,22 +280,12 @@ type Handler interface {
 	//
 	// PUT /broadcasts/telegram/{id}
 	BroadcastsTelegramUpdate(ctx context.Context, req *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (*TelegramBroadcastResource, error)
-	// BroadcastsTestSend implements Broadcasts_testSend operation.
-	//
-	// Send a rendered preview with sample merge data to a single address: an email broadcast to the
-	// `email` given, an SMS broadcast to the `phone` given, through the broadcast's Integration. Never
-	// sends to the audience, and leaves no message and no figure. Telegram has no Test send (ADR 0080), so
-	// a Telegram broadcast is a 422. Through a Connection without mcp:send, only to the email address of
-	// the User the Connection acts for, and never to a phone (ADR 0132).
-	//
-	// POST /broadcasts/{id}/test-send
-	BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) error
 	// BroadcastsUnarchive implements Broadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the status it had.
 	//
 	// POST /broadcasts/{id}/unarchive
-	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastResource, error)
+	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummary, error)
 	// BroadcastsUnschedule implements Broadcasts_unschedule operation.
 	//
 	// Cancel a scheduled broadcast and return it to draft, dropping the copy of its segment's condition:
@@ -308,13 +293,7 @@ type Handler interface {
 	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /broadcasts/{id}/unschedule
-	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastResource, error)
-	// BroadcastsUpdate implements Broadcasts_update operation.
-	//
-	// Update a resource.
-	//
-	// PUT /broadcasts/{id}
-	BroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params BroadcastsUpdateParams) (*BroadcastResource, error)
+	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummary, error)
 	// CapturedMessagesDelete implements CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.

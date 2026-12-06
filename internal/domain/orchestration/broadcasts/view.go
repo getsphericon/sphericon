@@ -16,14 +16,13 @@ import (
 
 // View is a Broadcast as the author's screens show it, built once below their contracts (ADR 0111):
 // the row and its delivery figures, which are derived from its recipients and their Outbound
-// messages rather than stored on it (Stats). The view of one Broadcast (Get, Send) adds its Progress
-// while it is sending (ADR 0023); a list leaves it out, as it costs a query per sending row. The
-// view a save returns (Create, Update) adds the lint warnings of its email content (ADR 0040),
-// advice for the author that never blocks the save. The view Schedule returns adds the Recipients
-// the Broadcast would take at that moment (ADR 0149), and the one Cancel returns the Recipients it
-// left unsent (ADR 0150). Get alone adds the machine opens (ADR 0189), what the Broadcast earned
-// (Earned: its revenue and its Revenue per recipient, ADR 0191) and the split of its messages by
-// Mailbox provider (ADR 0185), which no list reads.
+// messages rather than stored on it (Stats). The read of one Broadcast on its Channel (GetOn,
+// CreateRead, UpdateOn) adds its Progress while it is sending (ADR 0023), the lint warnings of a
+// draft's email content (ADR 0040), advice for the author that never blocks a save, the machine
+// opens (ADR 0189), what the Broadcast earned (Earned: its revenue and its Revenue per recipient,
+// ADR 0191) and the split of its messages by Mailbox provider (ADR 0185), which no list reads. The
+// view Schedule returns adds the Recipients the Broadcast would take at that moment (ADR 0149), and
+// the one Cancel returns the Recipients it left unsent (ADR 0150).
 type View struct {
 	MachineOpens MachineOpens
 	// MailboxProviders is the split of the messages by Mailbox provider (Report.MailboxProviders),
@@ -50,7 +49,7 @@ type DetailFigures struct {
 	MailboxProviders []mailboxproviders.Figures
 }
 
-// DetailFigures are the View's figures as its Get answers them.
+// DetailFigures are the View's figures as a Channel's own read answers them.
 func (v View) DetailFigures() DetailFigures {
 	return DetailFigures{Figures: v.Stats.Figures(), MachineOpens: v.MachineOpens, Earned: v.Earned, MailboxProviders: v.MailboxProviders}
 }
@@ -67,18 +66,18 @@ func NewViews(m *Module) *Views {
 	return &Views{m: m}
 }
 
-// Get returns the view of one Broadcast of the Workspace, its Progress included, and the lint
-// warnings of a draft's content: what its editor and Schedule show before anything is saved.
+// Get returns the view of one Broadcast of the Workspace with its figures, as a list shows it: what
+// its summary answers, whatever its Channel (ADR 0210).
 func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
 	b, err := v.m.Get(ctx, s, id)
 	if err != nil {
 		return View{}, err
 	}
-	return v.read(ctx, s, b)
+	return v.figured(ctx, s, b)
 }
 
-// GetOn returns the view of one Broadcast of the Workspace on its Channel, as Get does: a
-// Channel's own pages read it so (ADR 0210). A Broadcast of another Channel is ErrNotFound.
+// GetOn returns the view of one Broadcast of the Workspace on its Channel, its Progress, figures and
+// draft lint included: a Channel's own pages read it so (ADR 0210). A Broadcast of another Channel is ErrNotFound.
 func (v *Views) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (View, error) {
 	b, err := v.m.GetOn(ctx, s, on)
 	if err != nil {
@@ -97,7 +96,7 @@ func (v *Views) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f Upd
 	return v.read(ctx, s, b)
 }
 
-// CreateRead makes a draft Broadcast (Module.Create) and returns its view as Get reads it: a
+// CreateRead makes a draft Broadcast (Module.Create) and returns its view as GetOn reads it: a
 // Channel's own contract answers its create with its read (ADR 0210).
 func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (View, error) {
 	b, err := v.m.Create(ctx, s, f)
@@ -148,34 +147,13 @@ func (v *Views) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f 
 	}), nil
 }
 
-// Create makes a draft Broadcast (Module.Create) and returns its view, with the lint warnings of
-// its content.
-func (v *Views) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (View, error) {
-	b, err := v.m.Create(ctx, s, f)
-	if err != nil {
-		return View{}, err
-	}
-	return v.saved(ctx, s, b)
-}
-
-// Update applies a patch to a draft (Module.Update) and returns its view, with the lint warnings of
-// its content.
-func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) (View, error) {
-	b, err := v.m.Update(ctx, s, id, f)
-	if err != nil {
-		return View{}, err
-	}
-	return v.saved(ctx, s, b)
-}
-
-// Send moves a draft or scheduled Broadcast to sending (Module.Send) and returns its view, its
-// Progress included.
+// Send moves a draft or scheduled Broadcast to sending (Module.Send) and returns its view.
 func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (View, error) {
 	b, err := v.m.Send(ctx, s, id, revision)
 	if err != nil {
 		return View{}, err
 	}
-	return v.detailed(ctx, s, b)
+	return v.figured(ctx, s, b)
 }
 
 // LocalScheduleInput is Schedule's input as the console writes it (ADR 0206): the revision of what
@@ -197,7 +175,13 @@ func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalS
 	if err != nil {
 		return View{}, err
 	}
-	scheduled, err := v.m.Schedule(ctx, s, id, ScheduleInput{Revision: in.Revision, ScheduledAt: at})
+	return v.ScheduleAt(ctx, s, id, ScheduleInput{Revision: in.Revision, ScheduledAt: at})
+}
+
+// ScheduleAt schedules a draft or scheduled Broadcast at a moment (Module.Schedule) and returns its
+// view, with the Recipients it would take at that moment.
+func (v *Views) ScheduleAt(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (View, error) {
+	scheduled, err := v.m.Schedule(ctx, s, id, in)
 	if err != nil {
 		return View{}, err
 	}
@@ -207,6 +191,24 @@ func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalS
 	}
 	view.Recipients = &scheduled.Recipients
 	return view, nil
+}
+
+// Unschedule returns a scheduled Broadcast to draft (Module.Unschedule) and returns its view.
+func (v *Views) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+	b, err := v.m.Unschedule(ctx, s, id)
+	if err != nil {
+		return View{}, err
+	}
+	return v.figured(ctx, s, b)
+}
+
+// SetSegment sets the Segment of a draft (Module.SetSegment) and returns its view.
+func (v *Views) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetSegmentInput) (View, error) {
+	b, err := v.m.SetSegment(ctx, s, id, in)
+	if err != nil {
+		return View{}, err
+	}
+	return v.figured(ctx, s, b)
 }
 
 // Cancel ends a sending Broadcast (Module.Cancel) and returns its view, with the Recipients it left
@@ -260,16 +262,6 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 		return View{}, err
 	}
 	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress}, nil
-}
-
-// saved builds the view of a Broadcast a save stored, with its figures and the lint warnings of its
-// content. A message that cannot render was refused by the save.
-func (v *Views) saved(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
-	view, err := v.figured(ctx, s, b)
-	if err != nil {
-		return View{}, err
-	}
-	return v.linted(ctx, s, view)
 }
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (Outbound

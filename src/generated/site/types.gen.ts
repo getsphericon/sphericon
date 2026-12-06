@@ -1708,26 +1708,68 @@ export const BroadcastChannel = {
 export type BroadcastChannel = typeof BroadcastChannel[keyof typeof BroadcastChannel];
 
 /**
- * What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * the figures of its own (ADR 0210).
  */
-export type BroadcastContent = ({
-  channel: 'email';
-} & EmailBroadcastContent) | ({
-  channel: 'telegram';
-} & TelegramBroadcastContent) | ({
-  channel: 'sms';
-} & SmsBroadcastContent);
-
-/**
- * What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
- */
-export type BroadcastContentInput = ({
-  channel: 'email';
-} & EmailBroadcastContentInput) | ({
-  channel: 'telegram';
-} & TelegramBroadcastContentInput) | ({
-  channel: 'sms';
-} & SmsBroadcastContentInput);
+export type BroadcastFigures = {
+  /**
+   * Number of recipients the broadcast targets
+   */
+  recipientsTotal: number;
+  /**
+   * Messages successfully handed to the provider
+   */
+  sentCount: number;
+  /**
+   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
+   */
+  skippedCount: number;
+  /**
+   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
+   */
+  skippedByReason: Array<SkippedReasonCount>;
+  /**
+   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
+   */
+  waitingByCause: Array<DeferralCauseCount>;
+  /**
+   * Messages that failed to send
+   */
+  failedCount: number;
+  /**
+   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
+   */
+  pendingCount: number;
+  /**
+   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
+   */
+  cancelledCount: number;
+  /**
+   * Tracked messages that were clicked
+   */
+  clickedCount: number;
+  /**
+   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.
+   */
+  untrackedCount: number;
+  /**
+   * Recipients that unsubscribed via this broadcast
+   */
+  unsubscribedCount: number;
+  /**
+   * Unique clicks ÷ tracked messages sent (0–1)
+   */
+  clickRate: number;
+  /**
+   * Unsubscribes ÷ messages sent (0–1)
+   */
+  unsubscribeRate: number;
+  /**
+   * Send failures ÷ recipients targeted (0–1)
+   */
+  failureRate: number;
+};
 
 /**
  * What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose audience is not chosen has none.
@@ -3273,28 +3315,6 @@ export type CreateAutomationInput = {
    * The version's Steps: its root path
    */
   steps?: AutomationPathInput;
-};
-
-/**
- * Request body for creating a broadcast
- */
-export type CreateBroadcastInput = {
-  /**
-   * Internal broadcast name
-   */
-  name: Name;
-  /**
-   * What the broadcast says. Its `channel` is the Channel the broadcast sends on, fixed from now on: a broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS integration is refused with 422.
-   */
-  content: BroadcastContentInput;
-  /**
-   * The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422.
-   */
-  segmentId?: EntityId;
-  /**
-   * Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422.
-   */
-  integrationId?: EntityId | null;
 };
 
 /**
@@ -8162,67 +8182,9 @@ export type SiteBindingResource = {
 };
 
 /**
- * What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
+ * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
  */
-export type SiteBroadcastContent = ({
-  channel: 'email';
-} & SiteEmailBroadcastContent) | ({
-  channel: 'telegram';
-} & SiteTelegramBroadcastContent) | ({
-  channel: 'sms';
-} & SiteSmsBroadcastContent);
-
-/**
- * What a broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078)
- */
-export type SiteBroadcastContentInput = ({
-  channel: 'email';
-} & SiteEmailBroadcastContentInput) | ({
-  channel: 'telegram';
-} & SiteTelegramBroadcastContentInput) | ({
-  channel: 'sms';
-} & SiteSmsBroadcastContentInput);
-
-/**
- * The Broadcast on its single read.
- */
-export type SiteBroadcastDetail = {
-  /**
-   * Unique identifier
-   */
-  id: EntityId;
-  /**
-   * Internal broadcast name
-   */
-  name: Name;
-  /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteBroadcastContent;
-  /**
-   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
-   * is kept, archived or not.
-   */
-  segmentId: EntityId | null;
-  /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-   */
-  integrationId: EntityId | null;
-  /**
-   * The Channel the broadcast sends on, fixed when it was created
-   */
-  channel: BroadcastChannel;
-  /**
-   * Version of the editor that rendered the email document; null without one
-   */
-  editorVersion: string | null;
-  /**
-   * Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule
-   */
-  warnings?: Array<LintFinding>;
+export type SiteBroadcastLifecycle = {
   /**
    * Lifecycle status
    */
@@ -8236,14 +8198,6 @@ export type SiteBroadcastDetail = {
    */
   scheduledAt: Timestamp | null;
   /**
-   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
-   */
-  recipients?: number;
-  /**
-   * The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
-   */
-  unsent?: number;
-  /**
    * When the broadcast finished sending
    */
   sentAt: Timestamp | null;
@@ -8251,14 +8205,6 @@ export type SiteBroadcastDetail = {
    * When the broadcast failed
    */
   failedAt: Timestamp | null;
-  /**
-   * Delivery counters
-   */
-  stats: SiteBroadcastDetailStats;
-  /**
-   * Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only, never by the list
-   */
-  progress: SiteBroadcastProgress | null;
   /**
    * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
    */
@@ -8275,192 +8221,6 @@ export type SiteBroadcastDetail = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
-};
-
-/**
- * Delivery figures on the single Broadcast read, including opens counted over retained Events and
- * the revenue credited to it, which no list reads (ADR 0191).
- */
-export type SiteBroadcastDetailStats = {
-  /**
-   * Number of recipients the broadcast targets
-   */
-  recipientsTotal: number;
-  /**
-   * Messages successfully handed to the provider
-   */
-  sentCount: number;
-  /**
-   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
-   */
-  skippedCount: number;
-  /**
-   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
-   */
-  skippedByReason: Array<SkippedReasonCount>;
-  /**
-   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
-   */
-  waitingByCause: Array<DeferralCauseCount>;
-  /**
-   * Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
-   */
-  singleZoneCount: number | null;
-  /**
-   * Messages that failed to send
-   */
-  failedCount: number;
-  /**
-   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
-   */
-  pendingCount: number;
-  /**
-   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
-   */
-  cancelledCount: number;
-  /**
-   * Tracked messages that were opened; null on a Channel that cannot tell
-   */
-  openedCount: OpenCount | null;
-  /**
-   * Tracked messages that were clicked
-   */
-  clickedCount: number;
-  /**
-   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no open or click figure, and the tracked messages are the sent count less these.
-   */
-  untrackedCount: number;
-  /**
-   * Recipients that unsubscribed via this broadcast
-   */
-  unsubscribedCount: number;
-  /**
-   * Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  deliveredCount: number | null;
-  /**
-   * Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  undeliveredCount: number | null;
-  /**
-   * Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  bouncedCount: number | null;
-  /**
-   * Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  complainedCount: number | null;
-  /**
-   * Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
-   */
-  capturedCount: number | null;
-  /**
-   * Messages handed to the provider ÷ recipients targeted (0–1); null on a Channel that reports no delivery
-   */
-  deliveryRate: number | null;
-  /**
-   * Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens
-   */
-  openRate: OpenRate | null;
-  /**
-   * Unique clicks ÷ tracked messages sent (0–1)
-   */
-  clickRate: number;
-  /**
-   * Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens
-   */
-  clickToOpenRate: OpenRate | null;
-  /**
-   * Unsubscribes ÷ messages sent (0–1)
-   */
-  unsubscribeRate: number;
-  /**
-   * Send failures ÷ recipients targeted (0–1)
-   */
-  failureRate: number;
-  /**
-   * Orders credited to the Broadcast and their net revenue (ADR 0064)
-   */
-  revenue: MessageRevenue;
-  /**
-   * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
-   */
-  revenuePerRecipient: RevenuePerRecipient;
-  /**
-   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired.
-   */
-  machineOpenedCount: OpenCount | null;
-  /**
-   * How long Events are kept, in whole days. Zero means they are kept forever.
-   */
-  eventsRetentionDays: number;
-  /**
-   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
-   */
-  mailboxProviders: Array<MailboxProviderFigures> | null;
-};
-
-/**
- * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
- * messages: each Channel's figures spread them beside the figures of its own (ADR 0210).
- */
-export type SiteBroadcastFigures = {
-  /**
-   * Number of recipients the broadcast targets
-   */
-  recipientsTotal: number;
-  /**
-   * Messages successfully handed to the provider
-   */
-  sentCount: number;
-  /**
-   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
-   */
-  skippedCount: number;
-  /**
-   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
-   */
-  skippedByReason: Array<SkippedReasonCount>;
-  /**
-   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
-   */
-  waitingByCause: Array<DeferralCauseCount>;
-  /**
-   * Messages that failed to send
-   */
-  failedCount: number;
-  /**
-   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
-   */
-  pendingCount: number;
-  /**
-   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
-   */
-  cancelledCount: number;
-  /**
-   * Tracked messages that were clicked
-   */
-  clickedCount: number;
-  /**
-   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.
-   */
-  untrackedCount: number;
-  /**
-   * Recipients that unsubscribed via this broadcast
-   */
-  unsubscribedCount: number;
-  /**
-   * Unique clicks ÷ tracked messages sent (0–1)
-   */
-  clickRate: number;
-  /**
-   * Unsubscribes ÷ messages sent (0–1)
-   */
-  unsubscribeRate: number;
-  /**
-   * Send failures ÷ recipients targeted (0–1)
-   */
-  failureRate: number;
 };
 
 /**
@@ -8548,9 +8308,25 @@ export type SiteBroadcastProgress = {
 };
 
 /**
- * Broadcast resource used by the site UI
+ * What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it
  */
-export type SiteBroadcastResource = {
+export type SiteBroadcastRevenue = {
+  /**
+   * Orders credited to the Broadcast and their net revenue (ADR 0064)
+   */
+  revenue: MessageRevenue;
+  /**
+   * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
+   */
+  revenuePerRecipient: RevenuePerRecipient;
+};
+
+/**
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+ * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+ */
+export type SiteBroadcastSummary = {
   /**
    * Unique identifier
    */
@@ -8560,33 +8336,13 @@ export type SiteBroadcastResource = {
    */
   name: Name;
   /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteBroadcastContent;
-  /**
-   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
-   * is kept, archived or not.
-   */
-  segmentId: EntityId | null;
-  /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-   */
-  integrationId: EntityId | null;
-  /**
-   * The Channel the broadcast sends on, fixed when it was created
+   * The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's
    */
   channel: BroadcastChannel;
   /**
-   * Version of the editor that rendered the email document; null without one
+   * The segment the broadcast goes to; null while its audience is not chosen (ADR 0202)
    */
-  editorVersion: string | null;
-  /**
-   * Warnings of the lint over the stored email content (ADR 0040); set on the single read of a draft and on the response of a save, never block a save or Schedule
-   */
-  warnings?: Array<LintFinding>;
+  segmentId: EntityId | null;
   /**
    * Lifecycle status
    */
@@ -8600,14 +8356,6 @@ export type SiteBroadcastResource = {
    */
   scheduledAt: Timestamp | null;
   /**
-   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
-   */
-  recipients?: number;
-  /**
-   * The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
-   */
-  unsent?: number;
-  /**
    * When the broadcast finished sending
    */
   sentAt: Timestamp | null;
@@ -8615,14 +8363,6 @@ export type SiteBroadcastResource = {
    * When the broadcast failed
    */
   failedAt: Timestamp | null;
-  /**
-   * Delivery counters
-   */
-  stats: SiteBroadcastStats;
-  /**
-   * Progress and ETA while the broadcast is sending; null otherwise. Returned by get and send only, never by the list
-   */
-  progress: SiteBroadcastProgress | null;
   /**
    * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
    */
@@ -8639,127 +8379,18 @@ export type SiteBroadcastResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
-};
-
-/**
- * What a broadcast earned, on its own read (ADR 0064, ADR 0191): every Channel's figures spread it
- */
-export type SiteBroadcastRevenue = {
   /**
-   * Orders credited to the Broadcast and their net revenue (ADR 0064)
+   * The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the condition copied then (ADR 0065).
    */
-  revenue: MessageRevenue;
+  recipients?: number;
   /**
-   * The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages excluded; not revenue per Contact
+   * The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.
    */
-  revenuePerRecipient: RevenuePerRecipient;
-};
-
-/**
- * Delivery figures of a broadcast, derived from its recipients and their messages, per Channel
- * (ADR 0080): every Channel reports recipients, sent, skipped, failed, pending, clicked and
- * unsubscribed. A figure the broadcast's Channel does not report is null, never zero: Telegram
- * reports no delivered, opened, bounced or complained count and so no delivery or open rate; SMS
- * reports delivered and undelivered, and no opened, bounced or complained count, delivery or open
- * rate; only SMS reports undelivered.
- */
-export type SiteBroadcastStats = {
+  unsent?: number;
   /**
-   * Number of recipients the broadcast targets
+   * The delivery figures every Channel reports; its Channel's own read adds the rest
    */
-  recipientsTotal: number;
-  /**
-   * Messages successfully handed to the provider
-   */
-  sentCount: number;
-  /**
-   * Recipients skipped at send time: no destination any more, or an opt-out that landed after planning
-   */
-  skippedCount: number;
-  /**
-   * The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`
-   */
-  skippedByReason: Array<SkippedReasonCount>;
-  /**
-   * The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending
-   */
-  waitingByCause: Array<DeferralCauseCount>;
-  /**
-   * Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours; null on a Channel with no Sending window
-   */
-  singleZoneCount: number | null;
-  /**
-   * Messages that failed to send
-   */
-  failedCount: number;
-  /**
-   * Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over
-   */
-  pendingCount: number;
-  /**
-   * Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.
-   */
-  cancelledCount: number;
-  /**
-   * Tracked messages that were opened; null on a Channel that cannot tell
-   */
-  openedCount: OpenCount | null;
-  /**
-   * Tracked messages that were clicked
-   */
-  clickedCount: number;
-  /**
-   * Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no open or click figure, and the tracked messages are the sent count less these.
-   */
-  untrackedCount: number;
-  /**
-   * Recipients that unsubscribed via this broadcast
-   */
-  unsubscribedCount: number;
-  /**
-   * Messages the provider reported delivered, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  deliveredCount: number | null;
-  /**
-   * Messages the provider reported undelivered (an SMS the carrier could not deliver), read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  undeliveredCount: number | null;
-  /**
-   * Messages the provider reported bounced, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  bouncedCount: number | null;
-  /**
-   * Messages a recipient complained about, read from the delivery result stamped on each message; null on a Channel whose provider reports none
-   */
-  complainedCount: number | null;
-  /**
-   * Messages that went through a Test inbox: captured, not delivered; they count as delivered too. Null off email.
-   */
-  capturedCount: number | null;
-  /**
-   * Messages handed to the provider ÷ recipients targeted (0–1); null on a Channel that reports no delivery
-   */
-  deliveryRate: number | null;
-  /**
-   * Unique opens ÷ tracked messages sent (0–1); null on a Channel that reports no opens
-   */
-  openRate: OpenRate | null;
-  /**
-   * Unique clicks ÷ tracked messages sent (0–1)
-   */
-  clickRate: number;
-  /**
-   * Unique clicks ÷ unique opens (0–1); null on a Channel that reports no opens
-   */
-  clickToOpenRate: OpenRate | null;
-  /**
-   * Unsubscribes ÷ messages sent (0–1)
-   */
-  unsubscribeRate: number;
-  /**
-   * Send failures ÷ recipients targeted (0–1)
-   */
-  failureRate: number;
+  stats: BroadcastFigures;
 };
 
 /**
@@ -10065,14 +9696,6 @@ export type SiteEmailBroadcastResource = {
    */
   failedAt: Timestamp | null;
   /**
-   * Delivery figures, those of the broadcast's Channel
-   */
-  stats: SiteEmailBroadcastFigures;
-  /**
-   * Progress and ETA while the broadcast is sending; null otherwise
-   */
-  progress: SiteBroadcastProgress | null;
-  /**
    * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
    */
   archivedAt: Timestamp | null;
@@ -10088,6 +9711,14 @@ export type SiteEmailBroadcastResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+  /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteEmailBroadcastFigures;
+  /**
+   * Progress and ETA while the broadcast is sending; null otherwise
+   */
+  progress: SiteBroadcastProgress | null;
   /**
    * Internal broadcast name
    */
@@ -13188,14 +12819,6 @@ export type SiteSmsBroadcastResource = {
    */
   failedAt: Timestamp | null;
   /**
-   * Delivery figures, those of the broadcast's Channel
-   */
-  stats: SiteSmsBroadcastFigures;
-  /**
-   * Progress and ETA while the broadcast is sending; null otherwise
-   */
-  progress: SiteBroadcastProgress | null;
-  /**
    * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
    */
   archivedAt: Timestamp | null;
@@ -13211,6 +12834,14 @@ export type SiteSmsBroadcastResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+  /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteSmsBroadcastFigures;
+  /**
+   * Progress and ETA while the broadcast is sending; null otherwise
+   */
+  progress: SiteBroadcastProgress | null;
   /**
    * Internal broadcast name
    */
@@ -13525,14 +13156,6 @@ export type SiteTelegramBroadcastResource = {
    */
   failedAt: Timestamp | null;
   /**
-   * Delivery figures, those of the broadcast's Channel
-   */
-  stats: SiteTelegramBroadcastFigures;
-  /**
-   * Progress and ETA while the broadcast is sending; null otherwise
-   */
-  progress: SiteBroadcastProgress | null;
-  /**
    * When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.
    */
   archivedAt: Timestamp | null;
@@ -13548,6 +13171,14 @@ export type SiteTelegramBroadcastResource = {
    * Last update timestamp
    */
   updatedAt: Timestamp;
+  /**
+   * Delivery figures, those of the broadcast's Channel
+   */
+  stats: SiteTelegramBroadcastFigures;
+  /**
+   * Progress and ETA while the broadcast is sending; null otherwise
+   */
+  progress: SiteBroadcastProgress | null;
   /**
    * Internal broadcast name
    */
@@ -13609,23 +13240,6 @@ export type SiteTelegramConfigInput = {
 };
 
 /**
- * What a test send did: on email the address the preview went out from
- */
-export type SiteTestSendBroadcastResult = {
-  /**
-   * The From address of an email preview. A Workspace with a verified Sending domain gets its own
-   * domain; one without gets the System sender, which is not the address Contacts will see.
-   * Absent on SMS: the text goes out from the sender of the broadcast's Integration.
-   */
-  from?: EmailAddress;
-  /**
-   * true when the Workspace's default Integration keeps what it is sent (a Test inbox): the
-   * preview was captured there, not sent to the address named. Always false on SMS.
-   */
-  captured: boolean;
-};
-
-/**
  * Request body for the Test send of an email broadcast
  */
 export type SiteTestSendEmailBroadcastInput = {
@@ -13633,22 +13247,6 @@ export type SiteTestSendEmailBroadcastInput = {
    * Address to send the rendered preview to
    */
   email: EmailAddress;
-};
-
-/**
- * What the Test send of an email broadcast did
- */
-export type SiteTestSendEmailBroadcastResult = {
-  /**
-   * The From address of the preview. A Workspace with a verified Sending domain gets its own
-   * domain; one without gets the System sender, which is not the address Contacts will see.
-   */
-  from: EmailAddress;
-  /**
-   * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
-   * the preview was captured there, not sent to the address named.
-   */
-  captured: boolean;
 };
 
 /**
@@ -13900,100 +13498,6 @@ export type SiteUpdateAutomationInput = {
 };
 
 /**
- * Request body for updating a draft broadcast: every field its editor writes, as the editor holds them (ADR 0203)
- */
-export type SiteUpdateBroadcastInput = {
-  /**
-   * Internal broadcast name
-   */
-  name: Name;
-  /**
-   * What the broadcast says, in the shape of its Channel
-   */
-  content: SiteBroadcastContentInput;
-  /**
-   * The segment the broadcast goes to; null while its audience is not chosen, which Send,
-   * Schedule and the review refuse (ADR 0202). Once the broadcast leaves draft it holds a copy of
-   * the segment's condition taken then, and this names the segment only as where its audience
-   * came from. A change to an archived segment is refused with 422; the stored one written again
-   * is kept, archived or not.
-   */
-  segmentId: EntityId | null;
-  /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-   */
-  integrationId: EntityId | null;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `channel` as read: taken and ignored
-   */
-  channel?: unknown;
-  /**
-   * The resource's `editorVersion` as read: taken and ignored
-   */
-  editorVersion?: unknown;
-  /**
-   * The resource's `warnings` as read: taken and ignored
-   */
-  warnings?: unknown;
-  /**
-   * The resource's `status` as read: taken and ignored
-   */
-  status?: unknown;
-  /**
-   * The resource's `holdReason` as read: taken and ignored
-   */
-  holdReason?: unknown;
-  /**
-   * The resource's `scheduledAt` as read: taken and ignored
-   */
-  scheduledAt?: unknown;
-  /**
-   * The resource's `recipients` as read: taken and ignored
-   */
-  recipients?: unknown;
-  /**
-   * The resource's `unsent` as read: taken and ignored
-   */
-  unsent?: unknown;
-  /**
-   * The resource's `sentAt` as read: taken and ignored
-   */
-  sentAt?: unknown;
-  /**
-   * The resource's `failedAt` as read: taken and ignored
-   */
-  failedAt?: unknown;
-  /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
-   * The resource's `progress` as read: taken and ignored
-   */
-  progress?: unknown;
-  /**
-   * The resource's `archivedAt` as read: taken and ignored
-   */
-  archivedAt?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `updatedAt` as read: taken and ignored
-   */
-  updatedAt?: unknown;
-};
-
-/**
  * Set up the confirmation email
  */
 export type SiteUpdateConfirmationEmailInput = {
@@ -14217,14 +13721,6 @@ export type SiteUpdateEmailBroadcastInput = {
    */
   failedAt?: unknown;
   /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
-   * The resource's `progress` as read: taken and ignored
-   */
-  progress?: unknown;
-  /**
    * The resource's `archivedAt` as read: taken and ignored
    */
   archivedAt?: unknown;
@@ -14240,6 +13736,14 @@ export type SiteUpdateEmailBroadcastInput = {
    * The resource's `updatedAt` as read: taken and ignored
    */
   updatedAt?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
+  /**
+   * The resource's `progress` as read: taken and ignored
+   */
+  progress?: unknown;
   /**
    * The resource's `editorVersion` as read: taken and ignored
    */
@@ -14571,14 +14075,6 @@ export type SiteUpdateSmsBroadcastInput = {
    */
   failedAt?: unknown;
   /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
-   * The resource's `progress` as read: taken and ignored
-   */
-  progress?: unknown;
-  /**
    * The resource's `archivedAt` as read: taken and ignored
    */
   archivedAt?: unknown;
@@ -14594,6 +14090,14 @@ export type SiteUpdateSmsBroadcastInput = {
    * The resource's `updatedAt` as read: taken and ignored
    */
   updatedAt?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
+  /**
+   * The resource's `progress` as read: taken and ignored
+   */
+  progress?: unknown;
 };
 
 /**
@@ -14645,14 +14149,6 @@ export type SiteUpdateTelegramBroadcastInput = {
    */
   failedAt?: unknown;
   /**
-   * The resource's `stats` as read: taken and ignored
-   */
-  stats?: unknown;
-  /**
-   * The resource's `progress` as read: taken and ignored
-   */
-  progress?: unknown;
-  /**
    * The resource's `archivedAt` as read: taken and ignored
    */
   archivedAt?: unknown;
@@ -14668,6 +14164,14 @@ export type SiteUpdateTelegramBroadcastInput = {
    * The resource's `updatedAt` as read: taken and ignored
    */
   updatedAt?: unknown;
+  /**
+   * The resource's `stats` as read: taken and ignored
+   */
+  stats?: unknown;
+  /**
+   * The resource's `progress` as read: taken and ignored
+   */
+  progress?: unknown;
 };
 
 /**
@@ -16272,18 +15776,19 @@ export type TelegramStepInput = {
 };
 
 /**
- * Request body for a test send: where the preview goes, in the field of the broadcast's Channel.
- * The field of the other Channel is not read.
+ * What the Test send of an email broadcast did
  */
-export type TestSendBroadcastInput = {
+export type TestSendEmailBroadcastResult = {
   /**
-   * Address to send the rendered preview of an email broadcast to; required on email
+   * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
+   * System sender, which is not the address Contacts will see (ADR 0041).
    */
-  email?: EmailAddress;
+  from: EmailAddress;
   /**
-   * Phone number to send the rendered text of an SMS broadcast to, in international format with its country code (+14155550100); required on SMS, and a value that is no such number is a 422
+   * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
+   * the preview was captured there, not sent to the address named.
    */
-  phone?: string;
+  captured: boolean;
 };
 
 /**
@@ -16567,32 +16072,6 @@ export type UpdateAutomationInput = {
    * The version's Steps: its root path
    */
   steps?: AutomationPathInput;
-};
-
-/**
- * Request body for updating a draft broadcast: an omitted field keeps its value, null clears it
- */
-export type UpdateBroadcastInput = {
-  /**
-   * The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with
-   */
-  revision: Revision;
-  /**
-   * Internal broadcast name
-   */
-  name?: Name;
-  /**
-   * What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps the content.
-   */
-  content?: BroadcastContentInput;
-  /**
-   * The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not.
-   */
-  segmentId?: EntityId;
-  /**
-   * Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept.
-   */
-  integrationId?: EntityId | null;
 };
 
 /**
@@ -17547,19 +17026,19 @@ export type SiteAutomationsListFilterState = SiteAutomationState;
 /**
  * Unique identifier
  */
-export type SiteBroadcastResourceKeyId = EntityId;
+export type SiteBroadcastSummaryKeyId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteBroadcastResourceKeyWorkspaceId = EntityId;
+export type SiteBroadcastSummaryKeyWorkspaceId = EntityId;
 
 /**
  * The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export type SiteBroadcastResourceParentKey = EntityId;
+export type SiteBroadcastSummaryParentKey = EntityId;
 
 /**
  * true lists the archived broadcasts instead of the kept ones; the default hides them
@@ -21334,7 +20813,7 @@ export type SiteBroadcastsListResponses = {
     /**
      * List of items
      */
-    items: Array<SiteBroadcastResource>;
+    items: Array<SiteBroadcastSummary>;
     /**
      * Page number (1-based)
      */
@@ -21355,42 +20834,6 @@ export type SiteBroadcastsListResponses = {
 };
 
 export type SiteBroadcastsListResponse = SiteBroadcastsListResponses[keyof SiteBroadcastsListResponses];
-
-export type SiteBroadcastsCreateData = {
-  body: CreateBroadcastInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts';
-};
-
-export type SiteBroadcastsCreateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteBroadcastsCreateError = SiteBroadcastsCreateErrors[keyof SiteBroadcastsCreateErrors];
-
-export type SiteBroadcastsCreateResponses = {
-  /**
-   * The request has succeeded and a new resource has been created as a result.
-   */
-  201: SiteBroadcastResource;
-};
-
-export type SiteBroadcastsCreateResponse = SiteBroadcastsCreateResponses[keyof SiteBroadcastsCreateResponses];
 
 export type SiteEmailBroadcastsCreateData = {
   body: SiteCreateEmailBroadcastInput;
@@ -21518,7 +20961,7 @@ export type SiteEmailBroadcastsTestSendResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteTestSendEmailBroadcastResult;
+  200: TestSendEmailBroadcastResult;
 };
 
 export type SiteEmailBroadcastsTestSendResponse = SiteEmailBroadcastsTestSendResponses[keyof SiteEmailBroadcastsTestSendResponses];
@@ -21856,50 +21299,10 @@ export type SiteBroadcastsGetResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastDetail;
+  200: SiteBroadcastSummary;
 };
 
 export type SiteBroadcastsGetResponse = SiteBroadcastsGetResponses[keyof SiteBroadcastsGetResponses];
-
-export type SiteBroadcastsUpdateData = {
-  body: SiteUpdateBroadcastInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}';
-};
-
-export type SiteBroadcastsUpdateErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteBroadcastsUpdateError = SiteBroadcastsUpdateErrors[keyof SiteBroadcastsUpdateErrors];
-
-export type SiteBroadcastsUpdateResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteBroadcastResource;
-};
-
-export type SiteBroadcastsUpdateResponse = SiteBroadcastsUpdateResponses[keyof SiteBroadcastsUpdateResponses];
 
 export type SiteBroadcastsArchiveData = {
   body?: never;
@@ -21936,7 +21339,7 @@ export type SiteBroadcastsArchiveResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastResource;
+  200: SiteBroadcastSummary;
 };
 
 export type SiteBroadcastsArchiveResponse = SiteBroadcastsArchiveResponses[keyof SiteBroadcastsArchiveResponses];
@@ -21976,7 +21379,7 @@ export type SiteBroadcastsCancelResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastResource;
+  200: SiteBroadcastSummary;
 };
 
 export type SiteBroadcastsCancelResponse = SiteBroadcastsCancelResponses[keyof SiteBroadcastsCancelResponses];
@@ -22056,7 +21459,7 @@ export type SiteBroadcastsScheduleResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastResource;
+  200: SiteBroadcastSummary;
 };
 
 export type SiteBroadcastsScheduleResponse = SiteBroadcastsScheduleResponses[keyof SiteBroadcastsScheduleResponses];
@@ -22096,50 +21499,10 @@ export type SiteBroadcastsSendResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastResource;
+  200: SiteBroadcastSummary;
 };
 
 export type SiteBroadcastsSendResponse = SiteBroadcastsSendResponses[keyof SiteBroadcastsSendResponses];
-
-export type SiteBroadcastsTestSendData = {
-  body: TestSendBroadcastInput;
-  path: {
-    /**
-     * The Workspace id: its short opaque public address and the route key for nested
-     * workspace resources (ADR 0043)
-     */
-    workspaceId: EntityId;
-    /**
-     * Unique identifier
-     */
-    id: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/broadcasts/{id}/test-send';
-};
-
-export type SiteBroadcastsTestSendErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteBroadcastsTestSendError = SiteBroadcastsTestSendErrors[keyof SiteBroadcastsTestSendErrors];
-
-export type SiteBroadcastsTestSendResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SiteTestSendBroadcastResult;
-};
-
-export type SiteBroadcastsTestSendResponse = SiteBroadcastsTestSendResponses[keyof SiteBroadcastsTestSendResponses];
 
 export type SiteBroadcastsUnarchiveData = {
   body?: never;
@@ -22176,7 +21539,7 @@ export type SiteBroadcastsUnarchiveResponses = {
   /**
    * The request has succeeded.
    */
-  200: SiteBroadcastResource;
+  200: SiteBroadcastSummary;
 };
 
 export type SiteBroadcastsUnarchiveResponse = SiteBroadcastsUnarchiveResponses[keyof SiteBroadcastsUnarchiveResponses];

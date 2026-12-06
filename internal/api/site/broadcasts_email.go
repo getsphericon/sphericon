@@ -57,7 +57,7 @@ func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.S
 
 // SiteEmailBroadcastsTestSend sends an email Broadcast's rendered preview to the address the author
 // types: no recipient rows, no tracking, never the audience.
-func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendEmailBroadcastInput, params siteapi.SiteEmailBroadcastsTestSendParams) (*siteapi.SiteTestSendEmailBroadcastResult, error) {
+func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendEmailBroadcastInput, params siteapi.SiteEmailBroadcastsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
 	res, err := h.broadcasts.SendEmailTest(ctx, workspaceScope(ctx), int64(params.ID), inputs.EmailTestAddress(req))
 	if err != nil {
 		return nil, err
