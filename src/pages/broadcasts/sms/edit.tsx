@@ -75,8 +75,10 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
   return (
     <BroadcastEditor
       broadcast={broadcast}
+      channel={broadcast.content.channel}
       form={form}
       saving={update.isPending}
+      confirmationNotes={null}
       testSend={<SmsTestSendForm path={path} />}
     >
       {(checklist) => <SmsBroadcastForm form={form} {...checklist} />}

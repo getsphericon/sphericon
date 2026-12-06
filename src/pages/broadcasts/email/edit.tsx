@@ -2,6 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { LintWarnings } from '../../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
@@ -79,8 +80,10 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
   return (
     <BroadcastEditor
       broadcast={broadcast}
+      channel={broadcast.content.channel}
       form={form}
       saving={update.isPending}
+      confirmationNotes={<LintWarnings warnings={broadcast.warnings} />}
       testSend={<EmailTestSendForm path={path} />}
     >
       {(checklist) => (

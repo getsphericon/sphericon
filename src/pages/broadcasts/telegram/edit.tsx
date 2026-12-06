@@ -72,7 +72,14 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
   }
 
   return (
-    <BroadcastEditor broadcast={broadcast} form={form} saving={update.isPending} testSend={null}>
+    <BroadcastEditor
+      broadcast={broadcast}
+      channel={broadcast.content.channel}
+      form={form}
+      saving={update.isPending}
+      testSend={null}
+      confirmationNotes={null}
+    >
       {(checklist) => <TelegramBroadcastForm form={form} {...checklist} />}
     </BroadcastEditor>
   )

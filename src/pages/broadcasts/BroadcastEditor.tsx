@@ -20,7 +20,11 @@ import {
   siteBroadcastsScheduleMutation,
   siteBroadcastsSendMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { BroadcastStatus } from '../../generated/site/types.gen.ts'
+import type {
+  BroadcastChannel,
+  SiteBroadcastFields,
+  SiteBroadcastState,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
@@ -34,7 +38,6 @@ import { scheduleSchema } from './broadcastValues.ts'
 import type { ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
-import type { ConfirmedBroadcast } from './DeliveryConfirmation.tsx'
 import { TestSend } from './TestSendForm.tsx'
 
 const BROADCAST_FORM_ID = 'broadcast-form'
@@ -54,15 +57,21 @@ const NO_TIME: ScheduleValues = { scheduledAt: '' }
 // Broadcast is followed on its report, its Channel's (broadcastRoutes).
 export function BroadcastEditor({
   broadcast,
+  channel,
   form,
   saving,
   testSend,
+  confirmationNotes,
   children,
 }: {
-  broadcast: ConfirmedBroadcast & { name: string; status: BroadcastStatus }
+  broadcast: SiteBroadcastState & SiteBroadcastFields
+  channel: BroadcastChannel
   form: AnyFormApi
   saving: boolean
   testSend: ReactNode
+  // What the Channel's page shows under the review in the confirmation (email's lint warnings of
+  // the saved message); null on a Channel with nothing to add.
+  confirmationNotes: ReactNode
   children: (checklist: ChecklistProps) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -71,8 +80,8 @@ export function BroadcastEditor({
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const path = { workspaceId, id: broadcastId }
-  const kind = useBroadcastKind(broadcast.content.channel)
-  const { report } = broadcastRoutes[broadcast.content.channel]
+  const kind = useBroadcastKind(channel)
+  const { report } = broadcastRoutes[channel]
   const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
 
   // Which checklist row is open, and whether the draft goes out now or at a time.
@@ -110,6 +119,8 @@ export function BroadcastEditor({
     render: (_request, revision, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
+        channel={channel}
+        notes={confirmationNotes}
         scheduledAt={null}
         consequence={t(($) => $.broadcasts.sendConfirm.consequence)}
         confirmLabel={t(($) => $.broadcasts.sendConfirm.confirm)}
@@ -129,6 +140,8 @@ export function BroadcastEditor({
     render: (at, revision, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
+        channel={channel}
+        notes={confirmationNotes}
         scheduledAt={at}
         confirmLabel={t(($) => $.broadcasts.scheduleConfirm.confirm)}
         onCancel={close}
