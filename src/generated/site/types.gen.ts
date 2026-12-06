@@ -11101,6 +11101,10 @@ export type SiteRequireSecondFactorInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -12084,6 +12088,10 @@ export type SiteSetConfirmedOptInInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -12218,6 +12226,10 @@ export type SiteSetEngagementTrackingDefaultInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -12338,6 +12350,10 @@ export type SiteSetLinkIdentityInput = {
    * The resource's `accountLinkAvailable` as read: taken and ignored
    */
   accountLinkAvailable?: unknown;
+  /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
   /**
    * The resource's `createdAt` as read: taken and ignored
    */
@@ -13891,6 +13907,10 @@ export type SiteUpdateWorkspaceInput = {
    */
   accountLinkAvailable?: unknown;
   /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
+  /**
    * The resource's `createdAt` as read: taken and ignored
    */
   createdAt?: unknown;
@@ -14206,6 +14226,12 @@ export type SiteWorkspaceResource = {
    */
   accountLinkAvailable: boolean;
   /**
+   * Whether a picture may be uploaded to the Workspace's image library: false when the instance
+   * has no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers
+   * image_storage_not_configured and a picture goes in by its URL only.
+   */
+  imageUploadAvailable: boolean;
+  /**
    * Creation timestamp
    */
   createdAt: Timestamp;
@@ -14323,6 +14349,10 @@ export type SiteWorkspaceTimezoneInput = {
    * The resource's `accountLinkAvailable` as read: taken and ignored
    */
   accountLinkAvailable?: unknown;
+  /**
+   * The resource's `imageUploadAvailable` as read: taken and ignored
+   */
+  imageUploadAvailable?: unknown;
   /**
    * The resource's `createdAt` as read: taken and ignored
    */

@@ -15,6 +15,7 @@ import { brandTheme } from '../utils/brandTheme.ts'
 import { channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
+import { workspaceOptions } from '../utils/workspace.ts'
 import { BlockSkeleton } from './Skeletons.tsx'
 import type { UploadImage } from './VisualEditor.tsx'
 
@@ -71,8 +72,11 @@ export function MessageEditor({
 
   // A picture dropped or pasted into the message goes to the Workspace's image library (ADR 0078),
   // which every Member who edits a message may upload to; the message holds its public address. The
-  // editor takes a failed picture out and only logs why, so the Member is told here.
+  // editor takes a failed picture out and only logs why, so the Member is told here. An instance
+  // with no storage for uploads offers none, and the editor says so instead.
   const notify = useNotify()
+  const workspace = useQuery(workspaceOptions(workspaceId))
+  const uploadOn = workspace.data?.imageUploadAvailable === true
   const upload = useMutation(siteImagesUploadMutation())
   const uploadImage: UploadImage = async (file) => {
     try {
@@ -119,7 +123,7 @@ export function MessageEditor({
             propertySources={bound.sources}
             theme={theme}
             actions={actions}
-            uploadImage={uploadImage}
+            {...(uploadOn ? { uploadImage } : { uploadOff: t(($) => $.messageEditor.storageOff) })}
             onChange={(next) => onChange({ doc: next })}
           />
         </Suspense>

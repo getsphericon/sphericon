@@ -151,6 +151,11 @@ model SiteWorkspaceResource {
    * Owner, and only on an installation configured for it. */
   accountLinkAvailable: boolean;
 
+  /** Whether a picture may be uploaded to the Workspace's image library: false when the instance
+   * has no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers
+   * image_storage_not_configured and a picture goes in by its URL only. */
+  imageUploadAvailable: boolean;
+
   /** Creation timestamp */
   createdAt: Timestamp;
 

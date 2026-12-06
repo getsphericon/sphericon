@@ -3374,6 +3374,7 @@ export const zSiteRequireSecondFactorInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -3706,6 +3707,7 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -3748,6 +3750,7 @@ export const zSiteSetEngagementTrackingDefaultInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -3782,6 +3785,7 @@ export const zSiteSetLinkIdentityInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -4187,6 +4191,7 @@ export const zSiteUpdateWorkspaceInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -5293,6 +5298,7 @@ export const zSiteWorkspaceTimezoneInput = z.strictObject({
   secondFactorRequirementGraceEndsAt: z.unknown().exactOptional(),
   sendCap: z.unknown().exactOptional(),
   accountLinkAvailable: z.unknown().exactOptional(),
+  imageUploadAvailable: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
   revision: z.unknown().exactOptional()
 });
@@ -6501,6 +6507,7 @@ export const zSiteWorkspaceResource = z.object({
   secondFactorRequirementGraceEndsAt: zTimestamp.nullable(),
   sendCap: zSendCap.nullable(),
   accountLinkAvailable: z.boolean(),
+  imageUploadAvailable: z.boolean(),
   createdAt: zTimestamp,
   revision: zRevision
 });

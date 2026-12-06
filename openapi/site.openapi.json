@@ -28450,6 +28450,9 @@
           "accountLinkAvailable": {
             "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
           },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29840,6 +29843,9 @@
           "accountLinkAvailable": {
             "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
           },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -29952,6 +29958,9 @@
           "accountLinkAvailable": {
             "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
           },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -30049,6 +30058,9 @@
           },
           "accountLinkAvailable": {
             "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
           },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
@@ -31929,6 +31941,9 @@
           "accountLinkAvailable": {
             "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
           },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
+          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -32225,6 +32240,7 @@
           "secondFactorRequirementGraceEndsAt",
           "sendCap",
           "accountLinkAvailable",
+          "imageUploadAvailable",
           "createdAt",
           "revision"
         ],
@@ -32401,6 +32417,10 @@
             "type": "boolean",
             "description": "Whether the authenticated User may open the Account link: true only for an\nOwner, and only on an installation configured for it."
           },
+          "imageUploadAvailable": {
+            "type": "boolean",
+            "description": "Whether a picture may be uploaded to the Workspace's image library: false when the instance\nhas no storage for uploads (SPHERICON_BLOB_URL unset), where an upload answers\nimage_storage_not_configured and a picture goes in by its URL only."
+          },
           "createdAt": {
             "allOf": [
               {
@@ -32506,6 +32526,9 @@
           },
           "accountLinkAvailable": {
             "description": "The resource's `accountLinkAvailable` as read: taken and ignored"
+          },
+          "imageUploadAvailable": {
+            "description": "The resource's `imageUploadAvailable` as read: taken and ignored"
           },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"

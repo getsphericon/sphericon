@@ -77659,6 +77659,12 @@ func (s *SiteRequireSecondFactorInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.ImageUploadAvailable) != 0 {
+			e.FieldStart("imageUploadAvailable")
+			e.Raw(s.ImageUploadAvailable)
+		}
+	}
+	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -77672,7 +77678,7 @@ func (s *SiteRequireSecondFactorInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRequireSecondFactorInput = [28]string{
+var jsonFieldsNameOfSiteRequireSecondFactorInput = [29]string{
 	0:  "id",
 	1:  "name",
 	2:  "collectKey",
@@ -77699,8 +77705,9 @@ var jsonFieldsNameOfSiteRequireSecondFactorInput = [28]string{
 	23: "secondFactorRequirementGraceEndsAt",
 	24: "sendCap",
 	25: "accountLinkAvailable",
-	26: "createdAt",
-	27: "revision",
+	26: "imageUploadAvailable",
+	27: "createdAt",
+	28: "revision",
 }
 
 // Decode decodes SiteRequireSecondFactorInput from json.
@@ -77996,6 +78003,17 @@ func (s *SiteRequireSecondFactorInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
+			}
+		case "imageUploadAvailable":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ImageUploadAvailable = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
 			if err := func() error {
@@ -83638,6 +83656,12 @@ func (s *SiteSetConfirmedOptInInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.ImageUploadAvailable) != 0 {
+			e.FieldStart("imageUploadAvailable")
+			e.Raw(s.ImageUploadAvailable)
+		}
+	}
+	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -83651,7 +83675,7 @@ func (s *SiteSetConfirmedOptInInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetConfirmedOptInInput = [29]string{
+var jsonFieldsNameOfSiteSetConfirmedOptInInput = [30]string{
 	0:  "enabled",
 	1:  "id",
 	2:  "name",
@@ -83679,8 +83703,9 @@ var jsonFieldsNameOfSiteSetConfirmedOptInInput = [29]string{
 	24: "secondFactorRequirementGraceEndsAt",
 	25: "sendCap",
 	26: "accountLinkAvailable",
-	27: "createdAt",
-	28: "revision",
+	27: "imageUploadAvailable",
+	28: "createdAt",
+	29: "revision",
 }
 
 // Decode decodes SiteSetConfirmedOptInInput from json.
@@ -83989,6 +84014,17 @@ func (s *SiteSetConfirmedOptInInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
+			}
+		case "imageUploadAvailable":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ImageUploadAvailable = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
 			if err := func() error {
@@ -84349,6 +84385,12 @@ func (s *SiteSetEngagementTrackingDefaultInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.ImageUploadAvailable) != 0 {
+			e.FieldStart("imageUploadAvailable")
+			e.Raw(s.ImageUploadAvailable)
+		}
+	}
+	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -84362,7 +84404,7 @@ func (s *SiteSetEngagementTrackingDefaultInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetEngagementTrackingDefaultInput = [28]string{
+var jsonFieldsNameOfSiteSetEngagementTrackingDefaultInput = [29]string{
 	0:  "engagementTrackingDefault",
 	1:  "id",
 	2:  "name",
@@ -84389,8 +84431,9 @@ var jsonFieldsNameOfSiteSetEngagementTrackingDefaultInput = [28]string{
 	23: "secondFactorRequirementGraceEndsAt",
 	24: "sendCap",
 	25: "accountLinkAvailable",
-	26: "createdAt",
-	27: "revision",
+	26: "imageUploadAvailable",
+	27: "createdAt",
+	28: "revision",
 }
 
 // Decode decodes SiteSetEngagementTrackingDefaultInput from json.
@@ -84687,6 +84730,17 @@ func (s *SiteSetEngagementTrackingDefaultInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
 			}
+		case "imageUploadAvailable":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ImageUploadAvailable = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
+			}
 		case "createdAt":
 			if err := func() error {
 				v, err := d.RawAppend(nil)
@@ -84934,6 +84988,12 @@ func (s *SiteSetLinkIdentityInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.ImageUploadAvailable) != 0 {
+			e.FieldStart("imageUploadAvailable")
+			e.Raw(s.ImageUploadAvailable)
+		}
+	}
+	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -84947,7 +85007,7 @@ func (s *SiteSetLinkIdentityInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetLinkIdentityInput = [28]string{
+var jsonFieldsNameOfSiteSetLinkIdentityInput = [29]string{
 	0:  "linkIdentityEnabled",
 	1:  "linkIdentityHosts",
 	2:  "id",
@@ -84974,8 +85034,9 @@ var jsonFieldsNameOfSiteSetLinkIdentityInput = [28]string{
 	23: "secondFactorRequirementGraceEndsAt",
 	24: "sendCap",
 	25: "accountLinkAvailable",
-	26: "createdAt",
-	27: "revision",
+	26: "imageUploadAvailable",
+	27: "createdAt",
+	28: "revision",
 }
 
 // Decode decodes SiteSetLinkIdentityInput from json.
@@ -85280,6 +85341,17 @@ func (s *SiteSetLinkIdentityInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
+			}
+		case "imageUploadAvailable":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ImageUploadAvailable = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
 			if err := func() error {
@@ -95325,6 +95397,12 @@ func (s *SiteUpdateWorkspaceInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.ImageUploadAvailable) != 0 {
+			e.FieldStart("imageUploadAvailable")
+			e.Raw(s.ImageUploadAvailable)
+		}
+	}
+	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -95338,7 +95416,7 @@ func (s *SiteUpdateWorkspaceInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateWorkspaceInput = [28]string{
+var jsonFieldsNameOfSiteUpdateWorkspaceInput = [29]string{
 	0:  "name",
 	1:  "postalAddress",
 	2:  "id",
@@ -95365,8 +95443,9 @@ var jsonFieldsNameOfSiteUpdateWorkspaceInput = [28]string{
 	23: "secondFactorRequirementGraceEndsAt",
 	24: "sendCap",
 	25: "accountLinkAvailable",
-	26: "createdAt",
-	27: "revision",
+	26: "imageUploadAvailable",
+	27: "createdAt",
+	28: "revision",
 }
 
 // Decode decodes SiteUpdateWorkspaceInput from json.
@@ -95661,6 +95740,17 @@ func (s *SiteUpdateWorkspaceInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
+			}
+		case "imageUploadAvailable":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ImageUploadAvailable = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
 			if err := func() error {
@@ -97093,6 +97183,10 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.AccountLinkAvailable)
 	}
 	{
+		e.FieldStart("imageUploadAvailable")
+		e.Bool(s.ImageUploadAvailable)
+	}
+	{
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
@@ -97102,7 +97196,7 @@ func (s *SiteWorkspaceResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceResource = [28]string{
+var jsonFieldsNameOfSiteWorkspaceResource = [29]string{
 	0:  "id",
 	1:  "name",
 	2:  "collectKey",
@@ -97129,8 +97223,9 @@ var jsonFieldsNameOfSiteWorkspaceResource = [28]string{
 	23: "secondFactorRequirementGraceEndsAt",
 	24: "sendCap",
 	25: "accountLinkAvailable",
-	26: "createdAt",
-	27: "revision",
+	26: "imageUploadAvailable",
+	27: "createdAt",
+	28: "revision",
 }
 
 // Decode decodes SiteWorkspaceResource from json.
@@ -97446,8 +97541,20 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
 			}
-		case "createdAt":
+		case "imageUploadAvailable":
 			requiredBitSet[3] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.ImageUploadAvailable = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
+			}
+		case "createdAt":
+			requiredBitSet[3] |= 1 << 3
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -97457,7 +97564,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "revision":
-			requiredBitSet[3] |= 1 << 3
+			requiredBitSet[3] |= 1 << 4
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -97479,7 +97586,7 @@ func (s *SiteWorkspaceResource) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b11111110,
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -97689,6 +97796,12 @@ func (s *SiteWorkspaceTimezoneInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if len(s.ImageUploadAvailable) != 0 {
+			e.FieldStart("imageUploadAvailable")
+			e.Raw(s.ImageUploadAvailable)
+		}
+	}
+	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -97702,7 +97815,7 @@ func (s *SiteWorkspaceTimezoneInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWorkspaceTimezoneInput = [28]string{
+var jsonFieldsNameOfSiteWorkspaceTimezoneInput = [29]string{
 	0:  "timezone",
 	1:  "id",
 	2:  "name",
@@ -97729,8 +97842,9 @@ var jsonFieldsNameOfSiteWorkspaceTimezoneInput = [28]string{
 	23: "secondFactorRequirementGraceEndsAt",
 	24: "sendCap",
 	25: "accountLinkAvailable",
-	26: "createdAt",
-	27: "revision",
+	26: "imageUploadAvailable",
+	27: "createdAt",
+	28: "revision",
 }
 
 // Decode decodes SiteWorkspaceTimezoneInput from json.
@@ -98026,6 +98140,17 @@ func (s *SiteWorkspaceTimezoneInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"accountLinkAvailable\"")
+			}
+		case "imageUploadAvailable":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.ImageUploadAvailable = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"imageUploadAvailable\"")
 			}
 		case "createdAt":
 			if err := func() error {

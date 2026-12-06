@@ -53,6 +53,7 @@ func (h *Handlers) workspaceResource(v workspaceview.View) siteapi.SiteWorkspace
 	held := memberships.Permissions(v.Membership.Role)
 	r.Permissions = mapper.PermissionsToResources(held)
 	r.AccountLinkAvailable = h.accountLink != nil && slices.Contains(held, memberships.PermAccountLinkOpen)
+	r.ImageUploadAvailable = h.images.Available()
 	r.SecondFactorGraceEndsAt = siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(v.SecondFactorGraceEndsAt))
 	r.SecondFactorWithheld = v.SecondFactorWithheld
 	r.SecondFactorRequirementGraceEndsAt = siteapi.NewNilTimestampFromPtr((*siteapi.Timestamp)(sum.SecondFactorRequirementGraceEndsAt))

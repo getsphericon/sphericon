@@ -241,17 +241,29 @@ func TestOnlyAMemberUploadsToTheWorkspace(t *testing.T) {
 	testhelper.SiteRefusal(t, anonymous, http.StatusUnauthorized)
 }
 
-// An Instance whose operator set no storage refuses an upload with a code the console branches on.
+// An Instance whose operator set no storage refuses an upload with a code the console branches on,
+// and its Workspaces say upload is off, so the console offers none.
 func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BlobURL = "" }))
 	owner := uploader(t, env, fixtures.OwnerJohnEmail)
 
 	_, err := uploadImage(t, owner, pngFile(t, 2, 2))
 	stored := acmeImages(t, env)
+	view := workspaceOf(t, owner, fixtures.AcmeID)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeImageStorageNotConfigured, refused.Code.Value)
 	assert.Empty(t, stored)
+	assert.False(t, view.ImageUploadAvailable)
+}
+
+// With storage, every Member's Workspace says upload is on: any Member who edits a message uploads.
+func TestUploadIsAvailableWithStorage(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	view := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID)
+
+	assert.True(t, view.ImageUploadAvailable)
 }
 
 // The uploader is the Member who uploaded.

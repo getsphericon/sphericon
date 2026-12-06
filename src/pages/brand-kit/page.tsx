@@ -223,8 +223,14 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                     />
                   )}
                 </form.AppField>
+                {/* An instance with no storage for uploads takes the logo by its address alone. */}
+                {canChange && !workspace.imageUploadAvailable && (
+                  <Text size="sm" c="dimmed">
+                    {t(($) => $.brandKit.logoStorageOff)}
+                  </Text>
+                )}
                 <Group>
-                  {canChange && (
+                  {canChange && workspace.imageUploadAvailable && (
                     <LogoUpload
                       workspaceId={workspaceId}
                       onUploaded={(url) => form.setFieldValue('logoUrl', url)}

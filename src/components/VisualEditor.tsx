@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { useNotify } from '../hooks/useNotify.ts'
 import type { EditorTheme } from '../utils/brandTheme.ts'
 import { mergeTag } from '../utils/mergeTags.ts'
 import { docCodec } from '../utils/messageDoc.ts'
@@ -32,6 +33,9 @@ export interface VisualEditorProps {
   // Stores a picture dropped or pasted into the message and answers its public address; a failure
   // is the caller's to report, and its rejection takes the picture out. Without it nothing uploads.
   uploadImage?: UploadImage
+  // Why nothing uploads, when the caller knows (the instance has no storage): the "Insert image"
+  // dialog says it, and so does a toast when a picture dropped or pasted is taken out.
+  uploadOff?: string
 }
 
 // What the editor's image node calls with a file it was given.
@@ -54,18 +58,33 @@ export function VisualEditor({
   theme,
   actions,
   uploadImage,
+  uploadOff,
 }: VisualEditorProps) {
   const { t } = useTranslation()
+  const notify = useNotify()
   const [tiptap, setTiptap] = useState<Editor | null>(null)
 
   // The editor builds its image node with the first function it is given and keeps it, so the one it
-  // gets never changes and calls the caller's latest through a ref.
+  // gets never changes and calls the caller's latest through a ref: the upload, or without one the
+  // refusal, which tells the Member why when the caller said.
   const upload = useRef(uploadImage)
+  const refusal = useRef<UploadImage>(refuseUpload)
   useEffect(() => {
     upload.current = uploadImage
-  }, [uploadImage])
+    refusal.current =
+      uploadOff === undefined
+        ? refuseUpload
+        : async (file) => {
+            notify({
+              outcome: 'error',
+              title: t(($) => $.messageEditor.uploadFailedTitle),
+              message: uploadOff,
+            })
+            return refuseUpload(file)
+          }
+  }, [uploadImage, uploadOff, notify, t])
   const onUploadImage = useCallback<UploadImage>(
-    async (file) => (upload.current ?? refuseUpload)(file),
+    async (file) => (upload.current ?? refusal.current)(file),
     [],
   )
 
@@ -101,7 +120,12 @@ export function VisualEditor({
           disabled={tiptap === null}
           onInsert={insertVariable}
         />
-        <InsertImage disabled={tiptap === null} upload={uploadImage} onInsert={insertImage} />
+        <InsertImage
+          disabled={tiptap === null}
+          upload={uploadImage}
+          uploadOff={uploadOff}
+          onInsert={insertImage}
+        />
         {actions}
       </Group>
       {/* The sheet is white and its text black in both app schemes, on purpose: it is a preview of the

@@ -225,6 +225,29 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
     .toHaveAttribute('src', UPLOADED.url)
 })
 
+// An instance with no storage for uploads leaves the logo to its address, and says why.
+test('without storage the Brand kit has only the logo address', async () => {
+  worker.use(handleSiteBrandKitGet({ body: KIT }))
+  worker.use(
+    handleSiteWorkspacesList({
+      body: [{ ...workspace(['brand_kit:manage']), imageUploadAvailable: false }],
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <BrandKitPage />,
+    routeMount(brandKitRoute, { workspaceId: '1' }),
+  )
+
+  await expect.element(screen.getByLabelText('Logo address')).toBeEnabled()
+  await expect
+    .element(
+      screen.getByText('This instance has no storage for uploaded pictures', { exact: false }),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Upload logo' })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
 // A file the library refuses says why, and the logo stays the one the form held.
 test.each([
   [422, 'the file is not a PNG, JPEG or GIF picture'],
