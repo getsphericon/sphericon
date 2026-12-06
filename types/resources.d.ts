@@ -3334,7 +3334,7 @@ export default interface Resources {
       "channelTelegram": "Telegram",
       "create": "Suppress",
       "createError": "Failed to suppress address",
-      "emailColumn": "Email",
+      "destinationColumn": "Destination",
       "emailHint": "Sends to this address will be skipped",
       "emailLabel": "Email address",
       "empty": "No suppressed addresses",
