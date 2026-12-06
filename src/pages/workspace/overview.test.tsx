@@ -306,10 +306,7 @@ test('what is going out comes soonest first and what went out last with its open
 })
 
 test('a new Workspace sees what to do and no wall of zeros', async () => {
-  // A Channel with an Integration and nothing sent has a row of zeros, which shows no table.
-  worker.use(
-    handleSiteAnalyticsOverview({ body: { ...overview, channels: [row('email'), row('sms')] } }),
-  )
+  // No Integration and nothing sent: the overview answers no row and no Contact.
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
@@ -420,6 +417,17 @@ test('the period shows a row per Channel and the totals of the counts with no ra
     .element(sms.getByRole('link', { name: 'SMS' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/sms?range=30d')
   await expectAccessible()
+})
+
+test('a Channel with an Integration and nothing sent shows its row of zeros', async () => {
+  worker.use(handleSiteAnalyticsOverview({ body: { ...overview, channels: [row('telegram')] } }))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const telegram = screen.getByRole('row', { name: /^Telegram/ })
+  await expect.element(screen.getByText('Channels', { exact: true })).toBeInTheDocument()
+  await expect.element(telegram.getByText('0%', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Last 30 days')).toBeInTheDocument()
 })
 
 test('the overview shows no open rate, no delivery and no Sending domain rate', async () => {

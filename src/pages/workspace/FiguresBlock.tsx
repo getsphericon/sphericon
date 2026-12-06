@@ -23,26 +23,26 @@ interface FiguresProps {
 }
 
 // Figures is the period's Channels and audience, each card only once it has something to show:
-// the Channels from the first message sent in the period or the one before, the audience from the
-// first Contact. A new Workspace sees neither, rather than a wall of zeros. Every figure of the
-// period has the previous period under it, with the change since; the number of the Contacts is a
-// snapshot and has none.
+// the Channels from the first row the overview answers (a Channel with a live Integration, or one
+// that sent in the period or the one before), the audience from the first Contact. A new Workspace
+// sees neither, rather than a wall of zeros. Every figure of the period has the previous period
+// under it, with the change since; the number of the Contacts is a snapshot and has none.
 function Figures({ workspaceId, range, periodControl }: FiguresProps) {
   const { t } = useTranslation()
   const { formatChange } = useFormat()
   const overview = useSuspenseQuery(
     siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
   ).data
-  const { current, previous, contacts, totals } = overview
-  const sent = totals.current.sent + totals.previous.sent > 0
-  if (!sent && contacts.total === 0) {
+  const { current, previous, contacts, channels } = overview
+  const hasChannels = channels.length > 0
+  if (!hasChannels && contacts.total === 0) {
     return null
   }
 
   return (
     <>
       {periodControl}
-      {sent && (
+      {hasChannels && (
         <Card withBorder padding="lg">
           <Stack gap="sm">
             <PageHeader order={4} title={t(($) => $.overview.channels.title)} />
