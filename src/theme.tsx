@@ -53,13 +53,15 @@ export const theme = createTheme({
   luminanceThreshold: 0.19,
   respectReducedMotion: true,
   // `quiet`: a control that should not take the eye (a page header's Add, Edit and Actions). No
-  // fill, the text color and the light border of an input, with the default hover; each value is
-  // the color scheme's own, so it reads the same in light and dark.
+  // fill, the text color and the light border of an input, with the hover of a subtle gray button
+  // (a remover's); each value is the color scheme's own, so it reads the same in light and dark.
+  // Not the default hover: it is the gray of a panel (the Condition builder's), on which a hover
+  // would not show, and on white too faint to see.
   variantColorResolver: (input) =>
     input.variant === 'quiet'
       ? {
           background: 'transparent',
-          hover: 'var(--mantine-color-default-hover)',
+          hover: defaultVariantColorsResolver({ ...input, variant: 'subtle', color: 'gray' }).hover,
           color: 'var(--mantine-color-text)',
           border: '1px solid var(--mantine-color-default-border)',
         }

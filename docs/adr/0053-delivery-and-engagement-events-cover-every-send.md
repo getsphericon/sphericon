@@ -4,6 +4,10 @@ status: accepted
 
 # Delivery and engagement Events cover every send, and machine engagement is flagged, not dropped
 
+> **Amended by [[0211-workspace-analytics-are-per-channel]]:** a send cohort is one Channel's
+> messages; the click rate is per Channel, opens and click-to-open are email's, and no rate is
+> pooled across Channels.
+
 > **Amended by [[0189-an-open-figure-carries-low-confidence]]:** an open figure carries
 > `confidence: low` in the contract, and machine opens are counted beside the human ones.
 

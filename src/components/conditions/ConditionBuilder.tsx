@@ -1,4 +1,4 @@
-import { Checkbox, Fieldset, Group, Stack, Text, ThemeIcon } from '@mantine/core'
+import { Checkbox, Fieldset, Group, Stack, ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
 import {
   MantineActionElement,
   MantineValueSelector,
@@ -11,7 +11,7 @@ import { isEqual } from 'es-toolkit'
 import type { TFunction } from 'i18next'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { QueryBuilder, Rule } from 'react-querybuilder'
+import { QueryBuilder, RuleComponents, useRule, useStopEventPropagation } from 'react-querybuilder'
 import type { Field, Operator, RuleGroupType, RuleProps, Translations } from 'react-querybuilder'
 
 import {
@@ -231,17 +231,22 @@ function AddAction(props: MantineActionProps) {
   return <MantineActionElement {...props} variant="quiet" leftSection={<IconPlus size={16} />} />
 }
 
-// A remover is a gray icon at the end of its row, named by its title.
+// A remover is a gray icon at the end of its row, named by its title. On a rule that tests an open
+// it follows the rule's caveat: the caveat stays inside the rule's row, since anything between the
+// rules breaks the branch lines.
 function RemoveAction(props: MantineActionProps) {
+  const { ruleOrGroup } = props
   return (
-    <MantineActionElement
-      {...props}
-      label={<IconX size={16} />}
-      variant="subtle"
-      color="gray"
-      px="xs"
-      ml="auto"
-    />
+    <Group gap="xs" wrap="nowrap" ml="auto">
+      {'field' in ruleOrGroup && ruleTestsOpen(ruleOrGroup) ? <WeakOpenHint /> : null}
+      <MantineActionElement
+        {...props}
+        label={<IconX size={16} />}
+        variant="subtle"
+        color="gray"
+        px="xs"
+      />
+    </Group>
   )
 }
 
@@ -259,40 +264,52 @@ const withBranches = { queryBuilder: 'queryBuilder-branches' }
 
 // A rule of the builder, named by its place ("Rule 2.1": the first rule of the second entry's
 // group), which react-querybuilder leaves unnamed: a person on a screen reader and a test tell the
-// rules apart by it. Its fieldset adds no box: the rule keeps the library's layout.
+// rules apart by it. The library's Rule takes no attributes, and a wrapper around it breaks the branch
+// lines, which read `.rule:last-child` among a group's children: so the rule is the library's
+// documented custom rule, its own shell (useRule) around its controls (RuleComponents), with the
+// classes, data attributes and stopped clicks of the library's Rule. The builder has no drag and drop
+// and no field of ours has match modes (a sub-query), so the shell takes no drag ref and renders none.
 function NamedRule(props: RuleProps) {
   const { t } = useTranslation()
-  const place = props.path.map((at) => at + 1).join('.')
+  const r = useRule(props)
+  const removeRule = useStopEventPropagation(r.removeRule)
+  const place = r.path.map((at) => at + 1).join('.')
   return (
     <Fieldset
       variant="unstyled"
-      display="contents"
+      m={0}
       aria-label={t(($) => $.conditions.builder.ruleNumbered, { place })}
+      // oxlint-disable-next-line react/forbid-component-props -- the library's classes on its own rule shell: its stylesheet lays the row out and draws the branches from them
+      className={r.outerClassName}
+      data-rule-id={r.id}
+      data-level={r.path.length}
+      data-path={JSON.stringify(r.path)}
     >
-      <Rule {...props} />
-      {ruleTestsOpen(props.rule) ? <WeakOpenHint /> : null}
+      <RuleComponents {...r} removeRule={removeRule} />
     </Fieldset>
   )
 }
 
-// The caveat on a test of an open (ADR 0189), under the rule that makes it: a Condition may test
-// any Channel, so a warning over the whole builder would read as if it were about email.
+// The caveat on a test of an open (ADR 0189), in the row of the rule that makes it: a Condition may
+// test any Channel, so a warning over the whole builder would read as if it were about email. A
+// warning icon that shows it on hover and holds it for a screen reader.
 function WeakOpenHint() {
   const { t } = useTranslation()
+  const warning = t(($) => $.conditions.weakOpenWarning)
   return (
-    <Group gap={6} wrap="nowrap" c="dimmed">
-      <ThemeIcon variant="transparent" color="yellow" size="xs" aria-hidden>
-        <IconAlertTriangle size={14} />
+    <Tooltip label={warning} multiline w={320}>
+      <ThemeIcon variant="transparent" color="yellow">
+        <IconAlertTriangle size={18} aria-hidden />
+        <VisuallyHidden>{warning}</VisuallyHidden>
       </ThemeIcon>
-      <Text size="xs">{t(($) => $.conditions.weakOpenWarning)}</Text>
-    </Group>
+    </Tooltip>
   )
 }
 
 // ConditionBuilder is the visual Condition editor (react-querybuilder + the official Mantine compat
 // package — no hand-rolled condition rows, no custom CSS: the library's stylesheet frames a group and
-// draws the branches). It edits the API's typed rule group and hands every edit to its form as a
-// draft.
+// draws the branches, from the classes the rule's shell carries). It edits the API's typed rule group
+// and hands every edit to its form as a draft.
 export function ConditionBuilder({
   workspaceId,
   label,
