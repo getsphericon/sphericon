@@ -151,6 +151,12 @@ test.each([
       'The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
   },
   {
+    kind: 'broadcastHeld without a reason',
+    items: [item({ kind: 'broadcastHeld', severity: 'blocked' }, testId(1), 'Spring launch')],
+    title: 'Spring launch is on hold',
+    detail: 'Nothing is lost: its remaining recipients are sent once the hold lifts',
+  },
+  {
     kind: 'automationCannotSend',
     items: [
       {
@@ -160,7 +166,13 @@ test.each([
     ],
     title: 'Welcome cannot send its emails',
     detail:
-      'Each email waits until this is fixed. Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.',
+      'Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account. Each email waits until this is fixed.',
+  },
+  {
+    kind: 'automationCannotSend without a reason',
+    items: [item({ kind: 'automationCannotSend', severity: 'blocked' }, testId(1), 'Welcome')],
+    title: 'Welcome cannot send its emails',
+    detail: 'Each email waits until it can be sent',
   },
   {
     kind: 'deliverabilityWarning',
@@ -325,6 +337,13 @@ test.each([
     names: 'Spring launch, Summer launch',
   },
   {
+    kind: 'broadcastHeld without a reason',
+    items: pair({ kind: 'broadcastHeld', severity: 'blocked' }, ['Spring launch', 'Summer launch']),
+    title: '2 broadcasts are on hold',
+    detail: 'Nothing is lost: the remaining recipients of each are sent once its hold lifts',
+    names: 'Spring launch, Summer launch',
+  },
+  {
     kind: 'automationCannotSend',
     items: pair(
       { kind: 'automationCannotSend', severity: 'blocked' },
@@ -333,7 +352,7 @@ test.each([
     ),
     title: '2 automations cannot send their emails',
     detail:
-      'Each email waits until this is fixed. The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
+      'The sender domain is not verified. Publish its DKIM record and verify the domain to resume. Each email waits until this is fixed.',
     names: 'Welcome, Onboarding',
   },
   {
@@ -796,7 +815,7 @@ test('an automation that cannot send says why and links to it', async () => {
   await expect
     .element(
       screen.getByText(
-        /^Each email waits until this is fixed. Your email provider has stopped sending/,
+        /^Your email provider has stopped sending.* Each email waits until this is fixed\.$/,
       ),
     )
     .toBeVisible()

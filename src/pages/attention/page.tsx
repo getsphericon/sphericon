@@ -38,10 +38,6 @@ interface RowText {
 
 type Items = AttentionRow['items']
 
-// reasonOf is what lifts the hold an item names, in words.
-const reasonOf = (t: TFunction, item: SiteAttentionItem) =>
-  item.holdReason ? holdExplanation(t, item.holdReason) : ''
-
 // TEXT is each kind of row in words. A grouped kind is said once for its row's objects: with one
 // object the title names it, with several it counts them and the row lists them below. An instant
 // it names is shown in the User time zone.
@@ -74,22 +70,29 @@ const TEXT = {
       detail: t(($) => $.attention.kinds.integrationProviderRefused.detail, options),
     }
   },
-  broadcastHeld: (t, items) => ({
-    title: t(($) => $.attention.kinds.broadcastHeld.title, {
-      count: items.length,
-      name: nameOf(items[0]),
-    }),
-    detail: reasonOf(t, items[0]),
-  }),
-  automationCannotSend: (t, items) => ({
-    title: t(($) => $.attention.kinds.automationCannotSend.title, {
-      count: items.length,
-      name: nameOf(items[0]),
-    }),
-    detail: t(($) => $.attention.kinds.automationCannotSend.detail, {
-      reason: reasonOf(t, items[0]),
-    }),
-  }),
+  // A hold's detail is what lifts it, and without a reason what follows from it.
+  broadcastHeld: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    const reason = items[0].holdReason
+    return {
+      title: t(($) => $.attention.kinds.broadcastHeld.title, options),
+      detail: reason
+        ? holdExplanation(t, reason)
+        : t(($) => $.attention.kinds.broadcastHeld.detail, options),
+    }
+  },
+  automationCannotSend: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    const reason = items[0].holdReason
+    return {
+      title: t(($) => $.attention.kinds.automationCannotSend.title, options),
+      detail: reason
+        ? t(($) => $.attention.kinds.automationCannotSend.detailWithReason, {
+            reason: holdExplanation(t, reason),
+          })
+        : t(($) => $.attention.kinds.automationCannotSend.detail),
+    }
+  },
   deliverabilityWarning: (t, [item], format) => {
     const metric = item.abuse?.metric ?? 'bounce'
     return {

@@ -246,7 +246,8 @@ export default interface Resources {
       "empty": "Nothing needs attention",
       "kinds": {
         "automationCannotSend": {
-          "detail": "Each email waits until this is fixed. {{reason}}",
+          "detail": "Each email waits until it can be sent",
+          "detailWithReason": "{{reason}} Each email waits until this is fixed.",
           "title": "{{name}} cannot send its emails" | "{{count, number}} automations cannot send their emails"
         },
         "broadcastFailed": {
@@ -254,6 +255,7 @@ export default interface Resources {
           "title": "{{name}} failed to send" | "{{count, number}} broadcasts failed to send"
         },
         "broadcastHeld": {
+          "detail": "Nothing is lost: its remaining recipients are sent once the hold lifts" | "Nothing is lost: the remaining recipients of each are sent once its hold lifts",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
         },
         "deliverabilityWarning": {
