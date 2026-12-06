@@ -31,8 +31,8 @@ import type {
   SegmentCondition,
   SiteSegmentResource,
 } from '../../../generated/site/types.gen.ts'
-import { Route as broadcastsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
@@ -59,8 +59,8 @@ const EDIT_ROUTE = routeMount(emailEditRoute, {
 const LIST_REQUEST = 'GET /site/workspaces/101/broadcasts'
 const DETAIL_REQUEST = `GET /site/workspaces/101/broadcasts/email/${testId(7)}`
 
-// Where a sent or scheduled broadcast takes the person: its report.
-const REPORT = routeMount(broadcastsReportRoute, {
+// Where a sent or scheduled broadcast takes the person: its report, email's own.
+const REPORT = routeMount(emailReportRoute, {
   workspaceId: '101',
   broadcastId: testId(7),
 }).initialPath

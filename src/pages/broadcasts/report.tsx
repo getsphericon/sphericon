@@ -32,20 +32,9 @@ import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import type { BroadcastFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
-import { BroadcastMessage, BroadcastPreviewButton } from './BroadcastPreview.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
-
-// The email's subject, when it tells more than the name above it: none off email, and none when it
-// is the name or starts with it, which only repeats the title.
-function subjectLine(broadcast: SiteBroadcastResource): string | null {
-  if (broadcast.content.channel !== 'email') {
-    return null
-  }
-  const subject = broadcast.content.subject.trim()
-  return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
-}
 
 // Where the audience came from (ADR 0065): the Segment, archived or not. Past draft
 // the Broadcast holds a copy of the Segment's Condition, so an edit of the Segment since changes
@@ -238,26 +227,18 @@ export function BroadcastReportPage() {
   )
 }
 
-// The report of an email Broadcast through the shared endpoint; a Broadcast of a Channel with pages
-// of its own (ADR 0210) opens its report there.
+// Every Channel's Broadcast is reported on a page of its own (ADR 0210). The shared report path names
+// no Channel: a link made before they were opens the Channel's report.
 function BroadcastReport() {
   const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
-  const broadcast = useSuspenseQuery(
+  const { data } = useSuspenseQuery(
     siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
-  ).data
-  const { report } = broadcastRoutes[broadcast.channel]
-  if (report !== broadcastsReportRoute.to) {
-    return <Navigate to={report} params={{ workspaceId, broadcastId }} replace />
-  }
+  )
   return (
-    <BroadcastReportView
-      broadcast={broadcast}
-      subject={subjectLine(broadcast)}
-      preview={
-        <BroadcastPreviewButton mergeTags>
-          <BroadcastMessage content={broadcast.content} />
-        </BroadcastPreviewButton>
-      }
+    <Navigate
+      to={broadcastRoutes[data.channel].report}
+      params={{ workspaceId, broadcastId }}
+      replace
     />
   )
 }

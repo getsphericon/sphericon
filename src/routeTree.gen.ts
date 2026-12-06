@@ -107,6 +107,7 @@ import { Route as WorkspacesWorkspaceIdSettingsChannelsTelegramRouteImport } fro
 import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
@@ -970,6 +971,16 @@ const WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute =
+  WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport.update({
+    id: '/broadcasts/email/$broadcastId/report',
+    path: '/broadcasts/email/$broadcastId/report',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute =
   WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRouteImport.update({
     id: '/broadcasts/sms/$broadcastId/edit',
@@ -1119,6 +1130,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/channels/': typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
@@ -1215,6 +1227,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/segments/$segmentId': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/channels': typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
@@ -1320,6 +1333,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/channels/': typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
   '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
   '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
   '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
@@ -1424,6 +1438,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/channels/'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
@@ -1520,6 +1535,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId'
     | '/workspaces/$workspaceId/settings/channels'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
@@ -1624,6 +1640,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/channels/'
     | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
     | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
     | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
@@ -2339,6 +2356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': {
+      id: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+      path: '/broadcasts/email/$broadcastId/report'
+      fullPath: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
     '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': {
       id: '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
       path: '/broadcasts/sms/$broadcastId/edit'
@@ -2597,6 +2621,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdRulesRuleIdIndexRoute: typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
   WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
   WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
   WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
@@ -2669,6 +2694,8 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute,
     WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute:
       WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute,
+    WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute:
+      WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute,
     WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute:
       WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute,
     WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute:
