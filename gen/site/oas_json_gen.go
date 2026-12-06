@@ -68678,7 +68678,7 @@ func (s *SiteImage) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("size")
-		e.Int32(s.Size)
+		e.Int64(s.Size)
 	}
 	{
 		e.FieldStart("createdAt")
@@ -68738,8 +68738,8 @@ func (s *SiteImage) Decode(d *jx.Decoder) error {
 		case "size":
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
-				v, err := d.Int32()
-				s.Size = int32(v)
+				v, err := d.Int64()
+				s.Size = int64(v)
 				if err != nil {
 					return err
 				}

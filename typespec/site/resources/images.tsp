@@ -23,7 +23,7 @@ model SiteImage {
   type: ImageType;
 
   /** The file's size in bytes */
-  size: int32;
+  size: int64;
 
   /** Upload timestamp */
   createdAt: Timestamp;

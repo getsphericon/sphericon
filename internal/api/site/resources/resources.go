@@ -674,7 +674,6 @@ type Converter interface {
 	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
 	ContactImportDateFormat(source csvimport.DateFormat) siteapi.ContactImportDateFormat
-	// goverter:map Size | imageSize
 	ImageToResource(source *ent.Image) siteapi.SiteImage
 	// goverter:enum:transform value
 	ImageType(source image.Type) siteapi.ImageType
@@ -1191,9 +1190,6 @@ func providerDisplayName(provider string) string { return signinprovider.Display
 
 // count narrows a message count to the contract's int32.
 func count(n int) int32 { return narrow.Int32(n) }
-
-// imageSize is an Image's size in bytes, which the image limit keeps far below int32's bound.
-func imageSize(n int64) int32 { return narrow.Int32(n) }
 
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
 func maxPerDay(n int) siteapi.MaxPerDay { return siteapi.MaxPerDay(narrow.Int32(n)) }
