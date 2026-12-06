@@ -176,6 +176,7 @@ function AutomationDetail() {
                 publish,
               })
             }
+            reviewing={publishReview.reading}
           >
             <EditLink
               target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}

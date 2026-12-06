@@ -120,6 +120,7 @@ function RuleDetail() {
             resource={rule}
             {...ruleDraftActions(t)}
             beforePublish={(publish) => publishReview.review({ ruleId, publish })}
+            reviewing={publishReview.reading}
           >
             {rule.status === 'active' ? (
               <Button
