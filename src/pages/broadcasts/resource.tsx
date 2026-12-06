@@ -37,7 +37,9 @@ import { scheduleSchema } from './broadcastValues.ts'
 import type { BroadcastValues, ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
 import { DeliveryConfirmation } from './DeliveryConfirmation.tsx'
-import { TestSendForm } from './TestSendForm.tsx'
+import { TestSend } from './TestSendForm.tsx'
+
+const BROADCAST_FORM_ID = 'broadcast-form'
 
 // A Broadcast is created by a form of its own (CreateBroadcastModal) and edited here as `/site`
 // reads it (ADR 0203, ADR 0205).
@@ -248,43 +250,58 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
       <Group gap="lg">
         <BroadcastStatusBadge status={broadcast.status} />
       </Group>
-      <SaveForm form={form} pending={writing}>
-        <Stack>
-          <BroadcastForm
-            form={form}
-            warnings={broadcast.warnings}
-            open={open}
-            onOpen={setOpen}
-            sendRow={sendRow}
-          />
-          <Divider mt="md" />
-          <Group justify="flex-end" gap="xs" wrap="nowrap">
-            <Button type="submit" variant="default" loading={update.isPending}>
-              {t(($) => $.actions.save)}
-            </Button>
-            <Button
-              leftSection={<IconSend size={14} aria-hidden />}
-              loading={delivering}
-              disabled={changed}
-              onClick={() => {
-                if (mode === 'now') {
-                  confirmSend.open()
-                  return
-                }
-                void submitForm(scheduleForm)
-              }}
-            >
-              {mode === 'now'
-                ? t(($) => $.broadcasts.sendNowReview)
-                : t(($) => $.broadcasts.scheduleReview)}
-            </Button>
-          </Group>
-        </Stack>
+      <SaveForm id={BROADCAST_FORM_ID} form={form} pending={writing}>
+        <BroadcastForm
+          form={form}
+          warnings={broadcast.warnings}
+          open={open}
+          onOpen={setOpen}
+          sendRow={sendRow}
+        />
       </SaveForm>
-      {/* A test goes to an address on email and to a phone number on SMS; Telegram has none. */}
-      {broadcast.channel === 'telegram' ? null : (
-        <TestSendForm path={path} field={broadcast.channel === 'sms' ? 'phone' : 'email'} />
-      )}
+      <Divider mt="md" />
+      {/* Every action of the editor is in this one row (docs/standards/ui.md, "An edit page"): the
+          test send at the left, Save and the delivery at the right. The test send holds a form of
+          its own, which the Broadcast's cannot nest (Mantine renders a dropdown in place under
+          test), so the row is outside it: Save names the form by id, and each button waits for a
+          pending write itself, as the form's fieldset would. A test goes to an address on email
+          and to a phone number on SMS; Telegram has none. */}
+      <Group justify={broadcast.channel === 'telegram' ? 'flex-end' : 'space-between'}>
+        {broadcast.channel === 'telegram' ? null : (
+          <TestSend
+            path={path}
+            field={broadcast.channel === 'sms' ? 'phone' : 'email'}
+            disabled={changed || writing}
+          />
+        )}
+        <Group gap="xs" wrap="nowrap">
+          <Button
+            type="submit"
+            form={BROADCAST_FORM_ID}
+            variant="default"
+            loading={update.isPending}
+            disabled={delivering}
+          >
+            {t(($) => $.actions.save)}
+          </Button>
+          <Button
+            leftSection={<IconSend size={14} aria-hidden />}
+            loading={delivering}
+            disabled={changed || update.isPending}
+            onClick={() => {
+              if (mode === 'now') {
+                confirmSend.open()
+                return
+              }
+              void submitForm(scheduleForm)
+            }}
+          >
+            {mode === 'now'
+              ? t(($) => $.broadcasts.sendNowReview)
+              : t(($) => $.broadcasts.scheduleReview)}
+          </Button>
+        </Group>
+      </Group>
       {confirmSend.modal}
       {confirmSchedule.modal}
       {/* A pending Save carries the changes: leaving then loses nothing. */}
