@@ -260,11 +260,14 @@ type Inputs interface {
 	// goverter:ignore Order
 	BroadcastsListFilter(source siteapi.SiteBroadcastsListParams) broadcasts.ListFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
-	// (ADR 0206).
+	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.
+	// goverter:ignore WorkspaceZone
 	BroadcastSchedule(source *siteapi.SiteScheduleBroadcastInput) broadcasts.LocalScheduleInput
+	// The Workspace time zone is the caller's Workspace's, which the handler assigns.
 	// goverter:map Condition | windowConditionIn
 	// goverter:map IntegrationId IntegrationID
 	// goverter:map ScheduledAt | localDateTimeIn
+	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteBroadcastOutsideWindowInput) (broadcasts.WindowInput, error)
 	// goverter:enum:map SiteTransactionalEmailStatusSent StatusSent
 	// goverter:enum:map SiteTransactionalEmailStatusFailed StatusFailed

@@ -148,13 +148,16 @@ func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (Vi
 type LocalScheduleInput struct {
 	Revision    int64
 	ScheduledAt string
+	// WorkspaceZone is the Workspace time zone (ADR 0057) as the caller already holds it with the
+	// Workspace, nil while none is set, so the schedule costs no read of the Workspace.
+	WorkspaceZone *string
 }
 
 // Schedule schedules a draft or scheduled Broadcast at the moment its local date and time names on
 // the Workspace's clock (Module.Schedule) and returns its view, with the Recipients it would take at
 // that moment.
 func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalScheduleInput) (View, error) {
-	at, err := onWorkspaceClock(ctx, s, in.ScheduledAt)
+	at, err := onWorkspaceClock(in.ScheduledAt, in.WorkspaceZone)
 	if err != nil {
 		return View{}, err
 	}

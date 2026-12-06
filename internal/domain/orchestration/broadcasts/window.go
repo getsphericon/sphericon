@@ -27,6 +27,9 @@ type WindowInput struct {
 	// ScheduledAt is the moment as the console's Schedule names it, a local date and time on the
 	// Workspace's clock (ADR 0206); empty for now.
 	ScheduledAt string
+	// WorkspaceZone is the Workspace time zone ScheduledAt is read in (ADR 0057), as the caller
+	// already holds it with the Workspace; nil while none is set.
+	WorkspaceZone *string
 }
 
 // OutsideWindow is the share of an audience the Sending window would hold at a moment (ADR 0134).
@@ -45,10 +48,12 @@ type OutsideWindow struct {
 // not held, so it counts in neither. A Channel no window holds (email, Telegram) holds none. A
 // Condition that does not compile is ErrAudienceUncountable.
 func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInput) (OutsideWindow, error) {
+	// The moment is read before the Channel is weighed: a value that names no moment is refused on
+	// every Channel, one no window holds too.
 	at := m.out.Now()
 	if in.ScheduledAt != "" {
 		var err error
-		if at, err = onWorkspaceClock(ctx, s, in.ScheduledAt); err != nil {
+		if at, err = onWorkspaceClock(in.ScheduledAt, in.WorkspaceZone); err != nil {
 			return OutsideWindow{}, err
 		}
 	}
