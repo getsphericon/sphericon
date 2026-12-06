@@ -8,6 +8,7 @@ import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   siteCapturedMessagesDeleteMutation,
@@ -40,6 +41,7 @@ function CapturedMessage() {
   const message = useSuspenseQuery(
     siteCapturedMessagesGetOptions({ path: { workspaceId, id: messageId } }),
   ).data
+  const kind = useResourceKind('capturedMessage')
   const confirm = useConfirmation()
   const deleteMessage = useResourceMutation({
     mutation: siteCapturedMessagesDeleteMutation(),
@@ -50,7 +52,7 @@ function CapturedMessage() {
 
   return (
     <Stack>
-      <PageHeader title={message.subject}>
+      <PageHeader title={message.subject} kind={kind}>
         {/* A destructive action never stands in view: it is in the menu, even alone. */}
         <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
           <Menu.Item

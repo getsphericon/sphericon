@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -119,10 +120,13 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     mutation.mutate({ path, body: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  const kind = useResourceKind('segment')
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.segments.editTitle)}>
+      {/* The header names the Segment and what it is, as on its page (docs/standards/ui.md, "Page
+          header"). */}
+      <PageHeader title={segment.name} kind={kind}>
         <ViewLink target={{ to: segmentsDetailRoute.to, params: { workspaceId, segmentId } }} />
       </PageHeader>
       <SaveForm form={form} pending={mutation.isPending}>

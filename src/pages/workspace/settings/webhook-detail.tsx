@@ -7,6 +7,7 @@ import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionName, EventActionNames } from '../../../components/EventActionName.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
@@ -56,6 +57,7 @@ function WebhookDetail() {
   const listOptions = siteWebhooksGetOptions({ path: { workspaceId, id: webhookId } })
   const { data } = useSuspenseQuery(listOptions)
   const [expanded, setExpanded] = useState<unknown[]>([])
+  const kind = useResourceKind('webhook')
   const groups = Map.groupBy(data.recentAttempts ?? [], (row) => row.deliveryId)
   const deliveries = [...groups.values()].flatMap((attempts) =>
     attempts[0] ? [{ latest: attempts[0], attempts }] : [],
@@ -63,7 +65,11 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <PageHeader title={data.url} rightSection={<WebhookStatus record={data} />} />
+      <PageHeader title={data.url} kind={kind} />
+      {/* Its status leads the line under the header (docs/standards/ui.md, "Page header"). */}
+      <Group>
+        <WebhookStatus record={data} />
+      </Group>
       <Group gap="xs">
         <Text fw={500}>{t(($) => $.settings.webhooks.eventsLabel)}</Text>
         <Text>

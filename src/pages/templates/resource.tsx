@@ -8,6 +8,7 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -104,10 +105,12 @@ function TemplateEdit() {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  const kind = useResourceKind('template')
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.templates.editTitle)} />
+      {/* The header names the Template and what it is (docs/standards/ui.md, "Page header"). */}
+      <PageHeader title={data.name} kind={kind} />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <TemplateFields form={form} />

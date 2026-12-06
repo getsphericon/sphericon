@@ -3,7 +3,6 @@ import {
   IconActivity,
   IconAlertCircle,
   IconBell,
-  IconBolt,
   IconBrowser,
   IconChartBar,
   IconForms,
@@ -13,16 +12,11 @@ import {
   IconMailbox,
   IconMailFast,
   IconMailOff,
-  IconMailOpened,
   IconPalette,
-  IconRobot,
   IconRoute,
   IconSettings,
   IconTag,
-  IconTemplate,
-  IconUser,
   IconUsers,
-  IconUsersGroup,
 } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useMatch, useRouter } from '@tanstack/react-router'
@@ -55,6 +49,7 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
+import { resourceIcons } from '../utils/resourceIcons.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -121,8 +116,16 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
 
   // Everything that describes or selects the people a workspace talks to.
   const people = [
-    { route: contactsRoute, label: t(($) => $.nav.contacts), icon: <IconUser size={18} /> },
-    { route: segmentsRoute, label: t(($) => $.nav.segments), icon: <IconUsersGroup size={18} /> },
+    {
+      route: contactsRoute,
+      label: t(($) => $.nav.contacts),
+      icon: <resourceIcons.contact size={18} />,
+    },
+    {
+      route: segmentsRoute,
+      label: t(($) => $.nav.segments),
+      icon: <resourceIcons.segment size={18} />,
+    },
     { route: tagsRoute, label: t(($) => $.nav.tags), icon: <IconTag size={18} /> },
     {
       route: customFieldsRoute,
@@ -137,7 +140,11 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
   ]
 
   const emails = [
-    { route: templatesRoute, label: t(($) => $.nav.templates), icon: <IconTemplate size={18} /> },
+    {
+      route: templatesRoute,
+      label: t(($) => $.nav.templates),
+      icon: <resourceIcons.template size={18} />,
+    },
     {
       route: transactionalEmailsRoute,
       label: t(($) => $.nav.transactionalEmails),
@@ -147,15 +154,19 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     {
       route: capturedMessagesRoute,
       label: t(($) => $.nav.capturedMessages),
-      icon: <IconMailOpened size={18} />,
+      icon: <resourceIcons.capturedMessage size={18} />,
     },
   ]
 
   // What a workspace does on its own: Automations walk a contact through steps, Rules react to
   // a single Event.
   const workflows = [
-    { route: automationsRoute, label: t(($) => $.nav.automations), icon: <IconRobot size={18} /> },
-    { route: rulesRoute, label: t(($) => $.nav.rules), icon: <IconBolt size={18} /> },
+    {
+      route: automationsRoute,
+      label: t(($) => $.nav.automations),
+      icon: <resourceIcons.automation size={18} />,
+    },
+    { route: rulesRoute, label: t(($) => $.nav.rules), icon: <resourceIcons.rule size={18} /> },
   ]
 
   // What a workspace shows on its own site. None of it exists yet: the pages are announced, not linked.

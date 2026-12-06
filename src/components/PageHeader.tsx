@@ -7,12 +7,19 @@ import type { ReactElement, ReactNode } from 'react'
 import { headerControl } from './headerControl.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
+// What a resource is: its type's icon and name.
+export interface PageKind {
+  icon: ReactNode
+  label: string
+}
+
 // The heading of a page (order 1) or of a section's collection (order 4): its name at the left and
 // its controls, the children, at the right (docs/standards/ui.md, "Page header"). A collection's
 // control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
 // sides of the name, centered on its line, as Mantine's own sections do. `kind` says what the
-// page's resource is, after its name: then the line is aligned on the title's baseline.
+// page's resource is, after its name (`useResourceKind`): then the line is aligned on the title's
+// baseline.
 export function PageHeader({
   title,
   order = 1,
@@ -23,7 +30,7 @@ export function PageHeader({
 }: {
   title: ReactNode
   order?: TitleOrder
-  kind?: { icon: ReactNode; label: string }
+  kind?: PageKind
   leftSection?: ReactNode
   rightSection?: ReactNode
   children?: ReactNode

@@ -37,6 +37,7 @@ export default defineConfig({
       'contactCsvExport.columns.*',
       'customFields.types.*',
       'eventActions.*',
+      'kinds.*',
       'mailboxProviders.provider.*',
       'outcomes.deferralCause.*',
       'outcomes.skippedReason.*',

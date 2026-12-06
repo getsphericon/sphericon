@@ -9,7 +9,6 @@ import {
   IconRobot,
   IconSettings,
   IconUsers,
-  IconWebhook,
 } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +24,7 @@ import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/t
 import { Route as trackingRoute } from '../routes/workspaces/$workspaceId/settings/tracking.tsx'
 import { Route as webhooksRoute } from '../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { can } from '../utils/permissions.ts'
+import { resourceIcons } from '../utils/resourceIcons.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage } from './WorkspaceNavLink.tsx'
@@ -68,7 +68,7 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
     {
       route: webhooksRoute,
       label: t(($) => $.settings.nav.webhooks),
-      icon: <IconWebhook size={18} />,
+      icon: <resourceIcons.webhook size={18} />,
       visible: can(workspace, 'webhooks:manage'),
     },
     { route: mcpRoute, label: t(($) => $.settings.nav.mcp), icon: <IconRobot size={18} /> },

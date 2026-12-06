@@ -429,7 +429,7 @@ test('a background refetch preserves unfinished structured edits and their dirty
   latest = ruleRead({ ...STORED, name: 'Refetched name' })
   await screen.getByRole('button', { name: REFRESH_RULE }).click()
 
-  await expect.element(screen.getByText('Refetched name')).toBeInTheDocument()
+  await expect.element(screen.getByRole('status')).toHaveTextContent('Refetched name')
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('unfinished')
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
