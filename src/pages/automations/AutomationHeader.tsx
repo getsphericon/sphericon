@@ -9,9 +9,12 @@ import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 export function AutomationHeader({
   automation,
   children,
+  details,
 }: {
   automation: SiteAutomationResource
   children?: ReactNode
+  // What a page says on the status line, after the status, dimmed (the report: its live version).
+  details?: ReactNode
 }) {
   const kind = useResourceKind('automation')
   return (
@@ -19,8 +22,9 @@ export function AutomationHeader({
       <PageHeader title={automation.name} kind={kind}>
         {children}
       </PageHeader>
-      <Group>
+      <Group gap="lg" c="dimmed">
         <AutomationStatusBadge automation={automation} />
+        {details}
       </Group>
     </>
   )
