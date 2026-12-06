@@ -177,31 +177,6 @@ test('a sent email broadcast previews its sender, subject and body', async () =>
   await expectAccessible()
 })
 
-test('an archived draft previews its SMS text instead of offering Edit', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        status: 'draft',
-        archivedAt: '2026-01-02T00:00:00Z',
-        channel: 'sms',
-        content: { channel: 'sms', text: 'Sale today\nReply STOP to opt out', linkTracking: false },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Preview' }).click()
-  // The text keeps its lines.
-  await expect
-    .element(screen.getByText(/^Sale today/))
-    .toContainHTML('Sale today<br>Reply STOP to opt out')
-  await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
-})
-
 test('names why recipients were skipped and what the pending wait for', async () => {
   worker.use(
     handleSiteBroadcastsGet(() =>
@@ -478,45 +453,6 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
     'of 200 recipients',
     'Delivery',
   ]) {
-    const absentMessage = screen.getByText(absent, { exact: true }).elements()
-    expect(absentMessage).toEqual([])
-  }
-})
-
-// SMS reports delivered and undelivered texts, and no opens, bounces or complaints.
-test('an SMS broadcast shows its delivered and undelivered figures', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        channel: 'sms',
-        content: { channel: 'sms', text: 'Hello' },
-        stats: {
-          ...STATS,
-          openedCount: null,
-          deliveredCount: 150,
-          undeliveredCount: 17,
-          bouncedCount: null,
-          complainedCount: null,
-          capturedCount: null,
-          deliveryRate: null,
-          openRate: null,
-          clickToOpenRate: null,
-        },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect
-    .element(screen.getByRole('row', { name: /^Delivered/ }))
-    .toHaveTextContent('Delivered15078.95%of sent')
-  await expect
-    .element(screen.getByRole('row', { name: /^Undelivered/ }))
-    .toHaveTextContent('Undelivered178.95%of sent')
-  for (const absent of ['Opened', 'Bounced', 'Spam complaints', 'Open rate']) {
     const absentMessage = screen.getByText(absent, { exact: true }).elements()
     expect(absentMessage).toEqual([])
   }

@@ -1,6 +1,7 @@
-import { Button, Modal, Paper, Stack, Text } from '@mantine/core'
+import { Button, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye } from '@tabler/icons-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
@@ -8,23 +9,10 @@ import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { TelegramPreview } from '../../components/telegram/TelegramPreview.tsx'
 import type { SiteBroadcastContent } from '../../generated/site/types.gen.ts'
 
-// An SMS as a bubble of its text, its lines kept.
-function SmsText({ text }: { text: string }) {
-  return (
-    <Paper withBorder radius="md" p="sm" maw={360}>
-      <Text size="sm">
-        {text.split('\n').flatMap((line, i) =>
-          // oxlint-disable-next-line react/no-array-index-key -- the lines are only read, in their order, and two may be alike
-          i === 0 ? [line] : [<br key={i} />, line],
-        )}
-      </Text>
-    </Paper>
-  )
-}
-
-// What the Broadcast says, in the shape of its Channel. Merge tags stay as written: each Recipient
-// got their own values.
-function BroadcastMessage({ content }: { content: SiteBroadcastContent }) {
+// What an email or Telegram Broadcast says, in the shape of its Channel. Merge tags stay as
+// written: each Recipient got their own values. An SMS Broadcast is shown on its own report
+// (ADR 0210), never here.
+export function BroadcastMessage({ content }: { content: SiteBroadcastContent }) {
   const { t } = useTranslation()
   if (content.channel === 'email') {
     const from = content.fromName ? `${content.fromName} <${content.fromEmail}>` : content.fromEmail
@@ -43,12 +31,19 @@ function BroadcastMessage({ content }: { content: SiteBroadcastContent }) {
   if (content.channel === 'telegram') {
     return <TelegramPreview content={content} />
   }
-  return <SmsText text={content.text} />
+  return null
 }
 
 // A Broadcast past its draft is not edited, so its page shows what it sends where a draft's has
-// Edit (docs/standards/ui.md, "Page header").
-export function BroadcastPreviewButton({ content }: { content: SiteBroadcastContent }) {
+// Edit (docs/standards/ui.md, "Page header"): the Channel's message (`children`), and under it, on a
+// Channel whose message keeps its merge tags as written, a line that says so.
+export function BroadcastPreviewButton({
+  mergeTags,
+  children,
+}: {
+  mergeTags: boolean
+  children: ReactNode
+}) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
   return (
@@ -58,12 +53,12 @@ export function BroadcastPreviewButton({ content }: { content: SiteBroadcastCont
       </Button>
       <Modal opened={opened} onClose={close} size="xl" title={t(($) => $.broadcastPreview.title)}>
         <Stack gap="xs">
-          <BroadcastMessage content={content} />
-          {content.channel === 'telegram' ? null : (
+          {children}
+          {mergeTags ? (
             <Text size="sm" c="dimmed">
               {t(($) => $.broadcastPreview.mergeTags)}
             </Text>
-          )}
+          ) : null}
         </Stack>
       </Modal>
     </>

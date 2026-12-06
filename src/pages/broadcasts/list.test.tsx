@@ -82,6 +82,39 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
     .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/edit`)
 })
 
+// Each Broadcast links to its Channel's pages (ADR 0210): an SMS one to its own routes, an email one
+// to the Channel-less ones.
+test('an SMS broadcast links to its own pages and an email one to the shared ones', async () => {
+  const sms = { ...DRAFT, id: testId(3), name: 'Flash sale', channel: 'sms' }
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([DRAFT, sms]))))
+
+  const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+  const menu = async (name: RegExp) =>
+    screen.getByRole('row', { name }).getByRole('button', { name: 'More actions' }).click()
+
+  await menu(/Flash sale/)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(3)}/report`)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Edit' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/sms/${testId(3)}/edit`)
+  await menu(/Flash sale/)
+  await menu(/Spring launch/)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Edit' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(1)}/edit`)
+  await menu(/Spring launch/)
+
+  await screen
+    .getByRole('row', { name: /Flash sale/ })
+    .getByText('Flash sale')
+    .click()
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/101/broadcasts/sms/${testId(3)}/report`)
+})
+
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {
   const archived: string[] = []
   const listRequests: string[] = []

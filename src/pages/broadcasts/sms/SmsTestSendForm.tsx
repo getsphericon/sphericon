@@ -1,0 +1,53 @@
+import { Button, Group } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
+import type * as z from 'zod'
+
+import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { useAppForm } from '../../../forms/useAppForm.ts'
+import { siteSmsBroadcastsTestSendMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { zSiteTestSendSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
+import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+
+type SmsTestSendValues = z.input<typeof zSiteTestSendSmsBroadcastInput>
+
+// A User has no phone, so the number starts empty.
+const NO_PHONE: SmsTestSendValues = { phone: '' }
+
+// An SMS Broadcast's test send form (ADR 0203, ADR 0210): the phone number the rendered text goes
+// to, validated by its schema and refused by the server at its field. The send answers nothing but
+// that it went.
+export function SmsTestSendForm({ path }: { path: { workspaceId: string; id: string } }) {
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: NO_PHONE,
+    validators: { onChange: zSiteTestSendSmsBroadcastInput },
+    onSubmit: ({ value }) => send(value),
+  })
+  const mutation = useResourceMutation({
+    mutation: siteSmsBroadcastsTestSendMutation(),
+    successMessage: t(($) => $.notifications.testTextSent),
+    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
+    form,
+  })
+  function send(value: SmsTestSendValues) {
+    mutation.mutate({ path, body: value })
+  }
+  return (
+    <SaveForm form={form} pending={mutation.isPending}>
+      <Group gap="xs" align="flex-end" wrap="nowrap">
+        <form.AppField name="phone">
+          {(f) => (
+            <f.TextField
+              type="tel"
+              label={t(($) => $.broadcasts.testSendPhoneLabel)}
+              description={t(($) => $.broadcasts.testSendPhoneHint)}
+            />
+          )}
+        </form.AppField>
+        <Button type="submit" variant="default" loading={mutation.isPending}>
+          {t(($) => $.broadcasts.testSendButton)}
+        </Button>
+      </Group>
+    </SaveForm>
+  )
+}

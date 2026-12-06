@@ -4,9 +4,11 @@ import { expect, test } from 'vitest'
 import {
   handleSiteBroadcastsCreate,
   handleSiteIntegrationsList,
+  handleSiteSmsBroadcastsCreate,
 } from '../../generated/site/msw.gen.ts'
 import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailIntegration, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
@@ -25,13 +27,14 @@ const INTEGRATIONS = [
   { ...emailIntegration(testId(3), 'Bot'), channel: 'telegram' as const, enabled: false },
 ]
 
-// A new Broadcast is its name and its Channel (ADR 0080): Create makes the draft as the form holds
-// it and opens its editor.
-test('a broadcast is created on the Channel picked and opens in its editor', async () => {
+// A new Broadcast is its name and its Channel (ADR 0080): Create makes the draft and opens its
+// editor. SMS has a create of its own (ADR 0210), which takes the name and leaves the text blank,
+// and its editor is on its own route.
+test('an SMS broadcast is created through its own endpoint and opens on its own route', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
+    handleSiteSmsBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
   )
   const { screen, router } = await renderWithRouter(
     <CreateBroadcastModal opened onClose={noop} />,
@@ -44,7 +47,30 @@ test('a broadcast is created on the Channel picked and opens in its editor', asy
   await screen.getByText('SMS').click()
   await screen.getByRole('button', { name: 'Create' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Spring', content: { channel: 'sms' } }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Spring' }])
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(smsEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
+})
+
+// Email keeps the shared create and the Channel-less editor until its own.
+test('an email broadcast is created through the shared endpoint and opens in its editor', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    handleSiteBroadcastsCreate(
+      recording(bodies, { id: testId(42), name: 'Spring', channel: 'email' }, 201),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(
+    <CreateBroadcastModal opened onClose={noop} />,
+    LIST,
+  )
+
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
+  await screen.getByRole('button', { name: 'Create' }).click()
+
+  await expect.poll(() => bodies).toEqual([{ name: 'Spring', content: { channel: 'email' } }])
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(

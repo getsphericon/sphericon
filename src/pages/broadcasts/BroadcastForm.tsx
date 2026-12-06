@@ -10,10 +10,9 @@ import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { MessageEditor } from '../../components/MessageEditor.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { SmsContentEditor } from '../../components/sms/SmsContentEditor.tsx'
 import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
 import { shownError } from '../../forms/fieldState.ts'
-import { withForm } from '../../forms/useAppForm.ts'
+import { withFieldGroup, withForm } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsListOptions,
   siteSegmentsListOptions,
@@ -40,60 +39,67 @@ import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
 import { SendCapWarning } from './SendCapWarning.tsx'
 
-// What the edit page hands the form besides it (withForm's props, typed by these examples): the
-// lint's warnings of the Broadcast as stored, the open row, and the Send row of a draft, whose time
-// is Schedule's own form.
-interface BroadcastFormProps {
-  warnings: LintFinding[] | undefined
+// What the edit page hands every Channel's form besides it (withForm's props, typed by these
+// examples): the open row, and the Send row of a draft, whose time is Schedule's own form.
+export interface ChecklistProps {
   open: string | null
   onOpen: (row: string | null) => void
   sendRow: ChecklistRow | null
 }
-const formProps: BroadcastFormProps = {
-  warnings: undefined,
-  open: null,
-  onOpen: noop,
-  sendRow: null,
-}
+export const checklistProps: ChecklistProps = { open: null, onOpen: noop, sendRow: null }
 
-// What a Channel's editor hands the shell: its Channel, the note under the audience, a notice above
-// the checklist, its From row, its own rows and its message.
-interface ShellProps extends BroadcastFormProps {
-  channel: BroadcastChannel
+// And on email, the lint's warnings of the Broadcast as stored.
+interface BroadcastFormProps extends ChecklistProps {
+  warnings: LintFinding[] | undefined
+}
+const formProps: BroadcastFormProps = { ...checklistProps, warnings: undefined }
+
+// The fields every Channel's Broadcast holds besides its content, as its form holds them: its name,
+// its Segment (null while its audience is not chosen, ADR 0202) and its Integration (null for the
+// Channel's default).
+interface BroadcastBasics {
+  name: string
+  segmentId: string | null
+  integrationId: string | null
+}
+const blankBasics: BroadcastBasics = { name: '', segmentId: null, integrationId: null }
+
+// What a Channel's editor hands the shell besides its form's fields: the note under the audience,
+// whose recipients the Send cap counts (the Integration's reach on a Channel narrower than the
+// Segment's match, none for the match itself), a notice above the checklist, its From row, its own
+// rows and its message.
+interface ShellProps extends ChecklistProps {
   note: string
+  reach?: BroadcastChannel
   notice?: ReactNode
   from: Pick<ChecklistRow, 'summary' | 'warn' | 'fields' | 'panel'>
   rows?: ChecklistRow[]
   children: ReactNode
 }
 const shellProps: ShellProps = {
-  ...formProps,
-  channel: 'email',
+  ...checklistProps,
   note: '',
   from: { summary: null, fields: [], panel: null },
   children: null,
 }
 
-// IntegrationSelect's: the Channel whose Integrations it offers.
-const integrationProps: { channel: BroadcastChannel } = { channel: 'email' }
-
-// What every Channel's editor shares (docs/standards/ui.md, "Editors"): a checklist of what the
-// Broadcast is, one row open at a time (its name, who it goes to, who it is from, the Channel's own
-// rows, and when a draft goes out), then the message. Every row stays mounted while it is closed,
-// so a refusal the server names a field of lands on it (showFieldErrors) and its row says so. On a
-// Channel other than email the Send cap counts the recipients the Integration reaches, which is
-// narrower than the Segment's match.
-const BroadcastShell = withForm({
-  defaultValues: blankBroadcast,
-  validators: { onChange: zSiteUpdateBroadcastInput },
+// What every Channel's editor shares (docs/standards/ui.md, "Editors"; ADR 0210): a checklist of
+// what the Broadcast is, one row open at a time (its name, who it goes to, who it is from, the
+// Channel's own rows, and when a draft goes out), then the message. Its From row's fields are names
+// in the form the group is of. Every row stays mounted while it
+// is closed, so a refusal the server names a field of lands on it (showFieldErrors) and its row says
+// so. A form renders it with `fields={{ name: 'name', segmentId: 'segmentId', integrationId:
+// 'integrationId' }}`.
+export const BroadcastShell = withFieldGroup({
+  defaultValues: blankBasics,
   props: shellProps,
   render: function Render({
-    form,
+    group,
     open,
     onOpen,
     sendRow,
-    channel,
     note,
+    reach,
     notice,
     from,
     rows,
@@ -101,9 +107,9 @@ const BroadcastShell = withForm({
   }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    const name = useSelector(form.store, (state) => state.values.name)
-    const segmentId = useSelector(form.store, (state) => state.values.segmentId)
-    const integrationId = useSelector(form.store, (state) => state.values.integrationId)
+    const name = useSelector(group.store, (state) => state.values.name)
+    const segmentId = useSelector(group.store, (state) => state.values.segmentId)
+    const integrationId = useSelector(group.store, (state) => state.values.integrationId)
 
     const segments = useQuery(
       siteSegmentsListOptions({
@@ -119,10 +125,10 @@ const BroadcastShell = withForm({
         label: t(($) => $.broadcasts.checklist.name),
         summary: name || t(($) => $.broadcasts.nameDescription),
         done: name.trim() !== '',
-        form,
-        fields: ['name'],
+        form: group.form,
+        fields: [group.getFormFieldName('name')],
         panel: (
-          <form.AppField name="name">
+          <group.AppField name="name">
             {(field) => (
               <field.TextField
                 label={t(($) => $.broadcasts.nameLabel)}
@@ -130,7 +136,7 @@ const BroadcastShell = withForm({
                 withAsterisk
               />
             )}
-          </form.AppField>
+          </group.AppField>
         ),
       },
       {
@@ -138,13 +144,13 @@ const BroadcastShell = withForm({
         label: t(($) => $.broadcasts.checklist.to),
         summary: audience ?? t(($) => $.broadcasts.audience.placeholder),
         done: audience !== undefined,
-        form,
-        fields: ['segmentId'],
+        form: group.form,
+        fields: [group.getFormFieldName('segmentId')],
         panel: (
           <Stack gap="sm">
             {/* It has no default: a draft is made before its audience is chosen (ADR 0202), and
                 Send and Schedule refuse it at this field until it is. */}
-            <form.AppField name="segmentId">
+            <group.AppField name="segmentId">
               {(field) => (
                 <field.SelectField
                   label={t(($) => $.broadcasts.audience.label)}
@@ -161,7 +167,7 @@ const BroadcastShell = withForm({
                   allowDeselect={false}
                 />
               )}
-            </form.AppField>
+            </group.AppField>
             <Alert color="blue" variant="light">
               {note}
             </Alert>
@@ -169,7 +175,7 @@ const BroadcastShell = withForm({
               workspaceId={workspaceId}
               segmentId={segmentId}
               segments={segments}
-              {...(channel === 'email' ? {} : { reach: { channel, integrationId } })}
+              {...(reach === undefined ? {} : { reach: { channel: reach, integrationId } })}
             />
           </Stack>
         ),
@@ -178,7 +184,7 @@ const BroadcastShell = withForm({
         value: 'from',
         label: t(($) => $.broadcasts.checklist.from),
         done: true,
-        form,
+        form: group.form,
         ...from,
       },
       ...(rows ?? []),
@@ -213,23 +219,32 @@ const BroadcastShell = withForm({
 
 // The Integrations of the Channel a Broadcast may send and pace through: none chosen is the
 // Channel's default.
-function useIntegrations(channel: BroadcastChannel) {
+export function useIntegrations(channel: BroadcastChannel) {
   const { workspaceId } = workspaceRoute.useParams()
   return (useQuery(siteIntegrationsListOptions({ path: { workspaceId } })).data ?? []).filter(
     (integration) => integration.channel === channel,
   )
 }
 
-// The Integration a Broadcast sends through, among those of its Channel.
-const IntegrationSelect = withForm({
-  defaultValues: blankBroadcast,
-  validators: { onChange: zSiteUpdateBroadcastInput },
+// The name of the Integration chosen among those given, undefined for the Channel's default.
+export function chosenIntegration(
+  integrations: { id: string; name: string }[],
+  integrationId: string | null,
+) {
+  return integrations.find((i) => i.id === integrationId)?.name
+}
+
+// The Integration a Broadcast sends through, among those of its Channel the editor hands it; a
+// form renders it with `fields={{ integrationId: 'integrationId' }}`.
+const noIntegration: Pick<BroadcastBasics, 'integrationId'> = { integrationId: null }
+const integrationProps: { integrations: { id: string; name: string }[] } = { integrations: [] }
+export const IntegrationSelect = withFieldGroup({
+  defaultValues: noIntegration,
   props: integrationProps,
-  render: function Render({ form, channel }) {
+  render: function Render({ group, integrations }) {
     const { t } = useTranslation()
-    const integrations = useIntegrations(channel)
     return (
-      <form.AppField name="integrationId">
+      <group.AppField name="integrationId">
         {(field) => (
           <field.SelectField
             label={t(($) => $.broadcasts.integrationLabel)}
@@ -241,15 +256,18 @@ const IntegrationSelect = withForm({
             clearable
           />
         )}
-      </form.AppField>
+      </group.AppField>
     )
   },
 })
 
-// The name of the Integration chosen, undefined for the Channel's default.
-function useChosenIntegration(channel: BroadcastChannel, integrationId: string | null) {
-  return useIntegrations(channel).find((i) => i.id === integrationId)?.name
-}
+// The fields of the shell and of the Integration, as a form at the top level of its values maps them.
+export const BASICS = {
+  name: 'name',
+  segmentId: 'segmentId',
+  integrationId: 'integrationId',
+} as const
+export const INTEGRATION = { integrationId: 'integrationId' } as const
 
 // A Telegram Broadcast reaches the Segment's Contacts who have a Binding on the bot.
 const TelegramBroadcastForm = withForm({
@@ -260,7 +278,7 @@ const TelegramBroadcastForm = withForm({
     const { t } = useTranslation()
     const content = useSelector(form.store, (state) => state.values.content)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const chosen = useChosenIntegration('telegram', integrationId)
+    const integrations = useIntegrations('telegram')
     if (content.channel !== 'telegram') {
       return null
     }
@@ -268,52 +286,19 @@ const TelegramBroadcastForm = withForm({
     return (
       <BroadcastShell
         form={form}
+        fields={BASICS}
         {...props}
-        channel="telegram"
+        reach="telegram"
         note={t(($) => $.broadcasts.segmentNoteTelegram)}
         from={{
-          summary: chosen ?? t(($) => $.broadcasts.integrationDefault),
+          summary:
+            chosenIntegration(integrations, integrationId) ??
+            t(($) => $.broadcasts.integrationDefault),
           fields: ['integrationId'],
-          panel: <IntegrationSelect form={form} channel="telegram" />,
+          panel: <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />,
         }}
       >
         <TelegramContentEditor
-          value={message}
-          onChange={(next) => form.setFieldValue('content', { channel, ...next })}
-        />
-      </BroadcastShell>
-    )
-  },
-})
-
-// An SMS Broadcast reaches the Segment's Contacts whose phone has an SMS Confirmation and no
-// opt-out.
-const SmsBroadcastForm = withForm({
-  defaultValues: blankBroadcast,
-  validators: { onChange: zSiteUpdateBroadcastInput },
-  props: formProps,
-  render: function Render({ form, ...props }) {
-    const { t } = useTranslation()
-    const content = useSelector(form.store, (state) => state.values.content)
-    const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const chosen = useChosenIntegration('sms', integrationId)
-    if (content.channel !== 'sms') {
-      return null
-    }
-    const { channel, ...message } = content
-    return (
-      <BroadcastShell
-        form={form}
-        {...props}
-        channel="sms"
-        note={t(($) => $.broadcasts.segmentNoteSms)}
-        from={{
-          summary: chosen ?? t(($) => $.broadcasts.integrationDefault),
-          fields: ['integrationId'],
-          panel: <IntegrationSelect form={form} channel="sms" />,
-        }}
-      >
-        <SmsContentEditor
           value={message}
           onChange={(next) => form.setFieldValue('content', { channel, ...next })}
         />
@@ -396,7 +381,8 @@ const EmailBroadcastForm = withForm({
     const queryClient = useQueryClient()
     const content = useSelector(form.store, (state) => state.values.content)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const chosen = useChosenIntegration('email', integrationId)
+    const integrations = useIntegrations('email')
+    const chosen = chosenIntegration(integrations, integrationId)
 
     const domainsQuery = useQuery(
       siteSendingDomainsListOptions({
@@ -496,8 +482,8 @@ const EmailBroadcastForm = withForm({
     return (
       <BroadcastShell
         form={form}
+        fields={BASICS}
         {...props}
-        channel="email"
         note={t(($) => $.broadcasts.segmentNote)}
         notice={<PostalAddressNotice workspaceId={workspaceId} />}
         from={{
@@ -520,7 +506,7 @@ const EmailBroadcastForm = withForm({
                   </AnchorLink>
                 </Alert>
               ) : null}
-              <IntegrationSelect form={form} channel="email" />
+              <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />
             </Stack>
           ),
         }}
@@ -560,7 +546,8 @@ const EmailBroadcastForm = withForm({
   },
 })
 
-// The editor of the Broadcast's Channel, which it keeps from its creation (ADR 0080).
+// The editor of the Broadcast's Channel, which it keeps from its creation (ADR 0080). An SMS
+// Broadcast is edited on its own page (ADR 0210), never here.
 export const BroadcastForm = withForm({
   defaultValues: blankBroadcast,
   validators: { onChange: zSiteUpdateBroadcastInput },
@@ -570,9 +557,9 @@ export const BroadcastForm = withForm({
     if (channel === 'telegram') {
       return <TelegramBroadcastForm form={form} {...props} />
     }
-    if (channel === 'sms') {
-      return <SmsBroadcastForm form={form} {...props} />
+    if (channel === 'email') {
+      return <EmailBroadcastForm form={form} {...props} />
     }
-    return <EmailBroadcastForm form={form} {...props} />
+    return null
   },
 })

@@ -13,13 +13,14 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteBroadcastsCreateMutation,
   siteIntegrationsListOptions,
+  siteSmsBroadcastsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zCreateBroadcastInput } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 
 type CreateBroadcastValues = z.input<typeof zCreateBroadcastInput>
@@ -71,23 +72,47 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     validators: { onChange: zCreateBroadcastInput },
     onSubmit: ({ value }) => create(value),
   })
-  const mutation = useResourceMutation({
-    mutation: siteBroadcastsCreateMutation(),
+  // Each opens the new draft's editor, its Channel's (broadcastRoutes); the write stays pending
+  // until it opens.
+  const created = {
     successMessage: t(($) => $.notifications.broadcastCreated),
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
     form,
-    // The write stays pending until the editor opens.
-    onDone: async (created) =>
-      navigate({ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId: created.id } }),
+  }
+  // SMS has a create of its own (ADR 0210), which takes the name and leaves the text blank; email
+  // and Telegram still take the shared one.
+  const createSms = useResourceMutation({
+    mutation: siteSmsBroadcastsCreateMutation(),
+    ...created,
+    onDone: async (draft) =>
+      navigate({ to: broadcastRoutes.sms.edit, params: { workspaceId, broadcastId: draft.id } }),
   })
-  // The form's submit and the mutation each name the other: a function declaration is hoisted.
+  const createShared = useResourceMutation({
+    mutation: siteBroadcastsCreateMutation(),
+    ...created,
+    onDone: async (draft) =>
+      navigate({
+        to: broadcastRoutes[draft.channel].edit,
+        params: { workspaceId, broadcastId: draft.id },
+      }),
+  })
+  const pending = createSms.isPending || createShared.isPending
+  // The form's submit and the mutations each name the other: a function declaration is hoisted.
   function create(value: CreateBroadcastValues) {
-    mutation.mutate({ path: { workspaceId }, body: value })
+    const path = { workspaceId }
+    switch (value.content.channel) {
+      case 'sms':
+        createSms.mutate({ path, body: { name: value.name } })
+        return
+      case 'email':
+      case 'telegram':
+        createShared.mutate({ path, body: value })
+    }
   }
   const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
 
   return (
-    <SaveForm form={form} pending={mutation.isPending}>
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <form.AppField name="name">
           {(field) => (
@@ -148,7 +173,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           <Button variant="default" onClick={onClose}>
             {t(($) => $.actions.cancel)}
           </Button>
-          <Button type="submit" loading={mutation.isPending}>
+          <Button type="submit" loading={pending}>
             {t(($) => $.actions.create)}
           </Button>
         </Group>

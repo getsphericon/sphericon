@@ -77,6 +77,12 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/broadcasts/$broadcastId/report': i18n.t(
     ($) => $.pageTitles.broadcastReport,
   ),
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': i18n.t(
+    ($) => $.broadcasts.editTitle,
+  ),
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': i18n.t(
+    ($) => $.pageTitles.broadcastReport,
+  ),
   '/workspaces/$workspaceId/captured-messages': i18n.t(($) => $.nav.capturedMessages),
   '/workspaces/$workspaceId/captured-messages/$messageId': i18n.t(
     ($) => $.pageTitles.capturedMessage,

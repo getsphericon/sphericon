@@ -10,13 +10,38 @@ import { OpenFigureBar } from '../../components/openFigure/OpenFigureBar.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import type {
+  BroadcastStatus,
   OpenCount,
   OpenRate,
-  SiteBroadcastDetail,
   SiteBroadcastDetailStats,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
+
+// The figures every Channel reports (ADR 0210).
+type SharedFigure =
+  | 'recipientsTotal'
+  | 'sentCount'
+  | 'skippedCount'
+  | 'skippedByReason'
+  | 'waitingByCause'
+  | 'failedCount'
+  | 'pendingCount'
+  | 'cancelledCount'
+  | 'clickedCount'
+  | 'untrackedCount'
+  | 'unsubscribedCount'
+  | 'clickRate'
+  | 'unsubscribeRate'
+  | 'failureRate'
+  | 'revenue'
+  | 'revenuePerRecipient'
+
+// A Broadcast's figures as its report reads them, whatever its Channel: those every Channel reports,
+// and those only some do, which a Channel's figures leave out (undefined) or report as none (null).
+// A figure left out or none has no row and no card.
+export type BroadcastFigures = Pick<SiteBroadcastDetailStats, SharedFigure> &
+  Partial<SiteBroadcastDetailStats>
 
 // What a share is over, named in its row.
 type Base = 'recipients' | 'sent' | 'delivered' | 'tracked' | 'opened'
@@ -51,18 +76,14 @@ function reported(label: string, count: number | null, rest: Omit<Row, 'label' |
   return count === null ? [] : [{ label, count, ...rest }]
 }
 
-function sendingRows(
-  t: TFunction,
-  broadcast: SiteBroadcastDetail,
-  stats: SiteBroadcastDetailStats,
-): Row[] {
+function sendingRows(t: TFunction, status: BroadcastStatus, stats: BroadcastFigures): Row[] {
   const recipients = stats.recipientsTotal
   return [
     { label: t(($) => $.broadcasts.stats.recipients), count: recipients },
     {
       label: t(($) => $.broadcasts.stats.sent),
       count: stats.sentCount,
-      rate: stats.deliveryRate,
+      rate: stats.deliveryRate ?? null,
       base: 'recipients',
     },
     {
@@ -89,12 +110,12 @@ function sendingRows(
     // The cancelled figure is a cancelled Broadcast's own: on any other it is zero, and has no row.
     ...reported(
       t(($) => $.broadcasts.stats.cancelled),
-      broadcast.status === 'cancelled' ? stats.cancelledCount : null,
+      status === 'cancelled' ? stats.cancelledCount : null,
       { rate: shareOf(stats.cancelledCount, recipients), base: 'recipients' },
     ),
     ...reported(
       t(($) => $.broadcasts.stats.singleZone),
-      stats.singleZoneCount,
+      stats.singleZoneCount ?? null,
       {
         rate: shareOf(stats.singleZoneCount ?? 0, stats.sentCount),
         base: 'sent',
@@ -103,9 +124,9 @@ function sendingRows(
   ]
 }
 
-function deliveryRows(t: TFunction, stats: SiteBroadcastDetailStats): Row[] {
+function deliveryRows(t: TFunction, stats: BroadcastFigures): Row[] {
   const sent = stats.sentCount
-  const overSent = (count: number | null, adverse = false) => ({
+  const overSent = (count: number | null | undefined, adverse = false) => ({
     rate: shareOf(count ?? 0, sent),
     base: 'sent' as const,
     adverse,
@@ -113,28 +134,28 @@ function deliveryRows(t: TFunction, stats: SiteBroadcastDetailStats): Row[] {
   return [
     ...reported(
       t(($) => $.broadcasts.stats.delivered),
-      stats.deliveredCount,
+      stats.deliveredCount ?? null,
       overSent(stats.deliveredCount),
     ),
     ...reported(
       t(($) => $.broadcasts.stats.captured),
-      stats.capturedCount,
+      stats.capturedCount ?? null,
       overSent(stats.capturedCount),
     ),
     ...reported(
       t(($) => $.broadcasts.stats.undelivered),
-      stats.undeliveredCount,
+      stats.undeliveredCount ?? null,
       overSent(stats.undeliveredCount, true),
     ),
     ...reported(
       t(($) => $.broadcasts.stats.bounced),
-      stats.bouncedCount,
+      stats.bouncedCount ?? null,
       overSent(stats.bouncedCount, true),
     ),
     // Complaints are over the messages delivered, as a mailbox provider counts its spam rate.
     ...reported(
       t(($) => $.broadcastReport.spamComplaints),
-      stats.complainedCount,
+      stats.complainedCount ?? null,
       {
         rate: shareOf(stats.complainedCount ?? 0, stats.deliveredCount ?? 0),
         base: 'delivered',
@@ -144,17 +165,18 @@ function deliveryRows(t: TFunction, stats: SiteBroadcastDetailStats): Row[] {
   ]
 }
 
-function engagementRows(t: TFunction, stats: SiteBroadcastDetailStats): Row[] {
+function engagementRows(t: TFunction, stats: BroadcastFigures): Row[] {
   const rows: Row[] = []
-  if (stats.openedCount !== null) {
+  const opened = stats.openedCount ?? null
+  if (opened !== null && stats.eventsRetentionDays !== undefined) {
     rows.push({
       label: t(($) => $.broadcasts.stats.opened),
-      count: stats.openedCount,
-      rate: stats.openRate,
+      count: opened,
+      rate: stats.openRate ?? null,
       base: 'tracked',
       details: (
         <MachineOpensLine
-          figure={stats.machineOpenedCount}
+          figure={stats.machineOpenedCount ?? null}
           eventsRetentionDays={stats.eventsRetentionDays}
         />
       ),
@@ -166,11 +188,12 @@ function engagementRows(t: TFunction, stats: SiteBroadcastDetailStats): Row[] {
     rate: stats.clickRate,
     base: 'tracked',
   })
-  if (stats.clickToOpenRate !== null) {
+  const clickToOpen = stats.clickToOpenRate ?? null
+  if (clickToOpen !== null) {
     rows.push({
       label: t(($) => $.broadcasts.stats.clickToOpenRate),
       count: undefined,
-      rate: stats.clickToOpenRate,
+      rate: clickToOpen,
       base: 'opened',
     })
   }
@@ -192,10 +215,13 @@ function engagementRows(t: TFunction, stats: SiteBroadcastDetailStats): Row[] {
   return rows
 }
 
-function rowGroups(t: TFunction, broadcast: SiteBroadcastDetail, locale: string): RowGroup[] {
-  const { stats } = broadcast
+function rowGroups(
+  t: TFunction,
+  { status, stats }: { status: BroadcastStatus; stats: BroadcastFigures },
+  locale: string,
+): RowGroup[] {
   const groups: RowGroup[] = [
-    { title: t(($) => $.broadcastReport.groups.sending), rows: sendingRows(t, broadcast, stats) },
+    { title: t(($) => $.broadcastReport.groups.sending), rows: sendingRows(t, status, stats) },
     { title: t(($) => $.broadcastReport.groups.delivery), rows: deliveryRows(t, stats) },
     { title: t(($) => $.broadcastReport.groups.engagement), rows: engagementRows(t, stats) },
   ]
@@ -264,7 +290,13 @@ function RateBar({ rate, adverse }: { rate: number | OpenRate | null; adverse: b
 // revenue): a row's count, its share and what the share is over, so a count and its rate are never
 // apart. A figure the Channel does not report has no row (Telegram has no delivered, opened,
 // bounced or complained count; only SMS has an undelivered one).
-export function BroadcastFigureTable({ broadcast }: { broadcast: SiteBroadcastDetail }) {
+export function BroadcastFigureTable({
+  status,
+  stats,
+}: {
+  status: BroadcastStatus
+  stats: BroadcastFigures
+}) {
   const { t } = useTranslation()
   const { locale } = useFormat()
   const bases: Record<Base, string> = {
@@ -288,7 +320,7 @@ export function BroadcastFigureTable({ broadcast }: { broadcast: SiteBroadcastDe
             <Table.Th>{t(($) => $.broadcastReport.columns.base)}</Table.Th>
           </Table.Tr>
         </Table.Thead>
-        {rowGroups(t, broadcast, locale).map((group) => (
+        {rowGroups(t, { status, stats }, locale).map((group) => (
           <Table.Tbody key={group.title}>
             <Table.Tr bg="var(--mantine-color-default-hover)">
               <Table.Th colSpan={5} scope="colgroup">
@@ -380,13 +412,13 @@ function HeadlineCard({
 // The key figures above the table, a block each: the rate large, its count and base under it. A
 // rate the Channel does not report has no block (no delivery rate off email, no open rate off
 // email).
-export function BroadcastHeadline({ stats }: { stats: SiteBroadcastDetailStats }) {
+export function BroadcastHeadline({ stats }: { stats: BroadcastFigures }) {
   const { t } = useTranslation()
   const tracked = stats.sentCount - stats.untrackedCount
   const headlines: Headline[] = [
     {
       label: t(($) => $.broadcasts.stats.sent),
-      rate: stats.deliveryRate,
+      rate: stats.deliveryRate ?? null,
       count: stats.sentCount,
       base: t(($) => $.broadcastReport.headlineBase.recipients, {
         count: stats.recipientsTotal,
@@ -394,8 +426,8 @@ export function BroadcastHeadline({ stats }: { stats: SiteBroadcastDetailStats }
     },
     {
       label: t(($) => $.broadcasts.stats.openRate),
-      rate: stats.openRate,
-      count: stats.openedCount,
+      rate: stats.openRate ?? null,
+      count: stats.openedCount ?? null,
       base: t(($) => $.broadcastReport.headlineBase.tracked, { count: tracked }),
     },
     {

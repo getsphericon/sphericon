@@ -13,12 +13,24 @@ import {
   siteSegmentsPreviewOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
-  SiteBroadcastResource,
+  BroadcastChannel,
+  EntityId,
+  LintFinding,
   SiteBroadcastOutsideWindowInput,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
+
+// What the confirmation reads of a Broadcast of any Channel (ADR 0210): its audience, its Channel and
+// Integration, and the lint's warnings of its saved message where the Channel has them.
+export interface ConfirmedBroadcast {
+  id: EntityId
+  segmentId: EntityId | null
+  integrationId: EntityId | null
+  content: { channel: BroadcastChannel }
+  warnings?: LintFinding[]
+}
 
 // What Schedule or Send now arms, shown before it does: the Recipients the saved Broadcast would
 // take now (ADR 0149), whether or not a Send cap applies, and on SMS how many of them the Sending
@@ -35,7 +47,7 @@ export function DeliveryConfirmation({
   onConfirm,
   onCancel,
 }: {
-  broadcast: SiteBroadcastResource
+  broadcast: ConfirmedBroadcast
   scheduledAt: string | null
   // What confirming does, when the title does not say it all (Send now starts at once).
   consequence?: string
@@ -90,7 +102,7 @@ function Recipients({
   segmentId,
   scheduledAt,
 }: {
-  broadcast: SiteBroadcastResource
+  broadcast: ConfirmedBroadcast
   segmentId: string
   scheduledAt: string | null
 }) {
@@ -101,7 +113,7 @@ function Recipients({
   )
   const audience = {
     condition: segment.condition,
-    channel: broadcast.channel,
+    channel: broadcast.content.channel,
     ...(broadcast.integrationId ? { integrationId: broadcast.integrationId } : {}),
   }
   const { data } = useSuspenseQuery(
@@ -111,7 +123,7 @@ function Recipients({
   return (
     <>
       <Text>{t(($) => $.broadcasts.scheduleConfirm.recipients, { count: recipients })}</Text>
-      {hasSendingWindow(broadcast.channel) && (
+      {hasSendingWindow(broadcast.content.channel) && (
         <QueryBoundary
           fallback={<Skeleton height={24} />}
           errorTitle={t(($) => $.broadcasts.scheduleConfirm.outsideWindowError)}

@@ -1,6 +1,8 @@
 import { Badge, Button, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { Navigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
@@ -16,14 +18,21 @@ import {
   siteBroadcastsGetOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
+import type {
+  BroadcastChannel,
+  BroadcastStatus,
+  EntityId,
+  SiteBroadcastResource,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
+import type { BroadcastFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
-import { BroadcastPreviewButton } from './BroadcastPreview.tsx'
+import { BroadcastMessage, BroadcastPreviewButton } from './BroadcastPreview.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
@@ -43,13 +52,15 @@ function subjectLine(broadcast: SiteBroadcastResource): string | null {
 // nothing for it.
 function BroadcastAudience({
   workspaceId,
-  broadcast,
+  segmentId: chosen,
+  status,
 }: {
   workspaceId: string
-  broadcast: SiteBroadcastResource
+  segmentId: EntityId | null
+  status: BroadcastStatus
 }) {
   const { t } = useTranslation()
-  const segmentId = broadcast.segmentId ?? ''
+  const segmentId = chosen ?? ''
   const segmentQuery = useQuery({
     ...siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
     enabled: segmentId !== '',
@@ -72,7 +83,7 @@ function BroadcastAudience({
           </Badge>
         )}
       </Group>
-      {broadcast.status !== 'draft' && (
+      {status !== 'draft' && (
         <Text size="sm" c="dimmed">
           {t(($) => $.broadcasts.audience.copied)}
         </Text>
@@ -106,29 +117,40 @@ function BroadcastLinks({
   )
 }
 
-export function BroadcastReportPage() {
-  const { t } = useTranslation()
-  return (
-    <QueryBoundary
-      fallback={<PageSkeleton />}
-      errorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
-    >
-      <BroadcastReport />
-    </QueryBoundary>
-  )
+// What the report reads of a Broadcast of any Channel (ADR 0210).
+export interface ReportedBroadcast {
+  id: EntityId
+  name: string
+  status: BroadcastStatus
+  archivedAt: string | null
+  sentAt: string | null
+  segmentId: EntityId | null
+  holdReason: SiteBroadcastResource['holdReason']
+  progress: SiteBroadcastResource['progress']
+  content: { channel: BroadcastChannel }
+  stats: BroadcastFigures
 }
 
-function BroadcastReport() {
+// A Broadcast's report, whatever its Channel: its header (Edit on a draft, its Channel's preview past
+// it), its status, its audience, its key figures and a table of every figure its Channel reports,
+// the split by mailbox provider where its Channel reports one, and its links. `subject` is the line
+// beside the status on a Channel whose message has one.
+export function BroadcastReportView({
+  broadcast,
+  preview,
+  subject = null,
+}: {
+  broadcast: ReportedBroadcast
+  preview: ReactNode
+  subject?: string | null
+}) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
-  const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
-
-  const broadcast = useSuspenseQuery(
-    siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
-  ).data
+  const { workspaceId } = workspaceRoute.useParams()
+  const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const subject = subjectLine(broadcast)
-  const kind = useBroadcastKind(broadcast.channel)
+  const kind = useBroadcastKind(broadcast.content.channel)
+  const { edit } = broadcastRoutes[broadcast.content.channel]
   // A split by provider with no message sent to any has no tab, as MailboxProviderTable has no
   // table for it: a row of zeros says nothing.
   const providers = broadcast.stats.mailboxProviders?.some((row) => row.delivered.denominator > 0)
@@ -142,11 +164,9 @@ function BroadcastReport() {
           {/* Only a draft is edited (ADR 0100 keeps an archived one read-only); past it, the page
               shows what the Broadcast sends. */}
           {broadcast.status === 'draft' && !broadcast.archivedAt ? (
-            <EditLink
-              target={{ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId } }}
-            />
+            <EditLink target={{ to: edit, params: { workspaceId, broadcastId } }} />
           ) : (
-            <BroadcastPreviewButton content={broadcast.content} />
+            preview
           )}
           {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
           {broadcast.status === 'sending' && (
@@ -173,7 +193,11 @@ function BroadcastReport() {
             {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
           </Text>
         )}
-        <BroadcastAudience workspaceId={workspaceId} broadcast={broadcast} />
+        <BroadcastAudience
+          workspaceId={workspaceId}
+          segmentId={broadcast.segmentId}
+          status={broadcast.status}
+        />
       </Group>
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
       {broadcast.progress && <BroadcastProgress progress={broadcast.progress} />}
@@ -187,7 +211,7 @@ function BroadcastReport() {
           <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
-          <BroadcastFigureTable broadcast={broadcast} />
+          <BroadcastFigureTable status={broadcast.status} stats={broadcast.stats} />
         </Tabs.Panel>
         {providers && (
           <Tabs.Panel value="providers" pt="md">
@@ -199,5 +223,41 @@ function BroadcastReport() {
         </Tabs.Panel>
       </Tabs>
     </Stack>
+  )
+}
+
+export function BroadcastReportPage() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<PageSkeleton />}
+      errorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
+    >
+      <BroadcastReport />
+    </QueryBoundary>
+  )
+}
+
+// The report of an email or Telegram Broadcast through the shared endpoint; a Broadcast of a Channel
+// with pages of its own (ADR 0210) opens its report there.
+function BroadcastReport() {
+  const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
+  const broadcast = useSuspenseQuery(
+    siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+  ).data
+  const { report } = broadcastRoutes[broadcast.channel]
+  if (report !== broadcastsReportRoute.to) {
+    return <Navigate to={report} params={{ workspaceId, broadcastId }} replace />
+  }
+  return (
+    <BroadcastReportView
+      broadcast={broadcast}
+      subject={subjectLine(broadcast)}
+      preview={
+        <BroadcastPreviewButton mergeTags={broadcast.content.channel !== 'telegram'}>
+          <BroadcastMessage content={broadcast.content} />
+        </BroadcastPreviewButton>
+      }
+    />
   )
 }

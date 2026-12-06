@@ -493,6 +493,17 @@ test.each([
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
 })
 
+// A Broadcast of a Channel with pages of its own (ADR 0210) opens them from the shared path, as a
+// link made before they were might lead there.
+test('an SMS broadcast at the shared edit path opens its own editor', async () => {
+  serveDraft({ text: 'Hello', linkTracking: true }, 'sms')
+  const { router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/101/broadcasts/sms/${testId(7)}/edit`)
+})
+
 const SEND_FAILED = 'Failed to send broadcast'
 
 // The draft the edit page opens, of the Channel the test is about; `as` is it in another status.
@@ -638,40 +649,6 @@ test("scheduling a Segment's broadcast counts the Segment's recipients on its In
 
   await expect.element(screen.getByText(/37 recipients/)).toBeVisible()
   expect(previews).toEqual([{ condition: VIPS, channel: 'email', integrationId: testId(21) }])
-})
-
-// Before Schedule, an SMS Broadcast says how many of its recipients the Sending window would hold
-// at the moment chosen and when the last of them is reached (ADR 0134): asked of the same audience
-// as the count, so the share reads against it.
-test('scheduling an SMS broadcast shows the share its Sending window holds and when the last is reached', async () => {
-  const asked: unknown[] = []
-  serveDraft({ text: 'Hello' }, 'sms')
-  worker.use(
-    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(
-      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T21:00')
-
-  await expect.element(screen.getByText(/10 recipients/)).toBeVisible()
-  await expect
-    .element(screen.getByText(/4 of them \(40%\) would wait for their sending window/))
-    .toBeVisible()
-  await expect
-    .element(
-      screen.getByText(new RegExp(`reached on ${formatDateTime('2030-05-07T12:00:00Z', 'en')}`)),
-    )
-    .toBeVisible()
-  expect(asked).toEqual([
-    {
-      condition: EVERYONE.condition,
-      channel: 'sms',
-      scheduledAt: '2030-05-06T21:00',
-    },
-  ])
 })
 
 // An email Broadcast meets no Sending window: nothing is asked or said of one.
@@ -834,36 +811,6 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   expect(sendATestToControl).toEqual([])
   const sendTestButton = screen.getByRole('button', { name: /Send test/ }).elements()
   expect(sendTestButton).toEqual([])
-})
-
-// An SMS Broadcast is tested on a phone number the author types (ADR 0080), then scheduled.
-test('an SMS broadcast is test-sent to the typed number, then scheduled', async () => {
-  const bodies: unknown[] = []
-  const schedules: unknown[] = []
-  const draft = serveDraft({ text: 'Hello', linkTracking: true }, 'sms')
-  worker.use(
-    handleSiteBroadcastsTestSend(recording(bodies, { captured: false })),
-    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow({ body: { held: 0 } }),
-    handleSiteBroadcastsSchedule(recording(schedules, draft.as('scheduled'))),
-  )
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await openTestSend(screen)
-  await screen.getByLabelText('Send a test text to').fill('+1 415 555 0100')
-  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
-
-  await expect.element(screen.getByText('Test text sent')).toBeInTheDocument()
-  expect(bodies).toEqual([{ phone: '+1 415 555 0100' }])
-  const sendATestToControl = screen.getByLabelText('Send a test to').elements()
-  expect(sendATestToControl).toEqual([])
-  await expect.element(screen.getByText(/Sent from/)).not.toBeInTheDocument()
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-  await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
-
-  await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(schedules).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
 })
 
 // The lint's warnings of a save (ADR 0040), as the server words them: never a refusal.
@@ -1092,28 +1039,6 @@ test('every Send now and Schedule confirmation reads the review again', async ()
   await expect.element(schedule.getByRole('list', { name: 'Authors' })).toBeVisible()
 
   expect(reviewed).toEqual([testId(7), testId(7), testId(7)])
-})
-
-// On SMS, Send now's confirmation reads the Sending window at the moment it opened, beside the
-// review.
-test('Send now on an SMS broadcast shows the share its Sending window holds now', async () => {
-  const asked: unknown[] = []
-  serveDraft({ text: 'Hello' }, 'sms')
-  worker.use(
-    handleSiteSegmentsPreview({ body: { count: 12, recipients: 10, unknownEngagement: 0 } }),
-    handleSiteBroadcastsOutsideWindow(
-      recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await screen.getByRole('button', { name: 'Send now…' }).click()
-
-  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
-  await expect
-    .element(dialog.getByText(/4 of them \(40%\) would wait for their sending window/))
-    .toBeVisible()
-  expect(asked).toEqual([{ condition: EVERYONE.condition, channel: 'sms' }])
 })
 
 // A field in a closed row is out of sight (ADR 0205): a refusal the server names it by lands on it,

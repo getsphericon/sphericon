@@ -1,0 +1,83 @@
+import { HttpResponse } from 'msw'
+import { expect, test } from 'vitest'
+
+import {
+  handleSiteBroadcastLinksList,
+  handleSiteSmsBroadcastsGet,
+} from '../../../generated/site/msw.gen.ts'
+import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
+import { testId } from '../../../test/payloads.ts'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
+import { worker } from '../../../test/worker.ts'
+import { SMS_FIGURES, smsBroadcast } from './fixtures.ts'
+import { SmsBroadcastReportPage } from './report.tsx'
+
+const REPORT_ROUTE = routeMount(smsReportRoute, { workspaceId: '101', broadcastId: testId(7) })
+
+function serve(broadcast: object) {
+  worker.use(
+    handleSiteSmsBroadcastsGet(() => HttpResponse.json(broadcast)),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+}
+
+// The audience line reads the Segment; these reports name none.
+const NO_AUDIENCE = { segmentId: null }
+
+// SMS reports delivered and undelivered texts, and no opens, bounces or complaints.
+test('an SMS broadcast shows its delivered and undelivered figures', async () => {
+  serve(
+    smsBroadcast({
+      ...NO_AUDIENCE,
+      status: 'sent',
+      stats: {
+        ...SMS_FIGURES,
+        recipientsTotal: 200,
+        sentCount: 190,
+        clickedCount: 20,
+        clickRate: 0.125,
+        deliveredCount: 150,
+        undeliveredCount: 17,
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('row', { name: /^Delivered/ }))
+    .toHaveTextContent('Delivered15078.95%of sent')
+  await expect
+    .element(screen.getByRole('row', { name: /^Undelivered/ }))
+    .toHaveTextContent('Undelivered178.95%of sent')
+  await expect
+    .element(screen.getByRole('article', { name: 'Click rate', exact: true }).getByText('12.5%'))
+    .toBeVisible()
+  for (const absent of ['Opened', 'Bounced', 'Spam complaints', 'Open rate']) {
+    const absentMessage = screen.getByText(absent, { exact: true }).elements()
+    expect(absentMessage).toEqual([])
+  }
+  await expectAccessible()
+})
+
+test('an archived draft previews its SMS text instead of offering Edit', async () => {
+  serve(
+    smsBroadcast({
+      ...NO_AUDIENCE,
+      archivedAt: '2026-01-02T00:00:00Z',
+      content: { channel: 'sms', text: 'Sale today\nReply STOP to opt out', linkTracking: false },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Preview' }).click()
+  // The text keeps its lines.
+  await expect
+    .element(screen.getByText(/^Sale today/))
+    .toContainHTML('Sale today<br>Reply STOP to opt out')
+  await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
+})
