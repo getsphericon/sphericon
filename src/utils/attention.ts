@@ -26,11 +26,11 @@ const GROUPED = {
 } as const satisfies Record<AttentionKind, boolean>
 
 // GroupedKind is a kind whose items are said once for several objects.
-export type GroupedKind = {
+type GroupedKind = {
   [K in AttentionKind]: (typeof GROUPED)[K] extends true ? K : never
 }[AttentionKind]
 
-export const isGroupedKind = (kind: AttentionKind): kind is GroupedKind => GROUPED[kind]
+const isGroupedKind = (kind: AttentionKind): kind is GroupedKind => GROUPED[kind]
 
 // AttentionRow is one row of Needs attention: one item, or several of a grouped kind (and hold
 // reason) in the read's order. `key` tells the rows apart.

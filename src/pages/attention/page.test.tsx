@@ -80,13 +80,304 @@ test("the rows keep the read's order, a grouped row where its first item stood",
 
   const rows = screen.getByRole('list', { name: 'Needs attention' }).getByRole('listitem')
   await expect
-    .element(rows.nth(0).getByText(/2 sending domains have no published DMARC/))
+    .element(rows.nth(0).getByText('2 sending domains have no DMARC record', { exact: true }))
     .toBeVisible()
   await expect.element(rows.nth(1).getByText('Spring launch failed to send')).toBeVisible()
-  await expect.element(rows.nth(2).getByText(/https:\/\/a.test\/x disabled itself/)).toBeVisible()
+  await expect
+    .element(rows.nth(2).getByText('The webhook https://a.test/x is disabled', { exact: true }))
+    .toBeVisible()
   await expect.element(rows.nth(3)).not.toBeInTheDocument()
   await expectAccessible()
 })
+
+// noSubject is an item about the Workspace as a whole, with no figures.
+const noSubject = ({ kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>) => ({
+  ...item({ kind, severity }, '', ''),
+  subject: null,
+})
+
+test.each([
+  {
+    kind: 'sendingDomainEnvelopeBroken',
+    items: [
+      item(
+        { kind: 'sendingDomainEnvelopeBroken', severity: 'blocked' },
+        testId(1),
+        'bounce.acme.com (Production)',
+      ),
+    ],
+    title: 'The custom MAIL FROM for bounce.acme.com (Production) failed its check',
+    detail:
+      'SES can reject sends while its MX record fails. Fix the MX record of that MAIL FROM domain.',
+  },
+  {
+    kind: 'sendingDomainVerificationLost',
+    items: [
+      item(
+        { kind: 'sendingDomainVerificationLost', severity: 'blocked' },
+        testId(1),
+        'lost.acme.com',
+      ),
+    ],
+    title: 'The DKIM record of lost.acme.com is gone',
+    detail:
+      'Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain.',
+  },
+  {
+    kind: 'integrationProviderStopped',
+    items: [
+      item({ kind: 'integrationProviderStopped', severity: 'blocked' }, testId(1), 'Main SES'),
+    ],
+    title: 'Your provider has stopped the account behind Main SES',
+    detail:
+      'Nothing sends through it until the provider reinstates the account. Resolve it with the provider.',
+  },
+  {
+    kind: 'integrationProviderRefused',
+    items: [item({ kind: 'integrationProviderRefused', severity: 'blocked' }, testId(1), 'Twilio')],
+    title: "Twilio's credentials or account were refused by its provider",
+    detail: 'Nothing sends through it until it is saved again with working credentials',
+  },
+  {
+    kind: 'broadcastHeld',
+    items: [
+      {
+        ...item({ kind: 'broadcastHeld', severity: 'blocked' }, testId(1), 'Spring launch'),
+        holdReason: 'unverified_domain',
+      },
+    ],
+    title: 'Spring launch is on hold',
+    detail:
+      'The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
+  },
+  {
+    kind: 'automationCannotSend',
+    items: [
+      {
+        ...item({ kind: 'automationCannotSend', severity: 'blocked' }, testId(1), 'Welcome'),
+        holdReason: 'provider_stopped',
+      },
+    ],
+    title: 'Welcome cannot send its emails',
+    detail:
+      'Each email waits until this is fixed. Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.',
+  },
+  {
+    kind: 'deliverabilityWarning',
+    items: [
+      {
+        ...noSubject({ kind: 'deliverabilityWarning', severity: 'degraded' }),
+        abuse: { domain: 'a.test', metric: 'complaint', rate: 0.002 },
+      },
+    ],
+    title: 'The complaint rate on a.test is 0.2% over the last 24 hours',
+    detail:
+      'That is over the warning limit. Clean your list: if the rate keeps rising, sending for this workspace is suspended automatically.',
+  },
+  {
+    kind: 'sendCapSpent',
+    items: [noSubject({ kind: 'sendCapSpent', severity: 'degraded' })],
+    title: 'This workspace has sent its daily sending limit',
+    detail: 'The rest goes out as it refills over the next 24 hours',
+  },
+  {
+    kind: 'scheduledBroadcastOverSendCap',
+    items: [
+      {
+        ...item(
+          { kind: 'scheduledBroadcastOverSendCap', severity: 'degraded' },
+          testId(1),
+          'Summer sale',
+        ),
+        count: 1200,
+        estimatedCompletionAt: '2026-06-02T10:00:00Z',
+      },
+    ],
+    title: "This workspace's daily sending limit will slow Summer sale",
+    detail:
+      /^It goes to about 1,200 contacts and, with what is scheduled before it, is expected to finish by .*2026/,
+  },
+  {
+    kind: 'providerLimitSpent',
+    items: [item({ kind: 'providerLimitSpent', severity: 'degraded' }, testId(1), 'Backup SES')],
+    title: 'Backup SES has sent its daily limit',
+    detail: 'The rest goes out as the limit refills',
+  },
+  {
+    kind: 'integrationProviderProbation',
+    items: [
+      item({ kind: 'integrationProviderProbation', severity: 'degraded' }, testId(1), 'Review SES'),
+    ],
+    title: 'Your provider has put the account behind Review SES under review',
+    detail:
+      'It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low.',
+  },
+  {
+    kind: 'integrationProviderSandbox',
+    items: [
+      item({ kind: 'integrationProviderSandbox', severity: 'degraded' }, testId(1), 'Staging SES'),
+    ],
+    title: "Staging SES is in its provider's sandbox",
+    detail:
+      'It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+  },
+  {
+    kind: 'sendingDomainNotBulkReady',
+    items: [
+      item({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, testId(1), 'mail.acme.com'),
+    ],
+    title: 'mail.acme.com has no DMARC record',
+    detail:
+      'Gmail and Yahoo reject or spam-folder bulk mail from it. Publish the suggested DMARC record, then verify the domain again.',
+  },
+  {
+    kind: 'enrollmentsFailed',
+    items: [item({ kind: 'enrollmentsFailed', severity: 'notice' }, testId(1), 'Onboarding')],
+    title: '1 run of Onboarding failed this week',
+    detail: 'The automation lists each failed enrollment with its reason',
+  },
+  {
+    kind: 'broadcastFailed',
+    items: [item({ kind: 'broadcastFailed', severity: 'notice' }, testId(1), 'Autumn launch')],
+    title: 'Autumn launch failed to send',
+    detail: 'Open its report to see what went out before it failed',
+  },
+  {
+    kind: 'webhookDisabled',
+    items: [item({ kind: 'webhookDisabled', severity: 'notice' }, testId(1), 'https://a.test/x')],
+    title: 'The webhook https://a.test/x is disabled',
+    detail:
+      'It receives no events until it is enabled again. Its status on the webhooks page says why.',
+  },
+  {
+    kind: 'postalAddressMissing',
+    items: [noSubject({ kind: 'postalAddressMissing', severity: 'blocked' })],
+    title: 'This workspace has no postal address',
+    detail: "Its marketing email can't be scheduled, sent or published until you add one",
+  },
+] satisfies { kind: string; items: SiteAttentionItem[]; title: string; detail: string | RegExp }[])(
+  '$kind says what is wrong in its title and how to fix it in its detail',
+  async ({ items, title, detail }) => {
+    worker.use(handleSiteAttentionGet({ body: { items } }))
+
+    const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+    const row = screen.getByRole('list', { name: 'Needs attention' }).getByRole('listitem')
+    await expect.element(row.getByText(title, { exact: true })).toBeVisible()
+    await expect.element(row.getByText(detail, { exact: true })).toBeVisible()
+  },
+)
+
+// pair is two items of one kind about the given objects, held for the given reason.
+const pair = (
+  kind: SiteAttentionItem['kind'],
+  names: [string, string],
+  holdReason: SiteAttentionItem['holdReason'] = null,
+) =>
+  names.map((name, index) => ({
+    ...item({ kind, severity: 'blocked' }, testId(index + 1), name),
+    holdReason,
+  }))
+
+test.each([
+  {
+    kind: 'sendingDomainVerificationLost',
+    items: pair('sendingDomainVerificationLost', ['a.acme.com', 'b.acme.com']),
+    title: 'The DKIM records of 2 sending domains are gone',
+    detail:
+      'Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.',
+    names: 'a.acme.com, b.acme.com',
+  },
+  {
+    kind: 'integrationProviderStopped',
+    items: pair('integrationProviderStopped', ['Main SES', 'Backup SES']),
+    title: 'Your providers have stopped the accounts behind 2 integrations',
+    detail:
+      'Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.',
+    names: 'Main SES, Backup SES',
+  },
+  {
+    kind: 'integrationProviderRefused',
+    items: pair('integrationProviderRefused', ['Twilio', 'News bot']),
+    title: 'The credentials of 2 integrations were refused by their providers',
+    detail: 'Nothing sends through them until each is saved again with working credentials',
+    names: 'Twilio, News bot',
+  },
+  {
+    kind: 'broadcastHeld',
+    items: pair('broadcastHeld', ['Spring launch', 'Summer launch'], 'no_integration'),
+    title: '2 broadcasts are on hold',
+    detail:
+      'No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.',
+    names: 'Spring launch, Summer launch',
+  },
+  {
+    kind: 'automationCannotSend',
+    items: pair('automationCannotSend', ['Welcome', 'Onboarding'], 'unverified_domain'),
+    title: '2 automations cannot send their emails',
+    detail:
+      'Each email waits until this is fixed. The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
+    names: 'Welcome, Onboarding',
+  },
+  {
+    kind: 'providerLimitSpent',
+    items: pair('providerLimitSpent', ['Main SES', 'Backup SES']),
+    title: '2 integrations have sent their daily limits',
+    detail: 'The rest goes out as the limits refill',
+    names: 'Main SES, Backup SES',
+  },
+  {
+    kind: 'integrationProviderProbation',
+    items: pair('integrationProviderProbation', ['Main SES', 'Backup SES']),
+    title: 'Your providers have put the accounts behind 2 integrations under review',
+    detail:
+      'They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
+    names: 'Main SES, Backup SES',
+  },
+  {
+    kind: 'integrationProviderSandbox',
+    items: pair('integrationProviderSandbox', ['Main SES', 'Backup SES']),
+    title: "2 integrations are in their provider's sandbox",
+    detail:
+      'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+    names: 'Main SES, Backup SES',
+  },
+  {
+    kind: 'broadcastFailed',
+    items: pair('broadcastFailed', ['Autumn launch', 'Winter launch']),
+    title: '2 broadcasts failed to send',
+    detail: 'Open the report of each to see what went out before it failed',
+    names: 'Autumn launch, Winter launch',
+  },
+  {
+    kind: 'webhookDisabled',
+    items: pair('webhookDisabled', ['https://a.test/x', 'https://b.test/y']),
+    title: '2 webhooks are disabled',
+    detail:
+      'They receive no events until they are enabled again. The status of each on the webhooks page says why.',
+    names: 'https://a.test/x, https://b.test/y',
+  },
+  {
+    kind: 'sendingDomainNotBulkReady',
+    items: pair('sendingDomainNotBulkReady', ['c.acme.com', 'd.acme.com']),
+    title: '2 sending domains have no DMARC record',
+    detail:
+      'Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.',
+    names: 'c.acme.com, d.acme.com',
+  },
+])(
+  '$kind counts its objects in its title and lists every one of them',
+  async ({ items, title, detail, names }) => {
+    worker.use(handleSiteAttentionGet({ body: { items } }))
+
+    const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+    const row = screen.getByRole('list', { name: 'Needs attention' }).getByRole('listitem')
+    await expect.element(row.getByText(title, { exact: true })).toBeVisible()
+    await expect.element(row.getByText(detail, { exact: true })).toBeVisible()
+    await expect.element(row.getByText(names, { exact: true })).toBeVisible()
+  },
+)
 
 test('broken envelopes explain whether SES rejects mail or falls back', async () => {
   const baseItem = {
@@ -111,8 +402,26 @@ test('broken envelopes explain whether SES rejects mail or falls back', async ()
     }),
   )
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
-  await expect.element(screen.getByText(/bounce.news.test \(Production\).*reject/i)).toBeVisible()
-  await expect.element(screen.getByText(/bounce.news.test \(Backup\).*fall back/i)).toBeVisible()
+
+  const rows = screen.getByRole('list', { name: 'Needs attention' }).getByRole('listitem')
+  await expect
+    .element(
+      rows
+        .nth(0)
+        .getByText('The custom MAIL FROM for bounce.news.test (Production) failed its check'),
+    )
+    .toBeVisible()
+  await expect
+    .element(rows.nth(0).getByText(/^SES can reject sends while its MX record fails/))
+    .toBeVisible()
+  await expect
+    .element(
+      rows.nth(1).getByText('The custom MAIL FROM for bounce.news.test (Backup) failed its check'),
+    )
+    .toBeVisible()
+  await expect
+    .element(rows.nth(1).getByText(/^SES can fall back to its own MAIL FROM domain/))
+    .toBeVisible()
 })
 
 test('each item says what is wrong and links to where it is fixed', async () => {
@@ -242,7 +551,7 @@ test('refused integrations in one row each link to their own credentials', async
     .toHaveAttribute('href', `/workspaces/101/settings/integrations/${testId(8)}/credentials`)
 })
 
-test('items of one kind are one sentence that names them all, with one link', async () => {
+test('items of one kind are one row that names every object, with one link', async () => {
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -308,16 +617,22 @@ test('items of one kind are one sentence that names them all, with one link', as
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
-  await expect
-    .element(screen.getByText('2 webhooks disabled themselves after failing deliveries'))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('2 webhooks are disabled', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('https://a.test/x, https://b.test/y')).toBeInTheDocument()
   await expect
-    .element(screen.getByText(/4 sending domains have no published DMARC record/))
-    .toBeInTheDocument()
+    .element(screen.getByText('4 sending domains have no DMARC record', { exact: true }))
+    .toBeVisible()
   await expect
-    .element(screen.getByText('mail.acme.com, news.acme.com, shop.acme.com and 1 more'))
-    .toBeInTheDocument()
+    .element(
+      screen.getByText(
+        'Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.',
+        { exact: true },
+      ),
+    )
+    .toBeVisible()
+  await expect
+    .element(screen.getByText('mail.acme.com, news.acme.com, shop.acme.com, help.acme.com'))
+    .toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Open webhooks' })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open email settings' }))
@@ -399,16 +714,23 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
+  await expect.element(screen.getByText('2 broadcasts are on hold', { exact: true })).toBeVisible()
   await expect
-    .element(screen.getByText(/2 broadcasts are on hold. The sender domain is not verified/))
-    .toBeInTheDocument()
+    .element(
+      screen.getByText(
+        'The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
+        { exact: true },
+      ),
+    )
+    .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Spring launch' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(12)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Summer launch' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(13)}/report`)
-  await expect.element(screen.getByText(/Autumn launch is on hold/)).toBeInTheDocument()
+  await expect.element(screen.getByText('Autumn launch is on hold', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText(/^No email integration can send it/)).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
     .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(14)}/report`)
@@ -437,12 +759,15 @@ test('an automation that cannot send says why and links to it', async () => {
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
   await expect
+    .element(screen.getByText('Welcome series cannot send its emails', { exact: true }))
+    .toBeVisible()
+  await expect
     .element(
       screen.getByText(
-        /Welcome series cannot send its emails.*Your email provider has stopped sending/,
+        /^Each email waits until this is fixed. Your email provider has stopped sending/,
       ),
     )
-    .toBeInTheDocument()
+    .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}`)

@@ -22,109 +22,150 @@ import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
-import { isGroupedKind } from '../../utils/attention.ts'
-import type { AttentionRow, GroupedKind } from '../../utils/attention.ts'
+import type { AttentionRow } from '../../utils/attention.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 
 const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
 
 type Format = ReturnType<typeof useFormat>
 
-// MESSAGE is each kind of item as a sentence about its object; an instant it names is shown in the
-// User time zone.
-const MESSAGE = {
-  sendingDomainEnvelopeBroken: (t, item) =>
-    item.severity === 'blocked'
-      ? t(($) => $.attention.kinds.envelopeReject, { name: nameOf(item) })
-      : t(($) => $.attention.kinds.envelopeFallback, { name: nameOf(item) }),
-  sendingDomainVerificationLost: (t, item) =>
-    t(($) => $.attention.kinds.sendingDomainVerificationLost, { name: nameOf(item) }),
-  integrationProviderStopped: (t, item) =>
-    t(($) => $.attention.kinds.integrationProviderStopped, { name: nameOf(item) }),
-  integrationProviderRefused: (t, item) =>
-    t(($) => $.attention.kinds.integrationProviderRefused, { name: nameOf(item) }),
-  broadcastHeld: (t, item) =>
-    t(($) => $.attention.kinds.broadcastHeld, {
-      name: nameOf(item),
-      reason: item.holdReason ? holdExplanation(t, item.holdReason) : '',
-    }),
-  automationCannotSend: (t, item) =>
-    t(($) => $.attention.kinds.automationCannotSend, {
-      name: nameOf(item),
-      reason: item.holdReason ? holdExplanation(t, item.holdReason) : '',
-    }),
-  deliverabilityWarning: (t, item, format) => {
-    const metric = item.abuse?.metric ?? 'bounce'
-    return t(($) => $.attention.kinds.deliverabilityWarning, {
-      metric: t(($) => $.attention.metrics[metric]),
-      rate: format.formatPercent(item.abuse?.rate ?? 0),
-      domain: item.abuse?.domain ?? '',
-    })
+// RowText is what a row says: its title, what is wrong in one short sentence, and its detail, what
+// follows and how to fix it (ADR 0209).
+interface RowText {
+  title: string
+  detail: string
+}
+
+type Items = AttentionRow['items']
+
+// reasonOf is what lifts the hold an item names, in words.
+const reasonOf = (t: TFunction, item: SiteAttentionItem) =>
+  item.holdReason ? holdExplanation(t, item.holdReason) : ''
+
+// TEXT is each kind of row in words. A grouped kind is said once for its row's objects: with one
+// object the title names it, with several it counts them and the row lists them below. An instant
+// it names is shown in the User time zone.
+const TEXT = {
+  sendingDomainEnvelopeBroken: (t, [item]) => ({
+    title: t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.title, { name: nameOf(item) }),
+    detail:
+      item.severity === 'blocked'
+        ? t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailReject)
+        : t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailFallback),
+  }),
+  sendingDomainVerificationLost: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.sendingDomainVerificationLost.title, options),
+      detail: t(($) => $.attention.kinds.sendingDomainVerificationLost.detail, options),
+    }
   },
-  sendCapSpent: (t) => t(($) => $.attention.kinds.sendCapSpent),
-  scheduledBroadcastOverSendCap: (t, item, format) =>
-    t(($) => $.attention.kinds.scheduledBroadcastOverSendCap, {
-      name: nameOf(item),
+  integrationProviderStopped: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.integrationProviderStopped.title, options),
+      detail: t(($) => $.attention.kinds.integrationProviderStopped.detail, options),
+    }
+  },
+  integrationProviderRefused: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.integrationProviderRefused.title, options),
+      detail: t(($) => $.attention.kinds.integrationProviderRefused.detail, options),
+    }
+  },
+  broadcastHeld: (t, items) => ({
+    title: t(($) => $.attention.kinds.broadcastHeld.title, {
+      count: items.length,
+      name: nameOf(items[0]),
+    }),
+    detail: reasonOf(t, items[0]),
+  }),
+  automationCannotSend: (t, items) => ({
+    title: t(($) => $.attention.kinds.automationCannotSend.title, {
+      count: items.length,
+      name: nameOf(items[0]),
+    }),
+    detail: t(($) => $.attention.kinds.automationCannotSend.detail, {
+      reason: reasonOf(t, items[0]),
+    }),
+  }),
+  deliverabilityWarning: (t, [item], format) => {
+    const metric = item.abuse?.metric ?? 'bounce'
+    return {
+      title: t(($) => $.attention.kinds.deliverabilityWarning.title, {
+        metric: t(($) => $.attention.metrics[metric]),
+        rate: format.formatPercent(item.abuse?.rate ?? 0),
+        domain: item.abuse?.domain ?? '',
+      }),
+      detail: t(($) => $.attention.kinds.deliverabilityWarning.detail),
+    }
+  },
+  sendCapSpent: (t) => ({
+    title: t(($) => $.attention.kinds.sendCapSpent.title),
+    detail: t(($) => $.attention.kinds.sendCapSpent.detail),
+  }),
+  scheduledBroadcastOverSendCap: (t, [item], format) => ({
+    title: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.title, { name: nameOf(item) }),
+    detail: t(($) => $.attention.kinds.scheduledBroadcastOverSendCap.detail, {
       count: item.count,
       finish: item.estimatedCompletionAt ? format.formatDateTime(item.estimatedCompletionAt) : '',
     }),
-  providerLimitSpent: (t, item) =>
-    t(($) => $.attention.kinds.providerLimitSpent, { name: nameOf(item) }),
-  integrationProviderProbation: (t, item) =>
-    t(($) => $.attention.kinds.integrationProviderProbation, { name: nameOf(item) }),
-  integrationProviderSandbox: (t, item) =>
-    t(($) => $.attention.kinds.integrationProviderSandbox, { name: nameOf(item) }),
-  enrollmentsFailed: (t, item) =>
-    t(($) => $.attention.kinds.enrollmentsFailed, {
-      name: nameOf(item),
+  }),
+  providerLimitSpent: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.providerLimitSpent.title, options),
+      detail: t(($) => $.attention.kinds.providerLimitSpent.detail, options),
+    }
+  },
+  integrationProviderProbation: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.integrationProviderProbation.title, options),
+      detail: t(($) => $.attention.kinds.integrationProviderProbation.detail, options),
+    }
+  },
+  integrationProviderSandbox: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.integrationProviderSandbox.title, options),
+      detail: t(($) => $.attention.kinds.integrationProviderSandbox.detail, options),
+    }
+  },
+  enrollmentsFailed: (t, [item]) => ({
+    title: t(($) => $.attention.kinds.enrollmentsFailed.title, {
       count: item.count,
+      name: nameOf(item),
     }),
-  broadcastFailed: (t, item) => t(($) => $.attention.kinds.broadcastFailed, { name: nameOf(item) }),
-  webhookDisabled: (t, item) => t(($) => $.attention.kinds.webhookDisabled, { name: nameOf(item) }),
-  sendingDomainNotBulkReady: (t, item) =>
-    t(($) => $.attention.kinds.sendingDomainNotBulkReady, { name: nameOf(item) }),
-  postalAddressMissing: (t) => t(($) => $.attention.kinds.postalAddressMissing),
-} as const satisfies Record<
-  AttentionKind,
-  (t: TFunction, item: SiteAttentionItem, format: Format) => string
->
-
-// GROUP_MESSAGE is a grouped kind said once for several of its objects: the row names the objects
-// below it instead of repeating the sentence. A held Broadcast and an Automation that cannot send
-// are grouped by their reason, which the sentence carries.
-const GROUP_MESSAGE = {
-  sendingDomainVerificationLost: (t, _item, count) =>
-    t(($) => $.attention.groups.sendingDomainVerificationLost, { count }),
-  integrationProviderStopped: (t, _item, count) =>
-    t(($) => $.attention.groups.integrationProviderStopped, { count }),
-  integrationProviderRefused: (t, _item, count) =>
-    t(($) => $.attention.groups.integrationProviderRefused, { count }),
-  broadcastHeld: (t, item, count) =>
-    t(($) => $.attention.groups.broadcastHeld, {
-      count,
-      reason: item.holdReason ? holdExplanation(t, item.holdReason) : '',
-    }),
-  automationCannotSend: (t, item, count) =>
-    t(($) => $.attention.groups.automationCannotSend, {
-      count,
-      reason: item.holdReason ? holdExplanation(t, item.holdReason) : '',
-    }),
-  providerLimitSpent: (t, _item, count) =>
-    t(($) => $.attention.groups.providerLimitSpent, { count }),
-  integrationProviderProbation: (t, _item, count) =>
-    t(($) => $.attention.groups.integrationProviderProbation, { count }),
-  integrationProviderSandbox: (t, _item, count) =>
-    t(($) => $.attention.groups.integrationProviderSandbox, { count }),
-  broadcastFailed: (t, _item, count) => t(($) => $.attention.groups.broadcastFailed, { count }),
-  webhookDisabled: (t, _item, count) => t(($) => $.attention.groups.webhookDisabled, { count }),
-  sendingDomainNotBulkReady: (t, _item, count) =>
-    t(($) => $.attention.groups.sendingDomainNotBulkReady, { count }),
-} as const satisfies Record<
-  GroupedKind,
-  (t: TFunction, item: SiteAttentionItem, count: number) => string
->
-
-type Items = AttentionRow['items']
+    detail: t(($) => $.attention.kinds.enrollmentsFailed.detail),
+  }),
+  broadcastFailed: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.broadcastFailed.title, options),
+      detail: t(($) => $.attention.kinds.broadcastFailed.detail, options),
+    }
+  },
+  webhookDisabled: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.webhookDisabled.title, options),
+      detail: t(($) => $.attention.kinds.webhookDisabled.detail, options),
+    }
+  },
+  sendingDomainNotBulkReady: (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds.sendingDomainNotBulkReady.title, options),
+      detail: t(($) => $.attention.kinds.sendingDomainNotBulkReady.detail, options),
+    }
+  },
+  postalAddressMissing: (t) => ({
+    title: t(($) => $.attention.kinds.postalAddressMissing.title),
+    detail: t(($) => $.attention.kinds.postalAddressMissing.detail),
+  }),
+} as const satisfies Record<AttentionKind, (t: TFunction, items: Items, format: Format) => RowText>
 
 interface Subject {
   workspaceId: string
@@ -213,22 +254,15 @@ const ACTION = {
   postalAddressMissing: 'postalAddress',
 } as const satisfies Record<AttentionKind, Action | null>
 
-// SHOWN_NAMES is how many names a row lists before it counts the rest. Only a row whose link goes
-// to a page that lists them all counts the rest: names that link to their own objects are all
-// shown, or some could not be reached from here.
-const SHOWN_NAMES = 3
-
-// Names are the objects of a grouped row, each a link to it where it has a page of its own.
+// Names are the objects of a grouped row, every one of them: each a link to its own page where the
+// row's fix is on the object itself, plain text otherwise.
 function Names({ items, workspaceId }: { items: Items; workspaceId: string }) {
-  const { t } = useTranslation()
   const action = ACTION[items[0].kind]
   // objectAction is the action that links each name to its object, null when names are plain.
   const objectAction = action !== null && ACTIONS[action].object ? action : null
-  const shown = objectAction === null ? items.slice(0, SHOWN_NAMES) : items
-  const rest = items.length - shown.length
   return (
-    <Text size="sm" c="dimmed">
-      {shown.map((item, index) => (
+    <Text size="sm">
+      {items.map((item, index) => (
         <Fragment key={item.subject?.id ?? index}>
           {index > 0 && ', '}
           {objectAction === null ? (
@@ -243,26 +277,23 @@ function Names({ items, workspaceId }: { items: Items; workspaceId: string }) {
           )}
         </Fragment>
       ))}
-      {rest > 0 && ` ${t(($) => $.attention.more, { count: rest })}`}
     </Text>
   )
 }
 
-// AttentionRowItem is one row: one item, or several of a grouped kind said once with their names
-// below. Every row has the same neutral icon: the order alone says what comes first (ADR 0209). The
-// link to where it is fixed sits beside the sentence on a wide screen and under it on a phone.
+// AttentionRowItem is one row: its title, its detail below, and for several items of a grouped kind
+// their objects. Every row has the same neutral icon: the order alone says what comes first (ADR
+// 0209). The link to where it is fixed sits beside the title on a wide screen and under it on a
+// phone.
 function AttentionRowItem({ items, workspaceId }: { items: Items; workspaceId: string }) {
   const { t } = useTranslation()
   const format = useFormat()
   const [first] = items
-  const grouped = items.length > 1 && isGroupedKind(first.kind)
+  const grouped = items.length > 1
   const action = ACTION[first.kind]
   // rowAction is the row's own link, null when it has none or its names link to their objects.
   const rowAction = action !== null && !(grouped && ACTIONS[action].object) ? action : null
-  const message =
-    items.length > 1 && isGroupedKind(first.kind)
-      ? GROUP_MESSAGE[first.kind](t, first, items.length)
-      : MESSAGE[first.kind](t, first, format)
+  const { title, detail } = TEXT[first.kind](t, items, format)
 
   return (
     <Group component="li" gap="sm" wrap="nowrap" align="flex-start">
@@ -276,7 +307,9 @@ function AttentionRowItem({ items, workspaceId }: { items: Items; workspaceId: s
           align={{ base: 'flex-start', sm: 'baseline' }}
           gap={{ base: 2, sm: 'md' }}
         >
-          <Text size="sm">{message}</Text>
+          <Text size="sm" fw={500}>
+            {title}
+          </Text>
           {rowAction !== null && (
             <Text size="sm" flex="none">
               <ActionLink
@@ -287,6 +320,9 @@ function AttentionRowItem({ items, workspaceId }: { items: Items; workspaceId: s
             </Text>
           )}
         </Flex>
+        <Text size="sm" c="dimmed">
+          {detail}
+        </Text>
         {grouped && <Names items={items} workspaceId={workspaceId} />}
       </Stack>
     </Group>
