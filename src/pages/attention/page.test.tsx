@@ -268,21 +268,24 @@ test.each([
   },
 )
 
-// pair is two items of one kind about the given objects, held for the given reason.
+// pair is two items of one kind and severity about the given objects, held for the given reason.
 const pair = (
-  kind: SiteAttentionItem['kind'],
+  { kind, severity }: Pick<SiteAttentionItem, 'kind' | 'severity'>,
   names: [string, string],
   holdReason: SiteAttentionItem['holdReason'] = null,
 ) =>
   names.map((name, index) => ({
-    ...item({ kind, severity: 'blocked' }, testId(index + 1), name),
+    ...item({ kind, severity }, testId(index + 1), name),
     holdReason,
   }))
 
 test.each([
   {
     kind: 'sendingDomainVerificationLost',
-    items: pair('sendingDomainVerificationLost', ['a.acme.com', 'b.acme.com']),
+    items: pair({ kind: 'sendingDomainVerificationLost', severity: 'blocked' }, [
+      'a.acme.com',
+      'b.acme.com',
+    ]),
     title: 'The DKIM records of 2 sending domains are gone',
     detail:
       'Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.',
@@ -290,7 +293,10 @@ test.each([
   },
   {
     kind: 'integrationProviderStopped',
-    items: pair('integrationProviderStopped', ['Main SES', 'Backup SES']),
+    items: pair({ kind: 'integrationProviderStopped', severity: 'blocked' }, [
+      'Main SES',
+      'Backup SES',
+    ]),
     title: 'Your providers have stopped the accounts behind 2 integrations',
     detail:
       'Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.',
@@ -298,14 +304,21 @@ test.each([
   },
   {
     kind: 'integrationProviderRefused',
-    items: pair('integrationProviderRefused', ['Twilio', 'News bot']),
+    items: pair({ kind: 'integrationProviderRefused', severity: 'blocked' }, [
+      'Twilio',
+      'News bot',
+    ]),
     title: 'The credentials of 2 integrations were refused by their providers',
     detail: 'Nothing sends through them until each is saved again with working credentials',
     names: 'Twilio, News bot',
   },
   {
     kind: 'broadcastHeld',
-    items: pair('broadcastHeld', ['Spring launch', 'Summer launch'], 'no_integration'),
+    items: pair(
+      { kind: 'broadcastHeld', severity: 'blocked' },
+      ['Spring launch', 'Summer launch'],
+      'no_integration',
+    ),
     title: '2 broadcasts are on hold',
     detail:
       'No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.',
@@ -313,7 +326,11 @@ test.each([
   },
   {
     kind: 'automationCannotSend',
-    items: pair('automationCannotSend', ['Welcome', 'Onboarding'], 'unverified_domain'),
+    items: pair(
+      { kind: 'automationCannotSend', severity: 'blocked' },
+      ['Welcome', 'Onboarding'],
+      'unverified_domain',
+    ),
     title: '2 automations cannot send their emails',
     detail:
       'Each email waits until this is fixed. The sender domain is not verified. Publish its DKIM record and verify the domain to resume.',
@@ -321,14 +338,17 @@ test.each([
   },
   {
     kind: 'providerLimitSpent',
-    items: pair('providerLimitSpent', ['Main SES', 'Backup SES']),
+    items: pair({ kind: 'providerLimitSpent', severity: 'degraded' }, ['Main SES', 'Backup SES']),
     title: '2 integrations have sent their daily limits',
     detail: 'The rest goes out as the limits refill',
     names: 'Main SES, Backup SES',
   },
   {
     kind: 'integrationProviderProbation',
-    items: pair('integrationProviderProbation', ['Main SES', 'Backup SES']),
+    items: pair({ kind: 'integrationProviderProbation', severity: 'degraded' }, [
+      'Main SES',
+      'Backup SES',
+    ]),
     title: 'Your providers have put the accounts behind 2 integrations under review',
     detail:
       'They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
@@ -336,7 +356,10 @@ test.each([
   },
   {
     kind: 'integrationProviderSandbox',
-    items: pair('integrationProviderSandbox', ['Main SES', 'Backup SES']),
+    items: pair({ kind: 'integrationProviderSandbox', severity: 'degraded' }, [
+      'Main SES',
+      'Backup SES',
+    ]),
     title: "2 integrations are in their provider's sandbox",
     detail:
       'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
@@ -344,14 +367,20 @@ test.each([
   },
   {
     kind: 'broadcastFailed',
-    items: pair('broadcastFailed', ['Autumn launch', 'Winter launch']),
+    items: pair({ kind: 'broadcastFailed', severity: 'notice' }, [
+      'Autumn launch',
+      'Winter launch',
+    ]),
     title: '2 broadcasts failed to send',
     detail: 'Open the report of each to see what went out before it failed',
     names: 'Autumn launch, Winter launch',
   },
   {
     kind: 'webhookDisabled',
-    items: pair('webhookDisabled', ['https://a.test/x', 'https://b.test/y']),
+    items: pair({ kind: 'webhookDisabled', severity: 'notice' }, [
+      'https://a.test/x',
+      'https://b.test/y',
+    ]),
     title: '2 webhooks are disabled',
     detail:
       'They receive no events until they are enabled again. The status of each on the webhooks page says why.',
@@ -359,7 +388,10 @@ test.each([
   },
   {
     kind: 'sendingDomainNotBulkReady',
-    items: pair('sendingDomainNotBulkReady', ['c.acme.com', 'd.acme.com']),
+    items: pair({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, [
+      'c.acme.com',
+      'd.acme.com',
+    ]),
     title: '2 sending domains have no DMARC record',
     detail:
       'Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.',
@@ -571,7 +603,7 @@ test('items of one kind are one row that names every object, with one link', asy
             abuse: null,
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
+            severity: 'degraded',
             ...about(testId(2), 'mail.acme.com'),
           },
           {
@@ -589,7 +621,7 @@ test('items of one kind are one row that names every object, with one link', asy
             abuse: null,
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
+            severity: 'degraded',
             ...about(testId(4), 'news.acme.com'),
           },
           {
@@ -598,7 +630,7 @@ test('items of one kind are one row that names every object, with one link', asy
             abuse: null,
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
+            severity: 'degraded',
             ...about(testId(5), 'shop.acme.com'),
           },
           {
@@ -607,7 +639,7 @@ test('items of one kind are one row that names every object, with one link', asy
             abuse: null,
             estimatedCompletionAt: null,
             kind: 'sendingDomainNotBulkReady',
-            severity: 'notice',
+            severity: 'degraded',
             ...about(testId(6), 'help.acme.com'),
           },
         ],
