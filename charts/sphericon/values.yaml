@@ -6,9 +6,10 @@ image:
 
 imagePullSecrets: []
 
-# Replicas of the app, also passed to it as SPHERICON_REPLICAS. With more than one the app refuses to
-# start unless blobUrl names storage every replica shares (see blobUrl).
-replicaCount: 2
+# Replicas of the app, also passed to it as SPHERICON_REPLICAS. One by default, so the chart starts
+# with no storage set (upload is then off). With more than one the app refuses to start unless blobUrl
+# names storage every replica shares (see blobUrl).
+replicaCount: 1
 
 # Required. Name of an existing Secret with the keys SPHERICON_DATABASE_URL, SPHERICON_JWT_SECRET and
 # SPHERICON_ENCRYPTION_KEY (and any other secret variable, such as SPHERICON_SMTP_PASS), exported as
@@ -86,6 +87,7 @@ ingress:
     enabled: false
     secretName: ''
 
+# Rendered only with more than one replica: with one it would block every node drain.
 podDisruptionBudget:
   enabled: true
   minAvailable: 1
