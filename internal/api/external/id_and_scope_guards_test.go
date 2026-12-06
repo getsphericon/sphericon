@@ -51,7 +51,8 @@ func idGuardCases() []guardCase {
 			return err
 		}},
 		{"BroadcastsEmailTestSend", func(c *externalapi.Client, id externalapi.EntityId) error {
-			return c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsEmailTestSendParams{ID: id})
+			_, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@example.com"}, externalapi.BroadcastsEmailTestSendParams{ID: id})
+			return err
 		}},
 		{"BroadcastsSmsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.BroadcastsSmsGet(ctx, externalapi.BroadcastsSmsGetParams{ID: id})
@@ -70,6 +71,10 @@ func idGuardCases() []guardCase {
 		}},
 		{"BroadcastsTelegramUpdate", func(c *externalapi.Client, id externalapi.EntityId) error {
 			_, err := c.BroadcastsTelegramUpdate(ctx, &externalapi.UpdateTelegramBroadcastInput{Revision: 1}, externalapi.BroadcastsTelegramUpdateParams{ID: id})
+			return err
+		}},
+		{"BroadcastsGet", func(c *externalapi.Client, id externalapi.EntityId) error {
+			_, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
 			return err
 		}},
 		{"BroadcastsSetSegment", func(c *externalapi.Client, id externalapi.EntityId) error {

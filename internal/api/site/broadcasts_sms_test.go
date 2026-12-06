@@ -212,21 +212,6 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	assert.Equal(t, []string{"phone"}, slices.Collect(maps.Keys(refused.Errors.Or(nil))), "at the phone field")
 }
 
-// An email Broadcast is tested on an address: a Test send naming only a phone names none.
-func TestSiteEmailBroadcastTestSendWithoutAnEmailIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, err := c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Phone: siteapi.NewOptString("+14155550199")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
-
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
-	mails := env.CustomerMail.Messages()
-	assert.Empty(t, mails)
-	texts := env.Twilio.Messages()
-	assert.Empty(t, texts)
-}
-
 // Twilio's refusal of a Test send is the author's to read: a typed number that reaches no handset
 // is no Contact's and is not suppressed, and a refusal of the account holds nothing. The draft is
 // Acme's "Hello" through its Twilio account.
@@ -334,6 +319,6 @@ func TestSiteBroadcastListFiltersSMSBroadcasts(t *testing.T) {
 
 	require.NoError(t, err)
 	list := res
-	ids := lo.Map(list.Items, func(b siteapi.SiteBroadcastResource, _ int) siteapi.EntityId { return b.ID })
+	ids := lo.Map(list.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.EntityId { return b.ID })
 	assert.ElementsMatch(t, []siteapi.EntityId{idStr(fixtures.BroadcastSmsDraftID), idStr(fixtures.BroadcastSmsBlankDraftID), idStr(fixtures.BroadcastSmsSentID)}, ids)
 }

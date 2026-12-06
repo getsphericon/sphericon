@@ -42,7 +42,7 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalWithToken(t, tc.bearer(env))
 
-			err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
+			_, err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
 				externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 
 			require.NoError(t, err)
@@ -59,7 +59,7 @@ func TestExternalConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
-	err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
+	_, err := c.BroadcastsEmailTestSend(t.Context(), &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
 		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)

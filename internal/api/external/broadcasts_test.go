@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -86,8 +87,8 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	broadcastIDs := func(items []externalapi.BroadcastResource) []externalapi.EntityId {
-		return lo.Map(items, func(b externalapi.BroadcastResource, _ int) externalapi.EntityId { return b.ID })
+	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityId {
+		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityId { return b.ID })
 	}
 	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(4)})
 	require.NoError(t, err)
@@ -137,14 +138,45 @@ func TestExternalBroadcastTestSendGoesToOneAddressOnly(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
-	err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+	res, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 	require.NoError(t, err)
 
+	assert.Equal(t, externalapi.EmailAddress("hello@codebasics.dev"), res.From, "the answer names the From it went out from")
+	assert.False(t, res.Captured, "the Workspace's Integration delivers it")
 	msgs := env.CustomerMail.Messages()
 	recipients := lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 	assert.Equal(t, []string{"qa@test.dev"}, recipients)
 	assert.Equal(t, broadcast.StatusDraft, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID).Status, "a test send does not touch the lifecycle")
+}
+
+// An email Test send through a Test inbox answers that the preview was captured there, not sent to
+// the address named (ADR 0058), as /site's does.
+func TestExternalBroadcastTestSendThroughATestInboxIsCaptured(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, authorScopes...)
+	ctx := t.Context()
+	inbox, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Name: siteapi.NewOptName("Test inbox"),
+		Config: siteapi.SiteIntegrationConfigInput{
+			OneOf: siteapi.NewInboxConfigInputSiteIntegrationConfigInputSum(siteapi.InboxConfigInput{Kind: siteapi.InboxConfigInputKindInbox}),
+		},
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+	var through externalapi.OptNilEntityId
+	through.SetTo(externalapi.EntityId(inbox.ID))
+	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{
+		Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)), IntegrationId: through,
+	}, externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
+	require.NoError(t, err)
+
+	res, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	require.NoError(t, err)
+
+	assert.True(t, res.Captured, "the Broadcast's Test inbox keeps it")
+	assert.NotEmpty(t, res.From, "a captured preview still names the From it went out from")
+	assert.Empty(t, env.CustomerMail.Messages(), "nothing is delivered")
 }
 
 func TestExternalBroadcastReport(t *testing.T) {
@@ -193,7 +225,7 @@ func TestExternalBroadcastsRequireScopes(t *testing.T) {
 	_, err = readOnly.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: fixtures.SegmentAllContactsAcmeID},
 		externalapi.BroadcastsSetSegmentParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = readOnly.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
+	_, err = readOnly.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	assert.Empty(t, env.CustomerMail.Messages())
 
@@ -280,7 +312,7 @@ func TestExternalBroadcastsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	_, err = c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: foreignID})
+	_, err = c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: foreignID})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages())
 	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(foreignID))), SegmentId: fixtures.SegmentAllContactsAcmeID}, externalapi.BroadcastsSetSegmentParams{ID: foreignID})

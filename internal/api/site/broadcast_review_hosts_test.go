@@ -38,10 +38,12 @@ func newHosts(r *siteapi.BroadcastReview) []string {
 // writeBody sets the body of the Acme email Broadcast id in the app, as its Owner.
 func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	t.Helper()
-	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		testhelper.SiteEmailIn(in).Body = html
-		testhelper.SiteEmailIn(in).Doc = siteapi.NilEditorDocument{Null: true}
-	})
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Content.Body = html
+		in.Content.Doc = siteapi.NilEditorDocument{Null: true}
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 }
 
 var (
@@ -214,15 +216,6 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 
 	review := reviewOf(t, env, id)
 	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
-}
-
-// writeContent changes the Acme Broadcast id in the app by edit, as its Owner.
-func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) {
-	t.Helper()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, id, edit),
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
-	require.NoError(t, err)
 }
 
 // An SMS Broadcast's review lists the hosts of the links in its text, the new ones marked, and a

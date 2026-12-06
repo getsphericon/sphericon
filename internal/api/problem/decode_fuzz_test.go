@@ -40,7 +40,7 @@ func FuzzUndecodedBodyNamesWholePaths(f *testing.F) {
 	f.Add(`3`)
 
 	f.Fuzz(func(t *testing.T, body string) {
-		for _, op := range []operation{broadcastCreate, emailBroadcastCreate, segmentCreate} {
+		for _, op := range []operation{emailBroadcastCreate, segmentCreate} {
 			status, fields := answerTo(op, body)
 
 			assert.Containsf(t, []int{0, http.StatusBadRequest}, status, "%q", body)
@@ -65,7 +65,6 @@ type decodable interface {
 }
 
 var (
-	broadcastCreate      = operation{externalapi.BroadcastsCreateOperation, func() decodable { return &externalapi.CreateBroadcastInput{} }}
 	emailBroadcastCreate = operation{externalapi.BroadcastsEmailCreateOperation, func() decodable { return &externalapi.CreateEmailBroadcastInput{} }}
 	segmentCreate        = operation{externalapi.SegmentsCreateOperation, func() decodable { return &externalapi.CreateSegmentInput{} }}
 )

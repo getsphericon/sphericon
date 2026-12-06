@@ -21,7 +21,7 @@ func listedBroadcastIDs(t *testing.T, c *externalapi.Client, archived bool) []ex
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(b externalapi.BroadcastResource, _ int) externalapi.EntityId { return b.ID })
+	return lo.Map(list.Items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityId { return b.ID })
 }
 
 // A sent broadcast is archived and restored through /api; the list hides it by default and

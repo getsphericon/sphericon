@@ -54,7 +54,7 @@ func TestExternalBroadcastTestSendReportsAFailedSend(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 
-	err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
+	_, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"},
 		externalapi.BroadcastsEmailTestSendParams{ID: draftBroadcast})
 	failed := testhelper.ExternalRefusal(t, err, http.StatusInternalServerError)
 	assert.False(t, failed.Detail.IsSet(), "the 500 names no cause")

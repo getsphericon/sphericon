@@ -76,7 +76,8 @@ func TestExternalEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T)
 		return err
 	}
 	testSend := func(id int64) error {
-		return c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: entityIDString(id)})
+		_, err := c.BroadcastsEmailTestSend(ctx, &externalapi.TestSendEmailBroadcastInput{Email: "qa@test.dev"}, externalapi.BroadcastsEmailTestSendParams{ID: entityIDString(id)})
+		return err
 	}
 
 	_, readSMS := c.BroadcastsEmailGet(ctx, externalapi.BroadcastsEmailGetParams{ID: entityIDString(fixtures.BroadcastSmsDraftID)})

@@ -23,13 +23,13 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	id := int64(fixtures.BroadcastSendingID)
-	getOf := func(id int64) siteapi.SiteBroadcastDetail {
-		got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	getOf := func(id int64) siteapi.SiteEmailBroadcastResource {
+		got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 		require.NoError(t, err)
 		res := got
 		return *res
 	}
-	get := func() siteapi.SiteBroadcastDetail { return getOf(id) }
+	get := func() siteapi.SiteEmailBroadcastResource { return getOf(id) }
 
 	assert.True(t, getOf(fixtures.BroadcastDraftID).Progress.IsNull(), "a draft has no progress")
 
@@ -59,13 +59,6 @@ func TestSiteBroadcastProgressAndETA(t *testing.T) {
 	require.True(t, ok)
 	assert.WithinDuration(t, time.Now().Add(24*time.Hour), time.Time(got), time.Minute, "the second recipient waits a day")
 	env.DB.Workspace.UpdateOneID(fixtures.AcmeID).ClearSendCap().ExecX(ctx)
-
-	list, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceId: fixtures.AcmeID})
-	require.NoError(t, err)
-	listed := list
-	for _, item := range listed.Items {
-		assert.True(t, item.Progress.IsNull(), "the list leaves progress to get and send")
-	}
 
 	require.NoError(t, s.Broadcast().UpdateOneID(id).SetHoldReason(holdreason.UnverifiedDomain).Exec(ctx))
 	res := get()

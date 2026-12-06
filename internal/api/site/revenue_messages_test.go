@@ -20,12 +20,12 @@ import (
 // which is the orders module's, tested there; these tests read what the reports sum, over the
 // Orders of the revenue tenants (fixtures/orders.yml), one tenant per report.
 
+// broadcastRevenue reads an email Broadcast's Revenue on email's own read.
 func broadcastRevenue(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) siteapi.MessageRevenue {
 	t.Helper()
-	res, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: ws, ID: idStr(id)})
+	res, err := c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: ws, ID: idStr(id)})
 	require.NoError(t, err)
-	b := res
-	return b.Stats.Revenue
+	return res.Stats.Revenue
 }
 
 func automationRevenue(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) siteapi.MessageRevenue {

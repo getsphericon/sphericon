@@ -83,8 +83,8 @@ var (
 		"automations_dry_run_http_step", "contacts_export", "email_lint", "rules_dry_run", "segments_preview",
 	}
 	createTools = []string{
-		"automations_create", "broadcasts_create", "broadcasts_email_create", "broadcasts_email_test_send", "broadcasts_sms_create",
-		"broadcasts_sms_test_send", "broadcasts_telegram_create", "broadcasts_test_send", "confirmations_create", "contacts_create",
+		"automations_create", "broadcasts_email_create", "broadcasts_email_test_send", "broadcasts_sms_create",
+		"broadcasts_sms_test_send", "broadcasts_telegram_create", "confirmations_create", "contacts_create",
 		"events_record", "events_record_batch", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
 		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
 	}
@@ -96,7 +96,7 @@ var (
 	}
 	changeViaPut = []string{
 		"automations_update", "broadcasts_email_update", "broadcasts_set_segment", "broadcasts_sms_update", "broadcasts_telegram_update",
-		"broadcasts_update", "contacts_update", "custom_fields_update", "integrations_update",
+		"contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "webhooks_update",
 	}
 	removeTools = []string{

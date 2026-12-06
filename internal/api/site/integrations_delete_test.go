@@ -116,7 +116,7 @@ func TestSiteSentBroadcastStillNamesItsDeletedIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	b, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentViaArchivedIntegrationID})
+	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: fixtures.BroadcastSentViaArchivedIntegrationID})
 	require.NoError(t, err)
 	id, named := b.IntegrationId.Get()
 	require.True(t, named)

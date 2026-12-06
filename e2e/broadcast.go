@@ -55,14 +55,14 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
 	// segment change left it.
 	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
-	draft := ok[externalapi.BroadcastResource](w.t, "read broadcast", read, err)
+	draft := ok[externalapi.BroadcastSummary](w.t, "read broadcast", read, err)
 	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: draft.Revision, SegmentId: segment},
 		externalapi.BroadcastsSetSegmentParams{ID: id})
-	targeted := ok[externalapi.BroadcastResource](w.t, "set segment", aud, err)
+	targeted := ok[externalapi.BroadcastSummary](w.t, "set segment", aud, err)
 
 	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Revision: targeted.Revision, ScheduledAt: externalapi.Timestamp(time.Now())},
 		externalapi.BroadcastsScheduleParams{ID: id})
-	ok[externalapi.BroadcastResource](w.t, "schedule broadcast", sched, err)
+	ok[externalapi.BroadcastSummary](w.t, "schedule broadcast", sched, err)
 }
 
 // createBroadcast makes the email draft through the external API's email endpoint, from the Body

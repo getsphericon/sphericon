@@ -167,14 +167,15 @@ func TestSiteTelegramBroadcastScheduleChecksTheRouteAndTheWrittenLengthAndHasNoT
 	empty := schedule(create("  ", &botID))
 	okID := create("Hello", &botID)
 	scheduled := schedule(okID)
-	_, err := c.SiteBroadcastsTestSend(ctx, &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("john@acme.test")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: okID})
+	// Telegram has no Test send of its own; email's does not find a Telegram Broadcast.
+	_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "john@acme.test"},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: okID})
 
 	testhelper.SiteRefusal(t, noDefault, http.StatusConflict)
 	testhelper.SiteRefusal(t, tooLong, http.StatusUnprocessableEntity)
 	testhelper.SiteRefusal(t, empty, http.StatusUnprocessableEntity, "a blank text would fail every recipient")
 	require.NoError(t, scheduled)
-	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	assert.Empty(t, env.CustomerMail.Messages(), "no Test send went out")
 }
 

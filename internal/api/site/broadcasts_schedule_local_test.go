@@ -42,7 +42,7 @@ func TestSiteScheduleReadsTheTimeInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.
 }
 
 // scheduleAcmeDraftAt schedules Acme's draft at a local date and time, on the revision it holds.
-func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, at siteapi.LocalDateTime) (*siteapi.SiteBroadcastResource, error) {
+func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, at siteapi.LocalDateTime) (*siteapi.SiteBroadcastSummary, error) {
 	t.Helper()
 	ctx := t.Context()
 	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
