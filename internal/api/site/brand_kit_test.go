@@ -1,6 +1,8 @@
 package site_test
 
 import (
+	"bytes"
+	"encoding/json"
 	"net/http"
 	"slices"
 	"testing"
@@ -322,4 +324,62 @@ func TestSiteBrandKitTakesItsTextsAsTyped(t *testing.T) {
 	assert.Equal(t, *saved, *read)
 	welcome := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore), emailtemplate.Name("Welcome")).OnlyX(ctx)
 	assert.Contains(t, string(welcome.Doc), `"href": "https://vandelay.industries/shop"`)
+}
+
+// imageSources is the addresses of the pictures doc shows, in document order.
+func imageSources(t *testing.T, doc siteapi.EditorDocument) []string {
+	t.Helper()
+	raw, err := json.Marshal(doc)
+	require.NoError(t, err)
+	type node struct {
+		Type    string         `json:"type"`
+		Attrs   map[string]any `json:"attrs"`
+		Content []node         `json:"content"`
+	}
+	var root node
+	require.NoError(t, json.Unmarshal(raw, &root))
+	var srcs []string
+	var walk func(n node)
+	walk = func(n node) {
+		if n.Type == "image" {
+			src, _ := n.Attrs["src"].(string)
+			srcs = append(srcs, src)
+		}
+		for _, c := range n.Content {
+			walk(c)
+		}
+	}
+	walk(root)
+	return srcs
+}
+
+// A logo uploaded to the image library is the Brand kit's logo by its address: the kit takes the
+// upload's address as it takes any picture's, and a starter Template made from the kit opens with
+// that picture.
+func TestSiteBrandKitLogoIsAnUploadedPicture(t *testing.T) {
+	env := testhelper.Setup(t)
+	art := uploader(t, env, fixtures.VandelayOwnerArtEmail)
+	ctx := t.Context()
+	logo, err := art.SiteImagesUpload(ctx,
+		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(pngFile(t, 2, 2))},
+		siteapi.SiteImagesUploadParams{WorkspaceId: fixtures.VandelayID})
+	require.NoError(t, err)
+
+	in := brandKitInput()
+	in.LogoUrl = logo.URL
+	saved := saveBrandKit(t, art, fixtures.VandelayID, in)
+	assert.Equal(t, logo.URL, saved.LogoUrl)
+
+	list, err := art.SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{WorkspaceId: fixtures.VandelayID, Search: siteapi.NewOptString("Welcome")})
+	require.NoError(t, err)
+	starter, ok := lo.Find(list.Items, func(tpl siteapi.SiteEmailTemplateResource) bool { return tpl.Name == "Welcome" })
+	require.True(t, ok, "the first save made the Welcome starter")
+	welcome, err := art.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: fixtures.VandelayID, ID: starter.ID})
+	require.NoError(t, err)
+	require.False(t, welcome.Doc.Null)
+	pictures := imageSources(t, welcome.Doc.Value)
+	served := fetch(t, env, logo.URL)
+
+	assert.Equal(t, []string{logo.URL}, pictures)
+	assert.Equal(t, http.StatusOK, served.status, "the logo's address serves the picture")
 }
