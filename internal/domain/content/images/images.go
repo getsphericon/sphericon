@@ -172,6 +172,28 @@ func (m *Module) Open(ctx context.Context, key string) (File, error) {
 	return File{Body: r, Type: r.ContentType(), Size: r.Size()}, nil
 }
 
+// DeleteFiles deletes the stored files of the Workspace's Images ids, for the Workspace's erase,
+// which deletes their rows after. A file already gone counts as deleted, so an erase that failed
+// part way deletes the rest on its next run. An Instance with no storage has no file it could
+// reach: it deletes none, so the erase of a Workspace still finishes when the operator has unset
+// the storage since its uploads.
+func (m *Module) DeleteFiles(ctx context.Context, s *ent.Scoped, ids []int64) error {
+	if m.bucket == nil {
+		return nil
+	}
+	keys, err := s.Image().Query().Where(image.IDIn(ids...)).Select(image.FieldKey).Strings(ctx)
+	if err != nil {
+		return err
+	}
+	for _, key := range keys {
+		err := m.bucket.Delete(ctx, key)
+		if err != nil && gcerrors.Code(err) != gcerrors.NotFound {
+			return fmt.Errorf("delete image %s: %w", key, err)
+		}
+	}
+	return nil
+}
+
 // newKey draws a key: 128 random bits in hex, then the extension.
 func newKey(ext string) (string, error) {
 	var raw [16]byte
