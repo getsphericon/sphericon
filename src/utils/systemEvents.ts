@@ -19,13 +19,12 @@ export const ENROLLMENT_ACTIONS = [
 ] as const
 
 // A Telegram chat bound to a Contact, one moved to another Contact, and a message a bound Contact
-// sent the bot (ADR 0076), a Contact stopping Telegram marketing there (ADR 0077) and coming back by
-// `/start` (ADR 0211), and one clicking a link of a message (ADR 0083).
+// sent the bot (ADR 0076), a Contact stopping Telegram marketing there (ADR 0077) and one clicking a
+// link of a message (ADR 0083).
 export const TELEGRAM_ACTIONS = [
   SystemEventAction.TELEGRAM_BOUND,
   SystemEventAction.TELEGRAM_CLICKED,
   SystemEventAction.TELEGRAM_RECEIVED,
-  SystemEventAction.TELEGRAM_RESUBSCRIBED,
   SystemEventAction.TELEGRAM_UNBOUND,
   SystemEventAction.TELEGRAM_UNSUBSCRIBED,
 ] as const
