@@ -3,10 +3,12 @@
 package order
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 const (
@@ -38,6 +40,8 @@ const (
 	FieldCreditedVersionID = "credited_version_id"
 	// FieldCreditedStepID holds the string denoting the credited_step_id field in the database.
 	FieldCreditedStepID = "credited_step_id"
+	// FieldCreditedChannel holds the string denoting the credited_channel field in the database.
+	FieldCreditedChannel = "credited_channel"
 	// FieldCreditedTrackingWithdrawnAt holds the string denoting the credited_tracking_withdrawn_at field in the database.
 	FieldCreditedTrackingWithdrawnAt = "credited_tracking_withdrawn_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -113,6 +117,7 @@ var Columns = []string{
 	FieldCreditedMessageID,
 	FieldCreditedVersionID,
 	FieldCreditedStepID,
+	FieldCreditedChannel,
 	FieldCreditedTrackingWithdrawnAt,
 }
 
@@ -138,6 +143,16 @@ var (
 	// CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	CurrencyValidator func(string) error
 )
+
+// CreditedChannelValidator is a validator for the "credited_channel" field enum values. It is called by the builders before save.
+func CreditedChannelValidator(cc channels.Channel) error {
+	switch cc {
+	case "email", "telegram", "sms":
+		return nil
+	default:
+		return fmt.Errorf("order: invalid enum value for credited_channel field: %q", cc)
+	}
+}
 
 // OrderOption defines the ordering options for the Order queries.
 type OrderOption func(*sql.Selector)
@@ -205,6 +220,11 @@ func ByCreditedVersionID(opts ...sql.OrderTermOption) OrderOption {
 // ByCreditedStepID orders the results by the credited_step_id field.
 func ByCreditedStepID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreditedStepID, opts...).ToFunc()
+}
+
+// ByCreditedChannel orders the results by the credited_channel field.
+func ByCreditedChannel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreditedChannel, opts...).ToFunc()
 }
 
 // ByCreditedTrackingWithdrawnAt orders the results by the credited_tracking_withdrawn_at field.

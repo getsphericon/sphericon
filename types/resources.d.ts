@@ -107,6 +107,11 @@ export default interface Resources {
         "runsCompleted": "Completed runs",
         "total": "Total"
       },
+      "channels": {
+        "email": "Email",
+        "sms": "SMS",
+        "telegram": "Telegram"
+      },
       "clicksByLink": {
         "automation": "Automation",
         "broadcast": "Broadcast",
@@ -2140,6 +2145,8 @@ export default interface Resources {
       "revenue": {
         "changeCurrency": "Change the reporting currency",
         "credited": "Credited to messages",
+        "creditedOrders": "{{count, number}} order" | "{{count, number}} orders",
+        "creditedThrough": "Credited through {{channel}}",
         "loadError": "Failed to load revenue",
         "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
         "orders": "Orders",

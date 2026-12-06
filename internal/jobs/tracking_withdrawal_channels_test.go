@@ -7,6 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -14,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -49,6 +52,14 @@ func lacunaOrder(t *testing.T, env *testhelper.TestEnv, phone, orderID string) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 }
 
+// lacunaOrderNamed is the Lacuna Order the shop sent under orderID, where its credit is kept.
+func lacunaOrderNamed(t *testing.T, env *testhelper.TestEnv, orderID string) *ent.Order {
+	t.Helper()
+	o, err := env.DB.Scoped(fixtures.LacunaID).Order().Query().Where(order.OrderID(orderID)).Only(t.Context())
+	require.NoError(t, err)
+	return o
+}
+
 // refuseInLacuna records a refusal of the Lacuna Destination through /api and works the reach-back
 // it starts.
 func refuseInLacuna(t *testing.T, env *testhelper.TestEnv, channel externalapi.EngagementTrackingChannel, destination string) {
@@ -58,7 +69,8 @@ func refuseInLacuna(t *testing.T, env *testhelper.TestEnv, channel externalapi.E
 }
 
 // An SMS clicked, and an Order credited through the click, then a refusal of its number: the click
-// leaves the Broadcast's figures, the message counts as untracked and the Order has no credit.
+// leaves the Broadcast's figures, the message counts as untracked and the Order has no credit, its
+// Channel included.
 func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.LacunaTwilio(t)
@@ -72,13 +84,17 @@ func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 	before := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
 	require.Equal(t, int32(1), before.ClickedCount, "the click was counted")
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
+	credited := lacunaOrderNamed(t, env, "S-1")
+	require.Equal(t, new(channels.SMS), credited.CreditedChannel, "the credit names the Channel of the click")
 
 	refuseInLacuna(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone)
 
 	after := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
+	uncredited := lacunaOrderNamed(t, env, "S-1")
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
+	assert.Nil(t, uncredited.CreditedChannel, "the Channel goes with the credit")
 }
 
 // benPhone is the number Lacuna's Owner gives Ben, so a shop's Order names him.
@@ -86,7 +102,7 @@ const benPhone = "+16175557751"
 
 // A Telegram message clicked, and an Order credited through the click, then a refusal of its
 // chat: the click leaves the Broadcast's figures, the message counts as untracked and the Order has
-// no credit; another chat's click stays.
+// no credit, its Channel included; another chat's click stays.
 func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -111,13 +127,17 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 	before := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Equal(t, int32(2), before.ClickedCount, "both clicks were counted")
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through Ben's click")
+	credited := lacunaOrderNamed(t, env, "T-1")
+	require.Equal(t, new(channels.Telegram), credited.CreditedChannel, "the credit names the Channel of the click")
 
 	refuseInLacuna(t, env, externalapi.EngagementTrackingChannelTelegram, benChat)
 
 	after := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	uncredited := lacunaOrderNamed(t, env, "T-1")
 	assert.Equal(t, int32(1), after.ClickedCount, "the refusing chat's click is gone, the other stays")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the refusing chat's message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")
+	assert.Nil(t, uncredited.CreditedChannel, "the Channel goes with the credit")
 }
 
 // A Telegram message to a Contact's two chats, clicked, then a refusal of the chat it reached

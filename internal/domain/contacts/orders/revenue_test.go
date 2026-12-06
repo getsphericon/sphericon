@@ -1,6 +1,7 @@
 package orders_test
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,6 +37,65 @@ func priced(orderID string, total float64, currency string) map[string]any {
 // unpriced is an order Event's properties that name no currency.
 func unpriced(orderID string, total float64) map[string]any {
 	return map[string]any{"order_id": orderID, "total": total}
+}
+
+// sendCredited records an Order Completed of Souk's buyer dated n Report days back, credited to a
+// click on its Broadcast's message made on channel the day before.
+func (s *soukShop) sendCredited(n int, props map[string]any, channel channels.Channel) {
+	s.t.Helper()
+	in := events.OrderEvent{
+		Action: orders.ActionCompleted, Properties: props, ContactID: fixtures.ContactSoukBuyerID,
+		OccurredAt: s.at(n), EventID: fmt.Sprintf("souk-%d", len(s.sent)+1),
+	}
+	s.sent = append(s.sent, in)
+	s.record(in, &orders.Credit{
+		Source:    orders.BroadcastSource{BroadcastID: fixtures.BroadcastSoukID},
+		MessageID: fixtures.OutboundSoukClickID, Channel: channel, At: s.at(n + 1),
+	})
+}
+
+// The credited revenue of each period is split by the Channel of the click each Order is credited
+// to (ADR 0211), every Channel named in the order email, Telegram, SMS and at zero when nothing is
+// credited through it; a refund moves its Channel's part on its day, and an Order credited to no
+// click is in the total only.
+func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.T) {
+	s := newSoukShop(t)
+	s.sendCredited(10, usd("P-1", 20), channels.Email)
+	s.sendCredited(9, usd("P-2", 40), channels.Telegram)
+	s.sendCredited(3, usd("A-1", 100), channels.Email)
+	s.sendCredited(2, usd("A-2", 30), channels.SMS)
+	s.send(1, orders.ActionRefunded, usd("A-2", 10))
+	s.send(1, orders.ActionCompleted, usd("U-1", 5))
+
+	got := s.week()
+
+	assert.EqualValues(t, 12500, got.Current.Total)
+	assert.EqualValues(t, 12000, got.Current.Credited)
+	assert.Equal(t, 2, got.Current.CreditedOrders)
+	assert.Equal(t, []orders.ChannelCredit{
+		{Channel: channels.Email, Credited: 10000, CreditedOrders: 1},
+		{Channel: channels.Telegram},
+		{Channel: channels.SMS, Credited: 2000, CreditedOrders: 1},
+	}, got.Current.CreditedByChannel)
+	assert.EqualValues(t, 6000, got.Previous.Credited)
+	assert.Equal(t, 2, got.Previous.CreditedOrders)
+	assert.Equal(t, []orders.ChannelCredit{
+		{Channel: channels.Email, Credited: 2000, CreditedOrders: 1},
+		{Channel: channels.Telegram, Credited: 4000, CreditedOrders: 1},
+		{Channel: channels.SMS},
+	}, got.Previous.CreditedByChannel)
+}
+
+// Until the Reporting currency is set every figure is zero, each Channel's part included.
+func TestBeforeTheReportingCurrencyEveryChannelIsCreditedNothing(t *testing.T) {
+	s := newSoukShop(t)
+
+	got := s.week()
+
+	assert.Nil(t, got.Currency)
+	assert.Equal(t, []orders.ChannelCredit{
+		{Channel: channels.Email}, {Channel: channels.Telegram}, {Channel: channels.SMS},
+	}, got.Current.CreditedByChannel)
 }
 
 func TestAnOrderInAnotherCurrencyIsListedAndCountedInNoSum(t *testing.T) {

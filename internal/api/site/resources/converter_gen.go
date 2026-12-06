@@ -121,6 +121,20 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.Sit
 	siteapiSitePostalAddress.PostalCode = source.PostalCode
 	return siteapiSitePostalAddress
 }
+func (c *ConverterImpl) AnalyticsChannelToResource(source channels.Channel) site.SiteAnalyticsChannel {
+	var siteapiSiteAnalyticsChannel site.SiteAnalyticsChannel
+	switch source {
+	case channels.Email:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelEmail
+	case channels.SMS:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelSMS
+	case channels.Telegram:
+		siteapiSiteAnalyticsChannel = site.SiteAnalyticsChannelTelegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAnalyticsChannel
+}
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
 	siteapiSiteAnalyticsContacts.Total = count(source.Total)
@@ -3200,9 +3214,13 @@ func (c *ConverterImpl) RevenuePeriodToResource(source orders.RevenuePeriod) sit
 	siteapiSiteAnalyticsRevenuePeriod.Credited = source.Credited
 	siteapiSiteAnalyticsRevenuePeriod.Orders = count(source.Orders)
 	siteapiSiteAnalyticsRevenuePeriod.CreditedOrders = count(source.CreditedOrders)
+	siteapiSiteAnalyticsRevenuePeriod.CreditedByChannel = make([]site.SiteAnalyticsChannelCredit, len(source.CreditedByChannel))
+	for i := 0; i < len(source.CreditedByChannel); i++ {
+		siteapiSiteAnalyticsRevenuePeriod.CreditedByChannel[i] = c.ordersChannelCreditToSiteapiSiteAnalyticsChannelCredit(source.CreditedByChannel[i])
+	}
 	siteapiSiteAnalyticsRevenuePeriod.OtherCurrencyOrders = make([]site.SiteOrdersInCurrency, len(source.OtherCurrencyOrders))
-	for i := 0; i < len(source.OtherCurrencyOrders); i++ {
-		siteapiSiteAnalyticsRevenuePeriod.OtherCurrencyOrders[i] = c.ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source.OtherCurrencyOrders[i])
+	for j := 0; j < len(source.OtherCurrencyOrders); j++ {
+		siteapiSiteAnalyticsRevenuePeriod.OtherCurrencyOrders[j] = c.ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source.OtherCurrencyOrders[j])
 	}
 	return siteapiSiteAnalyticsRevenuePeriod
 }
@@ -4678,6 +4696,13 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
 	return siteapiSiteAttentionItem
+}
+func (c *ConverterImpl) ordersChannelCreditToSiteapiSiteAnalyticsChannelCredit(source orders.ChannelCredit) site.SiteAnalyticsChannelCredit {
+	var siteapiSiteAnalyticsChannelCredit site.SiteAnalyticsChannelCredit
+	siteapiSiteAnalyticsChannelCredit.Channel = c.AnalyticsChannelToResource(source.Channel)
+	siteapiSiteAnalyticsChannelCredit.Credited = source.Credited
+	siteapiSiteAnalyticsChannelCredit.CreditedOrders = count(source.CreditedOrders)
+	return siteapiSiteAnalyticsChannelCredit
 }
 func (c *ConverterImpl) ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source orders.CurrencyOrders) site.SiteOrdersInCurrency {
 	var siteapiSiteOrdersInCurrency site.SiteOrdersInCurrency
