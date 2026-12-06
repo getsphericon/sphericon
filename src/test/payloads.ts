@@ -17,6 +17,7 @@ import type {
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
+  SiteBroadcastSummary,
   SiteRuleAction,
   SiteRuleResource,
   SiteWorkspaceResource,
@@ -424,6 +425,27 @@ export const SMS_BROADCAST_FIGURES = {
 
 // Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
 export const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
+
+// A Broadcast as /broadcasts reads it and its shared writes answer it (ADR 0210): no content, and
+// the figures every Channel reports; a test overrides the fields it reads.
+export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): SiteBroadcastSummary {
+  return {
+    id: testId(7),
+    name: 'Launch',
+    channel: 'email',
+    segmentId: null,
+    status: 'draft',
+    holdReason: null,
+    scheduledAt: null,
+    sentAt: null,
+    failedAt: null,
+    archivedAt: null,
+    revision: 1,
+    ...TIMESTAMPS,
+    stats: SUMMARY_FIGURES,
+    ...fields,
+  }
+}
 
 // A Broadcast as its Channel's endpoint reads it (ADR 0210): the fields every Channel's has, its
 // Channel's figures and content, and what a test overrides.

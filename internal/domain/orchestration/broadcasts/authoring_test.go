@@ -79,6 +79,24 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	assert.Equal(t, from, *b.FromEmail)
 }
 
+// A Broadcast keeps the Channel it was created on (ADR 0080): an edit that carries another
+// Channel's content is refused and changes nothing.
+func TestUpdateOnRefusesContentOfAnotherChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*broadcasts.Module](env)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	before := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+
+	_, err := m.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID},
+		broadcasts.UpdateInput{Content: broadcasts.SMSContentPatch{Text: patch.Set("Hello")}})
+	require.ErrorIs(t, err, broadcasts.ErrChannelFixed)
+
+	after := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	assert.Equal(t, before.Channel, after.Channel, "the Broadcast keeps its Channel")
+	assert.Equal(t, before.Revision, after.Revision, "nothing is written")
+}
+
 func TestUpdateOnlyEditsDraftsAndKeepsUnsetFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)

@@ -21,7 +21,7 @@ import type {
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { openFigure, page, SUMMARY_FIGURES, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { broadcastSummary, openFigure, page, SUMMARY_FIGURES, testId } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -105,27 +105,19 @@ const overview: SiteAnalyticsOverview = {
 
 const broadcast = (
   b: Pick<SiteBroadcastSummary, 'status'> & Partial<SiteBroadcastSummary>,
-): SiteBroadcastSummary => ({
-  id: testId(1),
-  name: 'Spring launch',
-  channel: 'email',
-  segmentId: null,
-  holdReason: null,
-  scheduledAt: null,
-  sentAt: null,
-  failedAt: null,
-  archivedAt: null,
-  revision: 1,
-  ...TIMESTAMPS,
-  stats: {
-    ...SUMMARY_FIGURES,
-    recipientsTotal: 100,
-    sentCount: 100,
-    clickedCount: 12,
-    clickRate: 0.12,
-  },
-  ...b,
-})
+): SiteBroadcastSummary =>
+  broadcastSummary({
+    id: testId(1),
+    name: 'Spring launch',
+    stats: {
+      ...SUMMARY_FIGURES,
+      recipientsTotal: 100,
+      sentCount: 100,
+      clickedCount: 12,
+      clickRate: 0.12,
+    },
+    ...b,
+  })
 
 // about is a Sending domain an item is about, for an item that stands for one failure.
 const about = (id: string, name: string) => ({

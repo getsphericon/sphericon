@@ -10,7 +10,12 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { MAILBOX_PROVIDER_ROWS, openFigure, testId } from '../../../test/payloads.ts'
+import {
+  broadcastSummary,
+  MAILBOX_PROVIDER_ROWS,
+  openFigure,
+  testId,
+} from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -262,7 +267,9 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
     handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
     handleSiteBroadcastsCancel(({ params }) => {
       cancelled.push(params.id)
-      return HttpResponse.json({ ...BROADCAST, status: 'cancelled', unsent: 41 })
+      return HttpResponse.json(
+        broadcastSummary({ id: BROADCAST.id, status: 'cancelled', unsent: 41 }),
+      )
     }),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)

@@ -18,6 +18,7 @@ import type { SendCap, SiteSegmentResource } from '../../../generated/site/types
 import { Route as telegramEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  broadcastSummary,
   emailIntegration,
   page,
   telegramBroadcast,
@@ -246,7 +247,9 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   serve(telegramBroadcast())
   worker.use(
     handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(recording(schedules, telegramBroadcast({ status: 'scheduled' }))),
+    handleSiteBroadcastsSchedule(
+      recording(schedules, broadcastSummary({ channel: 'telegram', status: 'scheduled' })),
+    ),
   )
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 

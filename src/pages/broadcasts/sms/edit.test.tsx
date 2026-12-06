@@ -20,6 +20,7 @@ import type { SiteSegmentResource } from '../../../generated/site/types.gen.ts'
 import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  broadcastSummary,
   emailIntegration,
   page,
   smsBroadcast,
@@ -166,7 +167,9 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   serve()
   worker.use(
     handleSiteSmsBroadcastsTestSend(noContent(tests)),
-    handleSiteBroadcastsSchedule(recording(schedules, smsBroadcast({ status: 'scheduled' }))),
+    handleSiteBroadcastsSchedule(
+      recording(schedules, broadcastSummary({ channel: 'sms', status: 'scheduled' })),
+    ),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
