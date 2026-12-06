@@ -157,7 +157,11 @@ export function PeriodControl({ range }: { range: SiteAnalyticsRange }) {
     <SegmentedControl<SiteAnalyticsRange>
       size="xs"
       value={range}
-      onChange={(next) => void navigate({ search: (prev) => ({ ...prev, range: next }) })}
+      // A new period is the same page: the router's default scroll to the top would lose the
+      // place, so the navigation keeps it.
+      onChange={(next) =>
+        void navigate({ search: (prev) => ({ ...prev, range: next }), resetScroll: false })
+      }
       data={zSiteAnalyticsRange.options.map((r) => ({
         value: r,
         label: t(($) => $.analytics.range[r]),
