@@ -23708,7 +23708,7 @@
         "properties": {
           "action": {
             "type": "string",
-            "description": "The Event action, reserved `email.*` or tracked by the customer"
+            "description": "The Event action: a System event of any Channel, such as `email.clicked`, `sms.clicked` or\n`telegram.received`, or one tracked by the customer"
           },
           "count": {
             "type": "integer",

@@ -20,10 +20,10 @@ type EventAction struct {
 	LastAt   time.Time `sql:"last_at"`
 }
 
-// Events groups the Events of the window by action, most frequent first. Reserved `email.*`
-// actions and customer-tracked ones are both listed; machine opens and clicks are left out
-// (ADR 0053). An Event is placed at its `occurred_at` (ADR 0044), so backfilled history lands on
-// the day it happened.
+// Events groups the Events of the window by action, most frequent first. The System events of
+// every Channel (`email.*`, `telegram.*`, `sms.*`) and customer-tracked ones are all listed;
+// machine opens and clicks are left out (ADR 0053). An Event is placed at its `occurred_at`
+// (ADR 0044), so backfilled history lands on the day it happened.
 func (m *UseCase) Events(ctx context.Context, s *ent.Scoped, w Window) ([]EventAction, error) {
 	days, err := m.days(ctx, s, w)
 	if err != nil {

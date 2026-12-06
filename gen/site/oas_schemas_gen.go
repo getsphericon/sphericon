@@ -36642,7 +36642,8 @@ func (s *SiteAnalyticsEmailReport) SetEventsRetentionDays(val int32) {
 // One action of the Events report.
 // Ref: #/components/schemas/SiteAnalyticsEventAction
 type SiteAnalyticsEventAction struct {
-	// The Event action, reserved `email.*` or tracked by the customer.
+	// The Event action: a System event of any Channel, such as `email.clicked`, `sms.clicked` or
+	// `telegram.received`, or one tracked by the customer.
 	Action string `json:"action"`
 	// How many times it happened in the range.
 	Count int32 `json:"count"`
