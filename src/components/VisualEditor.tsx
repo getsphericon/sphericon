@@ -148,7 +148,7 @@ export function VisualEditor({
       <Paper
         withBorder
         display="flex"
-        p="md"
+        p={0}
         h={560}
         bg="white"
         c="black"
