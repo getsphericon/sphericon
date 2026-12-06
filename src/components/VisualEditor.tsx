@@ -65,25 +65,27 @@ export function VisualEditor({
   const [tiptap, setTiptap] = useState<Editor | null>(null)
 
   // The editor builds its image node with the first function it is given and keeps it, so the one it
-  // gets never changes and calls the caller's latest through a ref.
+  // gets never changes and calls the caller's latest through a ref: the upload, or without one the
+  // refusal, which tells the Member why when the caller said.
   const upload = useRef(uploadImage)
-  const refusal = useRef(uploadOff)
+  const refusal = useRef<UploadImage>(refuseUpload)
   useEffect(() => {
     upload.current = uploadImage
-    refusal.current = uploadOff
-  }, [uploadImage, uploadOff])
+    refusal.current =
+      uploadOff === undefined
+        ? refuseUpload
+        : async (file) => {
+            notify({
+              outcome: 'error',
+              title: t(($) => $.messageEditor.uploadFailedTitle),
+              message: uploadOff,
+            })
+            return refuseUpload(file)
+          }
+  }, [uploadImage, uploadOff, notify, t])
   const onUploadImage = useCallback<UploadImage>(
-    async (file) => {
-      if (upload.current === undefined && refusal.current !== undefined) {
-        notify({
-          outcome: 'error',
-          title: t(($) => $.messageEditor.uploadFailedTitle),
-          message: refusal.current,
-        })
-      }
-      return (upload.current ?? refuseUpload)(file)
-    },
-    [notify, t],
+    async (file) => (upload.current ?? refusal.current)(file),
+    [],
   )
 
   // Opening the menu or the dialog moves the editor's selection to the start of the message, so the

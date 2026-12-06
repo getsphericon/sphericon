@@ -29,9 +29,10 @@ appUrl: ''
 #   - Google Cloud Storage: gs://bucket
 #   - Azure Blob Storage: azblob://container
 # A directory (file://) needs a persistent volume, which the chart does not mount, and serves one
-# replica only. Credentials come from each provider's own variables (AWS_ACCESS_KEY_ID and
-# AWS_SECRET_ACCESS_KEY, GOOGLE_APPLICATION_CREDENTIALS, AZURE_STORAGE_ACCOUNT and AZURE_STORAGE_KEY)
-# through existingSecret, or from the workload's identity. An object's key is in the address of mail
+# replica only. S3 and Azure take credentials from their own variables (AWS_ACCESS_KEY_ID and
+# AWS_SECRET_ACCESS_KEY, AZURE_STORAGE_ACCOUNT and AZURE_STORAGE_KEY) through existingSecret, or from
+# the workload's identity; Google Cloud Storage from the workload's identity (Workload Identity), as
+# the chart mounts no key file. An object's key is in the address of mail
 # already sent: when the storage moves, copy every object under its key as it is.
 blobUrl: ''
 

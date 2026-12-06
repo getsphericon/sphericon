@@ -895,6 +895,9 @@ deployment=$(helm template r "$chart" --set existingSecret=sphericon-secrets --s
 if ! printf '%s\n' "$deployment" | grep -A1 'name: SPHERICON_REPLICAS' | grep -q 'value: "2"'; then
   echo 'error: the Deployment does not pass replicaCount as SPHERICON_REPLICAS'; exit 1
 fi
+if printf '%s\n' "$deployment" | grep -q 'SPHERICON_BLOB_URL'; then
+  echo 'error: the chart sets a storage by default'; exit 1
+fi
 # ServiceMonitor is a CRD kind: kubeconform has no built-in schema for it.
 kc='kubeconform -strict -summary -ignore-missing-schemas'
 helm template r "$chart" --set existingSecret=sphericon-secrets | $kc
