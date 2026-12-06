@@ -22,9 +22,9 @@ import { shareOf } from './shareOf.ts'
 type Base = 'recipients' | 'sent' | 'delivered' | 'tracked' | 'opened'
 
 // A stage of the table a row is in: the Revenue group is every Channel's alone.
-export type Stage = 'sending' | 'delivery' | 'engagement'
+type Stage = 'sending' | 'delivery' | 'engagement'
 
-export interface Row {
+interface Row {
   label: string
   // An amount is a string formatted in its currency, or the element of a figure drawn by its own
   // component (Revenue per recipient); undefined is a figure with no count of its own
@@ -46,7 +46,7 @@ interface RowGroup {
 
 // A key figure as a card: the rate large, its count and base under it; a card whose rate is over
 // nothing (null) is left out.
-export interface Headline {
+interface Headline {
   label: string
   rate: number | OpenRate | null
   count: number | OpenCount
