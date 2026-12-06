@@ -45,7 +45,9 @@ const (
 )
 
 // TelegramResumeObserved consumes a start or unblock independently of whether it lifts an opt-out.
-// ObservedAt and Sequence are as a stop's, and By is how the user asked.
+// ObservedAt and Sequence are as a stop's, and By is how the user asked. Version 1 carried no By.
+// No version 1 is ever read: its one reader, channelstop's Subscriber, reacts inside the
+// transaction that publishes it, and no Consumer queues it.
 type TelegramResumeObserved struct {
 	WorkspaceID   int64              `json:"workspaceId"`
 	Destination   string             `json:"destination"`
@@ -57,7 +59,7 @@ type TelegramResumeObserved struct {
 }
 
 func (*TelegramResumeObserved) EventName() string            { return NameTelegramResumeObserved }
-func (*TelegramResumeObserved) EventVersion() int            { return 1 }
+func (*TelegramResumeObserved) EventVersion() int            { return 2 }
 func (e *TelegramResumeObserved) Workspace() int64           { return e.WorkspaceID }
 func (e *TelegramResumeObserved) EventID() string            { return e.DedupID }
 func (e *TelegramResumeObserved) ObservationTime() time.Time { return e.ObservedAt }

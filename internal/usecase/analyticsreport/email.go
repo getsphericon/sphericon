@@ -84,7 +84,7 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 
 func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]emailRow, error) {
 	return channelCounts[emailRow](ctx, s, channels.Email, w, byDay,
-		ownCount{alias: "opened", matching: outboundmessage.And(sendCohort(channels.Email), outboundmessage.OpenedAtNotNil())},
+		ownCount{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true},
 	)
 }
 
