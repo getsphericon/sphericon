@@ -99,7 +99,11 @@ rules it automates in the light scheme, and its color rules again in the dark on
   title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
   type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
   and the text on the title's baseline (`PageHeader`'s `kind`, which places the bar and the icon in
-  boxes one capital high, `1cap`, so no pixel offset). The title stays where a list's title is, so
+  boxes one capital high, `1cap`, so no pixel offset). The kind comes from `useResourceKind`
+  (`src/components/resourceKind.tsx`), whose icon is the one the navigation shows for the type
+  (`resourceIcons`); a type with sub-kinds says the sub-kind instead (a Broadcast its Channel, a
+  sign-up item its kind). An edit page's title is the resource's name too, not "Edit <type>", so
+  the header reads the same on the page and its edit. The title stays where a list's title is, so
   it does not move from a list to one of its rows, as a line over or under it would make it. Its
   status is not beside the name: it leads the line under the header, with what else describes it
   (the report's subject, sent time and audience). A list page has none: its title names the

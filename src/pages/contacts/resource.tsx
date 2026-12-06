@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -22,6 +24,7 @@ import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { ContactFields } from './ContactFields.tsx'
 import { blankContact } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
@@ -113,10 +116,17 @@ function ContactEdit() {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  const kind = useResourceKind('contact')
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.form.editTitle)}>
+      {/* The header names the Contact and what it is, as on its page (docs/standards/ui.md, "Page
+          header"). */}
+      <PageHeader
+        title={contactIdentifier(data) ?? '—'}
+        kind={kind}
+        leftSection={<RemoteAvatar size="md" name={contactName(data)} url={data.avatar} />}
+      >
         <ViewLink target={{ to: contactsDetailRoute.to, params: { workspaceId, contactId } }} />
       </PageHeader>
       <SaveForm form={form} pending={mutation.isPending}>

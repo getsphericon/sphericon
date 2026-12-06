@@ -126,7 +126,12 @@ test('a starter Template opens with its logo and its text, and keeps the logo th
   await expect
     .element(screen.getByRole('img', { name: 'Logo' }))
     .toHaveAttribute('src', 'https://cdn.example.com/logo.png')
-  await expect.element(screen.getByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+  // The Template's name, the page's title, is "Welcome" too: the heading is the message's.
+  await expect
+    .element(
+      screen.getByLabelText('Message', { exact: false }).getByRole('heading', { name: 'Welcome' }),
+    )
+    .toBeInTheDocument()
   await expect.element(screen.getByText('Glad to have you.')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()

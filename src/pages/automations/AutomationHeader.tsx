@@ -1,9 +1,8 @@
 import { Group } from '@mantine/core'
-import { IconRobot } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { AutomationStatusBadge } from './AutomationStatusBadge.tsx'
 
@@ -14,16 +13,10 @@ export function AutomationHeader({
   automation: SiteAutomationResource
   children?: ReactNode
 }) {
-  const { t } = useTranslation()
+  const kind = useResourceKind('automation')
   return (
     <>
-      <PageHeader
-        title={automation.name}
-        kind={{
-          icon: <IconRobot size={14} aria-hidden />,
-          label: t(($) => $.pageTitles.automation),
-        }}
-      >
+      <PageHeader title={automation.name} kind={kind}>
         {children}
       </PageHeader>
       <Group>

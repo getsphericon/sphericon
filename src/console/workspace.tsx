@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { useResourceKind } from '../components/resourceKind.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
 import { staffWorkspacesGetOptions } from '../generated/staffee/@tanstack/react-query.gen.ts'
@@ -135,10 +136,11 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
 function WorkspaceCards({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const workspace = useSuspenseQuery(staffWorkspacesGetOptions({ path: { workspaceId } })).data
+  const kind = useResourceKind('workspace')
 
   return (
     <>
-      <PageHeader title={workspace.name} />
+      <PageHeader title={workspace.name} kind={kind} />
       <Card withBorder>
         <Title order={4} mb="sm">
           {t(($) => $.console.workspace.detailsTitle)}

@@ -1,13 +1,5 @@
 import { Avatar, Group, Menu, NavLink, Stack, Text, UnstyledButton } from '@mantine/core'
-import {
-  IconBuildings,
-  IconChevronDown,
-  IconHome,
-  IconListCheck,
-  IconLogout,
-  IconStack2,
-  IconServer,
-} from '@tabler/icons-react'
+import { IconChevronDown, IconHome, IconLogout, IconStack2, IconServer } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +14,7 @@ import { Route as consoleInstanceRoute } from '../routes/console/_authed/instanc
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
 import { Route as consoleLoginRoute } from '../routes/console/login.tsx'
+import { resourceIcons } from '../utils/resourceIcons.ts'
 import { InstanceNotice } from './InstanceNotice.tsx'
 
 // The sections: the core ones on every Instance, the Enterprise ones only when the server serves
@@ -44,7 +37,7 @@ function ConsoleNavbar() {
       <NavLinkLink
         to={consoleSignupItemsRoute.to}
         label={t(($) => $.console.nav.signupItems)}
-        leftSection={<IconListCheck size={18} />}
+        leftSection={<resourceIcons.signupItem size={18} />}
       />
       <NavLinkLink
         to={consoleInstanceRoute.to}
@@ -61,7 +54,7 @@ function ConsoleNavbar() {
         <NavLinkLink
           to={consoleWorkspacesRoute.to}
           label={t(($) => $.console.nav.workspaces)}
-          leftSection={<IconBuildings size={18} />}
+          leftSection={<resourceIcons.workspace size={18} />}
         />
       )}
     </Stack>
