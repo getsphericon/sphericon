@@ -147,35 +147,35 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	ctx := t.Context()
 
-	res, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
+	res, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Authored",
-		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hi"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}"))}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hi"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("Hello {{ first_name }}"))}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
-	assert.Contains(t, testhelper.ExternalEmailOf(res).Body, "Hello {{ first_name }}")
-	assert.False(t, testhelper.ExternalEmailOf(res).Doc.Null)
-	assert.Equal(t, emaildoc.EditorVersion(), testhelper.ExternalEmailOf(res).EditorVersion.Value)
+	assert.Contains(t, res.Content.Body, "Hello {{ first_name }}")
+	assert.False(t, res.Content.Doc.Null)
+	assert.Equal(t, emaildoc.EditorVersion(), res.Content.EditorVersion.Value)
 	row := env.DB.Broadcast.GetX(ctx, int64(res.ID))
-	assert.Equal(t, testhelper.ExternalEmailOf(res).Body, *row.Body)
+	assert.Equal(t, res.Content.Body, *row.Body)
 	assert.NotEmpty(t, row.Doc)
 
 	// The edits go to a draft written in the editor.
-	authored := externalapi.BroadcastsUpdateParams{ID: entityIDString(fixtures.BroadcastAuthoredID)}
+	authored := externalapi.BroadcastsEmailUpdateParams{ID: entityIDString(fixtures.BroadcastAuthoredID)}
 	stored := *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body
-	_, err = c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
-		Content: testhelper.ExternalEmailEdit(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badHeadingDoc())}),
+	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Doc: externalapi.NewOptEditorDocument(badHeadingDoc())}),
 	}, authored)
 	r := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, r.Detail.Or(""), "level")
 	assert.Equal(t, stored, *env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Body, "nothing is stored")
 
-	_, err = c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
-		Content: testhelper.ExternalEmailEdit(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x"))}),
+	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))),
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>x</p>"), Doc: externalapi.NewOptEditorDocument(testhelper.ParagraphDoc("x"))}),
 	}, authored)
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
-	_, err = c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))), Content: testhelper.ExternalEmailEdit(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>Plain</p>")})},
+	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(authored.ID))), Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<p>Plain</p>")})},
 		authored)
 	require.NoError(t, err)
 	assert.Empty(t, env.DB.Broadcast.GetX(ctx, fixtures.BroadcastAuthoredID).Doc)

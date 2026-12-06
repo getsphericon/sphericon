@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -70,6 +71,11 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	assert.Nil(t, figures.Complained)
 	assert.Nil(t, figures.Opened)
 	assert.Nil(t, figures.DeliveryRate)
+
+	// The SMS report's delivery rate is over the texts sent: one of the four is delivered.
+	read, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	assert.InDelta(t, 0.25, read.Stats.DeliveryRate, 1e-6)
 }
 
 // An Automation whose Trigger is sms.undelivered enrolls the Contact whose text Twilio could not

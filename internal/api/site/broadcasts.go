@@ -9,16 +9,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// broadcastResource maps a Broadcast's view and attaches what the converter cannot see: its
-// delivery figures, its progress while it is sending (ADR 0023), the lint warnings of a save
-// (ADR 0040) and the Recipients counted at Schedule (ADR 0149).
-func broadcastResource(v broadcasts.View) siteapi.SiteBroadcastResource {
-	res := mapper.BroadcastToResource(v.Broadcast)
-	res.Stats = mapper.BroadcastStatsToResource(v.Stats.Figures())
-	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
+// broadcastSummary maps a Broadcast's view onto its summary (ADR 0210) and attaches what the
+// converter cannot see: its figures, and the Recipients counted at Schedule (ADR 0149) or left
+// unsent by Cancel (ADR 0150).
+func broadcastSummary(v broadcasts.View) siteapi.SiteBroadcastSummary {
+	res := mapper.BroadcastToSummary(v.Broadcast)
+	res.Stats = mapper.BroadcastFiguresToResource(v.Stats.Figures())
 	res.Recipients = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Recipients))
 	res.Unsent = siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v.Unsent))
-	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
 	return res
 }
 
@@ -31,59 +29,22 @@ func (h *Handlers) SiteBroadcastsList(ctx context.Context, params siteapi.SiteBr
 	if err != nil {
 		return nil, err
 	}
-	return mapper.BroadcastsListPage(page.Map(broadcastResource)), nil
+	return mapper.BroadcastsListPage(page.Map(broadcastSummary)), nil
 }
 
-func (h *Handlers) SiteBroadcastsCreate(ctx context.Context, req *siteapi.CreateBroadcastInput, _ siteapi.SiteBroadcastsCreateParams) (*siteapi.SiteBroadcastResource, error) {
-	ws := workspaceScope(ctx)
-
-	in, err := inputs.BroadcastCreate(req)
+// SiteBroadcastsGet reads a Broadcast of any Channel as its summary.
+func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastSummary, error) {
+	v, err := h.broadcastViews.Get(ctx, workspaceScope(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	v, err := h.broadcastViews.Create(ctx, ws, in)
-	if err != nil {
-		return nil, err
-	}
-	res := broadcastResource(v)
-	return &res, nil
-}
-
-func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBroadcastsGetParams) (*siteapi.SiteBroadcastDetail, error) {
-	ws := workspaceScope(ctx)
-
-	id := int64(params.ID)
-	v, err := h.broadcastViews.Get(ctx, ws, id)
-	if err != nil {
-		return nil, err
-	}
-	res := mapper.BroadcastDetailToResource(v.Broadcast)
-	res.Progress = convert.NilVia[siteapi.NilSiteBroadcastProgress](v.Progress, mapper.BroadcastProgressToResource)
-	res.Warnings = mapper.LintFindingsToResource(v.Warnings)
-	res.Stats = mapper.BroadcastDetailStatsToResource(v.DetailFigures())
-	return &res, nil
-}
-
-func (h *Handlers) SiteBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateBroadcastInput, params siteapi.SiteBroadcastsUpdateParams) (*siteapi.SiteBroadcastResource, error) {
-	ws := workspaceScope(ctx)
-
-	id := int64(params.ID)
-
-	in, err := inputs.BroadcastUpdate(req)
-	if err != nil {
-		return nil, err
-	}
-	v, err := h.broadcastViews.Update(ctx, ws, id, in)
-	if err != nil {
-		return nil, err
-	}
-	res := broadcastResource(v)
+	res := broadcastSummary(v)
 	return &res, nil
 }
 
 // SiteBroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100): it leaves the list
 // but keeps its report, tracking and figures.
-func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.SiteBroadcastsArchiveParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.SiteBroadcastsArchiveParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -91,12 +52,12 @@ func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := broadcastSummary(v)
 	return &res, nil
 }
 
 // SiteBroadcastsUnarchive brings an archived broadcast back to the list.
-func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.SiteBroadcastsUnarchiveParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.SiteBroadcastsUnarchiveParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -104,13 +65,13 @@ func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := broadcastSummary(v)
 	return &res, nil
 }
 
 // SiteBroadcastsSend sends a draft or scheduled broadcast immediately. The state
 // machine lives in the broadcasts module; this is the HTTP adapter.
-func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastsSendParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastsSendParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -119,13 +80,13 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := broadcastSummary(v)
 	return &res, nil
 }
 
 // SiteBroadcastsSchedule schedules a draft broadcast to send at a future time, a local date and time
 // the console reads in the Workspace time zone (ADR 0206).
-func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.SiteScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.SiteScheduleBroadcastInput, params siteapi.SiteBroadcastsScheduleParams) (*siteapi.SiteBroadcastSummary, error) {
 	ws := workspaceScope(ctx)
 
 	id := int64(params.ID)
@@ -140,18 +101,18 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := broadcastSummary(v)
 	return &res, nil
 }
 
 // SiteBroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it
 // left unsent.
-func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.SiteBroadcastsCancelParams) (*siteapi.SiteBroadcastResource, error) {
+func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.SiteBroadcastsCancelParams) (*siteapi.SiteBroadcastSummary, error) {
 	v, err := h.broadcastViews.Cancel(ctx, workspaceScope(ctx), int64(params.ID))
 	if err != nil {
 		return nil, err
 	}
-	res := broadcastResource(v)
+	res := broadcastSummary(v)
 	return &res, nil
 }
 
@@ -172,20 +133,6 @@ func (h *Handlers) SiteBroadcastsOutsideWindow(ctx context.Context, req *siteapi
 	}
 	res := mapper.OutsideWindowToResource(held)
 	return &res, nil
-}
-
-// SiteBroadcastsTestSend renders the broadcast with sample merge data and sends
-// it to a single address — no recipient rows, no tracking (a token would point
-// at a nonexistent recipient). Used to preview the rendered email or text. The
-// signed-in User asks: with no verified Sending domain the preview may go from the
-// System sender to them only (ADR 0041).
-func (h *Handlers) SiteBroadcastsTestSend(ctx context.Context, req *siteapi.TestSendBroadcastInput, params siteapi.SiteBroadcastsTestSendParams) (*siteapi.SiteTestSendBroadcastResult, error) {
-	res, err := h.broadcasts.SendTest(ctx, workspaceScope(ctx), int64(params.ID), inputs.TestAddress(req))
-	if err != nil {
-		return nil, err
-	}
-	out := mapper.TestSendResultToResource(res)
-	return &out, nil
 }
 
 // SiteBroadcastsReview reads what sending or scheduling the Broadcast would approve (ADR 0132): its

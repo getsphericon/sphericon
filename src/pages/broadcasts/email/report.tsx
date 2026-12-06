@@ -1,0 +1,86 @@
+import { Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+
+import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { PageSkeleton } from '../../../components/Skeletons.tsx'
+import { siteEmailBroadcastsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import type {
+  SiteEmailBroadcastFigures,
+  SiteEmailBroadcastResource,
+} from '../../../generated/site/types.gen.ts'
+import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
+import { BroadcastReportView } from '../report.tsx'
+import type { ReportTab } from '../report.tsx'
+import { useEmailFigures } from './EmailFigures.tsx'
+import { EmailMessage } from './EmailMessage.tsx'
+
+// The subject, when it tells more than the name above it: none when it is the name or starts with
+// it, which only repeats the title.
+function subjectLine(broadcast: SiteEmailBroadcastResource): string | null {
+  const subject = broadcast.content.subject.trim()
+  return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
+}
+
+// The split by Mailbox provider as a tab of its own: none once message retention froze the figures
+// (null), or while no message is sent to any provider, as MailboxProviderTable has no table for it:
+// a row of zeros says nothing.
+function useProviderTabs(stats: SiteEmailBroadcastFigures): ReportTab[] {
+  const { t } = useTranslation()
+  const rows = stats.mailboxProviders
+  if (rows === null || !rows.some((row) => row.delivered.denominator > 0)) {
+    return []
+  }
+  return [
+    {
+      value: 'providers',
+      label: t(($) => $.mailboxProviders.title),
+      panel: <MailboxProviderTable rows={rows} withTitle={false} />,
+    },
+  ]
+}
+
+// An email Broadcast's report (ADR 0210), read through email's endpoint: its figures (opens,
+// deliveries, bounces, complaints, captured mail and the split by Mailbox provider), its subject
+// and its mail as a preview.
+export function EmailBroadcastReportPage() {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<PageSkeleton />}
+      errorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
+    >
+      <EmailBroadcastReport />
+    </QueryBoundary>
+  )
+}
+
+function EmailBroadcastReport() {
+  const { t } = useTranslation()
+  const { workspaceId, broadcastId } = emailReportRoute.useParams()
+  const broadcast = useSuspenseQuery(
+    siteEmailBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
+  ).data
+  const subject = subjectLine(broadcast)
+  return (
+    <BroadcastReportView
+      broadcast={broadcast}
+      channel={broadcast.content.channel}
+      stats={broadcast.stats}
+      figures={useEmailFigures(broadcast.stats)}
+      tabs={useProviderTabs(broadcast.stats)}
+      details={
+        subject === null ? null : (
+          <Text size="sm">{t(($) => $.broadcastReport.subject, { subject })}</Text>
+        )
+      }
+      preview={
+        <BroadcastPreviewButton mergeTags>
+          <EmailMessage content={broadcast.content} />
+        </BroadcastPreviewButton>
+      }
+    />
+  )
+}

@@ -17,13 +17,12 @@ import {
   siteBroadcastsArchiveMutation,
   siteBroadcastsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
+import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastStatus } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
-import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
@@ -136,7 +135,7 @@ export function BroadcastsListPage() {
         empty={empty}
         onRowClick={(record) =>
           void navigate({
-            to: broadcastsReportRoute.to,
+            to: broadcastRoutes[record.channel].report,
             params: { workspaceId, broadcastId: record.id },
           })
         }
@@ -144,7 +143,7 @@ export function BroadcastsListPage() {
           {
             accessor: 'name',
             title: t(($) => $.broadcasts.nameLabel),
-          } satisfies FieldColumn<SiteBroadcastResource>,
+          } satisfies FieldColumn<SiteBroadcastSummary>,
           {
             accessor: 'channel',
             title: t(($) => $.broadcasts.channelLabel),
@@ -226,7 +225,7 @@ export function BroadcastsListPage() {
                 <RowActionsMenu>
                   <MenuItemLink
                     leftSection={<IconChartBar size={16} />}
-                    to={broadcastsReportRoute.to}
+                    to={broadcastRoutes[record.channel].report}
                     params={{ workspaceId, broadcastId: record.id }}
                   >
                     {t(($) => $.actions.report)}
@@ -234,7 +233,7 @@ export function BroadcastsListPage() {
                   <MenuItemLink
                     leftSection={<IconPencil size={16} />}
                     disabled={record.status !== 'draft' || Boolean(record.archivedAt)}
-                    to={broadcastsEditRoute.to}
+                    to={broadcastRoutes[record.channel].edit}
                     params={{ workspaceId, broadcastId: record.id }}
                   >
                     {t(($) => $.actions.edit)}

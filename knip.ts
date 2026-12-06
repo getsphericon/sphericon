@@ -13,8 +13,9 @@ const config: KnipConfig = {
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
   ],
-  // Go comes from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts runs it.
-  ignoreBinaries: ['go'],
+  // Go and ast-grep come from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts
+  // runs go, mise/scripts/check-ast-paths.ts runs ast-grep.
+  ignoreBinaries: ['go', 'ast-grep'],
   ignoreDependencies: [
     '@typespec/.*',
     'npm-check-updates',

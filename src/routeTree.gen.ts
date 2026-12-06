@@ -88,8 +88,6 @@ import { Route as ConsoleAuthedEnterpriseWorkspacesWorkspaceIdRouteImport } from
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEditRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdReportRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRouteImport } from './routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
-import { Route as WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRouteImport } from './routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdIndexRouteImport } from './routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as WorkspacesWorkspaceIdContactsContactIdChannelsRouteImport } from './routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
@@ -106,6 +104,12 @@ import { Route as WorkspacesWorkspaceIdSettingsChannelsSmsRouteImport } from './
 import { Route as WorkspacesWorkspaceIdSettingsChannelsTelegramRouteImport } from './routes/workspaces/$workspaceId/settings/channels/telegram.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsWebhooksWebhookIdRouteImport } from './routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRouteImport } from './routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.tsx'
+import { Route as WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRouteImport } from './routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRouteImport } from './routes/workspaces/$workspaceId/settings/integrations/$integrationId/credentials.tsx'
 
 const LinkExpiredLazyRouteImport = createFileRoute('/link-expired')()
@@ -775,26 +779,6 @@ const WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute =
       (d) => d.Route,
     ),
   )
-const WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute =
-  WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRouteImport.update({
-    id: '/broadcasts/$broadcastId/edit',
-    path: '/broadcasts/$broadcastId/edit',
-    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
-const WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute =
-  WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRouteImport.update({
-    id: '/broadcasts/$broadcastId/report',
-    path: '/broadcasts/$broadcastId/report',
-    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
-  } as any).lazy(() =>
-    import('./routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.lazy.tsx').then(
-      (d) => d.Route,
-    ),
-  )
 const WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute =
   WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRouteImport.update({
     id: '/captured-messages/$messageId/',
@@ -955,6 +939,66 @@ const WorkspacesWorkspaceIdTemplatesTemplateIdEditRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute =
+  WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport.update({
+    id: '/broadcasts/email/$broadcastId/edit',
+    path: '/broadcasts/email/$broadcastId/edit',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute =
+  WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport.update({
+    id: '/broadcasts/email/$broadcastId/report',
+    path: '/broadcasts/email/$broadcastId/report',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/report.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute =
+  WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRouteImport.update({
+    id: '/broadcasts/sms/$broadcastId/edit',
+    path: '/broadcasts/sms/$broadcastId/edit',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute =
+  WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRouteImport.update({
+    id: '/broadcasts/sms/$broadcastId/report',
+    path: '/broadcasts/sms/$broadcastId/report',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute =
+  WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRouteImport.update({
+    id: '/broadcasts/telegram/$broadcastId/edit',
+    path: '/broadcasts/telegram/$broadcastId/edit',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute =
+  WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRouteImport.update({
+    id: '/broadcasts/telegram/$broadcastId/report',
+    path: '/broadcasts/telegram/$broadcastId/report',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute =
   WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRouteImport.update(
     {
@@ -1044,8 +1088,6 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/automations/$automationId/edit': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
   '/workspaces/$workspaceId/automations/$automationId/report': typeof WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries': typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
@@ -1063,6 +1105,12 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/rules/$ruleId/': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/channels/': typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
 export interface FileRoutesByTo {
@@ -1135,8 +1183,6 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/automations/$automationId/edit': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
   '/workspaces/$workspaceId/automations/$automationId/report': typeof WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries': typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
@@ -1154,6 +1200,12 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/rules/$ruleId': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/channels': typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
 export interface FileRoutesById {
@@ -1235,8 +1287,6 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/automations/$automationId/edit': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
   '/workspaces/$workspaceId/automations/$automationId/report': typeof WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute
   '/workspaces/$workspaceId/automations/$automationId/skipped-entries': typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
-  '/workspaces/$workspaceId/broadcasts/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
   '/workspaces/$workspaceId/contacts/$contactId/channels': typeof WorkspacesWorkspaceIdContactsContactIdChannelsRoute
   '/workspaces/$workspaceId/contacts/$contactId/edit': typeof WorkspacesWorkspaceIdContactsContactIdEditRoute
   '/workspaces/$workspaceId/contacts/$contactId/events': typeof WorkspacesWorkspaceIdContactsContactIdEventsRoute
@@ -1254,6 +1304,12 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/rules/$ruleId/': typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   '/workspaces/$workspaceId/segments/$segmentId/': typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
   '/workspaces/$workspaceId/settings/channels/': typeof WorkspacesWorkspaceIdSettingsChannelsIndexRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
+  '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
   '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': typeof WorkspacesWorkspaceIdSettingsIntegrationsIntegrationIdCredentialsRoute
 }
 export interface FileRouteTypes {
@@ -1334,8 +1390,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/automations/$automationId/edit'
     | '/workspaces/$workspaceId/automations/$automationId/report'
     | '/workspaces/$workspaceId/automations/$automationId/skipped-entries'
-    | '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
-    | '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
@@ -1353,6 +1407,12 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/'
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/channels/'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+    | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
+    | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
     | '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1425,8 +1485,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/automations/$automationId/edit'
     | '/workspaces/$workspaceId/automations/$automationId/report'
     | '/workspaces/$workspaceId/automations/$automationId/skipped-entries'
-    | '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
-    | '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
@@ -1444,6 +1502,12 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId'
     | '/workspaces/$workspaceId/segments/$segmentId'
     | '/workspaces/$workspaceId/settings/channels'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+    | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
+    | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
     | '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials'
   id:
     | '__root__'
@@ -1524,8 +1588,6 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/automations/$automationId/edit'
     | '/workspaces/$workspaceId/automations/$automationId/report'
     | '/workspaces/$workspaceId/automations/$automationId/skipped-entries'
-    | '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
-    | '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
     | '/workspaces/$workspaceId/contacts/$contactId/channels'
     | '/workspaces/$workspaceId/contacts/$contactId/edit'
     | '/workspaces/$workspaceId/contacts/$contactId/events'
@@ -1543,6 +1605,12 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/rules/$ruleId/'
     | '/workspaces/$workspaceId/segments/$segmentId/'
     | '/workspaces/$workspaceId/settings/channels/'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+    | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
+    | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
+    | '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
     | '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials'
   fileRoutesById: FileRoutesById
 }
@@ -2121,20 +2189,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
-    '/workspaces/$workspaceId/broadcasts/$broadcastId/edit': {
-      id: '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
-      path: '/broadcasts/$broadcastId/edit'
-      fullPath: '/workspaces/$workspaceId/broadcasts/$broadcastId/edit'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
-    }
-    '/workspaces/$workspaceId/broadcasts/$broadcastId/report': {
-      id: '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
-      path: '/broadcasts/$broadcastId/report'
-      fullPath: '/workspaces/$workspaceId/broadcasts/$broadcastId/report'
-      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRouteImport
-      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
-    }
     '/workspaces/$workspaceId/captured-messages/$messageId/': {
       id: '/workspaces/$workspaceId/captured-messages/$messageId/'
       path: '/captured-messages/$messageId'
@@ -2245,6 +2299,48 @@ declare module '@tanstack/react-router' {
       path: '/templates/$templateId/edit'
       fullPath: '/workspaces/$workspaceId/templates/$templateId/edit'
       preLoaderRoute: typeof WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit': {
+      id: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+      path: '/broadcasts/email/$broadcastId/edit'
+      fullPath: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report': {
+      id: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+      path: '/broadcasts/email/$broadcastId/report'
+      fullPath: '/workspaces/$workspaceId/broadcasts/email/$broadcastId/report'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit': {
+      id: '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
+      path: '/broadcasts/sms/$broadcastId/edit'
+      fullPath: '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report': {
+      id: '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
+      path: '/broadcasts/sms/$broadcastId/report'
+      fullPath: '/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit': {
+      id: '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
+      path: '/broadcasts/telegram/$broadcastId/edit'
+      fullPath: '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/edit'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report': {
+      id: '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
+      path: '/broadcasts/telegram/$broadcastId/report'
+      fullPath: '/workspaces/$workspaceId/broadcasts/telegram/$broadcastId/report'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/workspaces/$workspaceId/settings/integrations/$integrationId/credentials': {
@@ -2467,8 +2563,6 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdEditRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute
   WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute: typeof WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute
-  WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute
-  WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute
   WorkspacesWorkspaceIdContactsImportsImportIdRoute: typeof WorkspacesWorkspaceIdContactsImportsImportIdRoute
   WorkspacesWorkspaceIdRulesRuleIdEditRoute: typeof WorkspacesWorkspaceIdRulesRuleIdEditRoute
   WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdEditRoute
@@ -2476,6 +2570,12 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute: typeof WorkspacesWorkspaceIdCapturedMessagesMessageIdIndexRoute
   WorkspacesWorkspaceIdRulesRuleIdIndexRoute: typeof WorkspacesWorkspaceIdRulesRuleIdIndexRoute
   WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute: typeof WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute
+  WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute
+  WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute
+  WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute
+  WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute
+  WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute: typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute
+  WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute: typeof WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute
 }
 
 const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteChildren =
@@ -2524,10 +2624,6 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdAutomationsAutomationIdReportRoute,
     WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute:
       WorkspacesWorkspaceIdAutomationsAutomationIdSkippedEntriesRoute,
-    WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute:
-      WorkspacesWorkspaceIdBroadcastsBroadcastIdEditRoute,
-    WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute:
-      WorkspacesWorkspaceIdBroadcastsBroadcastIdReportRoute,
     WorkspacesWorkspaceIdContactsImportsImportIdRoute:
       WorkspacesWorkspaceIdContactsImportsImportIdRoute,
     WorkspacesWorkspaceIdRulesRuleIdEditRoute:
@@ -2542,6 +2638,18 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
       WorkspacesWorkspaceIdRulesRuleIdIndexRoute,
     WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute:
       WorkspacesWorkspaceIdSegmentsSegmentIdIndexRoute,
+    WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute:
+      WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdEditRoute,
+    WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute:
+      WorkspacesWorkspaceIdBroadcastsEmailBroadcastIdReportRoute,
+    WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute:
+      WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdEditRoute,
+    WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute:
+      WorkspacesWorkspaceIdBroadcastsSmsBroadcastIdReportRoute,
+    WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute:
+      WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdEditRoute,
+    WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute:
+      WorkspacesWorkspaceIdBroadcastsTelegramBroadcastIdReportRoute,
   }
 
 const WorkspacesWorkspaceIdRouteRouteWithChildren =

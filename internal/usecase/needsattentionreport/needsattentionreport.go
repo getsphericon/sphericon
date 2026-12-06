@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 )
@@ -62,11 +63,13 @@ const (
 	ObjectWebhookEndpoint       ObjectType = "webhookEndpoint"
 )
 
-// Subject is the object an item is about.
+// Subject is the object an item is about. Channel is a Broadcast's, whose pages open it; empty
+// for any other type.
 type Subject struct {
-	Type ObjectType
-	ID   int64
-	Name string
+	Type    ObjectType
+	ID      int64
+	Name    string
+	Channel channels.Channel
 }
 
 // Item is one thing that needs a member's action.
@@ -308,7 +311,7 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 	return lo.Map(held, func(b *ent.Broadcast, _ int) Item {
 		return Item{
 			Kind: KindBroadcastHeld, Count: 1,
-			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, HoldReason: b.HoldReason,
+			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, HoldReason: b.HoldReason,
 		}
 	}), nil
 }
@@ -360,7 +363,7 @@ func (m *UseCase) sendCap(ctx context.Context, s *ent.Scoped, report at) ([]Item
 	for _, o := range over {
 		items = append(items, Item{
 			Kind: KindScheduledBroadcastOverSendCap, Count: o.Audience,
-			Subject: &Subject{Type: ObjectBroadcast, ID: o.Broadcast.ID, Name: o.Broadcast.Name}, EstimatedCompletionAt: &o.FinishAt,
+			Subject: &Subject{Type: ObjectBroadcast, ID: o.Broadcast.ID, Name: o.Broadcast.Name, Channel: o.Broadcast.Channel}, EstimatedCompletionAt: &o.FinishAt,
 		})
 	}
 	return items, nil
@@ -400,7 +403,7 @@ func (m *UseCase) failedBroadcasts(ctx context.Context, s *ent.Scoped, report at
 	return lo.Map(failed, func(b *ent.Broadcast, _ int) Item {
 		return Item{
 			Kind: KindBroadcastFailed, Count: 1,
-			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name}, Since: b.FailedAt,
+			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, Since: b.FailedAt,
 		}
 	}), nil
 }

@@ -122,6 +122,23 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.Sit
 	siteapiSitePostalAddress.PostalCode = source.PostalCode
 	return siteapiSitePostalAddress
 }
+func (c *ConverterImpl) AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsAutomationLinkOwner {
+	var siteapiSiteAnalyticsAutomationLinkOwner site.SiteAnalyticsAutomationLinkOwner
+	siteapiSiteAnalyticsAutomationLinkOwner.Kind = automationOwnerKind(source.Kind)
+	siteapiSiteAnalyticsAutomationLinkOwner.ID = site.EntityId(source.ID)
+	siteapiSiteAnalyticsAutomationLinkOwner.Name = source.Name
+	siteapiSiteAnalyticsAutomationLinkOwner.Clicks = count(source.Clicks)
+	return siteapiSiteAnalyticsAutomationLinkOwner
+}
+func (c *ConverterImpl) AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) site.SiteAnalyticsBroadcastLinkOwner {
+	var siteapiSiteAnalyticsBroadcastLinkOwner site.SiteAnalyticsBroadcastLinkOwner
+	siteapiSiteAnalyticsBroadcastLinkOwner.Kind = broadcastOwnerKind(source.Kind)
+	siteapiSiteAnalyticsBroadcastLinkOwner.ID = site.EntityId(source.ID)
+	siteapiSiteAnalyticsBroadcastLinkOwner.Name = source.Name
+	siteapiSiteAnalyticsBroadcastLinkOwner.Channel = c.BroadcastChannelToResource(source.Channel)
+	siteapiSiteAnalyticsBroadcastLinkOwner.Clicks = count(source.Clicks)
+	return siteapiSiteAnalyticsBroadcastLinkOwner
+}
 func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Contacts) site.SiteAnalyticsContacts {
 	var siteapiSiteAnalyticsContacts site.SiteAnalyticsContacts
 	siteapiSiteAnalyticsContacts.Total = count(source.Total)
@@ -232,18 +249,6 @@ func (c *ConverterImpl) AnalyticsOverviewToResource(source *analyticsreport.Over
 	}
 	return pSiteapiSiteAnalyticsOverview
 }
-func (c *ConverterImpl) AnalyticsOwnerKindToResource(source linkclick.OwnerKind) site.SiteAnalyticsOwnerKind {
-	var siteapiSiteAnalyticsOwnerKind site.SiteAnalyticsOwnerKind
-	switch source {
-	case linkclick.OwnerAutomation:
-		siteapiSiteAnalyticsOwnerKind = site.SiteAnalyticsOwnerKindAutomation
-	case linkclick.OwnerBroadcast:
-		siteapiSiteAnalyticsOwnerKind = site.SiteAnalyticsOwnerKindBroadcast
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiSiteAnalyticsOwnerKind
-}
 func (c *ConverterImpl) AnalyticsPeriodToResource(source analyticsreport.Period) site.SiteAnalyticsPeriod {
 	var siteapiSiteAnalyticsPeriod site.SiteAnalyticsPeriod
 	siteapiSiteAnalyticsPeriod.From = source.From
@@ -279,6 +284,28 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) site.
 	siteapiApplyTagStep.Type = applyTagStepType(source.Type)
 	siteapiApplyTagStep.Tag = source.Tag
 	return siteapiApplyTagStep
+}
+func (c *ConverterImpl) AttentionAutomationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionAutomationSubject {
+	var siteapiSiteAttentionAutomationSubject site.SiteAttentionAutomationSubject
+	siteapiSiteAttentionAutomationSubject.Type = attentionAutomationType(source.Type)
+	siteapiSiteAttentionAutomationSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionAutomationSubject.Name = source.Name
+	return siteapiSiteAttentionAutomationSubject
+}
+func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionBroadcastSubject {
+	var siteapiSiteAttentionBroadcastSubject site.SiteAttentionBroadcastSubject
+	siteapiSiteAttentionBroadcastSubject.Type = attentionBroadcastType(source.Type)
+	siteapiSiteAttentionBroadcastSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionBroadcastSubject.Name = source.Name
+	siteapiSiteAttentionBroadcastSubject.Channel = c.BroadcastChannelToResource(source.Channel)
+	return siteapiSiteAttentionBroadcastSubject
+}
+func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionIntegrationSubject {
+	var siteapiSiteAttentionIntegrationSubject site.SiteAttentionIntegrationSubject
+	siteapiSiteAttentionIntegrationSubject.Type = attentionIntegrationType(source.Type)
+	siteapiSiteAttentionIntegrationSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionIntegrationSubject.Name = source.Name
+	return siteapiSiteAttentionIntegrationSubject
 }
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []site.SiteAttentionItem {
 	var siteapiSiteAttentionItemList []site.SiteAttentionItem
@@ -330,6 +357,20 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	}
 	return siteapiAttentionKind
 }
+func (c *ConverterImpl) AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainEnvelopeSubject {
+	var siteapiSiteAttentionSendingDomainEnvelopeSubject site.SiteAttentionSendingDomainEnvelopeSubject
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.Type = attentionSendingDomainEnvelopeType(source.Type)
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionSendingDomainEnvelopeSubject.Name = source.Name
+	return siteapiSiteAttentionSendingDomainEnvelopeSubject
+}
+func (c *ConverterImpl) AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSendingDomainSubject {
+	var siteapiSiteAttentionSendingDomainSubject site.SiteAttentionSendingDomainSubject
+	siteapiSiteAttentionSendingDomainSubject.Type = attentionSendingDomainType(source.Type)
+	siteapiSiteAttentionSendingDomainSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionSendingDomainSubject.Name = source.Name
+	return siteapiSiteAttentionSendingDomainSubject
+}
 func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) site.AttentionSeverity {
 	var siteapiAttentionSeverity site.AttentionSeverity
 	switch source {
@@ -344,11 +385,12 @@ func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.
 	}
 	return siteapiAttentionSeverity
 }
-func (c *ConverterImpl) AttentionSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionSubject {
-	var siteapiSiteAttentionSubject site.SiteAttentionSubject
-	siteapiSiteAttentionSubject.ID = site.EntityId(source.ID)
-	siteapiSiteAttentionSubject.Name = source.Name
-	return siteapiSiteAttentionSubject
+func (c *ConverterImpl) AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionWebhookEndpointSubject {
+	var siteapiSiteAttentionWebhookEndpointSubject site.SiteAttentionWebhookEndpointSubject
+	siteapiSiteAttentionWebhookEndpointSubject.Type = attentionWebhookEndpointType(source.Type)
+	siteapiSiteAttentionWebhookEndpointSubject.ID = site.EntityId(source.ID)
+	siteapiSiteAttentionWebhookEndpointSubject.Name = source.Name
+	return siteapiSiteAttentionWebhookEndpointSubject
 }
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) site.AuditActor {
 	var siteapiAuditActor site.AuditActor
@@ -817,80 +859,33 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) site
 	}
 	return siteapiBroadcastChannel
 }
-func (c *ConverterImpl) BroadcastDetailStatsToResource(source broadcasts.DetailFigures) site.SiteBroadcastDetailStats {
-	var siteapiSiteBroadcastDetailStats site.SiteBroadcastDetailStats
-	siteapiSiteBroadcastDetailStats.RecipientsTotal = count(source.Figures.Recipients)
-	siteapiSiteBroadcastDetailStats.SentCount = count(source.Figures.Sent)
-	siteapiSiteBroadcastDetailStats.SkippedCount = count(source.Figures.Skipped)
-	if source.Figures.SkippedByReason != nil {
-		siteapiSiteBroadcastDetailStats.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
-		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			siteapiSiteBroadcastDetailStats.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) site.BroadcastFigures {
+	var siteapiBroadcastFigures site.BroadcastFigures
+	siteapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
+	siteapiBroadcastFigures.SentCount = count(source.Sent)
+	siteapiBroadcastFigures.SkippedCount = count(source.Skipped)
+	if source.SkippedByReason != nil {
+		siteapiBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
+		for i := 0; i < len(source.SkippedByReason); i++ {
+			siteapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 		}
 	}
-	if source.Figures.WaitingByCause != nil {
-		siteapiSiteBroadcastDetailStats.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
-		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			siteapiSiteBroadcastDetailStats.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+	if source.WaitingByCause != nil {
+		siteapiBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
+		for j := 0; j < len(source.WaitingByCause); j++ {
+			siteapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 		}
 	}
-	siteapiSiteBroadcastDetailStats.SingleZoneCount = nilInt32(source.Figures.SingleZone)
-	siteapiSiteBroadcastDetailStats.FailedCount = count(source.Figures.Failed)
-	siteapiSiteBroadcastDetailStats.PendingCount = count(source.Figures.Pending)
-	siteapiSiteBroadcastDetailStats.CancelledCount = count(source.Figures.Cancelled)
-	siteapiSiteBroadcastDetailStats.OpenedCount = nilOpenCount(source.Figures.Opened)
-	siteapiSiteBroadcastDetailStats.ClickedCount = count(source.Figures.Clicked)
-	siteapiSiteBroadcastDetailStats.UntrackedCount = count(source.Figures.Untracked)
-	siteapiSiteBroadcastDetailStats.UnsubscribedCount = count(source.Figures.Unsubscribed)
-	siteapiSiteBroadcastDetailStats.DeliveredCount = nilInt32(source.Figures.Delivered)
-	siteapiSiteBroadcastDetailStats.UndeliveredCount = nilInt32(source.Figures.Undelivered)
-	siteapiSiteBroadcastDetailStats.BouncedCount = nilInt32(source.Figures.Bounced)
-	siteapiSiteBroadcastDetailStats.ComplainedCount = nilInt32(source.Figures.Complained)
-	siteapiSiteBroadcastDetailStats.CapturedCount = nilInt32(source.Figures.Captured)
-	siteapiSiteBroadcastDetailStats.DeliveryRate = site.NewNilFloat32FromPtr(source.Figures.DeliveryRate)
-	siteapiSiteBroadcastDetailStats.OpenRate = nilOpenRate(source.Figures.OpenRate)
-	siteapiSiteBroadcastDetailStats.ClickRate = source.Figures.ClickRate
-	siteapiSiteBroadcastDetailStats.ClickToOpenRate = nilOpenRate(source.Figures.ClickToOpenRate)
-	siteapiSiteBroadcastDetailStats.UnsubscribeRate = source.Figures.UnsubscribeRate
-	siteapiSiteBroadcastDetailStats.FailureRate = source.Figures.FailureRate
-	siteapiSiteBroadcastDetailStats.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
-	siteapiSiteBroadcastDetailStats.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
-	siteapiSiteBroadcastDetailStats.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
-	siteapiSiteBroadcastDetailStats.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
-	if source.MailboxProviders != nil {
-		siteapiSiteBroadcastDetailStats.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
-		for k := 0; k < len(source.MailboxProviders); k++ {
-			siteapiSiteBroadcastDetailStats.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
-		}
-	}
-	return siteapiSiteBroadcastDetailStats
-}
-func (c *ConverterImpl) BroadcastDetailToResource(source *ent.Broadcast) site.SiteBroadcastDetail {
-	var siteapiSiteBroadcastDetail site.SiteBroadcastDetail
-	if source != nil {
-		siteapiSiteBroadcastDetail.ID = site.EntityId((*source).ID)
-		siteapiSiteBroadcastDetail.Name = site.Name((*source).Name)
-		siteapiSiteBroadcastDetail.Content = broadcastContent(c, source)
-		siteapiSiteBroadcastDetail.SegmentId = nilEntityID((*source).SegmentID)
-		siteapiSiteBroadcastDetail.IntegrationId = nilEntityID((*source).IntegrationID)
-		siteapiSiteBroadcastDetail.Channel = c.BroadcastChannelToResource((*source).Channel)
-		siteapiSiteBroadcastDetail.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
-		// siteapiSiteBroadcastDetail.Warnings: ignore
-		siteapiSiteBroadcastDetail.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteBroadcastDetail.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		siteapiSiteBroadcastDetail.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		// siteapiSiteBroadcastDetail.Recipients: ignore
-		// siteapiSiteBroadcastDetail.Unsent: ignore
-		siteapiSiteBroadcastDetail.SentAt = nilTimestamp((*source).SentAt)
-		siteapiSiteBroadcastDetail.FailedAt = nilTimestamp((*source).FailedAt)
-		// siteapiSiteBroadcastDetail.Stats: ignore
-		// siteapiSiteBroadcastDetail.Progress: ignore
-		siteapiSiteBroadcastDetail.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteBroadcastDetail.Revision = revision((*source).Revision)
-		siteapiSiteBroadcastDetail.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteBroadcastDetail.UpdatedAt = timestamp((*source).UpdatedAt)
-	}
-	return siteapiSiteBroadcastDetail
+	siteapiBroadcastFigures.FailedCount = count(source.Failed)
+	siteapiBroadcastFigures.PendingCount = count(source.Pending)
+	siteapiBroadcastFigures.CancelledCount = count(source.Cancelled)
+	siteapiBroadcastFigures.ClickedCount = count(source.Clicked)
+	siteapiBroadcastFigures.UntrackedCount = count(source.Untracked)
+	siteapiBroadcastFigures.UnsubscribedCount = count(source.Unsubscribed)
+	siteapiBroadcastFigures.ClickRate = source.ClickRate
+	siteapiBroadcastFigures.UnsubscribeRate = source.UnsubscribeRate
+	siteapiBroadcastFigures.FailureRate = source.FailureRate
+	return siteapiBroadcastFigures
 }
 func (c *ConverterImpl) BroadcastLimitToResource(source deferralcause.Cause) site.SiteBroadcastLimit {
 	var siteapiSiteBroadcastLimit site.SiteBroadcastLimit
@@ -939,44 +934,6 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	return siteapiBroadcastReview
 }
-func (c *ConverterImpl) BroadcastStatsToResource(source broadcasts.Figures) site.SiteBroadcastStats {
-	var siteapiSiteBroadcastStats site.SiteBroadcastStats
-	siteapiSiteBroadcastStats.RecipientsTotal = count(source.Recipients)
-	siteapiSiteBroadcastStats.SentCount = count(source.Sent)
-	siteapiSiteBroadcastStats.SkippedCount = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		siteapiSiteBroadcastStats.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			siteapiSiteBroadcastStats.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
-	}
-	if source.WaitingByCause != nil {
-		siteapiSiteBroadcastStats.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			siteapiSiteBroadcastStats.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
-	}
-	siteapiSiteBroadcastStats.SingleZoneCount = nilInt32(source.SingleZone)
-	siteapiSiteBroadcastStats.FailedCount = count(source.Failed)
-	siteapiSiteBroadcastStats.PendingCount = count(source.Pending)
-	siteapiSiteBroadcastStats.CancelledCount = count(source.Cancelled)
-	siteapiSiteBroadcastStats.OpenedCount = nilOpenCount(source.Opened)
-	siteapiSiteBroadcastStats.ClickedCount = count(source.Clicked)
-	siteapiSiteBroadcastStats.UntrackedCount = count(source.Untracked)
-	siteapiSiteBroadcastStats.UnsubscribedCount = count(source.Unsubscribed)
-	siteapiSiteBroadcastStats.DeliveredCount = nilInt32(source.Delivered)
-	siteapiSiteBroadcastStats.UndeliveredCount = nilInt32(source.Undelivered)
-	siteapiSiteBroadcastStats.BouncedCount = nilInt32(source.Bounced)
-	siteapiSiteBroadcastStats.ComplainedCount = nilInt32(source.Complained)
-	siteapiSiteBroadcastStats.CapturedCount = nilInt32(source.Captured)
-	siteapiSiteBroadcastStats.DeliveryRate = site.NewNilFloat32FromPtr(source.DeliveryRate)
-	siteapiSiteBroadcastStats.OpenRate = nilOpenRate(source.OpenRate)
-	siteapiSiteBroadcastStats.ClickRate = source.ClickRate
-	siteapiSiteBroadcastStats.ClickToOpenRate = nilOpenRate(source.ClickToOpenRate)
-	siteapiSiteBroadcastStats.UnsubscribeRate = source.UnsubscribeRate
-	siteapiSiteBroadcastStats.FailureRate = source.FailureRate
-	return siteapiSiteBroadcastStats
-}
 func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.BroadcastStatus {
 	var siteapiBroadcastStatus site.BroadcastStatus
 	switch source {
@@ -998,34 +955,29 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) site.
 	}
 	return siteapiBroadcastStatus
 }
-func (c *ConverterImpl) BroadcastToResource(source *ent.Broadcast) site.SiteBroadcastResource {
-	var siteapiSiteBroadcastResource site.SiteBroadcastResource
+func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) site.SiteBroadcastSummary {
+	var siteapiSiteBroadcastSummary site.SiteBroadcastSummary
 	if source != nil {
-		siteapiSiteBroadcastResource.ID = site.EntityId((*source).ID)
-		siteapiSiteBroadcastResource.Name = site.Name((*source).Name)
-		siteapiSiteBroadcastResource.Content = broadcastContent(c, source)
-		siteapiSiteBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		siteapiSiteBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
-		siteapiSiteBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
-		siteapiSiteBroadcastResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
-		// siteapiSiteBroadcastResource.Warnings: ignore
-		siteapiSiteBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		siteapiSiteBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
-		siteapiSiteBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		// siteapiSiteBroadcastResource.Recipients: ignore
-		// siteapiSiteBroadcastResource.Unsent: ignore
-		siteapiSiteBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		siteapiSiteBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		// siteapiSiteBroadcastResource.Stats: ignore
-		// siteapiSiteBroadcastResource.Progress: ignore
-		siteapiSiteBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		siteapiSiteBroadcastResource.Revision = revision((*source).Revision)
-		siteapiSiteBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		siteapiSiteBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		siteapiSiteBroadcastSummary.ID = site.EntityId((*source).ID)
+		siteapiSiteBroadcastSummary.Name = site.Name((*source).Name)
+		siteapiSiteBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
+		siteapiSiteBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteBroadcastSummary.Status = c.BroadcastStatusToResource((*source).Status)
+		siteapiSiteBroadcastSummary.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteBroadcastSummary.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		siteapiSiteBroadcastSummary.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteBroadcastSummary.FailedAt = nilTimestamp((*source).FailedAt)
+		siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteBroadcastSummary.Revision = revision((*source).Revision)
+		siteapiSiteBroadcastSummary.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteBroadcastSummary.UpdatedAt = timestamp((*source).UpdatedAt)
+		// siteapiSiteBroadcastSummary.Recipients: ignore
+		// siteapiSiteBroadcastSummary.Unsent: ignore
+		// siteapiSiteBroadcastSummary.Stats: ignore
 	}
-	return siteapiSiteBroadcastResource
+	return siteapiSiteBroadcastSummary
 }
-func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroadcastResource]) *site.SiteBroadcastsListOK {
+func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroadcastSummary]) *site.SiteBroadcastsListOK {
 	var siteapiSiteBroadcastsListOK site.SiteBroadcastsListOK
 	siteapiSiteBroadcastsListOK.Items = source.Items
 	siteapiSiteBroadcastsListOK.Page = count(source.Page)
@@ -1837,6 +1789,86 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) s
 	}
 	return siteapiSiteEmailBroadcastContent
 }
+func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteEmailBroadcastFigures {
+	var siteapiSiteEmailBroadcastFigures site.SiteEmailBroadcastFigures
+	siteapiSiteEmailBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteEmailBroadcastFigures.SentCount = count(source.Figures.Sent)
+	siteapiSiteEmailBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
+	if source.Figures.SkippedByReason != nil {
+		siteapiSiteEmailBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+			siteapiSiteEmailBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+		}
+	}
+	if source.Figures.WaitingByCause != nil {
+		siteapiSiteEmailBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+			siteapiSiteEmailBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+		}
+	}
+	siteapiSiteEmailBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteEmailBroadcastFigures.PendingCount = count(source.Figures.Pending)
+	siteapiSiteEmailBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteEmailBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteEmailBroadcastFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteEmailBroadcastFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteEmailBroadcastFigures.ClickRate = source.Figures.ClickRate
+	siteapiSiteEmailBroadcastFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteEmailBroadcastFigures.FailureRate = source.Figures.FailureRate
+	siteapiSiteEmailBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteEmailBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiSiteEmailBroadcastFigures.OpenedCount = c.pIntToSiteapiOpenCount(source.Figures.Opened)
+	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
+	siteapiSiteEmailBroadcastFigures.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
+	if source.Figures.Delivered != nil {
+		siteapiSiteEmailBroadcastFigures.DeliveredCount = count(*source.Figures.Delivered)
+	}
+	if source.Figures.Bounced != nil {
+		siteapiSiteEmailBroadcastFigures.BouncedCount = count(*source.Figures.Bounced)
+	}
+	if source.Figures.Complained != nil {
+		siteapiSiteEmailBroadcastFigures.ComplainedCount = count(*source.Figures.Complained)
+	}
+	if source.Figures.Captured != nil {
+		siteapiSiteEmailBroadcastFigures.CapturedCount = count(*source.Figures.Captured)
+	}
+	if source.Figures.DeliveryRate != nil {
+		siteapiSiteEmailBroadcastFigures.DeliveryRate = *source.Figures.DeliveryRate
+	}
+	siteapiSiteEmailBroadcastFigures.OpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.OpenRate)
+	siteapiSiteEmailBroadcastFigures.ClickToOpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.ClickToOpenRate)
+	if source.MailboxProviders != nil {
+		siteapiSiteEmailBroadcastFigures.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
+		for k := 0; k < len(source.MailboxProviders); k++ {
+			siteapiSiteEmailBroadcastFigures.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
+		}
+	}
+	return siteapiSiteEmailBroadcastFigures
+}
+func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) site.SiteEmailBroadcastResource {
+	var siteapiSiteEmailBroadcastResource site.SiteEmailBroadcastResource
+	if source != nil {
+		siteapiSiteEmailBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		siteapiSiteEmailBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteEmailBroadcastResource.Revision = revision((*source).Revision)
+		siteapiSiteEmailBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteEmailBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		// siteapiSiteEmailBroadcastResource.Progress: ignore
+		// siteapiSiteEmailBroadcastResource.Stats: ignore
+		siteapiSiteEmailBroadcastResource.Name = site.Name((*source).Name)
+		siteapiSiteEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteEmailBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteEmailBroadcastResource.Content = c.entBroadcastToSiteapiSiteEmailBroadcastContent((*source))
+		siteapiSiteEmailBroadcastResource.EditorVersion = site.NewNilStringFromPtr((*source).EditorVersion)
+		// siteapiSiteEmailBroadcastResource.Warnings: ignore
+	}
+	return siteapiSiteEmailBroadcastResource
+}
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) site.EmailStep {
 	var siteapiEmailStep site.EmailStep
 	siteapiEmailStep.ID = c.automationstepIDToSiteapiStepId(source.ID)
@@ -1872,6 +1904,12 @@ func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) [
 		siteapiSiteEmailTemplateResourceList[i] = c.EmailTemplateToResource(source[i])
 	}
 	return siteapiSiteEmailTemplateResourceList
+}
+func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) site.TestSendEmailBroadcastResult {
+	var siteapiTestSendEmailBroadcastResult site.TestSendEmailBroadcastResult
+	siteapiTestSendEmailBroadcastResult.From = site.EmailAddress(source.From)
+	siteapiTestSendEmailBroadcastResult.Captured = source.Captured
+	return siteapiTestSendEmailBroadcastResult
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) site.EndStep {
 	var siteapiEndStep site.EndStep
@@ -2053,6 +2091,13 @@ func (c *ConverterImpl) EntryPolicyToResource(source automationversion.EntryPoli
 	}
 	return siteapiEntryPolicy
 }
+func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.BroadcastReference) site.SiteEventBroadcastReference {
+	var siteapiSiteEventBroadcastReference site.SiteEventBroadcastReference
+	siteapiSiteEventBroadcastReference.ID = site.EntityId(source.ID)
+	siteapiSiteEventBroadcastReference.Name = source.Name
+	siteapiSiteEventBroadcastReference.Channel = c.BroadcastChannelToResource(source.Channel)
+	return siteapiSiteEventBroadcastReference
+}
 func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.SiteEventResource {
 	var siteapiSiteEventResource site.SiteEventResource
 	var pInt64 *int64
@@ -2091,7 +2136,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	siteapiSiteEventResource.Tag = nilEventReference(c, source.Tag)
 	siteapiSiteEventResource.CustomField = nilEventReference(c, source.CustomField)
 	siteapiSiteEventResource.Automation = nilEventReference(c, source.Automation)
-	siteapiSiteEventResource.Broadcast = nilEventReference(c, source.Broadcast)
+	siteapiSiteEventResource.Broadcast = nilEventBroadcastReference(c, source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Event != nil {
 		pTimeTime = &source.Event.OccurredAt
@@ -3797,6 +3842,70 @@ func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) sit
 	}
 	return siteapiSiteSmsBroadcastContent
 }
+func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteSmsBroadcastFigures {
+	var siteapiSiteSmsBroadcastFigures site.SiteSmsBroadcastFigures
+	siteapiSiteSmsBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteSmsBroadcastFigures.SentCount = count(source.Figures.Sent)
+	siteapiSiteSmsBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
+	if source.Figures.SkippedByReason != nil {
+		siteapiSiteSmsBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+			siteapiSiteSmsBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+		}
+	}
+	if source.Figures.WaitingByCause != nil {
+		siteapiSiteSmsBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+			siteapiSiteSmsBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+		}
+	}
+	siteapiSiteSmsBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteSmsBroadcastFigures.PendingCount = count(source.Figures.Pending)
+	siteapiSiteSmsBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteSmsBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteSmsBroadcastFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteSmsBroadcastFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteSmsBroadcastFigures.ClickRate = source.Figures.ClickRate
+	siteapiSiteSmsBroadcastFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteSmsBroadcastFigures.FailureRate = source.Figures.FailureRate
+	siteapiSiteSmsBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteSmsBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	if source.Figures.SingleZone != nil {
+		siteapiSiteSmsBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
+	}
+	if source.Figures.Delivered != nil {
+		siteapiSiteSmsBroadcastFigures.DeliveredCount = count(*source.Figures.Delivered)
+	}
+	if source.Figures.Undelivered != nil {
+		siteapiSiteSmsBroadcastFigures.UndeliveredCount = count(*source.Figures.Undelivered)
+	}
+	if source.Figures.DeliveredRate != nil {
+		siteapiSiteSmsBroadcastFigures.DeliveryRate = *source.Figures.DeliveredRate
+	}
+	return siteapiSiteSmsBroadcastFigures
+}
+func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) site.SiteSmsBroadcastResource {
+	var siteapiSiteSmsBroadcastResource site.SiteSmsBroadcastResource
+	if source != nil {
+		siteapiSiteSmsBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteSmsBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		siteapiSiteSmsBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		siteapiSiteSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		siteapiSiteSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteSmsBroadcastResource.Revision = revision((*source).Revision)
+		siteapiSiteSmsBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		// siteapiSiteSmsBroadcastResource.Progress: ignore
+		// siteapiSiteSmsBroadcastResource.Stats: ignore
+		siteapiSiteSmsBroadcastResource.Name = site.Name((*source).Name)
+		siteapiSiteSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteSmsBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteSmsBroadcastResource.Content = c.entBroadcastToSiteapiSiteSmsBroadcastContent((*source))
+	}
+	return siteapiSiteSmsBroadcastResource
+}
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) site.SmsConfirmation {
 	var siteapiSmsConfirmation site.SmsConfirmation
 	if source != nil {
@@ -4086,6 +4195,58 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 	}
 	return siteapiSiteTelegramBroadcastContent
 }
+func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) site.SiteTelegramBroadcastFigures {
+	var siteapiSiteTelegramBroadcastFigures site.SiteTelegramBroadcastFigures
+	siteapiSiteTelegramBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiSiteTelegramBroadcastFigures.SentCount = count(source.Figures.Sent)
+	siteapiSiteTelegramBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
+	if source.Figures.SkippedByReason != nil {
+		siteapiSiteTelegramBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+			siteapiSiteTelegramBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+		}
+	}
+	if source.Figures.WaitingByCause != nil {
+		siteapiSiteTelegramBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+			siteapiSiteTelegramBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+		}
+	}
+	siteapiSiteTelegramBroadcastFigures.FailedCount = count(source.Figures.Failed)
+	siteapiSiteTelegramBroadcastFigures.PendingCount = count(source.Figures.Pending)
+	siteapiSiteTelegramBroadcastFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiSiteTelegramBroadcastFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiSiteTelegramBroadcastFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiSiteTelegramBroadcastFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiSiteTelegramBroadcastFigures.ClickRate = source.Figures.ClickRate
+	siteapiSiteTelegramBroadcastFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiSiteTelegramBroadcastFigures.FailureRate = source.Figures.FailureRate
+	siteapiSiteTelegramBroadcastFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiSiteTelegramBroadcastFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	return siteapiSiteTelegramBroadcastFigures
+}
+func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) site.SiteTelegramBroadcastResource {
+	var siteapiSiteTelegramBroadcastResource site.SiteTelegramBroadcastResource
+	if source != nil {
+		siteapiSiteTelegramBroadcastResource.ID = site.EntityId((*source).ID)
+		siteapiSiteTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		siteapiSiteTelegramBroadcastResource.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		siteapiSiteTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		siteapiSiteTelegramBroadcastResource.Revision = revision((*source).Revision)
+		siteapiSiteTelegramBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		siteapiSiteTelegramBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		// siteapiSiteTelegramBroadcastResource.Progress: ignore
+		// siteapiSiteTelegramBroadcastResource.Stats: ignore
+		siteapiSiteTelegramBroadcastResource.Name = site.Name((*source).Name)
+		siteapiSiteTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		siteapiSiteTelegramBroadcastResource.IntegrationId = nilEntityID((*source).IntegrationID)
+		siteapiSiteTelegramBroadcastResource.Content = c.entBroadcastToSiteapiSiteTelegramBroadcastContent((*source))
+	}
+	return siteapiSiteTelegramBroadcastResource
+}
 func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) site.TelegramButton {
 	var siteapiTelegramButton site.TelegramButton
 	siteapiTelegramButton.Label = source.Label
@@ -4129,12 +4290,6 @@ func (c *ConverterImpl) TemplatesListPage(source pagination.Page[*ent.EmailTempl
 	siteapiSiteTemplatesListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteTemplatesListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteTemplatesListOK
-}
-func (c *ConverterImpl) TestSendResultToResource(source outboundmessages.Result) site.SiteTestSendBroadcastResult {
-	var siteapiSiteTestSendBroadcastResult site.SiteTestSendBroadcastResult
-	siteapiSiteTestSendBroadcastResult.From = optEmail(source.From)
-	siteapiSiteTestSendBroadcastResult.Captured = source.Captured
-	return siteapiSiteTestSendBroadcastResult
 }
 func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator) site.TextOperator {
 	var siteapiTextOperator site.TextOperator
@@ -4587,7 +4742,7 @@ func (c *ConverterImpl) analyticsreportLinkClicksToSiteapiSiteAnalyticsLink(sour
 	if source.Owners != nil {
 		siteapiSiteAnalyticsLink.Owners = make([]site.SiteAnalyticsLinkOwner, len(source.Owners))
 		for i := 0; i < len(source.Owners); i++ {
-			siteapiSiteAnalyticsLink.Owners[i] = c.analyticsreportOwnerClicksToSiteapiSiteAnalyticsLinkOwner(source.Owners[i])
+			siteapiSiteAnalyticsLink.Owners[i] = linkOwner(c, source.Owners[i])
 		}
 	}
 	return siteapiSiteAnalyticsLink
@@ -4600,14 +4755,6 @@ func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint
 	siteapiSiteNewPeoplePoint.Tracker = count(source.Tracker)
 	siteapiSiteNewPeoplePoint.Import = count(source.Import)
 	return siteapiSiteNewPeoplePoint
-}
-func (c *ConverterImpl) analyticsreportOwnerClicksToSiteapiSiteAnalyticsLinkOwner(source analyticsreport.OwnerClicks) site.SiteAnalyticsLinkOwner {
-	var siteapiSiteAnalyticsLinkOwner site.SiteAnalyticsLinkOwner
-	siteapiSiteAnalyticsLinkOwner.Kind = c.AnalyticsOwnerKindToResource(source.Kind)
-	siteapiSiteAnalyticsLinkOwner.ID = site.EntityId(source.ID)
-	siteapiSiteAnalyticsLinkOwner.Name = source.Name
-	siteapiSiteAnalyticsLinkOwner.Clicks = count(source.Clicks)
-	return siteapiSiteAnalyticsLinkOwner
 }
 func (c *ConverterImpl) analyticsreportPointToSiteapiSiteAnalyticsPoint(source analyticsreport.Point) site.SiteAnalyticsPoint {
 	var siteapiSiteAnalyticsPoint site.SiteAnalyticsPoint
@@ -4700,6 +4847,54 @@ func (c *ConverterImpl) automationstepIDToSiteapiStepId(source automationstep.ID
 	}
 	return siteapiStepId
 }
+func (c *ConverterImpl) entBroadcastToSiteapiSiteEmailBroadcastContent(source ent.Broadcast) site.SiteEmailBroadcastContent {
+	var siteapiSiteEmailBroadcastContent site.SiteEmailBroadcastContent
+	siteapiSiteEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
+	if source.Subject != nil {
+		siteapiSiteEmailBroadcastContent.Subject = *source.Subject
+	}
+	if source.FromName != nil {
+		siteapiSiteEmailBroadcastContent.FromName = *source.FromName
+	}
+	if source.FromEmail != nil {
+		siteapiSiteEmailBroadcastContent.FromEmail = *source.FromEmail
+	}
+	if source.Body != nil {
+		siteapiSiteEmailBroadcastContent.Body = *source.Body
+	}
+	siteapiSiteEmailBroadcastContent.Doc = editorDocument(source.Doc)
+	return siteapiSiteEmailBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToSiteapiSiteSmsBroadcastContent(source ent.Broadcast) site.SiteSmsBroadcastContent {
+	var siteapiSiteSmsBroadcastContent site.SiteSmsBroadcastContent
+	siteapiSiteSmsBroadcastContent.Channel = smsContentChannel(source.Channel)
+	if source.Text != nil {
+		siteapiSiteSmsBroadcastContent.Text = *source.Text
+	}
+	siteapiSiteSmsBroadcastContent.LinkTracking = source.LinkTracking
+	return siteapiSiteSmsBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToSiteapiSiteTelegramBroadcastContent(source ent.Broadcast) site.SiteTelegramBroadcastContent {
+	var siteapiSiteTelegramBroadcastContent site.SiteTelegramBroadcastContent
+	siteapiSiteTelegramBroadcastContent.Channel = telegramContentChannel(source.Channel)
+	if source.Text != nil {
+		siteapiSiteTelegramBroadcastContent.Text = *source.Text
+	}
+	if source.ImageURL != nil {
+		siteapiSiteTelegramBroadcastContent.ImageUrl = *source.ImageURL
+	}
+	if source.Buttons != nil {
+		siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len(source.Buttons))
+		for i := 0; i < len(source.Buttons); i++ {
+			siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+		}
+	}
+	siteapiSiteTelegramBroadcastContent.LinkPreview = source.LinkPreview
+	if source.UnsubscribeButton != nil {
+		siteapiSiteTelegramBroadcastContent.UnsubscribeButton = *source.UnsubscribeButton
+	}
+	return siteapiSiteTelegramBroadcastContent
+}
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
 	siteapiLinkClicks.URL = source.URL
@@ -4730,6 +4925,20 @@ func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint
+}
+func (c *ConverterImpl) pFloat32ToSiteapiOpenRate(source *float32) site.OpenRate {
+	var siteapiOpenRate site.OpenRate
+	if source != nil {
+		siteapiOpenRate = openRate(*source)
+	}
+	return siteapiOpenRate
+}
+func (c *ConverterImpl) pIntToSiteapiOpenCount(source *int) site.OpenCount {
+	var siteapiOpenCount site.OpenCount
+	if source != nil {
+		siteapiOpenCount = openCount(*source)
+	}
+	return siteapiOpenCount
 }
 func (c *ConverterImpl) postaladdressCountryToSiteapiPostalAddressCountry(source postaladdress.Country) site.PostalAddressCountry {
 	var siteapiPostalAddressCountry site.PostalAddressCountry

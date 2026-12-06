@@ -1,55 +1,51 @@
 import { Badge, Button, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
-import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
-import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteBroadcastLinksListOptions,
-  siteBroadcastsGetOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
+import type {
+  BroadcastChannel,
+  BroadcastStatus,
+  EntityId,
+  SiteBroadcastFields,
+  SiteBroadcastFigures,
+  SiteBroadcastState,
+} from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
-import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
+import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
-import { BroadcastPreviewButton } from './BroadcastPreview.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
-
-// The email's subject, when it tells more than the name above it: none off email, and none when it
-// is the name or starts with it, which only repeats the title.
-function subjectLine(broadcast: SiteBroadcastResource): string | null {
-  if (broadcast.content.channel !== 'email') {
-    return null
-  }
-  const subject = broadcast.content.subject.trim()
-  return subject.toLowerCase().startsWith(broadcast.name.trim().toLowerCase()) ? null : subject
-}
 
 // Where the audience came from (ADR 0065): the Segment, archived or not. Past draft
 // the Broadcast holds a copy of the Segment's Condition, so an edit of the Segment since changes
 // nothing for it.
 function BroadcastAudience({
   workspaceId,
-  broadcast,
+  segmentId: chosen,
+  status,
 }: {
   workspaceId: string
-  broadcast: SiteBroadcastResource
+  segmentId: EntityId | null
+  status: BroadcastStatus
 }) {
   const { t } = useTranslation()
-  const segmentId = broadcast.segmentId ?? ''
+  const segmentId = chosen ?? ''
   const segmentQuery = useQuery({
     ...siteSegmentsGetOptions({ path: { workspaceId, id: segmentId } }),
     enabled: segmentId !== '',
@@ -72,7 +68,7 @@ function BroadcastAudience({
           </Badge>
         )}
       </Group>
-      {broadcast.status !== 'draft' && (
+      {status !== 'draft' && (
         <Text size="sm" c="dimmed">
           {t(($) => $.broadcasts.audience.copied)}
         </Text>
@@ -106,34 +102,43 @@ function BroadcastLinks({
   )
 }
 
-export function BroadcastReportPage() {
-  const { t } = useTranslation()
-  return (
-    <QueryBoundary
-      fallback={<PageSkeleton />}
-      errorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
-    >
-      <BroadcastReport />
-    </QueryBoundary>
-  )
+// A tab a Channel's report adds beside All figures and Clicked links.
+export interface ReportTab {
+  value: string
+  label: string
+  panel: ReactNode
 }
 
-function BroadcastReport() {
+// A Broadcast's report, whatever its Channel (ADR 0210): its header (Edit on a draft, its Channel's
+// preview past it), its status, its audience, the key figures and the table of the figures every
+// Channel has, typed by the shared figures model, and its links. Its Channel's page reads the rest
+// from its own figures model and hands it here: its own key figures and rows (`figures`), its own
+// tabs, and `details`, its line beside the status. Every one of them is named by every Channel's
+// page, so a Channel added later states what it adds.
+export function BroadcastReportView({
+  broadcast,
+  channel,
+  stats,
+  figures,
+  tabs,
+  details,
+  preview,
+}: {
+  broadcast: SiteBroadcastState & Pick<SiteBroadcastFields, 'name' | 'segmentId'>
+  channel: BroadcastChannel
+  stats: SiteBroadcastFigures
+  figures: ChannelFigures
+  tabs: ReportTab[]
+  details: ReactNode
+  preview: ReactNode
+}) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
-  const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
-
-  const broadcast = useSuspenseQuery(
-    siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
-  ).data
+  const { workspaceId } = workspaceRoute.useParams()
+  const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const subject = subjectLine(broadcast)
-  const kind = useBroadcastKind(broadcast.channel)
-  // A split by provider with no message sent to any has no tab, as MailboxProviderTable has no
-  // table for it: a row of zeros says nothing.
-  const providers = broadcast.stats.mailboxProviders?.some((row) => row.delivered.denominator > 0)
-    ? broadcast.stats.mailboxProviders
-    : null
+  const kind = useBroadcastKind(channel)
+  const { edit } = broadcastRoutes[channel]
 
   return (
     <Stack>
@@ -142,11 +147,9 @@ function BroadcastReport() {
           {/* Only a draft is edited (ADR 0100 keeps an archived one read-only); past it, the page
               shows what the Broadcast sends. */}
           {broadcast.status === 'draft' && !broadcast.archivedAt ? (
-            <EditLink
-              target={{ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId } }}
-            />
+            <EditLink target={{ to: edit, params: { workspaceId, broadcastId } }} />
           ) : (
-            <BroadcastPreviewButton content={broadcast.content} />
+            preview
           )}
           {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
           {broadcast.status === 'sending' && (
@@ -154,7 +157,7 @@ function BroadcastReport() {
               <Menu.Item
                 color="red"
                 leftSection={<IconX size={16} />}
-                onClick={() => cancelBroadcast(broadcast)}
+                onClick={() => cancelBroadcast({ ...broadcast, stats })}
               >
                 {t(($) => $.broadcasts.cancel.action)}
               </Menu.Item>
@@ -165,35 +168,41 @@ function BroadcastReport() {
       {/* What the Broadcast is now, its status first; its Channel is in the header. */}
       <Group gap="lg" c="dimmed">
         <BroadcastStatusBadge status={broadcast.status} />
-        {subject !== null && (
-          <Text size="sm">{t(($) => $.broadcastReport.subject, { subject })}</Text>
-        )}
+        {details}
         {broadcast.sentAt && (
           <Text size="sm">
             {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
           </Text>
         )}
-        <BroadcastAudience workspaceId={workspaceId} broadcast={broadcast} />
+        <BroadcastAudience
+          workspaceId={workspaceId}
+          segmentId={broadcast.segmentId}
+          status={broadcast.status}
+        />
       </Group>
       {broadcast.holdReason && <BroadcastHoldAlert reason={broadcast.holdReason} />}
       {broadcast.progress && <BroadcastProgress progress={broadcast.progress} />}
 
-      <BroadcastHeadline stats={broadcast.stats} />
+      <BroadcastHeadline stats={stats} channel={figures} />
 
       <Tabs defaultValue="figures">
         <Tabs.List>
           <Tabs.Tab value="figures">{t(($) => $.broadcastReport.allFigures)}</Tabs.Tab>
-          {providers && <Tabs.Tab value="providers">{t(($) => $.mailboxProviders.title)}</Tabs.Tab>}
+          {tabs.map((tab) => (
+            <Tabs.Tab key={tab.value} value={tab.value}>
+              {tab.label}
+            </Tabs.Tab>
+          ))}
           <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
-          <BroadcastFigureTable broadcast={broadcast} />
+          <BroadcastFigureTable status={broadcast.status} stats={stats} channel={figures} />
         </Tabs.Panel>
-        {providers && (
-          <Tabs.Panel value="providers" pt="md">
-            <MailboxProviderTable rows={providers} withTitle={false} />
+        {tabs.map((tab) => (
+          <Tabs.Panel key={tab.value} value={tab.value} pt="md">
+            {tab.panel}
           </Tabs.Panel>
-        )}
+        ))}
         <Tabs.Panel value="links" pt="md">
           <BroadcastLinks workspaceId={workspaceId} broadcastId={broadcastId} />
         </Tabs.Panel>

@@ -1,0 +1,40 @@
+id: no-channel-literal-condition
+valid:
+  - |
+    switch (broadcast.channel) {
+      case 'email':
+        return emailFigures
+      case 'sms':
+        return smsFigures
+      case 'telegram':
+        return telegramFigures
+    }
+  - |
+    const routes = {
+      email: '/broadcasts/email',
+      sms: '/broadcasts/sms',
+      telegram: '/broadcasts/telegram',
+    } as const satisfies Record<BroadcastChannel, string>
+  - 'const route = broadcastRoutes[broadcast.channel].edit'
+  - "const bots = integrations.filter((i) => i.channel === 'telegram' && i.enabled)"
+  - "const shown = isEmail ? channel === 'email' : false"
+  - "if (leaf.kind === 'contact') { show() }"
+  - "if (filter === 'sms') { show() }"
+  - "const field = channel === input ? 'phone' : 'email'"
+invalid:
+  - "const field = broadcast.channel === 'sms' ? 'phone' : 'email'"
+  - |
+    if (channel === 'telegram') {
+      return null
+    }
+  - |
+    if (content.channel !== 'email') {
+      return null
+    }
+  - "const reach = !(step.kind === 'email' && step.sendCap) ? all : capped"
+  - |
+    if (ready) {
+      show()
+    } else if ('sms' === kind) {
+      hide()
+    }

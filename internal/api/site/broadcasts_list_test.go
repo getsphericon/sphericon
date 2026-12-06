@@ -19,7 +19,7 @@ func listedBroadcastIDs(t *testing.T, c *siteapi.Client, params siteapi.SiteBroa
 	res, err := c.SiteBroadcastsList(t.Context(), params)
 	require.NoError(t, err)
 	list := res
-	return lo.Map(list.Items, func(b siteapi.SiteBroadcastResource, _ int) siteapi.EntityId { return b.ID })
+	return lo.Map(list.Items, func(b siteapi.SiteBroadcastSummary, _ int) siteapi.EntityId { return b.ID })
 }
 
 // Fixtures: Acme's Broadcasts scheduled in 3, 4 and 5 days, and one sending with no schedule.
@@ -60,7 +60,7 @@ func TestTheListNarrowsToANameIgnoringCase(t *testing.T) {
 		Name:        siteapi.NewOptString("SPRING"),
 	})
 	require.NoError(t, err)
-	names := lo.Map(res.Items, func(b siteapi.SiteBroadcastResource, _ int) string { return string(b.Name) })
+	names := lo.Map(res.Items, func(b siteapi.SiteBroadcastSummary, _ int) string { return string(b.Name) })
 
 	assert.Contains(t, names, fixtures.BroadcastCancelledName)
 	for _, name := range names {

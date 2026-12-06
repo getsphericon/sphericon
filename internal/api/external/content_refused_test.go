@@ -24,9 +24,9 @@ func TestExternalRefusesContentThatCannotRender(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 	assert.Contains(t, refused.Detail.Or(""), "render body")
 
-	_, err = c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
+	_, err = c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Broken",
-		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<table><tr><td>hi</td></tr>")}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString("<table><tr><td>hi</td></tr>")}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	refusedBroadcast := testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)

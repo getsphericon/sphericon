@@ -131,8 +131,8 @@ func TestSiteTestSendThroughTheWorkspacesIntegrationGoesOutWithoutAPostalAddress
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	env.ClearPostalAddress(t, fixtures.AcmeID)
 
-	_, err := c.SiteBroadcastsTestSend(t.Context(), &siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress("anyone@example.com")},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
+	_, err := c.SiteEmailBroadcastsTestSend(t.Context(), &siteapi.SiteTestSendEmailBroadcastInput{Email: "anyone@example.com"},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)})
 
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()

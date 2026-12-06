@@ -142,9 +142,9 @@ func TestTheReviewNamesTheSegmentsLastAuthor(t *testing.T) {
 	renameSegmentOverAPI(t, env, agent, fixtures.SegmentNewsletterID, "by an agent")
 	renameSegmentInApp(t, env, fixtures.AdminAliceEmail, fixtures.SegmentNewsletterID, "by Alice")
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := john.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, john, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	_, err := john.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, john, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.SegmentId = siteapi.NewNilEntityId(siteapi.EntityId(fixtures.SegmentNewsletterID))
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	got := reviewOf(t, env, fixtures.BroadcastDraftID)

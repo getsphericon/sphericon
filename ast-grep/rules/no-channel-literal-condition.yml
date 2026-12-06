@@ -1,0 +1,63 @@
+id: no-channel-literal-condition
+language: Tsx
+severity: error
+message: "rule 21: a condition compares a Channel with one Channel literal outside the Channel's own folder; fix: a switch on the Channel with a case per Channel and no default, or a table typed as Record<Channel, …>, or move the code into src/pages/broadcasts/<channel>/"
+note: >-
+  A `channel`, or the `kind` of a Channel-bearing value, compared with 'email', 'sms' or 'telegram'
+  in the condition of an `if` or a ternary (through parentheses, `!`, `&&` and `||`) picks one
+  Channel and sends every other through the fall-through, where a new Channel lands silently. A
+  comparison in a callback, a `switch` case or a table lookup is not a condition and passes. A new
+  Channel adds its contract value to the literals below and its folder to the ignores.
+rule:
+  kind: binary_expression
+  all:
+    - has:
+        field: operator
+        regex: ^(===|!==|==|!=)$
+    - has:
+        kind: string
+        regex: ^['"](email|sms|telegram)['"]$
+    - has:
+        any:
+          - kind: identifier
+            regex: ^(channel|kind)$
+          - kind: member_expression
+            has:
+              field: property
+              regex: ^(channel|kind)$
+  # The condition itself, reached only through parentheses, `!`, `&&` and `||`: a callback or a
+  # call inside the condition is not it.
+  inside:
+    any:
+      - kind: ternary_expression
+      - kind: if_statement
+    field: condition
+    stopBy:
+      not:
+        any:
+          - kind: parenthesized_expression
+          - kind: unary_expression
+          - kind: binary_expression
+files:
+  - src/**/*.ts
+  - src/**/*.tsx
+ignores:
+  - src/generated/**
+  - src/test/**
+  - '**/*.gen.ts'
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  # A Channel's own folder: its pages decide for their Channel alone.
+  - src/pages/broadcasts/email/**
+  - src/pages/broadcasts/sms/**
+  - src/pages/broadcasts/telegram/**
+  # A condition's `kind` names a Contact field ('sms', 'telegram'), not a Channel.
+  - src/components/conditions/**
+  # Automation steps: a message step's kind is its Channel. Waits for its own decision.
+  - src/pages/automations/messageSteps.ts
+  - src/pages/automations/stepWarnings.ts
+  # Integrations: the list groups and configures providers by Channel. Waits for its own decision.
+  - src/pages/workspace/IntegrationsSection.tsx
+  - src/pages/workspace/integrationFields.tsx
+  # Suppressions: an erased phone number shows only on SMS. Waits for its own decision.
+  - src/pages/suppressions/list.tsx

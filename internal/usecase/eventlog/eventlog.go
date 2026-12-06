@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -23,6 +24,14 @@ import (
 type Reference struct {
 	ID   *int64
 	Name string
+}
+
+// BroadcastReference is the Broadcast an Event names while the Workspace has it, with the Channel
+// it sends on.
+type BroadcastReference struct {
+	ID      int64
+	Name    string
+	Channel channels.Channel
 }
 
 // Entry is an Event of the log with what its row names. EmailSubject is the subject its email's
@@ -36,7 +45,7 @@ type Entry struct {
 	Tag          *Reference
 	CustomField  *Reference
 	Automation   *Reference
-	Broadcast    *Reference
+	Broadcast    *BroadcastReference
 }
 
 // UseCase lists the Event log. Every call receives the Workspace-scoped client (ADR 0017) built
@@ -155,7 +164,7 @@ func (n names) entry(e *ent.Event) Entry {
 	}
 	if e.BroadcastID != nil {
 		if b, found := n.broadcasts[*e.BroadcastID]; found {
-			entry.Broadcast = &Reference{ID: &b.ID, Name: b.Name}
+			entry.Broadcast = &BroadcastReference{ID: b.ID, Name: b.Name, Channel: b.Channel}
 		}
 	}
 	return entry

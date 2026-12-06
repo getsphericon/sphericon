@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 // OwnerKind is what carried a clicked link, so the page can link to that report.
@@ -15,12 +16,14 @@ const (
 	OwnerAutomation = linkclick.OwnerAutomation
 )
 
-// OwnerClicks is how often a link was clicked in the emails of one Broadcast or Automation.
+// OwnerClicks is how often a link was clicked in the messages of one Broadcast or Automation.
+// Channel is a Broadcast's, whose pages open it; empty for an Automation.
 type OwnerClicks struct {
-	Kind   OwnerKind
-	ID     int64
-	Name   string
-	Clicks int
+	Kind    OwnerKind
+	ID      int64
+	Name    string
+	Channel channels.Channel
+	Clicks  int
 }
 
 // LinkClicks is one link with its clicks over the window and the Broadcasts and Automations
@@ -43,7 +46,7 @@ func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, w Window) ([]
 	if err != nil {
 		return nil, err
 	}
-	names, err := m.ownerNames(ctx, s, rows)
+	owners, err := m.owners(ctx, s, rows)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +60,13 @@ func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, w Window) ([]
 			links = append(links, LinkClicks{URL: r.URL})
 		}
 		links[i].Clicks += r.Clicks
-		links[i].Owners = append(links[i].Owners, OwnerClicks{Kind: r.Kind, ID: r.ID, Name: names[ownerKey{r.Kind, r.ID}], Clicks: r.Clicks})
+		o, found := owners[ownerKey{r.Kind, r.ID}]
+		if !found {
+			// An owner the lookup misses (see owners) has no name and no Channel to link by: its
+			// clicks count on the link, and it is named as none of its owners.
+			continue
+		}
+		links[i].Owners = append(links[i].Owners, OwnerClicks{Kind: r.Kind, ID: r.ID, Name: o.name, Channel: o.channel, Clicks: r.Clicks})
 	}
 	return links, nil
 }
@@ -67,9 +76,18 @@ type ownerKey struct {
 	id   int64
 }
 
-// ownerNames reads the names of the Broadcasts and Automations the clicks name from their owners,
-// archived ones too: clicks are history (ADR 0099). An owner the Workspace no longer has is no key.
-func (m *UseCase) ownerNames(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]string, error) {
+// owner is what the report shows of a Broadcast or an Automation: its name, and a Broadcast's
+// Channel.
+type owner struct {
+	name    string
+	channel channels.Channel
+}
+
+// owners reads the names of the Broadcasts and Automations the clicks name from their owners, with
+// each Broadcast's Channel, archived ones too: clicks are history (ADR 0099). An Event's Broadcast
+// and Automation go only with the Workspace's erase, after its Events, so an owner is missed only
+// when that erase lands between the clicks' read and this one: it is no key.
+func (m *UseCase) owners(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]owner, error) {
 	if len(rows) == 0 {
 		return nil, nil
 	}
@@ -89,12 +107,12 @@ func (m *UseCase) ownerNames(ctx context.Context, s *ent.Scoped, rows []linkclic
 	if err != nil {
 		return nil, err
 	}
-	names := map[ownerKey]string{}
+	owners := map[ownerKey]owner{}
 	for id, b := range broadcasts {
-		names[ownerKey{OwnerBroadcast, id}] = b.Name
+		owners[ownerKey{OwnerBroadcast, id}] = owner{name: b.Name, channel: b.Channel}
 	}
 	for id, a := range automations {
-		names[ownerKey{OwnerAutomation, id}] = a.Name
+		owners[ownerKey{OwnerAutomation, id}] = owner{name: a.Name}
 	}
-	return names, nil
+	return owners, nil
 }

@@ -131,10 +131,9 @@ func TestATestSendToANumberAtItsCapGoesOut(t *testing.T) {
 	textTexter(t, env, account, 3)
 	b := env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastSmsSentID)
 
-	res, err := testhelper.Module[*outboundmessages.Module](env).SendBroadcastTest(t.Context(), acme(env), b, outboundmessages.TestAddress{Phone: fixtures.ContactTexterPhone})
+	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), acme(env), b, outboundmessages.SMSTestAddress{Phone: fixtures.ContactTexterPhone})
 
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	texted := lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactTexterPhone, fixtures.ContactTexterPhone, fixtures.ContactTexterPhone, fixtures.ContactTexterPhone}, texted)
 	n := counted(t, env, fixtures.AcmeID, channels.SMS, fixtures.ContactTexterPhone)

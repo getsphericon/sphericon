@@ -110,8 +110,6 @@ import (
 // goverter:extend nilObjectIn
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
-// goverter:extend broadcastContentIn
-// goverter:extend broadcastContentPatch
 // goverter:extend broadcastChannelPtrIn
 // goverter:extend consentIn
 // goverter:extend engagementTrackingIn
@@ -128,16 +126,30 @@ type Inputs interface {
 	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
 
-	BroadcastCreate(source *externalapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
-	// goverter:map SegmentId SegmentID | entityIDPatch
-	BroadcastUpdate(source *externalapi.UpdateBroadcastInput) (broadcasts.UpdateInput, error)
-	// The arms of a Broadcast's content, which broadcastContentIn and broadcastContentPatch pick.
+	// The content of each Channel's create and update.
 	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	EmailBroadcastContentPatch(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentPatch
 	TelegramBroadcastContentIn(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
 	TelegramBroadcastContentPatch(source externalapi.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch
 	SmsBroadcastContentIn(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
 	SmsBroadcastContentPatch(source externalapi.SmsBroadcastContentInput) broadcasts.SMSContentPatch
+	// A Broadcast of a Channel's own endpoints (ADR 0210): its content is that Channel's, an omitted
+	// one the Channel's defaults on create and the stored content on update (ADR 0119).
+	// goverter:map Content | emailCreateContent
+	EmailBroadcastCreate(source *externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentId SegmentID | entityIDPatch
+	// goverter:map Content | emailContentPatch
+	EmailBroadcastUpdate(source *externalapi.UpdateEmailBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Content | smsCreateContent
+	SmsBroadcastCreate(source *externalapi.CreateSmsBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentId SegmentID | entityIDPatch
+	// goverter:map Content | smsContentPatch
+	SmsBroadcastUpdate(source *externalapi.UpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// goverter:map Content | telegramCreateContent
+	TelegramBroadcastCreate(source *externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
+	// goverter:map SegmentId SegmentID | entityIDPatch
+	// goverter:map Content | telegramContentPatch
+	TelegramBroadcastUpdate(source *externalapi.UpdateTelegramBroadcastInput) broadcasts.UpdateInput
 	// The list's filter: the API lists every status and name, the newest first (the zero Order).
 	// goverter:ignore Name Statuses Order
 	BroadcastsListFilter(source externalapi.BroadcastsListParams) broadcasts.ListFilter
@@ -294,10 +306,12 @@ type Inputs interface {
 	// The Engagement tracking consent a batch item carries.
 	ContactEngagementTracking(source externalapi.ContactEngagementTrackingInput) engagementtracking.ContactObservations
 	EngagementTrackingObservation(source externalapi.EngagementTrackingObservationInput) engagementtracking.Observation
-	// Where a Broadcast's Test send goes: the address on email, the number on sms. OnlyTo is the
-	// handler's to set.
+	// Where an email Broadcast's Test send goes. OnlyTo is the handler's to set (ADR 0132).
 	// goverter:ignore OnlyTo
-	TestAddress(source *externalapi.TestSendBroadcastInput) outboundmessages.TestAddress
+	EmailTestAddress(source *externalapi.TestSendEmailBroadcastInput) outboundmessages.EmailTestAddress
+	// Where an SMS Broadcast's Test send goes. EmailOnly is the handler's to set (ADR 0132).
+	// goverter:ignore EmailOnly
+	SMSTestAddress(source *externalapi.TestSendSmsBroadcastInput) outboundmessages.SMSTestAddress
 }
 
 // consentIn is the email or SMS consent a batch item carries, nil when it carries none.
@@ -824,41 +838,49 @@ func intPtr[T ~int32](o interface{ Get() (T, bool) }) *int {
 	return convert.PtrVia(o, func(v T) int { return int(v) })
 }
 
-// errUnknownChannel: content whose channel the contract does not know, which the decoder never
-// lets through.
-var errUnknownChannel = errors.New("unsupported channel")
-
-// broadcastContentIn maps a Broadcast's content union onto the module's input of its Channel; a
-// oneOf is beyond goverter, so only the switch is written here.
-func broadcastContentIn(c Inputs, in externalapi.BroadcastContentInput) (broadcasts.ContentInput, error) {
-	switch in.OneOf.Type {
-	case externalapi.EmailBroadcastContentInputBroadcastContentInputSum:
-		return c.EmailBroadcastContentIn(in.OneOf.EmailBroadcastContentInput), nil
-	case externalapi.TelegramBroadcastContentInputBroadcastContentInputSum:
-		return c.TelegramBroadcastContentIn(in.OneOf.TelegramBroadcastContentInput), nil
-	case externalapi.SmsBroadcastContentInputBroadcastContentInputSum:
-		return c.SmsBroadcastContentIn(in.OneOf.SmsBroadcastContentInput), nil
-	default:
-		return nil, errUnknownChannel
-	}
+// emailCreateContent is the content of a new email Broadcast (ADR 0210): an omitted one takes
+// email's defaults.
+func emailCreateContent(c Inputs, o externalapi.OptEmailBroadcastContentInput) broadcasts.ContentInput {
+	return c.EmailBroadcastContentIn(o.Or(externalapi.EmailBroadcastContentInput{}))
 }
 
-// broadcastContentPatch is the content of an update: absent keeps the content.
-func broadcastContentPatch(c Inputs, o externalapi.OptBroadcastContentInput) (broadcasts.ContentPatch, error) {
+// emailContentPatch is the content of an email Broadcast's update: absent keeps the content.
+func emailContentPatch(c Inputs, o externalapi.OptEmailBroadcastContentInput) broadcasts.ContentPatch {
 	in, ok := o.Get()
 	if !ok {
-		return nil, nil
+		return nil
 	}
-	switch in.OneOf.Type {
-	case externalapi.EmailBroadcastContentInputBroadcastContentInputSum:
-		return c.EmailBroadcastContentPatch(in.OneOf.EmailBroadcastContentInput), nil
-	case externalapi.TelegramBroadcastContentInputBroadcastContentInputSum:
-		return c.TelegramBroadcastContentPatch(in.OneOf.TelegramBroadcastContentInput), nil
-	case externalapi.SmsBroadcastContentInputBroadcastContentInputSum:
-		return c.SmsBroadcastContentPatch(in.OneOf.SmsBroadcastContentInput), nil
-	default:
-		return nil, errUnknownChannel
+	return c.EmailBroadcastContentPatch(in)
+}
+
+// smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
+// defaults.
+func smsCreateContent(c Inputs, o externalapi.OptSmsBroadcastContentInput) broadcasts.ContentInput {
+	return c.SmsBroadcastContentIn(o.Or(externalapi.SmsBroadcastContentInput{}))
+}
+
+// smsContentPatch is the content of an SMS Broadcast's update: absent keeps the content.
+func smsContentPatch(c Inputs, o externalapi.OptSmsBroadcastContentInput) broadcasts.ContentPatch {
+	in, ok := o.Get()
+	if !ok {
+		return nil
 	}
+	return c.SmsBroadcastContentPatch(in)
+}
+
+// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): an omitted one takes
+// Telegram's defaults.
+func telegramCreateContent(c Inputs, o externalapi.OptTelegramBroadcastContentInput) broadcasts.ContentInput {
+	return c.TelegramBroadcastContentIn(o.Or(externalapi.TelegramBroadcastContentInput{}))
+}
+
+// telegramContentPatch is the content of a Telegram Broadcast's update: absent keeps the content.
+func telegramContentPatch(c Inputs, o externalapi.OptTelegramBroadcastContentInput) broadcasts.ContentPatch {
+	in, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return c.TelegramBroadcastContentPatch(in)
 }
 
 // broadcastChannelPtrIn is the Channel a list is narrowed to: nil for every Channel.

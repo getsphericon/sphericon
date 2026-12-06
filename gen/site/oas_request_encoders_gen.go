@@ -276,20 +276,6 @@ func encodeSiteBrandKitSaveRequest(
 	return nil
 }
 
-func encodeSiteBroadcastsCreateRequest(
-	req *CreateBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteBroadcastsOutsideWindowRequest(
 	req *SiteBroadcastOutsideWindowInput,
 	r *http.Request,
@@ -320,34 +306,6 @@ func encodeSiteBroadcastsScheduleRequest(
 
 func encodeSiteBroadcastsSendRequest(
 	req *RevisionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteBroadcastsTestSendRequest(
-	req *TestSendBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteBroadcastsUpdateRequest(
-	req *SiteUpdateBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -442,6 +400,48 @@ func encodeSiteCustomFieldsUpdateRequest(
 
 func encodeSiteDomainJoinSetRequest(
 	req *SiteSetDomainJoinInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteEmailBroadcastsCreateRequest(
+	req *SiteCreateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteEmailBroadcastsTestSendRequest(
+	req *SiteTestSendEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteEmailBroadcastsUpdateRequest(
+	req *SiteUpdateEmailBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -884,6 +884,48 @@ func encodeSiteSignupSurveySubmitRequest(
 	return nil
 }
 
+func encodeSiteSmsBroadcastsCreateRequest(
+	req *SiteCreateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSmsBroadcastsTestSendRequest(
+	req *SiteTestSendSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSmsBroadcastsUpdateRequest(
+	req *SiteUpdateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteSmsConsentsConfirmRequest(
 	req *ConsentEvidence,
 	r *http.Request,
@@ -914,6 +956,34 @@ func encodeSiteSuppressionsCreateRequest(
 
 func encodeSiteTagsApplyRequest(
 	req *ApplyTagInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteTelegramBroadcastsCreateRequest(
+	req *SiteCreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteTelegramBroadcastsUpdateRequest(
+	req *SiteUpdateTelegramBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

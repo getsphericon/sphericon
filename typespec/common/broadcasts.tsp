@@ -89,14 +89,6 @@ model SmsBroadcastContentInput {
   linkTracking?: boolean;
 }
 
-/** What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078) */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
-union BroadcastContentInput {
-  email: EmailBroadcastContentInput,
-  telegram: TelegramBroadcastContentInput,
-  sms: SmsBroadcastContentInput,
-}
-
 /** Email's content of a Broadcast as stored */
 model EmailBroadcastContent {
   /** The Channel the content is for */
@@ -162,47 +154,6 @@ model SmsBroadcastContent {
   linkTracking: boolean;
 }
 
-/** What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078) */
-@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
-union BroadcastContent {
-  email: EmailBroadcastContent,
-  telegram: TelegramBroadcastContent,
-  sms: SmsBroadcastContent,
-}
-
-/** Request body for creating a broadcast */
-model CreateBroadcastInput {
-  /** Internal broadcast name */
-  name: Name;
-
-  /** What the broadcast says. Its `channel` is the Channel the broadcast sends on, fixed from now on: a broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS integration is refused with 422. */
-  content: BroadcastContentInput;
-
-  /** The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until an update or a change of its segment names one. An archived segment is refused with 422. */
-  segmentId?: EntityId;
-
-  /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 422. */
-  integrationId?: EntityId | null;
-}
-
-/** Request body for updating a draft broadcast: an omitted field keeps its value, null clears it */
-model UpdateBroadcastInput {
-  /** The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with */
-  revision: Revision;
-
-  /** Internal broadcast name */
-  name?: Name;
-
-  /** What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps the content. */
-  content?: BroadcastContentInput;
-
-  /** The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored one written again is kept, archived or not. */
-  segmentId?: EntityId;
-
-  /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 422; the stored one written again is kept. */
-  integrationId?: EntityId | null;
-}
-
 /** Request body for scheduling a broadcast */
 model ScheduleBroadcastInput {
   /** The broadcast's `revision` the schedule was made on (ADR 0119): the one of what the person scheduling was shown, so a broadcast changed since is a 409 revision_changed and is not scheduled */
@@ -213,13 +164,65 @@ model ScheduleBroadcastInput {
 }
 
 /**
- * Request body for a test send: where the preview goes, in the field of the broadcast's Channel.
- * The field of the other Channel is not read.
+ * The delivery figures every Channel reports of a broadcast, derived from its recipients and their
+ * messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+ * the figures of its own (ADR 0210).
  */
-model TestSendBroadcastInput {
-  /** Address to send the rendered preview of an email broadcast to; required on email */
-  email?: EmailAddress;
+model BroadcastFigures {
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: int32;
 
-  /** Phone number to send the rendered text of an SMS broadcast to, in international format with its country code (+14155550100); required on SMS, and a value that is no such number is a 422 */
-  phone?: string;
+  /** Messages successfully handed to the provider */
+  sentCount: int32;
+
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: int32;
+
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+
+  /** Messages that failed to send */
+  failedCount: int32;
+
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: int32;
+
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: int32;
+
+  /** Tracked messages that were clicked */
+  clickedCount: int32;
+
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: int32;
+
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: int32;
+
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: float32;
+
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: float32;
+
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: float32;
+}
+
+/** What the Test send of an email broadcast did */
+model TestSendEmailBroadcastResult {
+  /**
+   * The From address of the preview: the Workspace's own on a verified Sending domain, or else the
+   * System sender, which is not the address Contacts will see (ADR 0041).
+   */
+  from: EmailAddress;
+
+  /**
+   * true when the Integration the broadcast sends through keeps what it is sent (a Test inbox):
+   * the preview was captured there, not sent to the address named.
+   */
+  captured: boolean;
 }

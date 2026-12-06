@@ -21,7 +21,7 @@ func listedBroadcastIDs(t *testing.T, c *externalapi.Client, archived bool) []ex
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(b externalapi.BroadcastResource, _ int) externalapi.EntityId { return b.ID })
+	return lo.Map(list.Items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityId { return b.ID })
 }
 
 // A sent broadcast is archived and restored through /api; the list hides it by default and
@@ -65,8 +65,8 @@ func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	_, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: draftBroadcast})
 	require.NoError(t, err)
 
-	_, err = c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName("Renamed")},
-		externalapi.BroadcastsUpdateParams{ID: draftBroadcast})
+	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), Name: externalapi.NewOptName("Renamed")},
+		externalapi.BroadcastsEmailUpdateParams{ID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(draftBroadcast))), SegmentId: fixtures.SegmentAllContactsAcmeID},

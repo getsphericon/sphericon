@@ -173,20 +173,18 @@ import (
 // goverter:extend transactionalError
 // goverter:extend openCount
 // goverter:extend nilOpenCount
-// goverter:extend nilOpenRate
 // goverter:extend openRate
 // goverter:extend nilInt32
-// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilFloat32FromPtr
 // goverter:extend count
 // goverter:extend maxPerDay
 // goverter:extend providerLimitSource
 // goverter:extend broadcastLimit
 // goverter:extend nilSendCap
 // goverter:extend nilEventReference
+// goverter:extend nilEventBroadcastReference
 // goverter:extend optTimestamp
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
-// goverter:extend optEmail
 // goverter:extend nilAttentionSubject
 // goverter:extend nilAbuseWarning
 // goverter:extend optTrackingReason
@@ -201,10 +199,18 @@ import (
 // goverter:extend optWebhookDisabledReason
 // goverter:extend optConsentDecision
 // goverter:extend durationSeconds
-// goverter:extend broadcastContent
 // goverter:extend emailContentChannel
 // goverter:extend telegramContentChannel
 // goverter:extend smsContentChannel
+// goverter:extend attentionBroadcastType
+// goverter:extend attentionSendingDomainType
+// goverter:extend attentionSendingDomainEnvelopeType
+// goverter:extend attentionIntegrationType
+// goverter:extend attentionAutomationType
+// goverter:extend attentionWebhookEndpointType
+// goverter:extend linkOwner
+// goverter:extend broadcastOwnerKind
+// goverter:extend automationOwnerKind
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
 type Converter interface {
@@ -371,6 +377,10 @@ type Converter interface {
 	AnalyticsSubscribedPeopleToResource(source *analyticsreport.SubscribedPeople) *siteapi.SiteAnalyticsSubscribedPeople
 	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
+	// The arms of a link's owner, the one of its kind that linkOwner wraps; a Broadcast's carries
+	// its Channel.
+	AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsBroadcastLinkOwner
+	AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsAutomationLinkOwner
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Total Opens
 	AnalyticsOpensByHourToResource(source *analyticsreport.OpensByHour) *siteapi.SiteAnalyticsOpensByHour
@@ -383,7 +393,14 @@ type Converter interface {
 	// reason or rate is left out.
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
-	AttentionSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSubject
+	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
+	// Broadcast's carries its Channel.
+	AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSubject
+	AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainSubject
+	AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainEnvelopeSubject
+	AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionIntegrationSubject
+	AttentionAutomationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionAutomationSubject
+	AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionWebhookEndpointSubject
 
 	// goverter:useEmptyOnNil:slice
 	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
@@ -394,6 +411,7 @@ type Converter interface {
 	// goverter:map Event Properties | eventProperties
 	EventLogEntryToResource(source eventlog.Entry) siteapi.SiteEventResource
 	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
+	EventBroadcastReferenceToResource(source eventlog.BroadcastReference) siteapi.SiteEventBroadcastReference
 	LinkClicksToResource(source []linkclick.Clicks) []siteapi.LinkClicks
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
@@ -414,56 +432,90 @@ type Converter interface {
 	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) siteapi.AutomationResults
 
-	// The delivery figures are derived from the Broadcast's recipients and their Outbound
-	// messages, which the mapper cannot see: the handler attaches them (BroadcastStatsToResource).
+	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
+	// 0210). Its figures are derived from its recipients and their Outbound messages, which the mapper
+	// cannot see: the handler attaches them (BroadcastFiguresToResource).
 	// goverter:ignore Stats
-	// Progress is derived from the recipients, which the mapper cannot see: the
-	// handler attaches it.
-	// goverter:ignore Progress
-	// Warnings are the lint of the content just saved (ADR 0040): the handler attaches them
-	// to the response of a save.
-	// goverter:ignore Warnings
 	// Recipients are counted by Schedule (ADR 0149): the handler attaches them to its answer.
 	// goverter:ignore Recipients
 	// The unsent are counted by Cancel (ADR 0150): the handler attaches them to its answer.
 	// goverter:ignore Unsent
-	// goverter:map . Content | broadcastContent
-	BroadcastToResource(source *ent.Broadcast) siteapi.SiteBroadcastResource
-	// The detail carries Get's progress and draft warnings. Only the corresponding
-	// write answers Recipients or Unsent.
-	// goverter:ignore Stats Progress Warnings Recipients Unsent
-	// goverter:map . Content | broadcastContent
-	BroadcastDetailToResource(source *ent.Broadcast) siteapi.SiteBroadcastDetail
-	// The email content of an email Broadcast, the arm of its content that broadcastContent wraps.
+	BroadcastToSummary(source *ent.Broadcast) siteapi.SiteBroadcastSummary
+	// The email content of an email Broadcast, which its resource carries.
 	EmailBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastContent
-	// The Telegram content of a Telegram Broadcast, the arm of its content that broadcastContent wraps.
+	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastContent
-	// The SMS content of an SMS Broadcast, the arm of its content that broadcastContent wraps.
+	// The SMS content of an SMS Broadcast, which its resource carries.
 	SmsBroadcastContentToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastContent
 
-	// A Broadcast's delivery figures as its Channel reports them: a figure it does not report is
-	// null. The rates are ratios in [0,1].
+	// The delivery figures every Channel reports of a Broadcast. The rates are ratios in [0,1].
 	// goverter:map Recipients RecipientsTotal
 	// goverter:map Sent SentCount
 	// goverter:map Skipped SkippedCount
 	// goverter:map Pending PendingCount
-	// goverter:map Opened OpenedCount
 	// goverter:map Clicked ClickedCount
 	// goverter:map Unsubscribed UnsubscribedCount
 	// goverter:map Failed FailedCount
 	// goverter:map Cancelled CancelledCount
-	// goverter:map Delivered DeliveredCount
-	// goverter:map Undelivered UndeliveredCount
-	// goverter:map Bounced BouncedCount
-	// goverter:map Complained ComplainedCount
-	// goverter:map Captured CapturedCount
 	// goverter:map Untracked UntrackedCount
-	// goverter:map SingleZone SingleZoneCount
-	BroadcastStatsToResource(source broadcasts.Figures) siteapi.SiteBroadcastStats
+	BroadcastFiguresToResource(source broadcasts.Figures) siteapi.BroadcastFigures
 
-	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
-	// the machine count and what the Broadcast earned beside them, which no list reads (ADR 0189,
-	// ADR 0191).
+	// An email Broadcast as email's own endpoints answer it (ADR 0210). Its figures, its progress and
+	// the lint warnings of a draft are read beside the row, which the mapper cannot see: the handler
+	// attaches them.
+	// goverter:ignore Stats Progress Warnings
+	// goverter:map . Content
+	EmailBroadcastToResource(source *ent.Broadcast) siteapi.SiteEmailBroadcastResource
+	// The result of an email Broadcast's Test send: the address it went out from and whether a Test
+	// inbox captured it.
+	EmailTestSendResultToResource(source outboundmessages.Result) siteapi.TestSendEmailBroadcastResult
+
+	// An SMS Broadcast as SMS's own endpoints answer it (ADR 0210). Its figures and its progress are
+	// derived from its recipients, which the mapper cannot see: the handler attaches them.
+	// goverter:ignore Stats Progress
+	// goverter:map . Content
+	SmsBroadcastToResource(source *ent.Broadcast) siteapi.SiteSmsBroadcastResource
+	// An SMS Broadcast's figures: those every Channel reports, the deliveries with their rate and the
+	// sends a Sending window judged by a single zone, which SMS always reports, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Delivered DeliveredCount
+	// goverter:map Figures.Undelivered UndeliveredCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Figures.SingleZone SingleZoneCount
+	// goverter:map Figures.DeliveredRate DeliveryRate
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures
+	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), its figures and its
+	// progress attached by the handler as on SMS.
+	// goverter:ignore Stats Progress
+	// goverter:map . Content
+	TelegramBroadcastToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastResource
+	// A Telegram Broadcast's figures: those every Channel reports, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteTelegramBroadcastFigures
+	// An email Broadcast's figures: those every Channel reports, the opens, deliveries, bounces,
+	// complaints and captured mail email always reports, the machine count and the split by Mailbox
+	// provider, which stay null for want of retained Events or messages, and what it earned.
 	// goverter:autoMap Figures
 	// goverter:map Figures.Recipients RecipientsTotal
 	// goverter:map Figures.Sent SentCount
@@ -475,17 +527,15 @@ type Converter interface {
 	// goverter:map Figures.Failed FailedCount
 	// goverter:map Figures.Cancelled CancelledCount
 	// goverter:map Figures.Delivered DeliveredCount
-	// goverter:map Figures.Undelivered UndeliveredCount
 	// goverter:map Figures.Bounced BouncedCount
 	// goverter:map Figures.Complained ComplainedCount
 	// goverter:map Figures.Captured CapturedCount
 	// goverter:map Figures.Untracked UntrackedCount
-	// goverter:map Figures.SingleZone SingleZoneCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
 	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
-	BroadcastDetailStatsToResource(source broadcasts.DetailFigures) siteapi.SiteBroadcastDetailStats
+	EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteEmailBroadcastFigures
 
 	// goverter:map Processed ProcessedCount
 	// goverter:map Remaining RemainingCount
@@ -725,7 +775,6 @@ type Converter interface {
 	EngagementTrackingDecisionToResource(source engagementtracking.Decision) siteapi.EngagementTrackingDecision
 	// goverter:enum:transform value
 	EngagementTrackingOutcomeToResource(source engagementtracking.Outcome) siteapi.EngagementTrackingOutcome
-	TestSendResultToResource(source outboundmessages.Result) siteapi.SiteTestSendBroadcastResult
 	OutsideWindowToResource(source broadcasts.OutsideWindow) siteapi.SiteBroadcastOutsideWindowResult
 	SmsLengthLimitToResource(source smsrender.Limit) siteapi.SiteSmsLengthLimit
 	SmsOptOutToResource(source *confirmations.SMSOptOut) siteapi.SmsOptOut
@@ -1044,7 +1093,7 @@ type Converter interface {
 	SendingDomainsListPage(source pagination.Page[siteapi.SendingDomainResource]) *siteapi.SiteSendingDomainsListOK
 	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
-	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastResource]) *siteapi.SiteBroadcastsListOK
+	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
 
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
@@ -1071,8 +1120,6 @@ type Converter interface {
 	AttentionKindToResource(source needsattentionreport.Kind) siteapi.AttentionKind
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.AttentionSeverity
-	// goverter:enum:transform value
-	AnalyticsOwnerKindToResource(source linkclick.OwnerKind) siteapi.SiteAnalyticsOwnerKind
 	// goverter:enum:transform value
 	AutomationStatusToResource(source automation.Status) siteapi.AutomationStatus
 	// goverter:enum:transform value
@@ -1216,10 +1263,6 @@ func nilOpenCount(v *int) siteapi.NilOpenCount {
 	return convert.NilVia[siteapi.NilOpenCount](v, openCount)
 }
 
-func nilOpenRate(v *float32) siteapi.NilOpenRate {
-	return convert.NilVia[siteapi.NilOpenRate](v, openRate)
-}
-
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) siteapi.NilInt32 {
 	return siteapi.NewNilInt32FromPtr(convert.Int32Ptr(v))
@@ -1236,6 +1279,33 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 // nilEventReference is null on an Event that names no such record.
 func nilEventReference(c Converter, v *eventlog.Reference) siteapi.NilSiteEventReference {
 	return convert.NilVia[siteapi.NilSiteEventReference](v, c.EventReferenceToResource)
+}
+
+// nilEventBroadcastReference is null on an Event that names no Broadcast the Workspace has.
+func nilEventBroadcastReference(c Converter, v *eventlog.BroadcastReference) siteapi.NilSiteEventBroadcastReference {
+	return convert.NilVia[siteapi.NilSiteEventBroadcastReference](v, c.EventBroadcastReferenceToResource)
+}
+
+// linkOwner is a clicked link's owner in the arm of its kind: a oneOf is beyond goverter, so only
+// the switch is written here.
+func linkOwner(c Converter, o analyticsreport.OwnerClicks) siteapi.SiteAnalyticsLinkOwner {
+	switch o.Kind {
+	case analyticsreport.OwnerBroadcast:
+		return siteapi.SiteAnalyticsLinkOwner{OneOf: siteapi.NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(c.AnalyticsBroadcastLinkOwnerToResource(o))}
+	case analyticsreport.OwnerAutomation:
+		return siteapi.SiteAnalyticsLinkOwner{OneOf: siteapi.NewSiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum(c.AnalyticsAutomationLinkOwnerToResource(o))}
+	}
+	return siteapi.SiteAnalyticsLinkOwner{}
+}
+
+// broadcastOwnerKind is the discriminator of a Broadcast owner's arm.
+func broadcastOwnerKind(analyticsreport.OwnerKind) siteapi.SiteAnalyticsBroadcastLinkOwnerKind {
+	return siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast
+}
+
+// automationOwnerKind is the discriminator of an Automation owner's arm.
+func automationOwnerKind(analyticsreport.OwnerKind) siteapi.SiteAnalyticsAutomationLinkOwnerKind {
+	return siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation
 }
 
 // nilSendCap is null exactly when no Send cap applies.
@@ -1267,31 +1337,17 @@ func broadcastLimit(c Converter, v deferralcause.Cause) siteapi.NilSiteBroadcast
 	return siteapi.NewNilSiteBroadcastLimit(c.BroadcastLimitToResource(v))
 }
 
-// broadcastContent is a Broadcast's content in the arm of its Channel: a oneOf is beyond
-// goverter, so only the switch is written here.
-func broadcastContent(c Converter, b *ent.Broadcast) siteapi.SiteBroadcastContent {
-	switch b.Channel {
-	case channels.Email:
-		return siteapi.SiteBroadcastContent{OneOf: siteapi.NewSiteEmailBroadcastContentSiteBroadcastContentSum(c.EmailBroadcastContentToResource(b))}
-	case channels.Telegram:
-		return siteapi.SiteBroadcastContent{OneOf: siteapi.NewSiteTelegramBroadcastContentSiteBroadcastContentSum(c.TelegramBroadcastContentToResource(b))}
-	case channels.SMS:
-		return siteapi.SiteBroadcastContent{OneOf: siteapi.NewSiteSmsBroadcastContentSiteBroadcastContentSum(c.SmsBroadcastContentToResource(b))}
-	}
-	return siteapi.SiteBroadcastContent{}
-}
-
-// smsContentChannel is the discriminator of SMS's content arm.
+// smsContentChannel is the Channel SMS's content names.
 func smsContentChannel(channels.Channel) siteapi.SiteSmsBroadcastContentChannel {
 	return siteapi.SiteSmsBroadcastContentChannelSMS
 }
 
-// telegramContentChannel is the discriminator of Telegram's content arm.
+// telegramContentChannel is the Channel Telegram's content names.
 func telegramContentChannel(channels.Channel) siteapi.SiteTelegramBroadcastContentChannel {
 	return siteapi.SiteTelegramBroadcastContentChannelTelegram
 }
 
-// emailContentChannel is the discriminator of email's content arm.
+// emailContentChannel is the Channel email's content names.
 func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChannel {
 	return siteapi.SiteEmailBroadcastContentChannelEmail
 }
@@ -1750,14 +1806,6 @@ func optInt32(v *int) siteapi.OptInt32 {
 	return siteapi.NewOptInt32FromPtr(convert.Int32Ptr(v))
 }
 
-// optEmail is an address, unset when there is none.
-func optEmail(v string) siteapi.OptEmailAddress {
-	if v == "" {
-		return siteapi.OptEmailAddress{}
-	}
-	return siteapi.NewOptEmailAddress(siteapi.EmailAddress(v))
-}
-
 // optConsentDecision is a User's current answer to an optional consent, absent with none; it is
 // never `shown`, which only a notice is.
 func optConsentDecision(c Converter, v *consentrecord.Decision) siteapi.OptSiteOptionalConsentDecision {
@@ -2068,7 +2116,59 @@ func customFieldConditionTests(c Converter, t customfield.Type) siteapi.CustomFi
 
 // nilAttentionSubject is the object an attention item is about, absent for the Workspace's own.
 func nilAttentionSubject(c Converter, v *needsattentionreport.Subject) siteapi.NilSiteAttentionSubject {
-	return convert.NilVia[siteapi.NilSiteAttentionSubject](v, c.AttentionSubjectToResource)
+	return convert.NilVia[siteapi.NilSiteAttentionSubject](v, func(s needsattentionreport.Subject) siteapi.SiteAttentionSubject {
+		return attentionSubject(c, s)
+	})
+}
+
+// attentionSubject is what an attention item is about in the arm of its type: a oneOf is beyond
+// goverter, so only the switch is written here.
+func attentionSubject(c Converter, s needsattentionreport.Subject) siteapi.SiteAttentionSubject {
+	switch s.Type {
+	case needsattentionreport.ObjectBroadcast:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(c.AttentionBroadcastSubjectToResource(s))}
+	case needsattentionreport.ObjectSendingDomain:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(c.AttentionSendingDomainSubjectToResource(s))}
+	case needsattentionreport.ObjectSendingDomainEnvelope:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum(c.AttentionSendingDomainEnvelopeSubjectToResource(s))}
+	case needsattentionreport.ObjectIntegration:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionIntegrationSubjectSiteAttentionSubjectSum(c.AttentionIntegrationSubjectToResource(s))}
+	case needsattentionreport.ObjectAutomation:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionAutomationSubjectSiteAttentionSubjectSum(c.AttentionAutomationSubjectToResource(s))}
+	case needsattentionreport.ObjectWebhookEndpoint:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum(c.AttentionWebhookEndpointSubjectToResource(s))}
+	}
+	return siteapi.SiteAttentionSubject{}
+}
+
+// attentionBroadcastType is the discriminator of a Broadcast subject's arm.
+func attentionBroadcastType(needsattentionreport.ObjectType) siteapi.SiteAttentionBroadcastSubjectType {
+	return siteapi.SiteAttentionBroadcastSubjectTypeBroadcast
+}
+
+// attentionSendingDomainType is the discriminator of a Sending domain subject's arm.
+func attentionSendingDomainType(needsattentionreport.ObjectType) siteapi.SiteAttentionSendingDomainSubjectType {
+	return siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain
+}
+
+// attentionSendingDomainEnvelopeType is the discriminator of a Sending domain envelope subject's arm.
+func attentionSendingDomainEnvelopeType(needsattentionreport.ObjectType) siteapi.SiteAttentionSendingDomainEnvelopeSubjectType {
+	return siteapi.SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope
+}
+
+// attentionIntegrationType is the discriminator of an Integration subject's arm.
+func attentionIntegrationType(needsattentionreport.ObjectType) siteapi.SiteAttentionIntegrationSubjectType {
+	return siteapi.SiteAttentionIntegrationSubjectTypeIntegration
+}
+
+// attentionAutomationType is the discriminator of an Automation subject's arm.
+func attentionAutomationType(needsattentionreport.ObjectType) siteapi.SiteAttentionAutomationSubjectType {
+	return siteapi.SiteAttentionAutomationSubjectTypeAutomation
+}
+
+// attentionWebhookEndpointType is the discriminator of a Webhook endpoint subject's arm.
+func attentionWebhookEndpointType(needsattentionreport.ObjectType) siteapi.SiteAttentionWebhookEndpointSubjectType {
+	return siteapi.SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint
 }
 
 // nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.

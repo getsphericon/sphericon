@@ -52,6 +52,10 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
 Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs/standards/review-rules.md`).
 
 - **Syntax only: an ast-grep rule** (`ast-grep/rules`, tests in `ast-grep/tests`, run by `mise run check:ast`).
+  `ast-grep test` gives its cases no path, so a rule's `files` and `ignores` are tested by a path
+  test, `ast-grep/path-tests/<rule>.json`: one piece of code, the paths where the rule must flag it
+  and the paths where it must pass. `mise/scripts/check-ast-paths.ts` writes the code at each path
+  in a scratch tree and scans it, from `check:ast`.
 - **Needs Go types: an analyzer of our own** (`tools/analyzers`, its own Go module). It is a
   `go/analysis` analyzer compiled into golangci-lint by `golangci-lint custom` (`.custom-gcl.yml`,
   `mise run build:lint` -> `.bin/custom-gcl`) and enabled as the linter `sphericon` in `.golangci.yml`.
@@ -287,6 +291,20 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   case with a comment that says so when that is the code after the switch), and a value outside the
   set (a zero value) handled after the switch; a table that applies to some members only is a
   function with a full switch, not a padded map.
+- **Rule 21, `no-channel-literal-condition` (ast-grep).** A `channel`, a `kind`, or a `.channel` or
+  `.kind` of any value compared by `===`, `!==`, `==` or `!=` with `'email'`, `'sms'` or
+  `'telegram'` is a finding when the comparison is the condition of an `if` or a ternary, reached
+  through parentheses, `!`, `&&` and `||`. Like `closedenum`, it does not enter a call or a
+  function literal in the condition, and a comparison in a ternary's branch, a `switch` case or a
+  callback is not read: a predicate that picks the Integrations of one Channel
+  (`src/pages/contacts/TelegramSection.tsx`, the Contact's Telegram card) selects and does not
+  branch. Not read: a Channel's own folder (`src/pages/broadcasts/email/`, `sms/`, `telegram/`),
+  `src/components/conditions/` (a condition's `kind` names a Contact field, not a Channel), tests
+  and generated code. Its listed exceptions, each in `ignores` until it is decided on its own:
+  Automation steps (`src/pages/automations/messageSteps.ts`, `stepWarnings.ts`), Integrations
+  (`src/pages/workspace/IntegrationsSection.tsx`, `integrationFields.tsx`) and Suppressions
+  (`src/pages/suppressions/list.tsx`). A new Channel adds its contract value to the rule's literals
+  and its folder to the `ignores` and the path test.
 - **Rule 15, `no-common-refusal-in-handlers` (ast-grep).** A handler in `internal/api/site`,
   `internal/api/external`, `internal/api/staff` or `ee/api/**` names no `validation.RefusalError`,
   `validation.FieldsError` or `validation.Message` and nothing of `liveuse`, and never spells `"workspace not found"`: it returns
