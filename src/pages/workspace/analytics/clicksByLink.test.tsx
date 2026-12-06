@@ -40,7 +40,7 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
     .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(200)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Welcome series' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
 })
 
 test('a window without clicks shows the empty state', async () => {

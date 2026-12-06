@@ -16,7 +16,7 @@ import type { SiteAttentionItem, AttentionKind } from '../../generated/site/type
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
-import { Route as automationRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
@@ -178,7 +178,7 @@ const ACTIONS = {
   automation: {
     object: true,
     link: ({ workspaceId, id }: Subject) =>
-      linkOptions({ to: automationRoute.to, params: { workspaceId, automationId: id } }),
+      linkOptions({ to: automationReportRoute.to, params: { workspaceId, automationId: id } }),
   },
   postalAddress: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
