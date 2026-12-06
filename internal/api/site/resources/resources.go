@@ -1077,6 +1077,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	BroadcastChannelToResource(source channels.Channel) siteapi.BroadcastChannel
 	// goverter:enum:transform value
+	AnalyticsChannelToResource(source channels.Channel) siteapi.SiteAnalyticsChannel
+	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedmessage.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
 	ContactExportSourceToResource(source contact.Source) siteapi.ContactExportSource

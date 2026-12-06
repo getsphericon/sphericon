@@ -9,14 +9,16 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
 // Credit records the human click that earned an Order its attribution (ADR 0064): what sent the
-// clicked message (Source), the message and the time of the click.
+// clicked message (Source), the message, the Channel it was on (ADR 0211) and the time of the click.
 type Credit struct {
 	Source    Source
 	MessageID int64
+	Channel   channels.Channel
 	At        time.Time
 }
 
@@ -51,7 +53,7 @@ func (c *Credit) apply(create *ent.OrderScopedCreate) {
 		return
 	}
 	c.Source.stamp(create)
-	create.SetCreditedClickAt(c.At).SetCreditedMessageID(c.MessageID)
+	create.SetCreditedClickAt(c.At).SetCreditedMessageID(c.MessageID).SetCreditedChannel(c.Channel)
 }
 
 // WindowStart is the earliest click eligible to earn an Order placed at orderedAt.
@@ -65,8 +67,8 @@ func (m *Module) WindowStart(ctx context.Context, s *ent.Scoped, orderedAt time.
 
 // ClearCredits takes the credit from every Order credited through a click of one of the Outbound
 // messages messageIDs names: a refusal of tracking by their Destination leaves no credit its clicks
-// earned (ADR 0120). The Broadcast or Automation, the click's time, its message and the message's
-// version and Step are cleared together, as the credit's checks require, and
+// earned (ADR 0120). The Broadcast or Automation, the click's time, its message, the message's
+// Channel and its version and Step are cleared together, as the credit's checks require, and
 // the Order is not credited again: the credit is looked for once. Run it in the transaction that
 // holds the messages' rows, so a credit found meanwhile waits for it and finds the message
 // withdrawn.
@@ -80,6 +82,7 @@ func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []i
 		ClearAutomationID().
 		ClearCreditedClickAt().
 		ClearCreditedMessageID().
+		ClearCreditedChannel().
 		ClearCreditedVersionID().
 		ClearCreditedStepID().
 		Save(ctx)

@@ -45,6 +45,11 @@ const revenuePeriod: SiteAnalyticsRevenuePeriod = {
   credited: 0,
   orders: 0,
   creditedOrders: 0,
+  creditedByChannel: [
+    { channel: 'email', credited: 0, creditedOrders: 0 },
+    { channel: 'telegram', credited: 0, creditedOrders: 0 },
+    { channel: 'sms', credited: 0, creditedOrders: 0 },
+  ],
   otherCurrencyOrders: [],
 }
 
@@ -639,6 +644,51 @@ test('revenue shows the total, the credited share and the orders in the Reportin
   await expect
     .element(screen.getByText(/orders sent to Sphericon, not of your shop/))
     .toBeInTheDocument()
+})
+
+test('revenue shows the part credited through each Channel, with the previous period', async () => {
+  worker.use(
+    handleSiteAnalyticsRevenue({
+      body: withRevenue(
+        {
+          total: 123456,
+          credited: 40000,
+          orders: 17,
+          creditedOrders: 5,
+          creditedByChannel: [
+            { channel: 'email', credited: 25000, creditedOrders: 3 },
+            { channel: 'telegram', credited: 0, creditedOrders: 0 },
+            { channel: 'sms', credited: 15000, creditedOrders: 2 },
+          ],
+        },
+        {
+          total: 50000,
+          credited: 20000,
+          orders: 4,
+          creditedOrders: 1,
+          creditedByChannel: [
+            { channel: 'email', credited: 0, creditedOrders: 0 },
+            { channel: 'telegram', credited: 20000, creditedOrders: 1 },
+            { channel: 'sms', credited: 0, creditedOrders: 0 },
+          ],
+        },
+      ),
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  const email = screen.getByRole('article', { name: 'Credited through Email' })
+  const telegram = screen.getByRole('article', { name: 'Credited through Telegram' })
+  const sms = screen.getByRole('article', { name: 'Credited through SMS' })
+  await expect.element(email.getByText('$250.00')).toBeInTheDocument()
+  await expect.element(email.getByText('3 orders')).toBeInTheDocument()
+  await expect.element(email.getByText('Previous 30 days: $0.00')).toBeInTheDocument()
+  await expect.element(telegram.getByText('$0.00', { exact: true })).toBeInTheDocument()
+  await expect.element(telegram.getByText('Previous 30 days: $200.00 (-100%)')).toBeInTheDocument()
+  await expect.element(sms.getByText('$150.00')).toBeInTheDocument()
+  await expect.element(sms.getByText('2 orders')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('the period of the URL is the one sent to the server', async () => {

@@ -1,6 +1,5 @@
 import { i18n } from '../i18n.ts'
 import type { FileRoutesByTo } from '../routeTree.gen.ts'
-import { analyticsChannels } from './analyticsChannels.ts'
 
 // The generated route union makes every new destination choose a human-readable title.
 const titles: Readonly<Record<string, string | undefined>> = {
@@ -61,7 +60,9 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/analytics/events': i18n.t(($) => $.analytics.nav.events),
   '/workspaces/$workspaceId/analytics/new-people': i18n.t(($) => $.analytics.nav.newPeople),
   '/workspaces/$workspaceId/analytics/opens-by-hour': i18n.t(($) => $.analytics.nav.opensByHour),
-  '/workspaces/$workspaceId/analytics/sms': analyticsChannels.sms.title(i18n.t),
+  '/workspaces/$workspaceId/analytics/sms': i18n.t(($) => $.analytics.report.title, {
+    channel: i18n.t(($) => $.analytics.channels.sms),
+  }),
   '/workspaces/$workspaceId/analytics/subscribed-people': i18n.t(
     ($) => $.analytics.nav.subscribedPeople,
   ),

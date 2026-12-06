@@ -56,7 +56,6 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
-import { analyticsChannels } from '../utils/analyticsChannels.ts'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -172,7 +171,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
     { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
     { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
     { route: emailMetricsRoute, label: t(($) => $.analytics.nav.emailMetrics) },
-    { route: smsReportRoute, label: analyticsChannels.sms.name(t) },
+    { route: smsReportRoute, label: t(($) => $.analytics.channels.sms) },
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
     { route: opensByHourRoute, label: t(($) => $.analytics.nav.opensByHour) },
     { route: deliverabilityRoute, label: t(($) => $.analytics.nav.deliverability) },

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 )
 
 // OrderCreate is the builder for creating a Order entity.
@@ -173,6 +174,20 @@ func (_c *OrderCreate) SetNillableCreditedStepID(v *automationstep.ID) *OrderCre
 	return _c
 }
 
+// SetCreditedChannel sets the "credited_channel" field.
+func (_c *OrderCreate) SetCreditedChannel(v channels.Channel) *OrderCreate {
+	_c.mutation.SetCreditedChannel(v)
+	return _c
+}
+
+// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
+func (_c *OrderCreate) SetNillableCreditedChannel(v *channels.Channel) *OrderCreate {
+	if v != nil {
+		_c.SetCreditedChannel(*v)
+	}
+	return _c
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (_c *OrderCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderCreate {
 	_c.mutation.SetCreditedTrackingWithdrawnAt(v)
@@ -305,6 +320,11 @@ func (_c *OrderCreate) check() error {
 			return &ValidationError{Name: "currency", err: fmt.Errorf(`ent: validator failed for field "Order.currency": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.CreditedChannel(); ok {
+		if err := order.CreditedChannelValidator(v); err != nil {
+			return &ValidationError{Name: "credited_channel", err: fmt.Errorf(`ent: validator failed for field "Order.credited_channel": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Order.workspace"`)}
 	}
@@ -368,6 +388,10 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CreditedStepID(); ok {
 		_spec.SetField(order.FieldCreditedStepID, field.TypeUUID, value)
 		_node.CreditedStepID = &value
+	}
+	if value, ok := _c.mutation.CreditedChannel(); ok {
+		_spec.SetField(order.FieldCreditedChannel, field.TypeEnum, value)
+		_node.CreditedChannel = &value
 	}
 	if value, ok := _c.mutation.CreditedTrackingWithdrawnAt(); ok {
 		_spec.SetField(order.FieldCreditedTrackingWithdrawnAt, field.TypeTime, value)
@@ -682,6 +706,24 @@ func (u *OrderUpsert) ClearCreditedStepID() *OrderUpsert {
 	return u
 }
 
+// SetCreditedChannel sets the "credited_channel" field.
+func (u *OrderUpsert) SetCreditedChannel(v channels.Channel) *OrderUpsert {
+	u.Set(order.FieldCreditedChannel, v)
+	return u
+}
+
+// UpdateCreditedChannel sets the "credited_channel" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateCreditedChannel() *OrderUpsert {
+	u.SetExcluded(order.FieldCreditedChannel)
+	return u
+}
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (u *OrderUpsert) ClearCreditedChannel() *OrderUpsert {
+	u.SetNull(order.FieldCreditedChannel)
+	return u
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (u *OrderUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderUpsert {
 	u.Set(order.FieldCreditedTrackingWithdrawnAt, v)
@@ -936,6 +978,27 @@ func (u *OrderUpsertOne) UpdateCreditedStepID() *OrderUpsertOne {
 func (u *OrderUpsertOne) ClearCreditedStepID() *OrderUpsertOne {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearCreditedStepID()
+	})
+}
+
+// SetCreditedChannel sets the "credited_channel" field.
+func (u *OrderUpsertOne) SetCreditedChannel(v channels.Channel) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedChannel(v)
+	})
+}
+
+// UpdateCreditedChannel sets the "credited_channel" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateCreditedChannel() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedChannel()
+	})
+}
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (u *OrderUpsertOne) ClearCreditedChannel() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedChannel()
 	})
 }
 
@@ -1362,6 +1425,27 @@ func (u *OrderUpsertBulk) UpdateCreditedStepID() *OrderUpsertBulk {
 func (u *OrderUpsertBulk) ClearCreditedStepID() *OrderUpsertBulk {
 	return u.Update(func(s *OrderUpsert) {
 		s.ClearCreditedStepID()
+	})
+}
+
+// SetCreditedChannel sets the "credited_channel" field.
+func (u *OrderUpsertBulk) SetCreditedChannel(v channels.Channel) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetCreditedChannel(v)
+	})
+}
+
+// UpdateCreditedChannel sets the "credited_channel" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateCreditedChannel() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateCreditedChannel()
+	})
+}
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (u *OrderUpsertBulk) ClearCreditedChannel() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.ClearCreditedChannel()
 	})
 }
 

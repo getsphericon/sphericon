@@ -13494,6 +13494,42 @@ func (s *SiteAcceptInvitationInput) Validate() error {
 	return nil
 }
 
+func (s SiteAnalyticsChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "telegram":
+		return nil
+	case "sms":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAnalyticsChannelCredit) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteAnalyticsClickCohort) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -14111,6 +14147,34 @@ func (s *SiteAnalyticsRevenuePeriod) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if s.CreditedByChannel == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.CreditedByChannel {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "creditedByChannel",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if s.OtherCurrencyOrders == nil {
 			return errors.New("nil is invalid value")

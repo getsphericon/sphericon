@@ -7345,6 +7345,39 @@ export type SiteAnalyticsAutomations = {
 };
 
 /**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export const SiteAnalyticsChannel = {
+  EMAIL: 'email',
+  TELEGRAM: 'telegram',
+  SMS: 'sms'
+} as const;
+
+/**
+ * A Channel the Workspace's analytics report on (ADR 0211)
+ */
+export type SiteAnalyticsChannel = typeof SiteAnalyticsChannel[keyof typeof SiteAnalyticsChannel];
+
+/**
+ * The part of a period's credited revenue whose credited click was on one Channel (ADR 0211)
+ */
+export type SiteAnalyticsChannelCredit = {
+  /**
+   * The Channel of the clicked message the Orders are credited to
+   */
+  channel: SiteAnalyticsChannel;
+  /**
+   * The sum of the Movements of the Orders credited through a click on the Channel, in the minor
+   * unit of the Reporting currency
+   */
+  credited: number;
+  /**
+   * Orders completed in the period that are credited through a click on the Channel
+   */
+  creditedOrders: number;
+};
+
+/**
  * One Channel's send cohort in a period (ADR 0120): its tracked Broadcast and Automation messages
  * and those a person clicked, with the click rate over them. The rate is the Channel's own, never
  * pooled with another Channel's (ADR 0211). The untracked messages are counted beside it.
@@ -7742,6 +7775,12 @@ export type SiteAnalyticsRevenuePeriod = {
    * Orders completed in the period that are credited to a Broadcast or an Automation
    */
   creditedOrders: number;
+  /**
+   * `credited` and `creditedOrders` split by the Channel of the click each Order is credited to:
+   * one entry per Channel, in the order email, Telegram, SMS, and a Channel nothing was credited
+   * through at zero. The entries sum to `credited` and `creditedOrders`.
+   */
+  creditedByChannel: Array<SiteAnalyticsChannelCredit>;
   /**
    * Orders completed in the period in another currency, one entry per currency ordered by its
    * code: they are listed with the Workspace's Events but counted in no sum

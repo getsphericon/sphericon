@@ -108,18 +108,9 @@ export default interface Resources {
         "total": "Total"
       },
       "channels": {
-        "email": {
-          "name": "Email",
-          "title": "Email report"
-        },
-        "sms": {
-          "name": "SMS",
-          "title": "SMS report"
-        },
-        "telegram": {
-          "name": "Telegram",
-          "title": "Telegram report"
-        }
+        "email": "Email",
+        "sms": "SMS",
+        "telegram": "Telegram"
       },
       "clicksByLink": {
         "automation": "Automation",
@@ -204,6 +195,7 @@ export default interface Resources {
         "bySurface": "Sent by surface",
         "clickRate": "Click rate",
         "clicked": "Clicked",
+        "title": "{{channel}} report",
         "tracked": "Tracked",
         "transactional": "Transactional",
         "untracked": "Untracked"
@@ -2178,6 +2170,8 @@ export default interface Resources {
       "revenue": {
         "changeCurrency": "Change the reporting currency",
         "credited": "Credited to messages",
+        "creditedOrders": "{{count, number}} order" | "{{count, number}} orders",
+        "creditedThrough": "Credited through {{channel}}",
         "loadError": "Failed to load revenue",
         "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
         "orders": "Orders",

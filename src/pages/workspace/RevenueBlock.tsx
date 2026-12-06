@@ -8,23 +8,31 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { siteAnalyticsRevenueOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
+  SiteAnalyticsChannel,
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import { useAnalyticsChannelNames } from './analytics/channelNames.ts'
 
 // creditedShare is the part of a period's revenue credited to messages, or null when the period had
 // no revenue to share out.
 const creditedShare = (period: SiteAnalyticsRevenuePeriod) =>
   period.total > 0 ? period.credited / period.total : null
 
+// creditedOf is what a period credited through the Channel, zero when its split names none.
+const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsChannel) =>
+  period.creditedByChannel.find((part) => part.channel === channel)?.credited ?? 0
+
 // RevenueCard is the period's revenue once the Workspace has sent its first Order, and nothing
 // before: a Workspace that sends no Orders never sees the block. A Reporting currency chosen before
 // any Order does not make it appear. Orders in another currency are named, as they count in no sum.
-// Each figure has the previous period under it, with the change since.
+// Each figure has the previous period under it, with the change since. The credited part is split
+// by the Channel of the click each Order is credited to, one card per Channel the period names.
 function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
   const { t } = useTranslation()
+  const channelNames = useAnalyticsChannelNames()
   const { formatChange, formatMoney, formatPercent, formatPointChange } = useFormat()
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
   const formatShare = (share: number | null) => (share === null ? '–' : formatPercent(share))
@@ -74,6 +82,29 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
               change: formatChange(current.orders, previous.orders),
             }}
           />
+        </SimpleGrid>
+        <SimpleGrid cols={{ base: 1, sm: current.creditedByChannel.length }}>
+          {current.creditedByChannel.map((part) => {
+            const before = creditedOf(previous, part.channel)
+            return (
+              <StatCard
+                key={part.channel}
+                label={t(($) => $.overview.revenue.creditedThrough, {
+                  channel: channelNames[part.channel],
+                })}
+                value={formatMoney(part.credited, currency)}
+                comparison={{
+                  label,
+                  value: formatMoney(before, currency),
+                  change: formatChange(part.credited, before),
+                }}
+              >
+                <Text size="sm">
+                  {t(($) => $.overview.revenue.creditedOrders, { count: part.creditedOrders })}
+                </Text>
+              </StatCard>
+            )
+          })}
         </SimpleGrid>
         {current.orders > 0 && (
           <BarChart

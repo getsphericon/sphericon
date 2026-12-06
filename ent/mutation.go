@@ -67107,6 +67107,7 @@ type OrderMutation struct {
 	credited_message_id            *int64
 	addcredited_message_id         *int64
 	credited_step_id               *automationstep.ID
+	credited_channel               *channels.Channel
 	credited_tracking_withdrawn_at *time.Time
 	clearedFields                  map[string]struct{}
 	workspace                      *int64
@@ -67775,6 +67776,55 @@ func (m *OrderMutation) ResetCreditedStepID() {
 	delete(m.clearedFields, order.FieldCreditedStepID)
 }
 
+// SetCreditedChannel sets the "credited_channel" field.
+func (m *OrderMutation) SetCreditedChannel(c channels.Channel) {
+	m.credited_channel = &c
+}
+
+// CreditedChannel returns the value of the "credited_channel" field in the mutation.
+func (m *OrderMutation) CreditedChannel() (r channels.Channel, exists bool) {
+	v := m.credited_channel
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreditedChannel returns the old "credited_channel" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldCreditedChannel(ctx context.Context) (v *channels.Channel, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreditedChannel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreditedChannel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreditedChannel: %w", err)
+	}
+	return oldValue.CreditedChannel, nil
+}
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (m *OrderMutation) ClearCreditedChannel() {
+	m.credited_channel = nil
+	m.clearedFields[order.FieldCreditedChannel] = struct{}{}
+}
+
+// CreditedChannelCleared returns if the "credited_channel" field was cleared in this mutation.
+func (m *OrderMutation) CreditedChannelCleared() bool {
+	_, ok := m.clearedFields[order.FieldCreditedChannel]
+	return ok
+}
+
+// ResetCreditedChannel resets all changes to the "credited_channel" field.
+func (m *OrderMutation) ResetCreditedChannel() {
+	m.credited_channel = nil
+	delete(m.clearedFields, order.FieldCreditedChannel)
+}
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (m *OrderMutation) SetCreditedTrackingWithdrawnAt(t time.Time) {
 	m.credited_tracking_withdrawn_at = &t
@@ -68047,7 +68097,7 @@ func (m *OrderMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OrderMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, order.FieldCreatedAt)
 	}
@@ -68084,6 +68134,9 @@ func (m *OrderMutation) Fields() []string {
 	if m.credited_step_id != nil {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
+	if m.credited_channel != nil {
+		fields = append(fields, order.FieldCreditedChannel)
+	}
 	if m.credited_tracking_withdrawn_at != nil {
 		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
 	}
@@ -68119,6 +68172,8 @@ func (m *OrderMutation) Field(name string) (ent.Value, bool) {
 		return m.CreditedVersionID()
 	case order.FieldCreditedStepID:
 		return m.CreditedStepID()
+	case order.FieldCreditedChannel:
+		return m.CreditedChannel()
 	case order.FieldCreditedTrackingWithdrawnAt:
 		return m.CreditedTrackingWithdrawnAt()
 	}
@@ -68154,6 +68209,8 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreditedVersionID(ctx)
 	case order.FieldCreditedStepID:
 		return m.OldCreditedStepID(ctx)
+	case order.FieldCreditedChannel:
+		return m.OldCreditedChannel(ctx)
 	case order.FieldCreditedTrackingWithdrawnAt:
 		return m.OldCreditedTrackingWithdrawnAt(ctx)
 	}
@@ -68249,6 +68306,13 @@ func (m *OrderMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreditedStepID(v)
 		return nil
+	case order.FieldCreditedChannel:
+		v, ok := value.(channels.Channel)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreditedChannel(v)
+		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -68322,6 +68386,9 @@ func (m *OrderMutation) ClearedFields() []string {
 	if m.FieldCleared(order.FieldCreditedStepID) {
 		fields = append(fields, order.FieldCreditedStepID)
 	}
+	if m.FieldCleared(order.FieldCreditedChannel) {
+		fields = append(fields, order.FieldCreditedChannel)
+	}
 	if m.FieldCleared(order.FieldCreditedTrackingWithdrawnAt) {
 		fields = append(fields, order.FieldCreditedTrackingWithdrawnAt)
 	}
@@ -68359,6 +68426,9 @@ func (m *OrderMutation) ClearField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ClearCreditedStepID()
+		return nil
+	case order.FieldCreditedChannel:
+		m.ClearCreditedChannel()
 		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		m.ClearCreditedTrackingWithdrawnAt()
@@ -68406,6 +68476,9 @@ func (m *OrderMutation) ResetField(name string) error {
 		return nil
 	case order.FieldCreditedStepID:
 		m.ResetCreditedStepID()
+		return nil
+	case order.FieldCreditedChannel:
+		m.ResetCreditedChannel()
 		return nil
 	case order.FieldCreditedTrackingWithdrawnAt:
 		m.ResetCreditedTrackingWithdrawnAt()

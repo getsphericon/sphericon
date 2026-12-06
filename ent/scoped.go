@@ -61834,6 +61834,24 @@ func (x *OrderScopedCreate) SetNillableCreditedStepID(v *automationstep.ID) *Ord
 
 const RoleOf_OrderScopedCreate_SetNillableCreditedStepID = RoleStep
 
+// SetCreditedChannel sets the "credited_channel" field.
+func (x *OrderScopedCreate) SetCreditedChannel(v channels.Channel) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedChannel(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetCreditedChannel = RoleStep
+
+// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
+func (x *OrderScopedCreate) SetNillableCreditedChannel(v *channels.Channel) *OrderScopedCreate {
+	if v != nil {
+		x.SetCreditedChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetNillableCreditedChannel = RoleStep
+
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (x *OrderScopedCreate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetCreditedTrackingWithdrawnAt(v) })
@@ -62172,6 +62190,30 @@ func (u *OrderScopedUpsert) ClearCreditedStepID() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_ClearCreditedStepID = RoleStep
+
+// SetCreditedChannel sets the "credited_channel" field.
+func (u *OrderScopedUpsert) SetCreditedChannel(v channels.Channel) *OrderScopedUpsert {
+	u.u.Set(order.FieldCreditedChannel, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetCreditedChannel = RoleStep
+
+// UpdateCreditedChannel sets the "credited_channel" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateCreditedChannel() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldCreditedChannel)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateCreditedChannel = RoleStep
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (u *OrderScopedUpsert) ClearCreditedChannel() *OrderScopedUpsert {
+	u.u.SetNull(order.FieldCreditedChannel)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_ClearCreditedChannel = RoleStep
 
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (u *OrderScopedUpsert) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpsert {
@@ -62582,6 +62624,32 @@ func (x *OrderScopedUpdateOne) ClearCreditedStepID() *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_ClearCreditedStepID = RoleStep
+
+// SetCreditedChannel sets the "credited_channel" field.
+func (x *OrderScopedUpdateOne) SetCreditedChannel(v channels.Channel) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetCreditedChannel(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetCreditedChannel = RoleStep
+
+// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableCreditedChannel(v *channels.Channel) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetCreditedChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableCreditedChannel = RoleStep
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (x *OrderScopedUpdateOne) ClearCreditedChannel() *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.ClearCreditedChannel() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_ClearCreditedChannel = RoleStep
 
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (x *OrderScopedUpdateOne) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdateOne {
@@ -62999,6 +63067,32 @@ func (x *OrderScopedUpdate) ClearCreditedStepID() *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_ClearCreditedStepID = RoleStep
+
+// SetCreditedChannel sets the "credited_channel" field.
+func (x *OrderScopedUpdate) SetCreditedChannel(v channels.Channel) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetCreditedChannel(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetCreditedChannel = RoleStep
+
+// SetNillableCreditedChannel sets the "credited_channel" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableCreditedChannel(v *channels.Channel) *OrderScopedUpdate {
+	if v != nil {
+		x.SetCreditedChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableCreditedChannel = RoleStep
+
+// ClearCreditedChannel clears the value of the "credited_channel" field.
+func (x *OrderScopedUpdate) ClearCreditedChannel() *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.ClearCreditedChannel() })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_ClearCreditedChannel = RoleStep
 
 // SetCreditedTrackingWithdrawnAt sets the "credited_tracking_withdrawn_at" field.
 func (x *OrderScopedUpdate) SetCreditedTrackingWithdrawnAt(v time.Time) *OrderScopedUpdate {
