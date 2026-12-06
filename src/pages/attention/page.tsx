@@ -9,6 +9,7 @@ import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import type { SiteAttentionItem, AttentionKind } from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
@@ -38,6 +39,33 @@ interface RowText {
 
 type Items = AttentionRow['items']
 
+type Say = (t: TFunction, items: Items, format: Format) => RowText
+
+// ObjectKind is a kind whose title and detail differ only by how many objects its row holds and
+// the name of the first.
+type ObjectKind =
+  | 'sendingDomainVerificationLost'
+  | 'integrationProviderStopped'
+  | 'integrationProviderRefused'
+  | 'providerLimitSpent'
+  | 'integrationProviderProbation'
+  | 'integrationProviderSandbox'
+  | 'broadcastFailed'
+  | 'webhookDisabled'
+  | 'sendingDomainNotBulkReady'
+
+// byObjects says a row of an ObjectKind: its title and detail, given its objects' count and the
+// first one's name.
+const byObjects =
+  (kind: ObjectKind): Say =>
+  (t, items) => {
+    const options = { count: items.length, name: nameOf(items[0]) }
+    return {
+      title: t(($) => $.attention.kinds[kind].title, options),
+      detail: t(($) => $.attention.kinds[kind].detail, options),
+    }
+  }
+
 // TEXT is each kind of row in words. A grouped kind is said once for its row's objects: with one
 // object the title names it, with several it counts them and the row lists them below. An instant
 // it names is shown in the User time zone.
@@ -49,27 +77,9 @@ const TEXT = {
         ? t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailReject)
         : t(($) => $.attention.kinds.sendingDomainEnvelopeBroken.detailFallback),
   }),
-  sendingDomainVerificationLost: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.sendingDomainVerificationLost.title, options),
-      detail: t(($) => $.attention.kinds.sendingDomainVerificationLost.detail, options),
-    }
-  },
-  integrationProviderStopped: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.integrationProviderStopped.title, options),
-      detail: t(($) => $.attention.kinds.integrationProviderStopped.detail, options),
-    }
-  },
-  integrationProviderRefused: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.integrationProviderRefused.title, options),
-      detail: t(($) => $.attention.kinds.integrationProviderRefused.detail, options),
-    }
-  },
+  sendingDomainVerificationLost: byObjects('sendingDomainVerificationLost'),
+  integrationProviderStopped: byObjects('integrationProviderStopped'),
+  integrationProviderRefused: byObjects('integrationProviderRefused'),
   // A hold's detail is what lifts it, and without a reason what follows from it.
   broadcastHeld: (t, items) => {
     const options = { count: items.length, name: nameOf(items[0]) }
@@ -115,27 +125,9 @@ const TEXT = {
       finish: item.estimatedCompletionAt ? format.formatDateTime(item.estimatedCompletionAt) : '',
     }),
   }),
-  providerLimitSpent: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.providerLimitSpent.title, options),
-      detail: t(($) => $.attention.kinds.providerLimitSpent.detail, options),
-    }
-  },
-  integrationProviderProbation: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.integrationProviderProbation.title, options),
-      detail: t(($) => $.attention.kinds.integrationProviderProbation.detail, options),
-    }
-  },
-  integrationProviderSandbox: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.integrationProviderSandbox.title, options),
-      detail: t(($) => $.attention.kinds.integrationProviderSandbox.detail, options),
-    }
-  },
+  providerLimitSpent: byObjects('providerLimitSpent'),
+  integrationProviderProbation: byObjects('integrationProviderProbation'),
+  integrationProviderSandbox: byObjects('integrationProviderSandbox'),
   enrollmentsFailed: (t, [item]) => ({
     title: t(($) => $.attention.kinds.enrollmentsFailed.title, {
       count: item.count,
@@ -143,52 +135,33 @@ const TEXT = {
     }),
     detail: t(($) => $.attention.kinds.enrollmentsFailed.detail),
   }),
-  broadcastFailed: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.broadcastFailed.title, options),
-      detail: t(($) => $.attention.kinds.broadcastFailed.detail, options),
-    }
-  },
-  webhookDisabled: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.webhookDisabled.title, options),
-      detail: t(($) => $.attention.kinds.webhookDisabled.detail, options),
-    }
-  },
-  sendingDomainNotBulkReady: (t, items) => {
-    const options = { count: items.length, name: nameOf(items[0]) }
-    return {
-      title: t(($) => $.attention.kinds.sendingDomainNotBulkReady.title, options),
-      detail: t(($) => $.attention.kinds.sendingDomainNotBulkReady.detail, options),
-    }
-  },
+  broadcastFailed: byObjects('broadcastFailed'),
+  webhookDisabled: byObjects('webhookDisabled'),
+  sendingDomainNotBulkReady: byObjects('sendingDomainNotBulkReady'),
   postalAddressMissing: (t) => ({
     title: t(($) => $.attention.kinds.postalAddressMissing.title),
     detail: t(($) => $.attention.kinds.postalAddressMissing.detail),
   }),
-} as const satisfies Record<AttentionKind, (t: TFunction, items: Items, format: Format) => RowText>
+} as const satisfies Record<AttentionKind, Say>
 
 interface Subject {
   workspaceId: string
   id: string
 }
 
+// workspacePage is an action that opens a page of the Workspace, the same for every item.
+const workspacePage = (to: WorkspacePage) => ({
+  object: false,
+  link: ({ workspaceId }: Subject) => linkOptions({ to, params: { workspaceId } }),
+})
+
 // ACTIONS are the places an item is fixed, each named by its label under
 // `attention.actions`. An `object` action opens the object an item is about rather than
 // a page of the Workspace: in a group, each name links to its object and the row has no link of
 // its own.
 const ACTIONS = {
-  emails: {
-    object: false,
-    link: ({ workspaceId }: Subject) => linkOptions({ to: emailRoute.to, params: { workspaceId } }),
-  },
-  channels: {
-    object: false,
-    link: ({ workspaceId }: Subject) =>
-      linkOptions({ to: channelsRoute.to, params: { workspaceId } }),
-  },
+  emails: workspacePage(emailRoute.to),
+  channels: workspacePage(channelsRoute.to),
   // credentials opens the form that saves an Integration's credentials again.
   credentials: {
     object: true,
@@ -205,21 +178,9 @@ const ACTIONS = {
     link: ({ workspaceId, id }: Subject) =>
       linkOptions({ to: automationRoute.to, params: { workspaceId, automationId: id } }),
   },
-  postalAddress: {
-    object: false,
-    link: ({ workspaceId }: Subject) =>
-      linkOptions({ to: generalRoute.to, params: { workspaceId } }),
-  },
-  webhooks: {
-    object: false,
-    link: ({ workspaceId }: Subject) =>
-      linkOptions({ to: webhooksRoute.to, params: { workspaceId } }),
-  },
-  suppressions: {
-    object: false,
-    link: ({ workspaceId }: Subject) =>
-      linkOptions({ to: suppressionsRoute.to, params: { workspaceId } }),
-  },
+  postalAddress: workspacePage(generalRoute.to),
+  webhooks: workspacePage(webhooksRoute.to),
+  suppressions: workspacePage(suppressionsRoute.to),
 } as const
 
 type Action = keyof typeof ACTIONS
