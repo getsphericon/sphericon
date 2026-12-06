@@ -530,7 +530,7 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
   await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
 })
 
@@ -827,5 +827,5 @@ test('an automation that cannot send says why and links to it', async () => {
     .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}/report`)
 })

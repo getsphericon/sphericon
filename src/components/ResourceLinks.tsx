@@ -1,4 +1,4 @@
-import { IconEye, IconPencil } from '@tabler/icons-react'
+import { IconChartBar, IconEye, IconPencil } from '@tabler/icons-react'
 import type { NavigateOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -21,6 +21,15 @@ export function ViewLink({ target }: { target: NavigateOptions }) {
   return (
     <ButtonLink {...headerControl} leftSection={<IconEye size={14} aria-hidden />} {...target}>
       {t(($) => $.actions.view)}
+    </ButtonLink>
+  )
+}
+
+export function ReportLink({ target }: { target: NavigateOptions }) {
+  const { t } = useTranslation()
+  return (
+    <ButtonLink {...headerControl} leftSection={<IconChartBar size={14} aria-hidden />} {...target}>
+      {t(($) => $.actions.report)}
     </ButtonLink>
   )
 }
