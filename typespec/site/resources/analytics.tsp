@@ -266,29 +266,41 @@ model SiteNewPeopleReport {
   timeseries: SiteNewPeoplePoint[];
 }
 
-/** One Report day of the Subscribed people report, zero-filled across the range */
+/** One Report day of a Channel's Subscribed people, zero-filled across the range */
 model SiteAnalyticsSubscribedPoint {
   /** Report day, YYYY-MM-DD in the Workspace time zone */
   date: string;
 
-  /** People who subscribed that day (marketing.confirmed events) */
+  /** People who subscribed to the Channel that day: `marketing.confirmed` on email,
+   * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram */
   subscribed: int32;
 
-  /** People who unsubscribed that day (email.unsubscribed events) */
+  /** People who unsubscribed from the Channel that day (`<channel>.unsubscribed`) */
   unsubscribed: int32;
 
   /** Subscribed minus unsubscribed; negative when more people left than joined */
   net: int32;
 }
 
-/** The Subscribed people report: the daily flow plus the current number, which is read from
- * current state and is never reconstructed from the flow */
-model SiteAnalyticsSubscribedPeople {
-  /** Contacts that are not globally opted out of email now */
+/** The Subscribed people of one Channel (ADR 0211) */
+model SiteAnalyticsChannelSubscribers {
+  /** The Channel */
+  channel: SiteAnalyticsChannel;
+
+  /** The Contacts a marketing Broadcast on the Channel would reach now, read from current state
+   * and never reconstructed from the flow: they have the Channel's address, consent and no stop or
+   * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once. */
   current: int32;
 
   /** Daily flow, oldest first, one point per Report day in the range */
   series: SiteAnalyticsSubscribedPoint[];
+}
+
+/** The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel */
+model SiteAnalyticsSubscribedPeople {
+  /** One entry per Channel, in the order email, Telegram, SMS */
+  channels: SiteAnalyticsChannelSubscribers[];
 }
 
 /** What carried a clicked link: a Broadcast or an Automation */
@@ -510,7 +522,7 @@ namespace SiteAnalytics {
     @query range?: SiteAnalyticsRange,
   ): SiteNewPeopleReport | Problem;
 
-  /** Subscribed people report: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+  /** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
   @get
   @route("/subscribed-people")
   @requiresPermissions(#[])

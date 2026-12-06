@@ -2060,7 +2060,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Its Telegram chats on the bot IntegrationLacunaTelegram: Tia in two, Ben and Fay in one each, Eve
-# through her Visitor's, and Sid in one he stopped Broadcasts in; Cal only on the other bot. Ben,
+# through her Visitor's, and Sid in one he stopped Broadcasts in; Cal only on the other two bots. Ben,
 # Eve, Fay and Cal live in Chatham, the Segment SegmentLacunaChatham.
 - id: 7750 # fixture: ContactLacunaTwoChats
   source: manual

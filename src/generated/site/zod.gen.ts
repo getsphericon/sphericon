@@ -2611,7 +2611,7 @@ export const zSiteAnalyticsSmsPoint = z.object({
 });
 
 /**
- * One Report day of the Subscribed people report, zero-filled across the range
+ * One Report day of a Channel's Subscribed people, zero-filled across the range
  */
 export const zSiteAnalyticsSubscribedPoint = z.object({
   date: z.string(),
@@ -2621,12 +2621,20 @@ export const zSiteAnalyticsSubscribedPoint = z.object({
 });
 
 /**
- * The Subscribed people report: the daily flow plus the current number, which is read from
- * current state and is never reconstructed from the flow
+ * The Subscribed people of one Channel (ADR 0211)
  */
-export const zSiteAnalyticsSubscribedPeople = z.object({
+export const zSiteAnalyticsChannelSubscribers = z.object({
+  channel: zSiteAnalyticsChannel,
   current: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   series: z.array(zSiteAnalyticsSubscribedPoint)
+});
+
+/**
+ * The Subscribed people report, per Channel: there is no number of the people reachable on any
+ * Channel
+ */
+export const zSiteAnalyticsSubscribedPeople = z.object({
+  channels: z.array(zSiteAnalyticsChannelSubscribers)
 });
 
 /**

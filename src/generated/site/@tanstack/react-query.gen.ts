@@ -1671,7 +1671,7 @@ export const siteAnalyticsSmsReportOptions = (options: Options<SiteAnalyticsSmsR
 export const siteAnalyticsSubscribedPeopleQueryKey = (options: Options<SiteAnalyticsSubscribedPeopleData>) => createQueryKey('siteAnalyticsSubscribedPeople', options, false, ['Site Analytics']);
 
 /**
- * Subscribed people report: who subscribed and unsubscribed per Report day, and how many are subscribed now
+ * Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now
  */
 export const siteAnalyticsSubscribedPeopleOptions = (options: Options<SiteAnalyticsSubscribedPeopleData>) => queryOptions<SiteAnalyticsSubscribedPeopleResponse, SiteAnalyticsSubscribedPeopleError, SiteAnalyticsSubscribedPeopleResponse, ReturnType<typeof siteAnalyticsSubscribedPeopleQueryKey>>({
   queryFn: async ({ queryKey, signal }) => {
