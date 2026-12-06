@@ -17,6 +17,7 @@ import {
   eventPresets,
   reachesPastKept,
   subjectless,
+  ruleTestsOpen,
   testsOpen,
   toCondition,
   toDraft,
@@ -597,4 +598,17 @@ test.each(zMessageEngagement.options)('a Branch or Wait testing a message %s', (
     engagement === 'opened',
   )
   expect(testsOpen({ kind: 'message', engagement })).toBe(engagement === 'opened')
+})
+
+// The builder warns under the rule its leaf becomes, as the Condition warns on the leaf.
+test.each([
+  [{ kind: 'event', action: 'email.opened', operator: 'atLeast', times: 1 }, true],
+  [{ kind: 'event', action: 'email.clicked', operator: 'atLeast', times: 1 }, false],
+  [{ kind: 'stepMessage', step: 'welcome', engagement: 'opened' }, true],
+  [{ kind: 'stepMessage', step: 'welcome', engagement: 'clicked' }, false],
+] as const)('the rule of %j tests an open: %s', (leaf, open) => {
+  const leaves = toQuery({ ...emptyGroup, entries: [leaf] }).rules.filter(
+    (entry) => 'field' in entry,
+  )
+  expect(leaves.map((entry) => ruleTestsOpen(entry))).toEqual([open])
 })

@@ -135,7 +135,7 @@ test("the Branch's builder offers a test of the awaited Event by the Wait for ev
 
   await nodeButton(screen, 'Branch').click()
   const panel = panelOf(screen, 'Branch')
-  await panel.getByRole('button', { name: /Rule/ }).click()
+  await panel.getByRole('button', { name: 'Add rule' }).click()
   // The rule just added follows the stored one.
   const added = panel.getByRole('group', { name: 'Rule 2', exact: true })
   await added.getByRole('combobox', { name: 'Field' }).click()
