@@ -47,18 +47,33 @@ import (
 	"github.com/getsphericon/sphericon/internal/server/spa"
 )
 
+// Surfaces are the handlers the container builds for New to mount beside the ogen servers it builds
+// itself.
+type Surfaces struct {
+	// Links serves the tracked links (`/e/`, `/c/`, internal/api/tracking).
+	Links http.Handler
+	// Hooks serves the Ingest hook (`/hooks/`, internal/api/hooks).
+	Hooks http.Handler
+	// Media serves the pictures of the Workspaces' image libraries (`/media/`, internal/api/media).
+	Media http.Handler
+	// External is the external API (`/api`, NewExternalAPI).
+	External http.Handler
+	// MCP is the MCP surface (`/mcp`).
+	MCP http.Handler
+	// Staff is the Staff member API (`/staff`, NewStaffAPI); nil without the Staff sign-in.
+	Staff http.Handler
+}
+
 // New composes the HTTP handler: the ogen servers of the surfaces, the drivers of the public
 // endpoints, the SPA and the middleware around them. client is the raw ent client: only the
 // pieces whose Workspace is not known up front take it (auth); the site, external and
 // collect handlers get none (ADR 0017). schema answers the development schema guard
 // (SchemaGuard). limiter is the process's request budgets, shared with the internal listener.
-// links serves the tracked links (`/e/`, `/c/`) and hooks the Ingest hook (`/hooks/`); the
-// container builds them (internal/api/tracking, internal/api/hooks), media serves the pictures of
-// the Workspaces' image libraries (`/media/`, internal/api/media), and domains is the
-// Instance-wide Tracking host index the host gate reads (ADR 0038). collect is the handlers of the
-// Collect API, which the container builds over the use cases they call (ADR 0111). oauthServer is
-// the OAuth server's protocol endpoints, which the container builds over the API tokens module.
-func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, links, hooks, media, external, mcp, staff http.Handler, oauthServer *oauth.Server) (http.Handler, error) {
+// surfaces is the handlers the container builds, and domains is the Instance-wide Tracking host
+// index the host gate reads (ADR 0038). collect is the handlers of the Collect API, which the
+// container builds over the use cases they call (ADR 0111). oauthServer is the OAuth server's
+// protocol endpoints, which the container builds over the API tokens module.
+func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (http.Handler, error) {
 	mux := http.NewServeMux()
 
 	// Login and logout are /site operations (ADR 0020), and the login operation is
@@ -93,6 +108,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// cookie and secret, on every Instance. Without the Staff member secret there is no
 	// handler and the whole prefix answers 404, so it never falls through to the SPA shell
 	// below.
+	staff := surfaces.Staff
 	if staff == nil {
 		staff = http.NotFoundHandler()
 	}
@@ -105,11 +121,11 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 
 	// External API — /api (Bearer token auth via ogen SecurityHandler); built by
 	// NewExternalAPI so the MCP surface dispatches through the same server.
-	mux.Handle(paths.API+"/", external)
+	mux.Handle(paths.API+"/", surfaces.External)
 
 	// MCP — /mcp (ADR 0016): tools projected from the external contract and
 	// dispatched in-process through the handler above with the caller's own token.
-	mux.Handle(paths.MCP, mcp)
+	mux.Handle(paths.MCP, surfaces.MCP)
 
 	// OAuth 2.1 for MCP connectors (ADR 0016): discovery, dynamic client
 	// registration, authorize (hands off to the SPA consent screen) and token.
@@ -137,16 +153,16 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	mux.Handle("/t.js", trackerHandler())
 
 	// Public engagement endpoints (open pixel, click redirect, unsubscribe, a short tracked link).
-	mux.Handle(paths.Links, links)
-	mux.Handle(paths.ShortLink, links)
+	mux.Handle(paths.Links, surfaces.Links)
+	mux.Handle(paths.ShortLink, surfaces.Links)
 
 	// Inbound provider callbacks (ADR 0037): POST /hooks/{key}, the key of one
 	// Integration, read with that Integration's Preset.
-	mux.Handle(paths.Hooks, hooks)
+	mux.Handle(paths.Hooks, surfaces.Hooks)
 
 	// The image route (ADR 0078): GET /media/{key}, the pictures Members uploaded, public as a mail
 	// client loads them.
-	mux.Handle(paths.Media, media)
+	mux.Handle(paths.Media, surfaces.Media)
 
 	// Catch-all: the embedded SPA (release builds with -tags embed_spa). Most
 	// specific pattern wins, so this never shadows the API prefixes above.
@@ -177,7 +193,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 		outer = append(outer, SchemaGuard(schema))
 	}
 	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, Timeouts(cfg.BodyLimits, site.Clock), bodyLimit(cfg.BodyLimits), noNUL, collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
-	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, links)), nil
+	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
