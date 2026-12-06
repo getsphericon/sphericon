@@ -93,7 +93,8 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
   const touch = (id: string) =>
     setTouched((current) => (current.has(id) ? current : new Set([...current, id])))
   const shown = (id: string) => saveTried || touched.has(id)
-  // The submit of the open panel's form, which a Save runs to show its errors under its fields.
+  // The submit of the open panel's form (PanelNode), which a Save runs to show its errors under its
+  // fields.
   const validatorRef = useRef<(() => void) | null>(null)
   const confirm = useConfirmation()
   const stepInfo = useStepInfo()
@@ -402,7 +403,13 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
           </Paper>
           {selected !== null && (
             // The open node as its panel's form sees it (stepValidator.ts).
-            <PanelNode value={{ shown: shown(selected), touch: () => touch(selected) }}>
+            <PanelNode
+              value={{
+                shown: shown(selected),
+                touch: () => touch(selected),
+                validatorRef,
+              }}
+            >
               <StepPanel
                 // The panel's form opens anew on another node, whose form is seeded from that node
                 // alone (two Steps of a kind never share its values), and after a Save or a Revert,
@@ -411,7 +418,6 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
                 flow={flow}
                 selected={selected}
                 editable={editable}
-                validatorRef={validatorRef}
                 refusal={refused.get(selected) ?? null}
                 lint={lint.find((entry) => entry.stepId === selected)?.warnings}
                 onTrigger={(patch) => {

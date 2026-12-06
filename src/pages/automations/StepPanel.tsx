@@ -35,7 +35,6 @@ import { BranchForm, SplitForm } from './ForkForms.tsx'
 import type { NodeRefusal } from './refusedNodes.ts'
 import { StepForm } from './StepForms.tsx'
 import { useStepInfo } from './stepKinds.ts'
-import type { StepValidator } from './stepValidator.ts'
 import { TriggerPanel } from './TriggerPanel.tsx'
 import { WaitForEventForm } from './WaitForEventForm.tsx'
 
@@ -56,13 +55,11 @@ export interface ForkControls {
 function StepBody({
   root,
   step,
-  validatorRef,
   onStep,
   forks,
 }: {
   root: FlowPath
   step: FlowStep
-  validatorRef: StepValidator
   onStep: (step: EditedStep) => void
   forks: ForkControls
 }) {
@@ -73,7 +70,6 @@ function StepBody({
     .map((path) => path.id)
     .join(':')
   const forkProps = {
-    validatorRef,
     onPaths: (patches: PathPatch[]) => forks.onPaths(step.id, patches),
     onAddPath: () => forks.onAddPath(step.id),
     onRemovePath: (pathId: string) => forks.onRemovePath(step.id, pathId),
@@ -99,7 +95,6 @@ function StepBody({
         root={root}
         step={step}
         storedName={forks.storedName(step.id)}
-        validatorRef={validatorRef}
         onEdit={(draft) => forks.onWaitForEvent(step.id, draft)}
         onForm={(form) => forks.onAwaitedForm(step.id, form)}
       />
@@ -109,7 +104,6 @@ function StepBody({
     <StepForm
       step={step}
       onEdit={onStep}
-      validatorRef={validatorRef}
       bound={automationTags(awaitedBefore(root, step.id), httpBefore(root, step.id))}
       storedName={forks.storedName(step.id)}
     />
@@ -123,7 +117,6 @@ export function StepPanel({
   flow,
   selected,
   editable,
-  validatorRef,
   refusal,
   lint,
   onTrigger,
@@ -135,7 +128,6 @@ export function StepPanel({
   flow: Flow
   selected: string
   editable: boolean
-  validatorRef: StepValidator
   // Why the last Save was refused over what is selected: the refusal, and the server's message about
   // what is selected.
   refusal: NodeRefusal | null
@@ -219,15 +211,9 @@ export function StepPanel({
         )}
         <Fieldset disabled={!editable} variant="unstyled" m={0} miw={0}>
           {step === undefined ? (
-            <TriggerPanel trigger={flow.trigger} onEdit={onTrigger} validatorRef={validatorRef} />
+            <TriggerPanel trigger={flow.trigger} onEdit={onTrigger} />
           ) : (
-            <StepBody
-              root={flow.path}
-              step={step}
-              validatorRef={validatorRef}
-              onStep={onStep}
-              forks={forks}
-            />
+            <StepBody root={flow.path} step={step} onStep={onStep} forks={forks} />
           )}
         </Fieldset>
       </ScrollArea>

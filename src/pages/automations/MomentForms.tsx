@@ -22,7 +22,6 @@ import {
   useDatetimeFields,
 } from './momentRules.ts'
 import { usePanelForm } from './stepValidator.ts'
-import type { StepValidator } from './stepValidator.ts'
 
 // The forms of the moments a date Trigger and a Wait until name (ADR 0126). The date form is one
 // component, which the Trigger node and a Wait until on a date both show (story 63 of #1613).
@@ -32,7 +31,6 @@ import type { StepValidator } from './stepValidator.ts'
 export interface MomentFormProps<T> {
   value: T
   onChange: (value: T) => void
-  validatorRef: StepValidator
 }
 
 // The days of the week in the contract's order, Monday first.
@@ -101,14 +99,13 @@ function fieldOptions(
 
 // DateOccurrenceForm edits a date the Contact holds (ADR 0126): its field, how often it comes,
 // how many days before or after it, and at what local time.
-export function DateOccurrenceForm({ value, onChange, validatorRef }: MomentFormProps<DateDraft>) {
+export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraft>) {
   const { t } = useTranslation()
   const datetimeFields = useDatetimeFields()
   const form = usePanelForm({
     draft: value,
     schema: useDateSchema(datetimeFields),
     onEdit: onChange,
-    validatorRef,
   })
   const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
   const localTimeHint = useLocalTimeHint()
@@ -219,13 +216,12 @@ export function DateOccurrenceForm({ value, onChange, validatorRef }: MomentForm
 
 // TimeOfDayForm edits a Wait until's time of day: the local time and the weekdays it counts on,
 // none being every day.
-export function TimeOfDayForm({ value, onChange, validatorRef }: MomentFormProps<TimeOfDayDraft>) {
+export function TimeOfDayForm({ value, onChange }: MomentFormProps<TimeOfDayDraft>) {
   const { t, i18n } = useTranslation()
   const form = usePanelForm({
     draft: value,
     schema: timeOfDaySchema,
     onEdit: onChange,
-    validatorRef,
   })
   const localTimeHint = useLocalTimeHint()
 

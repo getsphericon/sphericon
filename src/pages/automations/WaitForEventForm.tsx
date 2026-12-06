@@ -14,7 +14,6 @@ import { MatcherListControl } from './EndEventControls.tsx'
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { usePanelForm } from './stepValidator.ts'
-import type { StepValidator } from './stepValidator.ts'
 import { useWaitForEventSchema } from './waitForEventRules.ts'
 
 // How long a Wait for event waits, in seconds, as the contract bounds it.
@@ -30,7 +29,6 @@ export function WaitForEventForm({
   root,
   step,
   storedName,
-  validatorRef,
   onEdit,
   onForm,
 }: {
@@ -38,7 +36,6 @@ export function WaitForEventForm({
   step: WaitForEventStep
   // The name the Step is stored with under its id, which is fixed; undefined before its first Save.
   storedName: string | undefined
-  validatorRef: StepValidator
   onEdit: (draft: WaitForEventDraft) => void
   onForm: (form: AwaitedForm) => void
 }) {
@@ -48,7 +45,7 @@ export function WaitForEventForm({
   const messageSteps = useMemo(() => messageStepsOf(infoOf, root, step.id), [infoOf, root, step.id])
   const schemaOf = useWaitForEventSchema()
   const schema = useMemo(() => schemaOf(messageSteps), [schemaOf, messageSteps])
-  const form = usePanelForm({ draft: step.draft, schema, onEdit, validatorRef })
+  const form = usePanelForm({ draft: step.draft, schema, onEdit })
   const forms: Record<AwaitedForm, string> = {
     event: t(($) => $.automations.waitForEvent.forms.event),
     message: t(($) => $.automations.waitForEvent.forms.message),
