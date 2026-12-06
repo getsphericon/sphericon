@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gocloud.dev/blob"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
@@ -18,12 +20,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,7 +45,7 @@ func deleteUmbrella(t *testing.T, env *testhelper.TestEnv, ago time.Duration) {
 func runErase(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	clock := func() time.Time { return now }
-	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)
+	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
 	_, err := m.EraseDue(t.Context())
 	require.NoError(t, err)
 }
@@ -349,4 +354,56 @@ func TestAJobOfAnErasedWorkspaceWritesNothing(t *testing.T) {
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCancelled, rivertype.JobStateCompleted}, states)
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries)
+}
+
+// eraseWith is one erase at now whose image library is imgs.
+func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module) error {
+	t.Helper()
+	clock := func() time.Time { return now }
+	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, clock).EraseDue(t.Context())
+	return err
+}
+
+// openBucket opens the storage of url.
+func openBucket(t *testing.T, url string) *blob.Bucket {
+	t.Helper()
+	bucket, err := blobstore.Open(t.Context(), url)
+	require.NoError(t, err)
+	return bucket
+}
+
+// A stored file that fails to go keeps the Workspace pending its erase, with the Image's row that
+// names the file; the next erase deletes the file and finishes.
+func TestAFileThatFailsToGoIsRetriedByTheNextErase(t *testing.T) {
+	env := testhelper.Setup(t)
+	storage := "file://" + t.TempDir()
+	refusing := openBucket(t, storage)
+	img, err := images.New(refusing, 1024).Upload(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), images.UploadInput{
+		File:         strings.NewReader("\x89PNG\r\n\x1a\nnot really pixels"),
+		MembershipID: fixtures.UmbrellaRitaMembershipID,
+		Base:         "http://localhost:3000",
+	})
+	require.NoError(t, err)
+	// A closed bucket refuses every delete, as a storage that is down does.
+	require.NoError(t, refusing.Close())
+	deleteUmbrella(t, env, testhelper.DeletionWindow+time.Hour)
+
+	failed := eraseWith(t, env, images.New(refusing, 1024))
+	pending := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	kept := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
+	reopened := openBucket(t, storage)
+	defer cleanup.Close(reopened, "the reopened storage")
+	working := images.New(reopened, 1024)
+	retried := eraseWith(t, env, working)
+	erased := env.DB.Workspace.GetX(t.Context(), fixtures.UmbrellaID)
+	left := rowsOf(t, env, fixtures.UmbrellaID)["Image"]
+	_, gone := working.Open(t.Context(), img.Key)
+
+	require.Error(t, failed)
+	assert.Nil(t, pending.ErasedAt)
+	assert.Equal(t, []int64{img.ID}, kept)
+	require.NoError(t, retried)
+	assert.NotNil(t, erased.ErasedAt)
+	assert.Empty(t, left)
+	assert.ErrorIs(t, gone, images.ErrNotFound)
 }

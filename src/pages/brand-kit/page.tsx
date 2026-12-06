@@ -1,4 +1,5 @@
-import { Button, Fieldset, Group, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Button, Fieldset, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries } from '@tanstack/react-query'
@@ -23,6 +24,7 @@ import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/bra
 import { boundsOf } from '../../utils/bounds.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { LogoUpload } from './LogoUpload.tsx'
 
 // The contract's bounds (TypeSpec -> zod) are the single source for the inputs' range.
 const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
@@ -30,6 +32,12 @@ const FOOTER = zSiteSaveBrandKitInput.shape.footerText
 
 // The kit as the form holds it: the save's input, which the read is.
 type BrandKitValues = z.input<typeof zSiteSaveBrandKitInput>
+
+// shown is whether the page loads the logo's address as a picture: an http or https address.
+function shown(address: string): boolean {
+  const url = URL.parse(address.trim())
+  return url !== null && (url.protocol === 'http:' || url.protocol === 'https:')
+}
 
 // What the page shows of the stored kit under its form: the first save's hint, the recreation of
 // the starter Templates once it is saved, or that the person may only read it. The recreation acts
@@ -137,6 +145,11 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  // The picture follows the address once typing pauses, so each keystroke fetches nothing.
+  const [logoUrl] = useDebouncedValue(
+    useSelector(form.store, (state) => state.values.logoUrl),
+    400,
+  )
 
   if (!workspace) {
     return null
@@ -201,14 +214,33 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                   />
                 )}
               </form.AppField>
-              <form.AppField name="logoUrl">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.brandKit.logoUrlLabel)}
-                    description={t(($) => $.brandKit.logoUrlDescription)}
-                  />
-                )}
-              </form.AppField>
+              <Stack gap="xs">
+                <form.AppField name="logoUrl">
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.brandKit.logoUrlLabel)}
+                      description={t(($) => $.brandKit.logoUrlDescription)}
+                    />
+                  )}
+                </form.AppField>
+                <Group>
+                  {canChange && (
+                    <LogoUpload
+                      workspaceId={workspaceId}
+                      onUploaded={(url) => form.setFieldValue('logoUrl', url)}
+                    />
+                  )}
+                  {shown(logoUrl) && (
+                    <Image
+                      src={logoUrl.trim()}
+                      alt={t(($) => $.brandKit.logoAlt)}
+                      h={48}
+                      w="auto"
+                      fit="contain"
+                    />
+                  )}
+                </Group>
+              </Stack>
               <form.AppField name="websiteUrl">
                 {(field) => (
                   <field.TextField
