@@ -44,6 +44,7 @@ import { Route as ConsoleAuthedInstanceRouteImport } from './routes/console/_aut
 import { Route as WorkspacesWorkspaceIdIndexRouteImport } from './routes/workspaces/$workspaceId/index.tsx'
 import { Route as WorkspacesWorkspaceIdActivityRouteImport } from './routes/workspaces/$workspaceId/activity.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsRouteRouteImport } from './routes/workspaces/$workspaceId/analytics/route.tsx'
+import { Route as WorkspacesWorkspaceIdAttentionRouteImport } from './routes/workspaces/$workspaceId/attention.tsx'
 import { Route as WorkspacesWorkspaceIdBrandKitRouteImport } from './routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as WorkspacesWorkspaceIdLiveEventsRouteImport } from './routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsRouteRouteImport } from './routes/workspaces/$workspaceId/settings/route.tsx'
@@ -343,6 +344,16 @@ const WorkspacesWorkspaceIdAnalyticsRouteRoute =
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/analytics/route.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdAttentionRoute =
+  WorkspacesWorkspaceIdAttentionRouteImport.update({
+    id: '/attention',
+    path: '/attention',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/attention.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -989,6 +1000,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
+  '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
   '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/console/': typeof ConsoleAuthedIndexRoute
@@ -1081,6 +1093,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountIndexRoute
   '/console/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
+  '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
   '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdIndexRoute
@@ -1178,6 +1191,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   '/console/_authed/instance': typeof ConsoleAuthedInstanceRoute
   '/workspaces/$workspaceId/activity': typeof WorkspacesWorkspaceIdActivityRoute
+  '/workspaces/$workspaceId/attention': typeof WorkspacesWorkspaceIdAttentionRoute
   '/workspaces/$workspaceId/brand-kit': typeof WorkspacesWorkspaceIdBrandKitRoute
   '/workspaces/$workspaceId/live-events': typeof WorkspacesWorkspaceIdLiveEventsRoute
   '/console/_authed/': typeof ConsoleAuthedIndexRoute
@@ -1276,6 +1290,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings'
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
+    | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/brand-kit'
     | '/workspaces/$workspaceId/live-events'
     | '/console/'
@@ -1368,6 +1383,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/console/instance'
     | '/workspaces/$workspaceId/activity'
+    | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/brand-kit'
     | '/workspaces/$workspaceId/live-events'
     | '/workspaces/$workspaceId'
@@ -1464,6 +1480,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings'
     | '/console/_authed/instance'
     | '/workspaces/$workspaceId/activity'
+    | '/workspaces/$workspaceId/attention'
     | '/workspaces/$workspaceId/brand-kit'
     | '/workspaces/$workspaceId/live-events'
     | '/console/_authed/'
@@ -1794,6 +1811,13 @@ declare module '@tanstack/react-router' {
       path: '/analytics'
       fullPath: '/workspaces/$workspaceId/analytics'
       preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/attention': {
+      id: '/workspaces/$workspaceId/attention'
+      path: '/attention'
+      fullPath: '/workspaces/$workspaceId/attention'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAttentionRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/workspaces/$workspaceId/brand-kit': {
@@ -2420,6 +2444,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsRouteRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRouteWithChildren
   WorkspacesWorkspaceIdSettingsRouteRoute: typeof WorkspacesWorkspaceIdSettingsRouteRouteWithChildren
   WorkspacesWorkspaceIdActivityRoute: typeof WorkspacesWorkspaceIdActivityRoute
+  WorkspacesWorkspaceIdAttentionRoute: typeof WorkspacesWorkspaceIdAttentionRoute
   WorkspacesWorkspaceIdBrandKitRoute: typeof WorkspacesWorkspaceIdBrandKitRoute
   WorkspacesWorkspaceIdLiveEventsRoute: typeof WorkspacesWorkspaceIdLiveEventsRoute
   WorkspacesWorkspaceIdIndexRoute: typeof WorkspacesWorkspaceIdIndexRoute
@@ -2460,6 +2485,7 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
     WorkspacesWorkspaceIdSettingsRouteRoute:
       WorkspacesWorkspaceIdSettingsRouteRouteWithChildren,
     WorkspacesWorkspaceIdActivityRoute: WorkspacesWorkspaceIdActivityRoute,
+    WorkspacesWorkspaceIdAttentionRoute: WorkspacesWorkspaceIdAttentionRoute,
     WorkspacesWorkspaceIdBrandKitRoute: WorkspacesWorkspaceIdBrandKitRoute,
     WorkspacesWorkspaceIdLiveEventsRoute: WorkspacesWorkspaceIdLiveEventsRoute,
     WorkspacesWorkspaceIdIndexRoute: WorkspacesWorkspaceIdIndexRoute,

@@ -78,7 +78,7 @@ async function setPlan(screen: Screen, name: string, value: string) {
   const path = screen
     .getByRole('region', { name: 'Branch' })
     .getByRole('group', { name, exact: true })
-  await path.getByRole('button', { name: /Rule/ }).click()
+  await path.getByRole('button', { name: 'Add rule' }).click()
   await path.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await path.getByLabelText('Event property name').fill('plan')
@@ -261,7 +261,7 @@ test("a Branch path's Condition tests a property of the Event the Enrollment beg
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).click()
+  await panel.getByRole('button', { name: 'Add rule' }).click()
   // The rule just added follows the stored one.
   const added = panel.getByRole('group', { name: 'Rule 2', exact: true })
   await added.getByRole('combobox', { name: 'Field' }).click()
@@ -312,7 +312,7 @@ test('an open test added to a Condition adds the unknown path', async () => {
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).click()
+  await panel.getByRole('button', { name: 'Add rule' }).click()
   // The rule just added follows the stored one.
   await panel
     .getByRole('group', { name: 'Rule 2', exact: true })
@@ -367,7 +367,7 @@ test("a Branch path's Condition tests whether the message of a send Step before 
 
   await nodeButton(screen, 'Branch').click()
   const panel = screen.getByRole('region', { name: 'Branch' })
-  await panel.getByRole('button', { name: /Rule/ }).click()
+  await panel.getByRole('button', { name: 'Add rule' }).click()
   // The rule just added follows the stored one.
   await panel
     .getByRole('group', { name: 'Rule 2', exact: true })

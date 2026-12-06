@@ -1,6 +1,7 @@
 import { Button, Group, Modal, NumberInput, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
+import { IconFilter } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { zEventLeafInput } from '../../generated/site/zod.gen.ts'
@@ -22,6 +23,9 @@ function least(min: number | null): { min?: number } {
 }
 const leastTimes = least(zEventLeafInput.shape.times.minValue)
 const leastDays = least(zEventLeafInput.shape.withinDays.unwrap().minValue)
+
+// A count or a window holds a few digits: the inputs keep to them, so the units sit beside.
+const NUMBER_WIDTH = 72
 
 // A typed number, or nothing for a cleared input.
 function typed(input: unknown): number | undefined {
@@ -49,20 +53,34 @@ export function EventCountEditor(props: MantineValueEditorProps) {
   const tests = count.filter?.entries.length ?? 0
   return (
     <Stack gap={4}>
-      <Group gap="xs" wrap="nowrap" align="flex-start">
+      {/* The row reads as a phrase: "[at least] 3 times in the last 14 days", the units beside the
+          numbers, and ∞ where the window is blank. */}
+      <Group gap="xs" wrap="nowrap">
         {isCountOperator(props.operator) ? (
-          <NumberInput
-            aria-label={t(($) => $.segments.eventTimesLabel)}
-            placeholder={t(($) => $.segments.eventTimesLabel)}
-            {...leastTimes}
-            allowDecimal={false}
-            allowNegative={false}
-            value={count.times ?? ''}
-            error={count.times === undefined ? t(($) => $.validation.required) : undefined}
-            onChange={(input) => change(typed(input), count.withinDays, count.filter)}
-          />
+          <>
+            <NumberInput
+              w={NUMBER_WIDTH}
+              hideControls
+              aria-label={t(($) => $.segments.eventTimesLabel)}
+              placeholder={t(($) => $.segments.eventTimesLabel)}
+              {...leastTimes}
+              allowDecimal={false}
+              allowNegative={false}
+              value={count.times ?? ''}
+              error={count.times === undefined ? t(($) => $.validation.required) : undefined}
+              onChange={(input) => change(typed(input), count.withinDays, count.filter)}
+            />
+            <Text size="sm" c="dimmed">
+              {t(($) => $.segments.eventTimesUnit, { count: count.times ?? 0 })}
+            </Text>
+          </>
         ) : null}
+        <Text size="sm" c="dimmed">
+          {t(($) => $.segments.eventWindowLead)}
+        </Text>
         <NumberInput
+          w={NUMBER_WIDTH}
+          hideControls
           aria-label={t(($) => $.segments.eventWindowLabel)}
           placeholder={t(($) => $.segments.eventWindowEver)}
           {...leastDays}
@@ -71,8 +89,11 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           value={count.withinDays ?? ''}
           onChange={(input) => change(count.times, typed(input), count.filter)}
         />
+        <Text size="sm" c="dimmed">
+          {t(($) => $.segments.eventWindowDays, { count: count.withinDays ?? 0 })}
+        </Text>
         {filterEditing ? (
-          <Button variant="default" onClick={open}>
+          <Button variant="subtle" leftSection={<IconFilter size={16} />} onClick={open}>
             {tests === 0
               ? t(($) => $.segments.eventFilterButton)
               : t(($) => $.segments.eventFilterTests, { count: tests })}

@@ -49,7 +49,7 @@ func TestAttentionGetShowsMissingPostalAddress(t *testing.T) {
 	report, err := env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(t.Context())
 	require.NoError(t, err)
 	assert.Contains(t, report.Items, externalapi.AttentionItem{
-		Kind: externalapi.AttentionKindPostalAddressMissing, Severity: externalapi.AttentionSeverityNotice,
+		Kind: externalapi.AttentionKindPostalAddressMissing, Severity: externalapi.AttentionSeverityBlocked,
 		Object: externalapi.NilAttentionObject{Null: true}, Since: externalapi.NilTimestamp{Null: true},
 	})
 }

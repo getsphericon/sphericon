@@ -4,6 +4,10 @@ status: accepted
 
 # A Broadcast has one Channel
 
+> **Amended by [[0210-a-broadcasts-pages-and-contract-are-per-channel]]:** the entity stays one,
+> while its pages and its contract are per Channel; only a list, a reference and the operations every
+> Channel shares carry every Channel.
+
 > **Amended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
 > a Broadcast's content is one to N Variants, each a Message content of its one Channel.
 

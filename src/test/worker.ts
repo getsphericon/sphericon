@@ -1,6 +1,7 @@
 import { setupWorker } from 'msw/browser'
 
 import {
+  handleSiteAttentionGet,
   handleSiteAuthSigninProviders,
   handleSiteBrandKitGet,
   handleSiteIdentitiesList,
@@ -37,6 +38,8 @@ export const worker = setupWorker(
   handleSitePasskeysList({
     body: { items: [], available: true, passwordSet: true, identityProofFresh: false },
   }),
+  // The Workspace navigation counts what needs attention; by default nothing does.
+  handleSiteAttentionGet({ body: { items: [] } }),
   // The header's user menu shows the signed-in User; a test about the User installs its own.
   handleSiteUserGetMe({
     body: {

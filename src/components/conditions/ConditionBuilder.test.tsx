@@ -164,7 +164,7 @@ test("a Rule's builder offers the test of the triggering Event, with its key", a
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { place: 'rule', onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Event property' }).click()
   await screen.getByLabelText('Event property name').fill('url')
@@ -225,7 +225,7 @@ test('adding a rule emits the typed Condition', async () => {
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
 
   await expect.poll(() => onChange).toHaveBeenCalled()
   expect(onChange.mock.calls[0]?.[0]).toEqual({
@@ -331,7 +331,7 @@ test('a rule picks the SMS field: has, no value, and does not have round-trips',
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'SMS', exact: true }).click()
 
@@ -355,7 +355,7 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
   const onChange = vi.fn<(draft: ConditionDraft) => void>()
   const { screen } = await renderBuilder(emptyGroup, { onChange })
 
-  await screen.getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('combobox', { name: 'Field' }).click()
   await screen.getByRole('option', { name: 'Email tracking consent' }).click()
   await screen.getByRole('combobox', { name: 'Value' }).click()
@@ -489,7 +489,7 @@ test("an event test's filter keeps what was typed in it when it is opened again"
   const { screen } = await renderBuilder(counted, { onChange })
 
   await screen.getByRole('button', { name: 'Filter' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: /Rule/ }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add rule' }).click()
   await screen.getByRole('dialog').getByLabelText('Event property name').fill('coupon')
   await screen.getByRole('button', { name: 'Done' }).click()
   await screen.getByRole('button', { name: 'Filter (1 test)' }).click()

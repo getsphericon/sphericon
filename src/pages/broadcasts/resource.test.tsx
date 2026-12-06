@@ -178,9 +178,12 @@ function serve(status: string, domains = [sendingDomain('example.com', true)]) {
   return { bodies, requests }
 }
 
-// A row of the editor's checklist opens by its control, whose name starts with the row's label.
+// A row of the editor's checklist opens by its control, whose name starts with the row's label; the
+// action row's Send test… starts like the Send row's and opens a dropdown too, so it is left out.
 async function openRow(screen: Screen, label: string) {
-  await screen.getByRole('button', { name: new RegExp(`^${label} `), expanded: false }).click()
+  await screen
+    .getByRole('button', { name: new RegExp(`^${label} (?!test…)`), expanded: false })
+    .click()
 }
 
 // Schedule: the Send row's time, then the button it turns into, which asks first (ADR 0132).
@@ -724,6 +727,37 @@ test('Send now names the revision its review was read on, and a draft changed si
   expect(router.state.location.search).toEqual({})
 })
 
+// The test send opens from the action row; its form is in a dropdown.
+async function openTestSend(screen: Screen) {
+  await screen.getByRole('button', { name: 'Send test…' }).click()
+}
+
+// A test usually goes to its author: the address starts as the signed-in User's (src/test/worker.ts).
+test('a test send goes to the signed-in User unless another address is typed', async () => {
+  const bodies: unknown[] = []
+  serveDraft()
+  worker.use(handleSiteBroadcastsTestSend(recording(bodies, { captured: false })))
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await openTestSend(screen)
+  await expect.element(screen.getByLabelText('Send a test to')).toHaveValue('user@example.test')
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
+
+  await expect.poll(() => bodies).toEqual([{ email: 'user@example.test' }])
+})
+
+// A test sends the saved Broadcast, so it waits while the editor holds changes, as Send now does.
+test('the test send waits while the editor holds unsaved changes', async () => {
+  serveDraft()
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await expect.element(screen.getByRole('button', { name: 'Send test…' })).toBeEnabled()
+  await openRow(screen, 'Name')
+  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Launch, edited')
+
+  await expect.element(screen.getByRole('button', { name: 'Send test…' })).toBeDisabled()
+})
+
 test('a test send posts the typed address and confirms without navigating', async () => {
   const bodies: unknown[] = []
   serveDraft()
@@ -734,8 +768,9 @@ test('a test send posts the typed address and confirms without navigating', asyn
   )
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
+  await openTestSend(screen)
   await screen.getByLabelText('Send a test to').fill('qa@example.com')
-  await screen.getByRole('button', { name: 'Send test' }).click()
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect.element(screen.getByText('Test email sent')).toBeInTheDocument()
   await expect.element(screen.getByText(/Sent from noreply@sphericon\.test/)).toBeInTheDocument()
@@ -753,8 +788,9 @@ test('a test send captured by a Test inbox says it was not sent to the address n
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
+  await openTestSend(screen)
   await screen.getByLabelText('Send a test to').fill('qa@example.com')
-  await screen.getByRole('button', { name: 'Send test' }).click()
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect
     .element(screen.getByText('Captured in your Test inbox, not sent to the address you named'))
@@ -769,8 +805,9 @@ test('a rejected test send shows the error toast', async () => {
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
+  await openTestSend(screen)
   await screen.getByLabelText('Send a test to').fill('qa@example.com')
-  await screen.getByRole('button', { name: 'Send test' }).click()
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
 })
@@ -795,7 +832,7 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
   expect(bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
   const sendATestToControl = screen.getByLabelText('Send a test to').elements()
   expect(sendATestToControl).toEqual([])
-  const sendTestButton = screen.getByRole('button', { name: 'Send test' }).elements()
+  const sendTestButton = screen.getByRole('button', { name: /Send test/ }).elements()
   expect(sendTestButton).toEqual([])
 })
 
@@ -812,8 +849,9 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
+  await openTestSend(screen)
   await screen.getByLabelText('Send a test text to').fill('+1 415 555 0100')
-  await screen.getByRole('button', { name: 'Send test' }).click()
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect.element(screen.getByText('Test text sent')).toBeInTheDocument()
   expect(bodies).toEqual([{ phone: '+1 415 555 0100' }])

@@ -5,6 +5,9 @@ build: none
 
 # The /site contract takes a console form's values as they are
 
+> **Amended by [[0210-a-broadcasts-pages-and-contract-are-per-channel]]:** a Broadcast's form takes
+> its Channel's update model as it is; the console composes no per-Channel schema.
+
 > Extends [[0203-a-console-form-edits-the-site-resource-as-it-is]] from the edit of a resource to
 > every console form, and changes the paths of a problem's `errors` on every surface.
 

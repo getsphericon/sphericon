@@ -185,18 +185,16 @@ func TestABroadcastThatFailedLongAgoIsNoItemAfterAnEdit(t *testing.T) {
 	assert.False(t, failed, "a rename does not bring back a failure of eight days ago")
 }
 
-// Within a severity the older problem comes first, whichever reader found it, and one with no start
-// last.
+// Within a severity the older problem comes first, whichever reader found it; one with no start
+// comes last (TestABlockedItemWithAStartComesBeforeOneWithNone).
 // Fixtures: Acme's Webhook endpoint WebhookCodebasicsDisabled disabled itself three days ago and
 // WebhookCodebasicsGone five hours ago; its failed Broadcast is set to have failed a day ago, after
-// the first and before the second, and its verified Sending domain to have lost its DMARC record,
-// a notice with no start.
-func TestNoticesComeOldestFirstAndOneWithNoStartLast(t *testing.T) {
+// the first and before the second.
+func TestNoticesComeOldestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, acme.Broadcast().UpdateOneID(fixtures.BroadcastFailedID).
 		SetFailedAt(env.FixturesNow().AddDate(0, 0, -1)).Exec(t.Context()))
-	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
 
 	items := itemsOf(t, env, fixtures.AcmeID)
 
@@ -211,7 +209,6 @@ func TestNoticesComeOldestFirstAndOneWithNoStartLast(t *testing.T) {
 		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsDisabledID},
 		{needsattentionreport.KindBroadcastFailed, fixtures.BroadcastFailedID},
 		{needsattentionreport.KindWebhookDisabled, fixtures.WebhookCodebasicsGoneID},
-		{needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID},
 	}, notices)
 }
 
@@ -235,24 +232,25 @@ func TestABlockedItemWithAStartComesBeforeOneWithNone(t *testing.T) {
 }
 
 // A verified Sending domain whose last DMARC lookup found no record is not bulk-ready (ADR 0012), which
-// the sendingdomains module tests (NotBulkReady): a notice that names it. Fixtures: mail.acme.com is
-// verified and its last lookup found a record.
-func TestAVerifiedDomainWithoutADMARCRecordIsANotice(t *testing.T) {
+// the sendingdomains module tests (NotBulkReady): Gmail and Yahoo reject or spam-folder its bulk mail,
+// so it is degraded (ADR 0209), an item that names it. Fixtures: mail.acme.com is verified and its
+// last lookup found a record.
+func TestAVerifiedDomainWithoutADMARCRecordIsDegraded(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	require.NoError(t, acme.SendingDomain().UpdateOneID(fixtures.SendingDomainVerifiedID).ClearDmarcFoundAt().Exec(t.Context()))
 
 	items := itemsOf(t, env, fixtures.AcmeID)
 
-	notice, ok := itemAbout(items, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
+	degraded, ok := itemAbout(items, needsattentionreport.KindSendingDomainNotBulkReady, fixtures.SendingDomainVerifiedID)
 	require.True(t, ok)
-	assert.Equal(t, needsattentionreport.SeverityNotice, notice.Severity)
-	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, notice.Subject.Name)
-	assert.Nil(t, notice.Since)
+	assert.Equal(t, needsattentionreport.SeverityDegraded, degraded.Severity)
+	assert.Equal(t, fixtures.SendingDomainVerifiedDomain, degraded.Subject.Name)
+	assert.Nil(t, degraded.Since)
 }
 
 // Acme has email Integrations: while its postal address is empty its marketing email cannot be
-// armed (ADR 0156).
+// armed (ADR 0156), so the item is blocked (ADR 0209).
 func TestAWorkspaceWithAnEmailIntegrationAndNoPostalAddressNeedsAttention(t *testing.T) {
 	env := testhelper.Setup(t)
 	withAddress := kinds(itemsOf(t, env, fixtures.AcmeID))
@@ -263,6 +261,6 @@ func TestAWorkspaceWithAnEmailIntegrationAndNoPostalAddressNeedsAttention(t *tes
 	assert.NotContains(t, withAddress, needsattentionreport.KindPostalAddressMissing)
 	missing, ok := itemOfKind(items, needsattentionreport.KindPostalAddressMissing)
 	require.True(t, ok)
-	assert.Equal(t, needsattentionreport.SeverityNotice, missing.Severity)
+	assert.Equal(t, needsattentionreport.SeverityBlocked, missing.Severity)
 	assert.Nil(t, missing.Subject, "the address is the Workspace's own")
 }

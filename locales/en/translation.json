@@ -231,6 +231,120 @@
     "archived": "Archived",
     "view": "List view"
   },
+  "attention": {
+    "actions": {
+      "automation": "Open the automation",
+      "broadcast": "Open the broadcast",
+      "channels": "Open channel settings",
+      "credentials": "Save its credentials",
+      "emails": "Open email settings",
+      "postalAddress": "Set the postal address",
+      "suppressions": "Review suppressions",
+      "webhooks": "Open webhook endpoints"
+    },
+    "empty": "Nothing needs attention",
+    "kinds": {
+      "automationCannotSend": {
+        "detail": "Each email waits until it can be sent",
+        "detailWithReason": "{{reason}} Each email waits until this is fixed.",
+        "title_one": "{{name}} cannot send its emails",
+        "title_other": "{{count, number}} automations cannot send their emails"
+      },
+      "broadcastFailed": {
+        "detail_one": "Open its report to see what went out before it failed",
+        "detail_other": "Open the report of each to see what went out before it failed",
+        "title_one": "{{name}} failed to send",
+        "title_other": "{{count, number}} broadcasts failed to send"
+      },
+      "broadcastHeld": {
+        "detail_one": "Nothing is lost: its remaining recipients are sent once the hold lifts",
+        "detail_other": "Nothing is lost: the remaining recipients of each are sent once its hold lifts",
+        "title_one": "{{name}} is on hold",
+        "title_other": "{{count, number}} broadcasts are on hold"
+      },
+      "deliverabilityWarning": {
+        "detail": "That is over the warning limit. Clean your list: if the rate keeps rising, sending for this workspace is suspended automatically.",
+        "title": "The {{metric}} rate on {{domain}} is {{rate}} over the last 24 hours"
+      },
+      "enrollmentsFailed": {
+        "detail": "The automation lists each failed enrollment with its reason",
+        "title_one": "{{count, number}} run of {{name}} failed this week",
+        "title_other": "{{count, number}} runs of {{name}} failed this week"
+      },
+      "integrationProviderProbation": {
+        "detail_one": "It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low.",
+        "detail_other": "They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
+        "title_one": "Your provider has put the account behind {{name}} under review",
+        "title_other": "Your providers have put the accounts behind {{count, number}} integrations under review"
+      },
+      "integrationProviderRefused": {
+        "detail_one": "Nothing sends through it until it is saved again with working credentials",
+        "detail_other": "Nothing sends through them until each is saved again with working credentials",
+        "title_one": "{{name}}'s credentials or account were refused by its provider",
+        "title_other": "The credentials of {{count, number}} integrations were refused by their providers"
+      },
+      "integrationProviderSandbox": {
+        "detail_one": "It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
+        "detail_other": "They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
+        "title_one": "{{name}} is in its provider's sandbox",
+        "title_other": "{{count, number}} integrations are in their provider's sandbox"
+      },
+      "integrationProviderStopped": {
+        "detail_one": "Nothing sends through it until the provider reinstates the account. Resolve it with the provider.",
+        "detail_other": "Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.",
+        "title_one": "Your provider has stopped the account behind {{name}}",
+        "title_other": "Your providers have stopped the accounts behind {{count, number}} integrations"
+      },
+      "postalAddressMissing": {
+        "detail": "Its marketing email cannot be scheduled, sent or published until you add one",
+        "title": "This workspace has no postal address"
+      },
+      "providerLimitSpent": {
+        "detail_one": "The rest goes out as the limit refills",
+        "detail_other": "The rest goes out as the limits refill",
+        "title_one": "{{name}} has sent its daily limit",
+        "title_other": "{{count, number}} integrations have sent their daily limits"
+      },
+      "scheduledBroadcastOverSendCap": {
+        "detail_one": "It goes to about {{count, number}} contact and, with what is scheduled before it, is expected to finish by {{finish}}",
+        "detail_other": "It goes to about {{count, number}} contacts and, with what is scheduled before it, is expected to finish by {{finish}}",
+        "title": "This workspace's daily sending limit will slow {{name}}"
+      },
+      "sendCapSpent": {
+        "detail": "The rest goes out as it refills over the next 24 hours",
+        "title": "This workspace has sent its daily sending limit"
+      },
+      "sendingDomainEnvelopeBroken": {
+        "detailFallback": "SES can fall back to its own MAIL FROM domain, and SPF then does not align with yours. Fix the MX record of that MAIL FROM domain.",
+        "detailReject": "SES can reject sends while its MX record fails. Fix the MX record of that MAIL FROM domain.",
+        "title": "The custom MAIL FROM for {{name}} failed its check"
+      },
+      "sendingDomainNotBulkReady": {
+        "detail_one": "Gmail and Yahoo reject or spam-folder bulk mail from it. Publish the suggested DMARC record, then verify the domain again.",
+        "detail_other": "Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.",
+        "title_one": "{{name}} has no DMARC record",
+        "title_other": "{{count, number}} sending domains have no DMARC record"
+      },
+      "sendingDomainVerificationLost": {
+        "detail_one": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain.",
+        "detail_other": "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
+        "title_one": "The DKIM record of {{name}} is gone",
+        "title_other": "The DKIM records of {{count, number}} sending domains are gone"
+      },
+      "webhookDisabled": {
+        "detail_one": "It receives no events until it is enabled again. Its status in the list of webhook endpoints says why.",
+        "detail_other": "They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.",
+        "title_one": "The webhook endpoint {{name}} is disabled",
+        "title_other": "{{count, number}} webhook endpoints are disabled"
+      }
+    },
+    "loadError": "Failed to load what needs attention",
+    "metrics": {
+      "bounce": "bounce",
+      "complaint": "complaint"
+    },
+    "title": "Needs attention"
+  },
   "auditActions": {
     "apiTokenCreate": "Created an API token",
     "apiTokenDelete": "Deleted an API token",
@@ -899,6 +1013,7 @@
     "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
     "testSendEmailLabel": "Send a test to",
     "testSendFrom": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
+    "testSendOpen": "Send test…",
     "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
     "testSendPhoneLabel": "Send a test text to",
     "useTemplate": "Start from template"
@@ -963,9 +1078,9 @@
     },
     "awaitedProperty": "Property of awaited.{{name}}",
     "builder": {
-      "addGroup": "+ Group",
+      "addGroup": "Add group",
       "addGroupTitle": "Add group",
-      "addRule": "+ Rule",
+      "addRule": "Add rule",
       "addRuleTitle": "Add rule",
       "combinator": "Combinator",
       "field": "Field",
@@ -2072,72 +2187,8 @@
     }
   },
   "overview": {
-    "attention": {
-      "actions": {
-        "automation": "Open the automation",
-        "broadcast": "Open the broadcast",
-        "channels": "Open channel settings",
-        "credentials": "Save its credentials",
-        "emails": "Open email settings",
-        "postalAddress": "Set the postal address",
-        "suppressions": "Review suppressions",
-        "webhooks": "Open webhooks"
-      },
-      "groups": {
-        "automationCannotSend_one": "{{count, number}} automation cannot send its emails: each one waits until this is fixed. {{reason}}",
-        "automationCannotSend_other": "{{count, number}} automations cannot send their emails: each one waits until this is fixed. {{reason}}",
-        "broadcastFailed_one": "{{count, number}} broadcast failed to send",
-        "broadcastFailed_other": "{{count, number}} broadcasts failed to send",
-        "broadcastHeld_one": "{{count, number}} broadcast is on hold. {{reason}}",
-        "broadcastHeld_other": "{{count, number}} broadcasts are on hold. {{reason}}",
-        "integrationProviderProbation_one": "Your provider has put the account behind {{count, number}} integration under review. It still sends: keep bounces and complaints low.",
-        "integrationProviderProbation_other": "Your providers have put the accounts behind {{count, number}} integrations under review. They still send: keep bounces and complaints low.",
-        "integrationProviderRefused_one": "The credentials of {{count, number}} integration were refused by its provider: nothing sends through it until it is saved again with working ones",
-        "integrationProviderRefused_other": "The credentials of {{count, number}} integrations were refused by their providers: nothing sends through them until each is saved again with working ones",
-        "integrationProviderSandbox_one": "{{count, number}} integration is in its provider's sandbox: it sends only to addresses verified with the provider",
-        "integrationProviderSandbox_other": "{{count, number}} integrations are in their provider's sandbox: they send only to addresses verified with the provider",
-        "integrationProviderStopped_one": "Your provider has stopped the account behind {{count, number}} integration: nothing sends through it until the provider reinstates it",
-        "integrationProviderStopped_other": "Your providers have stopped the accounts behind {{count, number}} integrations: nothing sends through them until they are reinstated",
-        "providerLimitSpent_one": "{{count, number}} integration has sent its daily limit: the rest goes out as the limit refills",
-        "providerLimitSpent_other": "{{count, number}} integrations have sent their daily limits: the rest goes out as the limits refill",
-        "sendingDomainNotBulkReady_one": "{{count, number}} sending domain has no published DMARC record: Gmail and Yahoo reject or spam-folder bulk mail from it. Publish the suggested DMARC record, then verify the domain again.",
-        "sendingDomainNotBulkReady_other": "{{count, number}} sending domains have no published DMARC record: Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.",
-        "sendingDomainVerificationLost_one": "The DKIM record of {{count, number}} sending domain is gone: mail from it is held until the domain verifies again",
-        "sendingDomainVerificationLost_other": "The DKIM records of {{count, number}} sending domains are gone: mail from them is held until they verify again",
-        "webhookDisabled_one": "{{count, number}} webhook disabled itself after failing deliveries",
-        "webhookDisabled_other": "{{count, number}} webhooks disabled themselves after failing deliveries"
-      },
-      "kinds": {
-        "automationCannotSend": "{{name}} cannot send its emails: each one waits until this is fixed. {{reason}}",
-        "broadcastFailed": "{{name}} failed to send",
-        "broadcastHeld": "{{name}} is on hold. {{reason}}",
-        "deliverabilityWarning": "The {{metric}} rate on {{domain}} is {{rate}} over the last 24 hours, over the warning limit. Clean your list: if it keeps rising, sending for this workspace is suspended automatically.",
-        "enrollmentsFailed_one": "{{count, number}} run of {{name}} failed this week",
-        "enrollmentsFailed_other": "{{count, number}} runs of {{name}} failed this week",
-        "envelopeFallback": "The custom MAIL FROM for {{name}} failed its check. SES can fall back to its own domain.",
-        "envelopeReject": "The custom MAIL FROM for {{name}} failed its check. SES can reject sends when the MX record fails.",
-        "integrationProviderProbation": "Your provider has put the account behind {{name}} under review. It still sends: keep bounces and complaints low.",
-        "integrationProviderRefused": "{{name}}'s credentials or account were refused by its provider: nothing sends through it until it is saved again with working ones",
-        "integrationProviderSandbox": "{{name}} is in the provider's sandbox: it sends only to addresses verified with the provider",
-        "integrationProviderStopped": "Your provider has stopped the account behind {{name}}: nothing sends through it until the provider reinstates it",
-        "postalAddressMissing": "This workspace has no postal address: its marketing email can't be scheduled, sent or published until you add one",
-        "providerLimitSpent": "{{name}} has sent its daily limit: the rest goes out as the limit refills",
-        "scheduledBroadcastOverSendCap_one": "This workspace's daily sending limit will slow {{name}} (about {{count, number}} contact), together with what is scheduled before it: it is expected to finish by {{finish}}",
-        "scheduledBroadcastOverSendCap_other": "This workspace's daily sending limit will slow {{name}} (about {{count, number}} contacts), together with what is scheduled before it: it is expected to finish by {{finish}}",
-        "sendCapSpent": "This workspace has sent its daily sending limit: the rest goes out as it refills over the next 24 hours",
-        "sendingDomainNotBulkReady": "{{name}} has no published DMARC record: Gmail and Yahoo reject or spam-folder bulk mail from it. Publish the suggested DMARC record, then verify the domain again.",
-        "sendingDomainVerificationLost": "The DKIM record of {{name}} is gone: mail from it is held until the domain verifies again",
-        "webhookDisabled": "The webhook {{name}} disabled itself after failing deliveries"
-      },
-      "loadError": "Failed to load what needs attention",
-      "metrics": {
-        "bounce": "bounce",
-        "complaint": "complaint"
-      },
-      "more_one": "and {{count, number}} more",
-      "more_other": "and {{count, number}} more",
-      "title": "Needs attention"
-    },
+    "attention_one": "{{count, number}} thing needs your attention",
+    "attention_other": "{{count, number}} things need your attention",
     "audience": {
       "clickRate": "Click rate",
       "new": "New contacts",
@@ -2482,8 +2533,13 @@
     "eventsKept_one": "Events of the last day are kept",
     "eventsKept_other": "Events of the last {{count, number}} days are kept",
     "eventTimesLabel": "Times",
-    "eventWindowEver": "ever",
+    "eventTimesUnit_one": "time",
+    "eventTimesUnit_other": "times",
+    "eventWindowDays_one": "day",
+    "eventWindowDays_other": "days",
+    "eventWindowEver": "∞",
     "eventWindowLabel": "In the last (days)",
+    "eventWindowLead": "in the last",
     "loadMoreContacts": "Load more contacts",
     "matchingContacts": "Matching contacts",
     "nameLabel": "Name",
