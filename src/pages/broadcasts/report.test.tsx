@@ -133,7 +133,7 @@ test('leaves out a subject that starts with the name', async () => {
 })
 
 // Why recipients were skipped and what their sends wait for are lines under those figures.
-// A draft is edited from its page; one past draft, or archived, shows what it sends instead.
+// A draft is edited from its Channel's page (ADR 0210); one past draft, or archived, shows what it sends instead.
 test('a draft links to its edit page and offers no preview', async () => {
   worker.use(
     handleSiteBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, status: 'draft' })),
@@ -144,7 +144,7 @@ test('a draft links to its edit page and offers no preview', async () => {
 
   await expect
     .element(screen.getByRole('link', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(5)}/edit`)
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/email/${testId(5)}/edit`)
   await expect.element(screen.getByRole('button', { name: 'Preview' })).not.toBeInTheDocument()
 })
 

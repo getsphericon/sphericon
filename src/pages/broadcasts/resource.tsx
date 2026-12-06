@@ -17,7 +17,6 @@ import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from './BroadcastEditor.tsx'
 import { BroadcastForm } from './BroadcastForm.tsx'
 import type { BroadcastValues } from './broadcastValues.ts'
-import { EmailTestSendForm } from './TestSendForm.tsx'
 
 // A Broadcast is created by a form of its own (CreateBroadcastModal) and edited here as `/site`
 // reads it (ADR 0203, ADR 0205).
@@ -53,9 +52,9 @@ function BroadcastEdit() {
   return <BroadcastEditForm broadcast={data} />
 }
 
-// The edit of an email or Telegram Broadcast through the shared endpoints: its Save blocks the form
-// and sends the form's values, and the Broadcast the server answered is the form's new start, so
-// the form is clean once it is saved. A test goes to an address on email; Telegram has none.
+// The edit of a Telegram Broadcast through the shared endpoints: its Save blocks the form and sends
+// the form's values, and the Broadcast the server answered is the form's new start, so the form is
+// clean once it is saved. Telegram has no Test send.
 function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = broadcastsEditRoute.useParams()
@@ -81,12 +80,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   }
 
   return (
-    <BroadcastEditor
-      broadcast={broadcast}
-      form={form}
-      saving={update.isPending}
-      testSend={broadcast.channel === 'email' ? <EmailTestSendForm path={path} /> : null}
-    >
+    <BroadcastEditor broadcast={broadcast} form={form} saving={update.isPending} testSend={null}>
       {(checklist) => <BroadcastForm form={form} warnings={broadcast.warnings} {...checklist} />}
     </BroadcastEditor>
   )

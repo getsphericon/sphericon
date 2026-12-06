@@ -2,11 +2,11 @@ import { noop } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteBroadcastsCreate,
+  handleSiteEmailBroadcastsCreate,
   handleSiteIntegrationsList,
   handleSiteSmsBroadcastsCreate,
 } from '../../generated/site/msw.gen.ts'
-import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
+import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/email/$broadcastId/edit.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -53,14 +53,12 @@ test('an SMS broadcast is created through its own endpoint and opens on its own 
     .toBe(routeMount(smsEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
 })
 
-// Email keeps the shared create and the Channel-less editor until its own.
-test('an email broadcast is created through the shared endpoint and opens in its editor', async () => {
+// Email has a create of its own (ADR 0210) too, and its editor is on its own route.
+test('an email broadcast is created through its own endpoint and opens on its own route', async () => {
   const bodies: unknown[] = []
   worker.use(
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteBroadcastsCreate(
-      recording(bodies, { id: testId(42), name: 'Spring', channel: 'email' }, 201),
-    ),
+    handleSiteEmailBroadcastsCreate(recording(bodies, { id: testId(42), name: 'Spring' }, 201)),
   )
   const { screen, router } = await renderWithRouter(
     <CreateBroadcastModal opened onClose={noop} />,
@@ -70,19 +68,17 @@ test('an email broadcast is created through the shared endpoint and opens in its
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
   await screen.getByRole('button', { name: 'Create' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Spring', content: { channel: 'email' } }])
+  await expect.poll(() => bodies).toEqual([{ name: 'Spring' }])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(
-      routeMount(broadcastsEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath,
-    )
+    .toBe(routeMount(emailEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
 })
 
 // A refusal the server names the name by shows under it, not as a toast.
 test('a refused name shows under its field', async () => {
   worker.use(
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
-    handleSiteBroadcastsCreate(() =>
+    handleSiteEmailBroadcastsCreate(() =>
       problem(422, { errors: { name: ['A broadcast of this name exists'] } }),
     ),
   )

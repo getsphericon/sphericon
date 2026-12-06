@@ -12,6 +12,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteBroadcastsCreateMutation,
+  siteEmailBroadcastsCreateMutation,
   siteIntegrationsListOptions,
   siteSmsBroadcastsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
@@ -79,8 +80,14 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
     form,
   }
-  // SMS has a create of its own (ADR 0210), which takes the name and leaves the text blank; email
-  // and Telegram still take the shared one.
+  // Email and SMS have a create of their own (ADR 0210), which takes the name and leaves the content
+  // blank; Telegram still takes the shared one.
+  const createEmail = useResourceMutation({
+    mutation: siteEmailBroadcastsCreateMutation(),
+    ...created,
+    onDone: async (draft) =>
+      navigate({ to: broadcastRoutes.email.edit, params: { workspaceId, broadcastId: draft.id } }),
+  })
   const createSms = useResourceMutation({
     mutation: siteSmsBroadcastsCreateMutation(),
     ...created,
@@ -96,7 +103,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         params: { workspaceId, broadcastId: draft.id },
       }),
   })
-  const pending = createSms.isPending || createShared.isPending
+  const pending = createEmail.isPending || createSms.isPending || createShared.isPending
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
   function create(value: CreateBroadcastValues) {
     const path = { workspaceId }
@@ -105,6 +112,8 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         createSms.mutate({ path, body: { name: value.name } })
         return
       case 'email':
+        createEmail.mutate({ path, body: { name: value.name } })
+        return
       case 'telegram':
         createShared.mutate({ path, body: value })
     }
