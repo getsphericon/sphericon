@@ -13,6 +13,7 @@ import { zSiteAnalyticsRange } from '../../generated/site/zod.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { AttentionSummary } from './AttentionSummary.tsx'
 import { FiguresBlock } from './FiguresBlock.tsx'
+import { OverviewPrototype } from './overviewPrototype/OverviewPrototype.tsx'
 import { RevenueBlock } from './RevenueBlock.tsx'
 import { SendsBlock } from './SendsBlock.tsx'
 import { SetupChecklist } from './SetupChecklist.tsx'
@@ -33,6 +34,11 @@ function UnfinishedChecklist({ workspaceId }: { workspaceId: string }) {
 // and the revenue of the Orders once the Workspace sends any. A block with nothing to show is not
 // there.
 export function OverviewPage() {
+  return <OverviewPrototype current={<CurrentOverview />} />
+}
+
+// PROTOTYPE: today's page, kept as the switcher's first entry.
+function CurrentOverview() {
   const { t } = useTranslation()
   const { workspaceId } = overviewRoute.useParams()
   const range = overviewRoute.useSearch({ select: (search) => search.range })
@@ -57,7 +63,7 @@ export function OverviewPage() {
             <SegmentedControl<SiteAnalyticsRange>
               size="xs"
               value={range}
-              onChange={(next) => void navigate({ search: { range: next } })}
+              onChange={(next) => void navigate({ search: (prev) => ({ ...prev, range: next }) })}
               data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
             />
             <RouteFilterReset />
