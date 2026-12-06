@@ -22985,15 +22985,15 @@
           "bounced": {
             "type": "integer",
             "format": "int32",
-            "description": "Emails sent in the period the provider reported bounced"
+            "description": "Emails sent in the period the provider reported bounced, confirmation emails included"
           },
           "complained": {
             "type": "integer",
             "format": "int32",
-            "description": "Emails sent in the period a recipient marked as spam"
+            "description": "Emails sent in the period a recipient marked as spam, confirmation emails included"
           }
         },
-        "description": "The emails sent in one period of Report days. A confirmation email is no surface of the\nWorkspace's and is in no figure. Opens are counted among the send cohort, from the first human\nopen stamped on each message, so opened never exceeds tracked and every rate is within [0, 1]."
+        "description": "The emails sent in one period of Report days. A confirmation email is no surface of the\nWorkspace's and is in no figure but bounced and complained, which count every email. Opens are counted among the send cohort, from the first human\nopen stamped on each message, so opened never exceeds tracked and every rate is within [0, 1]."
       },
       "SiteAnalyticsEmailPoint": {
         "type": "object",

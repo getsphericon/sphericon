@@ -64,7 +64,7 @@ type ownCount struct {
 
 // channelSentIn matches the messages of ch sent in w through a surface of the Workspace's: a
 // Broadcast, an Automation or a Transactional send. A confirmation email (ADR 0013) is no surface,
-// so it is in no Channel's report.
+// so it is in no Channel's figures but email's list hygiene (listHygieneIn).
 func channelSentIn(ch channels.Channel, w reportday.Window) predicate.OutboundMessage {
 	return outboundmessage.And(
 		outboundmessage.ChannelEQ(ch),
@@ -120,7 +120,7 @@ func sendsOf[R sharedRow](rows []R) sends {
 		case outboundmessage.KindTransactional:
 			out.surfaces.Transactional += r.Sent
 		case outboundmessage.KindConfirmation:
-			// channelSentIn leaves the confirmation emails out of every Channel's report.
+			// channelSentIn leaves the confirmation emails out of every Channel's rows.
 		}
 		out.sent += r.Sent
 		out.cohort.Tracked += r.Tracked

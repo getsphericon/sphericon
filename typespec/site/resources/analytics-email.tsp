@@ -5,7 +5,7 @@ namespace Sphericon;
 
 /**
  * The emails sent in one period of Report days. A confirmation email is no surface of the
- * Workspace's and is in no figure. Opens are counted among the send cohort, from the first human
+ * Workspace's and is in no figure but bounced and complained, which count every email. Opens are counted among the send cohort, from the first human
  * open stamped on each message, so opened never exceeds tracked and every rate is within [0, 1].
  */
 model SiteAnalyticsEmailPeriod {
@@ -32,10 +32,10 @@ model SiteAnalyticsEmailPeriod {
   /** Clicked ÷ opened (0–1) */
   clickToOpenRate: OpenRate;
 
-  /** Emails sent in the period the provider reported bounced */
+  /** Emails sent in the period the provider reported bounced, confirmation emails included */
   bounced: int32;
 
-  /** Emails sent in the period a recipient marked as spam */
+  /** Emails sent in the period a recipient marked as spam, confirmation emails included */
   complained: int32;
 }
 
