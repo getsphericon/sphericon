@@ -23,19 +23,15 @@ type EmailReport struct {
 	EventsRetentionDays int
 }
 
-// EmailPeriod is the emails of one period of Report days. Sent is every email sent through a
-// surface, split by it in Surfaces; a confirmation email (ADR 0013) is no surface and is in no
-// figure but bounced and complained. Cohort is the send cohort (ADR 0120); Opened is the cohort's
+// EmailPeriod is the emails of one period of Report days. A confirmation email (ADR 0013) is no
+// surface and is in no figure but bounced and complained. Opened is the send cohort's (ADR 0120)
 // opened, with the open rate over tracked and the click-to-open rate over opened, and
 // MachineOpened the cohort's messages a machine opened, unknown when the period began before the
 // Event retention cutoff. Bounced and Complained are the stamps among every email sent in the
 // period, a confirmation email included: list hygiene is every address mailed.
 type EmailPeriod struct {
-	// From and To are its first and last Report day, YYYY-MM-DD.
-	From, To                  string
-	Sent                      int
-	Surfaces                  Surfaces
-	Cohort                    ClickCohort
+	ChannelPeriod
+
 	Opened                    int
 	MachineOpened             *int
 	OpenRate, ClickToOpenRate float32
@@ -88,7 +84,7 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 
 func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]emailRow, error) {
 	return channelCounts[emailRow](ctx, s, channels.Email, w, byDay,
-		ownCount{alias: "opened", matching: outboundmessage.And(engagementCohort(), outboundmessage.OpenedAtNotNil())},
+		ownCount{alias: "opened", matching: outboundmessage.And(sendCohort(channels.Email), outboundmessage.OpenedAtNotNil())},
 	)
 }
 
@@ -124,10 +120,7 @@ func (m *UseCase) emailPeriod(ctx context.Context, s *ent.Scoped, w reportday.Wi
 		return EmailPeriod{}, err
 	}
 	shared := sendsOf(rows)
-	p := EmailPeriod{
-		From: w.First(), To: w.Last(), Sent: shared.sent, Surfaces: shared.surfaces, Cohort: shared.cohort,
-		Bounced: hygiene.Bounced, Complained: hygiene.Complained,
-	}
+	p := EmailPeriod{ChannelPeriod: periodOfSends(w, shared), Bounced: hygiene.Bounced, Complained: hygiene.Complained}
 	for _, r := range rows {
 		p.Opened += r.Opened
 	}

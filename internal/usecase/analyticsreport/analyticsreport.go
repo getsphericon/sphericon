@@ -30,7 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
@@ -108,26 +107,8 @@ func sentIn(since, until time.Time) predicate.OutboundMessage {
 	)
 }
 
-// marketingEmail matches the marketing emails: the Broadcast and Automation sends, a Transactional
-// one left out (ADR 0053), through email alone. An SMS or Telegram message can be tracked and
-// clicked too (ADR 0120), but only an email has opens, so counting one would understate the open
-// rate and push the click-to-open rate past 1.
-func marketingEmail() predicate.OutboundMessage {
-	return outboundmessage.And(
-		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation),
-		outboundmessage.ChannelEQ(channels.Email),
-	)
-}
-
-// engagementCohort matches the send cohort among the messages sentIn a window: the marketing
-// emails that are tracked (ADR 0120). One sent untracked or withdrawn since is out of it, its
-// stamps included: a withdrawal by the Workspace's default keeps them.
-func engagementCohort() predicate.OutboundMessage {
-	return outboundmessage.And(marketingEmail(), outboundmessages.TrackedMessages())
-}
-
-// machineOpenedCount counts each tracked message in the send cohort once, however many machine
-// opens it has. An open can arrive after the period in which the message was sent.
+// machineOpenedCount counts each message of email's send cohort once, however many machine opens
+// it has. An open can arrive after the period in which the message was sent.
 func machineOpenedCount(ctx context.Context, s *ent.Scoped, w reportday.Window) (int, error) {
 	log := sql.Table(event.Table)
 	opened := sql.SelectExpr(events.MessageIDExpr(log.C(event.FieldProperties))).From(log).Where(sql.And(
@@ -135,7 +116,7 @@ func machineOpenedCount(ctx context.Context, s *ent.Scoped, w reportday.Window) 
 		sql.EQ(log.C(event.FieldAction), systemevent.EmailOpened),
 		sql.EQ(log.C(event.FieldMachine), true),
 	))
-	return s.OutboundMessage().Query().Where(sentIn(w.Since, w.Until), engagementCohort(), func(sel *sql.Selector) {
+	return s.OutboundMessage().Query().Where(sentIn(w.Since, w.Until), sendCohort(channels.Email), func(sel *sql.Selector) {
 		sel.Where(sql.In(sel.C(outboundmessage.FieldID), opened))
 	}).Count(ctx)
 }

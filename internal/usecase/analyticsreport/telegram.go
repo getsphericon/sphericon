@@ -17,15 +17,11 @@ type TelegramReport struct {
 	Series            []TelegramPoint
 }
 
-// TelegramPeriod is the Telegram messages of one period of Report days. Sent is every message sent
-// through a surface, split by it in Surfaces. Unsubscribed and Received are the
-// telegram.unsubscribed and telegram.received Events of the period.
+// TelegramPeriod is the Telegram messages of one period of Report days. Unsubscribed and Received
+// are the telegram.unsubscribed and telegram.received Events of the period.
 type TelegramPeriod struct {
-	// From and To are its first and last Report day, YYYY-MM-DD.
-	From, To               string
-	Sent                   int
-	Surfaces               Surfaces
-	Cohort                 ClickCohort
+	ChannelPeriod
+
 	Unsubscribed, Received int
 }
 
@@ -69,10 +65,8 @@ func telegramPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows
 	if err != nil {
 		return TelegramPeriod{}, err
 	}
-	shared := sendsOf(rows)
 	return TelegramPeriod{
-		From: w.First(), To: w.Last(),
-		Sent: shared.sent, Surfaces: shared.surfaces, Cohort: shared.cohort,
+		ChannelPeriod: periodOfSends(w, sendsOf(rows)),
 		Unsubscribed: counts[systemevent.TelegramUnsubscribed], Received: counts[systemevent.TelegramReceived],
 	}, nil
 }

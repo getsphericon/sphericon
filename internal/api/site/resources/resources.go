@@ -338,6 +338,14 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
+	// A Channel's period embeds what every Channel's has (analyticsreport.ChannelPeriod).
+	// goverter:autoMap ChannelPeriod
+	AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) siteapi.SiteAnalyticsEmailPeriod
+	// goverter:autoMap ChannelPeriod
+	// goverter:useEmptyOnNil:slice
+	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSmsPeriod
+	// goverter:autoMap ChannelPeriod
+	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
 	// goverter:map Deliverability.Window WindowHours | windowHours
 	// goverter:map Deliverability.Domains Domains
 	// goverter:useEmptyOnNil:slice

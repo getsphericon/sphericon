@@ -37,6 +37,21 @@ type ClickCohort struct {
 	ClickRate                   float32
 }
 
+// ChannelPeriod is what every Channel's report has of one period of Report days: its first and
+// last Report day (From and To, YYYY-MM-DD), Sent, every message of the Channel sent through a
+// surface, split by it in Surfaces, and Cohort, its send cohort. A Channel's period embeds it.
+type ChannelPeriod struct {
+	From, To string
+	Sent     int
+	Surfaces Surfaces
+	Cohort   ClickCohort
+}
+
+// periodOfSends is the ChannelPeriod of w from the shared figures of its rows.
+func periodOfSends(w reportday.Window, shared sends) ChannelPeriod {
+	return ChannelPeriod{From: w.First(), To: w.Last(), Sent: shared.sent, Surfaces: shared.surfaces, Cohort: shared.cohort}
+}
+
 // ChannelRow is the shared columns of one kind of a Channel's messages sent in a period, or on one
 // Report day of it. A Channel's own row embeds it and adds its own columns, one per ownCount. It is
 // exported only because ent's scan reads an embedded struct through an exported field; it is not
@@ -73,20 +88,45 @@ func channelSentIn(ch channels.Channel, w reportday.Window) predicate.OutboundMe
 	)
 }
 
+// marketingOn matches the marketing messages of ch: its Broadcast and Automation sends, a
+// Transactional one left out (ADR 0053).
+func marketingOn(ch channels.Channel) predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.ChannelEQ(ch),
+		outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation),
+	)
+}
+
+// sendCohort matches the send cohort of ch among the messages sent in a window: its marketing
+// messages that are tracked (ADR 0120). It is the one definition every report and the overview
+// count over, so a Channel's clicks, and email's opens, are counted among its own messages alone:
+// an SMS or Telegram message has no opens, and counting one in email's would understate the open
+// rate and push the click-to-open rate past 1. One sent untracked or withdrawn since is out of it,
+// its stamps included (a withdrawal by the Workspace's default keeps them); untrackedOn counts it
+// beside the rates.
+func sendCohort(ch channels.Channel) predicate.OutboundMessage {
+	return outboundmessage.And(marketingOn(ch), outboundmessages.TrackedMessages())
+}
+
+// untrackedOn matches the marketing messages of ch that are out of its send cohort: sent untracked,
+// or withdrawn since.
+func untrackedOn(ch channels.Channel) predicate.OutboundMessage {
+	return outboundmessage.And(marketingOn(ch), outboundmessages.UntrackedMessages())
+}
+
 // channelCounts counts the messages of ch sent in w per kind, and per Report day of their send
 // time as well when byDay, in one statement: the shared columns of ChannelRow and the Channel's
 // own counts, each a filtered count over the same rows.
 func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, ch channels.Channel, w reportday.Window, byDay bool, own ...ownCount) ([]R, error) {
-	marketing := outboundmessage.KindIn(outboundmessage.KindBroadcast, outboundmessage.KindAutomation)
-	tracked := outboundmessage.And(marketing, outboundmessages.TrackedMessages())
+	cohort := sendCohort(ch)
 	var rows []R
 	err := s.OutboundMessage().Query().
 		Where(channelSentIn(ch, w)).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sel.C(outboundmessage.FieldKind), sql.As(sql.Count("*"), "sent"))
-			sel.AppendSelectExprAs(aggregates.CountMatching(sel, tracked), "tracked").
-				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(tracked, outboundmessage.ClickedAtNotNil())), "clicked").
-				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(marketing, outboundmessages.UntrackedMessages())), "untracked")
+			sel.AppendSelectExprAs(aggregates.CountMatching(sel, cohort), "tracked").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(cohort, outboundmessage.ClickedAtNotNil())), "clicked").
+				AppendSelectExprAs(aggregates.CountMatching(sel, untrackedOn(ch)), "untracked")
 			for _, c := range own {
 				sel.AppendSelectExprAs(aggregates.CountMatching(sel, c.matching), c.alias)
 			}
