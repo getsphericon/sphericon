@@ -1,20 +1,23 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteBrandKitGet,
   handleSiteBrandKitRecreateStarterTemplates,
   handleSiteBrandKitSave,
+  handleSiteImagesUpload,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   Permission,
   BrandKitResource,
+  SiteImage,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { hex, workspace as workspacePayload } from '../../test/payloads.ts'
+import { hex, TIMESTAMPS, testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -142,6 +145,7 @@ test('without brand_kit:manage the Brand kit shows but does not change', async (
     .element(screen.getByText('Only owners and admins can change the Brand kit'))
     .toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Upload logo' })).not.toBeInTheDocument()
 })
 
 test('a refused value shows the reason the server gave', async () => {
@@ -159,4 +163,107 @@ test('a refused value shows the reason the server gave', async () => {
   await expect
     .element(screen.getByText('accentColor must be a color like #1a2b3c'))
     .toBeInTheDocument()
+})
+
+const UPLOADED: SiteImage = {
+  id: testId(30),
+  url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
+  type: 'png',
+  size: 4,
+  createdAt: TIMESTAMPS.createdAt,
+}
+
+// pickLogo chooses file in the logo's upload: Mantine's FileButton opens a hidden file input.
+async function pickLogo(screen: Awaited<ReturnType<typeof renderPage>>['screen'], file: File) {
+  await expect.element(screen.getByRole('button', { name: 'Upload logo' })).toBeVisible()
+  const input = screen.container.querySelector('input[type="file"]')
+  expect(input).not.toBeNull()
+  await userEvent.upload(input ?? document.body, file)
+}
+
+const PNG = new File([new Uint8Array([137, 80, 78, 71])], 'q3-logo.png', { type: 'image/png' })
+
+// The logo is uploaded to the image library instead of hosted elsewhere: its address fills the
+// logo's field, which stays an address, the page shows the picture, and Save stores the address.
+test('an uploaded logo fills the logo address, shows, and is saved', async () => {
+  const uploads: string[] = []
+  const bodies: unknown[] = []
+  let current = KIT
+  worker.use(
+    handleSiteBrandKitGet(() => HttpResponse.json(current)),
+    handleSiteImagesUpload(async ({ request }) => {
+      const file = await request.arrayBuffer()
+      uploads.push(`${requestTarget(request)} ${file.byteLength}`)
+      return HttpResponse.json(UPLOADED)
+    }),
+    handleSiteBrandKitSave(async ({ request }) => {
+      const body = await request.json()
+      bodies.push(body)
+      current = { ...KIT, logoUrl: body.logoUrl, revision: 3 }
+      return HttpResponse.json(current)
+    }),
+  )
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await expect
+    .element(screen.getByRole('img', { name: 'Logo' }))
+    .toHaveAttribute('src', KIT.logoUrl)
+  await pickLogo(screen, PNG)
+
+  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(UPLOADED.url)
+  await expect
+    .element(screen.getByRole('img', { name: 'Logo' }))
+    .toHaveAttribute('src', UPLOADED.url)
+  expect(uploads).toEqual(['POST /site/workspaces/1/images 4'])
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => bodies).toEqual([{ ...KIT, logoUrl: UPLOADED.url }])
+  await expect.element(screen.getByText('Brand kit saved')).toBeInTheDocument()
+  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(UPLOADED.url)
+  await expect
+    .element(screen.getByRole('img', { name: 'Logo' }))
+    .toHaveAttribute('src', UPLOADED.url)
+})
+
+// An instance with no storage for uploads leaves the logo to its address, and says why.
+test('without storage the Brand kit has only the logo address', async () => {
+  worker.use(handleSiteBrandKitGet({ body: KIT }))
+  worker.use(
+    handleSiteWorkspacesList({
+      body: [{ ...workspace(['brand_kit:manage']), imageUploadAvailable: false }],
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <BrandKitPage />,
+    routeMount(brandKitRoute, { workspaceId: '1' }),
+  )
+
+  await expect.element(screen.getByLabelText('Logo address')).toBeEnabled()
+  await expect
+    .element(
+      screen.getByText('This instance has no storage for uploaded pictures', { exact: false }),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Upload logo' })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+// A file the library refuses says why, and the logo stays the one the form held.
+test.each([
+  [422, 'the file is not a PNG, JPEG or GIF picture'],
+  [413, 'the request body is larger than the limit of 5242880 bytes'],
+])('a refused upload (%i) shows its reason and keeps the logo', async (status, detail) => {
+  worker.use(
+    handleSiteBrandKitGet({ body: KIT }),
+    handleSiteImagesUpload(() => problem(status, { detail })),
+  )
+  const { screen } = await renderPage(['brand_kit:manage'])
+
+  await pickLogo(screen, PNG)
+
+  await expect.element(screen.getByText(detail)).toBeVisible()
+  await expect.element(screen.getByLabelText('Logo address')).toHaveValue(KIT.logoUrl)
+  await expect
+    .element(screen.getByRole('img', { name: 'Logo' }))
+    .toHaveAttribute('src', KIT.logoUrl)
 })

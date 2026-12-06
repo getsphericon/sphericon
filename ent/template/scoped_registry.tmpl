@@ -105,7 +105,7 @@ func ScopedEntities() []*ScopedEntity {
 				{{- /* The value copied: a reference remapped to its new row, a unique string made unique again. */}}
 				{{- $v := print "src." $f.StructField }}{{ if $f.Nillable }}{{ $v = print "*" $v }}{{ end }}
 				{{- with scopedRefTarget $f }}{{ $v = printf "remap(%q, %s)" .Name $v }}
-				{{- else }}{{ if and $f.Unique (eq $f.Type.String "string") }}{{ $v = print $v ` + "-replanted"` }}{{ end }}{{ end }}
+				{{- else }}{{ if uniqueString $n $f }}{{ $v = print $v ` + "-replanted"` }}{{ end }}{{ end }}
 				{{- if $f.Nillable }}
 				if src.{{ $f.StructField }} != nil {
 					b.Set{{ $f.StructField }}({{ $v }})

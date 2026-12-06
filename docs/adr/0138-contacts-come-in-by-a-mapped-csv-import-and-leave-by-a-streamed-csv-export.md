@@ -12,13 +12,17 @@ build: [1839, 1840, 1841, 1842, 1843, 1844, 1845, 1846, 1847, 1848, 1849]
 > Unsubscribe is `via: imported`, an imported Suppression `manual`; the export's headers are the
 > import's, its Channel states one read shared with the consent history (ADR 0141).
 
+> **Amended by #2179:** the app now stores files: the Images a Member uploads to a Workspace's image
+> library, kept in the storage the operator configures and served at their public addresses (ADR
+> 0078). An import's file is still kept in the database with its job, as below.
+
 A Workspace moving from another platform brings a CSV of its Contacts, and one leaving takes one
 away. Today the API's batch upsert, the Contact intake, takes up to 1000 rows a call: each row in a
 transaction of its own, SMS consent evidence in its columns (ADR 0077), no `contact.field_changed`,
 one `contact.import` Audit entry per batch. A Contact it creates records `contact.created`, which
 starts Automations (ADR 0016). The app exports one Contact (ADR 0021) and, to a warehouse, Export
-streams (ADR 0045), both streamed with no file kept; it has no file storage, and images are linked
-by URL.
+streams (ADR 0045), both streamed with no file kept; its file storage holds only the Images of a
+Workspace's image library (ADR 0078).
 
 ## Decision
 

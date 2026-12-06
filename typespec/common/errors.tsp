@@ -38,6 +38,10 @@ enum ProblemCode {
    * on, and no confirmation email requested, until a person sets its From in the Workspace
    * settings */
   confirmationEmailRequired: "confirmation_email_required",
+
+  /** The Instance has no storage for uploaded pictures (ADR 0078): its operator has not set
+   * `SPHERICON_BLOB_URL`. Nothing was stored; a picture can still be inserted by its URL */
+  imageStorageNotConfigured: "image_storage_not_configured",
 }
 
 /** What a development server adds to a 500 so the page can show the fault; a production

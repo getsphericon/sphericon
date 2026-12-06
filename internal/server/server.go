@@ -47,17 +47,33 @@ import (
 	"github.com/getsphericon/sphericon/internal/server/spa"
 )
 
+// Surfaces are the handlers the container builds for New to mount beside the ogen servers it builds
+// itself.
+type Surfaces struct {
+	// Links serves the tracked links (`/e/`, `/c/`, internal/api/tracking).
+	Links http.Handler
+	// Hooks serves the Ingest hook (`/hooks/`, internal/api/hooks).
+	Hooks http.Handler
+	// Media serves the pictures of the Workspaces' image libraries (`/media/`, internal/api/media).
+	Media http.Handler
+	// External is the external API (`/api`, NewExternalAPI).
+	External http.Handler
+	// MCP is the MCP surface (`/mcp`).
+	MCP http.Handler
+	// Staff is the Staff member API (`/staff`, NewStaffAPI); nil without the Staff sign-in.
+	Staff http.Handler
+}
+
 // New composes the HTTP handler: the ogen servers of the surfaces, the drivers of the public
 // endpoints, the SPA and the middleware around them. client is the raw ent client: only the
 // pieces whose Workspace is not known up front take it (auth); the site, external and
 // collect handlers get none (ADR 0017). schema answers the development schema guard
 // (SchemaGuard). limiter is the process's request budgets, shared with the internal listener.
-// links serves the tracked links (`/e/`, `/c/`) and hooks the Ingest hook (`/hooks/`); the
-// container builds them (internal/api/tracking, internal/api/hooks), and domains is the
-// Instance-wide Tracking host index the host gate reads (ADR 0038). collect is the handlers of the
-// Collect API, which the container builds over the use cases they call (ADR 0111). oauthServer is
-// the OAuth server's protocol endpoints, which the container builds over the API tokens module.
-func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, links, hooks, external, mcp, staff http.Handler, oauthServer *oauth.Server) (http.Handler, error) {
+// surfaces is the handlers the container builds, and domains is the Instance-wide Tracking host
+// index the host gate reads (ADR 0038). collect is the handlers of the Collect API, which the
+// container builds over the use cases they call (ADR 0111). oauthServer is the OAuth server's
+// protocol endpoints, which the container builds over the API tokens module.
+func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.Client, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (http.Handler, error) {
 	mux := http.NewServeMux()
 
 	// Login and logout are /site operations (ADR 0020), and the login operation is
@@ -92,6 +108,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	// cookie and secret, on every Instance. Without the Staff member secret there is no
 	// handler and the whole prefix answers 404, so it never falls through to the SPA shell
 	// below.
+	staff := surfaces.Staff
 	if staff == nil {
 		staff = http.NotFoundHandler()
 	}
@@ -104,11 +121,11 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 
 	// External API — /api (Bearer token auth via ogen SecurityHandler); built by
 	// NewExternalAPI so the MCP surface dispatches through the same server.
-	mux.Handle(paths.API+"/", external)
+	mux.Handle(paths.API+"/", surfaces.External)
 
 	// MCP — /mcp (ADR 0016): tools projected from the external contract and
 	// dispatched in-process through the handler above with the caller's own token.
-	mux.Handle(paths.MCP, mcp)
+	mux.Handle(paths.MCP, surfaces.MCP)
 
 	// OAuth 2.1 for MCP connectors (ADR 0016): discovery, dynamic client
 	// registration, authorize (hands off to the SPA consent screen) and token.
@@ -136,12 +153,16 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 	mux.Handle("/t.js", trackerHandler())
 
 	// Public engagement endpoints (open pixel, click redirect, unsubscribe, a short tracked link).
-	mux.Handle(paths.Links, links)
-	mux.Handle(paths.ShortLink, links)
+	mux.Handle(paths.Links, surfaces.Links)
+	mux.Handle(paths.ShortLink, surfaces.Links)
 
 	// Inbound provider callbacks (ADR 0037): POST /hooks/{key}, the key of one
 	// Integration, read with that Integration's Preset.
-	mux.Handle(paths.Hooks, hooks)
+	mux.Handle(paths.Hooks, surfaces.Hooks)
+
+	// The image route (ADR 0078): GET /media/{key}, the pictures Members uploaded, public as a mail
+	// client loads them.
+	mux.Handle(paths.Media, surfaces.Media)
 
 	// Catch-all: the embedded SPA (release builds with -tags embed_spa). Most
 	// specific pattern wins, so this never shadows the API prefixes above.
@@ -171,8 +192,9 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, client *ent.C
 		// whole protection.
 		outer = append(outer, SchemaGuard(schema))
 	}
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, Timeouts(cfg.BodyLimits, site.Clock), bodyLimit(cfg.BodyLimits), noNUL, collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
-	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, links)), nil
+	files := NewUploads(siteSrv, cfg.BodyLimits)
+	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
+	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
@@ -277,7 +299,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		}
 		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
 	}
-	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits), noNUL).Handler(mux), nil
+	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), noNUL(Uploads{})).Handler(mux), nil
 }
 
 // --- cross-cutting net/http middleware ---
@@ -357,20 +379,21 @@ func recoverer(next http.Handler) http.Handler {
 func isCollectPath(path string) bool { return strings.HasPrefix(path, paths.Collect+"/") }
 
 // bodyLimit caps every request body before a handler or the ogen decoder reads it:
-// collect gets its own (smaller) caps (a batch of events, or a single event), the upload of a CSV
-// import its own (larger) one, everything else the default. An oversized body surfaces as
-// *http.MaxBytesError, which problem.ErrorHandler renders as 413 with the cap.
-func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
+// collect gets its own (smaller) caps (a batch of events, or a single event), the uploads their own
+// (uploads), everything else the default. An oversized body surfaces as *http.MaxBytesError, which
+// problem.ErrorHandler renders as 413 with the cap.
+func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			limit := limits.Default
+			upload, isUpload := files.of(r)
 			switch {
+			case isUpload:
+				limit = upload.limit
 			case r.URL.Path == paths.Collect+"/events":
 				limit = limits.Collect // a batch
 			case isCollectPath(r.URL.Path):
 				limit = limits.CollectEvent // one event
-			case isContactImportUpload(r):
-				limit = limits.CSVImport // a CSV file of Contacts (ADR 0138)
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 			next.ServeHTTP(w, r)
@@ -378,11 +401,65 @@ func bodyLimit(limits config.BodyLimits) func(http.Handler) http.Handler {
 	}
 }
 
-// isContactImportUpload is the upload of a CSV import's file (POST
-// /site/workspaces/{workspaceId}/contact-imports), which has its own cap.
-func isContactImportUpload(r *http.Request) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, paths.Site+"/workspaces/")
-	return ok && r.Method == http.MethodPost && strings.Count(rest, "/") == 1 && strings.HasSuffix(rest, "/contact-imports")
+// siteRoutes finds the /site operation a request is for: the site ogen server's router, built from
+// the contract.
+type siteRoutes interface {
+	FindPath(method string, u *url.URL) (siteapi.Route, bool)
+}
+
+// fileBody is what an operation whose body is a file does differently from the rest: the cap of its
+// body, read from the limits, and whether the file is binary, which noNUL leaves unread (it holds
+// NUL bytes as data and never reaches a text column).
+type fileBody struct {
+	limit  func(config.BodyLimits) int64
+	binary bool
+}
+
+// fileBodies are the /site operations whose body is a file, by the contract's operation name: the
+// upload of a CSV import's file (ADR 0138) and of a picture to a Workspace's image library (ADR
+// 0078). Each has its own cap and a timeout that fits it (Timeouts).
+var fileBodies = map[siteapi.OperationName]fileBody{
+	siteapi.SiteContactImportsUploadOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
+	siteapi.SiteImagesUploadOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }, binary: true},
+}
+
+// Uploads tells which operation of fileBodies a request is, through the site router, and what its
+// cap and timeout are under the Instance's limits. The zero value knows none: a listener that
+// serves no /site (the internal one) has no upload.
+type Uploads struct {
+	routes siteRoutes
+	limits config.BodyLimits
+}
+
+// NewUploads is the uploads of the operations routes finds, under limits.
+func NewUploads(routes siteRoutes, limits config.BodyLimits) Uploads {
+	return Uploads{routes: routes, limits: limits}
+}
+
+// upload is a request whose body is a file: its operation, its cap, its timeout and whether it is
+// binary.
+type upload struct {
+	operation siteapi.OperationName
+	limit     int64
+	timeout   time.Duration
+	binary    bool
+}
+
+// of is the upload r is, if it is one.
+func (u Uploads) of(r *http.Request) (upload, bool) {
+	if u.routes == nil {
+		return upload{}, false
+	}
+	route, ok := u.routes.FindPath(r.Method, r.URL)
+	if !ok {
+		return upload{}, false
+	}
+	body, ok := fileBodies[route.Name()]
+	if !ok {
+		return upload{}, false
+	}
+	limit := body.limit(u.limits)
+	return upload{operation: route.Name(), limit: limit, timeout: uploadTimeout(limit), binary: body.binary}, true
 }
 
 func requestID(next http.Handler) http.Handler {
@@ -493,30 +570,42 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 // requestTimeout is how long a request may run before it is answered 504.
 const requestTimeout = 30 * time.Second * raceSlowdown
 
-// slowestUpload is the slowest upstream the upload of a CSV import's file is given time for: a
-// megabit a second, in bytes.
+// slowestUpload is the slowest upstream an upload is given time for: a megabit a second, in bytes.
 const slowestUpload = 125_000
 
-// Timeouts answers 504 to a request that runs longer than it may (chi's Timeout): the upload of a
-// CSV import's file (ADR 0138) the time its own cap takes at slowestUpload beside the request
-// timeout, every other request the request timeout. The server's ReadTimeout bounds the reading
-// of the body too, so the upload also moves its read deadline, from now, the Instance clock; a
-// writer that cannot (a test's recorder) leaves it.
-func Timeouts(limits config.BodyLimits, now func() time.Time) func(http.Handler) http.Handler {
-	upload := requestTimeout + time.Duration(limits.CSVImport/slowestUpload)*time.Second
+// uploadTimeout is the time an upload of at most limit bytes may run: the time its cap takes at
+// slowestUpload beside the request timeout.
+func uploadTimeout(limit int64) time.Duration {
+	return requestTimeout + time.Duration(limit/slowestUpload)*time.Second
+}
+
+// Timeouts answers 504 to a request that runs longer than it may (chi's Timeout): an upload
+// (Uploads) the time its own cap takes, every other request the request timeout. The server's
+// ReadTimeout bounds the reading of the body too, so an upload also moves its read deadline, from
+// now, the Instance clock; a writer that cannot (a test's recorder) leaves it.
+func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		standard := middleware.Timeout(requestTimeout)(next)
-		long := middleware.Timeout(upload)(next)
+		long := map[siteapi.OperationName]http.Handler{}
+		for operation, body := range fileBodies {
+			long[operation] = middleware.Timeout(uploadTimeout(body.limit(files.limits)))(next)
+		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if !isContactImportUpload(r) {
+			upload, ok := files.of(r)
+			if !ok {
 				standard.ServeHTTP(w, r)
 				return
 			}
-			err := http.NewResponseController(w).SetReadDeadline(now().Add(upload))
-			if err != nil && !errors.Is(err, http.ErrNotSupported) {
-				slog.WarnContext(r.Context(), "the upload's read deadline was not moved", "err", err)
-			}
-			long.ServeHTTP(w, r)
+			extendRead(w, r, now().Add(upload.timeout))
+			long[upload.operation].ServeHTTP(w, r)
 		})
+	}
+}
+
+// extendRead moves the read deadline of an upload's connection to until.
+func extendRead(w http.ResponseWriter, r *http.Request, until time.Time) {
+	err := http.NewResponseController(w).SetReadDeadline(until)
+	if err != nil && !errors.Is(err, http.ErrNotSupported) {
+		slog.WarnContext(r.Context(), "the upload's read deadline was not moved", "err", err)
 	}
 }

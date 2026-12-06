@@ -10,16 +10,19 @@ import {
   handleSitePasskeyLoginBegin,
   handleSitePasskeysList,
   handleSiteUserGetMe,
+  handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
-import { TIMESTAMPS, UNSAVED_BRAND_KIT } from './payloads.ts'
+import { TIMESTAMPS, UNSAVED_BRAND_KIT, workspace } from './payloads.ts'
 import { problem } from './problem.ts'
 
 // The MSW service-worker worker of this test file (started and reset in setup.tsx). A test
 // installs the generated `handle*` handlers it needs with `worker.use(...)`, over the default
 // answers below of reads many pages make; resetting the worker after a test brings them back.
 export const worker = setupWorker(
-  // Every page with a message editor reads the Workspace's Brand kit.
+  // Every page with a message editor reads the Workspace's Brand kit, and the Workspace, which says
+  // whether upload is on.
   handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
+  handleSiteWorkspacesList({ body: [workspace()] }),
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
   handleSiteAuthSigninProviders({ body: { items: [] } }),
   // The sign-up form asks the Sign-up items in effect; by default the Instance has none.

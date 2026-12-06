@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -259,6 +260,7 @@ type Converter interface {
 	// goverter:ignore Role
 	// goverter:ignore Permissions
 	// goverter:ignore AccountLinkAvailable
+	// goverter:ignore ImageUploadAvailable
 	// The active holds are read through the Workspace's scope, which the mapper cannot
 	// see: the handler attaches them.
 	// goverter:ignore Holds
@@ -672,6 +674,9 @@ type Converter interface {
 	ContactImportDelimiter(source contactimport.Delimiter) siteapi.ContactImportDelimiter
 	// goverter:enum:transform value
 	ContactImportDateFormat(source csvimport.DateFormat) siteapi.ContactImportDateFormat
+	ImageToResource(source *ent.Image) siteapi.SiteImage
+	// goverter:enum:transform value
+	ImageType(source image.Type) siteapi.ImageType
 	// goverter:enum:transform value
 	ContactImportIssueReason(source csvimport.Reason) siteapi.ContactImportIssueReason
 	// goverter:enum:transform value
@@ -1021,6 +1026,8 @@ type Converter interface {
 	RulesListPage(source pagination.Page[*ent.Rule]) (*siteapi.SiteRulesListOK, error)
 	// goverter:useEmptyOnNil:slice
 	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *siteapi.SiteRuleFiringsListOK
+	// goverter:useEmptyOnNil:slice
+	ImagesListPage(source pagination.Page[*ent.Image]) *siteapi.SiteImagesListOK
 	// goverter:useEmptyOnNil:slice
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
 	// goverter:useEmptyOnNil:slice

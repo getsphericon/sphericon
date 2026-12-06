@@ -15,13 +15,16 @@
 // transaction per erase step.
 // Each erase step lists a batch of the Workspace's rows of one entity and deletes them itself
 // through *ent.Scoped, whichever module owns the table, the Enterprise Edition's included
-// (ADR 0110): no rule of an owner governs the rows of a Workspace past its window.
+// (ADR 0110): no rule of an owner governs the rows of a Workspace past its window. The Images'
+// step first has the image library delete their stored files (images.Module.DeleteFiles), then
+// deletes the rows: a file that fails to go keeps its row, so the next erase retries it.
 package workspacedeletion
 
 import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -32,13 +35,14 @@ type UseCase struct {
 	client     *ent.Client
 	bus        *events.Bus
 	workspaces *workspaces.Module
+	images     *images.Module
 	unchecked  *workspacesunchecked.Module
 	now        func() time.Time
 }
 
-// New returns the use case over the Workspaces, which list the ones due for erase; now is the
-// Instance clock the window is measured on, which the unchecked operations it builds
-// (workspacesunchecked.New) read too.
-func New(client *ent.Client, bus *events.Bus, ws *workspaces.Module, now func() time.Time) *UseCase {
-	return &UseCase{client: client, bus: bus, workspaces: ws, unchecked: workspacesunchecked.New(bus, now), now: now}
+// New returns the use case over the Workspaces, which list the ones due for erase, and the image
+// library, which deletes the stored files of their Images; now is the Instance clock the window is
+// measured on, which the unchecked operations it builds (workspacesunchecked.New) read too.
+func New(client *ent.Client, bus *events.Bus, ws *workspaces.Module, imgs *images.Module, now func() time.Time) *UseCase {
+	return &UseCase{client: client, bus: bus, workspaces: ws, images: imgs, unchecked: workspacesunchecked.New(bus, now), now: now}
 }

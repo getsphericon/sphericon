@@ -482,6 +482,16 @@ func encodeSiteIdentitiesLinkRequest(
 	return nil
 }
 
+func encodeSiteImagesUploadRequest(
+	req SiteImagesUploadReq,
+	r *http.Request,
+) error {
+	const contentType = "application/octet-stream"
+	body := req
+	ht.SetBody(r, body, contentType)
+	return nil
+}
+
 func encodeSiteIntegrationsCreateRequest(
 	req *SiteCreateIntegrationInput,
 	r *http.Request,

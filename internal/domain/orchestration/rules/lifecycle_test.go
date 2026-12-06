@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -34,7 +35,7 @@ func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.A
 func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	page := pagination.Params{Page: 1, PageSize: 100}
 	before, err := m.Firings(ctx, acme(env), fixtures.RuleTagClickedID, page)
 	require.NoError(t, err)
@@ -61,7 +62,7 @@ func TestDeleteOfARuleWithFiringsHidesItStopsItFiringAndKeepsTheFirings(t *testi
 func TestADeletedRuleTakesNoMove(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	s := acme(env)
 	id := int64(fixtures.RuleTagClickedID)
 	require.NoError(t, m.Delete(ctx, s, id))
@@ -117,7 +118,7 @@ func TestPublishingAndDeletingARuleAtOnceNeverLeaveItDeletedAndActive(t *testing
 func TestDeleteKeepsARuleThatNeverFired(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 
 	require.NoError(t, m.Delete(ctx, acme(env), fixtures.RuleInactiveID))
 
@@ -131,7 +132,7 @@ func TestDeleteKeepsARuleThatNeverFired(t *testing.T) {
 func TestDeleteOfAnotherWorkspacesRuleIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	assert.ErrorIs(t, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now).Delete(t.Context(), acme(env), fixtures.RuleGlobexID), rules.ErrNotFound)
+	assert.ErrorIs(t, rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now).Delete(t.Context(), acme(env), fixtures.RuleGlobexID), rules.ErrNotFound)
 }
 
 func tagAction(tag string) []ruleaction.Action {
@@ -143,7 +144,7 @@ func tagAction(tag string) []ruleaction.Action {
 func TestARuleThatAppliesATagUsesItBeforeAndAfterPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 
 	usingTag := func(l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
 		return rulesuse.New().UsingTag(ctx, l, "rule-inactive")
@@ -181,7 +182,7 @@ func TestAnActiveRuleWhoseConditionNamesATagUsesIt(t *testing.T) {
 func TestADeletedRuleUsesNoTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	require.NoError(t, m.Delete(ctx, acme(env), fixtures.RuleVipOnlyID))
 	require.NoError(t, m.Delete(ctx, acme(env), fixtures.RuleMultiTriggerID))
 
@@ -202,7 +203,7 @@ func manyActions(n int) []ruleaction.Action {
 func TestCreateRefusesMoreActionsThanTheCap(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now).Create(t.Context(), acme(env),
+	_, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now).Create(t.Context(), acme(env),
 		rules.CreateInput{Name: "big", TriggerEvents: []string{"x"}, Actions: manyActions(rules.MaxActions + 1)})
 
 	require.ErrorIs(t, err, rules.ErrInvalid)
@@ -212,7 +213,7 @@ func TestCreateRefusesMoreActionsThanTheCap(t *testing.T) {
 func TestCreateAcceptsTheCapExactlyAndUpdateEnforcesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 
 	r, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "full", TriggerEvents: []string{"x"}, Actions: manyActions(rules.MaxActions)})
 	require.NoError(t, err)
@@ -231,7 +232,7 @@ func conditionOf(n int) string {
 func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	big := conditionOf(rules.MaxConditionNodes)
 
 	_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "big", TriggerEvents: []string{"x"}, Condition: new(testhelper.RuleCondition(t, big))})
@@ -248,7 +249,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 
 func TestARuleHasNoCapOnTheirNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	for i := range 30 {
 		_, err := m.Create(t.Context(), acme(env), rules.CreateInput{Name: "r" + strconv.Itoa(i), TriggerEvents: []string{"x"}, Actions: tagAction("a")})
 		require.NoError(t, err)
@@ -262,7 +263,7 @@ func TestRuleChangesAreAudited(t *testing.T) {
 	ctx := t.Context()
 	actor := events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"}
 	s := env.Bus.Act(acme(env), actor)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 
 	r, err := m.Create(ctx, s, rules.CreateInput{Name: "audited", TriggerEvents: []string{"x"}, Actions: tagAction("secretish")})
 	require.NoError(t, err)

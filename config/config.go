@@ -80,6 +80,38 @@ type Environment struct {
 	// `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
 	// Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
 	TrackerURL origin.Origin `env:"SPHERICON_TRACKER_URL"`
+	// Where the pictures Members upload to a Workspace's image library are stored, a
+	// `gocloud.dev/blob` URL of one of four kinds. A directory, such as a persistent volume:
+	// `file:///var/lib/sphericon/uploads?no_tmp_dir=true` (`no_tmp_dir` writes an upload's temporary
+	// file beside it rather than in `/tmp`, which may be another device; `create_dir=true` creates
+	// the directory); only the process that mounts it sees it, so it serves one replica only
+	// (`SPHERICON_REPLICAS`). S3: `s3://bucket?region=eu-west-1`, credentials from the AWS SDK's own
+	// environment (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, a profile or a role); an
+	// S3-compatible store such as MinIO adds its address and path-style requests,
+	// `s3://bucket?endpoint=https://minio.example.com&use_path_style=true&region=us-east-1`. Google
+	// Cloud Storage: `gs://bucket`, with Application Default Credentials
+	// (`GOOGLE_APPLICATION_CREDENTIALS` or the workload's service account). Azure Blob Storage:
+	// `azblob://container`, the account from `AZURE_STORAGE_ACCOUNT` and the credential from
+	// `AZURE_STORAGE_KEY` or Azure's default credential chain. `mem://` keeps the files in the
+	// process's memory, for tests. A file's key is part of its public address, and so of mail
+	// already sent: when the storage moves, copy every object under its key as it is, never renamed.
+	// Empty turns upload off, and the editor and the Brand kit say so; inserting a picture by its
+	// URL keeps working. A value that cannot be opened stops the start.
+	BlobURL string `env:"SPHERICON_BLOB_URL"`
+	// The public origin of a domain of your own that serves the stored pictures at their keys, such
+	// as `https://media.example.com`: a CDN or a public bucket domain over `SPHERICON_BLOB_URL`, whose
+	// root answers `/<key>` with the stored file (a CDN whose origin is the Instance maps it to the
+	// Instance's `/media/<key>`). New uploads' addresses are built on it; empty builds them on the
+	// Workspace's Tracking domain while it serves, else on `SPHERICON_APP_URL`. An address is kept as
+	// it was built, so a change applies to new uploads only, and mail already sent keeps the old
+	// host: pick the domain once and never change it. The Instance's `/media/<key>` keeps serving
+	// every key. A value that is not an origin stops the start.
+	MediaURL origin.Origin `env:"SPHERICON_MEDIA_URL"`
+	// How many replicas of the Instance run, each its own process (the Helm chart sets it from
+	// `replicaCount`). With more than one, the start is refused unless `SPHERICON_BLOB_URL` names
+	// storage every replica shares (`s3://`, `gs://` or `azblob://`): with `file://`, `mem://` or
+	// none, a picture one replica stored would be missing on the others.
+	Replicas int `env:"SPHERICON_REPLICAS" envDefault:"1"`
 
 	// The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 	// token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
@@ -306,7 +338,8 @@ type Keyset struct {
 // BodyLimits are the request body caps in bytes. /collect is the public tracking
 // ingestion (its key ships in customer pages, so anyone can post to it): Collect
 // caps a batch (POST /collect/events), CollectEvent one event (an identify body, or
-// each event inside a batch). CSVImport caps the upload of a CSV import (ADR 0138). Default
+// each event inside a batch). CSVImport caps the upload of a CSV import (ADR 0138), Image the
+// upload of a picture (ADR 0078). Default
 // applies to every other surface.
 type BodyLimits struct {
 	// The largest request body, in bytes, accepted on every surface but `/collect`; a larger one is
@@ -320,6 +353,9 @@ type BodyLimits struct {
 	// The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 	// larger one is answered `413` with the limit. Raise it for a large migration.
 	CSVImport int64 `env:"SPHERICON_CSV_IMPORT_MAX_BYTES" envDefault:"52428800"`
+	// The largest picture a Member uploads to a Workspace's image library, in bytes (5 MiB by
+	// default); a larger one is refused before it is stored, answered `413` with the limit.
+	Image int64 `env:"SPHERICON_IMAGE_MAX_BYTES" envDefault:"5242880"`
 }
 
 // RateLimits are the per-policy request budgets (ADR 0025). Every limit has a default and 0

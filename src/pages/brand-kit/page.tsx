@@ -1,4 +1,5 @@
-import { Button, Fieldset, Group, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Button, Fieldset, Group, Image, SimpleGrid, Stack, Text } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries } from '@tanstack/react-query'
@@ -22,7 +23,9 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { can } from '../../utils/permissions.ts'
+import { isPictureAddress } from '../../utils/pictures.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { LogoUpload } from './LogoUpload.tsx'
 
 // The contract's bounds (TypeSpec -> zod) are the single source for the inputs' range.
 const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
@@ -137,6 +140,11 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  // The picture follows the address once typing pauses, so each keystroke fetches nothing.
+  const [logoUrl] = useDebouncedValue(
+    useSelector(form.store, (state) => state.values.logoUrl),
+    400,
+  )
 
   if (!workspace) {
     return null
@@ -201,14 +209,39 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                   />
                 )}
               </form.AppField>
-              <form.AppField name="logoUrl">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.brandKit.logoUrlLabel)}
-                    description={t(($) => $.brandKit.logoUrlDescription)}
-                  />
+              <Stack gap="xs">
+                <form.AppField name="logoUrl">
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.brandKit.logoUrlLabel)}
+                      description={t(($) => $.brandKit.logoUrlDescription)}
+                    />
+                  )}
+                </form.AppField>
+                {/* An instance with no storage for uploads takes the logo by its address alone. */}
+                {canChange && !workspace.imageUploadAvailable && (
+                  <Text size="sm" c="dimmed">
+                    {t(($) => $.brandKit.logoStorageOff)}
+                  </Text>
                 )}
-              </form.AppField>
+                <Group>
+                  {canChange && workspace.imageUploadAvailable && (
+                    <LogoUpload
+                      workspaceId={workspaceId}
+                      onUploaded={(url) => form.setFieldValue('logoUrl', url)}
+                    />
+                  )}
+                  {isPictureAddress(logoUrl) && (
+                    <Image
+                      src={logoUrl.trim()}
+                      alt={t(($) => $.brandKit.logoAlt)}
+                      h={48}
+                      w="auto"
+                      fit="contain"
+                    />
+                  )}
+                </Group>
+              </Stack>
               <form.AppField name="websiteUrl">
                 {(field) => (
                   <field.TextField
