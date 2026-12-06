@@ -57,7 +57,9 @@ export function OverviewPage() {
             <SegmentedControl<SiteAnalyticsRange>
               size="xs"
               value={range}
-              onChange={(next) => void navigate({ search: { range: next } })}
+              // A new period is the same page: the router's default scroll to the top on a navigation
+              // would lose the place.
+              onChange={(next) => void navigate({ search: { range: next }, resetScroll: false })}
               data={RANGES.map((r) => ({ value: r, label: t(($) => $.analytics.range[r]) }))}
             />
             <RouteFilterReset />

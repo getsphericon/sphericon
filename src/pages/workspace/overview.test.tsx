@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
+  handleSiteAnalyticsNewPeople,
   handleSiteAnalyticsOverview,
   handleSiteAnalyticsRevenue,
   handleSiteAttentionGet,
@@ -143,6 +144,7 @@ beforeEach(() => {
     handleSiteSetupChecklistGet({ body: finished }),
     handleSiteAnalyticsRevenue({ body: revenue }),
     handleSiteAttentionGet({ body: { items: [] } }),
+    handleSiteAnalyticsNewPeople({ body: { total: 0, timeseries: [] } }),
   )
 })
 
@@ -167,7 +169,7 @@ test('nothing that needs attention says nothing about it', async () => {
   await expect.element(screen.getByText(/need.* your attention/)).not.toBeInTheDocument()
 })
 
-test('open items are one sentence that counts the rows of the page and links to it', async () => {
+test('open items are one alert that counts the rows of the page and links to it', async () => {
   worker.use(
     handleSiteAttentionGet({
       body: {
@@ -192,8 +194,10 @@ test('open items are one sentence that counts the rows of the page and links to 
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
+  const alert = screen.getByRole('alert')
+  await expect.element(alert.getByText('2 things need your attention')).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: '2 things need your attention' }))
+    .element(alert.getByRole('link', { name: 'Review' }))
     .toHaveAttribute('href', '/workspaces/101/attention')
   await expect.element(screen.getByText(/mail.acme.com/)).not.toBeInTheDocument()
   await expectAccessible()
@@ -215,8 +219,8 @@ test('items of one grouped kind count one', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect
-    .element(screen.getByRole('link', { name: '1 thing needs your attention' }))
-    .toHaveAttribute('href', '/workspaces/101/attention')
+    .element(screen.getByRole('alert').getByText('1 thing needs your attention'))
+    .toBeVisible()
 })
 
 test('a failed read of what needs attention leaves the overview as it is', async () => {
@@ -263,7 +267,7 @@ test('a finished checklist is not shown', async () => {
   await expect.element(screen.getByText('Set up Sphericon')).not.toBeInTheDocument()
 })
 
-test('what is going out comes soonest first and what went out last with its click rate', async () => {
+test('one table lists what is going out soonest first, then what went out last with its click rate', async () => {
   const asked: string[] = []
   const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
     ['sentLatest', [broadcast({ status: 'sent', sentAt: '2026-10-27T08:09:00Z' })]],
@@ -290,11 +294,17 @@ test('what is going out comes soonest first and what went out last with its clic
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Autumn sale')).toBeInTheDocument()
-  await expect.element(screen.getByText(/^Scheduled for/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Sending: 100 of 100')).toBeInTheDocument()
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText(/: 12% clicked$/)).toBeInTheDocument()
+  const rows = screen.getByRole('row')
+  // The header row, then the Broadcasts: sending, scheduled, sent.
+  await expect
+    .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
+    .toEqual([null, 'Flash sale', 'Autumn sale', 'Spring launch'])
+  const cells = (index: number) =>
+    [...(rows.elements()[index]?.querySelectorAll('td') ?? [])].map((td) => td.textContent.trim())
+  expect(cells(1)).toEqual(['Flash sale', 'Email', 'Sending', '-', '100 of 100', '-'])
+  expect(cells(2)).toEqual(['Autumn sale', 'Email', 'Scheduled', expect.any(String), '-', '-'])
+  expect(cells(3)).toEqual(['Spring launch', 'Email', 'Sent', expect.any(String), '100', '12%'])
+  await expectAccessible()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 
@@ -336,7 +346,7 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect.element(screen.getByText(/Nothing has gone out yet/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Nothing is sending or scheduled')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Add broadcast' }))
     .toHaveAttribute('href', '/workspaces/101/broadcasts')
@@ -345,7 +355,7 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
     .toHaveAttribute('href', '/workspaces/101/automations')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Channels', { exact: true })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Audience', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Contacts', { exact: true })).not.toBeInTheDocument()
 })
 
 test('the contact step offers every way to add one and no single page', async () => {
@@ -509,20 +519,49 @@ test('a click rate the previous period tracked nothing for shows no change', asy
     .toBeInTheDocument()
 })
 
-test('the audience is the number of Contacts and the new ones of the period', async () => {
+test('the Contacts card shows the new Contacts by source and links to the report', async () => {
+  worker.use(
+    handleSiteAnalyticsOverview({
+      body: {
+        ...overview,
+        contacts: { total: 120 },
+        current: { ...period, newContacts: 5 },
+      },
+    }),
+    handleSiteAnalyticsNewPeople({
+      body: {
+        total: 5,
+        timeseries: [
+          { date: '2026-10-30', manual: 0, api: 1, tracker: 0, import: 2 },
+          { date: '2026-10-31', manual: 0, api: 2, tracker: 0, import: 0 },
+        ],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+
+  // Each source with its count over the period, in the order of the report's legend.
+  const label = screen.getByText('New contacts', { exact: true })
+  await expect.element(label).toBeVisible()
+  expect(label.element().closest('.mantine-Card-root')?.textContent).toMatch(/API3CSV import2/)
+  await expect
+    .element(screen.getByRole('link', { name: 'New people' }))
+    .toHaveAttribute('href', '/workspaces/101/analytics/new-people?range=30d')
+  await expectAccessible()
+})
+
+test('the Contacts card shows the number of Contacts and the new ones of the period', async () => {
   worker.use(handleSiteAnalyticsOverview({ body: sentByEmailAndSMS }))
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
   await expect
-    .element(screen.getByRole('article', { name: 'Contacts' }).getByText('120'))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('article', { name: 'New contacts' }).getByText('7', { exact: true }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Subscribed people' }))
-    .toHaveAttribute('href', '/workspaces/101/analytics/subscribed-people?range=30d')
+    .element(screen.getByRole('link', { name: '120', exact: true }))
+    .toHaveAttribute('href', '/workspaces/101/contacts')
+  const label = screen.getByText('New contacts', { exact: true })
+  await expect.element(label).toBeVisible()
+  expect(label.element().parentElement?.textContent).toMatch(/^New contacts7Previous 30 days: 0/)
 })
 
 test('revenue compares the total, the credited share and the orders with the previous period', async () => {

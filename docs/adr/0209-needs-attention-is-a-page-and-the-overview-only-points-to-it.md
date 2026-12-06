@@ -5,6 +5,9 @@ build: [2191, 2192, 2193]
 
 # Needs attention is a page, and the overview only points to it
 
+> **Amended by [[0213-the-overview-points-to-needs-attention-in-an-alert]]:** the overview's pointer
+> is an alert in the theme's colour, still one sentence with the count that names no item.
+
 > Amends [[0073-the-overview-leads-with-what-needs-attention]] (Needs attention as the overview's
 > first block) and [[0187-what-needs-attention-reaches-a-webhook-endpoint-that-asks-for-it]] (which
 > kinds are blocked).

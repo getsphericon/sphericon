@@ -195,7 +195,7 @@ export default interface Resources {
         "empty": "No texts sent in this window",
         "noCode": "No code reported",
         "reasons": "Why texts were not delivered",
-        "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes.",
+        "reasonsNote": "The undelivered texts by the error code their provider reported: a number that no longer exists and a text the carrier filtered have different codes",
         "texts": "Texts",
         "undelivered": "Undelivered",
         "undeliveredRate": "Undelivered rate"
@@ -217,7 +217,7 @@ export default interface Resources {
       },
       "telegram": {
         "empty": "No Telegram messages sent in this window",
-        "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure."
+        "noDelivery": "Telegram does not report whether a message was delivered, so this report has no delivered figure"
       }
     },
     "app": {
@@ -2173,17 +2173,18 @@ export default interface Resources {
     },
     "overview": {
       "attention": "{{count, number}} thing needs your attention" | "{{count, number}} things need your attention",
-      "audience": {
-        "new": "New contacts",
-        "report": "Subscribed people",
-        "title": "Audience",
-        "total": "Contacts"
-      },
+      "attentionReview": "Review",
       "channels": {
         "channel": "Channel",
-        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix.",
+        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix",
         "title": "Channels",
         "total": "Total"
+      },
+      "contacts": {
+        "new": "New contacts",
+        "report": "New people",
+        "title": "Contacts",
+        "total": "In all"
       },
       "figuresLoadError": "Failed to load the figures of the period",
       "pointChange": "{{change}} pp",
@@ -2208,17 +2209,16 @@ export default interface Resources {
         "allAutomations": "All automations",
         "allBroadcasts": "All broadcasts",
         "automations": "{{count, number}} active automation, {{runs, number}} enrollments in progress" | "{{count, number}} active automations, {{runs, number}} enrollments in progress",
-        "automationsTitle": "Automations",
+        "broadcast": "Broadcast",
+        "channel": "Channel",
+        "clickRate": "Click rate",
         "empty": "Nothing has gone out yet. Start with a broadcast, or an automation that sends when a contact does something.",
-        "lastSentEmpty": "Nothing has been sent yet",
-        "lastSentTitle": "Last sent",
         "loadError": "Failed to load what is going out",
-        "scheduledFor": "Scheduled for {{date}}",
-        "sending": "Sending: {{sent, number}} of {{total, number}}",
-        "sentDetail": "Sent {{date}}: {{clicked}} clicked",
+        "progress": "{{sent, number}} of {{total, number}}",
+        "recipients": "Recipients",
+        "status": "Status",
         "title": "Sends",
-        "upcomingEmpty": "Nothing is sending or scheduled",
-        "upcomingTitle": "Sending and scheduled"
+        "when": "When"
       }
     },
     "pageTitles": {
