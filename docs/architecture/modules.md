@@ -217,7 +217,9 @@ entries, `ee/domain/insights/erasures` the Erasures rows, `ee/domain/insights/us
 `ee/domain/identity/servicecredentials` the Service credentials). The one other writer of a
 Workspace-owned table is the Workspace erase (`internal/usecase/workspacedeletion`, ADR 0110): it
 deletes the rows of a Workspace past its deletion window itself, through the scoped client, since no
-rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. A caller changes a table through the owner's functions. Examples include the Workspace's
+rule of an owner governs them any more; it only deletes, and only through the scoped wrappers. The
+files of its Images, in the storage, are the image library's to delete (`images.Module.DeleteFiles`),
+which the erase asks for before it deletes their rows. A caller changes a table through the owner's functions. Examples include the Workspace's
 standing (`workspaces.Module.SuspendIn`, `SetSendCapIn`, the abuse notice markers, the feed position of `workspaces.Feed`)
 for `suspension`, `ee/domain/insights/abusedetector` and `workspacefeed`; the User's survey marker and feed position
 (`users.Module.ClearSurveyDueIn`, `users.Feed.SetPosition`) for `signupsurveyresponses` and `usertombstones`; a Membership an
