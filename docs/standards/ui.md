@@ -242,7 +242,7 @@ the confirmation.
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
   that page enables it). Only a destructive action is red: one that deletes or loses what cannot
-  be restored (Delete, Erase, a secret regenerated, a draft's unsaved edits reverted). Archive
+  be restored (Delete, Erase, a secret regenerated, a draft reverted). Archive
   (undone by Restore) is not, nor is an action that loses nothing (Lift, Send confirmation
   request).
 - Every item of a menu of actions (a row's, a resource page's, an `AddSplitButton`'s) has its icon at the
