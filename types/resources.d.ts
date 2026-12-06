@@ -473,6 +473,8 @@ export default interface Resources {
         "recurrenceLabel": "Repeats"
       },
       "deactivate": "Deactivate",
+      "deactivateDescription": "New contacts stop enrolling until it is published again.",
+      "deactivateTitle": "Deactivate this automation?",
       "delivered": "Delivered",
       "editMessage": "Edit message",
       "emailBodyLabel": "Email body",
@@ -2389,7 +2391,9 @@ export default interface Resources {
       "settingDescription": "Require everyone in this workspace to use two-factor authentication. Members without it get 7 days to set it up, counted from when the requirement is turned on or from when they join, whichever is later.",
       "settingTitle": "Two-factor requirement",
       "switchLabel": "Require two-factor authentication",
-      "turnOff": "Turn off the requirement"
+      "turnOff": "Turn off the requirement",
+      "turnOffDescription": "Members can sign in without a second factor until it is required again. Whoever signs in meanwhile keeps the session.",
+      "turnOffTitle": "Turn off the second-factor requirement?"
     },
     "security": {
       "codeLabel": "Code from the app",

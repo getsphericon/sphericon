@@ -93,10 +93,8 @@ rules it automates in the light scheme, and its color rules again in the dark on
   (Delete, Erase, Cancel of a send), the destructive ones last and red behind a divider. A
   destructive action never stands in view as a button, even when it is the page's only action:
   the menu then holds it alone.
-  A header control that changes the resource never acts on the click alone: Publish opens its
-  review, and Revert, Deactivate and every destructive item of the menu open a confirmation that
-  says what is lost or stopped (`useConfirmation`; `DraftActions` asks before Revert). Only a move
-  (Edit, View, the report) and a read (an export) act at once.
+  Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
+  "Deleting" says; only a move (Edit, View, the report) and a read (an export) act on the click.
 - **A page of one resource**, and its edit page, say what the resource is after its name, on the
   title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
   type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
@@ -127,6 +125,13 @@ rules it automates in the light scheme, and its color rules again in the dark on
 [Delete patterns](https://cloudscape.design/patterns/resource-management/delete/). Pick the lowest
 friction that fits all four of: how severe the deletion is, how many resources it touches, how
 costly it is to recreate them, and whether something must be done first.
+
+An action asks first when the opposite action does not undo what it did, wherever it stands (a page
+header, a row's menu, a settings card): Delete, Erase, Revert (the draft is gone), Cancel of a send,
+Disconnect of a sign-in provider, Deactivate of a Rule or an Automation (what arrives meanwhile is
+not acted on later, and an Automation's Enrollments end) and turning off a Workspace's second-factor
+requirement (who signs in meanwhile keeps the session). An action the opposite one undoes acts at
+once, as Archive does (Restore), and so does a move or a read (an export).
 
 - **One click, no confirmation:** only an item inside a form being edited (a field row, a header
   of a request), which leaves before Save and which Cancel brings back. Cloudscape keeps this tier

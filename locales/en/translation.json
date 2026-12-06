@@ -496,6 +496,8 @@
       "recurrenceLabel": "Repeats"
     },
     "deactivate": "Deactivate",
+    "deactivateDescription": "New contacts stop enrolling until it is published again.",
+    "deactivateTitle": "Deactivate this automation?",
     "delivered": "Delivered",
     "editMessage": "Edit message",
     "emailBodyLabel": "Email body",
@@ -2438,7 +2440,9 @@
     "settingTitle": "Two-factor requirement",
     "setUp": "Set up two-factor authentication or a Passkey",
     "switchLabel": "Require two-factor authentication",
-    "turnOff": "Turn off the requirement"
+    "turnOff": "Turn off the requirement",
+    "turnOffDescription": "Members can sign in without a second factor until it is required again. Whoever signs in meanwhile keeps the session.",
+    "turnOffTitle": "Turn off the second-factor requirement?"
   },
   "security": {
     "codeLabel": "Code from the app",

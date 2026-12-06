@@ -299,7 +299,7 @@ test('a Publish refused for the missing postal address links to the setting', as
     .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
 })
 
-test('deactivating an active automation calls the API', async () => {
+test('deactivating an active automation asks first, then calls the API', async () => {
   const deactivated: string[] = []
   worker.use(
     handleSiteAutomationsList({ body: page([WELCOME]) }),
@@ -312,6 +312,9 @@ test('deactivating an active automation calls the API', async () => {
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deactivated).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(1)])
   await expect.element(screen.getByText('Automation deactivated')).toBeInTheDocument()
