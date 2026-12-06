@@ -35,6 +35,14 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 - name: SPHERICON_APP_URL
   value: {{ . | quote }}
 {{- end }}
+{{- with .Values.blobUrl }}
+- name: SPHERICON_BLOB_URL
+  value: {{ . | quote }}
+{{- end }}
+{{- with .Values.mediaUrl }}
+- name: SPHERICON_MEDIA_URL
+  value: {{ . | quote }}
+{{- end }}
 {{- if .Values.metrics.enabled }}
 - name: SPHERICON_METRICS_ADDR
   value: {{ printf "0.0.0.0:%d" (int .Values.metrics.port) | quote }}

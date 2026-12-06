@@ -882,13 +882,18 @@ description = "Tracker (t.js) gzip size budget (package.json size-limit); builds
 run = ["pnpm build:tracker", "pnpm exec size-limit"]
 
 ["check:helm"]
-description = "Helm chart: lint, schema-validated render (default and all-features), and refusal without existingSecret"
+description = "Helm chart: lint, schema-validated render (default and all-features), refusal without existingSecret, and the replica count passed to the app"
 run = '''
 set -eu
 chart=charts/sphericon
 helm lint "$chart" --set existingSecret=sphericon-secrets
 if helm template r "$chart" >/dev/null 2>&1; then
   echo 'error: chart rendered without existingSecret'; exit 1
+fi
+# The app refuses more replicas than its storage serves only if it knows how many run.
+deployment=$(helm template r "$chart" --set existingSecret=sphericon-secrets --show-only templates/deployment.yaml)
+if ! printf '%s\n' "$deployment" | grep -A1 'name: SPHERICON_REPLICAS' | grep -q 'value: "2"'; then
+  echo 'error: the Deployment does not pass replicaCount as SPHERICON_REPLICAS'; exit 1
 fi
 # ServiceMonitor is a CRD kind: kubeconform has no built-in schema for it.
 kc='kubeconform -strict -summary -ignore-missing-schemas'
