@@ -1,13 +1,19 @@
 import { expect, test } from 'vitest'
 
 import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
-import type { SiteEventReference, SiteEventResource } from '../../generated/site/types.gen.ts'
+import { BroadcastChannel } from '../../generated/site/types.gen.ts'
+import type {
+  SiteEventBroadcastReference,
+  SiteEventReference,
+  SiteEventResource,
+} from '../../generated/site/types.gen.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { ActivityPage } from './page.tsx'
 
 const WORKSPACE_ID = '101'
@@ -40,7 +46,7 @@ const event = (
 const vip: SiteEventReference = { id: testId(1), name: 'vip' }
 const plan: SiteEventReference = { id: testId(1), name: 'Plan' }
 const onboarding: SiteEventReference = { id: testId(7), name: 'Onboarding' }
-const launch: SiteEventReference = { id: testId(5), name: 'Launch' }
+const launch: SiteEventBroadcastReference = { id: testId(5), name: 'Launch', channel: 'email' }
 
 function serve(...items: SiteEventResource[]) {
   worker.use(
@@ -187,6 +193,22 @@ test('an email Event names the email by its subject, linked to the Broadcast whi
     )
     .toBeVisible()
 })
+
+test.each(Object.values(BroadcastChannel))(
+  'the Broadcast an Event names links to the report of its Channel, %s',
+  async (channel) => {
+    serve({ ...emailEvent(testId(1), 'email.opened', {}), broadcast: { ...launch, channel } })
+    const { screen, router } = await renderWithRouter(<ActivityPage />, mount)
+
+    const { href } = router.buildLocation({
+      to: broadcastRoutes[channel].report,
+      params: { workspaceId: WORKSPACE_ID, broadcastId: launch.id },
+    })
+    await expect
+      .element(screen.getByRole('link', { name: '"Welcome to Hexlet"' }))
+      .toHaveAttribute('href', href)
+  },
+)
 
 test('a click names its link without the scheme, the whole one on hover, and the email', async () => {
   serve(

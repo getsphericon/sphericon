@@ -9,7 +9,7 @@ import {
   handleSiteSendingDomainsList,
   handleSiteSetupChecklistGet,
 } from '../../generated/site/msw.gen.ts'
-import { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
+import { BroadcastChannel, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import type {
   SiteAnalyticsOverview,
   SiteAnalyticsPeriod,
@@ -26,6 +26,7 @@ import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { OverviewPage } from './overview.tsx'
 
 const finished = {
@@ -105,6 +106,7 @@ const overview: SiteAnalyticsOverview = {
 const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadcastResource>) => ({
   id: testId(1),
   name: 'Spring launch',
+  channel: 'email' as const,
   subject: 'Spring is here',
   body: '',
   createdAt: '2026-10-27T08:09:00Z',
@@ -129,8 +131,11 @@ const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadc
   ...b,
 })
 
-// about is an item's object, for an item that stands for one failure.
-const about = (id: string, name: string) => ({ subject: { id, name }, count: 1 })
+// about is a Sending domain an item is about, for an item that stands for one failure.
+const about = (id: string, name: string) => ({
+  subject: { type: 'sendingDomain' as const, id, name },
+  count: 1,
+})
 
 // The overview as its link opens it: no period in the URL, so the default one.
 const mount = base
@@ -181,7 +186,7 @@ test('open items are one sentence that counts the rows of the page and links to 
             holdReason: null,
             abuse: null,
             estimatedCompletionAt: null,
-            subject: { id: testId(4), name: 'Welcome series' },
+            subject: { type: 'automation', id: testId(4), name: 'Welcome series' },
             count: 2,
           },
         ],
@@ -296,6 +301,39 @@ test('what is going out comes soonest first and what went out last with its open
   await expect.element(screen.getByText('38%', { exact: true })).toBeInTheDocument()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
+
+test.each(Object.values(BroadcastChannel))(
+  'a Broadcast going or gone out links to the report of its Channel, %s',
+  async (channel) => {
+    const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
+      ['sentLatest', [broadcast({ status: 'sent', channel, sentAt: '2026-10-27T08:09:00Z' })]],
+      [
+        'scheduledSoonest',
+        [broadcast({ id: testId(2), name: 'Flash sale', status: 'sending', channel })],
+      ],
+    ])
+    worker.use(
+      handleSiteBroadcastsList(({ request }) => {
+        const order = new URL(request.url).searchParams.get('order')
+        return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: 1 })
+      }),
+    )
+
+    const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+
+    const report = (id: string) =>
+      router.buildLocation({
+        to: broadcastRoutes[channel].report,
+        params: { workspaceId: '101', broadcastId: id },
+      }).href
+    await expect
+      .element(screen.getByRole('link', { name: 'Spring launch' }))
+      .toHaveAttribute('href', report(testId(1)))
+    await expect
+      .element(screen.getByRole('link', { name: 'Flash sale' }))
+      .toHaveAttribute('href', report(testId(2)))
+  },
+)
 
 test('a new Workspace sees what to do and no wall of zeros', async () => {
   const { screen } = await renderWithRouter(<OverviewPage />, mount)

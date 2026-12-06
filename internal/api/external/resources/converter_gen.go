@@ -119,6 +119,25 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) exter
 	externalapiApplyTagStep.Tag = source.Tag
 	return externalapiApplyTagStep
 }
+func (c *ConverterImpl) AttentionAutomationObjectToResource(source needsattentionreport.Subject) external.AttentionAutomationObject {
+	var externalapiAttentionAutomationObject external.AttentionAutomationObject
+	externalapiAttentionAutomationObject.Type = attentionAutomationType(source.Type)
+	externalapiAttentionAutomationObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionAutomationObject
+}
+func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattentionreport.Subject) external.AttentionBroadcastObject {
+	var externalapiAttentionBroadcastObject external.AttentionBroadcastObject
+	externalapiAttentionBroadcastObject.Type = attentionBroadcastType(source.Type)
+	externalapiAttentionBroadcastObject.ID = external.EntityId(source.ID)
+	externalapiAttentionBroadcastObject.Channel = c.BroadcastChannelToResource(source.Channel)
+	return externalapiAttentionBroadcastObject
+}
+func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
+	var externalapiAttentionIntegrationObject external.AttentionIntegrationObject
+	externalapiAttentionIntegrationObject.Type = attentionIntegrationType(source.Type)
+	externalapiAttentionIntegrationObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionIntegrationObject
+}
 func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item) external.AttentionItem {
 	var externalapiAttentionItem external.AttentionItem
 	externalapiAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
@@ -177,31 +196,17 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	}
 	return externalapiAttentionKind
 }
-func (c *ConverterImpl) AttentionObjectToResource(source needsattentionreport.Subject) external.AttentionObject {
-	var externalapiAttentionObject external.AttentionObject
-	externalapiAttentionObject.Type = c.AttentionObjectTypeToResource(source.Type)
-	externalapiAttentionObject.ID = external.EntityId(source.ID)
-	return externalapiAttentionObject
+func (c *ConverterImpl) AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainEnvelopeObject {
+	var externalapiAttentionSendingDomainEnvelopeObject external.AttentionSendingDomainEnvelopeObject
+	externalapiAttentionSendingDomainEnvelopeObject.Type = attentionSendingDomainEnvelopeType(source.Type)
+	externalapiAttentionSendingDomainEnvelopeObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionSendingDomainEnvelopeObject
 }
-func (c *ConverterImpl) AttentionObjectTypeToResource(source needsattentionreport.ObjectType) external.AttentionObjectType {
-	var externalapiAttentionObjectType external.AttentionObjectType
-	switch source {
-	case needsattentionreport.ObjectAutomation:
-		externalapiAttentionObjectType = external.AttentionObjectTypeAutomation
-	case needsattentionreport.ObjectBroadcast:
-		externalapiAttentionObjectType = external.AttentionObjectTypeBroadcast
-	case needsattentionreport.ObjectIntegration:
-		externalapiAttentionObjectType = external.AttentionObjectTypeIntegration
-	case needsattentionreport.ObjectSendingDomain:
-		externalapiAttentionObjectType = external.AttentionObjectTypeSendingDomain
-	case needsattentionreport.ObjectSendingDomainEnvelope:
-		externalapiAttentionObjectType = external.AttentionObjectTypeSendingDomainEnvelope
-	case needsattentionreport.ObjectWebhookEndpoint:
-		externalapiAttentionObjectType = external.AttentionObjectTypeWebhookEndpoint
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiAttentionObjectType
+func (c *ConverterImpl) AttentionSendingDomainObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainObject {
+	var externalapiAttentionSendingDomainObject external.AttentionSendingDomainObject
+	externalapiAttentionSendingDomainObject.Type = attentionSendingDomainType(source.Type)
+	externalapiAttentionSendingDomainObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionSendingDomainObject
 }
 func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) external.AttentionSeverity {
 	var externalapiAttentionSeverity external.AttentionSeverity
@@ -216,6 +221,12 @@ func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAttentionSeverity
+}
+func (c *ConverterImpl) AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) external.AttentionWebhookEndpointObject {
+	var externalapiAttentionWebhookEndpointObject external.AttentionWebhookEndpointObject
+	externalapiAttentionWebhookEndpointObject.Type = attentionWebhookEndpointType(source.Type)
+	externalapiAttentionWebhookEndpointObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionWebhookEndpointObject
 }
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.AuditActor {
 	var externalapiAuditActor external.AuditActor

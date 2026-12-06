@@ -123,7 +123,7 @@ const dmarc = (id: string, name: string) => ({
   holdReason: null,
   abuse: null,
   estimatedCompletionAt: null,
-  subject: { id, name },
+  subject: { type: 'sendingDomain' as const, id, name },
   count: 1,
 })
 
@@ -134,7 +134,7 @@ const failedRuns = {
   holdReason: null,
   abuse: null,
   estimatedCompletionAt: null,
-  subject: { id: testId(9), name: 'Welcome series' },
+  subject: { type: 'automation' as const, id: testId(9), name: 'Welcome series' },
   count: 2,
 }
 

@@ -11,6 +11,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -54,7 +55,9 @@ func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 	lost, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityBlocked, lost.Severity)
-	assert.Equal(t, siteapi.SiteAttentionSubject{ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain}, lost.Subject.Value)
+	assert.Equal(t, siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(siteapi.SiteAttentionSendingDomainSubject{
+		Type: siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain, ID: fixtures.SendingDomainLostID, Name: fixtures.SendingDomainLostDomain,
+	})}, lost.Subject.Value)
 	assert.EqualValues(t, 1, lost.Count)
 	assert.False(t, lost.Since.Null, "the moment the record was found gone")
 	assert.True(t, lost.HoldReason.Null)
@@ -94,6 +97,28 @@ func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.HoldReasonUnverifiedDomain, held.HoldReason.Value)
+	assert.Equal(t, broadcastSubject(fixtures.BroadcastMeridianFromNewsID, fixtures.BroadcastMeridianFromNewsName, siteapi.BroadcastChannelEmail), held.Subject.Value)
+}
+
+// broadcastSubject is a Broadcast an item is about, with the Channel whose pages open it.
+func broadcastSubject(id int64, name string, channel siteapi.BroadcastChannel) siteapi.SiteAttentionSubject {
+	return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(siteapi.SiteAttentionBroadcastSubject{
+		Type: siteapi.SiteAttentionBroadcastSubjectTypeBroadcast, ID: siteapi.EntityId(id), Name: name, Channel: channel,
+	})}
+}
+
+// A Broadcast reads with its own Channel. Fixtures: Meridian's Telegram Broadcast is scheduled;
+// here it is held for want of an Integration.
+func TestAHeldTelegramBroadcastReadsWithItsChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	require.NoError(t, env.DB.Scoped(fixtures.MeridianID).Broadcast().UpdateOneID(fixtures.BroadcastMeridianTelegramID).
+		SetHoldReason(holdreason.NoIntegration).Exec(t.Context()))
+
+	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), fixtures.MeridianID)
+
+	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianTelegramID)
+	require.True(t, ok)
+	assert.Equal(t, broadcastSubject(fixtures.BroadcastMeridianTelegramID, fixtures.BroadcastMeridianTelegramName, siteapi.BroadcastChannelTelegram), held.Subject.Value)
 }
 
 // Fixtures: Capton's sooner Broadcast goes to three Contacts, more than a Send cap of 2 lets out at
@@ -115,7 +140,7 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastCaptonSoonerID)
 	require.True(t, ok)
 	assert.EqualValues(t, held.Count, item.Count)
-	assert.Equal(t, fixtures.BroadcastCaptonSoonerName, item.Subject.Value.Name)
+	assert.Equal(t, broadcastSubject(fixtures.BroadcastCaptonSoonerID, fixtures.BroadcastCaptonSoonerName, siteapi.BroadcastChannelEmail), item.Subject.Value)
 	got := time.Time(item.EstimatedCompletionAt.Value)
 	assert.True(t, held.EstimatedCompletionAt.Truncate(time.Second).Equal(got), "expected %v in whole seconds, got %v", *held.EstimatedCompletionAt, got)
 }

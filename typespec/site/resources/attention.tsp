@@ -3,13 +3,51 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
-/** The object a Needs attention item is about */
-model SiteAttentionSubject {
-  /** Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind` */
+/** A Broadcast a Needs attention item is about, with the Channel whose pages open it */
+model SiteAttentionBroadcastSubject {
+  type: "broadcast";
+
+  /** The Broadcast's id */
+  id: EntityId;
+
+  /** The Broadcast's name */
+  name: string;
+
+  /** The Channel the Broadcast sends on */
+  channel: BroadcastChannel;
+}
+
+/** Any other object a Needs attention item is about, of the given `type` */
+model SiteAttentionObjectSubjectOf<Type extends string> {
+  type: Type;
+
+  /** Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type` */
   id: EntityId;
 
   /** Its name: the domain, the label, the name, or the endpoint's URL */
   name: string;
+}
+
+model SiteAttentionSendingDomainSubject
+  is SiteAttentionObjectSubjectOf<"sendingDomain">;
+model SiteAttentionSendingDomainEnvelopeSubject
+  is SiteAttentionObjectSubjectOf<"sendingDomainEnvelope">;
+model SiteAttentionIntegrationSubject
+  is SiteAttentionObjectSubjectOf<"integration">;
+model SiteAttentionAutomationSubject
+  is SiteAttentionObjectSubjectOf<"automation">;
+model SiteAttentionWebhookEndpointSubject
+  is SiteAttentionObjectSubjectOf<"webhookEndpoint">;
+
+/** The object a Needs attention item is about, by `type` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
+union SiteAttentionSubject {
+  broadcast: SiteAttentionBroadcastSubject,
+  sendingDomain: SiteAttentionSendingDomainSubject,
+  sendingDomainEnvelope: SiteAttentionSendingDomainEnvelopeSubject,
+  integration: SiteAttentionIntegrationSubject,
+  automation: SiteAttentionAutomationSubject,
+  webhookEndpoint: SiteAttentionWebhookEndpointSubject,
 }
 
 /** One thing in the Workspace that needs a member's action now */

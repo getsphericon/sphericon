@@ -6177,6 +6177,56 @@
         "description": "A Step that applies a Tag, as a request writes it",
         "additionalProperties": false
       },
+      "AttentionAutomationObject": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["automation"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "Any other object that needs attention, of the given `type`."
+      },
+      "AttentionBroadcastObject": {
+        "type": "object",
+        "required": ["type", "id", "channel"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["broadcast"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel the Broadcast sends on."
+          }
+        },
+        "description": "A Broadcast that needs attention."
+      },
+      "AttentionIntegrationObject": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["integration"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "Any other object that needs attention, of the given `type`."
+      },
       "AttentionItem": {
         "type": "object",
         "required": ["kind", "severity", "object", "since"],
@@ -6188,7 +6238,6 @@
             "$ref": "#/components/schemas/AttentionSeverity"
           },
           "object": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/AttentionObject"
@@ -6247,16 +6296,38 @@
       },
       "AttentionObject": {
         "type": "object",
-        "required": ["type", "id"],
-        "properties": {
-          "type": {
-            "$ref": "#/components/schemas/AttentionObjectType"
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AttentionBroadcastObject"
           },
-          "id": {
-            "$ref": "#/components/schemas/EntityId"
+          {
+            "$ref": "#/components/schemas/AttentionSendingDomainObject"
+          },
+          {
+            "$ref": "#/components/schemas/AttentionSendingDomainEnvelopeObject"
+          },
+          {
+            "$ref": "#/components/schemas/AttentionIntegrationObject"
+          },
+          {
+            "$ref": "#/components/schemas/AttentionAutomationObject"
+          },
+          {
+            "$ref": "#/components/schemas/AttentionWebhookEndpointObject"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "broadcast": "#/components/schemas/AttentionBroadcastObject",
+            "sendingDomain": "#/components/schemas/AttentionSendingDomainObject",
+            "sendingDomainEnvelope": "#/components/schemas/AttentionSendingDomainEnvelopeObject",
+            "integration": "#/components/schemas/AttentionIntegrationObject",
+            "automation": "#/components/schemas/AttentionAutomationObject",
+            "webhookEndpoint": "#/components/schemas/AttentionWebhookEndpointObject"
           }
         },
-        "description": "The object that needs attention."
+        "description": "The object that needs attention, by `type`."
       },
       "AttentionObjectType": {
         "type": "string",
@@ -6269,6 +6340,34 @@
           "webhookEndpoint"
         ],
         "description": "The type of object a Needs attention item identifies."
+      },
+      "AttentionSendingDomainEnvelopeObject": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["sendingDomainEnvelope"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "Any other object that needs attention, of the given `type`."
+      },
+      "AttentionSendingDomainObject": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["sendingDomain"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "Any other object that needs attention, of the given `type`."
       },
       "AttentionSeverity": {
         "type": "string",
@@ -6313,6 +6412,20 @@
           }
         },
         "description": "The data sent to a receiver of needs_attention.opened or needs_attention.resolved."
+      },
+      "AttentionWebhookEndpointObject": {
+        "type": "object",
+        "required": ["type", "id"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["webhookEndpoint"]
+          },
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "Any other object that needs attention, of the given `type`."
       },
       "AttentionWebhookKind": {
         "type": "string",

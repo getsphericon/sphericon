@@ -7323,6 +7323,28 @@ export type SiteAddJoinDomainInput = {
 };
 
 /**
+ * The clicks of one link in the messages of one Automation
+ */
+export type SiteAnalyticsAutomationLinkOwner = {
+  /**
+   * The Automation report is the one to open
+   */
+  kind: 'automation';
+  /**
+   * The Automation's id
+   */
+  id: EntityId;
+  /**
+   * The Automation's name
+   */
+  name: string;
+  /**
+   * Human clicks on the link in its messages during the range
+   */
+  clicks: number;
+};
+
+/**
  * Automation counts (point-in-time snapshot)
  */
 export type SiteAnalyticsAutomations = {
@@ -7342,6 +7364,32 @@ export type SiteAnalyticsAutomations = {
    * Runs that have completed
    */
   runsCompleted: number;
+};
+
+/**
+ * The clicks of one link in the messages of one Broadcast
+ */
+export type SiteAnalyticsBroadcastLinkOwner = {
+  /**
+   * The Broadcast report, its Channel's, is the one to open
+   */
+  kind: 'broadcast';
+  /**
+   * The Broadcast's id
+   */
+  id: EntityId;
+  /**
+   * The Broadcast's name
+   */
+  name: string;
+  /**
+   * The Channel the Broadcast sends on
+   */
+  channel: BroadcastChannel;
+  /**
+   * Human clicks on the link in its messages during the range
+   */
+  clicks: number;
 };
 
 /**
@@ -7512,26 +7560,13 @@ export type SiteAnalyticsLink = {
 };
 
 /**
- * The clicks of one link in the emails of one Broadcast or Automation
+ * The clicks of one link in the messages of one Broadcast or Automation, by `kind`
  */
-export type SiteAnalyticsLinkOwner = {
-  /**
-   * Whether the Broadcast report or the Automation report is the one to open
-   */
-  kind: SiteAnalyticsOwnerKind;
-  /**
-   * The Broadcast's or Automation's id
-   */
-  id: EntityId;
-  /**
-   * The Broadcast's or Automation's name
-   */
-  name: string;
-  /**
-   * Human clicks on the link in its emails during the range
-   */
-  clicks: number;
-};
+export type SiteAnalyticsLinkOwner = ({
+  kind: 'broadcast';
+} & SiteAnalyticsBroadcastLinkOwner) | ({
+  kind: 'automation';
+} & SiteAnalyticsAutomationLinkOwner);
 
 /**
  * Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out
@@ -7586,16 +7621,6 @@ export type SiteAnalyticsOverview = {
    */
   deliverability: SiteAnalyticsDeliverability;
 };
-
-/**
- * What carried a clicked link: a Broadcast or an Automation
- */
-export const SiteAnalyticsOwnerKind = { BROADCAST: 'broadcast', AUTOMATION: 'automation' } as const;
-
-/**
- * What carried a clicked link: a Broadcast or an Automation
- */
-export type SiteAnalyticsOwnerKind = typeof SiteAnalyticsOwnerKind[keyof typeof SiteAnalyticsOwnerKind];
 
 /**
  * The figures of one period of Report days
@@ -7833,6 +7858,55 @@ export type SiteApiTokenResource = {
 };
 
 /**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export type SiteAttentionAutomationSubject = {
+  type: 'automation';
+  /**
+   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   */
+  id: EntityId;
+  /**
+   * Its name: the domain, the label, the name, or the endpoint's URL
+   */
+  name: string;
+};
+
+/**
+ * A Broadcast a Needs attention item is about, with the Channel whose pages open it
+ */
+export type SiteAttentionBroadcastSubject = {
+  type: 'broadcast';
+  /**
+   * The Broadcast's id
+   */
+  id: EntityId;
+  /**
+   * The Broadcast's name
+   */
+  name: string;
+  /**
+   * The Channel the Broadcast sends on
+   */
+  channel: BroadcastChannel;
+};
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export type SiteAttentionIntegrationSubject = {
+  type: 'integration';
+  /**
+   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   */
+  id: EntityId;
+  /**
+   * Its name: the domain, the label, the name, or the endpoint's URL
+   */
+  name: string;
+};
+
+/**
  * One thing in the Workspace that needs a member's action now
  */
 export type SiteAttentionItem = {
@@ -7880,11 +7954,59 @@ export type SiteAttentionList = {
 };
 
 /**
- * The object a Needs attention item is about
+ * Any other object a Needs attention item is about, of the given `type`
  */
-export type SiteAttentionSubject = {
+export type SiteAttentionSendingDomainEnvelopeSubject = {
+  type: 'sendingDomainEnvelope';
   /**
-   * Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a Webhook endpoint, by `kind`
+   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   */
+  id: EntityId;
+  /**
+   * Its name: the domain, the label, the name, or the endpoint's URL
+   */
+  name: string;
+};
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export type SiteAttentionSendingDomainSubject = {
+  type: 'sendingDomain';
+  /**
+   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   */
+  id: EntityId;
+  /**
+   * Its name: the domain, the label, the name, or the endpoint's URL
+   */
+  name: string;
+};
+
+/**
+ * The object a Needs attention item is about, by `type`
+ */
+export type SiteAttentionSubject = ({
+  type: 'broadcast';
+} & SiteAttentionBroadcastSubject) | ({
+  type: 'sendingDomain';
+} & SiteAttentionSendingDomainSubject) | ({
+  type: 'sendingDomainEnvelope';
+} & SiteAttentionSendingDomainEnvelopeSubject) | ({
+  type: 'integration';
+} & SiteAttentionIntegrationSubject) | ({
+  type: 'automation';
+} & SiteAttentionAutomationSubject) | ({
+  type: 'webhookEndpoint';
+} & SiteAttentionWebhookEndpointSubject);
+
+/**
+ * Any other object a Needs attention item is about, of the given `type`
+ */
+export type SiteAttentionWebhookEndpointSubject = {
+  type: 'webhookEndpoint';
+  /**
+   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
    */
   id: EntityId;
   /**
@@ -9842,6 +9964,24 @@ export type SiteEventActionsResult = {
 };
 
 /**
+ * The Broadcast an event names, as the Workspace has it now
+ */
+export type SiteEventBroadcastReference = {
+  /**
+   * The Broadcast's id
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+  /**
+   * The Channel it sends on, whose pages open it
+   */
+  channel: BroadcastChannel;
+};
+
+/**
  * The property keys seen on the most recent events of an action, sorted (for the Enrollment key
  * picker): a hint, not a catalogue, since property keys have none
  */
@@ -9915,7 +10055,7 @@ export type SiteEventResource = {
    * The Broadcast whose message the event is about, while the Workspace has it, archived or not;
    * null otherwise.
    */
-  broadcast: SiteEventReference | null;
+  broadcast: SiteEventBroadcastReference | null;
   /**
    * When the event happened: the time the source gave, or when it was published if it gave none
    */

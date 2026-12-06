@@ -182,6 +182,7 @@ import (
 // goverter:extend broadcastLimit
 // goverter:extend nilSendCap
 // goverter:extend nilEventReference
+// goverter:extend nilEventBroadcastReference
 // goverter:extend optTimestamp
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
@@ -204,6 +205,15 @@ import (
 // goverter:extend emailContentChannel
 // goverter:extend telegramContentChannel
 // goverter:extend smsContentChannel
+// goverter:extend attentionBroadcastType
+// goverter:extend attentionSendingDomainType
+// goverter:extend attentionSendingDomainEnvelopeType
+// goverter:extend attentionIntegrationType
+// goverter:extend attentionAutomationType
+// goverter:extend attentionWebhookEndpointType
+// goverter:extend linkOwner
+// goverter:extend broadcastOwnerKind
+// goverter:extend automationOwnerKind
 // goverter:extend nilSmsConfirmation
 // goverter:extend nilSmsOptOut
 type Converter interface {
@@ -369,6 +379,10 @@ type Converter interface {
 	AnalyticsSubscribedPeopleToResource(source *analyticsreport.SubscribedPeople) *siteapi.SiteAnalyticsSubscribedPeople
 	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
+	// The arms of a link's owner, the one of its kind that linkOwner wraps; a Broadcast's carries
+	// its Channel.
+	AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsBroadcastLinkOwner
+	AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsAutomationLinkOwner
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Total Opens
 	AnalyticsOpensByHourToResource(source *analyticsreport.OpensByHour) *siteapi.SiteAnalyticsOpensByHour
@@ -381,7 +395,14 @@ type Converter interface {
 	// reason or rate is left out.
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
-	AttentionSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSubject
+	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
+	// Broadcast's carries its Channel.
+	AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSubject
+	AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainSubject
+	AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainEnvelopeSubject
+	AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionIntegrationSubject
+	AttentionAutomationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionAutomationSubject
+	AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionWebhookEndpointSubject
 
 	// goverter:useEmptyOnNil:slice
 	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
@@ -392,6 +413,7 @@ type Converter interface {
 	// goverter:map Event Properties | eventProperties
 	EventLogEntryToResource(source eventlog.Entry) siteapi.SiteEventResource
 	EventReferenceToResource(source eventlog.Reference) siteapi.SiteEventReference
+	EventBroadcastReferenceToResource(source eventlog.BroadcastReference) siteapi.SiteEventBroadcastReference
 	LinkClicksToResource(source []linkclick.Clicks) []siteapi.LinkClicks
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:autoMap Credited
@@ -1089,8 +1111,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) siteapi.AttentionSeverity
 	// goverter:enum:transform value
-	AnalyticsOwnerKindToResource(source linkclick.OwnerKind) siteapi.SiteAnalyticsOwnerKind
-	// goverter:enum:transform value
 	AutomationStatusToResource(source automation.Status) siteapi.AutomationStatus
 	// goverter:enum:transform value
 	BroadcastStatusToResource(source broadcast.Status) siteapi.BroadcastStatus
@@ -1253,6 +1273,33 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 // nilEventReference is null on an Event that names no such record.
 func nilEventReference(c Converter, v *eventlog.Reference) siteapi.NilSiteEventReference {
 	return convert.NilVia[siteapi.NilSiteEventReference](v, c.EventReferenceToResource)
+}
+
+// nilEventBroadcastReference is null on an Event that names no Broadcast the Workspace has.
+func nilEventBroadcastReference(c Converter, v *eventlog.BroadcastReference) siteapi.NilSiteEventBroadcastReference {
+	return convert.NilVia[siteapi.NilSiteEventBroadcastReference](v, c.EventBroadcastReferenceToResource)
+}
+
+// linkOwner is a clicked link's owner in the arm of its kind: a oneOf is beyond goverter, so only
+// the switch is written here.
+func linkOwner(c Converter, o analyticsreport.OwnerClicks) siteapi.SiteAnalyticsLinkOwner {
+	switch o.Kind {
+	case analyticsreport.OwnerBroadcast:
+		return siteapi.SiteAnalyticsLinkOwner{OneOf: siteapi.NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(c.AnalyticsBroadcastLinkOwnerToResource(o))}
+	case analyticsreport.OwnerAutomation:
+		return siteapi.SiteAnalyticsLinkOwner{OneOf: siteapi.NewSiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum(c.AnalyticsAutomationLinkOwnerToResource(o))}
+	}
+	return siteapi.SiteAnalyticsLinkOwner{}
+}
+
+// broadcastOwnerKind is the discriminator of a Broadcast owner's arm.
+func broadcastOwnerKind(analyticsreport.OwnerKind) siteapi.SiteAnalyticsBroadcastLinkOwnerKind {
+	return siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast
+}
+
+// automationOwnerKind is the discriminator of an Automation owner's arm.
+func automationOwnerKind(analyticsreport.OwnerKind) siteapi.SiteAnalyticsAutomationLinkOwnerKind {
+	return siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation
 }
 
 // nilSendCap is null exactly when no Send cap applies.
@@ -2085,7 +2132,59 @@ func customFieldConditionTests(c Converter, t customfield.Type) siteapi.CustomFi
 
 // nilAttentionSubject is the object an attention item is about, absent for the Workspace's own.
 func nilAttentionSubject(c Converter, v *needsattentionreport.Subject) siteapi.NilSiteAttentionSubject {
-	return convert.NilVia[siteapi.NilSiteAttentionSubject](v, c.AttentionSubjectToResource)
+	return convert.NilVia[siteapi.NilSiteAttentionSubject](v, func(s needsattentionreport.Subject) siteapi.SiteAttentionSubject {
+		return attentionSubject(c, s)
+	})
+}
+
+// attentionSubject is what an attention item is about in the arm of its type: a oneOf is beyond
+// goverter, so only the switch is written here.
+func attentionSubject(c Converter, s needsattentionreport.Subject) siteapi.SiteAttentionSubject {
+	switch s.Type {
+	case needsattentionreport.ObjectBroadcast:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(c.AttentionBroadcastSubjectToResource(s))}
+	case needsattentionreport.ObjectSendingDomain:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(c.AttentionSendingDomainSubjectToResource(s))}
+	case needsattentionreport.ObjectSendingDomainEnvelope:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum(c.AttentionSendingDomainEnvelopeSubjectToResource(s))}
+	case needsattentionreport.ObjectIntegration:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionIntegrationSubjectSiteAttentionSubjectSum(c.AttentionIntegrationSubjectToResource(s))}
+	case needsattentionreport.ObjectAutomation:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionAutomationSubjectSiteAttentionSubjectSum(c.AttentionAutomationSubjectToResource(s))}
+	case needsattentionreport.ObjectWebhookEndpoint:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum(c.AttentionWebhookEndpointSubjectToResource(s))}
+	}
+	return siteapi.SiteAttentionSubject{}
+}
+
+// attentionBroadcastType is the discriminator of a Broadcast subject's arm.
+func attentionBroadcastType(needsattentionreport.ObjectType) siteapi.SiteAttentionBroadcastSubjectType {
+	return siteapi.SiteAttentionBroadcastSubjectTypeBroadcast
+}
+
+// attentionSendingDomainType is the discriminator of a Sending domain subject's arm.
+func attentionSendingDomainType(needsattentionreport.ObjectType) siteapi.SiteAttentionSendingDomainSubjectType {
+	return siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain
+}
+
+// attentionSendingDomainEnvelopeType is the discriminator of a Sending domain envelope subject's arm.
+func attentionSendingDomainEnvelopeType(needsattentionreport.ObjectType) siteapi.SiteAttentionSendingDomainEnvelopeSubjectType {
+	return siteapi.SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope
+}
+
+// attentionIntegrationType is the discriminator of an Integration subject's arm.
+func attentionIntegrationType(needsattentionreport.ObjectType) siteapi.SiteAttentionIntegrationSubjectType {
+	return siteapi.SiteAttentionIntegrationSubjectTypeIntegration
+}
+
+// attentionAutomationType is the discriminator of an Automation subject's arm.
+func attentionAutomationType(needsattentionreport.ObjectType) siteapi.SiteAttentionAutomationSubjectType {
+	return siteapi.SiteAttentionAutomationSubjectTypeAutomation
+}
+
+// attentionWebhookEndpointType is the discriminator of a Webhook endpoint subject's arm.
+func attentionWebhookEndpointType(needsattentionreport.ObjectType) siteapi.SiteAttentionWebhookEndpointSubjectType {
+	return siteapi.SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint
 }
 
 // nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.

@@ -15,12 +15,13 @@ import {
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 
 const LIMIT = 5
 
-// BroadcastLine is one Broadcast of a list: its name, linked to its report, and a line under it.
+// BroadcastLine is one Broadcast of a list: its name, linked to its Channel's report, and a line
+// under it.
 function BroadcastLine({
   workspaceId,
   broadcast,
@@ -33,7 +34,7 @@ function BroadcastLine({
   return (
     <Stack gap={0}>
       <AnchorLink
-        to={broadcastReportRoute.to}
+        to={broadcastRoutes[broadcast.channel].report}
         params={{ workspaceId, broadcastId: broadcast.id }}
         size="sm"
         fw={500}

@@ -29,9 +29,18 @@ func gone(name string) siteapi.NilSiteEventReference {
 
 var none = siteapi.NilSiteEventReference{Null: true}
 
+// broadcastReference is the Broadcast an Event's row names, with the Channel whose pages open it.
+func broadcastReference(id int64, name string, channel siteapi.BroadcastChannel) siteapi.NilSiteEventBroadcastReference {
+	return siteapi.NewNilSiteEventBroadcastReference(siteapi.SiteEventBroadcastReference{
+		ID: siteapi.EntityId(id), Name: name, Channel: channel,
+	})
+}
+
+var noBroadcast = siteapi.NilSiteEventBroadcastReference{Null: true}
+
 // The feed names what each Event's row is about as the Workspace has it now: the Tag (whatever the
 // case the change recorded) and the Custom field, by what the Event recorded once they are gone,
-// and the Automation and the Broadcast, archived or not.
+// and the Automation and the Broadcast, archived or not, the Broadcast with its Channel.
 func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -45,23 +54,26 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	byID := lo.KeyBy(res.Items, func(e siteapi.SiteEventResource) siteapi.EntityId { return e.ID })
 
 	type named struct {
-		Tag, CustomField, Automation, Broadcast siteapi.NilSiteEventReference
+		Tag, CustomField, Automation siteapi.NilSiteEventReference
+		Broadcast                    siteapi.NilSiteEventBroadcastReference
 	}
 	of := func(id int64) named {
 		e := byID[siteapi.EntityId(id)]
 		return named{Tag: e.Tag, CustomField: e.CustomField, Automation: e.Automation, Broadcast: e.Broadcast}
 	}
 
-	assert.Equal(t, named{Tag: reference(fixtures.TagVipID, fixtures.TagVipName), CustomField: none, Automation: none, Broadcast: none},
+	assert.Equal(t, named{Tag: reference(fixtures.TagVipID, fixtures.TagVipName), CustomField: none, Automation: none, Broadcast: noBroadcast},
 		of(fixtures.EventTaggedKnownTagID))
-	assert.Equal(t, named{Tag: gone("retired-tag"), CustomField: none, Automation: none, Broadcast: none},
+	assert.Equal(t, named{Tag: gone("retired-tag"), CustomField: none, Automation: none, Broadcast: noBroadcast},
 		of(fixtures.EventTaggedGoneTagID))
-	assert.Equal(t, named{Tag: none, CustomField: reference(fixtures.CustomFieldAcmePlanID, fixtures.CustomFieldAcmePlanName), Automation: none, Broadcast: none},
+	assert.Equal(t, named{Tag: none, CustomField: reference(fixtures.CustomFieldAcmePlanID, fixtures.CustomFieldAcmePlanName), Automation: none, Broadcast: noBroadcast},
 		of(fixtures.EventFieldChangedKnownFieldID))
-	assert.Equal(t, named{Tag: none, CustomField: gone("seats"), Automation: none, Broadcast: none},
+	assert.Equal(t, named{Tag: none, CustomField: gone("seats"), Automation: none, Broadcast: noBroadcast},
 		of(fixtures.EventFieldChangedGoneFieldID))
-	assert.Equal(t, named{Tag: none, CustomField: none, Automation: reference(fixtures.AutomationArchivedID, fixtures.AutomationArchivedName), Broadcast: none},
+	assert.Equal(t, named{Tag: none, CustomField: none, Automation: reference(fixtures.AutomationArchivedID, fixtures.AutomationArchivedName), Broadcast: noBroadcast},
 		of(fixtures.EventEnrolledArchivedAutomationID))
-	assert.Equal(t, named{Tag: none, CustomField: none, Automation: none, Broadcast: reference(fixtures.BroadcastSentID, fixtures.BroadcastSentName)},
+	assert.Equal(t, named{Tag: none, CustomField: none, Automation: none, Broadcast: broadcastReference(fixtures.BroadcastSentID, fixtures.BroadcastSentName, siteapi.BroadcastChannelEmail)},
 		of(fixtures.EventOpenedSentBroadcastID))
+	assert.Equal(t, named{Tag: none, CustomField: none, Automation: none, Broadcast: broadcastReference(fixtures.BroadcastSmsSentID, fixtures.BroadcastSmsSentName, siteapi.BroadcastChannelSMS)},
+		of(fixtures.EventSentSmsBroadcastID))
 }

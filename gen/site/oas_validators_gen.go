@@ -13494,6 +13494,81 @@ func (s *SiteAcceptInvitationInput) Validate() error {
 	return nil
 }
 
+func (s *SiteAnalyticsAutomationLinkOwner) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAnalyticsAutomationLinkOwnerKind) Validate() error {
+	switch s {
+	case "automation":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAnalyticsBroadcastLinkOwner) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAnalyticsBroadcastLinkOwnerKind) Validate() error {
+	switch s {
+	case "broadcast":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteAnalyticsClicksByLink) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -13786,13 +13861,13 @@ func (s *SiteAnalyticsLinkOwner) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
+		if err := s.OneOf.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "kind",
+			Name:  "OneOf",
 			Error: err,
 		})
 	}
@@ -13800,6 +13875,23 @@ func (s *SiteAnalyticsLinkOwner) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SiteAnalyticsLinkOwnerSum) Validate() error {
+	switch s.Type {
+	case SiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum:
+		if err := s.SiteAnalyticsBroadcastLinkOwner.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum:
+		if err := s.SiteAnalyticsAutomationLinkOwner.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
 }
 
 func (s *SiteAnalyticsOpensByHour) Validate() error {
@@ -13947,17 +14039,6 @@ func (s *SiteAnalyticsOverview) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s SiteAnalyticsOwnerKind) Validate() error {
-	switch s {
-	case "broadcast":
-		return nil
-	case "automation":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *SiteAnalyticsPeriod) Validate() error {
@@ -14198,6 +14279,113 @@ func (s *SiteApiTokenResource) Validate() error {
 	return nil
 }
 
+func (s *SiteAttentionAutomationSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionAutomationSubjectType) Validate() error {
+	switch s {
+	case "automation":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAttentionBroadcastSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionBroadcastSubjectType) Validate() error {
+	switch s {
+	case "broadcast":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAttentionIntegrationSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionIntegrationSubjectType) Validate() error {
+	switch s {
+	case "integration":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteAttentionItem) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -14223,6 +14411,24 @@ func (s *SiteAttentionItem) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "severity",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Subject.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "subject",
 			Error: err,
 		})
 	}
@@ -14306,6 +14512,162 @@ func (s *SiteAttentionList) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *SiteAttentionSendingDomainEnvelopeSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionSendingDomainEnvelopeSubjectType) Validate() error {
+	switch s {
+	case "sendingDomainEnvelope":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAttentionSendingDomainSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionSendingDomainSubjectType) Validate() error {
+	switch s {
+	case "sendingDomain":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAttentionSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionSubjectSum) Validate() error {
+	switch s.Type {
+	case SiteAttentionBroadcastSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionBroadcastSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionSendingDomainSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionSendingDomainEnvelopeSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionIntegrationSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionIntegrationSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionAutomationSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionAutomationSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionWebhookEndpointSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *SiteAttentionWebhookEndpointSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionWebhookEndpointSubjectType) Validate() error {
+	switch s {
+	case "webhookEndpoint":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SiteAuditFacets) Validate() error {
@@ -17317,6 +17679,29 @@ func (s *SiteEventActionsResult) Validate() error {
 	return nil
 }
 
+func (s *SiteEventBroadcastReference) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteEventPropertyKeysResult) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -17340,6 +17725,36 @@ func (s *SiteEventPropertyKeysResult) Validate() error {
 	return nil
 }
 
+func (s *SiteEventResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Broadcast.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "broadcast",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteEventsListOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -17349,6 +17764,23 @@ func (s *SiteEventsListOK) Validate() error {
 	if err := func() error {
 		if s.Items == nil {
 			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
 		}
 		return nil
 	}(); err != nil {

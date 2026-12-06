@@ -22276,6 +22276,72 @@ func (o NilSiteBroadcastProgress) Ptr() *SiteBroadcastProgress {
 	return &v
 }
 
+// NewNilSiteEventBroadcastReference returns new NilSiteEventBroadcastReference with value set to v.
+func NewNilSiteEventBroadcastReference(v SiteEventBroadcastReference) NilSiteEventBroadcastReference {
+	return NilSiteEventBroadcastReference{
+		Value: v,
+	}
+}
+
+// NilSiteEventBroadcastReference is nullable SiteEventBroadcastReference.
+type NilSiteEventBroadcastReference struct {
+	Value SiteEventBroadcastReference
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteEventBroadcastReference) SetTo(v SiteEventBroadcastReference) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteEventBroadcastReference) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteEventBroadcastReference) SetToNull() {
+	o.Null = true
+	var v SiteEventBroadcastReference
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteEventBroadcastReference) Get() (v SiteEventBroadcastReference, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteEventBroadcastReference) Or(d SiteEventBroadcastReference) SiteEventBroadcastReference {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteEventBroadcastReferenceFromPtr returns new NilSiteEventBroadcastReference with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteEventBroadcastReferenceFromPtr(v *SiteEventBroadcastReference) NilSiteEventBroadcastReference {
+	if v == nil {
+		return NilSiteEventBroadcastReference{
+			Null: true,
+		}
+	}
+	return NewNilSiteEventBroadcastReference(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteEventBroadcastReference) Ptr() *SiteEventBroadcastReference {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteEventReference returns new NilSiteEventReference with value set to v.
 func NewNilSiteEventReference(v SiteEventReference) NilSiteEventReference {
 	return NilSiteEventReference{
@@ -35629,6 +35695,94 @@ func (s *SiteAddJoinDomainInput) SetDomain(val string) {
 	s.Domain = val
 }
 
+// The clicks of one link in the messages of one Automation.
+// Ref: #/components/schemas/SiteAnalyticsAutomationLinkOwner
+type SiteAnalyticsAutomationLinkOwner struct {
+	// The Automation report is the one to open.
+	Kind SiteAnalyticsAutomationLinkOwnerKind `json:"kind"`
+	// The Automation's id.
+	ID EntityId `json:"id"`
+	// The Automation's name.
+	Name string `json:"name"`
+	// Human clicks on the link in its messages during the range.
+	Clicks int32 `json:"clicks"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteAnalyticsAutomationLinkOwner) GetKind() SiteAnalyticsAutomationLinkOwnerKind {
+	return s.Kind
+}
+
+// GetID returns the value of ID.
+func (s *SiteAnalyticsAutomationLinkOwner) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAnalyticsAutomationLinkOwner) GetName() string {
+	return s.Name
+}
+
+// GetClicks returns the value of Clicks.
+func (s *SiteAnalyticsAutomationLinkOwner) GetClicks() int32 {
+	return s.Clicks
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteAnalyticsAutomationLinkOwner) SetKind(val SiteAnalyticsAutomationLinkOwnerKind) {
+	s.Kind = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAnalyticsAutomationLinkOwner) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAnalyticsAutomationLinkOwner) SetName(val string) {
+	s.Name = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *SiteAnalyticsAutomationLinkOwner) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// The Automation report is the one to open.
+type SiteAnalyticsAutomationLinkOwnerKind string
+
+const (
+	SiteAnalyticsAutomationLinkOwnerKindAutomation SiteAnalyticsAutomationLinkOwnerKind = "automation"
+)
+
+// AllValues returns all SiteAnalyticsAutomationLinkOwnerKind values.
+func (SiteAnalyticsAutomationLinkOwnerKind) AllValues() []SiteAnalyticsAutomationLinkOwnerKind {
+	return []SiteAnalyticsAutomationLinkOwnerKind{
+		SiteAnalyticsAutomationLinkOwnerKindAutomation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAnalyticsAutomationLinkOwnerKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAnalyticsAutomationLinkOwnerKindAutomation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAnalyticsAutomationLinkOwnerKind) UnmarshalText(data []byte) error {
+	switch SiteAnalyticsAutomationLinkOwnerKind(data) {
+	case SiteAnalyticsAutomationLinkOwnerKindAutomation:
+		*s = SiteAnalyticsAutomationLinkOwnerKindAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Automation counts (point-in-time snapshot).
 // Ref: #/components/schemas/SiteAnalyticsAutomations
 type SiteAnalyticsAutomations struct {
@@ -35680,6 +35834,106 @@ func (s *SiteAnalyticsAutomations) SetRunsActive(val int32) {
 // SetRunsCompleted sets the value of RunsCompleted.
 func (s *SiteAnalyticsAutomations) SetRunsCompleted(val int32) {
 	s.RunsCompleted = val
+}
+
+// The clicks of one link in the messages of one Broadcast.
+// Ref: #/components/schemas/SiteAnalyticsBroadcastLinkOwner
+type SiteAnalyticsBroadcastLinkOwner struct {
+	// The Broadcast report, its Channel's, is the one to open.
+	Kind SiteAnalyticsBroadcastLinkOwnerKind `json:"kind"`
+	// The Broadcast's id.
+	ID EntityId `json:"id"`
+	// The Broadcast's name.
+	Name string `json:"name"`
+	// The Channel the Broadcast sends on.
+	Channel BroadcastChannel `json:"channel"`
+	// Human clicks on the link in its messages during the range.
+	Clicks int32 `json:"clicks"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteAnalyticsBroadcastLinkOwner) GetKind() SiteAnalyticsBroadcastLinkOwnerKind {
+	return s.Kind
+}
+
+// GetID returns the value of ID.
+func (s *SiteAnalyticsBroadcastLinkOwner) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAnalyticsBroadcastLinkOwner) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteAnalyticsBroadcastLinkOwner) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetClicks returns the value of Clicks.
+func (s *SiteAnalyticsBroadcastLinkOwner) GetClicks() int32 {
+	return s.Clicks
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteAnalyticsBroadcastLinkOwner) SetKind(val SiteAnalyticsBroadcastLinkOwnerKind) {
+	s.Kind = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAnalyticsBroadcastLinkOwner) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAnalyticsBroadcastLinkOwner) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteAnalyticsBroadcastLinkOwner) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *SiteAnalyticsBroadcastLinkOwner) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// The Broadcast report, its Channel's, is the one to open.
+type SiteAnalyticsBroadcastLinkOwnerKind string
+
+const (
+	SiteAnalyticsBroadcastLinkOwnerKindBroadcast SiteAnalyticsBroadcastLinkOwnerKind = "broadcast"
+)
+
+// AllValues returns all SiteAnalyticsBroadcastLinkOwnerKind values.
+func (SiteAnalyticsBroadcastLinkOwnerKind) AllValues() []SiteAnalyticsBroadcastLinkOwnerKind {
+	return []SiteAnalyticsBroadcastLinkOwnerKind{
+		SiteAnalyticsBroadcastLinkOwnerKindBroadcast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAnalyticsBroadcastLinkOwnerKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAnalyticsBroadcastLinkOwnerKindBroadcast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAnalyticsBroadcastLinkOwnerKind) UnmarshalText(data []byte) error {
+	switch SiteAnalyticsBroadcastLinkOwnerKind(data) {
+	case SiteAnalyticsBroadcastLinkOwnerKindBroadcast:
+		*s = SiteAnalyticsBroadcastLinkOwnerKindBroadcast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The Clicks by link report.
@@ -36060,57 +36314,89 @@ func (s *SiteAnalyticsLink) SetOwners(val []SiteAnalyticsLinkOwner) {
 	s.Owners = val
 }
 
-// The clicks of one link in the emails of one Broadcast or Automation.
+// The clicks of one link in the messages of one Broadcast or Automation, by `kind`.
 // Ref: #/components/schemas/SiteAnalyticsLinkOwner
 type SiteAnalyticsLinkOwner struct {
-	// Whether the Broadcast report or the Automation report is the one to open.
-	Kind SiteAnalyticsOwnerKind `json:"kind"`
-	// The Broadcast's or Automation's id.
-	ID EntityId `json:"id"`
-	// The Broadcast's or Automation's name.
-	Name string `json:"name"`
-	// Human clicks on the link in its emails during the range.
-	Clicks int32 `json:"clicks"`
+	OneOf SiteAnalyticsLinkOwnerSum
 }
 
-// GetKind returns the value of Kind.
-func (s *SiteAnalyticsLinkOwner) GetKind() SiteAnalyticsOwnerKind {
-	return s.Kind
+// GetOneOf returns the value of OneOf.
+func (s *SiteAnalyticsLinkOwner) GetOneOf() SiteAnalyticsLinkOwnerSum {
+	return s.OneOf
 }
 
-// GetID returns the value of ID.
-func (s *SiteAnalyticsLinkOwner) GetID() EntityId {
-	return s.ID
+// SetOneOf sets the value of OneOf.
+func (s *SiteAnalyticsLinkOwner) SetOneOf(val SiteAnalyticsLinkOwnerSum) {
+	s.OneOf = val
 }
 
-// GetName returns the value of Name.
-func (s *SiteAnalyticsLinkOwner) GetName() string {
-	return s.Name
+// SiteAnalyticsLinkOwnerSum represents sum type.
+type SiteAnalyticsLinkOwnerSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                             SiteAnalyticsLinkOwnerSumType
+	SiteAnalyticsBroadcastLinkOwner  SiteAnalyticsBroadcastLinkOwner
+	SiteAnalyticsAutomationLinkOwner SiteAnalyticsAutomationLinkOwner
 }
 
-// GetClicks returns the value of Clicks.
-func (s *SiteAnalyticsLinkOwner) GetClicks() int32 {
-	return s.Clicks
+// SiteAnalyticsLinkOwnerSumType is oneOf type of SiteAnalyticsLinkOwnerSum.
+type SiteAnalyticsLinkOwnerSumType string
+
+// Possible values for SiteAnalyticsLinkOwnerSumType.
+const (
+	SiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum  SiteAnalyticsLinkOwnerSumType = "broadcast"
+	SiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum SiteAnalyticsLinkOwnerSumType = "automation"
+)
+
+// IsSiteAnalyticsBroadcastLinkOwner reports whether SiteAnalyticsLinkOwnerSum is SiteAnalyticsBroadcastLinkOwner.
+func (s SiteAnalyticsLinkOwnerSum) IsSiteAnalyticsBroadcastLinkOwner() bool {
+	return s.Type == SiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum
 }
 
-// SetKind sets the value of Kind.
-func (s *SiteAnalyticsLinkOwner) SetKind(val SiteAnalyticsOwnerKind) {
-	s.Kind = val
+// IsSiteAnalyticsAutomationLinkOwner reports whether SiteAnalyticsLinkOwnerSum is SiteAnalyticsAutomationLinkOwner.
+func (s SiteAnalyticsLinkOwnerSum) IsSiteAnalyticsAutomationLinkOwner() bool {
+	return s.Type == SiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum
 }
 
-// SetID sets the value of ID.
-func (s *SiteAnalyticsLinkOwner) SetID(val EntityId) {
-	s.ID = val
+// SetSiteAnalyticsBroadcastLinkOwner sets SiteAnalyticsLinkOwnerSum to SiteAnalyticsBroadcastLinkOwner.
+func (s *SiteAnalyticsLinkOwnerSum) SetSiteAnalyticsBroadcastLinkOwner(v SiteAnalyticsBroadcastLinkOwner) {
+	s.Type = SiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum
+	s.SiteAnalyticsBroadcastLinkOwner = v
 }
 
-// SetName sets the value of Name.
-func (s *SiteAnalyticsLinkOwner) SetName(val string) {
-	s.Name = val
+// GetSiteAnalyticsBroadcastLinkOwner returns SiteAnalyticsBroadcastLinkOwner and true boolean if SiteAnalyticsLinkOwnerSum is SiteAnalyticsBroadcastLinkOwner.
+func (s SiteAnalyticsLinkOwnerSum) GetSiteAnalyticsBroadcastLinkOwner() (v SiteAnalyticsBroadcastLinkOwner, ok bool) {
+	if !s.IsSiteAnalyticsBroadcastLinkOwner() {
+		return v, false
+	}
+	return s.SiteAnalyticsBroadcastLinkOwner, true
 }
 
-// SetClicks sets the value of Clicks.
-func (s *SiteAnalyticsLinkOwner) SetClicks(val int32) {
-	s.Clicks = val
+// NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum returns new SiteAnalyticsLinkOwnerSum from SiteAnalyticsBroadcastLinkOwner.
+func NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(v SiteAnalyticsBroadcastLinkOwner) SiteAnalyticsLinkOwnerSum {
+	var s SiteAnalyticsLinkOwnerSum
+	s.SetSiteAnalyticsBroadcastLinkOwner(v)
+	return s
+}
+
+// SetSiteAnalyticsAutomationLinkOwner sets SiteAnalyticsLinkOwnerSum to SiteAnalyticsAutomationLinkOwner.
+func (s *SiteAnalyticsLinkOwnerSum) SetSiteAnalyticsAutomationLinkOwner(v SiteAnalyticsAutomationLinkOwner) {
+	s.Type = SiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum
+	s.SiteAnalyticsAutomationLinkOwner = v
+}
+
+// GetSiteAnalyticsAutomationLinkOwner returns SiteAnalyticsAutomationLinkOwner and true boolean if SiteAnalyticsLinkOwnerSum is SiteAnalyticsAutomationLinkOwner.
+func (s SiteAnalyticsLinkOwnerSum) GetSiteAnalyticsAutomationLinkOwner() (v SiteAnalyticsAutomationLinkOwner, ok bool) {
+	if !s.IsSiteAnalyticsAutomationLinkOwner() {
+		return v, false
+	}
+	return s.SiteAnalyticsAutomationLinkOwner, true
+}
+
+// NewSiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum returns new SiteAnalyticsLinkOwnerSum from SiteAnalyticsAutomationLinkOwner.
+func NewSiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum(v SiteAnalyticsAutomationLinkOwner) SiteAnalyticsLinkOwnerSum {
+	var s SiteAnalyticsLinkOwnerSum
+	s.SetSiteAnalyticsAutomationLinkOwner(v)
+	return s
 }
 
 // Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left
@@ -36257,49 +36543,6 @@ func (s *SiteAnalyticsOverview) SetTimeseries(val []SiteAnalyticsPoint) {
 // SetDeliverability sets the value of Deliverability.
 func (s *SiteAnalyticsOverview) SetDeliverability(val SiteAnalyticsDeliverability) {
 	s.Deliverability = val
-}
-
-// What carried a clicked link: a Broadcast or an Automation.
-// Ref: #/components/schemas/SiteAnalyticsOwnerKind
-type SiteAnalyticsOwnerKind string
-
-const (
-	SiteAnalyticsOwnerKindBroadcast  SiteAnalyticsOwnerKind = "broadcast"
-	SiteAnalyticsOwnerKindAutomation SiteAnalyticsOwnerKind = "automation"
-)
-
-// AllValues returns all SiteAnalyticsOwnerKind values.
-func (SiteAnalyticsOwnerKind) AllValues() []SiteAnalyticsOwnerKind {
-	return []SiteAnalyticsOwnerKind{
-		SiteAnalyticsOwnerKindBroadcast,
-		SiteAnalyticsOwnerKindAutomation,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteAnalyticsOwnerKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteAnalyticsOwnerKindBroadcast:
-		return []byte(s), nil
-	case SiteAnalyticsOwnerKindAutomation:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteAnalyticsOwnerKind) UnmarshalText(data []byte) error {
-	switch SiteAnalyticsOwnerKind(data) {
-	case SiteAnalyticsOwnerKindBroadcast:
-		*s = SiteAnalyticsOwnerKindBroadcast
-		return nil
-	case SiteAnalyticsOwnerKindAutomation:
-		*s = SiteAnalyticsOwnerKindAutomation
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // The figures of one period of Report days.
@@ -36954,6 +37197,242 @@ func (s *SiteApiTokenResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// Any other object a Needs attention item is about, of the given `type`.
+// Ref: #/components/schemas/SiteAttentionAutomationSubject
+type SiteAttentionAutomationSubject struct {
+	Type SiteAttentionAutomationSubjectType `json:"type"`
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
+	// endpoint, by `type`.
+	ID EntityId `json:"id"`
+	// Its name: the domain, the label, the name, or the endpoint's URL.
+	Name string `json:"name"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteAttentionAutomationSubject) GetType() SiteAttentionAutomationSubjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *SiteAttentionAutomationSubject) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAttentionAutomationSubject) GetName() string {
+	return s.Name
+}
+
+// SetType sets the value of Type.
+func (s *SiteAttentionAutomationSubject) SetType(val SiteAttentionAutomationSubjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAttentionAutomationSubject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAttentionAutomationSubject) SetName(val string) {
+	s.Name = val
+}
+
+type SiteAttentionAutomationSubjectType string
+
+const (
+	SiteAttentionAutomationSubjectTypeAutomation SiteAttentionAutomationSubjectType = "automation"
+)
+
+// AllValues returns all SiteAttentionAutomationSubjectType values.
+func (SiteAttentionAutomationSubjectType) AllValues() []SiteAttentionAutomationSubjectType {
+	return []SiteAttentionAutomationSubjectType{
+		SiteAttentionAutomationSubjectTypeAutomation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionAutomationSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionAutomationSubjectTypeAutomation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionAutomationSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionAutomationSubjectType(data) {
+	case SiteAttentionAutomationSubjectTypeAutomation:
+		*s = SiteAttentionAutomationSubjectTypeAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Broadcast a Needs attention item is about, with the Channel whose pages open it.
+// Ref: #/components/schemas/SiteAttentionBroadcastSubject
+type SiteAttentionBroadcastSubject struct {
+	Type SiteAttentionBroadcastSubjectType `json:"type"`
+	// The Broadcast's id.
+	ID EntityId `json:"id"`
+	// The Broadcast's name.
+	Name string `json:"name"`
+	// The Channel the Broadcast sends on.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteAttentionBroadcastSubject) GetType() SiteAttentionBroadcastSubjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *SiteAttentionBroadcastSubject) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAttentionBroadcastSubject) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteAttentionBroadcastSubject) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetType sets the value of Type.
+func (s *SiteAttentionBroadcastSubject) SetType(val SiteAttentionBroadcastSubjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAttentionBroadcastSubject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAttentionBroadcastSubject) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteAttentionBroadcastSubject) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+type SiteAttentionBroadcastSubjectType string
+
+const (
+	SiteAttentionBroadcastSubjectTypeBroadcast SiteAttentionBroadcastSubjectType = "broadcast"
+)
+
+// AllValues returns all SiteAttentionBroadcastSubjectType values.
+func (SiteAttentionBroadcastSubjectType) AllValues() []SiteAttentionBroadcastSubjectType {
+	return []SiteAttentionBroadcastSubjectType{
+		SiteAttentionBroadcastSubjectTypeBroadcast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionBroadcastSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionBroadcastSubjectTypeBroadcast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionBroadcastSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionBroadcastSubjectType(data) {
+	case SiteAttentionBroadcastSubjectTypeBroadcast:
+		*s = SiteAttentionBroadcastSubjectTypeBroadcast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object a Needs attention item is about, of the given `type`.
+// Ref: #/components/schemas/SiteAttentionIntegrationSubject
+type SiteAttentionIntegrationSubject struct {
+	Type SiteAttentionIntegrationSubjectType `json:"type"`
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
+	// endpoint, by `type`.
+	ID EntityId `json:"id"`
+	// Its name: the domain, the label, the name, or the endpoint's URL.
+	Name string `json:"name"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteAttentionIntegrationSubject) GetType() SiteAttentionIntegrationSubjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *SiteAttentionIntegrationSubject) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAttentionIntegrationSubject) GetName() string {
+	return s.Name
+}
+
+// SetType sets the value of Type.
+func (s *SiteAttentionIntegrationSubject) SetType(val SiteAttentionIntegrationSubjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAttentionIntegrationSubject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAttentionIntegrationSubject) SetName(val string) {
+	s.Name = val
+}
+
+type SiteAttentionIntegrationSubjectType string
+
+const (
+	SiteAttentionIntegrationSubjectTypeIntegration SiteAttentionIntegrationSubjectType = "integration"
+)
+
+// AllValues returns all SiteAttentionIntegrationSubjectType values.
+func (SiteAttentionIntegrationSubjectType) AllValues() []SiteAttentionIntegrationSubjectType {
+	return []SiteAttentionIntegrationSubjectType{
+		SiteAttentionIntegrationSubjectTypeIntegration,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionIntegrationSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionIntegrationSubjectTypeIntegration:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionIntegrationSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionIntegrationSubjectType(data) {
+	case SiteAttentionIntegrationSubjectTypeIntegration:
+		*s = SiteAttentionIntegrationSubjectTypeIntegration
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One thing in the Workspace that needs a member's action now.
 // Ref: #/components/schemas/SiteAttentionItem
 type SiteAttentionItem struct {
@@ -37077,34 +37556,426 @@ func (s *SiteAttentionList) SetItems(val []SiteAttentionItem) {
 	s.Items = val
 }
 
-// The object a Needs attention item is about.
-// Ref: #/components/schemas/SiteAttentionSubject
-type SiteAttentionSubject struct {
-	// Its id: a Sending domain, a Sending domain envelope, an Integration, a Broadcast, an Automation or a
-	// Webhook endpoint, by `kind`.
+// Any other object a Needs attention item is about, of the given `type`.
+// Ref: #/components/schemas/SiteAttentionSendingDomainEnvelopeSubject
+type SiteAttentionSendingDomainEnvelopeSubject struct {
+	Type SiteAttentionSendingDomainEnvelopeSubjectType `json:"type"`
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
+	// endpoint, by `type`.
 	ID EntityId `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
 }
 
+// GetType returns the value of Type.
+func (s *SiteAttentionSendingDomainEnvelopeSubject) GetType() SiteAttentionSendingDomainEnvelopeSubjectType {
+	return s.Type
+}
+
 // GetID returns the value of ID.
-func (s *SiteAttentionSubject) GetID() EntityId {
+func (s *SiteAttentionSendingDomainEnvelopeSubject) GetID() EntityId {
 	return s.ID
 }
 
 // GetName returns the value of Name.
-func (s *SiteAttentionSubject) GetName() string {
+func (s *SiteAttentionSendingDomainEnvelopeSubject) GetName() string {
 	return s.Name
 }
 
+// SetType sets the value of Type.
+func (s *SiteAttentionSendingDomainEnvelopeSubject) SetType(val SiteAttentionSendingDomainEnvelopeSubjectType) {
+	s.Type = val
+}
+
 // SetID sets the value of ID.
-func (s *SiteAttentionSubject) SetID(val EntityId) {
+func (s *SiteAttentionSendingDomainEnvelopeSubject) SetID(val EntityId) {
 	s.ID = val
 }
 
 // SetName sets the value of Name.
-func (s *SiteAttentionSubject) SetName(val string) {
+func (s *SiteAttentionSendingDomainEnvelopeSubject) SetName(val string) {
 	s.Name = val
+}
+
+type SiteAttentionSendingDomainEnvelopeSubjectType string
+
+const (
+	SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope SiteAttentionSendingDomainEnvelopeSubjectType = "sendingDomainEnvelope"
+)
+
+// AllValues returns all SiteAttentionSendingDomainEnvelopeSubjectType values.
+func (SiteAttentionSendingDomainEnvelopeSubjectType) AllValues() []SiteAttentionSendingDomainEnvelopeSubjectType {
+	return []SiteAttentionSendingDomainEnvelopeSubjectType{
+		SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionSendingDomainEnvelopeSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionSendingDomainEnvelopeSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionSendingDomainEnvelopeSubjectType(data) {
+	case SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope:
+		*s = SiteAttentionSendingDomainEnvelopeSubjectTypeSendingDomainEnvelope
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object a Needs attention item is about, of the given `type`.
+// Ref: #/components/schemas/SiteAttentionSendingDomainSubject
+type SiteAttentionSendingDomainSubject struct {
+	Type SiteAttentionSendingDomainSubjectType `json:"type"`
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
+	// endpoint, by `type`.
+	ID EntityId `json:"id"`
+	// Its name: the domain, the label, the name, or the endpoint's URL.
+	Name string `json:"name"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteAttentionSendingDomainSubject) GetType() SiteAttentionSendingDomainSubjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *SiteAttentionSendingDomainSubject) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAttentionSendingDomainSubject) GetName() string {
+	return s.Name
+}
+
+// SetType sets the value of Type.
+func (s *SiteAttentionSendingDomainSubject) SetType(val SiteAttentionSendingDomainSubjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAttentionSendingDomainSubject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAttentionSendingDomainSubject) SetName(val string) {
+	s.Name = val
+}
+
+type SiteAttentionSendingDomainSubjectType string
+
+const (
+	SiteAttentionSendingDomainSubjectTypeSendingDomain SiteAttentionSendingDomainSubjectType = "sendingDomain"
+)
+
+// AllValues returns all SiteAttentionSendingDomainSubjectType values.
+func (SiteAttentionSendingDomainSubjectType) AllValues() []SiteAttentionSendingDomainSubjectType {
+	return []SiteAttentionSendingDomainSubjectType{
+		SiteAttentionSendingDomainSubjectTypeSendingDomain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionSendingDomainSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionSendingDomainSubjectTypeSendingDomain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionSendingDomainSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionSendingDomainSubjectType(data) {
+	case SiteAttentionSendingDomainSubjectTypeSendingDomain:
+		*s = SiteAttentionSendingDomainSubjectTypeSendingDomain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The object a Needs attention item is about, by `type`.
+// Ref: #/components/schemas/SiteAttentionSubject
+type SiteAttentionSubject struct {
+	OneOf SiteAttentionSubjectSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SiteAttentionSubject) GetOneOf() SiteAttentionSubjectSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SiteAttentionSubject) SetOneOf(val SiteAttentionSubjectSum) {
+	s.OneOf = val
+}
+
+// SiteAttentionSubjectSum represents sum type.
+type SiteAttentionSubjectSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                      SiteAttentionSubjectSumType
+	SiteAttentionBroadcastSubject             SiteAttentionBroadcastSubject
+	SiteAttentionSendingDomainSubject         SiteAttentionSendingDomainSubject
+	SiteAttentionSendingDomainEnvelopeSubject SiteAttentionSendingDomainEnvelopeSubject
+	SiteAttentionIntegrationSubject           SiteAttentionIntegrationSubject
+	SiteAttentionAutomationSubject            SiteAttentionAutomationSubject
+	SiteAttentionWebhookEndpointSubject       SiteAttentionWebhookEndpointSubject
+}
+
+// SiteAttentionSubjectSumType is oneOf type of SiteAttentionSubjectSum.
+type SiteAttentionSubjectSumType string
+
+// Possible values for SiteAttentionSubjectSumType.
+const (
+	SiteAttentionBroadcastSubjectSiteAttentionSubjectSum             SiteAttentionSubjectSumType = "broadcast"
+	SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum         SiteAttentionSubjectSumType = "sendingDomain"
+	SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum SiteAttentionSubjectSumType = "sendingDomainEnvelope"
+	SiteAttentionIntegrationSubjectSiteAttentionSubjectSum           SiteAttentionSubjectSumType = "integration"
+	SiteAttentionAutomationSubjectSiteAttentionSubjectSum            SiteAttentionSubjectSumType = "automation"
+	SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum       SiteAttentionSubjectSumType = "webhookEndpoint"
+)
+
+// IsSiteAttentionBroadcastSubject reports whether SiteAttentionSubjectSum is SiteAttentionBroadcastSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionBroadcastSubject() bool {
+	return s.Type == SiteAttentionBroadcastSubjectSiteAttentionSubjectSum
+}
+
+// IsSiteAttentionSendingDomainSubject reports whether SiteAttentionSubjectSum is SiteAttentionSendingDomainSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionSendingDomainSubject() bool {
+	return s.Type == SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum
+}
+
+// IsSiteAttentionSendingDomainEnvelopeSubject reports whether SiteAttentionSubjectSum is SiteAttentionSendingDomainEnvelopeSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionSendingDomainEnvelopeSubject() bool {
+	return s.Type == SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum
+}
+
+// IsSiteAttentionIntegrationSubject reports whether SiteAttentionSubjectSum is SiteAttentionIntegrationSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionIntegrationSubject() bool {
+	return s.Type == SiteAttentionIntegrationSubjectSiteAttentionSubjectSum
+}
+
+// IsSiteAttentionAutomationSubject reports whether SiteAttentionSubjectSum is SiteAttentionAutomationSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionAutomationSubject() bool {
+	return s.Type == SiteAttentionAutomationSubjectSiteAttentionSubjectSum
+}
+
+// IsSiteAttentionWebhookEndpointSubject reports whether SiteAttentionSubjectSum is SiteAttentionWebhookEndpointSubject.
+func (s SiteAttentionSubjectSum) IsSiteAttentionWebhookEndpointSubject() bool {
+	return s.Type == SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum
+}
+
+// SetSiteAttentionBroadcastSubject sets SiteAttentionSubjectSum to SiteAttentionBroadcastSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionBroadcastSubject(v SiteAttentionBroadcastSubject) {
+	s.Type = SiteAttentionBroadcastSubjectSiteAttentionSubjectSum
+	s.SiteAttentionBroadcastSubject = v
+}
+
+// GetSiteAttentionBroadcastSubject returns SiteAttentionBroadcastSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionBroadcastSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionBroadcastSubject() (v SiteAttentionBroadcastSubject, ok bool) {
+	if !s.IsSiteAttentionBroadcastSubject() {
+		return v, false
+	}
+	return s.SiteAttentionBroadcastSubject, true
+}
+
+// NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionBroadcastSubject.
+func NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(v SiteAttentionBroadcastSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionBroadcastSubject(v)
+	return s
+}
+
+// SetSiteAttentionSendingDomainSubject sets SiteAttentionSubjectSum to SiteAttentionSendingDomainSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionSendingDomainSubject(v SiteAttentionSendingDomainSubject) {
+	s.Type = SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum
+	s.SiteAttentionSendingDomainSubject = v
+}
+
+// GetSiteAttentionSendingDomainSubject returns SiteAttentionSendingDomainSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionSendingDomainSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionSendingDomainSubject() (v SiteAttentionSendingDomainSubject, ok bool) {
+	if !s.IsSiteAttentionSendingDomainSubject() {
+		return v, false
+	}
+	return s.SiteAttentionSendingDomainSubject, true
+}
+
+// NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionSendingDomainSubject.
+func NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(v SiteAttentionSendingDomainSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionSendingDomainSubject(v)
+	return s
+}
+
+// SetSiteAttentionSendingDomainEnvelopeSubject sets SiteAttentionSubjectSum to SiteAttentionSendingDomainEnvelopeSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionSendingDomainEnvelopeSubject(v SiteAttentionSendingDomainEnvelopeSubject) {
+	s.Type = SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum
+	s.SiteAttentionSendingDomainEnvelopeSubject = v
+}
+
+// GetSiteAttentionSendingDomainEnvelopeSubject returns SiteAttentionSendingDomainEnvelopeSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionSendingDomainEnvelopeSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionSendingDomainEnvelopeSubject() (v SiteAttentionSendingDomainEnvelopeSubject, ok bool) {
+	if !s.IsSiteAttentionSendingDomainEnvelopeSubject() {
+		return v, false
+	}
+	return s.SiteAttentionSendingDomainEnvelopeSubject, true
+}
+
+// NewSiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionSendingDomainEnvelopeSubject.
+func NewSiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum(v SiteAttentionSendingDomainEnvelopeSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionSendingDomainEnvelopeSubject(v)
+	return s
+}
+
+// SetSiteAttentionIntegrationSubject sets SiteAttentionSubjectSum to SiteAttentionIntegrationSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionIntegrationSubject(v SiteAttentionIntegrationSubject) {
+	s.Type = SiteAttentionIntegrationSubjectSiteAttentionSubjectSum
+	s.SiteAttentionIntegrationSubject = v
+}
+
+// GetSiteAttentionIntegrationSubject returns SiteAttentionIntegrationSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionIntegrationSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionIntegrationSubject() (v SiteAttentionIntegrationSubject, ok bool) {
+	if !s.IsSiteAttentionIntegrationSubject() {
+		return v, false
+	}
+	return s.SiteAttentionIntegrationSubject, true
+}
+
+// NewSiteAttentionIntegrationSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionIntegrationSubject.
+func NewSiteAttentionIntegrationSubjectSiteAttentionSubjectSum(v SiteAttentionIntegrationSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionIntegrationSubject(v)
+	return s
+}
+
+// SetSiteAttentionAutomationSubject sets SiteAttentionSubjectSum to SiteAttentionAutomationSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionAutomationSubject(v SiteAttentionAutomationSubject) {
+	s.Type = SiteAttentionAutomationSubjectSiteAttentionSubjectSum
+	s.SiteAttentionAutomationSubject = v
+}
+
+// GetSiteAttentionAutomationSubject returns SiteAttentionAutomationSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionAutomationSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionAutomationSubject() (v SiteAttentionAutomationSubject, ok bool) {
+	if !s.IsSiteAttentionAutomationSubject() {
+		return v, false
+	}
+	return s.SiteAttentionAutomationSubject, true
+}
+
+// NewSiteAttentionAutomationSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionAutomationSubject.
+func NewSiteAttentionAutomationSubjectSiteAttentionSubjectSum(v SiteAttentionAutomationSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionAutomationSubject(v)
+	return s
+}
+
+// SetSiteAttentionWebhookEndpointSubject sets SiteAttentionSubjectSum to SiteAttentionWebhookEndpointSubject.
+func (s *SiteAttentionSubjectSum) SetSiteAttentionWebhookEndpointSubject(v SiteAttentionWebhookEndpointSubject) {
+	s.Type = SiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum
+	s.SiteAttentionWebhookEndpointSubject = v
+}
+
+// GetSiteAttentionWebhookEndpointSubject returns SiteAttentionWebhookEndpointSubject and true boolean if SiteAttentionSubjectSum is SiteAttentionWebhookEndpointSubject.
+func (s SiteAttentionSubjectSum) GetSiteAttentionWebhookEndpointSubject() (v SiteAttentionWebhookEndpointSubject, ok bool) {
+	if !s.IsSiteAttentionWebhookEndpointSubject() {
+		return v, false
+	}
+	return s.SiteAttentionWebhookEndpointSubject, true
+}
+
+// NewSiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum returns new SiteAttentionSubjectSum from SiteAttentionWebhookEndpointSubject.
+func NewSiteAttentionWebhookEndpointSubjectSiteAttentionSubjectSum(v SiteAttentionWebhookEndpointSubject) SiteAttentionSubjectSum {
+	var s SiteAttentionSubjectSum
+	s.SetSiteAttentionWebhookEndpointSubject(v)
+	return s
+}
+
+// Any other object a Needs attention item is about, of the given `type`.
+// Ref: #/components/schemas/SiteAttentionWebhookEndpointSubject
+type SiteAttentionWebhookEndpointSubject struct {
+	Type SiteAttentionWebhookEndpointSubjectType `json:"type"`
+	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
+	// endpoint, by `type`.
+	ID EntityId `json:"id"`
+	// Its name: the domain, the label, the name, or the endpoint's URL.
+	Name string `json:"name"`
+}
+
+// GetType returns the value of Type.
+func (s *SiteAttentionWebhookEndpointSubject) GetType() SiteAttentionWebhookEndpointSubjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *SiteAttentionWebhookEndpointSubject) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAttentionWebhookEndpointSubject) GetName() string {
+	return s.Name
+}
+
+// SetType sets the value of Type.
+func (s *SiteAttentionWebhookEndpointSubject) SetType(val SiteAttentionWebhookEndpointSubjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteAttentionWebhookEndpointSubject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAttentionWebhookEndpointSubject) SetName(val string) {
+	s.Name = val
+}
+
+type SiteAttentionWebhookEndpointSubjectType string
+
+const (
+	SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint SiteAttentionWebhookEndpointSubjectType = "webhookEndpoint"
+)
+
+// AllValues returns all SiteAttentionWebhookEndpointSubjectType values.
+func (SiteAttentionWebhookEndpointSubjectType) AllValues() []SiteAttentionWebhookEndpointSubjectType {
+	return []SiteAttentionWebhookEndpointSubjectType{
+		SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAttentionWebhookEndpointSubjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAttentionWebhookEndpointSubjectType) UnmarshalText(data []byte) error {
+	switch SiteAttentionWebhookEndpointSubjectType(data) {
+	case SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint:
+		*s = SiteAttentionWebhookEndpointSubjectTypeWebhookEndpoint
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 type SiteAuditExportOK struct {
@@ -42745,6 +43616,47 @@ func (s *SiteEventActionsResult) SetKeptActions(val []string) {
 	s.KeptActions = val
 }
 
+// The Broadcast an event names, as the Workspace has it now.
+// Ref: #/components/schemas/SiteEventBroadcastReference
+type SiteEventBroadcastReference struct {
+	// The Broadcast's id.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+	// The Channel it sends on, whose pages open it.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteEventBroadcastReference) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteEventBroadcastReference) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteEventBroadcastReference) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetID sets the value of ID.
+func (s *SiteEventBroadcastReference) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteEventBroadcastReference) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteEventBroadcastReference) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
 // The property keys seen on the most recent events of an action, sorted (for the Enrollment key
 // picker): a hint, not a catalogue, since property keys have none.
 // Ref: #/components/schemas/SiteEventPropertyKeysResult
@@ -42820,7 +43732,7 @@ type SiteEventResource struct {
 	Automation NilSiteEventReference `json:"automation"`
 	// The Broadcast whose message the event is about, while the Workspace has it, archived or not; null
 	// otherwise.
-	Broadcast NilSiteEventReference `json:"broadcast"`
+	Broadcast NilSiteEventBroadcastReference `json:"broadcast"`
 	// When the event happened: the time the source gave, or when it was published if it gave none.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// When the event was recorded.
@@ -42878,7 +43790,7 @@ func (s *SiteEventResource) GetAutomation() NilSiteEventReference {
 }
 
 // GetBroadcast returns the value of Broadcast.
-func (s *SiteEventResource) GetBroadcast() NilSiteEventReference {
+func (s *SiteEventResource) GetBroadcast() NilSiteEventBroadcastReference {
 	return s.Broadcast
 }
 
@@ -42943,7 +43855,7 @@ func (s *SiteEventResource) SetAutomation(val NilSiteEventReference) {
 }
 
 // SetBroadcast sets the value of Broadcast.
-func (s *SiteEventResource) SetBroadcast(val NilSiteEventReference) {
+func (s *SiteEventResource) SetBroadcast(val NilSiteEventBroadcastReference) {
 	s.Broadcast = val
 }
 

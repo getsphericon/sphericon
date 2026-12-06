@@ -597,6 +597,201 @@ func (s *ApplyTagStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionAutomationObject
+type AttentionAutomationObject struct {
+	Type AttentionAutomationObjectType `json:"type"`
+	ID   EntityId                      `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionAutomationObject) GetType() AttentionAutomationObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionAutomationObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionAutomationObject) SetType(val AttentionAutomationObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionAutomationObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionAutomationObjectType string
+
+const (
+	AttentionAutomationObjectTypeAutomation AttentionAutomationObjectType = "automation"
+)
+
+// AllValues returns all AttentionAutomationObjectType values.
+func (AttentionAutomationObjectType) AllValues() []AttentionAutomationObjectType {
+	return []AttentionAutomationObjectType{
+		AttentionAutomationObjectTypeAutomation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionAutomationObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionAutomationObjectTypeAutomation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionAutomationObjectType) UnmarshalText(data []byte) error {
+	switch AttentionAutomationObjectType(data) {
+	case AttentionAutomationObjectTypeAutomation:
+		*s = AttentionAutomationObjectTypeAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Broadcast that needs attention.
+// Ref: #/components/schemas/AttentionBroadcastObject
+type AttentionBroadcastObject struct {
+	Type AttentionBroadcastObjectType `json:"type"`
+	ID   EntityId                     `json:"id"`
+	// The Channel the Broadcast sends on.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionBroadcastObject) GetType() AttentionBroadcastObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionBroadcastObject) GetID() EntityId {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *AttentionBroadcastObject) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetType sets the value of Type.
+func (s *AttentionBroadcastObject) SetType(val AttentionBroadcastObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionBroadcastObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AttentionBroadcastObject) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+type AttentionBroadcastObjectType string
+
+const (
+	AttentionBroadcastObjectTypeBroadcast AttentionBroadcastObjectType = "broadcast"
+)
+
+// AllValues returns all AttentionBroadcastObjectType values.
+func (AttentionBroadcastObjectType) AllValues() []AttentionBroadcastObjectType {
+	return []AttentionBroadcastObjectType{
+		AttentionBroadcastObjectTypeBroadcast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionBroadcastObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionBroadcastObjectTypeBroadcast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionBroadcastObjectType) UnmarshalText(data []byte) error {
+	switch AttentionBroadcastObjectType(data) {
+	case AttentionBroadcastObjectTypeBroadcast:
+		*s = AttentionBroadcastObjectTypeBroadcast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionIntegrationObject
+type AttentionIntegrationObject struct {
+	Type AttentionIntegrationObjectType `json:"type"`
+	ID   EntityId                       `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionIntegrationObject) GetType() AttentionIntegrationObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionIntegrationObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionIntegrationObject) SetType(val AttentionIntegrationObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionIntegrationObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionIntegrationObjectType string
+
+const (
+	AttentionIntegrationObjectTypeIntegration AttentionIntegrationObjectType = "integration"
+)
+
+// AllValues returns all AttentionIntegrationObjectType values.
+func (AttentionIntegrationObjectType) AllValues() []AttentionIntegrationObjectType {
+	return []AttentionIntegrationObjectType{
+		AttentionIntegrationObjectTypeIntegration,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionIntegrationObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionIntegrationObjectTypeIntegration:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionIntegrationObjectType) UnmarshalText(data []byte) error {
+	switch AttentionIntegrationObjectType(data) {
+	case AttentionIntegrationObjectTypeIntegration:
+		*s = AttentionIntegrationObjectTypeIntegration
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One current item in the Workspace's Needs attention report.
 // Ref: #/components/schemas/AttentionItem
 type AttentionItem struct {
@@ -811,72 +1006,247 @@ func (s *AttentionList) SetItems(val []AttentionItem) {
 	s.Items = val
 }
 
-// The object that needs attention.
+// The object that needs attention, by `type`.
 // Ref: #/components/schemas/AttentionObject
 type AttentionObject struct {
-	Type AttentionObjectType `json:"type"`
-	ID   EntityId            `json:"id"`
+	OneOf AttentionObjectSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AttentionObject) GetOneOf() AttentionObjectSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AttentionObject) SetOneOf(val AttentionObjectSum) {
+	s.OneOf = val
+}
+
+// AttentionObjectSum represents sum type.
+type AttentionObjectSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                 AttentionObjectSumType
+	AttentionBroadcastObject             AttentionBroadcastObject
+	AttentionSendingDomainObject         AttentionSendingDomainObject
+	AttentionSendingDomainEnvelopeObject AttentionSendingDomainEnvelopeObject
+	AttentionIntegrationObject           AttentionIntegrationObject
+	AttentionAutomationObject            AttentionAutomationObject
+	AttentionWebhookEndpointObject       AttentionWebhookEndpointObject
+}
+
+// AttentionObjectSumType is oneOf type of AttentionObjectSum.
+type AttentionObjectSumType string
+
+// Possible values for AttentionObjectSumType.
+const (
+	AttentionBroadcastObjectAttentionObjectSum             AttentionObjectSumType = "broadcast"
+	AttentionSendingDomainObjectAttentionObjectSum         AttentionObjectSumType = "sendingDomain"
+	AttentionSendingDomainEnvelopeObjectAttentionObjectSum AttentionObjectSumType = "sendingDomainEnvelope"
+	AttentionIntegrationObjectAttentionObjectSum           AttentionObjectSumType = "integration"
+	AttentionAutomationObjectAttentionObjectSum            AttentionObjectSumType = "automation"
+	AttentionWebhookEndpointObjectAttentionObjectSum       AttentionObjectSumType = "webhookEndpoint"
+)
+
+// IsAttentionBroadcastObject reports whether AttentionObjectSum is AttentionBroadcastObject.
+func (s AttentionObjectSum) IsAttentionBroadcastObject() bool {
+	return s.Type == AttentionBroadcastObjectAttentionObjectSum
+}
+
+// IsAttentionSendingDomainObject reports whether AttentionObjectSum is AttentionSendingDomainObject.
+func (s AttentionObjectSum) IsAttentionSendingDomainObject() bool {
+	return s.Type == AttentionSendingDomainObjectAttentionObjectSum
+}
+
+// IsAttentionSendingDomainEnvelopeObject reports whether AttentionObjectSum is AttentionSendingDomainEnvelopeObject.
+func (s AttentionObjectSum) IsAttentionSendingDomainEnvelopeObject() bool {
+	return s.Type == AttentionSendingDomainEnvelopeObjectAttentionObjectSum
+}
+
+// IsAttentionIntegrationObject reports whether AttentionObjectSum is AttentionIntegrationObject.
+func (s AttentionObjectSum) IsAttentionIntegrationObject() bool {
+	return s.Type == AttentionIntegrationObjectAttentionObjectSum
+}
+
+// IsAttentionAutomationObject reports whether AttentionObjectSum is AttentionAutomationObject.
+func (s AttentionObjectSum) IsAttentionAutomationObject() bool {
+	return s.Type == AttentionAutomationObjectAttentionObjectSum
+}
+
+// IsAttentionWebhookEndpointObject reports whether AttentionObjectSum is AttentionWebhookEndpointObject.
+func (s AttentionObjectSum) IsAttentionWebhookEndpointObject() bool {
+	return s.Type == AttentionWebhookEndpointObjectAttentionObjectSum
+}
+
+// SetAttentionBroadcastObject sets AttentionObjectSum to AttentionBroadcastObject.
+func (s *AttentionObjectSum) SetAttentionBroadcastObject(v AttentionBroadcastObject) {
+	s.Type = AttentionBroadcastObjectAttentionObjectSum
+	s.AttentionBroadcastObject = v
+}
+
+// GetAttentionBroadcastObject returns AttentionBroadcastObject and true boolean if AttentionObjectSum is AttentionBroadcastObject.
+func (s AttentionObjectSum) GetAttentionBroadcastObject() (v AttentionBroadcastObject, ok bool) {
+	if !s.IsAttentionBroadcastObject() {
+		return v, false
+	}
+	return s.AttentionBroadcastObject, true
+}
+
+// NewAttentionBroadcastObjectAttentionObjectSum returns new AttentionObjectSum from AttentionBroadcastObject.
+func NewAttentionBroadcastObjectAttentionObjectSum(v AttentionBroadcastObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionBroadcastObject(v)
+	return s
+}
+
+// SetAttentionSendingDomainObject sets AttentionObjectSum to AttentionSendingDomainObject.
+func (s *AttentionObjectSum) SetAttentionSendingDomainObject(v AttentionSendingDomainObject) {
+	s.Type = AttentionSendingDomainObjectAttentionObjectSum
+	s.AttentionSendingDomainObject = v
+}
+
+// GetAttentionSendingDomainObject returns AttentionSendingDomainObject and true boolean if AttentionObjectSum is AttentionSendingDomainObject.
+func (s AttentionObjectSum) GetAttentionSendingDomainObject() (v AttentionSendingDomainObject, ok bool) {
+	if !s.IsAttentionSendingDomainObject() {
+		return v, false
+	}
+	return s.AttentionSendingDomainObject, true
+}
+
+// NewAttentionSendingDomainObjectAttentionObjectSum returns new AttentionObjectSum from AttentionSendingDomainObject.
+func NewAttentionSendingDomainObjectAttentionObjectSum(v AttentionSendingDomainObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionSendingDomainObject(v)
+	return s
+}
+
+// SetAttentionSendingDomainEnvelopeObject sets AttentionObjectSum to AttentionSendingDomainEnvelopeObject.
+func (s *AttentionObjectSum) SetAttentionSendingDomainEnvelopeObject(v AttentionSendingDomainEnvelopeObject) {
+	s.Type = AttentionSendingDomainEnvelopeObjectAttentionObjectSum
+	s.AttentionSendingDomainEnvelopeObject = v
+}
+
+// GetAttentionSendingDomainEnvelopeObject returns AttentionSendingDomainEnvelopeObject and true boolean if AttentionObjectSum is AttentionSendingDomainEnvelopeObject.
+func (s AttentionObjectSum) GetAttentionSendingDomainEnvelopeObject() (v AttentionSendingDomainEnvelopeObject, ok bool) {
+	if !s.IsAttentionSendingDomainEnvelopeObject() {
+		return v, false
+	}
+	return s.AttentionSendingDomainEnvelopeObject, true
+}
+
+// NewAttentionSendingDomainEnvelopeObjectAttentionObjectSum returns new AttentionObjectSum from AttentionSendingDomainEnvelopeObject.
+func NewAttentionSendingDomainEnvelopeObjectAttentionObjectSum(v AttentionSendingDomainEnvelopeObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionSendingDomainEnvelopeObject(v)
+	return s
+}
+
+// SetAttentionIntegrationObject sets AttentionObjectSum to AttentionIntegrationObject.
+func (s *AttentionObjectSum) SetAttentionIntegrationObject(v AttentionIntegrationObject) {
+	s.Type = AttentionIntegrationObjectAttentionObjectSum
+	s.AttentionIntegrationObject = v
+}
+
+// GetAttentionIntegrationObject returns AttentionIntegrationObject and true boolean if AttentionObjectSum is AttentionIntegrationObject.
+func (s AttentionObjectSum) GetAttentionIntegrationObject() (v AttentionIntegrationObject, ok bool) {
+	if !s.IsAttentionIntegrationObject() {
+		return v, false
+	}
+	return s.AttentionIntegrationObject, true
+}
+
+// NewAttentionIntegrationObjectAttentionObjectSum returns new AttentionObjectSum from AttentionIntegrationObject.
+func NewAttentionIntegrationObjectAttentionObjectSum(v AttentionIntegrationObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionIntegrationObject(v)
+	return s
+}
+
+// SetAttentionAutomationObject sets AttentionObjectSum to AttentionAutomationObject.
+func (s *AttentionObjectSum) SetAttentionAutomationObject(v AttentionAutomationObject) {
+	s.Type = AttentionAutomationObjectAttentionObjectSum
+	s.AttentionAutomationObject = v
+}
+
+// GetAttentionAutomationObject returns AttentionAutomationObject and true boolean if AttentionObjectSum is AttentionAutomationObject.
+func (s AttentionObjectSum) GetAttentionAutomationObject() (v AttentionAutomationObject, ok bool) {
+	if !s.IsAttentionAutomationObject() {
+		return v, false
+	}
+	return s.AttentionAutomationObject, true
+}
+
+// NewAttentionAutomationObjectAttentionObjectSum returns new AttentionObjectSum from AttentionAutomationObject.
+func NewAttentionAutomationObjectAttentionObjectSum(v AttentionAutomationObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionAutomationObject(v)
+	return s
+}
+
+// SetAttentionWebhookEndpointObject sets AttentionObjectSum to AttentionWebhookEndpointObject.
+func (s *AttentionObjectSum) SetAttentionWebhookEndpointObject(v AttentionWebhookEndpointObject) {
+	s.Type = AttentionWebhookEndpointObjectAttentionObjectSum
+	s.AttentionWebhookEndpointObject = v
+}
+
+// GetAttentionWebhookEndpointObject returns AttentionWebhookEndpointObject and true boolean if AttentionObjectSum is AttentionWebhookEndpointObject.
+func (s AttentionObjectSum) GetAttentionWebhookEndpointObject() (v AttentionWebhookEndpointObject, ok bool) {
+	if !s.IsAttentionWebhookEndpointObject() {
+		return v, false
+	}
+	return s.AttentionWebhookEndpointObject, true
+}
+
+// NewAttentionWebhookEndpointObjectAttentionObjectSum returns new AttentionObjectSum from AttentionWebhookEndpointObject.
+func NewAttentionWebhookEndpointObjectAttentionObjectSum(v AttentionWebhookEndpointObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionWebhookEndpointObject(v)
+	return s
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionSendingDomainEnvelopeObject
+type AttentionSendingDomainEnvelopeObject struct {
+	Type AttentionSendingDomainEnvelopeObjectType `json:"type"`
+	ID   EntityId                                 `json:"id"`
 }
 
 // GetType returns the value of Type.
-func (s *AttentionObject) GetType() AttentionObjectType {
+func (s *AttentionSendingDomainEnvelopeObject) GetType() AttentionSendingDomainEnvelopeObjectType {
 	return s.Type
 }
 
 // GetID returns the value of ID.
-func (s *AttentionObject) GetID() EntityId {
+func (s *AttentionSendingDomainEnvelopeObject) GetID() EntityId {
 	return s.ID
 }
 
 // SetType sets the value of Type.
-func (s *AttentionObject) SetType(val AttentionObjectType) {
+func (s *AttentionSendingDomainEnvelopeObject) SetType(val AttentionSendingDomainEnvelopeObjectType) {
 	s.Type = val
 }
 
 // SetID sets the value of ID.
-func (s *AttentionObject) SetID(val EntityId) {
+func (s *AttentionSendingDomainEnvelopeObject) SetID(val EntityId) {
 	s.ID = val
 }
 
-// The type of object a Needs attention item identifies.
-// Ref: #/components/schemas/AttentionObjectType
-type AttentionObjectType string
+type AttentionSendingDomainEnvelopeObjectType string
 
 const (
-	AttentionObjectTypeSendingDomain         AttentionObjectType = "sendingDomain"
-	AttentionObjectTypeSendingDomainEnvelope AttentionObjectType = "sendingDomainEnvelope"
-	AttentionObjectTypeIntegration           AttentionObjectType = "integration"
-	AttentionObjectTypeBroadcast             AttentionObjectType = "broadcast"
-	AttentionObjectTypeAutomation            AttentionObjectType = "automation"
-	AttentionObjectTypeWebhookEndpoint       AttentionObjectType = "webhookEndpoint"
+	AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope AttentionSendingDomainEnvelopeObjectType = "sendingDomainEnvelope"
 )
 
-// AllValues returns all AttentionObjectType values.
-func (AttentionObjectType) AllValues() []AttentionObjectType {
-	return []AttentionObjectType{
-		AttentionObjectTypeSendingDomain,
-		AttentionObjectTypeSendingDomainEnvelope,
-		AttentionObjectTypeIntegration,
-		AttentionObjectTypeBroadcast,
-		AttentionObjectTypeAutomation,
-		AttentionObjectTypeWebhookEndpoint,
+// AllValues returns all AttentionSendingDomainEnvelopeObjectType values.
+func (AttentionSendingDomainEnvelopeObjectType) AllValues() []AttentionSendingDomainEnvelopeObjectType {
+	return []AttentionSendingDomainEnvelopeObjectType{
+		AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s AttentionObjectType) MarshalText() ([]byte, error) {
+func (s AttentionSendingDomainEnvelopeObjectType) MarshalText() ([]byte, error) {
 	switch s {
-	case AttentionObjectTypeSendingDomain:
-		return []byte(s), nil
-	case AttentionObjectTypeSendingDomainEnvelope:
-		return []byte(s), nil
-	case AttentionObjectTypeIntegration:
-		return []byte(s), nil
-	case AttentionObjectTypeBroadcast:
-		return []byte(s), nil
-	case AttentionObjectTypeAutomation:
-		return []byte(s), nil
-	case AttentionObjectTypeWebhookEndpoint:
+	case AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -884,25 +1254,71 @@ func (s AttentionObjectType) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AttentionObjectType) UnmarshalText(data []byte) error {
-	switch AttentionObjectType(data) {
-	case AttentionObjectTypeSendingDomain:
-		*s = AttentionObjectTypeSendingDomain
+func (s *AttentionSendingDomainEnvelopeObjectType) UnmarshalText(data []byte) error {
+	switch AttentionSendingDomainEnvelopeObjectType(data) {
+	case AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope:
+		*s = AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope
 		return nil
-	case AttentionObjectTypeSendingDomainEnvelope:
-		*s = AttentionObjectTypeSendingDomainEnvelope
-		return nil
-	case AttentionObjectTypeIntegration:
-		*s = AttentionObjectTypeIntegration
-		return nil
-	case AttentionObjectTypeBroadcast:
-		*s = AttentionObjectTypeBroadcast
-		return nil
-	case AttentionObjectTypeAutomation:
-		*s = AttentionObjectTypeAutomation
-		return nil
-	case AttentionObjectTypeWebhookEndpoint:
-		*s = AttentionObjectTypeWebhookEndpoint
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionSendingDomainObject
+type AttentionSendingDomainObject struct {
+	Type AttentionSendingDomainObjectType `json:"type"`
+	ID   EntityId                         `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionSendingDomainObject) GetType() AttentionSendingDomainObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionSendingDomainObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionSendingDomainObject) SetType(val AttentionSendingDomainObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionSendingDomainObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionSendingDomainObjectType string
+
+const (
+	AttentionSendingDomainObjectTypeSendingDomain AttentionSendingDomainObjectType = "sendingDomain"
+)
+
+// AllValues returns all AttentionSendingDomainObjectType values.
+func (AttentionSendingDomainObjectType) AllValues() []AttentionSendingDomainObjectType {
+	return []AttentionSendingDomainObjectType{
+		AttentionSendingDomainObjectTypeSendingDomain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionSendingDomainObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionSendingDomainObjectTypeSendingDomain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionSendingDomainObjectType) UnmarshalText(data []byte) error {
+	switch AttentionSendingDomainObjectType(data) {
+	case AttentionSendingDomainObjectTypeSendingDomain:
+		*s = AttentionSendingDomainObjectTypeSendingDomain
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -955,6 +1371,67 @@ func (s *AttentionSeverity) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionSeverityNotice:
 		*s = AttentionSeverityNotice
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionWebhookEndpointObject
+type AttentionWebhookEndpointObject struct {
+	Type AttentionWebhookEndpointObjectType `json:"type"`
+	ID   EntityId                           `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionWebhookEndpointObject) GetType() AttentionWebhookEndpointObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionWebhookEndpointObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionWebhookEndpointObject) SetType(val AttentionWebhookEndpointObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionWebhookEndpointObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionWebhookEndpointObjectType string
+
+const (
+	AttentionWebhookEndpointObjectTypeWebhookEndpoint AttentionWebhookEndpointObjectType = "webhookEndpoint"
+)
+
+// AllValues returns all AttentionWebhookEndpointObjectType values.
+func (AttentionWebhookEndpointObjectType) AllValues() []AttentionWebhookEndpointObjectType {
+	return []AttentionWebhookEndpointObjectType{
+		AttentionWebhookEndpointObjectTypeWebhookEndpoint,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionWebhookEndpointObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionWebhookEndpointObjectTypeWebhookEndpoint:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionWebhookEndpointObjectType) UnmarshalText(data []byte) error {
+	switch AttentionWebhookEndpointObjectType(data) {
+	case AttentionWebhookEndpointObjectTypeWebhookEndpoint:
+		*s = AttentionWebhookEndpointObjectTypeWebhookEndpoint
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

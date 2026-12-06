@@ -286,6 +286,113 @@ func (s ApplyTagStepType) Validate() error {
 	}
 }
 
+func (s *AttentionAutomationObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionAutomationObjectType) Validate() error {
+	switch s {
+	case "automation":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AttentionBroadcastObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionBroadcastObjectType) Validate() error {
+	switch s {
+	case "broadcast":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AttentionIntegrationObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionIntegrationObjectType) Validate() error {
+	switch s {
+	case "integration":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *AttentionItem) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -426,6 +533,66 @@ func (s *AttentionObject) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionObjectSum) Validate() error {
+	switch s.Type {
+	case AttentionBroadcastObjectAttentionObjectSum:
+		if err := s.AttentionBroadcastObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AttentionSendingDomainObjectAttentionObjectSum:
+		if err := s.AttentionSendingDomainObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AttentionSendingDomainEnvelopeObjectAttentionObjectSum:
+		if err := s.AttentionSendingDomainEnvelopeObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AttentionIntegrationObjectAttentionObjectSum:
+		if err := s.AttentionIntegrationObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AttentionAutomationObjectAttentionObjectSum:
+		if err := s.AttentionAutomationObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case AttentionWebhookEndpointObjectAttentionObjectSum:
+		if err := s.AttentionWebhookEndpointObject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *AttentionSendingDomainEnvelopeObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
 		if err := s.Type.Validate(); err != nil {
 			return err
 		}
@@ -442,19 +609,41 @@ func (s *AttentionObject) Validate() error {
 	return nil
 }
 
-func (s AttentionObjectType) Validate() error {
+func (s AttentionSendingDomainEnvelopeObjectType) Validate() error {
 	switch s {
-	case "sendingDomain":
-		return nil
 	case "sendingDomainEnvelope":
 		return nil
-	case "integration":
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AttentionSendingDomainObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
 		return nil
-	case "broadcast":
-		return nil
-	case "automation":
-		return nil
-	case "webhookEndpoint":
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionSendingDomainObjectType) Validate() error {
+	switch s {
+	case "sendingDomain":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -468,6 +657,38 @@ func (s AttentionSeverity) Validate() error {
 	case "degraded":
 		return nil
 	case "notice":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *AttentionWebhookEndpointObject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s AttentionWebhookEndpointObjectType) Validate() error {
+	switch s {
+	case "webhookEndpoint":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

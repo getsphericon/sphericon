@@ -112,6 +112,34 @@ export type ApplyTagStepInput = {
 };
 
 /**
+ * Any other object that needs attention, of the given `type`.
+ */
+export type AttentionAutomationObject = {
+  type: 'automation';
+  id: EntityId;
+};
+
+/**
+ * A Broadcast that needs attention.
+ */
+export type AttentionBroadcastObject = {
+  type: 'broadcast';
+  id: EntityId;
+  /**
+   * The Channel the Broadcast sends on.
+   */
+  channel: BroadcastChannel;
+};
+
+/**
+ * Any other object that needs attention, of the given `type`.
+ */
+export type AttentionIntegrationObject = {
+  type: 'integration';
+  id: EntityId;
+};
+
+/**
  * One current item in the Workspace's Needs attention report.
  */
 export type AttentionItem = {
@@ -160,12 +188,21 @@ export type AttentionList = {
 };
 
 /**
- * The object that needs attention.
+ * The object that needs attention, by `type`.
  */
-export type AttentionObject = {
-  type: AttentionObjectType;
-  id: EntityId;
-};
+export type AttentionObject = ({
+  type: 'broadcast';
+} & AttentionBroadcastObject) | ({
+  type: 'sendingDomain';
+} & AttentionSendingDomainObject) | ({
+  type: 'sendingDomainEnvelope';
+} & AttentionSendingDomainEnvelopeObject) | ({
+  type: 'integration';
+} & AttentionIntegrationObject) | ({
+  type: 'automation';
+} & AttentionAutomationObject) | ({
+  type: 'webhookEndpoint';
+} & AttentionWebhookEndpointObject);
 
 /**
  * The type of object a Needs attention item identifies.
@@ -183,6 +220,22 @@ export const AttentionObjectType = {
  * The type of object a Needs attention item identifies.
  */
 export type AttentionObjectType = typeof AttentionObjectType[keyof typeof AttentionObjectType];
+
+/**
+ * Any other object that needs attention, of the given `type`.
+ */
+export type AttentionSendingDomainEnvelopeObject = {
+  type: 'sendingDomainEnvelope';
+  id: EntityId;
+};
+
+/**
+ * Any other object that needs attention, of the given `type`.
+ */
+export type AttentionSendingDomainObject = {
+  type: 'sendingDomain';
+  id: EntityId;
+};
 
 /**
  * What happens to sending now; the list orders items by it, most urgent first. A closed set:
@@ -222,6 +275,14 @@ export type AttentionWebhookData = {
    * When the observer first found the item clear. Present only on needs_attention.resolved.
    */
   resolvedAt?: Timestamp;
+};
+
+/**
+ * Any other object that needs attention, of the given `type`.
+ */
+export type AttentionWebhookEndpointObject = {
+  type: 'webhookEndpoint';
+  id: EntityId;
 };
 
 /**

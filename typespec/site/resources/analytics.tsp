@@ -257,25 +257,44 @@ model SiteAnalyticsSubscribedPeople {
   series: SiteAnalyticsSubscribedPoint[];
 }
 
-/** What carried a clicked link: a Broadcast or an Automation */
-enum SiteAnalyticsOwnerKind {
-  broadcast,
-  automation,
-}
+/** The clicks of one link in the messages of one Broadcast */
+model SiteAnalyticsBroadcastLinkOwner {
+  /** The Broadcast report, its Channel's, is the one to open */
+  kind: "broadcast";
 
-/** The clicks of one link in the emails of one Broadcast or Automation */
-model SiteAnalyticsLinkOwner {
-  /** Whether the Broadcast report or the Automation report is the one to open */
-  kind: SiteAnalyticsOwnerKind;
-
-  /** The Broadcast's or Automation's id */
+  /** The Broadcast's id */
   id: EntityId;
 
-  /** The Broadcast's or Automation's name */
+  /** The Broadcast's name */
   name: string;
 
-  /** Human clicks on the link in its emails during the range */
+  /** The Channel the Broadcast sends on */
+  channel: BroadcastChannel;
+
+  /** Human clicks on the link in its messages during the range */
   clicks: int32;
+}
+
+/** The clicks of one link in the messages of one Automation */
+model SiteAnalyticsAutomationLinkOwner {
+  /** The Automation report is the one to open */
+  kind: "automation";
+
+  /** The Automation's id */
+  id: EntityId;
+
+  /** The Automation's name */
+  name: string;
+
+  /** Human clicks on the link in its messages during the range */
+  clicks: int32;
+}
+
+/** The clicks of one link in the messages of one Broadcast or Automation, by `kind` */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SiteAnalyticsLinkOwner {
+  broadcast: SiteAnalyticsBroadcastLinkOwner,
+  automation: SiteAnalyticsAutomationLinkOwner,
 }
 
 /** One clicked link with its clicks in the range, split by the Broadcast or Automation that carried it */

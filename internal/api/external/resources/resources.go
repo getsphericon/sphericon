@@ -398,14 +398,25 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend branchCondition
 // goverter:extend telegramContentChannel
 // goverter:extend smsContentChannel
+// goverter:extend attentionBroadcastType
+// goverter:extend attentionSendingDomainType
+// goverter:extend attentionSendingDomainEnvelopeType
+// goverter:extend attentionIntegrationType
+// goverter:extend attentionAutomationType
+// goverter:extend attentionWebhookEndpointType
 type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
 	// goverter:map Subject Object
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
-	AttentionObjectToResource(source needsattentionreport.Subject) externalapi.AttentionObject
-	// goverter:enum:transform value
-	AttentionObjectTypeToResource(source needsattentionreport.ObjectType) externalapi.AttentionObjectType
+	// The arms of the object an item is about, the one of its type that attentionObject wraps; a
+	// Broadcast's carries its Channel.
+	AttentionBroadcastObjectToResource(source needsattentionreport.Subject) externalapi.AttentionBroadcastObject
+	AttentionSendingDomainObjectToResource(source needsattentionreport.Subject) externalapi.AttentionSendingDomainObject
+	AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) externalapi.AttentionSendingDomainEnvelopeObject
+	AttentionIntegrationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionIntegrationObject
+	AttentionAutomationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionAutomationObject
+	AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) externalapi.AttentionWebhookEndpointObject
 	// goverter:enum:transform value
 	AttentionKindToResource(source needsattentionreport.Kind) externalapi.AttentionKind
 	// goverter:enum:transform value
@@ -1656,7 +1667,59 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []externalapi
 }
 
 func nilAttentionObject(c Converter, v *needsattentionreport.Subject) externalapi.NilAttentionObject {
-	return convert.NilVia[externalapi.NilAttentionObject](v, c.AttentionObjectToResource)
+	return convert.NilVia[externalapi.NilAttentionObject](v, func(s needsattentionreport.Subject) externalapi.AttentionObject {
+		return attentionObject(c, s)
+	})
+}
+
+// attentionObject is the object an attention item is about in the arm of its type: a oneOf is
+// beyond goverter, so only the switch is written here.
+func attentionObject(c Converter, s needsattentionreport.Subject) externalapi.AttentionObject {
+	switch s.Type {
+	case needsattentionreport.ObjectBroadcast:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionBroadcastObjectAttentionObjectSum(c.AttentionBroadcastObjectToResource(s))}
+	case needsattentionreport.ObjectSendingDomain:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionSendingDomainObjectAttentionObjectSum(c.AttentionSendingDomainObjectToResource(s))}
+	case needsattentionreport.ObjectSendingDomainEnvelope:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionSendingDomainEnvelopeObjectAttentionObjectSum(c.AttentionSendingDomainEnvelopeObjectToResource(s))}
+	case needsattentionreport.ObjectIntegration:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionIntegrationObjectAttentionObjectSum(c.AttentionIntegrationObjectToResource(s))}
+	case needsattentionreport.ObjectAutomation:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionAutomationObjectAttentionObjectSum(c.AttentionAutomationObjectToResource(s))}
+	case needsattentionreport.ObjectWebhookEndpoint:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionWebhookEndpointObjectAttentionObjectSum(c.AttentionWebhookEndpointObjectToResource(s))}
+	}
+	return externalapi.AttentionObject{}
+}
+
+// attentionBroadcastType is the discriminator of a Broadcast object's arm.
+func attentionBroadcastType(needsattentionreport.ObjectType) externalapi.AttentionBroadcastObjectType {
+	return externalapi.AttentionBroadcastObjectTypeBroadcast
+}
+
+// attentionSendingDomainType is the discriminator of a Sending domain object's arm.
+func attentionSendingDomainType(needsattentionreport.ObjectType) externalapi.AttentionSendingDomainObjectType {
+	return externalapi.AttentionSendingDomainObjectTypeSendingDomain
+}
+
+// attentionSendingDomainEnvelopeType is the discriminator of a Sending domain envelope object's arm.
+func attentionSendingDomainEnvelopeType(needsattentionreport.ObjectType) externalapi.AttentionSendingDomainEnvelopeObjectType {
+	return externalapi.AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope
+}
+
+// attentionIntegrationType is the discriminator of an Integration object's arm.
+func attentionIntegrationType(needsattentionreport.ObjectType) externalapi.AttentionIntegrationObjectType {
+	return externalapi.AttentionIntegrationObjectTypeIntegration
+}
+
+// attentionAutomationType is the discriminator of an Automation object's arm.
+func attentionAutomationType(needsattentionreport.ObjectType) externalapi.AttentionAutomationObjectType {
+	return externalapi.AttentionAutomationObjectTypeAutomation
+}
+
+// attentionWebhookEndpointType is the discriminator of a Webhook endpoint object's arm.
+func attentionWebhookEndpointType(needsattentionreport.ObjectType) externalapi.AttentionWebhookEndpointObjectType {
+	return externalapi.AttentionWebhookEndpointObjectTypeWebhookEndpoint
 }
 
 func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddress {
