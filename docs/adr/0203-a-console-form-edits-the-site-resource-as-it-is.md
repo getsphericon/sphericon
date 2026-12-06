@@ -5,6 +5,9 @@ build: [2083, 2084, 2085, 2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094]
 
 # A console form edits the /site resource as it is
 
+> **Amended by [[0210-a-broadcasts-pages-and-contract-are-per-channel]]:** a Broadcast's form edits
+> the resource of its Channel, read and saved through that Channel's endpoint.
+
 > Amends [[0119-an-edit-names-the-revision-it-was-made-on]] and
 > [[0197-a-response-carries-every-property-it-has-null-when-it-has-no-value]] for `/site`: an update
 > there takes the whole resource, not a merge patch. `/api` keeps both ADRs as they are.
