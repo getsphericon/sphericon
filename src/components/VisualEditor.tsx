@@ -12,6 +12,7 @@ import type { EditorTheme } from '../utils/brandTheme.ts'
 import { mergeTag } from '../utils/mergeTags.ts'
 import { docCodec } from '../utils/messageDoc.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
+import type { PictureUploads, UploadImage } from '../utils/pictures.ts'
 import { InsertImage } from './InsertImage.tsx'
 import { MergeTagMenu } from './MergeTagMenu.tsx'
 
@@ -30,16 +31,12 @@ export interface VisualEditorProps {
   theme: EditorTheme
   // The surface's own controls beside the merge tags (a Broadcast's template).
   actions?: ReactNode
-  // Stores a picture dropped or pasted into the message and answers its public address; a failure
-  // is the caller's to report, and its rejection takes the picture out. Without it nothing uploads.
-  uploadImage?: UploadImage
-  // Why nothing uploads, when the caller knows (the instance has no storage): the "Insert image"
-  // dialog says it, and so does a toast when a picture dropped or pasted is taken out.
-  uploadOff?: string
+  // How a picture dropped, pasted or chosen in "Insert image" is uploaded: the upload, whose
+  // rejection takes the picture out (the upload tells the Member why), or why nothing uploads (the
+  // instance has no storage), which the dialog says, and so does a toast when a picture dropped or
+  // pasted is taken out.
+  uploads: PictureUploads
 }
-
-// What the editor's image node calls with a file it was given.
-export type UploadImage = (file: File) => Promise<{ url: string }>
 
 type Editor = NonNullable<EmailEditorRef['editor']>
 
@@ -57,8 +54,7 @@ export function VisualEditor({
   propertySources,
   theme,
   actions,
-  uploadImage,
-  uploadOff,
+  uploads,
 }: VisualEditorProps) {
   const { t } = useTranslation()
   const notify = useNotify()
@@ -66,27 +62,22 @@ export function VisualEditor({
 
   // The editor builds its image node with the first function it is given and keeps it, so the one it
   // gets never changes and calls the caller's latest through a ref: the upload, or without one the
-  // refusal, which tells the Member why when the caller said.
-  const upload = useRef(uploadImage)
-  const refusal = useRef<UploadImage>(refuseUpload)
+  // refusal, which tells the Member why.
+  const upload = useRef<UploadImage>(refuseUpload)
   useEffect(() => {
-    upload.current = uploadImage
-    refusal.current =
-      uploadOff === undefined
-        ? refuseUpload
+    upload.current =
+      'upload' in uploads
+        ? uploads.upload
         : async (file) => {
             notify({
               outcome: 'error',
               title: t(($) => $.messageEditor.uploadFailedTitle),
-              message: uploadOff,
+              message: uploads.off,
             })
             return refuseUpload(file)
           }
-  }, [uploadImage, uploadOff, notify, t])
-  const onUploadImage = useCallback<UploadImage>(
-    async (file) => (upload.current ?? refusal.current)(file),
-    [],
-  )
+  }, [uploads, notify, t])
+  const onUploadImage = useCallback<UploadImage>(async (file) => upload.current(file), [])
 
   // Opening the menu or the dialog moves the editor's selection to the start of the message, so the
   // caret is remembered while the editor has focus and the tag or the picture goes there.
@@ -111,6 +102,24 @@ export function VisualEditor({
     }
   }
 
+  // A file chosen in "Insert image" goes in as a dropped one does: shown at the caret at once from a
+  // local `blob:` address, which a Save refuses, then given its public address once the upload
+  // answers, or taken out when it fails. The editor's own flow for a dropped file is not exported,
+  // and its file-pick command opens a picker of its own at the editor's selection, which the dialog
+  // has moved away from the caret, so this one follows it (@react-email/editor's upload-flow.ts).
+  const uploadAtCaret: UploadImage = async (file) => {
+    const local = URL.createObjectURL(file)
+    insertImage(local)
+    const picture = await onUploadImage(file).catch((error: unknown) => {
+      replacePicture(tiptap, local, null)
+      URL.revokeObjectURL(local)
+      throw error
+    })
+    replacePicture(tiptap, local, picture.url)
+    URL.revokeObjectURL(local)
+    return picture
+  }
+
   return (
     <Stack gap="xs">
       <Group gap="xs">
@@ -122,8 +131,7 @@ export function VisualEditor({
         />
         <InsertImage
           disabled={tiptap === null}
-          upload={uploadImage}
-          uploadOff={uploadOff}
+          uploads={'upload' in uploads ? { upload: uploadAtCaret } : uploads}
           onInsert={insertImage}
         />
         {actions}
@@ -189,5 +197,31 @@ export function VisualEditor({
         </EmailEditor>
       </Paper>
     </Stack>
+  )
+}
+
+// replacePicture gives the picture at the address from the address to, or takes it out for null.
+// An editor gone since (its dialog closed) is left as it is.
+function replacePicture(editor: Editor | null, from: string, to: string | null) {
+  if (editor === null || editor.isDestroyed) {
+    return
+  }
+  const { state } = editor
+  const found: number[] = []
+  state.doc.descendants((node, pos) => {
+    if (node.type.name === 'image' && node.attrs.src === from) {
+      found.push(pos)
+    }
+    return found.length === 0
+  })
+  const [at] = found
+  const node = at === undefined ? null : state.doc.nodeAt(at)
+  if (at === undefined || node === null) {
+    return
+  }
+  editor.view.dispatch(
+    to === null
+      ? state.tr.delete(at, at + node.nodeSize)
+      : state.tr.setNodeMarkup(at, undefined, { ...node.attrs, src: to }),
   )
 }

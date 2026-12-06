@@ -10,7 +10,6 @@ import {
   SimpleGrid,
   Stack,
   Text,
-  TextInput,
   Title,
   UnstyledButton,
 } from '@mantine/core'
@@ -18,46 +17,39 @@ import { getHotkeyHandler, useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { startTransition, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import * as z from 'zod'
 
+import { submitForm } from '../forms/submitForm.ts'
+import { useAppForm } from '../forms/useAppForm.ts'
 import { siteImagesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { formatDate } from '../utils/datetime.ts'
+import { isPictureAddress, PICTURE_FILES } from '../utils/pictures.ts'
+import type { PictureUploads, UploadImage } from '../utils/pictures.ts'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { BlockSkeleton } from './Skeletons.tsx'
-
-// Stores a picture in the Workspace's image library and answers its public address (VisualEditor's
-// UploadImage, written out here so that the two modules do not import each other).
-type Upload = (file: File) => Promise<{ url: string }>
 
 // How many earlier uploads one page of the dialog shows.
 const PAGE_SIZE = 12
 
-// The schemes a picture's address may have: those the server render accepts for an image.
-const PICTURE_SCHEMES = new Set(['http:', 'https:'])
-
 // InsertImage is "Insert image" beside the merge tags: a dialog with three ways to put a picture in
-// the message, each handing onInsert the picture's address. The Workspace's earlier uploads (its
-// image library, newest first) to reuse one; "Upload new", the file picker, only with upload; and a
-// picture hosted elsewhere by its URL. The library has no screen of its own (ADR 0078).
+// the message. The Workspace's earlier uploads (its image library, newest first) to reuse one, and a
+// picture hosted elsewhere by its URL, each handing onInsert the picture's address; and "Upload new",
+// the file picker, which hands the file to the upload, or says why there is none. The library has no
+// screen of its own (ADR 0078).
 export function InsertImage({
   disabled,
-  upload,
-  uploadOff,
+  uploads,
   onInsert,
 }: {
   disabled: boolean
-  // Stores a picked file in the library and answers its address; it reports its own failure.
-  // Without it the dialog offers no upload.
-  upload?: Upload | undefined
-  // Why the dialog offers no upload, said where "Upload new" would be.
-  uploadOff?: string | undefined
+  // Puts a picked file in the message and the library; it shows the picture while it uploads and
+  // reports its own failure.
+  uploads: PictureUploads
   onInsert: (src: string) => void
 }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
-  // A picture still uploading is in no message yet, so no Save would wait for it: the dialog stays
-  // open until it is in.
-  const [uploading, setUploading] = useState(false)
   const insert = (src: string) => {
     onInsert(src)
     close()
@@ -68,28 +60,14 @@ export function InsertImage({
       <Button variant="default" size="xs" disabled={disabled} onClick={open}>
         {t(($) => $.insertImage.open)}
       </Button>
-      <Modal
-        opened={opened}
-        onClose={close}
-        title={t(($) => $.insertImage.title)}
-        withCloseButton={!uploading}
-        closeOnEscape={!uploading}
-        closeOnClickOutside={!uploading}
-      >
+      <Modal opened={opened} onClose={close} title={t(($) => $.insertImage.title)}>
         <Stack>
-          {upload === undefined ? (
-            uploadOff !== undefined && (
-              <Text size="sm" c="dimmed">
-                {uploadOff}
-              </Text>
-            )
+          {'upload' in uploads ? (
+            <UploadNew upload={uploads.upload} onPicked={close} />
           ) : (
-            <UploadNew
-              upload={upload}
-              uploading={uploading}
-              setUploading={setUploading}
-              onInsert={insert}
-            />
+            <Text size="sm" c="dimmed">
+              {uploads.off}
+            </Text>
           )}
           <ByUrl onInsert={insert} />
           <Stack gap="xs">
@@ -109,47 +87,29 @@ export function InsertImage({
   )
 }
 
-// UploadNew opens the file picker and inserts the picture once the library holds it. A failed
-// upload is reported by upload itself, and the dialog stays open for another try, of the same file
-// too: the picker is emptied after each pick.
-function UploadNew({
-  upload,
-  uploading,
-  setUploading,
-  onInsert,
-}: {
-  upload: Upload
-  uploading: boolean
-  setUploading: (uploading: boolean) => void
-  onInsert: (src: string) => void
-}) {
+// UploadNew opens the file picker and hands the file picked to upload, which shows it in the
+// message at once, so the dialog closes. The picker is emptied after each pick, so the same file can
+// be picked again after a failed upload.
+function UploadNew({ upload, onPicked }: { upload: UploadImage; onPicked: () => void }) {
   const { t } = useTranslation()
   const reset = useRef<() => void>(null)
-  const pick = async (file: File | null) => {
-    if (file === null) {
-      return
-    }
-    reset.current?.()
-    setUploading(true)
-    // A refusal answers null: upload told the Member why.
-    const url = await upload(file).then(
-      (picture) => picture.url,
-      () => null,
-    )
-    setUploading(false)
-    if (url !== null) {
-      onInsert(url)
-    }
-  }
 
   return (
     <FileButton
-      onChange={(file) => void pick(file)}
-      accept="image/png,image/jpeg,image/gif"
+      onChange={(file) => {
+        if (file === null) {
+          return
+        }
+        reset.current?.()
+        onPicked()
+        // A refusal is told to the Member by upload, which takes the picture out.
+        upload(file).catch(() => undefined)
+      }}
+      accept={PICTURE_FILES}
       resetRef={reset}
     >
       {(props) => (
-        <Button {...props} variant="default" loading={uploading}>
+        <Button {...props} variant="default">
           {t(($) => $.insertImage.upload)}
         </Button>
       )}
@@ -157,39 +117,39 @@ function UploadNew({
   )
 }
 
-// ByUrl inserts a picture hosted elsewhere by its http or https address.
+// ByUrl inserts a picture hosted elsewhere by its http or https address. It is a form with no
+// `<form>` of its own: the dialog belongs to the message's editor, which is inside the page's form,
+// and a form inside another is not valid HTML (in the app the dialog is in a portal, which still
+// passes a submit on to the page's form). Its button and Enter in its field submit it.
 function ByUrl({ onInsert }: { onInsert: (src: string) => void }) {
   const { t } = useTranslation()
-  const [url, setUrl] = useState('')
-  const [invalid, setInvalid] = useState(false)
-  const insert = () => {
-    const address = url.trim()
-    if (!URL.canParse(address) || !PICTURE_SCHEMES.has(new URL(address).protocol)) {
-      setInvalid(true)
-      return
-    }
-    onInsert(address)
-  }
+  const schema = z.object({
+    url: z.string().refine(isPictureAddress, { error: t(($) => $.insertImage.urlInvalid) }),
+  })
+  const form = useAppForm({
+    defaultValues: { url: '' },
+    validators: { onChange: schema },
+    onSubmit: ({ value }) => onInsert(value.url.trim()),
+  })
+  const submit = () => void submitForm(form)
 
   return (
-    <Group gap="xs" align="flex-end">
-      <TextInput
-        flex={1}
-        label={t(($) => $.insertImage.urlLabel)}
-        description={t(($) => $.insertImage.urlHint)}
-        placeholder="https://"
-        value={url}
-        error={invalid ? t(($) => $.insertImage.urlInvalid) : undefined}
-        onChange={(event) => {
-          setUrl(event.currentTarget.value)
-          setInvalid(false)
-        }}
-        onKeyDown={(event) => getHotkeyHandler([['Enter', insert]])(event)}
-      />
-      <Button variant="default" onClick={insert}>
-        {t(($) => $.insertImage.insert)}
-      </Button>
-    </Group>
+    <Stack gap="xs">
+      <form.AppField name="url">
+        {(field) => (
+          <field.TextField
+            label={t(($) => $.insertImage.urlLabel)}
+            description={t(($) => $.insertImage.urlHint)}
+            onKeyDown={getHotkeyHandler([['Enter', submit]])}
+          />
+        )}
+      </form.AppField>
+      <Group justify="flex-end">
+        <Button variant="default" onClick={submit}>
+          {t(($) => $.insertImage.insert)}
+        </Button>
+      </Group>
+    </Stack>
   )
 }
 

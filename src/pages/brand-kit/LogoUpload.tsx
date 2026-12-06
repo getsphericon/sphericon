@@ -5,9 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { siteImagesUploadMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-
-// The types the image library takes; the server reads the type from the bytes and refuses others.
-const PICTURES = 'image/png,image/jpeg,image/gif'
+import { PICTURE_FILES } from '../../utils/pictures.ts'
 
 // LogoUpload puts a picture from the Member's computer into the Workspace's image library (ADR
 // 0078) and hands its public address to the logo's field, which stays an address. A refused file
@@ -31,7 +29,7 @@ export function LogoUpload({
   return (
     <FileButton
       resetRef={resetRef}
-      accept={PICTURES}
+      accept={PICTURE_FILES}
       onChange={(file) => {
         if (file !== null) {
           upload.mutate({ path: { workspaceId }, body: file })
