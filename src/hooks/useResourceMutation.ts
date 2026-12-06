@@ -8,8 +8,8 @@ import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 import { useUploadGuard } from './useUploadGuard.ts'
 
-// The refusal of a write whose message still holds a picture that uploads: the guard told the
-// Member, and nothing was sent.
+// The refusal of a write whose message still holds a picture that uploads, for mutateAsync: the
+// guard told the Member, and no mutation started.
 class UploadRunning extends Error {}
 
 // Options layered on top of a generated mutation: the toasts every CRUD mutation of this app shows
@@ -60,21 +60,10 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
   const apiErrorMessage = useApiErrorMessage()
   const notify = useNotify()
   const uploadRunning = useUploadGuard()
-  const { mutationFn } = mutation
 
-  return useMutation({
+  const result = useMutation({
     ...mutation,
     ...(invalidate === false && { meta: { ...mutation.meta, invalidates: false } }),
-    // Every write of the console passes here, so a message still holding a picture that uploads is
-    // never sent, from whichever editor: it would point at a picture only this browser has.
-    ...(mutationFn && {
-      mutationFn: async (...args: Parameters<typeof mutationFn>) => {
-        if (uploadRunning(args[0])) {
-          throw new UploadRunning()
-        }
-        return mutationFn(...args)
-      },
-    }),
     onSuccess: async (data, variables) => {
       if (successMessage !== undefined) {
         notify({
@@ -86,9 +75,6 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       await onDone?.(data, variables)
     },
     onError: async (error) => {
-      if (error instanceof UploadRunning) {
-        return
-      }
       if ((await handleError?.(error)) || (form && showFieldErrors(form, error) === undefined)) {
         return
       }
@@ -103,4 +89,21 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       })
     },
   })
+  // Every write of the console passes here, so a message still holding a picture that uploads is
+  // never sent, from whichever editor: it would point at a picture only this browser has. The write
+  // stops before it is a mutation, so nothing reads as refused and nothing is read again.
+  return {
+    ...result,
+    mutate: (...args: Parameters<typeof result.mutate>) => {
+      if (!uploadRunning(args[0])) {
+        result.mutate(...args)
+      }
+    },
+    mutateAsync: async (...args: Parameters<typeof result.mutateAsync>) => {
+      if (uploadRunning(args[0])) {
+        throw new UploadRunning()
+      }
+      return result.mutateAsync(...args)
+    },
+  }
 }
