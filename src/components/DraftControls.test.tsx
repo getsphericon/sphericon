@@ -15,6 +15,7 @@ test('a draft above a live version shows the pending badge, Revert and Publish',
       revertMutation={NOOP}
       messages={{ published: 'Published', reverted: 'Reverted', errorTitle: 'Failed' }}
       beforePublish={(publish) => publish(1)}
+      reviewing={false}
     />,
   )
 

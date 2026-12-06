@@ -23,7 +23,8 @@ interface PublishVariables extends ResourcePath {
 // pending-draft badge, Publish and Revert, which run the generated mutations it is given (each
 // refreshes its resource's queries). A never-published draft is not offered Revert.
 // `beforePublish` takes Publish over to show the review first, and runs the publish it is handed
-// with the revision that review was read on to go ahead.
+// with the revision that review was read on to go ahead; Publish is pending while `reviewing`, the
+// read of that review, is.
 // `children` are the page's other header controls (Deactivate, Edit): they join Revert in one
 // button group after Publish (docs/standards/ui.md, "Page header").
 export function DraftControls<TPublished, TPublishError, TReverted, TRevertError>({
@@ -33,6 +34,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   revertMutation,
   messages,
   beforePublish,
+  reviewing,
   children,
 }: {
   workspaceId: string
@@ -46,6 +48,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
   revertMutation: UseMutationOptions<TReverted, TRevertError, ResourcePath>
   messages: { published: string; reverted: string; errorTitle: string }
   beforePublish: (publish: (revision: number) => void) => void
+  reviewing: boolean
   children?: ReactNode
 }) {
   const path = { workspaceId, id: resource.id }
@@ -70,7 +73,7 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
     <DraftActions
       pending={pending}
       publishable={publishable}
-      publishing={publish.isPending}
+      publishing={publish.isPending || reviewing}
       reverting={revert.isPending}
       onPublish={() => beforePublish((revision) => publish.mutate({ path, body: { revision } }))}
       onRevert={() => revert.mutate({ path })}

@@ -34,7 +34,6 @@ import { MessageControl } from './MessageControl.tsx'
 import { DateOccurrenceForm, TimeOfDayForm } from './MomentForms.tsx'
 import { stepSchemas } from './stepSchemas.ts'
 import { usePanelForm } from './stepValidator.ts'
-import type { StepValidator } from './stepValidator.ts'
 
 type StepOf<K extends EditedKind> = Extract<EditedStep, { kind: K }>
 
@@ -42,7 +41,6 @@ interface StepFormProps<K extends EditedKind> {
   step: StepOf<K>
   // Every edit of the panel, as the Step with its new draft: the flow holds what is saved.
   onEdit: (step: StepOf<K>) => void
-  validatorRef: StepValidator
   bound: BoundTags
 }
 
@@ -130,7 +128,6 @@ const HEADERS_LIMIT = maxItemsOf(zHttpStepInput.shape.headers.unwrap())
 export function HttpForm({
   step,
   onEdit,
-  validatorRef,
   bound,
   storedName,
 }: StepFormProps<'http'> & { storedName: string | undefined }) {
@@ -139,7 +136,6 @@ export function HttpForm({
     draft: step.draft,
     schema: stepSchemas.http,
     onEdit: (draft) => onEdit({ ...step, draft }),
-    validatorRef,
   })
   const body = useRef<HTMLTextAreaElement>(null)
   const { stored } = step.draft
@@ -276,13 +272,12 @@ export function HttpForm({
 // The range of a Wait's delay, as the contract bounds it.
 const WAIT_SECONDS = boundsOf(zWaitStepInput.shape.seconds)
 
-function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
+function WaitForm({ step, onEdit }: StepFormProps<'wait'>) {
   const { t } = useTranslation()
   const form = usePanelForm({
     draft: step.draft,
     schema: stepSchemas.wait,
     onEdit: (draft) => onEdit({ ...step, draft }),
-    validatorRef,
   })
 
   return (
@@ -299,13 +294,12 @@ function WaitForm({ step, onEdit, validatorRef }: StepFormProps<'wait'>) {
   )
 }
 
-function TagForm({ step, onEdit, validatorRef }: StepFormProps<'apply_tag' | 'remove_tag'>) {
+function TagForm({ step, onEdit }: StepFormProps<'apply_tag' | 'remove_tag'>) {
   const { t } = useTranslation()
   const form = usePanelForm({
     draft: step.draft,
     schema: stepSchemas[step.kind],
     onEdit: (draft) => onEdit({ ...step, draft }),
-    validatorRef,
   })
 
   return (
@@ -321,9 +315,10 @@ const WAIT_UNTIL_FORMS = zWaitUntilMomentInput.options.map((option) => option.sh
 // A Wait until's panel (ADR 0126): the form it waits on, a time of day or a date the Contact
 // holds, and that form's own fields. The date form is the date Trigger's. Switching the form keeps
 // what the other one holds.
-function WaitUntilForm({ step, onEdit, validatorRef }: StepFormProps<'wait_until'>) {
+function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
   const { t } = useTranslation()
   const { draft } = step
+  const edit = draftEdit(step, onEdit)
   const forms: Record<WaitUntilMomentInput['form'], string> = {
     time_of_day: t(($) => $.automations.waitUntilForm.time_of_day),
     date: t(($) => $.automations.waitUntilForm.date),
@@ -339,24 +334,18 @@ function WaitUntilForm({ step, onEdit, validatorRef }: StepFormProps<'wait_until
           onChange={(picked) => {
             const form = WAIT_UNTIL_FORMS.find((candidate) => candidate === picked)
             if (form !== undefined) {
-              onEdit({ ...step, draft: { ...draft, form } })
+              edit({ form })
             }
           }}
         />
       </Input.Wrapper>
       {draft.form === 'date' ? (
-        <DateOccurrenceForm
-          key="date"
-          value={draft.date}
-          onChange={(date) => onEdit({ ...step, draft: { ...draft, date } })}
-          validatorRef={validatorRef}
-        />
+        <DateOccurrenceForm key="date" value={draft.date} onChange={(date) => edit({ date })} />
       ) : (
         <TimeOfDayForm
           key="time_of_day"
           value={draft.timeOfDay}
-          onChange={(timeOfDay) => onEdit({ ...step, draft: { ...draft, timeOfDay } })}
-          validatorRef={validatorRef}
+          onChange={(timeOfDay) => edit({ timeOfDay })}
         />
       )}
     </Stack>
@@ -367,18 +356,16 @@ function WaitUntilForm({ step, onEdit, validatorRef }: StepFormProps<'wait_until
 export function StepForm({
   step,
   onEdit,
-  validatorRef,
   bound,
   storedName,
 }: {
   step: EditedStep
   onEdit: (step: EditedStep) => void
-  validatorRef: StepValidator
   bound: BoundTags
   // The name stored under the Step's id, fixed (an HTTP step's, ADR 0161); undefined for none.
   storedName: string | undefined
 }) {
-  const props = { onEdit, validatorRef, bound }
+  const props = { onEdit, bound }
   switch (step.kind) {
     case 'email':
       return <EmailForm step={step} {...props} />

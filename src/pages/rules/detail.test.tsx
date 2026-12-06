@@ -26,6 +26,7 @@ import {
 import { problem } from '../../test/problem.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
@@ -255,6 +256,27 @@ test('a live rule with a draft shows the live version and the pending changes, a
   await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()
   await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+})
+
+// The review is read afresh before the confirmation opens (ADR 0132): Publish is pending meanwhile.
+test('Publish waits while its review is read, then asks', async () => {
+  const gate = requestGate()
+  worker.use(
+    handleSiteRulesGet({ body: EDITED }),
+    handleSiteRuleFiringsList({ body: page([]) }),
+    handleSiteRulesReview(async () => {
+      await gate.hold()
+      return HttpResponse.json(NO_DRAFT_REVIEW)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await gate.received
+  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
+  gate.release()
+
+  await expect.element(screen.getByRole('dialog', { name: PUBLISH_DIALOG })).toBeVisible()
 })
 
 test('reverting drops the draft', async () => {

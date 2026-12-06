@@ -1,6 +1,6 @@
-import { Input } from '@mantine/core'
 import type { ComponentProps } from 'react'
 
+import { ErrorText } from '../../forms/fields.tsx'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import type { ConditionDraft } from './condition.ts'
 import { ConditionBuilder } from './ConditionBuilder.tsx'
@@ -13,11 +13,11 @@ import { ConditionBuilder } from './ConditionBuilder.tsx'
 export function ConditionField(
   props: Omit<ComponentProps<typeof ConditionBuilder>, 'value' | 'onChange'>,
 ) {
-  const { field, error } = useBoundField<ConditionDraft>()
+  const { field } = useBoundField<ConditionDraft>()
   return (
     <>
       <ConditionBuilder {...props} value={field.state.value} onChange={field.handleChange} />
-      {error === undefined ? null : <Input.Error>{error}</Input.Error>}
+      <ErrorText />
     </>
   )
 }

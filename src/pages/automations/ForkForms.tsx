@@ -16,7 +16,6 @@ import { canAddPath, canRemovePath, forkError, forkSchemas, weightSum } from './
 import { messageStepsOf } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { PanelNode, usePanelForm } from './stepValidator.ts'
-import type { StepValidator } from './stepValidator.ts'
 
 // The range of a Split path's weight, as the contract bounds it.
 const WEIGHT = boundsOf(zSplitPathInput.shape.weight)
@@ -25,7 +24,6 @@ const WEIGHT = boundsOf(zSplitPathInput.shape.weight)
 // adds, removes and (on a Branch) moves a path. The Steps the paths hold are the canvas's.
 export interface ForkFormProps<S extends ListedFork> {
   step: S
-  validatorRef: StepValidator
   onPaths: (patches: PathPatch[]) => void
   onAddPath: () => void
   onRemovePath: (pathId: string) => void
@@ -106,7 +104,6 @@ function AddPathButton({ step, onAddPath }: { step: ListedFork; onAddPath: () =>
 export function BranchForm({
   root,
   step,
-  validatorRef,
   onPaths,
   onAddPath,
   onRemovePath,
@@ -135,7 +132,6 @@ export function BranchForm({
     draft: { paths: step.paths.map(({ id, condition }) => ({ id, condition })) },
     schema: forkSchemas.branch,
     onEdit: (values) => onPaths(values.paths),
-    validatorRef,
   })
 
   return (
@@ -188,19 +184,12 @@ export function BranchForm({
 
 // A Split's panel: each path's weight, a whole percentage, with their sum, which must be 100. The
 // first path is the one the others are compared with (ADR 0192), so the paths keep their order.
-export function SplitForm({
-  step,
-  validatorRef,
-  onPaths,
-  onAddPath,
-  onRemovePath,
-}: ForkFormProps<SplitStep>) {
+export function SplitForm({ step, onPaths, onAddPath, onRemovePath }: ForkFormProps<SplitStep>) {
   const { t } = useTranslation()
   const form = usePanelForm({
     draft: { paths: step.paths.map(({ id, weight }) => ({ id, weight })) },
     schema: forkSchemas.split,
     onEdit: (values) => onPaths(values.paths),
-    validatorRef,
   })
   const { shown } = useContext(PanelNode)
   const error = forkError(step)

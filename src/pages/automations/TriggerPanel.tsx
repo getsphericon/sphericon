@@ -7,7 +7,6 @@ import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'
 import { DateOccurrenceForm } from './MomentForms.tsx'
-import type { StepValidator } from './stepValidator.ts'
 import { TriggerControl } from './TriggerControl.tsx'
 import { TriggerFilterControl } from './TriggerFilterControl.tsx'
 
@@ -25,11 +24,9 @@ const TRIGGER_KINDS = [
 export function TriggerPanel({
   trigger,
   onEdit,
-  validatorRef,
 }: {
   trigger: TriggerDraft
   onEdit: (patch: Partial<TriggerDraft>) => void
-  validatorRef: StepValidator
 }) {
   const { t } = useTranslation()
   const kinds: Record<AutomationTriggerInput['kind'], string> = {
@@ -53,11 +50,7 @@ export function TriggerPanel({
         />
       </Input.Wrapper>
       {trigger.kind === 'date' ? (
-        <DateOccurrenceForm
-          value={trigger.date}
-          onChange={(date) => onEdit({ date })}
-          validatorRef={validatorRef}
-        />
+        <DateOccurrenceForm value={trigger.date} onChange={(date) => onEdit({ date })} />
       ) : (
         <>
           <TriggerControl value={trigger.action} onChange={(action) => onEdit({ action })} />

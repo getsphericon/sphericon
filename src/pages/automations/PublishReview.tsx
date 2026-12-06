@@ -21,7 +21,8 @@ import { editedFlow } from './submission.ts'
 // PublishReview is what an Automation's Publish confirms: the review of its draft, and the
 // warnings of the email steps it arms, each step's under its name, when there are any. A page that
 // holds the version (the detail page, the builder) passes its `checks`; without them (a list row
-// holds no warnings) the confirmation reads the Automation for them, under a boundary of its own.
+// holds no warnings) they are the Automation's as read with the review (usePublishReview), under a
+// boundary of its own.
 export function PublishReview({
   automationId,
   checks,
@@ -65,7 +66,8 @@ function Review({ automationId }: { automationId: string }) {
   return <ReviewBlock authors={data.authors} hosts={data.hosts} />
 }
 
-// The warnings of the stored version Publish arms, read as the confirmation opens.
+// The warnings of the stored version Publish arms, read with the review before the confirmation
+// opened.
 function StoredChecks({ automationId }: { automationId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(

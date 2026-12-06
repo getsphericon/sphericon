@@ -1,8 +1,7 @@
 import { Button, Divider, Group, SegmentedControl, Stack } from '@mantine/core'
 import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import type { QueryKey } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -70,17 +69,6 @@ function BroadcastEdit() {
 // No time picked yet: Schedule's form starts blank.
 const NO_TIME: ScheduleValues = { scheduledAt: '' }
 
-// A confirmation opens for the moment it goes out, and the review it shows is read just before it
-// opens (the review mutation below), so it drops no earlier read of its own.
-function readBefore(): QueryKey[] {
-  return []
-}
-
-// What the review is read for: Send now (no time), or Schedule at a local date and time.
-interface Delivery {
-  at: string | null
-}
-
 // The edit of a read Broadcast (ADR 0205): its Save blocks the form and sends the form's values,
 // and the Broadcast the server answered is the form's new start, so the form is clean once it is
 // saved. A draft goes out by Send now or Schedule, as the checklist's Send row says: each delivers
@@ -92,7 +80,6 @@ interface Delivery {
 function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
   const { formatLocalDateTime } = useFormat()
   const { workspaceId, broadcastId } = broadcastsEditRoute.useParams()
   const path = { workspaceId, id: broadcastId }
@@ -124,7 +111,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   const scheduleForm = useAppForm({
     defaultValues: NO_TIME,
     validators: { onChange: scheduleSchema },
-    onSubmit: ({ value }) => deliver({ at: value.scheduledAt }),
+    onSubmit: ({ value }) => scheduleAt(value.scheduledAt),
   })
   const scheduledAt = useSelector(scheduleForm.store, (state) => state.values.scheduledAt)
 
@@ -145,10 +132,13 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
     onDone: toReport,
   })
 
-  const confirmSend = useReviewModal<{ revision: number }>(
-    t(($) => $.broadcasts.sendConfirm.title),
-    readBefore,
-    ({ revision }, close) => (
+  // Each delivery's review is read afresh first, and its refusal shows at the field it names.
+  const confirmSend = useReviewModal({
+    title: t(($) => $.broadcasts.sendConfirm.title),
+    review: () => siteBroadcastsReviewOptions({ path }),
+    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
+    form,
+    render: (_request, revision, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
         scheduledAt={null}
@@ -161,11 +151,13 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
         }}
       />
     ),
-  )
-  const confirmSchedule = useReviewModal<{ at: string; revision: number }>(
-    t(($) => $.broadcasts.scheduleConfirm.title),
-    readBefore,
-    ({ at, revision }, close) => (
+  })
+  const confirmSchedule = useReviewModal({
+    title: t(($) => $.broadcasts.scheduleConfirm.title),
+    review: (_at: string) => siteBroadcastsReviewOptions({ path }),
+    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
+    form,
+    render: (at, revision, close) => (
       <DeliveryConfirmation
         broadcast={broadcast}
         scheduledAt={at}
@@ -177,37 +169,17 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
         }}
       />
     ),
-  )
-  // A read, not a write: it stores nothing (useResourceMutation's `invalidate`), and its refusal
-  // shows at the field it names.
-  const review = useResourceMutation({
-    mutation: {
-      mutationFn: async (delivery: Delivery) => {
-        const { revision } = await queryClient.query({
-          ...siteBroadcastsReviewOptions({ path }),
-          staleTime: 0,
-        })
-        return { ...delivery, revision }
-      },
-    },
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
-    onDone: ({ at, revision }) => {
-      if (at === null) {
-        confirmSend.open({ revision })
-        return
-      }
-      confirmSchedule.open({ at, revision })
-    },
   })
-  function deliver(delivery: Delivery) {
-    review.mutate(delivery)
+
+  // Schedule's form and its confirmation each name the other: a function declaration is hoisted.
+  function scheduleAt(at: string) {
+    confirmSchedule.open(at)
   }
 
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  const delivering = review.isPending || send.isPending || schedule.isPending
+  const delivering =
+    confirmSend.reading || confirmSchedule.reading || send.isPending || schedule.isPending
   const writing = update.isPending || delivering
 
   // When the draft goes out, as the Workspace's clock reads it (ADR 0206).
@@ -288,7 +260,7 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
                 disabled={changed}
                 onClick={() => {
                   if (mode === 'now') {
-                    deliver({ at: null })
+                    confirmSend.open()
                     return
                   }
                   void submitForm(scheduleForm)

@@ -293,7 +293,7 @@ export function RadioGroupField(props: Bound<RadioGroupProps>) {
 // has no blank. It takes no blur, and Mantine's control has no error of its own: the field's error
 // shows under it, as an input's does. No wrapper around the control, which a Stack stretches.
 export function SegmentedControlField(props: Bound<SegmentedControlProps>) {
-  const { field, error } = useBoundField<string>()
+  const { field } = useBoundField<string>()
   return (
     <>
       <SegmentedControl
@@ -302,7 +302,7 @@ export function SegmentedControlField(props: Bound<SegmentedControlProps>) {
         value={field.state.value}
         onChange={(value) => field.handleChange(value)}
       />
-      {error === undefined ? null : <Input.Error>{error}</Input.Error>}
+      <ErrorText />
     </>
   )
 }
