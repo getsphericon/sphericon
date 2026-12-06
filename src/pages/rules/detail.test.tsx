@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteRuleFiringsList,
+  handleSiteRulesDeactivate,
   handleSiteRulesPublish,
   handleSiteRulesGet,
   handleSiteRulesReview,
@@ -141,6 +142,28 @@ test('publishing the rule calls publish and shows it active', async () => {
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
+})
+
+test('Deactivate asks first and stops the rule only once the confirmation is accepted', async () => {
+  const deactivated: string[] = []
+  worker.use(
+    handleSiteRulesGet({ body: EDITED }),
+    handleSiteRuleFiringsList({ body: page([]) }),
+    handleSiteRulesDeactivate(({ params }) => {
+      deactivated.push(params.id)
+      return HttpResponse.json({ ...EDITED, status: 'inactive' })
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('button', { name: 'Deactivate' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
+  expect(deactivated).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
+
+  await expect.poll(() => deactivated).toEqual([testId(7)])
+  await expect.element(screen.getByText('Rule deactivated')).toBeInTheDocument()
 })
 
 // Publish names the revision its review was read on, not the one the page read (ADR 0205): the
@@ -295,6 +318,7 @@ test('reverting drops the draft', async () => {
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([testId(7)])
   await expect.element(screen.getByText('Unpublished changes dropped')).toBeInTheDocument()
@@ -310,6 +334,7 @@ test('a refused revert shows the reason', async () => {
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
 
   await expect.element(screen.getByText('no unpublished changes to revert')).toBeInTheDocument()
 })

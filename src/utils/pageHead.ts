@@ -64,7 +64,9 @@ const titles: Readonly<Record<string, string | undefined>> = {
     ($) => $.analytics.nav.subscribedPeople,
   ),
   '/workspaces/$workspaceId/automations': i18n.t(($) => $.nav.automations),
-  '/workspaces/$workspaceId/automations/$automationId': i18n.t(($) => $.pageTitles.automation),
+  '/workspaces/$workspaceId/automations/$automationId/report': i18n.t(
+    ($) => $.pageTitles.automationReport,
+  ),
   '/workspaces/$workspaceId/automations/$automationId/edit': i18n.t(
     ($) => $.pageTitles.editAutomations,
   ),

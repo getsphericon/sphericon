@@ -24,6 +24,7 @@ export function useCancelBroadcast(workspaceId: string) {
         count: broadcast.stats.pendingCount,
       }),
       confirmLabel: t(($) => $.broadcasts.cancel.confirm),
+      destructive: true,
       cancelLabel: t(($) => $.broadcasts.cancel.keep),
       onConfirm: () => cancelBroadcast.mutate({ path: { workspaceId, id: broadcast.id } }),
     })

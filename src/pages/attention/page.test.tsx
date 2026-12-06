@@ -130,6 +130,16 @@ test("the rows keep the read's order, a grouped row where its first item stood",
     )
     .toBeVisible()
   await expect.element(rows.nth(3)).not.toBeInTheDocument()
+  const first = rows.nth(0).getByRole('button')
+  const second = rows.nth(1).getByRole('button')
+  const third = rows.nth(2).getByRole('button')
+  await expect.element(first).toHaveAttribute('aria-expanded', 'true')
+  await expect.element(second).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(third).toHaveAttribute('aria-expanded', 'false')
+  await second.click()
+  await expect.element(first).toHaveAttribute('aria-expanded', 'false')
+  await expect.element(second).toHaveAttribute('aria-expanded', 'true')
+  await expect.element(third).toHaveAttribute('aria-expanded', 'false')
   await expectAccessible()
 })
 
@@ -344,7 +354,7 @@ test.each([
     title: 'The DKIM records of 2 sending domains are gone',
     detail:
       'Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.',
-    names: 'a.acme.com, b.acme.com',
+    names: ['a.acme.com', 'b.acme.com'] as const,
   },
   {
     kind: 'integrationProviderStopped',
@@ -355,7 +365,7 @@ test.each([
     title: 'Your providers have stopped the accounts behind 2 integrations',
     detail:
       'Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.',
-    names: 'Main SES, Backup SES',
+    names: ['Main SES', 'Backup SES'] as const,
   },
   {
     kind: 'integrationProviderRefused',
@@ -365,7 +375,7 @@ test.each([
     ]),
     title: 'The credentials of 2 integrations were refused by their providers',
     detail: 'Nothing sends through them until each is saved again with working credentials',
-    names: 'Twilio, News bot',
+    names: ['Twilio', 'News bot'] as const,
   },
   {
     kind: 'broadcastHeld',
@@ -377,14 +387,14 @@ test.each([
     title: '2 broadcasts are on hold',
     detail:
       'No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.',
-    names: 'Spring launch, Summer launch',
+    names: ['Spring launch', 'Summer launch'] as const,
   },
   {
     kind: 'broadcastHeld without a reason',
     items: pair({ kind: 'broadcastHeld', severity: 'blocked' }, ['Spring launch', 'Summer launch']),
     title: '2 broadcasts are on hold',
     detail: 'Nothing is lost: the remaining recipients of each are sent once its hold lifts',
-    names: 'Spring launch, Summer launch',
+    names: ['Spring launch', 'Summer launch'] as const,
   },
   {
     kind: 'automationCannotSend',
@@ -396,14 +406,14 @@ test.each([
     title: '2 automations cannot send their emails',
     detail:
       'The sender domain is not verified. Publish its DKIM record and verify the domain to resume. Each email waits until this is fixed.',
-    names: 'Welcome, Onboarding',
+    names: ['Welcome', 'Onboarding'] as const,
   },
   {
     kind: 'providerLimitSpent',
     items: pair({ kind: 'providerLimitSpent', severity: 'degraded' }, ['Main SES', 'Backup SES']),
     title: '2 integrations have sent their daily limits',
     detail: 'The rest goes out as the limits refill',
-    names: 'Main SES, Backup SES',
+    names: ['Main SES', 'Backup SES'] as const,
   },
   {
     kind: 'integrationProviderProbation',
@@ -414,7 +424,7 @@ test.each([
     title: 'Your providers have put the accounts behind 2 integrations under review',
     detail:
       'They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
-    names: 'Main SES, Backup SES',
+    names: ['Main SES', 'Backup SES'] as const,
   },
   {
     kind: 'integrationProviderSandbox',
@@ -425,7 +435,7 @@ test.each([
     title: "2 integrations are in their provider's sandbox",
     detail:
       'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
-    names: 'Main SES, Backup SES',
+    names: ['Main SES', 'Backup SES'] as const,
   },
   {
     kind: 'broadcastFailed',
@@ -435,7 +445,7 @@ test.each([
     ]),
     title: '2 broadcasts failed to send',
     detail: 'Open the report of each to see what went out before it failed',
-    names: 'Autumn launch, Winter launch',
+    names: ['Autumn launch', 'Winter launch'] as const,
   },
   {
     kind: 'webhookDisabled',
@@ -446,7 +456,7 @@ test.each([
     title: '2 webhook endpoints are disabled',
     detail:
       'They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.',
-    names: 'https://a.test/x, https://b.test/y',
+    names: ['https://a.test/x', 'https://b.test/y'] as const,
   },
   {
     kind: 'sendingDomainNotBulkReady',
@@ -457,11 +467,11 @@ test.each([
     title: '2 sending domains have no DMARC record',
     detail:
       'Gmail and Yahoo reject or spam-folder bulk mail from them. Publish the suggested DMARC records, then verify the domains again.',
-    names: 'c.acme.com, d.acme.com',
+    names: ['c.acme.com', 'd.acme.com'] as const,
   },
 ])(
   '$kind counts its objects in its title and lists every one of them',
-  async ({ items, title, detail, names }) => {
+  async ({ items, title, detail, names: [firstName, secondName] }) => {
     worker.use(handleSiteAttentionGet({ body: { items } }))
 
     const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -469,7 +479,8 @@ test.each([
     const row = screen.getByRole('list', { name: 'Needs attention' }).getByRole('listitem')
     await expect.element(row.getByText(title, { exact: true })).toBeVisible()
     await expect.element(row.getByText(detail, { exact: true })).toBeVisible()
-    await expect.element(row.getByText(names, { exact: true })).toBeVisible()
+    await expect.element(row.getByText(firstName, { exact: true })).toBeVisible()
+    await expect.element(row.getByText(secondName, { exact: true })).toBeVisible()
   },
 )
 
@@ -517,6 +528,7 @@ test('broken envelopes explain whether SES rejects mail or falls back', async ()
       rows.nth(1).getByText('The custom MAIL FROM for bounce.news.test (Backup) failed its check'),
     )
     .toBeVisible()
+  await rows.nth(1).getByRole('button').click()
   await expect
     .element(rows.nth(1).getByText(/^SES can fall back to its own MAIL FROM domain/))
     .toBeVisible()
@@ -571,11 +583,12 @@ test('each item says what is wrong and links to where it is fixed', async () => 
     .element(screen.getByRole('link', { name: 'Open email settings' }))
     .toHaveAttribute('href', '/workspaces/101/settings/channels/email')
   await expect
-    .element(screen.getByText('2 runs of Welcome series failed this week'))
-    .toBeInTheDocument()
+    .element(screen.getByRole('button', { name: '2 runs of Welcome series failed this week' }))
+    .toBeVisible()
+  await screen.getByRole('button', { name: '2 runs of Welcome series failed this week' }).click()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
   await expect.element(screen.getByText(/sent its daily sending limit/)).toBeInTheDocument()
 })
 
@@ -718,7 +731,10 @@ test('items of one kind are one row that names every object, with one link', asy
   await expect
     .element(screen.getByText('2 webhook endpoints are disabled', { exact: true }))
     .toBeVisible()
-  await expect.element(screen.getByText('https://a.test/x, https://b.test/y')).toBeInTheDocument()
+  await expect.element(screen.getByText('https://a.test/x', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('https://b.test/y', { exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Open webhook endpoints' })).toBeVisible()
+  await screen.getByRole('button', { name: '4 sending domains have no DMARC record' }).click()
   await expect
     .element(screen.getByText('4 sending domains have no DMARC record', { exact: true }))
     .toBeVisible()
@@ -730,12 +746,10 @@ test('items of one kind are one row that names every object, with one link', asy
       ),
     )
     .toBeVisible()
-  await expect
-    .element(screen.getByText('mail.acme.com, news.acme.com, shop.acme.com, help.acme.com'))
-    .toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Open webhook endpoints' }))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText('mail.acme.com', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('news.acme.com', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('shop.acme.com', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('help.acme.com', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open email settings' }))
     .toBeInTheDocument()
@@ -837,6 +851,7 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     .element(screen.getByRole('link', { name: 'Summer launch' }))
     .toHaveAttribute('href', report(testId(13)))
   await expect.element(screen.getByText('Autumn launch is on hold', { exact: true })).toBeVisible()
+  await screen.getByRole('button', { name: 'Autumn launch is on hold' }).click()
   await expect.element(screen.getByText(/^No email integration can send it/)).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
@@ -875,6 +890,7 @@ test.each(Object.values(BroadcastChannel))(
     await expect
       .element(screen.getByRole('link', { name: 'Summer launch' }))
       .toHaveAttribute('href', report(testId(2)))
+    await screen.getByRole('button', { name: 'Autumn launch failed to send' }).click()
     await expect
       .element(screen.getByRole('link', { name: 'Open the broadcast' }))
       .toHaveAttribute('href', report(testId(3)))
@@ -915,5 +931,5 @@ test('an automation that cannot send says why and links to it', async () => {
     .toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the automation' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(31)}/report`)
 })

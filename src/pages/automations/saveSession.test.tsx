@@ -177,6 +177,10 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
   await screen.getByLabelText('Name', { exact: false }).fill('Welcome flow')
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await screen
+    .getByRole('dialog', { name: 'Revert to the live version?' })
+    .getByRole('button', { name: 'Revert' })
+    .click()
   await gate.received
   try {
     await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()

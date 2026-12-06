@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { ButtonLink } from '../components/RouterLink.tsx'
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useFormat } from '../hooks/useFormat.ts'
 import { useLiftSecondFactorRequirement } from '../hooks/useSecondFactorRequirement.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
@@ -59,6 +60,7 @@ export function SecondFactorBlocked({
 function TurnRequirementOff({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const mutation = useLiftSecondFactorRequirement()
+  const confirm = useConfirmation()
   return (
     <>
       <Divider />
@@ -68,7 +70,14 @@ function TurnRequirementOff({ workspaceId }: { workspaceId: string }) {
           variant="light"
           color="red"
           loading={mutation.isPending}
-          onClick={() => mutation.mutate({ path: { workspaceId } })}
+          onClick={() =>
+            confirm({
+              title: t(($) => $.secondFactorRequirement.turnOffTitle),
+              description: t(($) => $.secondFactorRequirement.turnOffDescription),
+              confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
+              onConfirm: () => mutation.mutate({ path: { workspaceId } }),
+            })
+          }
         >
           {t(($) => $.secondFactorRequirement.turnOff)}
         </Button>

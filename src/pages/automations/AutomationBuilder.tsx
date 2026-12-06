@@ -7,8 +7,8 @@ import * as z from 'zod'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { PageHeader } from '../../components/PageHeader.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
+import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
@@ -22,7 +22,9 @@ import { zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { AutomationHeader } from './AutomationHeader.tsx'
 import { canvasFigures } from './canvasFigures.ts'
 import { allSteps, forkPaths, holdsKept, storedNames } from './definition.ts'
 import type { Flow } from './definition.ts'
@@ -240,6 +242,7 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
           count: branch.unknown?.steps.length ?? 0,
         }),
         confirmLabel: t(($) => $.automations.removeConfirm),
+        destructive: true,
         onConfirm: () => edit((current) => setUnknownPath(current, branch.id, false)),
       }),
   })
@@ -255,7 +258,12 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       onConfirm()
       return
     }
-    confirm({ ...texts, confirmLabel: t(($) => $.automations.removeConfirm), onConfirm })
+    confirm({
+      ...texts,
+      confirmLabel: t(($) => $.automations.removeConfirm),
+      destructive: true,
+      onConfirm,
+    })
   }
   const removeWithSteps = (count: number, label: string, onConfirm: () => void) =>
     confirmIfSteps(
@@ -327,8 +335,15 @@ export function AutomationBuilder({ workspaceId, automation }: AutomationBuilder
       />
       {publishReview.modal}
       <Stack gap={0} h="100dvh">
-        <Box px="md">
-          <PageHeader title={t(($) => $.pageTitles.editAutomations)} />
+        <Box p="md">
+          <AutomationHeader automation={automation}>
+            <ReportLink
+              target={{
+                to: automationsReportRoute.to,
+                params: { workspaceId, automationId: automation.id },
+              }}
+            />
+          </AutomationHeader>
         </Box>
         <Box pos="relative" flex={1} mih={0}>
           <FlowCanvas

@@ -369,6 +369,7 @@ export function WebhooksSection({
       title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
       description: t(($) => $.settings.webhooks.regenerateConfirmBody),
       confirmLabel: t(($) => $.settings.webhooks.regenerate),
+      destructive: true,
       onConfirm: () => regenerateMutation.mutate({ path: { workspaceId, id } }),
     })
   }

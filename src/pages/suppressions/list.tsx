@@ -47,6 +47,14 @@ const REASON_COLORS: Record<SuppressionReason, string> = {
   manual: 'gray',
 }
 
+// Each Channel's name, shown in the list's column and the add form's select, in the order a
+// person reads them.
+const channelLabel: Record<SuppressionChannel, (t: TFunction) => string> = {
+  email: (t) => t(($) => $.suppressions.channelEmail),
+  telegram: (t) => t(($) => $.suppressions.channelTelegram),
+  sms: (t) => t(($) => $.suppressions.channelSms),
+}
+
 // What a destination is on each Channel, as the add form asks for it.
 const destinationField: Record<
   SuppressionChannel,
@@ -172,7 +180,7 @@ function SuppressionsTable({
           columns={[
             {
               accessor: 'destination',
-              title: t(($) => $.suppressions.emailColumn),
+              title: t(($) => $.suppressions.destinationColumn),
               render: (record) =>
                 record.channel === 'sms' && isErasedNumber(record.destination) ? (
                   <Text size="sm" c="dimmed" fs="italic">
@@ -183,6 +191,11 @@ function SuppressionsTable({
                     {record.destination}
                   </ContactProfileLink>
                 ),
+            },
+            {
+              accessor: 'channel',
+              title: t(($) => $.suppressions.channelLabel),
+              render: (record) => channelLabel[record.channel](t),
             },
             {
               accessor: 'reason',
@@ -271,6 +284,8 @@ export function SuppressionsListPage() {
     title: t(($) => $.suppressions.liftConfirmTitle),
     consequence: t(($) => $.suppressions.liftConfirmDescription),
     confirmLabel: t(($) => $.suppressions.lift),
+    // Suppressing the destination again undoes a lift: it loses nothing.
+    destructive: false,
   })
 
   return (
@@ -367,21 +382,23 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   const channel = useSelector(form.store, (state) => state.values.channel)
   const destination = destinationField[channel]
 
-  // One option per Channel, in the order a person reads them.
-  const channelLabels: Record<SuppressionChannel, string> = {
-    email: t(($) => $.suppressions.channelEmail),
-    telegram: t(($) => $.suppressions.channelTelegram),
-    sms: t(($) => $.suppressions.channelSms),
-  }
-
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
+        {/* What a suppression does is the same on every Channel, so it is said once, above the
+            fields: each field's hint is then a single line about its format, and the form keeps
+            its height when the Channel changes. */}
+        <Text size="sm" c="dimmed">
+          {t(($) => $.suppressions.createDescription)}
+        </Text>
         <form.AppField name="channel">
           {(field) => (
             <field.NativeSelectField
               label={t(($) => $.suppressions.channelLabel)}
-              data={Object.entries(channelLabels).map(([value, label]) => ({ value, label }))}
+              data={Object.entries(channelLabel).map(([value, label]) => ({
+                value,
+                label: label(t),
+              }))}
             />
           )}
         </form.AppField>

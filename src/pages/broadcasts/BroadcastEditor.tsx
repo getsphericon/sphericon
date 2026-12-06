@@ -1,5 +1,5 @@
 import { Button, Divider, Group, SegmentedControl, Stack } from '@mantine/core'
-import { IconChartBar, IconSend } from '@tabler/icons-react'
+import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
@@ -8,10 +8,9 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { headerControl } from '../../components/headerControl.ts'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -214,16 +213,7 @@ export function BroadcastEditor({
       {/* The header names the Broadcast and what it is (docs/standards/ui.md, "Page header"); its
           status is in the line under it, as on its report. */}
       <PageHeader title={broadcast.name} kind={kind}>
-        {/* A Broadcast's own page is its report: the link is named for it, as in the list's menu,
-            not the View of other resources. */}
-        <ButtonLink
-          {...headerControl}
-          leftSection={<IconChartBar size={14} aria-hidden />}
-          to={report}
-          params={{ workspaceId, broadcastId }}
-        >
-          {t(($) => $.broadcasts.report)}
-        </ButtonLink>
+        <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
       <Group gap="lg">
         <BroadcastStatusBadge status={broadcast.status} />

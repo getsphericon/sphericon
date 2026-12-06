@@ -84,15 +84,14 @@ export function DraftControls<TPublished, TPublishError, TReverted, TRevertError
 }
 
 // The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
-// page, the Automation builder). While the editor holds unsaved edits, `unsaved` is its leave
-// dialog's message, and Revert asks first in those words: it discards them.
+// page, the Automation builder). Revert asks first: the draft it drops cannot be got back
+// (docs/standards/ui.md, "Deleting").
 export function DraftActions({
   pending,
   publishable,
   publishing,
   reverting,
   disabled = false,
-  unsaved,
   onPublish,
   onRevert,
   children,
@@ -102,26 +101,20 @@ export function DraftActions({
   publishing: boolean
   reverting: boolean
   disabled?: boolean
-  unsaved?: string
   onPublish: () => void
   onRevert: () => void
   children?: ReactNode
 }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const revert = () => {
-    if (unsaved === undefined) {
-      onRevert()
-      return
-    }
+  const revert = () =>
     confirm({
-      title: t(($) => $.draft.revertUnsavedTitle),
-      description: unsaved,
+      title: t(($) => $.draft.revertTitle),
+      description: t(($) => $.draft.revertDescription),
       confirmLabel: t(($) => $.draft.revert),
-      cancelLabel: t(($) => $.leave.stay),
+      destructive: true,
       onConfirm: onRevert,
     })
-  }
   return (
     <Group gap="xs" wrap="nowrap">
       {pending && (

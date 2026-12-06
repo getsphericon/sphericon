@@ -228,7 +228,7 @@ export function BroadcastsListPage() {
                     to={broadcastRoutes[record.channel].report}
                     params={{ workspaceId, broadcastId: record.id }}
                   >
-                    {t(($) => $.broadcasts.report)}
+                    {t(($) => $.actions.report)}
                   </MenuItemLink>
                   <MenuItemLink
                     leftSection={<IconPencil size={16} />}

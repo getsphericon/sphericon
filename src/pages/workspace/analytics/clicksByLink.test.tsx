@@ -39,7 +39,7 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
   await expectAccessible()
   await expect
     .element(screen.getByRole('link', { name: 'Welcome series' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
 })
 
 test.each(Object.values(BroadcastChannel))(

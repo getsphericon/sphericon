@@ -5,7 +5,7 @@ import { pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
 import { enrollmentsListQuery } from '../../../../../utils/listQueries.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
-export const Route = createFileRoute('/workspaces/$workspaceId/automations/$automationId/')({
+export const Route = createFileRoute('/workspaces/$workspaceId/automations/$automationId/report')({
   validateSearch: pagedSearch,
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => search,

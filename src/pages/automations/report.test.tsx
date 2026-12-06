@@ -17,7 +17,7 @@ import type {
   SiteAutomationResource,
   AutomationResults,
 } from '../../generated/site/types.gen.ts'
-import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
@@ -40,9 +40,9 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
-import { AutomationDetailPage } from './detail.tsx'
+import { AutomationReportPage } from './report.tsx'
 
-const MOUNT = routeMount(automationsDetailRoute, {
+const MOUNT = routeMount(automationsReportRoute, {
   workspaceId: '101',
   automationId: testId(1),
 })
@@ -111,7 +111,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
   await expectAccessible()
@@ -175,7 +175,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
     handleSiteEnrollmentsList({ body: page([]) }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   // The opens and the machine opens are both low-confidence figures: this is the opens'.
   const opens = screen.getByRole('paragraph').filter({ hasText: /^12 Low confidence$/ })
@@ -239,7 +239,7 @@ test('shows the orders, the net revenue and the revenue per recipient credited t
     handleSiteEnrollmentsList({ body: page([]) }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
@@ -294,7 +294,7 @@ test('hides the revenue per recipient with the revenue until the reporting curre
     handleSiteEnrollmentsList({ body: page([]) }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Clicks', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Orders', { exact: true })).not.toBeInTheDocument()
@@ -374,7 +374,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await screen.getByRole('button', { name: 'Publish' }).click()
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
@@ -473,7 +473,7 @@ test('shows what the live version does, its exit and goal events included, not t
     handleSiteIntegrationsGet({ body: emailIntegration(testId(21), 'Mailgun relay') }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Live version 1')).toBeInTheDocument()
   await expect.element(screen.getByText('signup')).toBeInTheDocument()
@@ -528,7 +528,7 @@ test('a send step through a deleted Integration names it as deleted', async () =
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect
     .element(screen.getByText('Send email: Second look · Mailgun relay (deleted)'))
@@ -550,7 +550,7 @@ test('a draft above the live version is marked pending, and Publish makes it liv
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
@@ -575,8 +575,9 @@ test('Revert drops the draft', async () => {
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await screen.getByRole('button', { name: 'Revert' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([testId(1)])
   await expect.element(screen.getByText('Unpublished changes reverted')).toBeInTheDocument()
@@ -598,7 +599,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
     }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -615,7 +616,7 @@ test('a refused publish shows the reason', async () => {
     handleSiteAutomationsPublish(() => problem(422, { detail: 'integration not found' })),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
@@ -711,7 +712,7 @@ test('shows what the enrollments did in the period against the period before', a
     handleSiteEnrollmentsList({ body: page([]) }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Entered', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).toBeInTheDocument()
@@ -767,7 +768,7 @@ test('the period picked shows the results of that period', async () => {
     }),
     handleSiteEnrollmentsList({ body: page([]) }),
   )
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
   await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).toBeInTheDocument()
 
   await screen.getByText('7 days', { exact: true }).click()
@@ -886,7 +887,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
     handleSiteWorkspacesList({ body: [workspace()] }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Send steps')).toBeInTheDocument()
   await expect
@@ -937,7 +938,7 @@ test('an archived automation is read-only: it offers no edit and no publish', as
     handleSiteEnrollmentsList({ body: page([]) }),
   )
 
-  const { screen } = await renderWithRouter(<AutomationDetailPage />, MOUNT)
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
   await expect.element(screen.getByText('Old referral nudge')).toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()

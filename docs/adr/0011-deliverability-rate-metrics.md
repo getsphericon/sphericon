@@ -4,6 +4,9 @@ status: superseded in part by ADR 0053 (a delivered denominator replaces the pro
 
 # Deliverability rate metrics: complaint & bounce rate in core, thresholds in EE
 
+> **Amended by [[0211-workspace-analytics-are-per-channel]]:** the overview no longer shows
+> the Sending domains' rates; they are on the email report's Deliverability page.
+
 > **Amended by [[0185-the-complaint-rate-counts-mail-to-providers-that-report-complaints]]:** the Complaint rate leaves mail delivered to Gmail out of its denominator.
 
 > **Amended by [[0186-a-run-of-soft-bounces-suppresses-a-destination]]:** a run of five soft bounces on the recipient's side over at least seven days suppresses the Destination; a soft bounce still counts in no rate.

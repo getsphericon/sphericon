@@ -908,8 +908,8 @@ Contact is enrolled and walks the Automation's ordered steps (send on a Channel,
 surface where every Channel meets. Each
 Automation is its own unsubscribe Sending source. What it does is its **live version**: an edit
 writes a draft, and only **Publish** makes it live. Publishing starts enrolling; deactivating
-stops _new_ enrollments and, as the person deactivating chooses, either lets in-flight Enrollments
-finish or ends them (`exited`), so their waiting steps send nothing.
+stops _new_ enrollments and ends the in-flight ones (`exited`), so their waiting steps send
+nothing.
 An Automation is never deleted: it is **Archived** once no Enrollment is active, which hides it
 and enrolls nobody while its Enrollments stay.
 _Avoid_: Workflow, flow, journey, drip, campaign
@@ -1425,22 +1425,28 @@ _Avoid_: Delivery-failure rate (that would fold in soft bounces)
 
 **Analytics report**:
 A read-only figure of a Workspace over a chosen window of **Report days**, read live from the rows
-that hold the facts and never stored: the Overview (Contacts, sends, **Engagement rates**,
-Automations and the daily series) and the reports beside it (Events, deliverability, subscribed
-and new people, clicks by link, opens by hour, Revenue).
+that hold the facts and never stored: the Overview (what every Channel has, a row per Channel:
+sent, clicked, its click rate, unsubscribed; Contacts, Automations, Revenue and the daily series),
+a report per Channel with the figures only that Channel has (email's opens, bounces, complaints,
+opens by hour and deliverability; SMS's delivered and undelivered), and the reports Channels share
+(Events, subscribed and new people, clicks by link, Revenue).
 _Avoid_: Dashboard (that is the page), metrics, Telemetry report (that is the Instance's)
 
 **Engagement rates**:
-The open, click and click-to-open ratios of the analytics reports over a chosen window (7, 30 or 90 **Report days**).
-A **send cohort**: the denominator is the tracked Broadcast and Automation Outbound messages sent in
-the window (a Transactional one is left out, and so is one sent untracked for want of
-**Engagement tracking consent** or whose tracking was withdrawn since, which the reports count beside the rates; each message counts once,
-not each person), and opens
-and clicks, the stamps on those messages, are counted among that same cohort, so opened never
-exceeds sent and the rates stay within [0, 1]. An open figure carries low confidence, wherever it is
-shown or read, and machine opens are counted beside it. Not the **Complaint rate** or **Bounce rate**: those are deliverability flow rates per
-Sending domain, counted from Events by their own time and never tied to a send.
-_Avoid_: Reputation, deliverability (those name the Sending-domain rates)
+The ratios of one Channel's messages in the analytics reports over a chosen window (7, 30 or 90
+**Report days**): the click rate on every Channel, and the open and click-to-open rates on email,
+the one Channel with opens. A **send cohort**: the denominator is the tracked Broadcast and
+Automation Outbound messages of that Channel sent in the window (a Transactional one is left out,
+and so is one sent untracked for want of **Engagement tracking consent** or whose tracking was
+withdrawn since, which the reports count beside the rates; each message counts once, not each
+person), and opens and clicks, the stamps on those messages, are counted among that same cohort,
+so opened never exceeds sent and the rates stay within [0, 1]. No rate is pooled across Channels;
+counts may be summed. An open figure carries low confidence, wherever it is shown or read, and
+machine opens are counted beside it. Not the **Complaint rate** or **Bounce rate**: those are
+deliverability flow rates per Sending domain, counted from Events by their own time and never tied
+to a send.
+_Avoid_: Reputation, deliverability (those name the Sending-domain rates), engagement rate (one
+pooled across Channels)
 
 **Workspace time zone**:
 The IANA time zone a Workspace reads its reports in (UTC until set). It decides where a **Report day**

@@ -100,7 +100,7 @@ test('lists automations with their status: Draft until first published', async (
 
   await expect
     .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}`)
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/report`)
   await expectAccessible()
   // In the table: the state filter above it offers the same words.
   const table = screen.getByRole('table')
@@ -299,7 +299,7 @@ test('a Publish refused for the missing postal address links to the setting', as
     .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
 })
 
-test('deactivating an active automation calls the API', async () => {
+test('deactivating an active automation asks first, then calls the API', async () => {
   const deactivated: string[] = []
   worker.use(
     handleSiteAutomationsList({ body: page([WELCOME]) }),
@@ -312,6 +312,9 @@ test('deactivating an active automation calls the API', async () => {
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deactivated).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(1)])
   await expect.element(screen.getByText('Automation deactivated')).toBeInTheDocument()
@@ -347,6 +350,9 @@ test('the archived view lists archived automations and restores one', async () =
   await expect.poll(() => flags).toEqual(['true'])
 
   await screen.getByRole('button', { name: 'More actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(2)}/report`)
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
 
   await expect.poll(() => restored).toEqual([testId(2)])

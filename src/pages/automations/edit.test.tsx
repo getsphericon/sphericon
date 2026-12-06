@@ -18,7 +18,7 @@ import type {
   EventFilter,
   SiteAutomationResource,
 } from '../../generated/site/types.gen.ts'
-import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import {
   AUTOMATION_EDIT,
   draftAutomation,
@@ -58,6 +58,9 @@ const STORED = stored([
 
 test('saving from the builder sends the name as typed, the trigger and the canvas steps, each with its id', async () => {
   const { screen, bodies } = await renderEditor(STORED)
+  await expect
+    .element(screen.getByRole('link', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(5)}/report`)
   await screen.getByLabelText('Name', { exact: false }).fill('  Renamed  ')
   await save(screen)
 
@@ -511,7 +514,7 @@ test('an archived automation opens its page instead of the builder', async () =>
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
-      routeMount(automationsDetailRoute, { workspaceId: '101', automationId: testId(5) })
+      routeMount(automationsReportRoute, { workspaceId: '101', automationId: testId(5) })
         .initialPath,
     )
   const canReturnToPreviousPage = router.history.canGoBack()

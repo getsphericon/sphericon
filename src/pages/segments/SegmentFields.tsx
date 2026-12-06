@@ -29,7 +29,7 @@ export const SegmentFields = withForm({
               label={t(($) => $.segments.conditionLabel)}
               description={t(($) => $.segments.conditionHint)}
             >
-              <Stack gap="xs">
+              <Stack gap="xs" mt="xs">
                 <ConditionField
                   workspaceId={workspaceId}
                   label={t(($) => $.segments.conditionLabel)}

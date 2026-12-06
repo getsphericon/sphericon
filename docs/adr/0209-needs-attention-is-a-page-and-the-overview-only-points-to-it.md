@@ -38,11 +38,12 @@ Gmail and Yahoo, and was a `notice` too.
 - **The count is the page's rows**, not the API's items: three Sending domains without DMARC are one
   row and count one. The badge, the overview and the page group the items the same way.
 - **One list, no colour.** The page lists the rows in the order the API gives (by severity, then the
-  oldest first), with no sections, no filter and one neutral icon. Severity reaches the console as
+  oldest first), in a single accordion. Severity reaches the console as
   that order alone.
 - **Each kind has a title and a detail.** The title says what is wrong in one short sentence; the
-  detail says what follows and how to fix it. The page shows both, and every object of a grouped row,
-  each a link to its own page where it has one; no list of names is cut short.
+  detail says what follows and how to fix it. All titles stay visible. The first row opens on entry, and opening another closes the previous one.
+  The expanded row shows its detail, its action and every affected object. Each object links to its
+  own page where it has one.
 - **Severity is what happens to sending now**: `blocked`, some mail does not go out at all;
   `degraded`, mail goes out later, in part or at risk; `notice`, sending is not hurt now (something
   failed or switched itself off). Read against it, `postalAddressMissing` is `blocked` and

@@ -274,6 +274,9 @@ test('a withheld second_factor:manage holder can turn the requirement off from t
 
   await expect.element(screen.getByText('Two-factor authentication required')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Turn off the requirement' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(lifted).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Turn off the requirement' }).click()
 
   await expect.poll(() => lifted).toEqual([current.id])
   await expect

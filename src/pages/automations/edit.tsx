@@ -7,7 +7,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { siteAutomationsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { AutomationBuilder } from './AutomationBuilder.tsx'
 
 export function AutomationEditPage() {
@@ -34,7 +34,7 @@ function AutomationEdit() {
   // no Edit, stands in for the builder.
   if (automation.archivedAt) {
     return (
-      <Navigate to={automationsDetailRoute.to} params={{ workspaceId, automationId }} replace />
+      <Navigate to={automationsReportRoute.to} params={{ workspaceId, automationId }} replace />
     )
   }
 
