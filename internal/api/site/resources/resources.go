@@ -330,6 +330,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSmsReport
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Series Timeseries
+	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
 	// goverter:map Window WindowHours | windowHours
 	// goverter:useEmptyOnNil:slice
 	AnalyticsDeliverabilityToResource(source analyticsreport.Deliverability) siteapi.SiteAnalyticsDeliverability

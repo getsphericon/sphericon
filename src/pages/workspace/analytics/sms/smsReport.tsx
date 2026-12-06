@@ -37,7 +37,7 @@ function SmsReport() {
       <Stack gap="xs">
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
           <PeriodStatCard
-            label={t(($) => $.analytics.sms.sent)}
+            label={t(($) => $.analytics.report.sent)}
             current={current.sent}
             previous={previous.sent}
           />
@@ -62,12 +62,12 @@ function SmsReport() {
         <ClickFigures current={current.cohort} previous={previous.cohort} />
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
           <PeriodStatCard
-            label={t(($) => $.analytics.sms.unsubscribed)}
+            label={t(($) => $.analytics.report.unsubscribed)}
             current={current.unsubscribed}
             previous={previous.unsubscribed}
           />
           <PeriodStatCard
-            label={t(($) => $.analytics.sms.received)}
+            label={t(($) => $.analytics.report.received)}
             current={current.received}
             previous={previous.received}
           />
@@ -80,7 +80,7 @@ function SmsReport() {
         <ReportSeriesChart
           points={report.timeseries}
           series={[
-            { name: 'sent', label: t(($) => $.analytics.sms.sent), color: 'blue.6' },
+            { name: 'sent', label: t(($) => $.analytics.report.sent), color: 'blue.6' },
             { name: 'clicked', label: t(($) => $.analytics.report.clicked), color: 'grape.6' },
             { name: 'undelivered', label: t(($) => $.analytics.sms.undelivered), color: 'red.6' },
           ]}

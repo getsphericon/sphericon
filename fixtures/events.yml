@@ -6730,6 +6730,34 @@
   occurred_at: '{{daysAgo 10}}'
   created_at: '{{daysAgo 10}}'
 
+# Emporium's Telegram messages in and the people who left its bot, for the Telegram report (ADR
+# 0211): in the last 7 days a second message in beside 7241 and one person who left; and one who
+# left in the period before.
+- id: 7244
+  contact_id: 7221
+  email: tg-machine@emporium.test
+  action: telegram.received
+  properties: '{"text":"is it in stock?"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 7245
+  contact_id: 7220
+  email: email-after-tg@emporium.test
+  action: telegram.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 7246
+  contact_id: 7219
+  email: tg-after-email@emporium.test
+  action: telegram.unsubscribed
+  properties: '{"via":"keyword"}'
+  workspace_id: 76
+  occurred_at: '{{daysAgo 9}}'
+  created_at: '{{daysAgo 9}}'
+
 # Umbrella's tracking mix Broadcast (broadcasts.yml): a privacy proxy opened its tracked message and,
 # before its tracking was withdrawn, the withdrawn one. Its machine count is over the tracked one
 # (ADR 0189), before message retention deletes the messages and after.

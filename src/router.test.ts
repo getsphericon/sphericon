@@ -15,6 +15,7 @@ import { Route as loginRoute } from './routes/login.tsx'
 import { Route as oauthConsentRoute } from './routes/oauth/consent.tsx'
 import { Route as signupSurveyRoute } from './routes/signup-survey.tsx'
 import { Route as smsReportRoute } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
+import { Route as telegramReportRoute } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
 import { page, testId, workspace as workspacePayload } from './test/payloads.ts'
@@ -229,12 +230,16 @@ test('each configured channel has a page and an unknown channel has none', () =>
   expect(router.matchRoutes(`${base}/fax`).some(({ _notFound: missing }) => missing)).toBe(true)
 })
 
-test("SMS's analytics report has a page and a channel the app does not know has none", () => {
-  const router = newRouter()
-  const base = '/workspaces/1/analytics'
-  const sms = router.matchRoutes(`${base}/sms`)
-  const unknown = router.matchRoutes(`${base}/fax`)
-  expect(sms.at(-1)?.fullPath).toBe(smsReportRoute.fullPath)
+test.each([
+  { channel: 'telegram', route: telegramReportRoute },
+  { channel: 'sms', route: smsReportRoute },
+])('the $channel analytics report has a page', ({ channel, route }) => {
+  const matches = newRouter().matchRoutes(`/workspaces/1/analytics/${channel}`)
+  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
+})
+
+test('an analytics report of a channel the app does not know has no page', () => {
+  const unknown = newRouter().matchRoutes('/workspaces/1/analytics/fax')
   expect(unknown.some(({ _notFound: missing }) => missing)).toBe(true)
 })
 

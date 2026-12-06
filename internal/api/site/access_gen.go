@@ -22,6 +22,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAnalyticsRevenueOperation:                       {workspace: true},
 	siteapi.SiteAnalyticsSmsReportOperation:                     {workspace: true},
 	siteapi.SiteAnalyticsSubscribedPeopleOperation:              {workspace: true},
+	siteapi.SiteAnalyticsTelegramReportOperation:                {workspace: true},
 	siteapi.SiteAttentionGetOperation:                           {workspace: true},
 	siteapi.SiteAuditExportOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermAuditRead}},
 	siteapi.SiteAuditFacetsOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermAuditRead}},

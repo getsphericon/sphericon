@@ -16,6 +16,7 @@ const (
 	SiteAnalyticsRevenueOperation                       OperationName = "SiteAnalyticsRevenue"
 	SiteAnalyticsSmsReportOperation                     OperationName = "SiteAnalyticsSmsReport"
 	SiteAnalyticsSubscribedPeopleOperation              OperationName = "SiteAnalyticsSubscribedPeople"
+	SiteAnalyticsTelegramReportOperation                OperationName = "SiteAnalyticsTelegramReport"
 	SiteAttentionGetOperation                           OperationName = "SiteAttentionGet"
 	SiteAuditExportOperation                            OperationName = "SiteAuditExport"
 	SiteAuditFacetsOperation                            OperationName = "SiteAuditFacets"

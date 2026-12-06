@@ -2648,6 +2648,38 @@ export const zSiteAnalyticsSurfaces = z.object({
 });
 
 /**
+ * The Telegram messages sent in one period of Report days. Telegram reports no delivery and no
+ * open, so the period has no delivered, failed or opened figure.
+ */
+export const zSiteAnalyticsTelegramPeriod = z.object({
+  from: z.string(),
+  to: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  surfaces: zSiteAnalyticsSurfaces,
+  cohort: zSiteAnalyticsClickCohort,
+  unsubscribed: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  received: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * One Report day of the Telegram messages sent on it, zero-filled across the range
+ */
+export const zSiteAnalyticsTelegramPoint = z.object({
+  date: z.string(),
+  sent: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  clicked: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
+ * The Telegram report: the range ending today, the period just before it, and the range by Report day
+ */
+export const zSiteAnalyticsTelegramReport = z.object({
+  current: zSiteAnalyticsTelegramPeriod,
+  previous: zSiteAnalyticsTelegramPeriod,
+  timeseries: z.array(zSiteAnalyticsTelegramPoint)
+});
+
+/**
  * The undelivered texts of one code their provider reported
  */
 export const zSiteAnalyticsUndeliveredCode = z.object({
@@ -9625,6 +9657,19 @@ export const zSiteAnalyticsSubscribedPeopleQuery = z.object({
  * The request has succeeded.
  */
 export const zSiteAnalyticsSubscribedPeopleResponse = zSiteAnalyticsSubscribedPeople;
+
+export const zSiteAnalyticsTelegramReportPath = z.object({
+  workspaceId: zEntityId
+});
+
+export const zSiteAnalyticsTelegramReportQuery = z.object({
+  range: zSiteAnalyticsRange.exactOptional()
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteAnalyticsTelegramReportResponse = zSiteAnalyticsTelegramReport;
 
 export const zSiteAttentionGetPath = z.object({
   workspaceId: zEntityId
