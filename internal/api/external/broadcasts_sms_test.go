@@ -61,23 +61,24 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 }
 
 // An SMS Broadcast is read and updated through SMS's own endpoints, a merge patch (ADR 0119): the
-// text written is set, and the link tracking left out is kept. Its read holds SMS's content only.
+// link tracking written is set, and the text left out is kept. Its read holds SMS's content only.
 func TestExternalSMSBroadcastIsReadAndUpdatedThroughItsOwnEndpoints(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
 	id := entityIDString(fixtures.BroadcastSmsDraftID)
+	untracked := externalapi.SmsBroadcastContentInput{Channel: externalapi.SmsBroadcastContentInputChannelSMS, LinkTracking: externalapi.NewOptBool(false)}
 
 	before, err := c.BroadcastsSmsGet(ctx, externalapi.BroadcastsSmsGetParams{ID: id})
 	require.NoError(t, err)
-	updated, err := c.BroadcastsSmsUpdate(ctx, &externalapi.UpdateSmsBroadcastInput{Revision: before.Revision, Content: testhelper.ExternalSMSContent("Edited")},
+	updated, err := c.BroadcastsSmsUpdate(ctx, &externalapi.UpdateSmsBroadcastInput{Revision: before.Revision, Content: externalapi.NewOptSmsBroadcastContentInput(untracked)},
 		externalapi.BroadcastsSmsUpdateParams{ID: id})
 	require.NoError(t, err)
 	content := jsonKeys(t, &updated.Content)
 
-	assert.Equal(t, "Hello", before.Content.Text)
-	assert.Equal(t, "Edited", updated.Content.Text)
-	assert.Equal(t, before.Content.LinkTracking, updated.Content.LinkTracking, "an absent field is kept")
+	assert.True(t, before.Content.LinkTracking)
+	assert.False(t, updated.Content.LinkTracking, "the link tracking written is set")
+	assert.Equal(t, "Hello", updated.Content.Text, "the text left out is kept")
 	assert.Equal(t, []string{"channel", "linkTracking", "text"}, content)
 }
 
