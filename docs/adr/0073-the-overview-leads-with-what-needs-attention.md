@@ -4,6 +4,10 @@ status: accepted
 
 # The overview leads with what needs attention
 
+> **Amended by [[0211-workspace-analytics-are-per-channel]]:** the overview's sends and rates are a
+> table with a row per Channel, the Sending domains' rates leave it, and its Contacts block drops
+> the unsubscribed.
+
 > **Amended by [[0209-needs-attention-is-a-page-and-the-overview-only-points-to-it]]:** Needs attention
 > is a page of its own with a navigation entry; the overview's first line only says how many rows it
 > holds and links to it.
