@@ -1784,6 +1784,20 @@
     "rowNumbered": "Header {{number}}",
     "valueLabel": "Header value"
   },
+  "insertImage": {
+    "insert": "Insert",
+    "libraryEmpty": "No uploads yet",
+    "libraryEmptyHint": "Pictures uploaded to this workspace show here to reuse",
+    "libraryFailed": "Could not load the uploads",
+    "libraryTitle": "Earlier uploads",
+    "open": "Insert image",
+    "title": "Insert image",
+    "upload": "Upload new",
+    "uploaded": "{{type}} uploaded {{date}}",
+    "urlHint": "The http or https address of a picture hosted elsewhere",
+    "urlInvalid": "Enter an http or https address",
+    "urlLabel": "Picture URL"
+  },
   "instance": {
     "update": {
       "description": "Version {{version}} of Sphericon has been released. Run `sphericon upgrade` to update this instance, or see the upgrade guide for your deployment.",

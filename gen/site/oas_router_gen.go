@@ -5217,13 +5217,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch r.Method {
+									case "GET":
+										s.handleSiteImagesListRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
 									case "POST":
 										s.handleSiteImagesUploadRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "POST",
+											allowedMethods: "GET,POST",
 											allowedHeaders: rn140AllowedHeaders,
 											acceptPost:     "application/octet-stream",
 											acceptPatch:    "",
@@ -12132,6 +12136,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									// Leaf node.
 									switch method {
+									case "GET":
+										r.name = SiteImagesListOperation
+										r.summary = ""
+										r.operationID = "SiteImages_list"
+										r.operationGroup = ""
+										r.pathPattern = "/workspaces/{workspaceId}/images"
+										r.args = args
+										r.count = 1
+										return r, true
 									case "POST":
 										r.name = SiteImagesUploadOperation
 										r.summary = ""

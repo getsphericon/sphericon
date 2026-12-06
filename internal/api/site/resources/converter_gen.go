@@ -2276,6 +2276,18 @@ func (c *ConverterImpl) ImageType(source image.Type) site.ImageType {
 	}
 	return siteapiImageType
 }
+func (c *ConverterImpl) ImagesListPage(source pagination.Page[*ent.Image]) *site.SiteImagesListOK {
+	var siteapiSiteImagesListOK site.SiteImagesListOK
+	siteapiSiteImagesListOK.Items = make([]site.SiteImage, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteImagesListOK.Items[i] = c.ImageToResource(source.Items[i])
+	}
+	siteapiSiteImagesListOK.Page = count(source.Page)
+	siteapiSiteImagesListOK.PageSize = count(source.PageSize)
+	siteapiSiteImagesListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteImagesListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteImagesListOK
+}
 func (c *ConverterImpl) InstanceReleaseToResource(source instancestates.Release) site.SiteInstanceRelease {
 	var siteapiSiteInstanceRelease site.SiteInstanceRelease
 	siteapiSiteInstanceRelease.LatestRelease = site.NewOptStringFromPtr(source.LatestRelease)

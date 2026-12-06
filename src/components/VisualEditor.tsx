@@ -11,6 +11,7 @@ import type { EditorTheme } from '../utils/brandTheme.ts'
 import { mergeTag } from '../utils/mergeTags.ts'
 import { docCodec } from '../utils/messageDoc.ts'
 import type { MessageDoc } from '../utils/messageDoc.ts'
+import { InsertImage } from './InsertImage.tsx'
 import { MergeTagMenu } from './MergeTagMenu.tsx'
 
 import { editable, inspector } from './VisualEditor.module.css'
@@ -68,8 +69,8 @@ export function VisualEditor({
     [],
   )
 
-  // Opening the menu moves the editor's selection to the start of the message, so the caret is
-  // remembered while the editor has focus and the tag goes there.
+  // Opening the menu or the dialog moves the editor's selection to the start of the message, so the
+  // caret is remembered while the editor has focus and the tag or the picture goes there.
   const caret = useRef<number | null>(null)
 
   const insertVariable = (name: string) => {
@@ -78,6 +79,16 @@ export function VisualEditor({
       tiptap?.chain().focus().insertContent(tag).run()
     } else {
       tiptap?.chain().insertContentAt(caret.current, tag).focus().run()
+    }
+  }
+
+  // A picture is a block of its own: placed at the caret, it goes between the blocks around it.
+  const insertImage = (src: string) => {
+    const picture = { type: 'image', attrs: { src } }
+    if (caret.current === null) {
+      tiptap?.chain().focus().insertContent(picture).run()
+    } else {
+      tiptap?.chain().insertContentAt(caret.current, picture).focus().run()
     }
   }
 
@@ -90,6 +101,7 @@ export function VisualEditor({
           disabled={tiptap === null}
           onInsert={insertVariable}
         />
+        <InsertImage disabled={tiptap === null} upload={uploadImage} onInsert={insertImage} />
         {actions}
       </Group>
       {/* The sheet is white and its text black in both app schemes, on purpose: it is a preview of the

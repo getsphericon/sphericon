@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -137,6 +138,12 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 		return nil, err
 	}
 	return img, nil
+}
+
+// List is a page of the Workspace's Images, newest first, for a Member to reuse one by its address.
+// It reads only the rows, so it answers whether or not the Instance has storage.
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Image], error) {
+	return pagination.List(ctx, p, s.Image().Query().Order(ent.Desc(image.FieldCreatedAt), ent.Desc(image.FieldID)))
 }
 
 // Address is the public address of the file under key, served from base: the one place an Image's

@@ -1027,6 +1027,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *siteapi.SiteRuleFiringsListOK
 	// goverter:useEmptyOnNil:slice
+	ImagesListPage(source pagination.Page[*ent.Image]) *siteapi.SiteImagesListOK
+	// goverter:useEmptyOnNil:slice
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
 	// goverter:useEmptyOnNil:slice
 	AutomationsListPage(source pagination.Page[*ent.Automation]) (*siteapi.SiteAutomationsListOK, error)

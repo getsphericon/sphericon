@@ -16,6 +16,7 @@ import (
 	"time"
 
 	ht "github.com/ogen-go/ogen/http"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -263,6 +264,61 @@ func TestAnImageKeepsItsUploader(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, new(int64(fixtures.AcmeMemberMembershipID)), stored.MembershipID)
+}
+
+// listImages is a page of workspaceID's image library, pageSize Images long.
+func listImages(t *testing.T, client *siteapi.Client, workspaceID siteapi.EntityId, page, pageSize int32) (*siteapi.SiteImagesListOK, error) {
+	t.Helper()
+	return client.SiteImagesList(t.Context(), siteapi.SiteImagesListParams{
+		WorkspaceId: workspaceID, Page: siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(pageSize),
+	})
+}
+
+// urls is the addresses of a page's Images, in its order.
+func urls(page *siteapi.SiteImagesListOK) []string {
+	return lo.Map(page.Items, func(img siteapi.SiteImage, _ int) string { return img.URL })
+}
+
+// The library lists the Workspace's uploads newest first, a page at a time, for a Member to reuse
+// one; another Workspace's pictures are not among them.
+func TestTheLibraryListsTheWorkspacesUploadsNewestFirst(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := uploader(t, env, fixtures.MemberMaryEmail)
+	first, err := uploadImage(t, member, pngFile(t, 2, 2))
+	require.NoError(t, err)
+	second, err := uploadImage(t, member, jpegFile(t))
+	require.NoError(t, err)
+	third, err := uploadImage(t, member, animatedGIF(t))
+	require.NoError(t, err)
+
+	newest, err := listImages(t, member, fixtures.AcmeID, 1, 2)
+	require.NoError(t, err)
+	oldest, err := listImages(t, member, fixtures.AcmeID, 2, 2)
+	require.NoError(t, err)
+	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.GlobexID, 1, 100)
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{third.URL, second.URL}, urls(newest))
+	assert.Equal(t, []string{first.URL}, urls(oldest))
+	assert.Equal(t, int32(3), newest.TotalItems)
+	assert.Equal(t, int32(2), newest.TotalPages)
+	assert.Equal(t, []string{fixtures.ImageGlobexLogoURL}, urls(globex))
+}
+
+// Every Member of the Workspace may list its library; someone outside it is answered as for a
+// Workspace that does not exist, and no session is refused.
+func TestOnlyAMemberListsTheLibrary(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, member := listImages(t, env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeID, 1, 25)
+	_, outsider := listImages(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), fixtures.AcmeID, 1, 25)
+	_, otherWorkspace := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.AcmeID, 1, 25)
+	_, anonymous := listImages(t, env.SiteAnonymous(t), fixtures.AcmeID, 1, 25)
+
+	require.NoError(t, member)
+	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
+	testhelper.SiteRefusal(t, otherWorkspace, http.StatusNotFound)
+	testhelper.SiteRefusal(t, anonymous, http.StatusUnauthorized)
 }
 
 // A Workspace's pictures go with its erase, once its deletion window has passed: their addresses
