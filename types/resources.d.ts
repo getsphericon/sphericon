@@ -473,7 +473,7 @@ export default interface Resources {
         "recurrenceLabel": "Repeats"
       },
       "deactivate": "Deactivate",
-      "deactivateDescription": "New contacts stop enrolling until it is published again.",
+      "deactivateDescription": "New contacts stop enrolling until it is published again",
       "deactivateTitle": "Deactivate this automation?",
       "delivered": "Delivered",
       "editMessage": "Edit message",
