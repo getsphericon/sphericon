@@ -238,8 +238,8 @@ export function BroadcastReportPage() {
   )
 }
 
-// The report of an email or Telegram Broadcast through the shared endpoint; a Broadcast of a Channel
-// with pages of its own (ADR 0210) opens its report there.
+// The report of an email Broadcast through the shared endpoint; a Broadcast of a Channel with pages
+// of its own (ADR 0210) opens its report there.
 function BroadcastReport() {
   const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
   const broadcast = useSuspenseQuery(
@@ -254,7 +254,7 @@ function BroadcastReport() {
       broadcast={broadcast}
       subject={subjectLine(broadcast)}
       preview={
-        <BroadcastPreviewButton mergeTags={broadcast.content.channel !== 'telegram'}>
+        <BroadcastPreviewButton mergeTags>
           <BroadcastMessage content={broadcast.content} />
         </BroadcastPreviewButton>
       }

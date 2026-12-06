@@ -437,6 +437,11 @@ func TagsListForContact(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/tags").Link(workspaceId, contactId)
 }
 
+// TelegramBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/telegram/{id} (SiteTelegramBroadcasts_get).
+func TelegramBroadcastsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/telegram/{id}").Link(workspaceId, id)
+}
+
 // TelegramListBindings is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/bindings (SiteTelegram_listBindings).
 func TelegramListBindings(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/bindings").Link(workspaceId, contactId)

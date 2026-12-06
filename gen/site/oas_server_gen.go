@@ -1506,6 +1506,25 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
 	SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error
+	// SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
+	//
+	// Create a draft Telegram broadcast, which sends on Telegram from then on.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/telegram
+	SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (*SiteTelegramBroadcastResource, error)
+	// SiteTelegramBroadcastsGet implements SiteTelegramBroadcasts_get operation.
+	//
+	// Read a Telegram broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (*SiteTelegramBroadcastResource, error)
+	// SiteTelegramBroadcastsUpdate implements SiteTelegramBroadcasts_update operation.
+	//
+	// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.
 	//
 	// Issue a Telegram start link for a contact. Each call issues a new link.

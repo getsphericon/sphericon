@@ -251,29 +251,6 @@ test('shows the hold alert when the broadcast is on hold', async () => {
   await expect.element(screen.getByText(/No email integration can send it/)).toBeInTheDocument()
 })
 
-// A bot whose token Telegram refused holds a Telegram broadcast; the report says how to lift it.
-test('shows the provider_refused hold of a Telegram broadcast', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        channel: 'telegram',
-        content: { channel: 'telegram', text: 'Hi', buttons: [], linkPreview: true },
-        status: 'sending',
-        holdReason: 'provider_refused',
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Sending is on hold')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/refused the integration's credentials.*Save the integration again/))
-    .toBeInTheDocument()
-})
-
 // Cancel cannot be undone (ADR 0150): the confirmation names how many have not been sent yet and
 // that sent mail cannot be recalled, and the toast how many the cancel left unsent.
 test('cancels a sending broadcast after a confirmation that names the unsent', async () => {
@@ -404,58 +381,6 @@ test('names the segment a scheduled broadcast took its audience from, archived s
   await expect
     .element(screen.getByText(/editing the segment since changes nothing/))
     .toBeInTheDocument()
-})
-
-// Telegram reports no opens and no delivery results: those figures have no row and no block, not a
-// zero.
-test('a Telegram broadcast shows its figures without open or delivery ones', async () => {
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({
-        ...BROADCAST,
-        channel: 'telegram',
-        content: { channel: 'telegram', text: 'Hello' },
-        stats: {
-          ...STATS,
-          openedCount: null,
-          deliveredCount: null,
-          bouncedCount: null,
-          complainedCount: null,
-          capturedCount: null,
-          deliveryRate: null,
-          openRate: null,
-          clickToOpenRate: null,
-        },
-      }),
-    ),
-    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Skipped', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Clicked', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Unsubscribed', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Click rate', { exact: true })).toBeVisible()
-  // The share of the sent is the delivery rate, which a Channel that reports no delivery has not.
-  await expect
-    .element(screen.getByRole('row', { name: /^Sent/ }))
-    .toHaveTextContent('Sent190–of recipients')
-  for (const absent of [
-    'Opened',
-    'Delivered',
-    'Undelivered',
-    'Bounced',
-    'Spam complaints',
-    'Click-to-open',
-    'Open rate',
-    'of 200 recipients',
-    'Delivery',
-  ]) {
-    const absentMessage = screen.getByText(absent, { exact: true }).elements()
-    expect(absentMessage).toEqual([])
-  }
 })
 
 test('explains the unavailable machine count past Event retention', async () => {

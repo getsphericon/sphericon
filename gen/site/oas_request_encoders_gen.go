@@ -1000,6 +1000,34 @@ func encodeSiteTagsApplyRequest(
 	return nil
 }
 
+func encodeSiteTelegramBroadcastsCreateRequest(
+	req *SiteCreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteTelegramBroadcastsUpdateRequest(
+	req *SiteUpdateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteTelegramIssueStartLinkRequest(
 	req *IssueTelegramStartLinkInput,
 	r *http.Request,

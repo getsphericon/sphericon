@@ -115,6 +115,25 @@ test('an SMS broadcast links to its own pages and an email one to its own editor
     .toBe(`/workspaces/101/broadcasts/sms/${testId(3)}/report`)
 })
 
+// A Telegram Broadcast links to its own routes too.
+test('a Telegram broadcast links to its own pages', async () => {
+  const telegram = { ...DRAFT, id: testId(4), name: 'Course news', channel: 'telegram' }
+  worker.use(handleSiteBroadcastsList(() => HttpResponse.json(page([telegram]))))
+
+  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+  await screen
+    .getByRole('row', { name: /Course news/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
+
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/telegram/${testId(4)}/report`)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Edit' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/telegram/${testId(4)}/edit`)
+})
+
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {
   const archived: string[] = []
   const listRequests: string[] = []

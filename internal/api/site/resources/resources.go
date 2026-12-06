@@ -492,6 +492,25 @@ type Converter interface {
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	SmsBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteSmsBroadcastFigures
+	// A Telegram Broadcast as Telegram's own endpoints answer it (ADR 0210), its figures and its
+	// progress attached by the handler as on SMS.
+	// goverter:ignore Stats Progress
+	// goverter:map . Content
+	TelegramBroadcastToResource(source *ent.Broadcast) siteapi.SiteTelegramBroadcastResource
+	// A Telegram Broadcast's figures: those every Channel reports, and what it earned.
+	// goverter:autoMap Figures
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Untracked UntrackedCount
+	// goverter:map Earned.Revenue Revenue
+	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
+	TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteTelegramBroadcastFigures
 
 	// The figures of a Broadcast's own read: its stats, as BroadcastStatsToResource maps them, and
 	// the machine count and what the Broadcast earned beside them, which no list reads (ADR 0189,

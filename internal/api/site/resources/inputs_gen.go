@@ -1594,6 +1594,28 @@ func (c *InputsImpl) TelegramBroadcastContentIn(source site.TelegramBroadcastCon
 	broadcastsTelegramContentInput.UnsubscribeButton = stringPtrIn(source.UnsubscribeButton)
 	return broadcastsTelegramContentInput
 }
+func (c *InputsImpl) TelegramBroadcastCreate(source *site.SiteCreateTelegramBroadcastInput) broadcasts.CreateInput {
+	var broadcastsCreateInput broadcasts.CreateInput
+	if source != nil {
+		pString := nameIn((*source).Name)
+		broadcastsCreateInput.Name = &pString
+		broadcastsCreateInput.Content = telegramCreateContent(c, (*source).Content)
+		broadcastsCreateInput.SegmentID = entityIDPtrIn((*source).SegmentId)
+		broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
+	}
+	return broadcastsCreateInput
+}
+func (c *InputsImpl) TelegramBroadcastUpdate(source *site.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput {
+	var broadcastsUpdateInput broadcasts.UpdateInput
+	if source != nil {
+		broadcastsUpdateInput.Revision = noRevision((*source).Revision)
+		broadcastsUpdateInput.Name = nameSet((*source).Name)
+		broadcastsUpdateInput.Content = telegramContentPatch(c, (*source).Content)
+		broadcastsUpdateInput.SegmentID = nilEntityIDSet((*source).SegmentId)
+		broadcastsUpdateInput.IntegrationID = nilEntityIDSet((*source).IntegrationId)
+	}
+	return broadcastsUpdateInput
+}
 func (c *InputsImpl) TelegramButton(source site.TelegramButtonInput) telegramrender.Button {
 	var telegramrenderButton telegramrender.Button
 	telegramrenderButton.Label = source.Label

@@ -6,18 +6,17 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
-import { withFieldGroup, withForm } from '../../forms/useAppForm.ts'
+import { withFieldGroup } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsListOptions,
   siteSegmentsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { BroadcastChannel, LintFinding } from '../../generated/site/types.gen.ts'
-import { zSiteSegmentsListQuery, zSiteUpdateBroadcastInput } from '../../generated/site/zod.gen.ts'
+import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
+import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
-import { blankBroadcast } from './broadcastValues.ts'
+import type { BroadcastValues } from './broadcastValues.ts'
 import { CheckRow } from './Checklist.tsx'
 import type { ChecklistRow } from './Checklist.tsx'
 import { SendCapWarning } from './SendCapWarning.tsx'
@@ -31,20 +30,10 @@ export interface ChecklistProps {
 }
 export const checklistProps: ChecklistProps = { open: null, onOpen: noop, sendRow: null }
 
-// And on email, the lint's warnings of the Broadcast as stored.
-interface BroadcastFormProps extends ChecklistProps {
-  warnings: LintFinding[] | undefined
-}
-const formProps: BroadcastFormProps = { ...checklistProps, warnings: undefined }
-
 // The fields every Channel's Broadcast holds besides its content, as its form holds them: its name,
 // its Segment (null while its audience is not chosen, ADR 0202) and its Integration (null for the
 // Channel's default).
-interface BroadcastBasics {
-  name: string
-  segmentId: string | null
-  integrationId: string | null
-}
+type BroadcastBasics = Pick<BroadcastValues, 'name' | 'segmentId' | 'integrationId'>
 const blankBasics: BroadcastBasics = { name: '', segmentId: null, integrationId: null }
 
 // What a Channel's editor hands the shell besides its form's fields: the note under the audience,
@@ -251,56 +240,3 @@ export const BASICS = {
   integrationId: 'integrationId',
 } as const
 export const INTEGRATION = { integrationId: 'integrationId' } as const
-
-// A Telegram Broadcast reaches the Segment's Contacts who have a Binding on the bot.
-const TelegramBroadcastForm = withForm({
-  defaultValues: blankBroadcast,
-  validators: { onChange: zSiteUpdateBroadcastInput },
-  props: formProps,
-  render: function Render({ form, ...props }) {
-    const { t } = useTranslation()
-    const content = useSelector(form.store, (state) => state.values.content)
-    const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const integrations = useIntegrations('telegram')
-    if (content.channel !== 'telegram') {
-      return null
-    }
-    const { channel, ...message } = content
-    return (
-      <BroadcastShell
-        form={form}
-        fields={BASICS}
-        {...props}
-        reach="telegram"
-        note={t(($) => $.broadcasts.segmentNoteTelegram)}
-        from={{
-          summary:
-            chosenIntegration(integrations, integrationId) ??
-            t(($) => $.broadcasts.integrationDefault),
-          fields: ['integrationId'],
-          panel: <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />,
-        }}
-      >
-        <TelegramContentEditor
-          value={message}
-          onChange={(next) => form.setFieldValue('content', { channel, ...next })}
-        />
-      </BroadcastShell>
-    )
-  },
-})
-
-// The editor of the Broadcast's Channel, which it keeps from its creation (ADR 0080). An SMS or
-// email Broadcast is edited on its own page (ADR 0210), never here.
-export const BroadcastForm = withForm({
-  defaultValues: blankBroadcast,
-  validators: { onChange: zSiteUpdateBroadcastInput },
-  props: formProps,
-  render: function Render({ form, ...props }) {
-    const channel = useSelector(form.store, (state) => state.values.content.channel)
-    if (channel === 'telegram') {
-      return <TelegramBroadcastForm form={form} {...props} />
-    }
-    return null
-  },
-})

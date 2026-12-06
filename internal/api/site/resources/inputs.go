@@ -254,6 +254,16 @@ type Inputs interface {
 	// goverter:map SegmentId SegmentID | nilEntityIDSet
 	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
 	SmsBroadcastUpdate(source *siteapi.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
+	// with no image, no buttons, the link preview on and no unsubscribe button.
+	// goverter:map Content | telegramCreateContent
+	TelegramBroadcastCreate(source *siteapi.SiteCreateTelegramBroadcastInput) broadcasts.CreateInput
+	// A Telegram Broadcast's update writes it whole (ADR 0203), as BroadcastUpdate.
+	// goverter:map Name | nameSet
+	// goverter:map Content | telegramContentPatch
+	// goverter:map SegmentId SegmentID | nilEntityIDSet
+	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
 	BroadcastCreate(source *siteapi.CreateBroadcastInput) (broadcasts.CreateInput, error)
 	// An update writes the Broadcast whole (ADR 0203): every field is set, and null clears a
@@ -1142,6 +1152,17 @@ func smsCreateContent(c Inputs, o siteapi.OptSmsBroadcastContentInput) broadcast
 // smsContentPatch is the content of an SMS Broadcast's update, written whole (ADR 0203).
 func smsContentPatch(c Inputs, in siteapi.SiteSmsBroadcastContentInput) broadcasts.ContentPatch {
 	return c.SiteSmsBroadcastContentPatch(in)
+}
+
+// telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): an omitted one takes
+// Telegram's defaults.
+func telegramCreateContent(c Inputs, o siteapi.OptTelegramBroadcastContentInput) broadcasts.ContentInput {
+	return c.TelegramBroadcastContentIn(o.Or(siteapi.TelegramBroadcastContentInput{}))
+}
+
+// telegramContentPatch is the content of a Telegram Broadcast's update, written whole (ADR 0203).
+func telegramContentPatch(c Inputs, in siteapi.SiteTelegramBroadcastContentInput) broadcasts.ContentPatch {
+	return c.SiteTelegramBroadcastContentPatch(in)
 }
 
 // stringSet and boolSet are a field of a write that takes it whole.

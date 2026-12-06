@@ -11,15 +11,6 @@ import {
 // members the form does not edit, and the server ignores them. A Save sends the values as they are.
 export type BroadcastValues = z.input<typeof zSiteUpdateBroadcastInput>
 
-// The shape the parts of the form are typed by (withForm): a blank email draft. The edit page's
-// form starts from the read Broadcast.
-export const blankBroadcast: BroadcastValues = {
-  name: '',
-  content: { channel: 'email', subject: '', fromName: '', fromEmail: '', body: '', doc: null },
-  segmentId: null,
-  integrationId: null,
-}
-
 // Schedule's own small form (ADR 0203): the local date and time it sends the draft at, as the
 // Workspace's clock reads it (ADR 0206). The revision is the one its review approved, which the page
 // adds when it schedules (ADR 0119).

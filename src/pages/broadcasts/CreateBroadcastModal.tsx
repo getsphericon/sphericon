@@ -11,10 +11,10 @@ import { shownError } from '../../forms/fieldState.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteBroadcastsCreateMutation,
   siteEmailBroadcastsCreateMutation,
   siteIntegrationsListOptions,
   siteSmsBroadcastsCreateMutation,
+  siteTelegramBroadcastsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zCreateBroadcastInput } from '../../generated/site/zod.gen.ts'
@@ -80,8 +80,8 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
     form,
   }
-  // Email and SMS have a create of their own (ADR 0210), which takes the name and leaves the content
-  // blank; Telegram still takes the shared one.
+  // Each Channel has a create of its own (ADR 0210), which takes the name and leaves the content
+  // blank.
   const createEmail = useResourceMutation({
     mutation: siteEmailBroadcastsCreateMutation(),
     ...created,
@@ -94,16 +94,16 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     onDone: async (draft) =>
       navigate({ to: broadcastRoutes.sms.edit, params: { workspaceId, broadcastId: draft.id } }),
   })
-  const createShared = useResourceMutation({
-    mutation: siteBroadcastsCreateMutation(),
+  const createTelegram = useResourceMutation({
+    mutation: siteTelegramBroadcastsCreateMutation(),
     ...created,
     onDone: async (draft) =>
       navigate({
-        to: broadcastRoutes[draft.channel].edit,
+        to: broadcastRoutes.telegram.edit,
         params: { workspaceId, broadcastId: draft.id },
       }),
   })
-  const pending = createEmail.isPending || createSms.isPending || createShared.isPending
+  const pending = createEmail.isPending || createSms.isPending || createTelegram.isPending
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
   function create(value: CreateBroadcastValues) {
     const path = { workspaceId }
@@ -111,11 +111,11 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
       case 'sms':
         createSms.mutate({ path, body: { name: value.name } })
         return
+      case 'telegram':
+        createTelegram.mutate({ path, body: { name: value.name } })
+        return
       case 'email':
         createEmail.mutate({ path, body: { name: value.name } })
-        return
-      case 'telegram':
-        createShared.mutate({ path, body: value })
     }
   }
   const channelName = (c: BroadcastChannel) => t(($) => $.broadcasts.channels[c])
