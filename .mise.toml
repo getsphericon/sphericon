@@ -1,5 +1,5 @@
-# A task's `lock` (mise/tasks.toml) needs this version or newer.
-min_version = "2026.11.0"
+# A task's `lock` (mise/tasks.toml) and mise.lock's format revision 5 need this version or newer.
+min_version = "2026.11.15"
 
 [tools]
 air = "latest"

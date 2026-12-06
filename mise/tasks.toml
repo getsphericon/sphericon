@@ -551,13 +551,21 @@ run = "pnpm exec ncu -u --workspaces --root --reject @hey-api/openapi-ts,playwri
 # `go get -u ./...` moved those too, past what they were built against.
 # tools/analyzers is compiled into golangci-lint, so its x/tools and plugin-module-register then go
 # back to the versions of the pinned golangci-lint (check:lint-pins --fix).
+# One `go get` of them all refuses a pair in which a module's new release needs another past that
+# one's @upgrade: otelconf 0.28 needs a pseudo-version of x/tools later than its latest release, and
+# @upgrade asked for the release. It changes nothing then, and the modules are taken one at a time:
+# the later release lifts x/tools, which @upgrade keeps.
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 for dir in . tools/analyzers; do
   (
     cd "$dir"
-    go list -m -json all | jq -r 'select((.Main or .Indirect) | not) | .Path + "@upgrade"' | xargs -r go get
+    mods=($(go list -m -json all | jq -r 'select((.Main or .Indirect) | not) | .Path + "@upgrade"'))
+    if [ -n "${mods[*]-}" ] && ! go get "${mods[@]}"; then
+      echo "update:go: taking the modules of $dir one at a time" >&2
+      for mod in "${mods[@]}"; do go get "$mod"; done
+    fi
     go get tool
     go mod tidy
   )
@@ -568,10 +576,17 @@ node mise/scripts/check-lint-pins.ts --fix
 # Named like a personal global `upgrade` task a developer may have, so that inside the repository
 # `mise run upgrade` resolves to this one. --no-global: a bare `mise upgrade` also upgrades every
 # tool of ~/.config/mise/config.toml, which is part of any project's toolset. The agent skills
-# are releases among those tools, so they are recopied after.
+# are releases among those tools, so they are recopied after. `mise upgrade` leaves a tool whose
+# version is a commit (no release to compare): `mise lock --bump` moves those skills to their latest
+# commit, and `mise install` fetches it before the copy.
 [upgrade]
 description = "Upgrade the mise tools of .mise.toml (and mise.lock), not the global ones, and recopy the agent skills"
-run = ["mise upgrade --no-global", { task = "skills" }]
+run = [
+  "mise upgrade --no-global",
+  "mise lock --bump http:trailofbits-skills http:jakubkrehel-skills",
+  "mise install",
+  { task = "skills" },
+]
 
 # --- code generation (TypeSpec -> OpenAPI -> Go + TS) -----------------------------
 
