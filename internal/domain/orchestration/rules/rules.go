@@ -131,11 +131,12 @@ type Module struct {
 // New builds the Rules module. The cipher seals an http Action's secrets; the bus runs a Firing
 // and the job that executes it in one transaction, and each move of a Rule's definition
 // (internal/domain/orchestration/versioneddefinition); tags is the Contacts module a tag Action changes a
-// Contact's Tags through; client is the protected HTTP client an http Action calls through (ADR
-// 0039). now is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, client webhook.Doer, now func() time.Time) *Module {
+// Contact's Tags through; hosts is the Known hosts a Publish confirms and a review reads (ADR
+// 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
+// Instance clock.
+func New(cipher *secrets.Cipher, bus *events.Bus, tags *contacts.Module, hosts *knownhosts.Module, client webhook.Doer, now func() time.Time) *Module {
 	m := &Module{cipher: cipher, bus: bus, tags: tags, client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(),
-		hosts: knownhosts.New()}
+		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,

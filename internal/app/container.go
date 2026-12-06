@@ -99,6 +99,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -821,7 +822,8 @@ var contactsPackage = do.Package(
 		return images.New(bucket, cfg.BodyLimits.Image), nil
 	}),
 	do.Lazy(func(i do.Injector) (*imageupload.UseCase, error) {
-		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*config.Config](i).AppURL), nil
+		cfg := do.MustInvoke[*config.Config](i)
+		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*trackingdomains.Module](i), cfg.AppURL, cfg.MediaURL), nil
 	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
@@ -1053,9 +1055,14 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
+	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host.
+	do.Lazy(func(i do.Injector) (*knownhosts.Module, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		return knownhosts.New(cfg.AppURL.Host(), cfg.MediaURL.Host()), nil
+	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
-		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.
@@ -1064,7 +1071,7 @@ var orchestrationPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
 		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
-			do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the raw client.
@@ -1075,7 +1082,7 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.

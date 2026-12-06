@@ -381,7 +381,7 @@ func TestAFileThatFailsToGoIsRetriedByTheNextErase(t *testing.T) {
 	img, err := images.New(refusing, 1024).Upload(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), images.UploadInput{
 		File:         strings.NewReader("\x89PNG\r\n\x1a\nnot really pixels"),
 		MembershipID: fixtures.UmbrellaRitaMembershipID,
-		Base:         "http://localhost:3000",
+		Base:         images.OnRoute("http://localhost:3000"),
 	})
 	require.NoError(t, err)
 	// A closed bucket refuses every delete, as a storage that is down does.
