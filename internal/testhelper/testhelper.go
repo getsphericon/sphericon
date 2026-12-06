@@ -471,7 +471,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	st.provideDNS(injector)
 	do.OverrideValue(injector, st.mailResolver())
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
-	do.OverrideValue(injector, fixtureStorage(t, &cfg))
+	do.Override(injector, fixtureStorage)
 	do.OverrideValue(injector, presets)
 	do.OverrideValue(injector, Renderer())
 	do.OverrideValue(injector, migrated)
@@ -493,6 +493,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	handler, err := do.Invoke[app.Handler](injector)
 	require.NoError(t, err, "build server")
+	if storage := do.MustInvoke[app.Storage](injector); storage.Bucket != nil {
+		t.Cleanup(func() { cleanup.Close(storage.Bucket, "the test storage") })
+	}
 	internal, err := do.Invoke[app.InternalHandler](injector)
 	require.NoError(t, err, "build internal handler")
 	edition := do.MustInvoke[*ee.Edition](injector)
@@ -801,17 +804,22 @@ func MailRecipients(msgs []messaging.EmailMessage) []string {
 	return lo.Map(msgs, func(m messaging.EmailMessage, _ int) string { return m.To })
 }
 
-// fixtureStorage is the image library's storage of a test's Instance: the bucket of its
-// SPHERICON_BLOB_URL, holding the files of the fixture Images, as their rows say it does. None
-// without the setting.
-func fixtureStorage(t *testing.T, cfg *config.Config) app.Storage {
-	t.Helper()
-	bucket, err := blobstore.Open(t.Context(), cfg.BlobURL, cfg.Replicas)
-	require.NoError(t, err, "open the test storage")
-	if bucket == nil {
-		return app.Storage{}
+// fixtureStorage provides the image library's storage of a test's Instance, in place of the
+// container's own: the bucket of its SPHERICON_BLOB_URL, holding the files of the fixture Images,
+// as their rows say it does. None without the setting. Like the container's provider it takes no
+// context and opens with a background one: Setup, which has none to pass, only names it, so a test
+// that holds a context is not asked to pass one to Setup (contextcheck).
+func fixtureStorage(i do.Injector) (app.Storage, error) {
+	cfg := do.MustInvoke[*config.Config](i)
+	ctx := context.Background()
+	bucket, err := blobstore.Open(ctx, cfg.BlobURL, cfg.Replicas)
+	if err != nil || bucket == nil {
+		return app.Storage{}, err
 	}
-	t.Cleanup(func() { cleanup.Close(bucket, "the test storage") })
-	require.NoError(t, fixtures.StoreFiles(t.Context(), bucket, filepath.Join(projectRoot(), "fixtures", "images")), "store the fixture files")
-	return app.Storage{Bucket: bucket}
+	err = fixtures.StoreFiles(ctx, bucket, filepath.Join(projectRoot(), "fixtures", "images"))
+	if err != nil {
+		cleanup.Close(bucket, "the test storage")
+		return app.Storage{}, fmt.Errorf("store the fixture files: %w", err)
+	}
+	return app.Storage{Bucket: bucket}, nil
 }
