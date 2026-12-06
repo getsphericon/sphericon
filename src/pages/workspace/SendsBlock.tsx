@@ -3,7 +3,6 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
@@ -12,7 +11,7 @@ import {
   siteAnalyticsOverviewOptions,
   siteBroadcastsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
+import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -28,7 +27,7 @@ function BroadcastLine({
   detail,
 }: {
   workspaceId: string
-  broadcast: SiteBroadcastResource
+  broadcast: SiteBroadcastSummary
   detail: ReactNode
 }) {
   return (
@@ -60,8 +59,8 @@ function BroadcastColumn({
   workspaceId: string
   title: string
   empty: string
-  items: SiteBroadcastResource[]
-  detail: (b: SiteBroadcastResource) => ReactNode
+  items: SiteBroadcastSummary[]
+  detail: (b: SiteBroadcastSummary) => ReactNode
   children?: ReactNode
 }) {
   return (
@@ -84,10 +83,11 @@ function BroadcastColumn({
 }
 
 // SendsLists is what is going out and what went out last: the Broadcasts sending or scheduled,
-// soonest first, the last ones sent with their open rate, and how many Automations are live. A
-// Workspace that has none of them yet gets one line instead of three empty lists. The Automations
-// snapshot does not depend on the page's period, so it is read once, for the route's default period
-// (30 days): on the default load that is the same query the figures read.
+// soonest first, the last ones sent with their click rate, which every Channel reports (ADR 0211),
+// and how many Automations are live. A Workspace that has none of them yet gets one line instead of
+// three empty lists. The Automations snapshot does not depend on the page's period, so it is read
+// once, for the route's default period (30 days): on the default load that is the same query the
+// figures read.
 function SendsLists({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const { formatDateTime, formatPercent } = useFormat()
@@ -113,7 +113,7 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
     )
   }
 
-  const upcomingDetail = (b: SiteBroadcastResource) =>
+  const upcomingDetail = (b: SiteBroadcastSummary) =>
     b.status === 'sending'
       ? t(($) => $.overview.sends.sending, {
           sent: b.stats.sentCount,
@@ -122,23 +122,11 @@ function SendsLists({ workspaceId }: { workspaceId: string }) {
       : t(($) => $.overview.sends.scheduledFor, {
           date: b.scheduledAt ? formatDateTime(b.scheduledAt) : '',
         })
-  // A Channel that cannot tell opens (Telegram) has no open rate to show.
-  const sentDetail = (b: SiteBroadcastResource) => {
-    const date = b.sentAt ? formatDateTime(b.sentAt) : ''
-    const clicked = formatPercent(b.stats.clickRate)
-    return (
-      <>
-        {t(($) => $.overview.sends.sentDetail, { date, clicked })}
-        {b.stats.openRate !== null && (
-          <>
-            {' '}
-            {t(($) => $.overview.audience.openRate)}:{' '}
-            <OpenFigure figure={b.stats.openRate} percent />
-          </>
-        )}
-      </>
-    )
-  }
+  const sentDetail = (b: SiteBroadcastSummary) =>
+    t(($) => $.overview.sends.sentDetail, {
+      date: b.sentAt ? formatDateTime(b.sentAt) : '',
+      clicked: formatPercent(b.stats.clickRate),
+    })
 
   return (
     <SimpleGrid cols={{ base: 1, md: 3 }}>

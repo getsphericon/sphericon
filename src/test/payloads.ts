@@ -6,6 +6,7 @@ import type {
   ContactImportMapping,
   AutomationReport,
   AutomationResults,
+  BroadcastFigures,
   BrandKitResource,
   CustomFieldConditionTests,
   MailboxProviderFigures,
@@ -381,9 +382,9 @@ export const connectionAuthor = (host: string | null): Author => ({
   ...WRITES,
 })
 
-// The figures every Channel's Broadcast reports, and what it earned, of one that sent nothing yet; a
-// test overrides those it reads.
-const BROADCAST_FIGURES = {
+// The figures every Channel's Broadcast reports, as its summary answers them, of one that sent nothing
+// yet; a test overrides those it reads.
+export const SUMMARY_FIGURES: BroadcastFigures = {
   recipientsTotal: 0,
   sentCount: 0,
   skippedCount: 0,
@@ -398,6 +399,11 @@ const BROADCAST_FIGURES = {
   clickRate: 0,
   unsubscribeRate: 0,
   failureRate: 0,
+}
+
+// The figures every Channel's Broadcast reports and what it earned, of one that sent nothing yet.
+const BROADCAST_FIGURES = {
+  ...SUMMARY_FIGURES,
   revenue: { reportingCurrency: null, orders: 0, amount: 0 },
   revenuePerRecipient: {
     reportingCurrency: null,
@@ -418,22 +424,6 @@ export const SMS_BROADCAST_FIGURES = {
 
 // Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
 export const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
-
-// Email's figures of a Broadcast that sent nothing yet: no open, delivery or split by provider.
-const EMAIL_BROADCAST_FIGURES = {
-  ...BROADCAST_FIGURES,
-  openedCount: openFigure(0),
-  machineOpenedCount: openFigure(0),
-  eventsRetentionDays: 0,
-  deliveredCount: 0,
-  bouncedCount: 0,
-  complainedCount: 0,
-  capturedCount: 0,
-  deliveryRate: 0,
-  openRate: openFigure(0),
-  clickToOpenRate: openFigure(0),
-  mailboxProviders: null,
-}
 
 // A Broadcast as its Channel's endpoint reads it (ADR 0210): the fields every Channel's has, its
 // Channel's figures and content, and what a test overrides.
@@ -465,19 +455,6 @@ export function smsBroadcast(fields: Record<string, unknown> = {}) {
     { channel: 'sms', text: 'Hello', linkTracking: true },
     fields,
   )
-}
-
-// An email Broadcast as email's endpoint reads it: only email's fields.
-export function emailBroadcast(fields: Record<string, unknown> = {}) {
-  const content = {
-    channel: 'email',
-    subject: 'Hello',
-    fromName: '',
-    fromEmail: '',
-    body: '<p>Hello</p>',
-    doc: null,
-  }
-  return broadcastRead(EMAIL_BROADCAST_FIGURES, content, { editorVersion: null, ...fields })
 }
 
 // A Telegram Broadcast as Telegram's endpoint reads it: only Telegram's fields.

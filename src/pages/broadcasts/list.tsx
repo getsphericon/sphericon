@@ -17,7 +17,7 @@ import {
   siteBroadcastsArchiveMutation,
   siteBroadcastsUnarchiveMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
+import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastStatus } from '../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -143,7 +143,7 @@ export function BroadcastsListPage() {
           {
             accessor: 'name',
             title: t(($) => $.broadcasts.nameLabel),
-          } satisfies FieldColumn<SiteBroadcastResource>,
+          } satisfies FieldColumn<SiteBroadcastSummary>,
           {
             accessor: 'channel',
             title: t(($) => $.broadcasts.channelLabel),

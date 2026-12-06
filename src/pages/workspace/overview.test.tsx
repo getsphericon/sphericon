@@ -16,12 +16,12 @@ import type {
   SiteAnalyticsRevenue,
   SiteAnalyticsRevenuePeriod,
   SiteAnalyticsSending,
-  SiteBroadcastResource,
+  SiteBroadcastSummary,
 } from '../../generated/site/types.gen.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { openFigure, page, testId } from '../../test/payloads.ts'
+import { openFigure, page, SUMMARY_FIGURES, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -103,30 +103,26 @@ const overview: SiteAnalyticsOverview = {
   deliverability: { windowHours: 24, domains: [] },
 }
 
-const broadcast = (b: Pick<SiteBroadcastResource, 'status'> & Partial<SiteBroadcastResource>) => ({
+const broadcast = (
+  b: Pick<SiteBroadcastSummary, 'status'> & Partial<SiteBroadcastSummary>,
+): SiteBroadcastSummary => ({
   id: testId(1),
   name: 'Spring launch',
-  channel: 'email' as const,
-  subject: 'Spring is here',
-  body: '',
-  createdAt: '2026-10-27T08:09:00Z',
+  channel: 'email',
+  segmentId: null,
+  holdReason: null,
+  scheduledAt: null,
+  sentAt: null,
+  failedAt: null,
+  archivedAt: null,
+  revision: 1,
+  ...TIMESTAMPS,
   stats: {
+    ...SUMMARY_FIGURES,
     recipientsTotal: 100,
     sentCount: 100,
-    openedCount: openFigure(38),
-    clickedCount: 0,
-    unsubscribedCount: 0,
-    failedCount: 0,
-    deliveredCount: 100,
-    bouncedCount: 0,
-    complainedCount: 0,
-    capturedCount: 0,
-    deliveryRate: 1,
-    openRate: openFigure(0.38),
-    clickRate: 0,
-    clickToOpenRate: openFigure(0),
-    unsubscribeRate: 0,
-    failureRate: 0,
+    clickedCount: 12,
+    clickRate: 0.12,
   },
   ...b,
 })
@@ -267,7 +263,7 @@ test('a finished checklist is not shown', async () => {
   await expect.element(screen.getByText('Set up Sphericon')).not.toBeInTheDocument()
 })
 
-test('what is going out comes soonest first and what went out last with its open rate', async () => {
+test('what is going out comes soonest first and what went out last with its click rate', async () => {
   const asked: string[] = []
   const byOrder = new Map<string | null, ReturnType<typeof broadcast>[]>([
     ['sentLatest', [broadcast({ status: 'sent', sentAt: '2026-10-27T08:09:00Z' })]],
@@ -298,7 +294,7 @@ test('what is going out comes soonest first and what went out last with its open
   await expect.element(screen.getByText(/^Scheduled for/)).toBeInTheDocument()
   await expect.element(screen.getByText('Sending: 100 of 100')).toBeInTheDocument()
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await expect.element(screen.getByText('38%', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText(/: 12% clicked$/)).toBeInTheDocument()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
 

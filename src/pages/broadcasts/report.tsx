@@ -1,35 +1,30 @@
 import { Badge, Button, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { Navigate } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
-import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
   siteBroadcastLinksListOptions,
-  siteBroadcastsGetOptions,
   siteSegmentsGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   BroadcastChannel,
   BroadcastStatus,
   EntityId,
-  SiteBroadcastResource,
+  SiteTelegramBroadcastResource,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
-import type { BroadcastFigures } from './BroadcastFigures.tsx'
+import type { ReportedFigures } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
@@ -106,18 +101,14 @@ function BroadcastLinks({
   )
 }
 
-// What the report reads of a Broadcast of any Channel (ADR 0210).
-export interface ReportedBroadcast {
-  id: EntityId
-  name: string
-  status: BroadcastStatus
-  archivedAt: string | null
-  sentAt: string | null
-  segmentId: EntityId | null
-  holdReason: SiteBroadcastResource['holdReason']
-  progress: SiteBroadcastResource['progress']
+// What the report reads of a Broadcast of any Channel (ADR 0210): what every Channel's resource
+// holds, its content's Channel and its figures.
+export type ReportedBroadcast = Pick<
+  SiteTelegramBroadcastResource,
+  'id' | 'name' | 'status' | 'archivedAt' | 'sentAt' | 'segmentId' | 'holdReason' | 'progress'
+> & {
   content: { channel: BroadcastChannel }
-  stats: BroadcastFigures
+  stats: ReportedFigures
 }
 
 // A Broadcast's report, whatever its Channel: its header (Edit on a draft, its Channel's preview past
@@ -212,33 +203,5 @@ export function BroadcastReportView({
         </Tabs.Panel>
       </Tabs>
     </Stack>
-  )
-}
-
-export function BroadcastReportPage() {
-  const { t } = useTranslation()
-  return (
-    <QueryBoundary
-      fallback={<PageSkeleton />}
-      errorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
-    >
-      <BroadcastReport />
-    </QueryBoundary>
-  )
-}
-
-// Every Channel's Broadcast is reported on a page of its own (ADR 0210). The shared report path names
-// no Channel: a link made before they were opens the Channel's report.
-function BroadcastReport() {
-  const { workspaceId, broadcastId } = broadcastsReportRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
-  )
-  return (
-    <Navigate
-      to={broadcastRoutes[data.channel].report}
-      params={{ workspaceId, broadcastId }}
-      replace
-    />
   )
 }

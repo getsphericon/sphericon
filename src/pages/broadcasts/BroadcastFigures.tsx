@@ -10,38 +10,25 @@ import { OpenFigureBar } from '../../components/openFigure/OpenFigureBar.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import type {
+  BroadcastFigures,
   BroadcastStatus,
   OpenCount,
   OpenRate,
-  SiteBroadcastDetailStats,
+  SiteBroadcastRevenue,
+  SiteEmailBroadcastFigures,
+  SiteSmsBroadcastFigures,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 
-// The figures every Channel reports (ADR 0210).
-type SharedFigure =
-  | 'recipientsTotal'
-  | 'sentCount'
-  | 'skippedCount'
-  | 'skippedByReason'
-  | 'waitingByCause'
-  | 'failedCount'
-  | 'pendingCount'
-  | 'cancelledCount'
-  | 'clickedCount'
-  | 'untrackedCount'
-  | 'unsubscribedCount'
-  | 'clickRate'
-  | 'unsubscribeRate'
-  | 'failureRate'
-  | 'revenue'
-  | 'revenuePerRecipient'
+// The figures every Channel reports of a Broadcast, and what it earned (ADR 0210).
+type SharedFigures = BroadcastFigures & SiteBroadcastRevenue
 
 // A Broadcast's figures as its report reads them, whatever its Channel: those every Channel reports,
-// and those only some do, which a Channel's figures leave out (undefined) or report as none (null).
-// A figure left out or none has no row and no card.
-export type BroadcastFigures = Pick<SiteBroadcastDetailStats, SharedFigure> &
-  Partial<SiteBroadcastDetailStats>
+// and those only some do, which a Channel's figures leave out. A figure left out, or one that is
+// none (null), has no row and no card.
+export type ReportedFigures = SharedFigures &
+  Partial<Omit<SiteEmailBroadcastFigures & SiteSmsBroadcastFigures, keyof SharedFigures>>
 
 // What a share is over, named in its row.
 type Base = 'recipients' | 'sent' | 'delivered' | 'tracked' | 'opened'
@@ -76,7 +63,7 @@ function reported(label: string, count: number | null, rest: Omit<Row, 'label' |
   return count === null ? [] : [{ label, count, ...rest }]
 }
 
-function sendingRows(t: TFunction, status: BroadcastStatus, stats: BroadcastFigures): Row[] {
+function sendingRows(t: TFunction, status: BroadcastStatus, stats: ReportedFigures): Row[] {
   const recipients = stats.recipientsTotal
   return [
     { label: t(($) => $.broadcasts.stats.recipients), count: recipients },
@@ -124,7 +111,7 @@ function sendingRows(t: TFunction, status: BroadcastStatus, stats: BroadcastFigu
   ]
 }
 
-function deliveryRows(t: TFunction, stats: BroadcastFigures): Row[] {
+function deliveryRows(t: TFunction, stats: ReportedFigures): Row[] {
   const sent = stats.sentCount
   const overSent = (count: number | null | undefined, adverse = false) => ({
     rate: shareOf(count ?? 0, sent),
@@ -165,7 +152,7 @@ function deliveryRows(t: TFunction, stats: BroadcastFigures): Row[] {
   ]
 }
 
-function engagementRows(t: TFunction, stats: BroadcastFigures): Row[] {
+function engagementRows(t: TFunction, stats: ReportedFigures): Row[] {
   const rows: Row[] = []
   const opened = stats.openedCount ?? null
   if (opened !== null && stats.eventsRetentionDays !== undefined) {
@@ -217,7 +204,7 @@ function engagementRows(t: TFunction, stats: BroadcastFigures): Row[] {
 
 function rowGroups(
   t: TFunction,
-  { status, stats }: { status: BroadcastStatus; stats: BroadcastFigures },
+  { status, stats }: { status: BroadcastStatus; stats: ReportedFigures },
   locale: string,
 ): RowGroup[] {
   const groups: RowGroup[] = [
@@ -295,7 +282,7 @@ export function BroadcastFigureTable({
   stats,
 }: {
   status: BroadcastStatus
-  stats: BroadcastFigures
+  stats: ReportedFigures
 }) {
   const { t } = useTranslation()
   const { locale } = useFormat()
@@ -412,7 +399,7 @@ function HeadlineCard({
 // The key figures above the table, a block each: the rate large, its count and base under it. A
 // rate the Channel does not report has no block (no delivery rate off email, no open rate off
 // email).
-export function BroadcastHeadline({ stats }: { stats: BroadcastFigures }) {
+export function BroadcastHeadline({ stats }: { stats: ReportedFigures }) {
   const { t } = useTranslation()
   const tracked = stats.sentCount - stats.untrackedCount
   const headlines: Headline[] = [
