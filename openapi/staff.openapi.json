@@ -1102,7 +1102,7 @@
       },
       "StaffEnrolment": {
         "type": "object",
-        "required": ["secret", "uri", "qrCode"],
+        "required": ["secret", "uri"],
         "properties": {
           "secret": {
             "type": "string",
@@ -1110,11 +1110,7 @@
           },
           "uri": {
             "type": "string",
-            "description": "otpauth:// URI"
-          },
-          "qrCode": {
-            "type": "string",
-            "description": "PNG data URI of the URI"
+            "description": "otpauth:// URI, which the page shows as a QR code"
           }
         },
         "description": "A TOTP secret awaiting its first confirming code"

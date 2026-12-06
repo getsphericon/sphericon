@@ -1644,10 +1644,8 @@ func (s *StaffDefaultSendCapInput) SetPerDay(val MaxPerDay) {
 type StaffEnrolment struct {
 	// Base32 key.
 	Secret string `json:"secret"`
-	// Otpauth:// URI.
+	// Otpauth:// URI, which the page shows as a QR code.
 	URI string `json:"uri"`
-	// PNG data URI of the URI.
-	QrCode string `json:"qrCode"`
 }
 
 // GetSecret returns the value of Secret.
@@ -1660,11 +1658,6 @@ func (s *StaffEnrolment) GetURI() string {
 	return s.URI
 }
 
-// GetQrCode returns the value of QrCode.
-func (s *StaffEnrolment) GetQrCode() string {
-	return s.QrCode
-}
-
 // SetSecret sets the value of Secret.
 func (s *StaffEnrolment) SetSecret(val string) {
 	s.Secret = val
@@ -1673,11 +1666,6 @@ func (s *StaffEnrolment) SetSecret(val string) {
 // SetURI sets the value of URI.
 func (s *StaffEnrolment) SetURI(val string) {
 	s.URI = val
-}
-
-// SetQrCode sets the value of QrCode.
-func (s *StaffEnrolment) SetQrCode(val string) {
-	s.QrCode = val
 }
 
 // A page of the Instance audit log, newest first.

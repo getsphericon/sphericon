@@ -301,13 +301,9 @@ export type StaffEnrolment = {
    */
   secret: string;
   /**
-   * otpauth:// URI
+   * otpauth:// URI, which the page shows as a QR code
    */
   uri: string;
-  /**
-   * PNG data URI of the URI
-   */
-  qrCode: string;
 };
 
 /**
