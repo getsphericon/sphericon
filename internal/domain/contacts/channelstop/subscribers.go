@@ -44,8 +44,7 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, _ events.Publisher, e
 			return m.superseded.Publish(ctx, s, consentstamps.Everything(channels.Telegram, e.Destination), events.ConsentSuperseded{
 				Observation: events.ObservationStart, IntegrationID: e.IntegrationID, DedupID: e.DedupID, ObservedAt: env.OccurredAt,
 			})
-		case lift.Lifted && e.Start && !e.Bound:
-			// A return by `/start` without a new Binding, whose telegram.bound is the evidence otherwise.
+		case lift.Lifted:
 			return m.publishTelegramReturn(ctx, s, e, env.OccurredAt)
 		}
 		return nil
