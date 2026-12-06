@@ -8,6 +8,7 @@ import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -128,11 +129,14 @@ function RuleEdit() {
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const writing = update.isPending || publish.isPending || revert.isPending
   const hasLive = data.live !== null
+  const kind = useResourceKind('rule')
 
   return (
     <Stack>
       {publishReview.modal}
-      <PageHeader title={t(($) => $.rules.editTitle)}>
+      {/* The header names the Rule and what it is, as on its page (docs/standards/ui.md, "Page
+          header"). */}
+      <PageHeader title={data.name} kind={kind}>
         <ViewLink target={{ to: rulesDetailRoute.to, params: { workspaceId, ruleId } }} />
       </PageHeader>
       <SaveForm form={form} pending={writing}>

@@ -1855,8 +1855,7 @@ export default interface Resources {
       "title": "Reset your password"
     },
     "form": {
-      "createTitle": "New contact",
-      "editTitle": "Edit contact"
+      "createTitle": "New contact"
     },
     "holdReasons": {
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
@@ -1919,6 +1918,16 @@ export default interface Resources {
       "verifiedToast": "Domain verified",
       "verify": "Verify",
       "verifyError": "Could not verify the domain"
+    },
+    "kinds": {
+      "automation": "Automation",
+      "capturedMessage": "Captured message",
+      "contact": "Contact",
+      "rule": "Rule",
+      "segment": "Segment",
+      "template": "Email template",
+      "webhook": "Webhook",
+      "workspace": "Workspace"
     },
     "leave": {
       "discard": "Leave",
@@ -2213,7 +2222,6 @@ export default interface Resources {
       }
     },
     "pageTitles": {
-      "automation": "Automation",
       "automationReport": "Automation report",
       "broadcastReport": "Broadcast report",
       "capturedMessage": "Captured message",

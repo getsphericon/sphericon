@@ -13,6 +13,7 @@ import { LoadMore } from '../../components/LoadMore.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh, TableToolbarAction } from '../../components/TableRefresh.tsx'
@@ -52,6 +53,7 @@ function SegmentDetail() {
   )
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
+  const kind = useResourceKind('segment')
 
   return (
     // It grows into the page's free height, so an empty list's state sits in the page's middle.
@@ -62,7 +64,7 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      <PageHeader title={segmentQuery.data.name}>
+      <PageHeader title={segmentQuery.data.name} kind={kind}>
         {segmentQuery.data.archivedAt ? null : (
           <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
         )}

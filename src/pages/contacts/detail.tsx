@@ -16,6 +16,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
@@ -325,11 +326,13 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
   const { data: contact } = useSuspenseQuery(
     siteContactsGetOptions({ path: { workspaceId, id: contactId } }),
   )
+  const kind = useResourceKind('contact')
 
   return (
     <Stack>
       <PageHeader
         title={contactIdentifier(contact) ?? '—'}
+        kind={kind}
         leftSection={<RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />}
       >
         <ContactActions

@@ -23,6 +23,7 @@ import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
+import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { TableRefresh } from '../components/TableRefresh.tsx'
@@ -44,6 +45,7 @@ import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/signup-items.index.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
+import { resourceIcons } from '../utils/resourceIcons.ts'
 import { formatDateTime } from './format.ts'
 
 // The update of the title alone: the update leaves out what it does not change.
@@ -332,31 +334,33 @@ function ConsoleSignupItem() {
   const { itemId } = consoleSignupItemRoute.useParams()
   const item = useSuspenseQuery(staffSignupItemsGetOptions({ path: { id: itemId } })).data
   const deleted = item.discardedAt !== undefined
+  // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.
+  const kind = pageKind(
+    resourceIcons.signupItem,
+    t(($) => $.console.signupItems.kind[item.kind]),
+  )
 
   return (
     <Stack>
-      <PageHeader
-        title={item.title}
-        rightSection={
-          <>
-            <Badge variant="light">{t(($) => $.console.signupItems.kind[item.kind])}</Badge>
-            {deleted ? (
-              <Badge color="gray" variant="outline">
-                {t(($) => $.console.signupItem.deleted)}
-              </Badge>
-            ) : null}
-          </>
-        }
-      >
+      <PageHeader title={item.title} kind={kind}>
         {deleted ? null : (
           <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
             <DeleteItem item={item} />
           </ResourceActionsMenu>
         )}
       </PageHeader>
-      <Text size="sm" c="dimmed">
-        {item.key}
-      </Text>
+      {/* Its status leads the line under the header, with its key (docs/standards/ui.md, "Page
+          header"). */}
+      <Group>
+        {deleted ? (
+          <Badge color="gray" variant="outline">
+            {t(($) => $.console.signupItem.deleted)}
+          </Badge>
+        ) : null}
+        <Text size="sm" c="dimmed">
+          {item.key}
+        </Text>
+      </Group>
       {item.discardedAt ? (
         <Alert color="gray" variant="light">
           {t(($) => $.console.signupItem.deletedDescription, {
