@@ -198,15 +198,6 @@ model SiteAnalyticsDeliverability {
   domains: SiteSendingDomainRates[];
 }
 
-/** The Deliverability report: the Sending domains' rates over the range, and beside them the email
- * messages sent in it split by Mailbox provider (ADR 0185), which the overview does not show */
-model SiteAnalyticsDeliverabilityReport {
-  ...SiteAnalyticsDeliverability;
-
-  /** The email messages sent in the window, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up */
-  mailboxProviders: MailboxProviderFigures[];
-}
-
 /** The figures of one period of Report days */
 model SiteAnalyticsPeriod {
   ...SiteReportPeriod;
@@ -345,26 +336,6 @@ model SiteAnalyticsClicksByLink {
    * are kept forever. Clicks are Events, so a range longer than this is counted only over the
    * retained days. */
   eventsRetentionDays: int32;
-}
-
-/** Human opens of one weekday and hour of day in the Workspace time zone */
-model SiteAnalyticsOpensCell {
-  /** ISO weekday: 1 is Monday, 7 is Sunday */
-  weekday: int32;
-
-  /** Hour of day, 0-23 */
-  hour: int32;
-
-  /** Human opens in that hour of that weekday within the range */
-  opens: OpenCount;
-}
-
-/** Opens by hour report: a cell for every weekday and hour, Monday 00:00 first; machine opens are left out */
-model SiteAnalyticsOpensByHour {
-  cells: SiteAnalyticsOpensCell[];
-
-  /** Human opens in the range */
-  opens: OpenCount;
 }
 
 /** One action of the Events report */
@@ -543,28 +514,6 @@ namespace SiteAnalytics {
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange,
   ): SiteAnalyticsClicksByLink | Problem;
-
-  /** Human opens by hour of day and day of week in the Workspace time zone */
-  @get
-  @route("/opens-by-hour")
-  @requiresPermissions(#[])
-  op opensByHour(
-    @path workspaceId: EntityId,
-
-    /** Window to aggregate over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
-  ): SiteAnalyticsOpensByHour | Problem;
-
-  /** Deliverability report: the Complaint and Bounce rates of each Sending domain over the range */
-  @get
-  @route("/deliverability")
-  @requiresPermissions(#[])
-  op deliverability(
-    @path workspaceId: EntityId,
-
-    /** Window to report over (defaults to 7d) */
-    @query range?: SiteAnalyticsRange,
-  ): SiteAnalyticsDeliverabilityReport | Problem;
 
   /** Events in the range, grouped by action */
   @get

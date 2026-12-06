@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteAnalyticsOpensByHour } from '../../../generated/site/msw.gen.ts'
-import { Route as opensByHourRoute } from '../../../routes/workspaces/$workspaceId/analytics/opens-by-hour.tsx'
-import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { openFigure } from '../../../test/payloads.ts'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../../test/routeMount.ts'
-import { worker } from '../../../test/worker.ts'
+import { handleSiteAnalyticsOpensByHour } from '../../../../generated/site/msw.gen.ts'
+import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
+import { expectAccessible } from '../../../../test/expectAccessible.ts'
+import { openFigure } from '../../../../test/payloads.ts'
+import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '../../../../test/routeMount.ts'
+import { worker } from '../../../../test/worker.ts'
 import { OpensByHourPage } from './opensByHour.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.

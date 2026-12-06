@@ -174,14 +174,19 @@ func WorkspacesWorkspaceIdAnalyticsClicksByLink(workspaceId string) applink.Link
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/clicks-by-link").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdAnalyticsDeliverability is the link of the app's page /workspaces/$workspaceId/analytics/deliverability.
-func WorkspacesWorkspaceIdAnalyticsDeliverability(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/deliverability").Link(workspaceId)
+// WorkspacesWorkspaceIdAnalyticsEmail is the link of the app's page /workspaces/$workspaceId/analytics/email.
+func WorkspacesWorkspaceIdAnalyticsEmail(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/email").Link(workspaceId)
 }
 
-// WorkspacesWorkspaceIdAnalyticsEmailMetrics is the link of the app's page /workspaces/$workspaceId/analytics/email-metrics.
-func WorkspacesWorkspaceIdAnalyticsEmailMetrics(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/email-metrics").Link(workspaceId)
+// WorkspacesWorkspaceIdAnalyticsEmailDeliverability is the link of the app's page /workspaces/$workspaceId/analytics/email/deliverability.
+func WorkspacesWorkspaceIdAnalyticsEmailDeliverability(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/email/deliverability").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdAnalyticsEmailOpensByHour is the link of the app's page /workspaces/$workspaceId/analytics/email/opens-by-hour.
+func WorkspacesWorkspaceIdAnalyticsEmailOpensByHour(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/email/opens-by-hour").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdAnalyticsEvents is the link of the app's page /workspaces/$workspaceId/analytics/events.
@@ -192,11 +197,6 @@ func WorkspacesWorkspaceIdAnalyticsEvents(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdAnalyticsNewPeople is the link of the app's page /workspaces/$workspaceId/analytics/new-people.
 func WorkspacesWorkspaceIdAnalyticsNewPeople(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/new-people").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdAnalyticsOpensByHour is the link of the app's page /workspaces/$workspaceId/analytics/opens-by-hour.
-func WorkspacesWorkspaceIdAnalyticsOpensByHour(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/opens-by-hour").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdAnalyticsRecentActivity is the link of the app's page /workspaces/$workspaceId/analytics/recent-activity.

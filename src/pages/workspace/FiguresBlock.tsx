@@ -12,8 +12,8 @@ import { StatCard } from '../../components/StatCard.tsx'
 import { siteAnalyticsOverviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange, SiteAnalyticsSending } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as deliverabilityRoute } from '../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
-import { Route as emailMetricsRoute } from '../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
+import { Route as deliverabilityRoute } from '../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
+import { Route as emailReportRoute } from '../../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as subscribedPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 
 interface FiguresProps {
@@ -73,7 +73,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
           <Stack gap="sm">
             <PageHeader order={4} title={t(($) => $.overview.sending.title)}>
               <AnchorLink
-                to={emailMetricsRoute.to}
+                to={emailReportRoute.to}
                 params={{ workspaceId }}
                 search={{ range }}
                 size="sm"

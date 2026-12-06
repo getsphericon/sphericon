@@ -101,12 +101,6 @@ export default interface Resources {
       "transactionalEmailsLoadErrorTitle": "Failed to load transactional emails"
     },
     "analytics": {
-      "automations": {
-        "active": "Active",
-        "runsActive": "Active runs",
-        "runsCompleted": "Completed runs",
-        "total": "Total"
-      },
       "channels": {
         "email": "Email",
         "sms": "SMS",
@@ -123,13 +117,6 @@ export default interface Resources {
         "retentionNote": "Clicks are kept for {{days, number}} days on this instance, so this window counts only the last {{days, number}} days",
         "url": "Link"
       },
-      "contacts": {
-        "active": "Active",
-        "empty": "No contacts yet",
-        "newInRange": "New in range",
-        "total": "Total",
-        "unsubscribed": "Unsubscribed"
-      },
       "deliverability": {
         "bounceRate": "Bounce rate",
         "complaintCoverage": "Covered",
@@ -145,15 +132,12 @@ export default interface Resources {
         "tooFew": "Too little data"
       },
       "email": {
-        "clickRate": "Click rate",
+        "bounced": "Bounced",
         "clickToOpenRate": "Click-to-open",
-        "clicked": "Clicked",
+        "complained": "Complaints",
         "empty": "No email sent in this window",
         "openRate": "Open rate",
-        "opened": "Opened",
-        "rangeNote": "Aggregated over the selected window, from delivery logs. The rates count tracked messages only; the untracked ones (sent without tracking, or whose tracking was withdrawn) are counted beside them.",
-        "sent": "Sent (tracked)",
-        "untracked": "Untracked"
+        "opened": "Opened"
       },
       "events": {
         "action": "Action",
@@ -167,7 +151,6 @@ export default interface Resources {
       "nav": {
         "clicksByLink": "Clicks by link",
         "deliverability": "Deliverability",
-        "emailMetrics": "Email metrics",
         "events": "Events",
         "newPeople": "New people",
         "opensByHour": "Opens by hour",
@@ -203,16 +186,8 @@ export default interface Resources {
         "unsubscribed": "Unsubscribed",
         "untracked": "Untracked"
       },
-      "sections": {
-        "automations": "Automations",
-        "contacts": "Contacts",
-        "email": "Email engagement"
-      },
       "series": {
-        "clicked": "Clicked",
-        "opened": "Opened ({{confidence}})",
-        "sent": "Sent (tracked)",
-        "untracked": "Untracked"
+        "opened": "Opened ({{confidence}})"
       },
       "sms": {
         "code": "Code",
@@ -2190,7 +2165,7 @@ export default interface Resources {
         "deliverabilityReport": "Deliverability",
         "delivered": "Delivered",
         "domainRates": "{{domain}}: Complaint rate {{complaintRate}} of {{delivered, number}} counted deliveries · Bounce rate {{bounceRate}} of {{sent, number}} sent",
-        "report": "Email metrics",
+        "report": "Email report",
         "sent": "Sent",
         "split": "Broadcasts {{broadcast}} · Automations {{automation}} · Transactional {{transactional}}",
         "title": "Sending"

@@ -16,10 +16,17 @@ type Handler interface {
 	SiteAnalyticsClicksByLink(ctx context.Context, params SiteAnalyticsClicksByLinkParams) (*SiteAnalyticsClicksByLink, error)
 	// SiteAnalyticsDeliverability implements SiteAnalytics_deliverability operation.
 	//
-	// Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
+	// A page of the email report: the Complaint and Bounce rates of each Sending domain over the range,
+	// and the emails sent in it by Mailbox provider.
 	//
-	// GET /workspaces/{workspaceId}/analytics/deliverability
+	// GET /workspaces/{workspaceId}/analytics/email/deliverability
 	SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (*SiteAnalyticsDeliverabilityReport, error)
+	// SiteAnalyticsEmailReport implements SiteAnalytics_emailReport operation.
+	//
+	// The email report: what the Workspace's emails did over the range.
+	//
+	// GET /workspaces/{workspaceId}/analytics/email
+	SiteAnalyticsEmailReport(ctx context.Context, params SiteAnalyticsEmailReportParams) (*SiteAnalyticsEmailReport, error)
 	// SiteAnalyticsEvents implements SiteAnalytics_events operation.
 	//
 	// Events in the range, grouped by action.
@@ -34,9 +41,9 @@ type Handler interface {
 	SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams) (*SiteNewPeopleReport, error)
 	// SiteAnalyticsOpensByHour implements SiteAnalytics_opensByHour operation.
 	//
-	// Human opens by hour of day and day of week in the Workspace time zone.
+	// A page of the email report: human opens by hour of day and day of week in the Workspace time zone.
 	//
-	// GET /workspaces/{workspaceId}/analytics/opens-by-hour
+	// GET /workspaces/{workspaceId}/analytics/email/opens-by-hour
 	SiteAnalyticsOpensByHour(ctx context.Context, params SiteAnalyticsOpensByHourParams) (*SiteAnalyticsOpensByHour, error)
 	// SiteAnalyticsOverview implements SiteAnalytics_overview operation.
 	//

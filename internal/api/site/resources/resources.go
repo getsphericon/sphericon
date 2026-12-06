@@ -329,6 +329,9 @@ type Converter interface {
 	// A Channel's report (ADR 0211) maps whole the same way, its periods and points included.
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
+	AnalyticsEmailReportToResource(source *analyticsreport.EmailReport) *siteapi.SiteAnalyticsEmailReport
+	// goverter:useEmptyOnNil:slice
+	// goverter:map Series Timeseries
 	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSmsReport
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries

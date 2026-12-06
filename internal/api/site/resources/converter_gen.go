@@ -173,6 +173,21 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 	siteapiSiteSendingDomainRates.BounceRate = c.AnalyticsRateToResource(source.Bounce)
 	return siteapiSiteSendingDomainRates
 }
+func (c *ConverterImpl) AnalyticsEmailReportToResource(source *analyticsreport.EmailReport) *site.SiteAnalyticsEmailReport {
+	var pSiteapiSiteAnalyticsEmailReport *site.SiteAnalyticsEmailReport
+	if source != nil {
+		var siteapiSiteAnalyticsEmailReport site.SiteAnalyticsEmailReport
+		siteapiSiteAnalyticsEmailReport.Current = c.analyticsreportEmailPeriodToSiteapiSiteAnalyticsEmailPeriod((*source).Current)
+		siteapiSiteAnalyticsEmailReport.Previous = c.analyticsreportEmailPeriodToSiteapiSiteAnalyticsEmailPeriod((*source).Previous)
+		siteapiSiteAnalyticsEmailReport.Timeseries = make([]site.SiteAnalyticsEmailPoint, len((*source).Series))
+		for i := 0; i < len((*source).Series); i++ {
+			siteapiSiteAnalyticsEmailReport.Timeseries[i] = c.analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint((*source).Series[i])
+		}
+		siteapiSiteAnalyticsEmailReport.EventsRetentionDays = count((*source).EventsRetentionDays)
+		pSiteapiSiteAnalyticsEmailReport = &siteapiSiteAnalyticsEmailReport
+	}
+	return pSiteapiSiteAnalyticsEmailReport
+}
 func (c *ConverterImpl) AnalyticsEmailToResource(source analyticsreport.Email) site.SiteAnalyticsEmail {
 	var siteapiSiteAnalyticsEmail site.SiteAnalyticsEmail
 	siteapiSiteAnalyticsEmail.SentCount = count(source.Sent)
@@ -4590,6 +4605,29 @@ func (c *ConverterImpl) analyticsreportContactTimelinePointToSiteapiSiteContactT
 	siteapiSiteContactTimelinePoint.Action = source.Action
 	siteapiSiteContactTimelinePoint.Count = count(source.Count)
 	return siteapiSiteContactTimelinePoint
+}
+func (c *ConverterImpl) analyticsreportEmailPeriodToSiteapiSiteAnalyticsEmailPeriod(source analyticsreport.EmailPeriod) site.SiteAnalyticsEmailPeriod {
+	var siteapiSiteAnalyticsEmailPeriod site.SiteAnalyticsEmailPeriod
+	siteapiSiteAnalyticsEmailPeriod.From = source.From
+	siteapiSiteAnalyticsEmailPeriod.To = source.To
+	siteapiSiteAnalyticsEmailPeriod.Sent = count(source.Sent)
+	siteapiSiteAnalyticsEmailPeriod.Surfaces = c.analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(source.Surfaces)
+	siteapiSiteAnalyticsEmailPeriod.Cohort = c.analyticsreportClickCohortToSiteapiSiteAnalyticsClickCohort(source.Cohort)
+	siteapiSiteAnalyticsEmailPeriod.Opened = openCount(source.Opened)
+	siteapiSiteAnalyticsEmailPeriod.MachineOpened = nilOpenCount(source.MachineOpened)
+	siteapiSiteAnalyticsEmailPeriod.OpenRate = openRate(source.OpenRate)
+	siteapiSiteAnalyticsEmailPeriod.ClickToOpenRate = openRate(source.ClickToOpenRate)
+	siteapiSiteAnalyticsEmailPeriod.Bounced = count(source.Bounced)
+	siteapiSiteAnalyticsEmailPeriod.Complained = count(source.Complained)
+	return siteapiSiteAnalyticsEmailPeriod
+}
+func (c *ConverterImpl) analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint(source analyticsreport.EmailPoint) site.SiteAnalyticsEmailPoint {
+	var siteapiSiteAnalyticsEmailPoint site.SiteAnalyticsEmailPoint
+	siteapiSiteAnalyticsEmailPoint.Date = source.Date
+	siteapiSiteAnalyticsEmailPoint.Sent = count(source.Sent)
+	siteapiSiteAnalyticsEmailPoint.Opened = openCount(source.Opened)
+	siteapiSiteAnalyticsEmailPoint.Clicked = count(source.Clicked)
+	return siteapiSiteAnalyticsEmailPoint
 }
 func (c *ConverterImpl) analyticsreportEventActionToSiteapiSiteAnalyticsEventAction(source analyticsreport.EventAction) site.SiteAnalyticsEventAction {
 	var siteapiSiteAnalyticsEventAction site.SiteAnalyticsEventAction

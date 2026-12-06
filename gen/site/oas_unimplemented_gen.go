@@ -24,10 +24,20 @@ func (UnimplementedHandler) SiteAnalyticsClicksByLink(ctx context.Context, param
 
 // SiteAnalyticsDeliverability implements SiteAnalytics_deliverability operation.
 //
-// Deliverability report: the Complaint and Bounce rates of each Sending domain over the range.
+// A page of the email report: the Complaint and Bounce rates of each Sending domain over the range,
+// and the emails sent in it by Mailbox provider.
 //
-// GET /workspaces/{workspaceId}/analytics/deliverability
+// GET /workspaces/{workspaceId}/analytics/email/deliverability
 func (UnimplementedHandler) SiteAnalyticsDeliverability(ctx context.Context, params SiteAnalyticsDeliverabilityParams) (r *SiteAnalyticsDeliverabilityReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAnalyticsEmailReport implements SiteAnalytics_emailReport operation.
+//
+// The email report: what the Workspace's emails did over the range.
+//
+// GET /workspaces/{workspaceId}/analytics/email
+func (UnimplementedHandler) SiteAnalyticsEmailReport(ctx context.Context, params SiteAnalyticsEmailReportParams) (r *SiteAnalyticsEmailReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -51,9 +61,9 @@ func (UnimplementedHandler) SiteAnalyticsNewPeople(ctx context.Context, params S
 
 // SiteAnalyticsOpensByHour implements SiteAnalytics_opensByHour operation.
 //
-// Human opens by hour of day and day of week in the Workspace time zone.
+// A page of the email report: human opens by hour of day and day of week in the Workspace time zone.
 //
-// GET /workspaces/{workspaceId}/analytics/opens-by-hour
+// GET /workspaces/{workspaceId}/analytics/email/opens-by-hour
 func (UnimplementedHandler) SiteAnalyticsOpensByHour(ctx context.Context, params SiteAnalyticsOpensByHourParams) (r *SiteAnalyticsOpensByHour, _ error) {
 	return r, ht.ErrNotImplemented
 }

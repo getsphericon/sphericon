@@ -2,23 +2,23 @@ import { Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
-import { DataTable } from '../../../components/DataTable.tsx'
-import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
+import { CenteredEmptyState } from '../../../../components/CenteredEmptyState.tsx'
+import { DataTable } from '../../../../components/DataTable.tsx'
+import { MailboxProviderTable } from '../../../../components/MailboxProviderTable.tsx'
 import {
   siteAnalyticsDeliverabilityOptions,
   siteAnalyticsDeliverabilityQueryKey,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
-import { useFormat } from '../../../hooks/useFormat.ts'
-import { Route as deliverabilityRoute } from '../../../routes/workspaces/$workspaceId/analytics/deliverability.tsx'
-import type { FieldColumn } from '../../../utils/tableColumns.ts'
-import { ReportBoundary } from './ReportBoundary.tsx'
+} from '../../../../generated/site/@tanstack/react-query.gen.ts'
+import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
+import { useFormat } from '../../../../hooks/useFormat.ts'
+import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
+import type { FieldColumn } from '../../../../utils/tableColumns.ts'
+import { ReportBoundary } from '../ReportBoundary.tsx'
 
-// DeliverabilityPage is the Deliverability report: each Sending domain's Complaint and Bounce
-// rate over the section's window, with the counts they are made of and the share of the
-// deliveries the Complaint rate counts (ADR 0185). Numbers only: the core sets no limit on them, so
-// no rate is coloured as good or bad.
+// DeliverabilityPage is the Deliverability page of the email report: each Sending domain's
+// Complaint and Bounce rate over the section's window, with the counts they are made of and the
+// share of the deliveries the Complaint rate counts (ADR 0185). Numbers only: the core sets no limit
+// on them, so no rate is coloured as good or bad.
 export function DeliverabilityPage() {
   const { t } = useTranslation()
   return (

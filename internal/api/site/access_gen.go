@@ -14,6 +14,7 @@ import (
 var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAnalyticsClicksByLinkOperation:                  {workspace: true},
 	siteapi.SiteAnalyticsDeliverabilityOperation:                {workspace: true},
+	siteapi.SiteAnalyticsEmailReportOperation:                   {workspace: true},
 	siteapi.SiteAnalyticsEventsOperation:                        {workspace: true},
 	siteapi.SiteAnalyticsNewPeopleOperation:                     {workspace: true},
 	siteapi.SiteAnalyticsOpensByHourOperation:                   {workspace: true},

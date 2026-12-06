@@ -53,13 +53,17 @@ const titles: Readonly<Record<string, string | undefined>> = {
   '/workspaces/$workspaceId/activity': i18n.t(($) => $.nav.activity),
   '/workspaces/$workspaceId/analytics': i18n.t(($) => $.nav.analytics),
   '/workspaces/$workspaceId/analytics/clicks-by-link': i18n.t(($) => $.analytics.nav.clicksByLink),
-  '/workspaces/$workspaceId/analytics/deliverability': i18n.t(
+  '/workspaces/$workspaceId/analytics/email': i18n.t(($) => $.analytics.report.title, {
+    channel: i18n.t(($) => $.analytics.channels.email),
+  }),
+  '/workspaces/$workspaceId/analytics/email/deliverability': i18n.t(
     ($) => $.analytics.nav.deliverability,
   ),
-  '/workspaces/$workspaceId/analytics/email-metrics': i18n.t(($) => $.analytics.nav.emailMetrics),
+  '/workspaces/$workspaceId/analytics/email/opens-by-hour': i18n.t(
+    ($) => $.analytics.nav.opensByHour,
+  ),
   '/workspaces/$workspaceId/analytics/events': i18n.t(($) => $.analytics.nav.events),
   '/workspaces/$workspaceId/analytics/new-people': i18n.t(($) => $.analytics.nav.newPeople),
-  '/workspaces/$workspaceId/analytics/opens-by-hour': i18n.t(($) => $.analytics.nav.opensByHour),
   '/workspaces/$workspaceId/analytics/sms': i18n.t(($) => $.analytics.report.title, {
     channel: i18n.t(($) => $.analytics.channels.sms),
   }),
