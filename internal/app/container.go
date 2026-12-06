@@ -131,6 +131,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/server"
@@ -1055,10 +1056,15 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
-	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host.
+	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
+	// the operator set one.
 	do.Lazy(func(i do.Injector) (*knownhosts.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return knownhosts.New(cfg.AppURL.Host(), cfg.MediaURL.Host()), nil
+		own := []origin.Origin{cfg.AppURL}
+		if cfg.MediaURL != "" {
+			own = append(own, cfg.MediaURL)
+		}
+		return knownhosts.New(own...), nil
 	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {

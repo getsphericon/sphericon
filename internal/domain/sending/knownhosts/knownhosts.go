@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 )
 
 // The unique constraint of the Known hosts: a confirmation inserts ON CONFLICT on it.
@@ -33,14 +34,10 @@ type Module struct {
 	own []string
 }
 
-// New builds the module over the Instance's own hosts, which every Workspace knows: the host of
-// SPHERICON_APP_URL and that of SPHERICON_MEDIA_URL when set. An empty host is skipped.
-func New(own ...string) *Module {
-	hosts := lo.FilterMap(own, func(h string, _ int) (string, bool) {
-		n := contenthosts.Normalize(h)
-		return n, n != ""
-	})
-	return &Module{own: hosts}
+// New builds the module over the Instance's own origins, whose hosts every Workspace knows: the
+// origin of SPHERICON_APP_URL and that of SPHERICON_MEDIA_URL when it is set.
+func New(own ...origin.Origin) *Module {
+	return &Module{own: lo.Map(own, func(o origin.Origin, _ int) string { return contenthosts.Normalize(o.Host()) })}
 }
 
 // Reviewed is a host a message reaches as its review shows it: New when the Workspace does not know
