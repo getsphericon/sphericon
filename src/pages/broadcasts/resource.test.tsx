@@ -1147,5 +1147,5 @@ test("the header links to the broadcast's report", async () => {
   serveDraft()
   const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
-  await expect.element(screen.getByRole('link', { name: 'View' })).toHaveAttribute('href', REPORT)
+  await expect.element(screen.getByRole('link', { name: 'Report' })).toHaveAttribute('href', REPORT)
 })
