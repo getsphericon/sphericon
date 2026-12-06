@@ -32,12 +32,16 @@ func (e *TelegramStopObserved) EventID() string            { return e.DedupID }
 func (e *TelegramStopObserved) ObservationTime() time.Time { return e.ObservedAt }
 
 // TelegramResumeObserved consumes a start or unblock independently of whether it lifts an opt-out.
-// ObservedAt and Sequence are as a stop's.
+// ObservedAt and Sequence are as a stop's. Start says it is a `/start`, not an unblock, and Bound
+// that the `/start` bound the chat anew (telegram.bound): a `/start` that lifts an opt-out and
+// binds nothing is the return telegram.resubscribed records (ADR 0211).
 type TelegramResumeObserved struct {
 	WorkspaceID   int64     `json:"workspaceId"`
 	Destination   string    `json:"destination"`
 	IntegrationID int64     `json:"integrationId"`
 	Sequence      int64     `json:"sequence,omitempty"`
+	Start         bool      `json:"start,omitempty"`
+	Bound         bool      `json:"bound,omitempty"`
 	DedupID       string    `json:"dedupId,omitempty"`
 	ObservedAt    time.Time `json:"observedAt,omitzero"`
 }

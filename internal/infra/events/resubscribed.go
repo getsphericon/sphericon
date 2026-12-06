@@ -32,3 +32,32 @@ func (e *EmailResubscribed) Project() Projection {
 		OccurredAt: e.ObservedAt, Properties: map[string]any{"source": e.Source, "via": e.Via},
 	}
 }
+
+// TelegramResubscribed is a Contact's return to the Workspace's Telegram marketing
+// (telegram.resubscribed): a `/start` that made no new Binding lifted the Channel-wide opt-out of a
+// Telegram user it is Bound to (ADR 0211). IntegrationID names the bot started, as
+// telegram.unsubscribed names the bot stopped. It is evidentiary, kept as telegram.unsubscribed is
+// (systemevent.KeptActions), and occurred at ObservedAt. DedupID is unique per Contact, so a
+// redelivery records nothing twice.
+type TelegramResubscribed struct {
+	WorkspaceID   int64     `json:"workspaceId"`
+	ContactID     int64     `json:"contactId"`
+	Email         string    `json:"email,omitempty"`
+	IntegrationID int64     `json:"integrationId,omitempty"`
+	DedupID       string    `json:"dedupId,omitempty"`
+	ObservedAt    time.Time `json:"observedAt"`
+}
+
+func (*TelegramResubscribed) EventName() string            { return systemevent.TelegramResubscribed }
+func (*TelegramResubscribed) EventVersion() int            { return 1 }
+func (e *TelegramResubscribed) Workspace() int64           { return e.WorkspaceID }
+func (e *TelegramResubscribed) EventID() string            { return e.DedupID }
+func (e *TelegramResubscribed) ObservationTime() time.Time { return e.ObservedAt }
+func (e *TelegramResubscribed) Project() Projection {
+	props := map[string]any{}
+	setNonZero(props, "integrationId", e.IntegrationID)
+	return Projection{
+		Subject: e.Email, Action: systemevent.TelegramResubscribed, Email: e.Email, ContactID: e.ContactID,
+		OccurredAt: e.ObservedAt, Properties: props,
+	}
+}

@@ -103,23 +103,24 @@ type Redemption struct {
 // Redeem reads a message for a `/start <token>`. A token that is unused, unexpired and of this
 // Integration is consumed, and the chat is bound to its owner: a new Binding, or the existing one
 // moved to the token's owner (the latest owner wins). It records telegram.bound for a Contact that
-// gained the chat and telegram.unbound for the Contact that lost it. Anything else (another
-// message, a bare `/start`, a used, expired or other bot's token) records nothing: the bot never
-// answers. Run it inside a transaction of the bus that s is bound to.
-func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, r Redemption) error {
+// gained the chat and telegram.unbound for the Contact that lost it, and reports whether the chat
+// was bound anew so. Anything else (another message, a bare `/start`, a used, expired or other
+// bot's token, a chat that stays with the token's owner) records nothing and reports false: the
+// bot never answers. Run it inside a transaction of the bus that s is bound to.
+func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, r Redemption) (bool, error) {
 	now := c.now()
 	token, ok := startToken(r.Text)
 	if !ok {
-		return nil
+		return false, nil
 	}
 	tok, err := s.StartToken().Query().
 		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.IntegrationID(integrationID), starttoken.UsedAtIsNil(), starttoken.ExpiresAtGT(now)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil
+		return false, nil
 	}
 	if err != nil {
-		return fmt.Errorf("find start token: %w", err)
+		return false, fmt.Errorf("find start token: %w", err)
 	}
 	// Single use is one conditional write: a redelivery or a second chat racing for the token
 	// finds it used and records nothing.
@@ -131,10 +132,10 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, 
 		return used > 0, err
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return nil
+		return false, nil
 	}
 	if err != nil {
-		return fmt.Errorf("use start token: %w", err)
+		return false, fmt.Errorf("use start token: %w", err)
 	}
 	own := Owner{ContactID: tok.ContactID, VisitorID: tok.VisitorID}
 	if own.ContactID != nil {
@@ -142,9 +143,9 @@ func (c *Chats) Redeem(ctx context.Context, s *ent.Scoped, integrationID int64, 
 		// an Erasure of it and this bind are ordered.
 		if _, err := c.locks.Lock(ctx, s, *own.ContactID); err != nil {
 			if ent.IsNotFound(err) {
-				return nil
+				return false, nil
 			}
-			return fmt.Errorf("lock contact: %w", err)
+			return false, fmt.Errorf("lock contact: %w", err)
 		}
 	}
 	return c.bind(ctx, s, integrationID, now, own, r)
@@ -170,11 +171,11 @@ func startToken(text string) (string, bool) {
 // bind gives the chat of r to own: a new Binding, or the chat's Binding on bot moved to it. A
 // Binding another redemption wrote since the read is found on the second read, which the insert's
 // conflict and the read share the key of.
-func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) error {
+func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption) (bool, error) {
 	for range 2 {
 		existing, err := bindingOf(ctx, s, integrationID, r.Destination)
 		if err != nil {
-			return err
+			return false, err
 		}
 		if existing != nil {
 			return c.rebind(ctx, s, integrationID, now, own, r, existing)
@@ -182,26 +183,27 @@ func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, no
 		created, err := createBinding(ctx, s, integrationID, now, own, r)
 		switch {
 		case err != nil:
-			return err
+			return false, err
 		case created:
-			return c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
+			return true, c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
 		}
 		// Another redemption bound the chat since the read: read its Binding.
 	}
-	return fmt.Errorf("bind: the Binding of the chat on bot %d was neither written nor found", integrationID)
+	return false, fmt.Errorf("bind: the Binding of the chat on bot %d was neither written nor found", integrationID)
 }
 
-// rebind moves the chat's existing Binding on bot to own, and announces what changed hands.
-func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption, existing *ent.Binding) error {
+// rebind moves the chat's existing Binding on bot to own, announces what changed hands and reports
+// whether it did: a chat that stays with its owner is not bound anew.
+func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption, existing *ent.Binding) (bool, error) {
 	if lo.FromPtr(existing.ContactID) == lo.FromPtr(own.ContactID) && lo.FromPtr(existing.VisitorID) == lo.FromPtr(own.VisitorID) {
 		// The chat stays with its owner: nobody gains or loses it, so nothing is announced.
 		if lo.FromPtr(existing.ChatID) == r.ChatID {
-			return nil
+			return false, nil
 		}
 		if err := s.Binding().UpdateOneID(existing.ID).SetChatID(r.ChatID).Exec(ctx); err != nil {
-			return fmt.Errorf("update binding chat: %w", err)
+			return false, fmt.Errorf("update binding chat: %w", err)
 		}
-		return nil
+		return false, nil
 	}
 	move := s.Binding().UpdateOneID(existing.ID).SetChatID(r.ChatID).SetBoundAt(now)
 	if own.ContactID != nil {
@@ -210,12 +212,12 @@ func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, 
 		move.SetVisitorID(*own.VisitorID).ClearContactID()
 	}
 	if err := move.Exec(ctx); err != nil {
-		return fmt.Errorf("move binding: %w", err)
+		return false, fmt.Errorf("move binding: %w", err)
 	}
 	if err := c.announce(ctx, s, integrationID, systemevent.TelegramUnbound, existing.ContactID, r.DedupKey+"/unbound"); err != nil {
-		return err
+		return false, err
 	}
-	return c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
+	return true, c.announce(ctx, s, integrationID, systemevent.TelegramBound, own.ContactID, r.DedupKey+"/bound")
 }
 
 // createBinding writes the Binding of the chat; false, with nothing written, when the chat already
