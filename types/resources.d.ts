@@ -2131,13 +2131,17 @@ export default interface Resources {
     "overview": {
       "attention": "{{count, number}} thing needs your attention" | "{{count, number}} things need your attention",
       "audience": {
-        "clickRate": "Click rate",
         "new": "New contacts",
         "openRate": "Open rate",
         "report": "Subscribed people",
-        "subscribed": "Subscribed",
         "title": "Audience",
-        "untracked": "The rates count tracked messages only. Untracked messages, beside them: {{untracked}}."
+        "total": "Contacts"
+      },
+      "channels": {
+        "channel": "Channel",
+        "note": "A click rate is its Channel's own: the total has none, as a rate over several Channels moves with their mix.",
+        "title": "Channels",
+        "total": "Total"
       },
       "figuresLoadError": "Failed to load the figures of the period",
       "pointChange": "{{change}} pp",
@@ -2157,18 +2161,6 @@ export default interface Resources {
         "otherCurrency": "{{count, number}} order in {{currency}} is not counted: revenue is summed in {{reportingCurrency}}." | "{{count, number}} orders in {{currency}} are not counted: revenue is summed in {{reportingCurrency}}.",
         "title": "Revenue",
         "total": "Total revenue"
-      },
-      "sending": {
-        "bounced": "Bounced",
-        "complained": "Complaints",
-        "deliverability": "Sending domains, last 24 hours",
-        "deliverabilityReport": "Deliverability",
-        "delivered": "Delivered",
-        "domainRates": "{{domain}}: Complaint rate {{complaintRate}} of {{delivered, number}} counted deliveries · Bounce rate {{bounceRate}} of {{sent, number}} sent",
-        "report": "Email report",
-        "sent": "Sent",
-        "split": "Broadcasts {{broadcast}} · Automations {{automation}} · Transactional {{transactional}}",
-        "title": "Sending"
       },
       "sends": {
         "allAutomations": "All automations",
