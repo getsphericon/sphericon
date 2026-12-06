@@ -6672,10 +6672,11 @@ func (s *Server) handleSiteAuthVerifyEmailRequest(args [0]string, argsEscaped bo
 
 // handleSiteAutomationReportsGetRequest handles SiteAutomationReports_get operation.
 //
-// The opens and clicks of an automation's emails, with a count per clicked link, and its results over
-// a period. The engagement figures are the automation's whole history: opens and clicks come from the
-// `email.opened` and `email.clicked` Events, so they cover the Event retention window. The results are
-// read from its enrollments for the chosen period and the one before it.
+// The opens and clicks of an automation's messages, with a count per clicked link, and its results
+// over a period. The engagement figures are the automation's whole history: opens come from the
+// `email.opened` Events and clicks from the click Events of every Channel (`email.clicked`,
+// `telegram.clicked`, `sms.clicked`), so they cover the Event retention window. The results are read
+// from its enrollments for the chosen period and the one before it.
 //
 // GET /workspaces/{workspaceId}/automations/{automationId}/report
 func (s *Server) handleSiteAutomationReportsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -10137,8 +10138,9 @@ func (s *Server) handleSiteBrandKitSaveRequest(args [1]string, argsEscaped bool,
 // handleSiteBroadcastLinksListRequest handles SiteBroadcastLinks_list operation.
 //
 // The links of a broadcast that were clicked, with a count each, most clicked first. The counts come
-// from the `email.clicked` Events, so they cover the Event retention window; the unique click figure
-// in the broadcast's stats does not.
+// from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
+// `sms.clicked`), so they cover the Event retention window; the unique click figure in the broadcast's
+// stats does not.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 func (s *Server) handleSiteBroadcastLinksListRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

@@ -4152,7 +4152,7 @@
     "/workspaces/{workspaceId}/automations/{automationId}/report": {
       "get": {
         "operationId": "SiteAutomationReports_get",
-        "description": "The opens and clicks of an automation's emails, with a count per clicked link, and its results\nover a period. The engagement figures are the automation's whole history: opens and clicks come\nfrom the `email.opened` and `email.clicked` Events, so they cover the Event retention window.\nThe results are read from its enrollments for the chosen period and the one before it.",
+        "description": "The opens and clicks of an automation's messages, with a count per clicked link, and its\nresults over a period. The engagement figures are the automation's whole history: opens come\nfrom the `email.opened` Events and clicks from the click Events of every Channel\n(`email.clicked`, `telegram.clicked`, `sms.clicked`), so they cover the Event retention window.\nThe results are read from its enrollments for the chosen period and the one before it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -5466,7 +5466,7 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/links": {
       "get": {
         "operationId": "SiteBroadcastLinks_list",
-        "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the `email.clicked` Events, so they cover the Event retention window; the unique\nclick figure in the broadcast's stats does not.",
+        "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or\n`sms.clicked`), so they cover the Event retention window; the unique\nclick figure in the broadcast's stats does not.",
         "parameters": [
           {
             "name": "workspaceId",
