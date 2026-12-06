@@ -212,7 +212,7 @@ func (UnimplementedHandler) BrandKitGet(ctx context.Context) (r *BrandKitResourc
 // archived (409). Archiving an archived broadcast changes nothing.
 //
 // POST /broadcasts/{id}/archive
-func (UnimplementedHandler) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -225,31 +225,62 @@ func (UnimplementedHandler) BroadcastsArchive(ctx context.Context, params Broadc
 // it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /broadcasts/{id}/cancel
-func (UnimplementedHandler) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// BroadcastsCreate implements Broadcasts_create operation.
+// BroadcastsEmailCreate implements BroadcastsEmail_create operation.
 //
-// Create a resource.
+// Create a draft email broadcast, which sends on email from then on.
 //
-// POST /broadcasts
-func (UnimplementedHandler) BroadcastsCreate(ctx context.Context, req *CreateBroadcastInput) (r *BroadcastResource, _ error) {
+// POST /broadcasts/email
+func (UnimplementedHandler) BroadcastsEmailCreate(ctx context.Context, req *CreateEmailBroadcastInput) (r *EmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsEmailGet implements BroadcastsEmail_get operation.
+//
+// Read an email broadcast.
+//
+// GET /broadcasts/email/{id}
+func (UnimplementedHandler) BroadcastsEmailGet(ctx context.Context, params BroadcastsEmailGetParams) (r *EmailBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsEmailTestSend implements BroadcastsEmail_testSend operation.
+//
+// Send a rendered preview of an email broadcast with sample merge data to the address given, through
+// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure. The
+// answer names the From address the preview went out from, and whether a Test inbox captured it.
+// Through a Connection without mcp:send, only to the email address of the User the Connection acts
+// for: another address is refused with 422 (ADR 0132).
+//
+// POST /broadcasts/email/{id}/test-send
+func (UnimplementedHandler) BroadcastsEmailTestSend(ctx context.Context, req *TestSendEmailBroadcastInput, params BroadcastsEmailTestSendParams) (r *TestSendEmailBroadcastResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsEmailUpdate implements BroadcastsEmail_update operation.
+//
+// Update a draft email broadcast. An archived broadcast is a 409, and so is one past draft.
+//
+// PUT /broadcasts/email/{id}
+func (UnimplementedHandler) BroadcastsEmailUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params BroadcastsEmailUpdateParams) (r *EmailBroadcastResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // BroadcastsGet implements Broadcasts_get operation.
 //
-// Get a resource by ID.
+// Read a broadcast of any Channel as its summary; its Channel's own read answers its content.
 //
 // GET /broadcasts/{id}
-func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // BroadcastsList implements Broadcasts_list operation.
 //
-// List resources with pagination.
+// List the broadcasts of every Channel, each as its summary.
 //
 // GET /broadcasts
 func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastsListOK, _ error) {
@@ -291,7 +322,7 @@ func (UnimplementedHandler) BroadcastsReview(ctx context.Context, params Broadca
 // needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/schedule
-func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -301,21 +332,74 @@ func (UnimplementedHandler) BroadcastsSchedule(ctx context.Context, req *Schedul
 // broadcast is a 409.
 //
 // PUT /broadcasts/{id}/segment
-func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// BroadcastsTestSend implements Broadcasts_testSend operation.
+// BroadcastsSmsCreate implements BroadcastsSms_create operation.
 //
-// Send a rendered preview with sample merge data to a single address: an email broadcast to the
-// `email` given, an SMS broadcast to the `phone` given, through the broadcast's Integration. Never
-// sends to the audience, and leaves no message and no figure. Telegram has no Test send (ADR 0080), so
-// a Telegram broadcast is a 422. Through a Connection without mcp:send, only to the email address of
-// the User the Connection acts for, and never to a phone (ADR 0132).
+// Create a draft SMS broadcast, which sends on SMS from then on.
 //
-// POST /broadcasts/{id}/test-send
-func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params BroadcastsTestSendParams) error {
+// POST /broadcasts/sms
+func (UnimplementedHandler) BroadcastsSmsCreate(ctx context.Context, req *CreateSmsBroadcastInput) (r *SmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsSmsGet implements BroadcastsSms_get operation.
+//
+// Read an SMS broadcast.
+//
+// GET /broadcasts/sms/{id}
+func (UnimplementedHandler) BroadcastsSmsGet(ctx context.Context, params BroadcastsSmsGetParams) (r *SmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsSmsTestSend implements BroadcastsSms_testSend operation.
+//
+// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+// Through a Connection without mcp:send it is refused with 422: such a Connection sends a Test send
+// only to the email address of the User it acts for, never to a phone (ADR 0132).
+//
+// POST /broadcasts/sms/{id}/test-send
+func (UnimplementedHandler) BroadcastsSmsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params BroadcastsSmsTestSendParams) error {
 	return ht.ErrNotImplemented
+}
+
+// BroadcastsSmsUpdate implements BroadcastsSms_update operation.
+//
+// Update a draft SMS broadcast. An archived broadcast is a 409, and so is one past draft.
+//
+// PUT /broadcasts/sms/{id}
+func (UnimplementedHandler) BroadcastsSmsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params BroadcastsSmsUpdateParams) (r *SmsBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsTelegramCreate implements BroadcastsTelegram_create operation.
+//
+// Create a draft Telegram broadcast, which sends on Telegram from then on.
+//
+// POST /broadcasts/telegram
+func (UnimplementedHandler) BroadcastsTelegramCreate(ctx context.Context, req *CreateTelegramBroadcastInput) (r *TelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsTelegramGet implements BroadcastsTelegram_get operation.
+//
+// Read a Telegram broadcast.
+//
+// GET /broadcasts/telegram/{id}
+func (UnimplementedHandler) BroadcastsTelegramGet(ctx context.Context, params BroadcastsTelegramGetParams) (r *TelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsTelegramUpdate implements BroadcastsTelegram_update operation.
+//
+// Update a draft Telegram broadcast. An archived broadcast is a 409, and so is one past draft.
+//
+// PUT /broadcasts/telegram/{id}
+func (UnimplementedHandler) BroadcastsTelegramUpdate(ctx context.Context, req *UpdateTelegramBroadcastInput, params BroadcastsTelegramUpdateParams) (r *TelegramBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // BroadcastsUnarchive implements Broadcasts_unarchive operation.
@@ -323,7 +407,7 @@ func (UnimplementedHandler) BroadcastsTestSend(ctx context.Context, req *TestSen
 // Bring an archived broadcast back to the list, in the status it had.
 //
 // POST /broadcasts/{id}/unarchive
-func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -334,16 +418,7 @@ func (UnimplementedHandler) BroadcastsUnarchive(ctx context.Context, params Broa
 // Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /broadcasts/{id}/unschedule
-func (UnimplementedHandler) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (r *BroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// BroadcastsUpdate implements Broadcasts_update operation.
-//
-// Update a resource.
-//
-// PUT /broadcasts/{id}
-func (UnimplementedHandler) BroadcastsUpdate(ctx context.Context, req *UpdateBroadcastInput, params BroadcastsUpdateParams) (r *BroadcastResource, _ error) {
+func (UnimplementedHandler) BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (r *BroadcastSummary, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

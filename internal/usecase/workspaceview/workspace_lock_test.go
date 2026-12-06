@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -65,7 +66,7 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 	s, m := member.Scope, member.Membership
 	sends := testhelper.Module[*broadcasts.Module](env)
 	view := testhelper.Module[*workspaceview.UseCase](env)
-	_, err = sends.Update(ctx, s, fixtures.BroadcastGlobexID, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID)), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})
+	_, err = sends.UpdateOn(ctx, s, broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastGlobexID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastGlobexID)), IntegrationID: patch.Set[int64](fixtures.IntegrationGlobexID)})
 	require.NoError(t, err)
 	return postalAddressRace{
 		env:   env,

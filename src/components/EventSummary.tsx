@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 
 import { SystemEventAction } from '../generated/site/types.gen.ts'
 import type { JsonObject, SiteEventResource } from '../generated/site/types.gen.ts'
-import { Route as automationRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
-import { Route as broadcastReportRoute } from '../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as automationReportRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
+import { broadcastRoutes } from '../utils/broadcastRoutes.ts'
 import { displayValue } from '../utils/displayValue.ts'
 import { shortUrl } from '../utils/shortUrl.ts'
 import { PAGE_VIEW_ACTION } from '../utils/systemEvents.ts'
@@ -133,7 +133,10 @@ function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) 
     return (
       <Text span inherit>
         <ActionName action={event.action} label={verb} />{' '}
-        <AnchorLink to={automationRoute.to} params={{ workspaceId, automationId: automation.id }}>
+        <AnchorLink
+          to={automationReportRoute.to}
+          params={{ workspaceId, automationId: automation.id }}
+        >
           {t(($) => $.eventRows.quoted, { name: automation.name })}
         </AnchorLink>
       </Text>
@@ -144,18 +147,18 @@ function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) 
 }
 
 // sentBy is the link to the Broadcast or the Automation that sent the email an Event is about,
-// while that still exists; undefined when neither does.
+// while that still exists; undefined when neither does. A Broadcast opens on its Channel's report.
 function sentBy({ workspaceId, event }: Row) {
   const { broadcast, automation } = event
-  if (broadcast !== null && broadcast.id !== null) {
+  if (broadcast !== null) {
     return linkOptions({
-      to: broadcastReportRoute.to,
+      to: broadcastRoutes[broadcast.channel].report,
       params: { workspaceId, broadcastId: broadcast.id },
     })
   }
   if (automation !== null && automation.id !== null) {
     return linkOptions({
-      to: automationRoute.to,
+      to: automationReportRoute.to,
       params: { workspaceId, automationId: automation.id },
     })
   }

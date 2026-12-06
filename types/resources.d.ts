@@ -39,6 +39,7 @@ export default interface Resources {
       "delete": "Delete",
       "edit": "Edit",
       "more": "More actions",
+      "report": "Report",
       "retry": "Try again",
       "save": "Save",
       "unarchive": "Restore",
@@ -482,6 +483,8 @@ export default interface Resources {
         "recurrenceLabel": "Repeats"
       },
       "deactivate": "Deactivate",
+      "deactivateDescription": "New contacts stop enrolling until it is published again",
+      "deactivateTitle": "Deactivate this automation?",
       "delivered": "Delivered",
       "editMessage": "Edit message",
       "emailBodyLabel": "Email body",
@@ -768,6 +771,10 @@ export default interface Resources {
       "footerTextLabel": "Footer",
       "headingFontLabel": "Heading font",
       "loadErrorTitle": "Could not load the Brand kit",
+      "logoAlt": "Logo",
+      "logoStorageOff": "This instance has no storage for uploaded pictures, so the logo goes in by its address. Its operator can set storage up.",
+      "logoUpload": "Upload logo",
+      "logoUploadErrorTitle": "Could not upload the logo",
       "logoUrlDescription": "A public http or https address of the image",
       "logoUrlLabel": "Logo address",
       "readOnly": "Only owners and admins can change the Brand kit",
@@ -914,7 +921,6 @@ export default interface Resources {
         "summary": "Sent {{processed, number}} of {{total, number}}"
       },
       "recipientsLabel": "Recipients",
-      "report": "Report",
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
         "countError": "Could not count the recipients",
@@ -946,6 +952,7 @@ export default interface Resources {
         "clickToOpenRate": "Click-to-open",
         "clicked": "Clicked",
         "delivered": "Delivered",
+        "deliveryRate": "Delivery rate",
         "failed": "Failed",
         "openRate": "Open rate",
         "opened": "Opened",
@@ -991,7 +998,9 @@ export default interface Resources {
       "deleteAll": "Delete all",
       "deleteAllDescription": "Every captured message of this workspace is removed. This cannot be undone.",
       "deleteAllTitle": "Delete all captured messages?",
+      "deleteDescription": "The message is removed from the Test inbox. This cannot be undone.",
       "deleteError": "Failed to delete captured messages",
+      "deleteTitle": "Delete this captured message?",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
       "description": "What the Test inbox kept instead of sending. A message's images load when you show them, which counts as a real open, and its links work.",
@@ -1763,7 +1772,8 @@ export default interface Resources {
       "pending": "Unpublished changes",
       "publish": "Publish",
       "revert": "Revert",
-      "revertUnsavedTitle": "Revert without saving?"
+      "revertDescription": "The unpublished changes are discarded for good. The live version stays as it is.",
+      "revertTitle": "Revert to the live version?"
     },
     "eventActions": {
       "auditEntry": "Audit log entry",
@@ -1865,6 +1875,20 @@ export default interface Resources {
       "remove": "Remove header",
       "rowNumbered": "Header {{number}}",
       "valueLabel": "Header value"
+    },
+    "insertImage": {
+      "insert": "Insert",
+      "libraryEmpty": "No uploads yet",
+      "libraryEmptyHint": "Pictures uploaded to this workspace show here to reuse",
+      "libraryFailed": "Could not load the uploads",
+      "libraryTitle": "Earlier uploads",
+      "open": "Insert image",
+      "title": "Insert image",
+      "upload": "Upload new",
+      "uploaded": "{{type}} uploaded {{date}}",
+      "urlHint": "The http or https address of a picture hosted elsewhere",
+      "urlInvalid": "Enter an http or https address",
+      "urlLabel": "Picture URL"
     },
     "instance": {
       "update": {
@@ -1982,11 +2006,22 @@ export default interface Resources {
       "insert": "Insert a merge tag"
     },
     "messageEditor": {
+      "block": {
+        "delete": "Delete",
+        "duplicate": "Duplicate",
+        "handle": "Drag to move, click for actions"
+      },
+      "collapse": "Collapse",
+      "expand": "Expand",
       "inspector": "Styles",
       "label": "Message",
-      "placeholder": "Write your message, or type / to add a heading, list, button or image",
+      "placeholder": "Write your message, or type / to add a heading, list or button",
       "sourceHint": "This message was written as HTML, so it opens as source. Saving keeps it as HTML.",
-      "sourceLabel": "Body"
+      "sourceLabel": "Body",
+      "storageOff": "This instance has no storage for uploaded pictures, so a picture goes in by its URL or from the earlier uploads. Its operator can set storage up.",
+      "uploadFailedTitle": "Picture not uploaded",
+      "uploadRunning": "A picture is still uploading. Save once it shows in the message.",
+      "uploadRunningTitle": "Not saved yet"
     },
     "messageRevenue": {
       "orders": "Orders",
@@ -2132,7 +2167,6 @@ export default interface Resources {
       "attention": "{{count, number}} thing needs your attention" | "{{count, number}} things need your attention",
       "audience": {
         "new": "New contacts",
-        "openRate": "Open rate",
         "report": "Subscribed people",
         "title": "Audience",
         "total": "Contacts"
@@ -2181,6 +2215,7 @@ export default interface Resources {
     },
     "pageTitles": {
       "automation": "Automation",
+      "automationReport": "Automation report",
       "broadcastReport": "Broadcast report",
       "capturedMessage": "Captured message",
       "confirmEmail": "Confirm email change",
@@ -2323,6 +2358,8 @@ export default interface Resources {
       "conditionLabel": "Only for contacts who match",
       "createTitle": "New rule",
       "deactivate": "Deactivate",
+      "deactivateDescription": "The rule stops firing until it is published again. What it has already done to contacts stays.",
+      "deactivateTitle": "Deactivate this rule?",
       "dryRunEventLabel": "Event",
       "dryRunEventPlaceholder": "Pick a recorded event",
       "dryRunHint": "Try the saved rule on a recorded event. Nothing is changed and no action runs.",
@@ -2388,7 +2425,9 @@ export default interface Resources {
       "settingDescription": "Require everyone in this workspace to use two-factor authentication. Members without it get 7 days to set it up, counted from when the requirement is turned on or from when they join, whichever is later.",
       "settingTitle": "Two-factor requirement",
       "switchLabel": "Require two-factor authentication",
-      "turnOff": "Turn off the requirement"
+      "turnOff": "Turn off the requirement",
+      "turnOffDescription": "Members can sign in without a second factor until it is required again. Whoever signs in meanwhile keeps the session.",
+      "turnOffTitle": "Turn off the second-factor requirement?"
     },
     "security": {
       "codeLabel": "Code from the app",
@@ -3254,7 +3293,9 @@ export default interface Resources {
         "connectDescription": "Confirm it is you, then sign in to {{provider}} with the account to connect. We will email you once it is connected.",
         "connectTitle": "Connect {{provider}}",
         "disconnect": "Disconnect",
+        "disconnectDescription": "You can no longer sign in with this account. Connect it again at any time.",
         "disconnectErrorTitle": "Could not disconnect the provider",
+        "disconnectTitle": "Disconnect {{name}}?",
         "disconnected": "Provider disconnected",
         "errorTitle": "Could not connect the account",
         "providerLoginHint": "This account has no password, so connecting a sign-in provider needs a fresh check. Verify with one of your passkeys or sign in again with your provider, and you will come back here.",
@@ -3337,9 +3378,10 @@ export default interface Resources {
       "channelSms": "SMS",
       "channelTelegram": "Telegram",
       "create": "Suppress",
+      "createDescription": "Nothing is sent to the destination on its channel, from any of the workspace's senders",
       "createError": "Failed to suppress address",
       "destinationColumn": "Destination",
-      "emailHint": "Sends to this address will be skipped",
+      "emailHint": "Letter case does not matter",
       "emailLabel": "Email address",
       "empty": "No suppressed addresses",
       "erasedNumber": "Erased number",
@@ -3358,9 +3400,9 @@ export default interface Resources {
         "unsubscribed": "Unsubscribed"
       },
       "showLifted": "Show lifted",
-      "smsHint": "A phone number with its country code. Texts to it through any of the workspace's senders will be skipped.",
+      "smsHint": "With its country code, such as +1",
       "smsLabel": "Phone number",
-      "telegramHint": "The person's Telegram user id. Telegram sends to it through any of the workspace's bots will be skipped.",
+      "telegramHint": "The person's numeric user id, not the @username",
       "telegramLabel": "Telegram user id",
       "title": "Suppression list"
     },

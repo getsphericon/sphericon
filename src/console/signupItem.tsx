@@ -115,6 +115,7 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
           title: t(($) => $.console.signupItem.deleteTitle),
           description: t(($) => $.console.signupItem.deleteDescription),
           confirmLabel: t(($) => $.console.signupItem.delete),
+          destructive: true,
           typedName: item.key,
           onConfirm: () => mutation.mutate({ path: { id: item.id } }),
         })

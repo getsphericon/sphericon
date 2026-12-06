@@ -12,6 +12,10 @@ interface ConfirmationOptions {
   description: ReactNode
   confirmLabel?: ReactNode
   cancelLabel?: ReactNode
+  // The action deletes or loses what cannot be restored (a deletion, an erasure, a secret
+  // regenerated): its button is red. Any other confirmation is in the default color
+  // (docs/standards/ui.md, "Lists and tables"). The typed confirmation is always red.
+  destructive?: boolean | undefined
   // The additional confirmation: the confirm button stays disabled until this exact name is typed.
   // For a deletion that cannot be undone, or a credential or endpoint something live depends on.
   typedName?: string | undefined
@@ -26,6 +30,7 @@ export function useConfirmation() {
     description,
     confirmLabel,
     cancelLabel,
+    destructive,
     typedName,
     onConfirm,
   }: ConfirmationOptions) => {
@@ -37,7 +42,7 @@ export function useConfirmation() {
         title: resolvedTitle,
         children: <Text>{description}</Text>,
         labels: { cancel: cancelLabel ?? t(($) => $.actions.cancel), confirm: resolvedLabel },
-        confirmProps: { color: 'red' },
+        confirmProps: destructive ? { color: 'red' } : {},
         onConfirm,
       })
       return

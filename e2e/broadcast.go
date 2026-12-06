@@ -55,17 +55,18 @@ func (w *Workspace) activate(id, segment externalapi.EntityId) {
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
 	// segment change left it.
 	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
-	draft := ok[externalapi.BroadcastResource](w.t, "read broadcast", read, err)
+	draft := ok[externalapi.BroadcastSummary](w.t, "read broadcast", read, err)
 	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: draft.Revision, SegmentId: segment},
 		externalapi.BroadcastsSetSegmentParams{ID: id})
-	targeted := ok[externalapi.BroadcastResource](w.t, "set segment", aud, err)
+	targeted := ok[externalapi.BroadcastSummary](w.t, "set segment", aud, err)
 
 	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Revision: targeted.Revision, ScheduledAt: externalapi.Timestamp(time.Now())},
 		externalapi.BroadcastsScheduleParams{ID: id})
-	ok[externalapi.BroadcastResource](w.t, "schedule broadcast", sched, err)
+	ok[externalapi.BroadcastSummary](w.t, "schedule broadcast", sched, err)
 }
 
-// createBroadcast makes the draft through the external API, from the Body or the Doc. Its audience
+// createBroadcast makes the email draft through the external API's email endpoint, from the Body
+// or the Doc. Its audience
 // is chosen later (ADR 0202): activate sets it.
 func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	w.t.Helper()
@@ -82,12 +83,12 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 	} else {
 		email.Body = externalapi.NewOptString(b.Body)
 	}
-	in := &externalapi.CreateBroadcastInput{
+	in := &externalapi.CreateEmailBroadcastInput{
 		Name:    externalapi.Name("e2e broadcast " + uniq()),
-		Content: externalapi.BroadcastContentInput{OneOf: externalapi.NewEmailBroadcastContentInputBroadcastContentInputSum(email)},
+		Content: externalapi.NewOptEmailBroadcastContentInput(email),
 	}
-	res, err := w.api.BroadcastsCreate(w.t.Context(), in)
-	return ok[externalapi.BroadcastResource](w.t, "create broadcast", res, err).ID
+	res, err := w.api.BroadcastsEmailCreate(w.t.Context(), in)
+	return ok[externalapi.EmailBroadcastResource](w.t, "create broadcast", res, err).ID
 }
 
 // editorDocument is a document's JSON as the opaque object the external API takes.

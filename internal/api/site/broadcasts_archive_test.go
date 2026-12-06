@@ -19,7 +19,7 @@ func archiveParams(id int64) siteapi.SiteBroadcastsArchiveParams {
 	return siteapi.SiteBroadcastsArchiveParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
 }
 
-func listBroadcasts(t *testing.T, c *siteapi.Client, archived bool) []siteapi.SiteBroadcastResource {
+func listBroadcasts(t *testing.T, c *siteapi.Client, archived bool) []siteapi.SiteBroadcastSummary {
 	t.Helper()
 	res, err := c.SiteBroadcastsList(t.Context(), siteapi.SiteBroadcastsListParams{
 		WorkspaceId: fixtures.AcmeID,
@@ -31,8 +31,8 @@ func listBroadcasts(t *testing.T, c *siteapi.Client, archived bool) []siteapi.Si
 	return list.Items
 }
 
-func broadcastIDs(items []siteapi.SiteBroadcastResource) []int64 {
-	return lo.Map(items, func(b siteapi.SiteBroadcastResource, _ int) int64 { return int64(b.ID) })
+func broadcastIDs(items []siteapi.SiteBroadcastSummary) []int64 {
+	return lo.Map(items, func(b siteapi.SiteBroadcastSummary, _ int) int64 { return int64(b.ID) })
 }
 
 // A sent broadcast is archived: it leaves the default list, is listed by archived=true,
@@ -42,7 +42,7 @@ func TestSiteBroadcastsArchiveAndRestore(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastSentID)
-	before := lo.FindOrElse(listBroadcasts(t, c, false), siteapi.SiteBroadcastResource{}, func(b siteapi.SiteBroadcastResource) bool { return int64(b.ID) == id })
+	before := lo.FindOrElse(listBroadcasts(t, c, false), siteapi.SiteBroadcastSummary{}, func(b siteapi.SiteBroadcastSummary) bool { return int64(b.ID) == id })
 
 	getParams := siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)}
 	detailBefore, err := c.SiteBroadcastsGet(ctx, getParams)
@@ -130,9 +130,9 @@ func TestSiteAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	_, err := c.SiteBroadcastsArchive(ctx, archiveParams(fixtures.BroadcastDraftID))
 	require.NoError(t, err)
 
-	_, err = c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateBroadcastInput) {
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(id), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Renamed"
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: id})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	_, err = c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, int64(id))), ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},

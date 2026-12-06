@@ -146,16 +146,16 @@ func TestSiteBroadcastUpdateOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
-	stale := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	stale := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Second"
 	})
-	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "First"
 	}), params)
 	require.NoError(t, err)
 
-	_, err = c.SiteBroadcastsUpdate(ctx, stale, params)
+	_, err = c.SiteEmailBroadcastsUpdate(ctx, stale, params)
 
 	require.NoError(t, err)
 	stored := env.DB.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)

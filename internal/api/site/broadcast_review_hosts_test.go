@@ -38,10 +38,12 @@ func newHosts(r *siteapi.BroadcastReview) []string {
 // writeBody sets the body of the Acme email Broadcast id in the app, as its Owner.
 func writeBody(t *testing.T, env *testhelper.TestEnv, id int64, html string) {
 	t.Helper()
-	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		testhelper.SiteEmailIn(in).Body = html
-		testhelper.SiteEmailIn(in).Doc = siteapi.NilEditorDocument{Null: true}
-	})
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteEmailBroadcastsUpdate(t.Context(), testhelper.SiteEmailEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Content.Body = html
+		in.Content.Doc = siteapi.NilEditorDocument{Null: true}
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 }
 
 var (
@@ -178,9 +180,9 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 	id := int64(fixtures.BroadcastDraftID)
 	writeBody(t, env, id, `<p><a href="https://news.shopfront.io/">read</a></p>`)
 
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsTestSend(t.Context(),
-		&siteapi.TestSendBroadcastInput{Email: siteapi.NewOptEmailAddress(fixtures.OwnerJohnEmail)},
-		siteapi.SiteBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
+		&siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -216,25 +218,18 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	assert.Equal(t, []string{"news.shopfront.io"}, newHosts(review))
 }
 
-// writeContent changes the Acme Broadcast id in the app by edit, as its Owner.
-func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, edit func(*siteapi.SiteUpdateBroadcastInput)) {
-	t.Helper()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteBroadcastsUpdate(t.Context(), testhelper.SiteEdit(t.Context(), t, c, fixtures.AcmeID, id, edit),
-		siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
-	require.NoError(t, err)
-}
-
 // An SMS Broadcast's review lists the hosts of the links in its text, the new ones marked, and a
 // link whose host is a merge tag as decided per recipient with its URL as written. Fixture: Acme
 // knows acme.com.
 func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastSmsDraftID)
-	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		testhelper.SiteSMSIn(in).Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteSmsBroadcastsUpdate(t.Context(), testhelper.SiteSMSEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
+		in.Content.Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
 			`Yours: https://{{ contact.shop }}/offer`
-	})
+	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 
@@ -250,12 +245,13 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastTelegramDraftID)
-	writeContent(t, env, id, func(in *siteapi.SiteUpdateBroadcastInput) {
-		g := testhelper.SiteTelegramIn(in)
-		g.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
-		g.ImageUrl = "https://cdn.shopfront.io/cover.png"
-		g.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
-	})
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateTelegramBroadcastInput) {
+		in.Content.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
+		in.Content.ImageUrl = "https://cdn.shopfront.io/cover.png"
+		in.Content.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
+	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))
 

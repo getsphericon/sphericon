@@ -2447,6 +2447,55 @@ var (
 			},
 		},
 	}
+	// ImagesColumns holds the columns for the "images" table.
+	ImagesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"png", "jpeg", "gif"}},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "key", Type: field.TypeString},
+		{Name: "url", Type: field.TypeString},
+		{Name: "membership_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ImagesTable holds the schema information for the "images" table.
+	ImagesTable = &schema.Table{
+		Name:       "images",
+		Columns:    ImagesColumns,
+		PrimaryKey: []*schema.Column{ImagesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "images_memberships_images",
+				Columns:    []*schema.Column{ImagesColumns[7]},
+				RefColumns: []*schema.Column{MembershipsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "images_workspaces_images",
+				Columns:    []*schema.Column{ImagesColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "image_workspace_id_membership_id",
+				Unique:  false,
+				Columns: []*schema.Column{ImagesColumns[8], ImagesColumns[7]},
+			},
+			{
+				Name:    "image_workspace_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ImagesColumns[8], ImagesColumns[1]},
+			},
+			{
+				Name:    "image_key",
+				Unique:  true,
+				Columns: []*schema.Column{ImagesColumns[5]},
+			},
+		},
+	}
 	// InstanceAuditEntriesColumns holds the columns for the "instance_audit_entries" table.
 	InstanceAuditEntriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5026,6 +5075,7 @@ var (
 		HeldOrderEventsTable,
 		HoldsTable,
 		IdentitySecretsTable,
+		ImagesTable,
 		InstanceAuditEntriesTable,
 		InstanceStateTable,
 		IntegrationsTable,
@@ -5327,6 +5377,11 @@ func init() {
 	IdentitySecretsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	IdentitySecretsTable.Annotation = &entsql.Annotation{
 		Table: "identity_secrets",
+	}
+	ImagesTable.ForeignKeys[0].RefTable = MembershipsTable
+	ImagesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ImagesTable.Annotation = &entsql.Annotation{
+		Table: "images",
 	}
 	InstanceAuditEntriesTable.ForeignKeys[0].RefTable = StaffMembersTable
 	InstanceAuditEntriesTable.Annotation = &entsql.Annotation{

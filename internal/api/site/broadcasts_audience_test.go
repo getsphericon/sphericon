@@ -20,10 +20,10 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	created, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
+	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:    "Spring news",
-		Content: testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{}),
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 	require.NoError(t, err)
 	require.True(t, created.SegmentId.IsNull(), "a create that leaves segmentId out chooses no audience")
 	schedule := func(revision siteapi.Revision) error {
@@ -36,9 +36,9 @@ func TestSiteBroadcastCreatedWithoutAnAudienceIsScheduledOnceChosen(t *testing.T
 
 	refusedErr := schedule(created.Revision)
 	_, reviewErr := c.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
-	chosen, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateBroadcastInput) {
+	chosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, int64(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.SegmentId = siteapi.NewNilEntityId(fixtures.SegmentAllContactsAcmeID)
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: created.ID})
 	require.NoError(t, err)
 
 	refused := testhelper.SiteRefusal(t, refusedErr, http.StatusUnprocessableEntity)
@@ -56,9 +56,9 @@ func TestSiteBroadcastAudienceIsUnchosenByANullSegment(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
 
-	unchosen, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	unchosen, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		require.False(t, in.SegmentId.Null, "the draft has a chosen audience")
 		in.SegmentId = siteapi.NilEntityId{Null: true}
 	}), params)

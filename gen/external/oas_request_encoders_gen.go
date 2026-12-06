@@ -108,8 +108,36 @@ func encodeAutomationsUpdateRequest(
 	return nil
 }
 
-func encodeBroadcastsCreateRequest(
-	req *CreateBroadcastInput,
+func encodeBroadcastsEmailCreateRequest(
+	req *CreateEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBroadcastsEmailTestSendRequest(
+	req *TestSendEmailBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBroadcastsEmailUpdateRequest(
+	req *UpdateEmailBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -150,8 +178,8 @@ func encodeBroadcastsSetSegmentRequest(
 	return nil
 }
 
-func encodeBroadcastsTestSendRequest(
-	req *TestSendBroadcastInput,
+func encodeBroadcastsSmsCreateRequest(
+	req *CreateSmsBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -164,8 +192,50 @@ func encodeBroadcastsTestSendRequest(
 	return nil
 }
 
-func encodeBroadcastsUpdateRequest(
-	req *UpdateBroadcastInput,
+func encodeBroadcastsSmsTestSendRequest(
+	req *TestSendSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBroadcastsSmsUpdateRequest(
+	req *UpdateSmsBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBroadcastsTelegramCreateRequest(
+	req *CreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeBroadcastsTelegramUpdateRequest(
+	req *UpdateTelegramBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

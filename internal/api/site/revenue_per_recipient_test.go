@@ -35,14 +35,20 @@ func sendLacunaOffer(t *testing.T, env *testhelper.TestEnv) (before, after time.
 	return before, after
 }
 
-// lacunaPerRecipient reads a Lacuna Broadcast's Revenue per recipient on its single read.
-func lacunaPerRecipient(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.RevenuePerRecipient {
+// lacunaFigures reads a Lacuna SMS Broadcast's figures on SMS's own read.
+func lacunaFigures(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteSmsBroadcastFigures {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	report, err := lena.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	report, err := lena.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
-	return report.Stats.RevenuePerRecipient
+	return report.Stats
+}
+
+// lacunaPerRecipient reads a Lacuna SMS Broadcast's Revenue per recipient on SMS's own read.
+func lacunaPerRecipient(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.RevenuePerRecipient {
+	t.Helper()
+	return lacunaFigures(t, env, id).RevenuePerRecipient
 }
 
 // shopOrder is an order Event's properties in a currency, with its total as the shop sends it.
@@ -183,7 +189,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaID, fixtures.BroadcastLacunaSmsOfferID)
+	revenue := lacunaFigures(t, env, fixtures.BroadcastLacunaSmsOfferID).Revenue
 	assert.EqualValues(t, 3000, got.Amount, "Bea's credit counts no more")
 	assert.EqualValues(t, 2, got.TrackedMessages)
 	assert.Equal(t, siteapi.NewNilFloat64(1500), got.Value)
@@ -213,7 +219,7 @@ func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-	revenue := broadcastRevenue(t, env.SiteActor(t, fixtures.LacunaOwnerLenaEmail), fixtures.LacunaID, fixtures.BroadcastLacunaSmsOfferID)
+	revenue := lacunaFigures(t, env, fixtures.BroadcastLacunaSmsOfferID).Revenue
 	assert.Positive(t, pruned.Broadcast, "the texts are gone")
 	assert.Equal(t, withdrawn, got)
 	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")

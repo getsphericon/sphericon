@@ -1,8 +1,6 @@
-import { Card, Flex, Group, Stack, Text, ThemeIcon } from '@mantine/core'
-import { IconAlertCircle } from '@tabler/icons-react'
+import { Accordion, Box, Group, Stack, Text } from '@mantine/core'
 import { linkOptions } from '@tanstack/react-router'
 import type { CustomTypeOptions, TFunction } from 'i18next'
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { And, IsUnion } from 'type-fest'
 
@@ -12,12 +10,15 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import type { SiteAttentionItem, AttentionKind } from '../../generated/site/types.gen.ts'
+import type {
+  SiteAttentionItem,
+  SiteAttentionSubject,
+  AttentionKind,
+} from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
-import { Route as automationRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
-import { Route as broadcastReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as emailRoute } from '../../routes/workspaces/$workspaceId/settings/channels/email.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/settings/channels/index.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -25,6 +26,7 @@ import { Route as credentialsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import type { AttentionRow } from '../../utils/attention.ts'
+import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 
 const nameOf = (item: SiteAttentionItem) => item.subject?.name ?? ''
@@ -148,7 +150,7 @@ const TEXT = {
 
 interface Subject {
   workspaceId: string
-  id: string
+  subject: SiteAttentionSubject | null
 }
 
 // workspacePage is an action that opens a page of the Workspace, the same for every item.
@@ -167,18 +169,31 @@ const ACTIONS = {
   // credentials opens the form that saves an Integration's credentials again.
   credentials: {
     object: true,
-    link: ({ workspaceId, id }: Subject) =>
-      linkOptions({ to: credentialsRoute.to, params: { workspaceId, integrationId: id } }),
+    link: ({ workspaceId, subject }: Subject) =>
+      linkOptions({
+        to: credentialsRoute.to,
+        params: { workspaceId, integrationId: subject?.id ?? '' },
+      }),
   },
+  // broadcast opens the Broadcast's report, its Channel's; an item of a Broadcast kind is always
+  // about a Broadcast, so any other subject has no link.
   broadcast: {
     object: true,
-    link: ({ workspaceId, id }: Subject) =>
-      linkOptions({ to: broadcastReportRoute.to, params: { workspaceId, broadcastId: id } }),
+    link: ({ workspaceId, subject }: Subject) =>
+      subject?.type === 'broadcast'
+        ? linkOptions({
+            to: broadcastRoutes[subject.channel].report,
+            params: { workspaceId, broadcastId: subject.id },
+          })
+        : undefined,
   },
   automation: {
     object: true,
-    link: ({ workspaceId, id }: Subject) =>
-      linkOptions({ to: automationRoute.to, params: { workspaceId, automationId: id } }),
+    link: ({ workspaceId, subject }: Subject) =>
+      linkOptions({
+        to: automationReportRoute.to,
+        params: { workspaceId, automationId: subject?.id ?? '' },
+      }),
   },
   postalAddress: workspacePage(generalRoute.to),
   webhooks: workspacePage(webhooksRoute.to),
@@ -188,10 +203,13 @@ const ACTIONS = {
 type Action = keyof typeof ACTIONS
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's
-// own.
+// own. An action with no link for the subject shows the label alone.
 function ActionLink({ action, label, ...subject }: Subject & { action: Action; label?: string }) {
   const { t } = useTranslation()
   const link = ACTIONS[action].link(subject)
+  if (link === undefined) {
+    return label ?? null
+  }
   return (
     <AnchorLink {...link} size="sm">
       {label ?? t(($) => $.attention.actions[action])}
@@ -227,31 +245,35 @@ function Names({ items, workspaceId }: { items: Items; workspaceId: string }) {
   // objectAction is the action that links each name to its object, null when names are plain.
   const objectAction = action !== null && ACTIONS[action].object ? action : null
   return (
-    <Text size="sm">
-      {items.map((item, index) => (
-        <Fragment key={item.subject?.id ?? index}>
-          {index > 0 && ', '}
-          {objectAction === null ? (
-            nameOf(item)
-          ) : (
-            <ActionLink
-              action={objectAction}
-              workspaceId={workspaceId}
-              id={item.subject?.id ?? ''}
-              label={nameOf(item)}
-            />
-          )}
-        </Fragment>
-      ))}
-    </Text>
+    <Group gap="xs" maw="100%">
+      {items.map((item, index) =>
+        objectAction === null ? (
+          <Text
+            key={item.subject?.id ?? index}
+            size="sm"
+            bg="var(--mantine-color-default-hover)"
+            maw="100%"
+            px="xs"
+            py={2}
+          >
+            {nameOf(item)}
+          </Text>
+        ) : (
+          <ActionLink
+            key={item.subject?.id ?? index}
+            action={objectAction}
+            workspaceId={workspaceId}
+            subject={item.subject}
+            label={nameOf(item)}
+          />
+        ),
+      )}
+    </Group>
   )
 }
 
-// AttentionRowItem is one row: its title, its detail below, and for several items of a grouped kind
-// their objects. Every row has the same neutral icon: the order alone says what comes first (ADR
-// 0209). The link to where it is fixed sits beside the title on a wide screen and under it on a
-// phone.
-function AttentionRowItem({ items, workspaceId }: { items: Items; workspaceId: string }) {
+function AttentionRowItem({ row, workspaceId }: { row: AttentionRow; workspaceId: string }) {
+  const { items } = row
   const { t } = useTranslation()
   const format = useFormat()
   const [first] = items
@@ -262,36 +284,20 @@ function AttentionRowItem({ items, workspaceId }: { items: Items; workspaceId: s
   const { title, detail } = TEXT[first.kind](t, items, format)
 
   return (
-    <Group component="li" gap="sm" wrap="nowrap" align="flex-start">
-      <ThemeIcon color="gray" variant="light" radius="xl" size="md">
-        <IconAlertCircle size={16} aria-hidden />
-      </ThemeIcon>
-      <Stack gap={2} flex={1}>
-        <Flex
-          direction={{ base: 'column', sm: 'row' }}
-          justify="space-between"
-          align={{ base: 'flex-start', sm: 'baseline' }}
-          gap={{ base: 2, sm: 'md' }}
-        >
-          <Text size="sm" fw={500}>
-            {title}
+    <Accordion.Item value={row.key} component="li" display="block">
+      <Accordion.Control fw={600}>{title}</Accordion.Control>
+      <Accordion.Panel>
+        <Stack gap="xs" maw="72ch" align="flex-start">
+          <Text size="sm" c="dimmed">
+            {detail}
           </Text>
+          {grouped && <Names items={items} workspaceId={workspaceId} />}
           {rowAction !== null && (
-            <Text size="sm" flex="none">
-              <ActionLink
-                action={rowAction}
-                workspaceId={workspaceId}
-                id={first.subject?.id ?? ''}
-              />
-            </Text>
+            <ActionLink action={rowAction} workspaceId={workspaceId} subject={first.subject} />
           )}
-        </Flex>
-        <Text size="sm" c="dimmed">
-          {detail}
-        </Text>
-        {grouped && <Names items={items} workspaceId={workspaceId} />}
-      </Stack>
-    </Group>
+        </Stack>
+      </Accordion.Panel>
+    </Accordion.Item>
   )
 }
 
@@ -300,18 +306,19 @@ function AttentionRowItem({ items, workspaceId }: { items: Items; workspaceId: s
 function AttentionRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const rows = useAttentionRows(workspaceId)
-  if (rows.length === 0) {
+  const [first] = rows
+  if (!first) {
     return <CenteredEmptyState title={t(($) => $.attention.empty)} />
   }
 
   return (
-    <Card withBorder padding="lg">
-      <Stack component="ul" gap="sm" p={0} m={0} aria-label={t(($) => $.attention.title)}>
-        {rows.map(({ key, items }) => (
-          <AttentionRowItem key={key} items={items} workspaceId={workspaceId} />
+    <Accordion key={workspaceId} variant="separated" defaultValue={first.key} order={2} maw={820}>
+      <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
+        {rows.map((row) => (
+          <AttentionRowItem key={row.key} row={row} workspaceId={workspaceId} />
         ))}
-      </Stack>
-    </Card>
+      </Box>
+    </Accordion>
   )
 }
 

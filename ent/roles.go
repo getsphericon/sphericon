@@ -3302,6 +3302,71 @@ const (
 	RoleOf_IdentitySecretCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for Image.
+const (
+	TypeOf_Image             = TypeEntity
+	TypeOf_Images            = TypeOther
+	TypeOf_ImageEdges        = TypeOther
+	EntityOf_ImageEdges      = "Image"
+	TypeOf_ImageMutation     = TypeOther
+	TypeOf_ImageClient       = TypeClient
+	TypeOf_ImageQuery        = TypeQuery
+	TypeOf_ImageSelect       = TypeQuery
+	TypeOf_ImageGroupBy      = TypeQuery
+	TypeOf_ImageCreate       = TypeCreate
+	TypeOf_ImageCreateBulk   = TypeCreate
+	TypeOf_ImageUpdate       = TypeUpdate
+	TypeOf_ImageUpdateOne    = TypeUpdate
+	TypeOf_ImageDelete       = TypeDelete
+	TypeOf_ImageDeleteOne    = TypeDelete
+	TypeOf_ImageUpsert       = TypeUpsert
+	TypeOf_ImageUpsertOne    = TypeUpsert
+	TypeOf_ImageUpsertBulk   = TypeUpsert
+	EntityOf_Images          = "Image"
+	EntityOf_Image           = "Image"
+	EntityOf_ImageMutation   = "Image"
+	EntityOf_ImageClient     = "Image"
+	EntityOf_ImageQuery      = "Image"
+	EntityOf_ImageSelect     = "Image"
+	EntityOf_ImageGroupBy    = "Image"
+	EntityOf_ImageCreate     = "Image"
+	EntityOf_ImageCreateBulk = "Image"
+	EntityOf_ImageUpdate     = "Image"
+	EntityOf_ImageUpdateOne  = "Image"
+	EntityOf_ImageDelete     = "Image"
+	EntityOf_ImageDeleteOne  = "Image"
+	EntityOf_ImageUpsert     = "Image"
+	EntityOf_ImageUpsertOne  = "Image"
+	EntityOf_ImageUpsertBulk = "Image"
+)
+
+// The reads and the writes ent's methods for Image start.
+const (
+	RoleOf_ImageClient_Create                = RoleStart
+	RoleOf_ImageClient_CreateBulk            = RoleStart
+	RoleOf_ImageClient_MapCreateBulk         = RoleStart
+	RoleOf_ImageClient_Update                = RoleStart
+	RoleOf_ImageClient_UpdateOne             = RoleStart
+	RoleOf_ImageClient_Delete                = RoleStart
+	RoleOf_ImageClient_Query                 = RoleRead
+	RoleOf_ImageClient_UpdateOneID           = RoleStart
+	RoleOf_ImageClient_DeleteOne             = RoleStart
+	RoleOf_ImageClient_DeleteOneID           = RoleStart
+	RoleOf_ImageClient_Get                   = RoleRead
+	RoleOf_ImageClient_GetX                  = RoleRead
+	RoleOf_ImageClient_QueryWorkspace        = RoleRead
+	RoleOf_Image_QueryWorkspace              = RoleRead
+	RoleOf_ImageQuery_QueryWorkspace         = RoleRead
+	RoleOf_ImageClient_QueryMembership       = RoleRead
+	RoleOf_Image_QueryMembership             = RoleRead
+	RoleOf_ImageQuery_QueryMembership        = RoleRead
+	RoleOf_Image_Update                      = RoleStart
+	RoleOf_ImageCreate_OnConflict            = RoleStart
+	RoleOf_ImageCreate_OnConflictColumns     = RoleStart
+	RoleOf_ImageCreateBulk_OnConflict        = RoleStart
+	RoleOf_ImageCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for InstanceAuditEntry.
 const (
 	TypeOf_InstanceAuditEntry             = TypeEntity
@@ -3961,6 +4026,9 @@ const (
 	RoleOf_MembershipClient_QueryContactImports   = RoleRead
 	RoleOf_Membership_QueryContactImports         = RoleRead
 	RoleOf_MembershipQuery_QueryContactImports    = RoleRead
+	RoleOf_MembershipClient_QueryImages           = RoleRead
+	RoleOf_Membership_QueryImages                 = RoleRead
+	RoleOf_MembershipQuery_QueryImages            = RoleRead
 	RoleOf_Membership_Update                      = RoleStart
 	RoleOf_MembershipCreate_OnConflict            = RoleStart
 	RoleOf_MembershipCreate_OnConflictColumns     = RoleStart
@@ -7265,6 +7333,9 @@ const (
 	RoleOf_WorkspaceClient_QueryContactImportReportRows        = RoleRead
 	RoleOf_Workspace_QueryContactImportReportRows              = RoleRead
 	RoleOf_WorkspaceQuery_QueryContactImportReportRows         = RoleRead
+	RoleOf_WorkspaceClient_QueryImages                         = RoleRead
+	RoleOf_Workspace_QueryImages                               = RoleRead
+	RoleOf_WorkspaceQuery_QueryImages                          = RoleRead
 	RoleOf_WorkspaceClient_QuerySendingWindows                 = RoleRead
 	RoleOf_Workspace_QuerySendingWindows                       = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingWindows                  = RoleRead

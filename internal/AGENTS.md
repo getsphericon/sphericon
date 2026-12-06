@@ -77,7 +77,8 @@ never bare id literals (a deliberately missing id such as `999999` is fine). Sel
 test expects by those constants rather than counting rows (CODING_STANDARDS.md, "Tests select the
 entities they expect"); a figure the operation reports is the one the fixtures give. If a
 scenario isn't covered, **add a fixture row** rather than a `client.X.Create()` in the
-test. Anchor rows flagged "DO NOT change" in the YAML are referenced across the suite —
+test. A fixture Image's stored file is `fixtures/images/<key>`: `Setup` puts it in the test's
+storage, so its address serves; a test that needs a stored picture takes one. Anchor rows flagged "DO NOT change" in the YAML are referenced across the suite —
 leave them. txdb rolls back each test, so mutating a fixture row inside a test is fine, and
 it is how a test puts a row into the state it needs at a chosen moment: the fixture Staff holds
 and the pending Outbound message are lapsed and stale, and `env.ExtendHold`, `env.ClaimOutbound`,
@@ -192,7 +193,7 @@ owns holds the raw client: the Workspace view's `Module[*workspaceview.UseCase](
 creation is `workspaces.Creation.CreateIn`'s, tested with an id generator that collides), User deletion's `Module[*userdeletion.UseCase](env)`
 (`internal/usecase/userdeletion`, with a proof that no longer fits the User and two co-Owners
 deleting themselves at once, raced on a committed env), the Workspace deletion cycle's
-erase (`internal/usecase/workspacedeletion`) is built with `New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), clock)`,
+erase (`internal/usecase/workspacedeletion`) is built with `New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)`,
 while the deleted Workspaces an Owner may restore and a deletion with whether its Owner is the only one are
 `memberships.Module`'s (`Deleted`, `DeleteWorkspace`), tested over `memberships.New` on a clock of the test's. The exchange
 of an OAuth grant (`apitokens.Module`, which holds the raw client too) is driven through the

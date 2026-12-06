@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -92,9 +93,10 @@ const maxErasePasses = 10
 // and returns how many it tombstoned. Each Workspace's rows go in batches, each batch in a
 // transaction of its own through the event bus, so the ent hooks run (the tracking host change log
 // records the released hosts, the workspace feed advances) and a crash resumes on the rows that
-// are left. The last transaction removes the Workspace's jobs from the queue and the OAuth codes
-// that name it, and writes the tombstone (workspacesunchecked.Module.TombstoneIn). A Workspace that fails
-// does not stop the others; the errors are joined. The scope of each step is built here, after the
+// are left. The Images' stored files go with their rows, before them (imageStep). The last
+// transaction removes the Workspace's jobs from the queue and the OAuth codes that name it, and
+// writes the tombstone (workspacesunchecked.Module.TombstoneIn). A Workspace that fails does not
+// stop the others; the errors are joined. The scope of each step is built here, after the
 // Workspace's row is listed; it has no actor, so the deletes are not audited.
 func (m *UseCase) EraseDue(ctx context.Context) (int, error) {
 	ids, err := m.workspaces.DueForErase(ctx)
@@ -168,7 +170,7 @@ func (m *UseCase) erasePass(ctx context.Context, id int64) (int, error) {
 	if err != nil {
 		return total, err
 	}
-	for _, step := range eraseSteps() {
+	for _, step := range m.eraseSteps() {
 		removed, err := drain.Batches(eraseBatch, func() (int, error) {
 			removed := 0
 			err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
@@ -239,12 +241,28 @@ func eraseStepOf[Q rowQuery[Q], D rowDelete[D, P], P any](query func(*ent.Scoped
 	}
 }
 
+// imageStep is the erase step of the Images: the stored files of a batch go first, then its rows.
+// A file that fails to go fails the step, so its row still names its key, the Workspace is not
+// tombstoned, and the next erase retries it; a file deleted before the failure counts as deleted
+// then.
+func (m *UseCase) imageStep() eraseStep {
+	step := stepOf((*ent.Scoped).Image, image.IDIn)
+	removeRows := step.remove
+	step.remove = func(ctx context.Context, s *ent.Scoped, ids []int64) error {
+		if err := m.images.DeleteFiles(ctx, s, ids); err != nil {
+			return err
+		}
+		return removeRows(ctx, s, ids)
+	}
+	return step
+}
+
 // eraseSteps is every Workspace-owned entity in dependency order (children before the
 // rows they reference): the foreign keys are not cascading. A test checks it covers every
 // entity of ent.ScopedEntities. The erase removes the rows itself, whichever module owns the
 // table (ADR 0110): no rule of an owner governs the rows of a Workspace past its window. It
 // deletes through the client, so the ent hooks run.
-func eraseSteps() []eraseStep {
+func (m *UseCase) eraseSteps() []eraseStep {
 	return []eraseStep{
 		stepOf((*ent.Scoped).TrackingAttempt, trackingattempt.IDIn),
 		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
@@ -300,6 +318,7 @@ func eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).ContactImportChunk, contactimportchunk.IDIn),
 		stepOf((*ent.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),
 		stepOf((*ent.Scoped).ContactImport, contactimport.IDIn),
+		m.imageStep(),
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
 		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),

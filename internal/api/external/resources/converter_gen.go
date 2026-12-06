@@ -119,6 +119,25 @@ func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) exter
 	externalapiApplyTagStep.Tag = source.Tag
 	return externalapiApplyTagStep
 }
+func (c *ConverterImpl) AttentionAutomationObjectToResource(source needsattentionreport.Subject) external.AttentionAutomationObject {
+	var externalapiAttentionAutomationObject external.AttentionAutomationObject
+	externalapiAttentionAutomationObject.Type = attentionAutomationType(source.Type)
+	externalapiAttentionAutomationObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionAutomationObject
+}
+func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattentionreport.Subject) external.AttentionBroadcastObject {
+	var externalapiAttentionBroadcastObject external.AttentionBroadcastObject
+	externalapiAttentionBroadcastObject.Type = attentionBroadcastType(source.Type)
+	externalapiAttentionBroadcastObject.ID = external.EntityId(source.ID)
+	externalapiAttentionBroadcastObject.Channel = c.BroadcastChannelToResource(source.Channel)
+	return externalapiAttentionBroadcastObject
+}
+func (c *ConverterImpl) AttentionIntegrationObjectToResource(source needsattentionreport.Subject) external.AttentionIntegrationObject {
+	var externalapiAttentionIntegrationObject external.AttentionIntegrationObject
+	externalapiAttentionIntegrationObject.Type = attentionIntegrationType(source.Type)
+	externalapiAttentionIntegrationObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionIntegrationObject
+}
 func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item) external.AttentionItem {
 	var externalapiAttentionItem external.AttentionItem
 	externalapiAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
@@ -177,31 +196,17 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 	}
 	return externalapiAttentionKind
 }
-func (c *ConverterImpl) AttentionObjectToResource(source needsattentionreport.Subject) external.AttentionObject {
-	var externalapiAttentionObject external.AttentionObject
-	externalapiAttentionObject.Type = c.AttentionObjectTypeToResource(source.Type)
-	externalapiAttentionObject.ID = external.EntityId(source.ID)
-	return externalapiAttentionObject
+func (c *ConverterImpl) AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainEnvelopeObject {
+	var externalapiAttentionSendingDomainEnvelopeObject external.AttentionSendingDomainEnvelopeObject
+	externalapiAttentionSendingDomainEnvelopeObject.Type = attentionSendingDomainEnvelopeType(source.Type)
+	externalapiAttentionSendingDomainEnvelopeObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionSendingDomainEnvelopeObject
 }
-func (c *ConverterImpl) AttentionObjectTypeToResource(source needsattentionreport.ObjectType) external.AttentionObjectType {
-	var externalapiAttentionObjectType external.AttentionObjectType
-	switch source {
-	case needsattentionreport.ObjectAutomation:
-		externalapiAttentionObjectType = external.AttentionObjectTypeAutomation
-	case needsattentionreport.ObjectBroadcast:
-		externalapiAttentionObjectType = external.AttentionObjectTypeBroadcast
-	case needsattentionreport.ObjectIntegration:
-		externalapiAttentionObjectType = external.AttentionObjectTypeIntegration
-	case needsattentionreport.ObjectSendingDomain:
-		externalapiAttentionObjectType = external.AttentionObjectTypeSendingDomain
-	case needsattentionreport.ObjectSendingDomainEnvelope:
-		externalapiAttentionObjectType = external.AttentionObjectTypeSendingDomainEnvelope
-	case needsattentionreport.ObjectWebhookEndpoint:
-		externalapiAttentionObjectType = external.AttentionObjectTypeWebhookEndpoint
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiAttentionObjectType
+func (c *ConverterImpl) AttentionSendingDomainObjectToResource(source needsattentionreport.Subject) external.AttentionSendingDomainObject {
+	var externalapiAttentionSendingDomainObject external.AttentionSendingDomainObject
+	externalapiAttentionSendingDomainObject.Type = attentionSendingDomainType(source.Type)
+	externalapiAttentionSendingDomainObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionSendingDomainObject
 }
 func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.Severity) external.AttentionSeverity {
 	var externalapiAttentionSeverity external.AttentionSeverity
@@ -216,6 +221,12 @@ func (c *ConverterImpl) AttentionSeverityToResource(source needsattentionreport.
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAttentionSeverity
+}
+func (c *ConverterImpl) AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) external.AttentionWebhookEndpointObject {
+	var externalapiAttentionWebhookEndpointObject external.AttentionWebhookEndpointObject
+	externalapiAttentionWebhookEndpointObject.Type = attentionWebhookEndpointType(source.Type)
+	externalapiAttentionWebhookEndpointObject.ID = external.EntityId(source.ID)
+	return externalapiAttentionWebhookEndpointObject
 }
 func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.AuditActor {
 	var externalapiAuditActor external.AuditActor
@@ -634,6 +645,34 @@ func (c *ConverterImpl) BroadcastChannelToResource(source channels.Channel) exte
 	}
 	return externalapiBroadcastChannel
 }
+func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) external.BroadcastFigures {
+	var externalapiBroadcastFigures external.BroadcastFigures
+	externalapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
+	externalapiBroadcastFigures.SentCount = count(source.Sent)
+	externalapiBroadcastFigures.SkippedCount = count(source.Skipped)
+	if source.SkippedByReason != nil {
+		externalapiBroadcastFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
+		for i := 0; i < len(source.SkippedByReason); i++ {
+			externalapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
+		}
+	}
+	if source.WaitingByCause != nil {
+		externalapiBroadcastFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
+		for j := 0; j < len(source.WaitingByCause); j++ {
+			externalapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
+		}
+	}
+	externalapiBroadcastFigures.FailedCount = count(source.Failed)
+	externalapiBroadcastFigures.PendingCount = count(source.Pending)
+	externalapiBroadcastFigures.CancelledCount = count(source.Cancelled)
+	externalapiBroadcastFigures.ClickedCount = count(source.Clicked)
+	externalapiBroadcastFigures.UntrackedCount = count(source.Untracked)
+	externalapiBroadcastFigures.UnsubscribedCount = count(source.Unsubscribed)
+	externalapiBroadcastFigures.ClickRate = source.ClickRate
+	externalapiBroadcastFigures.UnsubscribeRate = source.UnsubscribeRate
+	externalapiBroadcastFigures.FailureRate = source.FailureRate
+	return externalapiBroadcastFigures
+}
 func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipient) external.ContactExportBroadcastRecipient {
 	var externalapiContactExportBroadcastRecipient external.ContactExportBroadcastRecipient
 	if source != nil {
@@ -722,43 +761,36 @@ func (c *ConverterImpl) BroadcastStatusToResource(source broadcast.Status) exter
 	}
 	return externalapiBroadcastStatus
 }
-func (c *ConverterImpl) BroadcastToResource(source *ent.Broadcast) external.BroadcastResource {
-	var externalapiBroadcastResource external.BroadcastResource
+func (c *ConverterImpl) BroadcastToSummary(source *ent.Broadcast) external.BroadcastSummary {
+	var externalapiBroadcastSummary external.BroadcastSummary
 	if source != nil {
-		externalapiBroadcastResource.ID = external.EntityId((*source).ID)
-		externalapiBroadcastResource.Name = (*source).Name
-		externalapiBroadcastResource.Channel = c.BroadcastChannelToResource((*source).Channel)
-		externalapiBroadcastResource.Content = broadcastContent(c, source)
-		externalapiBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
-		externalapiBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
-		// externalapiBroadcastResource.Recipients: ignore
-		// externalapiBroadcastResource.Unsent: ignore
-		externalapiBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		externalapiBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		externalapiBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		externalapiBroadcastResource.Revision = revision((*source).Revision)
-		externalapiBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiBroadcastSummary.ID = external.EntityId((*source).ID)
+		externalapiBroadcastSummary.Name = (*source).Name
+		externalapiBroadcastSummary.Channel = c.BroadcastChannelToResource((*source).Channel)
+		externalapiBroadcastSummary.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiBroadcastSummary.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiBroadcastSummary.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiBroadcastSummary.SentAt = nilTimestamp((*source).SentAt)
+		externalapiBroadcastSummary.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiBroadcastSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiBroadcastSummary.Revision = revision((*source).Revision)
+		externalapiBroadcastSummary.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiBroadcastSummary.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiBroadcastSummary.HoldReason = nilHoldReason(c, (*source).HoldReason)
+		// externalapiBroadcastSummary.Recipients: ignore
+		// externalapiBroadcastSummary.Unsent: ignore
+		// externalapiBroadcastSummary.Stats: ignore
 	}
-	return externalapiBroadcastResource
+	return externalapiBroadcastSummary
 }
-func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[*ent.Broadcast]) *external.BroadcastsListOK {
+func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[external.BroadcastSummary]) *external.BroadcastsListOK {
 	var externalapiBroadcastsListOK external.BroadcastsListOK
-	externalapiBroadcastsListOK.Items = c.BroadcastsToResources(source.Items)
+	externalapiBroadcastsListOK.Items = source.Items
 	externalapiBroadcastsListOK.Page = count(source.Page)
 	externalapiBroadcastsListOK.PageSize = count(source.PageSize)
 	externalapiBroadcastsListOK.TotalItems = count(source.TotalItems)
 	externalapiBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &externalapiBroadcastsListOK
-}
-func (c *ConverterImpl) BroadcastsToResources(source []*ent.Broadcast) []external.BroadcastResource {
-	var externalapiBroadcastResourceList []external.BroadcastResource
-	externalapiBroadcastResourceList = make([]external.BroadcastResource, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiBroadcastResourceList[i] = c.BroadcastToResource(source[i])
-	}
-	return externalapiBroadcastResourceList
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedmessage.Surface) external.CapturedMessageSurface {
 	var externalapiCapturedMessageSurface external.CapturedMessageSurface
@@ -1191,6 +1223,24 @@ func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) e
 	}
 	return externalapiEmailBroadcastContent
 }
+func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external.EmailBroadcastResource {
+	var externalapiEmailBroadcastResource external.EmailBroadcastResource
+	if source != nil {
+		externalapiEmailBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiEmailBroadcastResource.Name = (*source).Name
+		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
+		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiEmailBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiEmailBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiEmailBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiEmailBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiEmailBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiEmailBroadcastResource.Revision = revision((*source).Revision)
+		externalapiEmailBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiEmailBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiEmailBroadcastResource
+}
 func (c *ConverterImpl) EmailSchemaToResource(source emaildoc.AgentDescription) external.EmailSchemaResult {
 	var externalapiEmailSchemaResult external.EmailSchemaResult
 	externalapiEmailSchemaResult.EditorVersion = source.EditorVersion
@@ -1246,6 +1296,12 @@ func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) [
 		externalapiTemplateResourceList[i] = c.EmailTemplateToResource(source[i])
 	}
 	return externalapiTemplateResourceList
+}
+func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) external.TestSendEmailBroadcastResult {
+	var externalapiTestSendEmailBroadcastResult external.TestSendEmailBroadcastResult
+	externalapiTestSendEmailBroadcastResult.From = external.EmailAddress(source.From)
+	externalapiTestSendEmailBroadcastResult.Captured = source.Captured
+	return externalapiTestSendEmailBroadcastResult
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) external.EndStep {
 	var externalapiEndStep external.EndStep
@@ -2520,6 +2576,24 @@ func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) ext
 	}
 	return externalapiSmsBroadcastContent
 }
+func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SmsBroadcastResource {
+	var externalapiSmsBroadcastResource external.SmsBroadcastResource
+	if source != nil {
+		externalapiSmsBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiSmsBroadcastResource.Name = (*source).Name
+		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
+		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiSmsBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiSmsBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiSmsBroadcastResource.Revision = revision((*source).Revision)
+		externalapiSmsBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiSmsBroadcastResource
+}
 func (c *ConverterImpl) SmsConfirmationToResource(source *ent.Confirmation) external.SmsConfirmation {
 	var externalapiSmsConfirmation external.SmsConfirmation
 	if source != nil {
@@ -2777,6 +2851,24 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr((*source).UnsubscribeButton)
 	}
 	return externalapiTelegramBroadcastContent
+}
+func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) external.TelegramBroadcastResource {
+	var externalapiTelegramBroadcastResource external.TelegramBroadcastResource
+	if source != nil {
+		externalapiTelegramBroadcastResource.ID = external.EntityId((*source).ID)
+		externalapiTelegramBroadcastResource.Name = (*source).Name
+		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
+		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
+		externalapiTelegramBroadcastResource.Status = c.BroadcastStatusToResource((*source).Status)
+		externalapiTelegramBroadcastResource.ScheduledAt = nilTimestamp((*source).ScheduledAt)
+		externalapiTelegramBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiTelegramBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiTelegramBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiTelegramBroadcastResource.Revision = revision((*source).Revision)
+		externalapiTelegramBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiTelegramBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiTelegramBroadcastResource
 }
 func (c *ConverterImpl) TelegramButtonToResource(source telegramrender.Button) external.TelegramButton {
 	var externalapiTelegramButton external.TelegramButton
@@ -3184,6 +3276,47 @@ func (c *ConverterImpl) emaildocAgentAttrToExternalapiEmailSchemaAttribute(sourc
 	}
 	externalapiEmailSchemaAttribute.Rule = source.Rule
 	return externalapiEmailSchemaAttribute
+}
+func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source ent.Broadcast) external.EmailBroadcastContent {
+	var externalapiEmailBroadcastContent external.EmailBroadcastContent
+	externalapiEmailBroadcastContent.Channel = emailContentChannel(source.Channel)
+	if source.Subject != nil {
+		externalapiEmailBroadcastContent.Subject = *source.Subject
+	}
+	externalapiEmailBroadcastContent.FromName = external.NewNilStringFromPtr(source.FromName)
+	externalapiEmailBroadcastContent.FromEmail = nilEmailAddress(source.FromEmail)
+	if source.Body != nil {
+		externalapiEmailBroadcastContent.Body = *source.Body
+	}
+	externalapiEmailBroadcastContent.Doc = editorDocument(source.Doc)
+	externalapiEmailBroadcastContent.EditorVersion = external.NewNilStringFromPtr(source.EditorVersion)
+	return externalapiEmailBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToExternalapiSmsBroadcastContent(source ent.Broadcast) external.SmsBroadcastContent {
+	var externalapiSmsBroadcastContent external.SmsBroadcastContent
+	externalapiSmsBroadcastContent.Channel = smsContentChannel(source.Channel)
+	if source.Text != nil {
+		externalapiSmsBroadcastContent.Text = *source.Text
+	}
+	externalapiSmsBroadcastContent.LinkTracking = source.LinkTracking
+	return externalapiSmsBroadcastContent
+}
+func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source ent.Broadcast) external.TelegramBroadcastContent {
+	var externalapiTelegramBroadcastContent external.TelegramBroadcastContent
+	externalapiTelegramBroadcastContent.Channel = telegramContentChannel(source.Channel)
+	if source.Text != nil {
+		externalapiTelegramBroadcastContent.Text = *source.Text
+	}
+	externalapiTelegramBroadcastContent.ImageUrl = external.NewNilStringFromPtr(source.ImageURL)
+	if source.Buttons != nil {
+		externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len(source.Buttons))
+		for i := 0; i < len(source.Buttons); i++ {
+			externalapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+		}
+	}
+	externalapiTelegramBroadcastContent.LinkPreview = source.LinkPreview
+	externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr(source.UnsubscribeButton)
+	return externalapiTelegramBroadcastContent
 }
 func (c *ConverterImpl) jsonRawMessageToJxRaw(source json.RawMessage) jx.Raw {
 	var jxRaw jx.Raw

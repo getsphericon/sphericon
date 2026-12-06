@@ -49,17 +49,17 @@ func TestSiteBroadcastSavesOnOneReadAreWrittenAndAStaleScheduleIsRefused(t *test
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	update := siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
+	update := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastDraftID)}
 	read := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID))
-	first := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	first := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "First"
 	})
-	second := testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	second := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Name = "Second"
 	})
 
-	_, firstErr := c.SiteBroadcastsUpdate(ctx, first, update)
-	saved, secondErr := c.SiteBroadcastsUpdate(ctx, second, update)
+	_, firstErr := c.SiteEmailBroadcastsUpdate(ctx, first, update)
+	saved, secondErr := c.SiteEmailBroadcastsUpdate(ctx, second, update)
 	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: read, ScheduledAt: testhelper.SiteLocal(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams(update))
 
@@ -81,9 +81,9 @@ func TestSiteBroadcastPastDraftIsRefusedForItsStatusBeforeItsRevision(t *testing
 	ctx := t.Context()
 	stale := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastSentID) + 5)
 
-	_, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateBroadcastInput) {
+	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastSentID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Revision, in.Name = asRead(stale), "x"
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: fixtures.AcmeID, ID: idStr(fixtures.BroadcastSentID)})
 	notDraft := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEqual(t, siteapi.ProblemCodeRevisionChanged, notDraft.Code.Value)
 

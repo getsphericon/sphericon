@@ -7,15 +7,15 @@ import type { ReactNode } from 'react'
 import { shownError } from '../../forms/fieldState.ts'
 
 // A row of the checklist: what it is, what it holds now, and the fields it opens to. `fields` are
-// names in `form`, the Broadcast's or Schedule's: an error on one marks the row, and a closed row
-// shows it in place of its summary.
+// names in `form`, the Broadcast's or Schedule's, of which the row reads only the state: an error on
+// one marks the row, and a closed row shows it in place of its summary.
 export interface ChecklistRow {
   value: string
   label: string
   summary: ReactNode
   done: boolean
   warn?: boolean
-  form: AnyFormApi
+  form: Pick<AnyFormApi, 'store'>
   fields: string[]
   panel: ReactNode
 }

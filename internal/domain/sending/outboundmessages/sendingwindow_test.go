@@ -266,10 +266,9 @@ func TestATestSendAtNightGoesOut(t *testing.T) {
 	wt.env.WindowSMS(t, fixtures.LacunaID, 8*time.Hour, 20*time.Hour)
 	b := wt.env.DB.Broadcast.GetX(t.Context(), fixtures.BroadcastLacunaSmsHelloID)
 
-	res, err := testhelper.Module[*outboundmessages.Module](wt.env).SendBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.TestAddress{Phone: fixtures.ContactLacunaAdaPhone})
+	err := testhelper.Module[*outboundmessages.Module](wt.env).SendSMSBroadcastTest(t.Context(), lacuna(wt.env), b, outboundmessages.SMSTestAddress{Phone: fixtures.ContactLacunaAdaPhone})
 
 	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	texts := wt.env.Twilio.Messages()
 	tos := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactLacunaAdaPhone}, tos)

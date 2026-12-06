@@ -413,7 +413,7 @@ type Handler interface {
 	// archived (409). Archiving an archived broadcast changes nothing.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/archive
-	SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsArchive(ctx context.Context, params SiteBroadcastsArchiveParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsCancel implements SiteBroadcasts_cancel operation.
 	//
 	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
@@ -422,22 +422,17 @@ type Handler interface {
 	// sending and is cancelled like any other. Anything but a sending broadcast is a 409.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/cancel
-	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastResource, error)
-	// SiteBroadcastsCreate implements SiteBroadcasts_create operation.
-	//
-	// Create a resource from the site UI.
-	//
-	// POST /workspaces/{workspaceId}/broadcasts
-	SiteBroadcastsCreate(ctx context.Context, req *CreateBroadcastInput, params SiteBroadcastsCreateParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsCancel(ctx context.Context, params SiteBroadcastsCancelParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsGet implements SiteBroadcasts_get operation.
 	//
-	// Get a resource by ID for the site UI.
+	// Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the
+	// rest of its figures.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastDetail, error)
+	SiteBroadcastsGet(ctx context.Context, params SiteBroadcastsGetParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsList implements SiteBroadcasts_list operation.
 	//
-	// List resources for the site UI.
+	// List the broadcasts of every Channel, each as its summary.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts
 	SiteBroadcastsList(ctx context.Context, params SiteBroadcastsListParams) (*SiteBroadcastsListOK, error)
@@ -471,7 +466,7 @@ type Handler interface {
 	// no postal address (postal_address_required, ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/schedule
-	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsSend implements SiteBroadcasts_send operation.
 	//
 	// Send a broadcast immediately. A draft copies its segment's condition, which its recipients are
@@ -481,30 +476,13 @@ type Handler interface {
 	// (ADR 0156).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/send
-	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastResource, error)
-	// SiteBroadcastsTestSend implements SiteBroadcasts_testSend operation.
-	//
-	// Send a one-off rendered preview to a single address: an email broadcast to the `email` given, an SMS
-	// broadcast to the `phone` given, through the broadcast's Integration. It skips Send-eligibility and
-	// leaves no message and no figure. Telegram has no Test send, the author would need a Binding of their
-	// own (ADR 0080), so a Telegram broadcast is a 422. While the Workspace has no verified Sending domain
-	// an email preview goes from the System sender and only to the asking User's own address (ADR 0041):
-	// another address is refused with 422, the System sender's caps answer 429.
-	//
-	// POST /workspaces/{workspaceId}/broadcasts/{id}/test-send
-	SiteBroadcastsTestSend(ctx context.Context, req *TestSendBroadcastInput, params SiteBroadcastsTestSendParams) (*SiteTestSendBroadcastResult, error)
+	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
 	// SiteBroadcastsUnarchive implements SiteBroadcasts_unarchive operation.
 	//
 	// Bring an archived broadcast back to the list, in the status it had.
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{id}/unarchive
-	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastResource, error)
-	// SiteBroadcastsUpdate implements SiteBroadcasts_update operation.
-	//
-	// Update a resource from the site UI.
-	//
-	// PUT /workspaces/{workspaceId}/broadcasts/{id}
-	SiteBroadcastsUpdate(ctx context.Context, req *SiteUpdateBroadcastInput, params SiteBroadcastsUpdateParams) (*SiteBroadcastResource, error)
+	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
 	// SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
@@ -718,6 +696,36 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/domain-join
 	SiteDomainJoinSet(ctx context.Context, req *SiteSetDomainJoinInput, params SiteDomainJoinSetParams) (*SiteDomainJoinResource, error)
+	// SiteEmailBroadcastsCreate implements SiteEmailBroadcasts_create operation.
+	//
+	// Create a draft email broadcast, which sends on email from then on.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/email
+	SiteEmailBroadcastsCreate(ctx context.Context, req *SiteCreateEmailBroadcastInput, params SiteEmailBroadcastsCreateParams) (*SiteEmailBroadcastResource, error)
+	// SiteEmailBroadcastsGet implements SiteEmailBroadcasts_get operation.
+	//
+	// Read an email broadcast, its progress included while it is sending and its lint warnings while it is
+	// a draft.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/email/{id}
+	SiteEmailBroadcastsGet(ctx context.Context, params SiteEmailBroadcastsGetParams) (*SiteEmailBroadcastResource, error)
+	// SiteEmailBroadcastsTestSend implements SiteEmailBroadcasts_testSend operation.
+	//
+	// Send a one-off rendered preview of an email broadcast to the address given, through the broadcast's
+	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+	// While the Workspace has no verified Sending domain the preview goes from the System sender and only
+	// to the asking User's own address (ADR 0041): another address is refused with 422, the System
+	// sender's caps answer 429.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/email/{id}/test-send
+	SiteEmailBroadcastsTestSend(ctx context.Context, req *SiteTestSendEmailBroadcastInput, params SiteEmailBroadcastsTestSendParams) (*TestSendEmailBroadcastResult, error)
+	// SiteEmailBroadcastsUpdate implements SiteEmailBroadcasts_update operation.
+	//
+	// Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/broadcasts/email/{id}
+	SiteEmailBroadcastsUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastInput, params SiteEmailBroadcastsUpdateParams) (*SiteEmailBroadcastResource, error)
 	// SiteEngagementTrackingCreate implements SiteEngagementTracking_create operation.
 	//
 	// Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of the
@@ -811,6 +819,24 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/identity-secret/regenerate
 	SiteIdentitySecretRegenerate(ctx context.Context, params SiteIdentitySecretRegenerateParams) (*SiteIdentitySecretResource, error)
+	// SiteImagesList implements SiteImages_list operation.
+	//
+	// List the Workspace's image library, newest first: the pictures its Members uploaded, for a message
+	// to reuse one by its address. Every Member who may edit a message may list it.
+	//
+	// GET /workspaces/{workspaceId}/images
+	SiteImagesList(ctx context.Context, params SiteImagesListParams) (*SiteImagesListOK, error)
+	// SiteImagesUpload implements SiteImages_upload operation.
+	//
+	// Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they are.
+	// Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG or a GIF
+	// (an animated one included); anything else, an SVG or a WebP among them, is refused (422). A file
+	// larger than the Instance's image limit is refused before it is stored (413). The answer is 409 with
+	// code `image_storage_not_configured` when the Instance has no storage for uploads. Every Member who
+	// may edit a message may upload.
+	//
+	// POST /workspaces/{workspaceId}/images
+	SiteImagesUpload(ctx context.Context, req SiteImagesUploadReq, params SiteImagesUploadParams) (*SiteImage, error)
 	// SiteInstanceGetRelease implements SiteInstance_getRelease operation.
 	//
 	// The newer release the Release check found, for its banner. Refused (403) to a User who holds
@@ -1399,6 +1425,32 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/skipped-entries
 	SiteSkippedEntriesList(ctx context.Context, params SiteSkippedEntriesListParams) (*SiteSkippedEntriesListOK, error)
+	// SiteSmsBroadcastsCreate implements SiteSmsBroadcasts_create operation.
+	//
+	// Create a draft SMS broadcast, which sends on SMS from then on.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/sms
+	SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (*SiteSmsBroadcastResource, error)
+	// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
+	//
+	// Read an SMS broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/sms/{id}
+	SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error)
+	// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
+	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/sms/{id}/test-send
+	SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error
+	// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
+	//
+	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/broadcasts/sms/{id}
+	SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error)
 	// SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
 	//
 	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
@@ -1469,6 +1521,25 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{name}
 	SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error
+	// SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
+	//
+	// Create a draft Telegram broadcast, which sends on Telegram from then on.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/telegram
+	SiteTelegramBroadcastsCreate(ctx context.Context, req *SiteCreateTelegramBroadcastInput, params SiteTelegramBroadcastsCreateParams) (*SiteTelegramBroadcastResource, error)
+	// SiteTelegramBroadcastsGet implements SiteTelegramBroadcasts_get operation.
+	//
+	// Read a Telegram broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	SiteTelegramBroadcastsGet(ctx context.Context, params SiteTelegramBroadcastsGetParams) (*SiteTelegramBroadcastResource, error)
+	// SiteTelegramBroadcastsUpdate implements SiteTelegramBroadcasts_update operation.
+	//
+	// Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/broadcasts/telegram/{id}
+	SiteTelegramBroadcastsUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastInput, params SiteTelegramBroadcastsUpdateParams) (*SiteTelegramBroadcastResource, error)
 	// SiteTelegramIssueStartLink implements SiteTelegram_issueStartLink operation.
 	//
 	// Issue a Telegram start link for a contact. Each call issues a new link.

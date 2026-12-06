@@ -49,7 +49,9 @@ neither the command, a diagnosis, nor the guard's message can say what runs wher
   release with the chart version equal to the app version, so `helm upgrade sphericon
   oci://ghcr.io/getsphericon/charts/sphericon --version X --reuse-values` is the whole Upgrade. The
   pre-upgrade hook runs `sphericon migrate`; the Deployment sets `SPHERICON_DB_AUTO_MIGRATE=false`.
-  Two replicas, a disruption budget and the readiness probe already make the roll free of downtime.
+  The rolling update and the readiness probe make the roll free of downtime; with two or more
+  replicas, which need storage every replica shares (ADR 0078), the disruption budget also keeps
+  one up through a node's drain. The chart runs one replica by default.
 - **Knowing a release exists is the Release check of ADR 0032**, not a second mechanism: its result
   also goes to a log line at start, to a `sphericon_release_available{latest}` gauge next to
   `sphericon_build_info{version,commit}` on the metrics listener, and to `sphericon upgrade --check`,

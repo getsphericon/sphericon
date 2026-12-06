@@ -67,7 +67,7 @@ func (t *Tracker) Origin() string { return t.base.String() }
 // https://<host>, the Tracking domain of one message's Sending domain (ADR 0038).
 func (t *Tracker) OnHost(host string) *Tracker {
 	on := *t
-	on.base = origin.Origin("https://" + host)
+	on.base = origin.HTTPS(host)
 	return &on
 }
 

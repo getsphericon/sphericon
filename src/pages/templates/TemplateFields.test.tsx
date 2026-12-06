@@ -89,6 +89,56 @@ test.each(['first_name', 'telegram_start_url'])(
   },
 )
 
+// A starter Template as the Brand kit makes it (brandkits.Starters): the kit's logo as an image
+// above the copy, in a section of the kit's background.
+const STARTER = {
+  ...WITH_DOC,
+  doc: {
+    type: 'doc',
+    content: [
+      {
+        type: 'section',
+        attrs: { style: 'background-color:#ffffff' },
+        content: [
+          {
+            type: 'image',
+            attrs: {
+              src: 'https://cdn.example.com/logo.png',
+              alt: 'Logo',
+              alignment: 'left',
+              width: '120',
+              height: 'auto',
+            },
+          },
+          { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome' }] },
+          { type: 'paragraph', content: [{ type: 'text', text: 'Glad to have you.' }] },
+        ],
+      },
+    ],
+  },
+}
+
+test('a starter Template opens with its logo and its text, and keeps the logo through an edit', async () => {
+  worker.use(handleSiteTemplatesGet({ body: STARTER }))
+  const bodies = captureUpdates(STARTER)
+
+  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await expect
+    .element(screen.getByRole('img', { name: 'Logo' }))
+    .toHaveAttribute('src', 'https://cdn.example.com/logo.png')
+  await expect.element(screen.getByRole('heading', { name: 'Welcome' })).toBeInTheDocument()
+  await expect.element(screen.getByText('Glad to have you.')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
+  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
+  const doc = JSON.stringify(bodies)
+  expect(doc).toContain('"src":"https://cdn.example.com/logo.png"')
+  expect(doc).toContain('"alt":"Logo"')
+  expect(doc).toContain('Glad to have you.')
+})
+
 test('a message with no document opens as editable source and saves its body with no document', async () => {
   worker.use(handleSiteTemplatesGet({ body: AS_HTML }))
   const bodies = captureUpdates(AS_HTML)

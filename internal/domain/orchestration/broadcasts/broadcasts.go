@@ -120,9 +120,10 @@ type Module struct {
 // New builds the module. The bus runs a claim and its send job in one transaction; the renderer
 // builds a body from its document; out is Outbound send, whose Send route Schedule asks whether the
 // Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
-// reads the Send cap bucket the scheduled Broadcasts are judged against.
-func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, eventsRetention time.Duration) *Module {
-	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: knownhosts.New(), split: mailboxproviders.NewSplit()}
+// reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
+// review lists new (ADR 0132).
+func New(bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, eventsRetention time.Duration) *Module {
+	return &Module{eventsRetention: eventsRetention, bus: bus, renderer: renderer, out: out, clicks: clicks, limits: limits, audiences: newAudiences(out), revenues: orders.NewRevenues(), windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit()}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -525,29 +526,59 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadca
 	return load(ctx, s, id)
 }
 
+// OnChannel names a Broadcast as a Channel's own pages and contract do (ADR 0210): its id and the
+// Channel it must be on, so a Broadcast of another Channel is not found through them.
+type OnChannel struct {
+	Channel channels.Channel
+	ID      int64
+}
+
+// GetOn returns one Broadcast of the Workspace on its Channel, archived or not: a Channel's own
+// pages and contract read it so (ADR 0210). ErrNotFound for an unknown id, and for a Broadcast of
+// another Channel, which is not found through this one's.
+func (m *Module) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (*ent.Broadcast, error) {
+	b, err := s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID), broadcast.ChannelEQ(on.Channel)).Only(ctx)
+	return b, db.NotFoundAs(err, ErrNotFound)
+}
+
 // ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
-// id and name only: an id the Workspace has no Broadcast of is not a key.
+// id, name and Channel only: an id the Workspace has no Broadcast of is not a key.
 func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
 	if len(ids) == 0 {
 		return map[int64]*ent.Broadcast{}, nil
 	}
 	found, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids...)).
-		Select(broadcast.FieldID, broadcast.FieldName).All(ctx)
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("look up broadcasts: %w", err)
 	}
 	return lo.KeyBy(found, func(b *ent.Broadcast) int64 { return b.ID }), nil
 }
 
-// SendTest sends the Broadcast id of the Workspace to the one address an author names, with sample
-// merge data, to preview it (outboundmessages.Module.SendBroadcastTest): no recipient rows, no
-// tracking, never the audience. The scope's actor is who asks; ErrNotFound for an unknown id.
-func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.TestAddress) (outboundmessages.Result, error) {
-	b, err := m.Get(ctx, s, id)
+// SendEmailTest sends the email Broadcast id of the Workspace to the one address an author names,
+// with sample merge data, to preview it (outboundmessages.Module.SendEmailBroadcastTest): no
+// recipient rows, no tracking, never the audience. It keeps the own-address rule and the System
+// sender's cap while no Sending domain is verified (ADR 0041) and a Connection's one address
+// (ADR 0132). ErrNotFound for an unknown id and for a Broadcast of another Channel (ADR 0210).
+func (m *Module) SendEmailTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.EmailTestAddress) (outboundmessages.Result, error) {
+	b, err := m.GetOn(ctx, s, OnChannel{Channel: channels.Email, ID: id})
 	if err != nil {
 		return outboundmessages.Result{}, err
 	}
-	return m.out.SendBroadcastTest(ctx, s, b, to)
+	return m.out.SendEmailBroadcastTest(ctx, s, b, to)
+}
+
+// SendSMSTest sends the SMS Broadcast id of the Workspace to the one phone number an author names,
+// with sample merge data, to preview it (outboundmessages.Module.SendSMSBroadcastTest): no recipient
+// rows, no tracking, never the audience. ErrNotFound for an unknown id and for a Broadcast of
+// another Channel (ADR 0210); a number that is no phone number with its country code is
+// outboundmessages.ErrTestPhoneInvalid.
+func (m *Module) SendSMSTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.SMSTestAddress) error {
+	b, err := m.GetOn(ctx, s, OnChannel{Channel: channels.SMS, ID: id})
+	if err != nil {
+		return err
+	}
+	return m.out.SendSMSBroadcastTest(ctx, s, b, to)
 }
 
 // ListFilter narrows the Broadcast list and orders it: the archived ones instead of the kept ones,
@@ -605,25 +636,32 @@ func (o Order) terms() []broadcast.OrderOption {
 	return []broadcast.OrderOption{newest}
 }
 
-// Update applies a patch to a draft and returns it. The UPDATE only matches a draft row, so a
-// Broadcast that was claimed for sending in the meantime is never edited. A new name is held to
-// the name rule (validation.Name); a Segment or Integration changed here is checked as on Create,
-// while an unchanged one is not checked again, so a draft whose Segment was archived since stays
-// editable (as its From does); content of another
-// Channel than the Broadcast's is ErrChannelFixed, since a Broadcast is never converted (ADR 0080).
-// The UPDATE also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved
-// past it is ErrRevisionChanged and nothing is written. An edit that names none writes over
-// whatever revision the draft is at (ADR 0205).
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) (*ent.Broadcast, error) {
+// UpdateOn applies a patch to a draft on its Channel and returns it: a Channel's own contract saves
+// it so (ADR 0210), and a Broadcast of another Channel is ErrNotFound, as GetOn reads it. The UPDATE
+// only matches a draft row, so a Broadcast that was claimed for sending in the meantime is never
+// edited. A new name is held to the name rule (validation.Name); a Segment or Integration changed
+// here is checked as on Create, while an unchanged one is not checked again, so a draft whose
+// Segment was archived since stays editable (as its From does); content of another Channel than
+// the Broadcast's is ErrChannelFixed, since a Broadcast is never converted (ADR 0080). The UPDATE
+// also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved past it is
+// ErrRevisionChanged and nothing is written. An edit that names none writes over whatever revision
+// the draft is at (ADR 0205).
+func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
+	cur, err := m.GetOn(ctx, s, on)
+	if err != nil {
+		return nil, err
+	}
+	return m.update(ctx, s, cur, f)
+}
+
+// update applies a patch to the draft cur (UpdateOn).
+func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, f UpdateInput) (*ent.Broadcast, error) {
+	id := cur.ID
 	name, err := validation.NamePatch(f.Name)
 	if err != nil {
 		return nil, err
 	}
 	f.Name = name
-	cur, err := m.Get(ctx, s, id)
-	if err != nil {
-		return nil, err
-	}
 	if err := refuseArchived(cur); err != nil {
 		return nil, err
 	}

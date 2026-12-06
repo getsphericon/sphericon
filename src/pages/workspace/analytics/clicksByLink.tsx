@@ -15,8 +15,8 @@ import type {
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as automationRoute } from '../../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
-import { Route as broadcastReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
+import { Route as automationReportRoute } from '../../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 // The window is `<days>d`; the retention note compares its days with the instance's retention.
@@ -27,14 +27,18 @@ function windowDays(range: SiteAnalyticsRange): number {
 function OwnerLink({ workspaceId, owner }: { workspaceId: string; owner: SiteAnalyticsLinkOwner }) {
   return owner.kind === 'broadcast' ? (
     <AnchorLink
-      to={broadcastReportRoute.to}
+      to={broadcastRoutes[owner.channel].report}
       params={{ workspaceId, broadcastId: owner.id }}
       size="sm"
     >
       {owner.name}
     </AnchorLink>
   ) : (
-    <AnchorLink to={automationRoute.to} params={{ workspaceId, automationId: owner.id }} size="sm">
+    <AnchorLink
+      to={automationReportRoute.to}
+      params={{ workspaceId, automationId: owner.id }}
+      size="sm"
+    >
       {owner.name}
     </AnchorLink>
   )

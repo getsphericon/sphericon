@@ -19,6 +19,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -88,6 +89,7 @@ function RuleDetail() {
     siteRulesGetOptions({ path: { workspaceId, id: ruleId } }),
   )
 
+  const confirm = useConfirmation()
   const deactivate = useResourceMutation({
     mutation: siteRulesDeactivateMutation(),
     successMessage: t(($) => $.notifications.ruleDeactivated),
@@ -127,7 +129,14 @@ function RuleDetail() {
                 {...headerControl}
                 leftSection={<IconPlayerPause size={14} aria-hidden />}
                 loading={deactivate.isPending}
-                onClick={() => deactivate.mutate({ path })}
+                onClick={() =>
+                  confirm({
+                    title: t(($) => $.rules.deactivateTitle),
+                    description: t(($) => $.rules.deactivateDescription),
+                    confirmLabel: t(($) => $.rules.deactivate),
+                    onConfirm: () => deactivate.mutate({ path }),
+                  })
+                }
               >
                 {t(($) => $.rules.deactivate)}
               </Button>

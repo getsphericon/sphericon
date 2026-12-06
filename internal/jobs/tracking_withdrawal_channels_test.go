@@ -24,13 +24,26 @@ import (
 // Destination's earlier messages leave the Broadcast's figures, the messages count as untracked,
 // and an Order credited through one of the clicks has no credit.
 
-// lacunaStats is a Lacuna Broadcast's figures as its Owner reads them, once the stamps' projection
-// ran.
-func lacunaStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteBroadcastDetailStats {
+// lacunaOwner is Lacuna's Owner, reading a Broadcast's figures once the stamps' projection ran.
+func lacunaOwner(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	b, err := lena.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	return env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+}
+
+// lacunaSMSStats is a Lacuna SMS Broadcast's figures as its Owner reads them on SMS's own read.
+func lacunaSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteSmsBroadcastFigures {
+	t.Helper()
+	b, err := lacunaOwner(t, env).SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
+	require.NoError(t, err)
+	return b.Stats
+}
+
+// lacunaTelegramStats is a Lacuna Telegram Broadcast's figures as its Owner reads them on
+// Telegram's own read.
+func lacunaTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteTelegramBroadcastFigures {
+	t.Helper()
+	b, err := lacunaOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -81,7 +94,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart})
 	follow(t, env, paths[1], browserUA)
 	lacunaOrder(t, env, fixtures.ContactLacunaBeaPhone, "S-1")
-	before := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
+	before := lacunaSMSStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
 	require.Equal(t, int32(1), before.ClickedCount, "the click was counted")
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
 	credited := lacunaOrderNamed(t, env, "S-1")
@@ -89,7 +102,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheNumbersEarlierSMS(t *testing.T) {
 
 	refuseInLacuna(t, env, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone)
 
-	after := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
+	after := lacunaSMSStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
 	uncredited := lacunaOrderNamed(t, env, "S-1")
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
@@ -124,7 +137,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 	follow(t, env, bens[0], browserUA)
 	follow(t, env, fays[0], browserUA)
 	lacunaOrder(t, env, benPhone, "T-1")
-	before := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	before := lacunaTelegramStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Equal(t, int32(2), before.ClickedCount, "both clicks were counted")
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through Ben's click")
 	credited := lacunaOrderNamed(t, env, "T-1")
@@ -132,7 +145,7 @@ func TestARefusalDeletesTheClicksAndCreditOfTheChatsEarlierTelegramMessage(t *te
 
 	refuseInLacuna(t, env, externalapi.EngagementTrackingChannelTelegram, benChat)
 
-	after := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	after := lacunaTelegramStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	uncredited := lacunaOrderNamed(t, env, "T-1")
 	assert.Equal(t, int32(1), after.ClickedCount, "the refusing chat's click is gone, the other stays")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the refusing chat's message counts as untracked")
@@ -153,13 +166,13 @@ func TestARefusalOfEitherChatReachesATelegramMessageToTwo(t *testing.T) {
 	tiaTracked := lacunaTrackedLinks(t, env, fixtures.BroadcastLacunaTelegramClicksID, outboundmessage.ContactID(fixtures.ContactLacunaTwoChatsID))
 	requireTrackedAs(t, tiaTracked, append(tias, tiaButtons...), []string{textLink, buttonLink})
 	follow(t, env, tias[0], browserUA)
-	before := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	before := lacunaTelegramStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	require.Equal(t, int32(1), before.ClickedCount, "Tia's click was counted")
 
 	refuseInLacuna(t, env, externalapi.EngagementTrackingChannelTelegram, tiaOtherChat)
 	follow(t, env, tias[0], browserUA)
 
-	after := lacunaStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
+	after := lacunaTelegramStats(t, env, fixtures.BroadcastLacunaTelegramClicksID)
 	assert.Zero(t, after.ClickedCount, "the click is gone and the later one recorded nothing")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
 }
@@ -178,7 +191,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 	requireTrackedAs(t, tracked, paths, []string{smsOffer, smsCart})
 	follow(t, env, paths[1], browserUA)
 	lacunaOrder(t, env, fixtures.ContactLacunaBeaPhone, "S-2")
-	before := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
+	before := lacunaSMSStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
 	require.Equal(t, int32(1), before.ClickedCount, "the click was counted")
 	require.Equal(t, int32(1), before.Revenue.Orders, "the Order was credited through the click")
 
@@ -187,7 +200,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: externalapi.EntityId(fixtures.ContactLacunaBeaID)}))
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
-	after := lacunaStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
+	after := lacunaSMSStats(t, env, fixtures.BroadcastLacunaSmsLinksID)
 	assert.Zero(t, after.ClickedCount, "the click is gone")
 	assert.Equal(t, before.UntrackedCount+1, after.UntrackedCount, "the message counts as untracked")
 	assert.Zero(t, after.Revenue.Orders, "the Order has no credit")

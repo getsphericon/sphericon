@@ -219,3 +219,13 @@ or `AGENTS.md`.
     An image whose URL a non-Member wrote (a Contact's avatar) loads only after a Member clicks, and
     a message's HTML is framed with its images, styles and fonts blocked until the Member shows
     them, so opening a page tells no stranger's server that a Member looked.
+
+## Channels in the console
+
+21. **Outside a Channel's own folder, the console does not branch on one Channel** (ADR 0210), the
+    console's counterpart of rule 19. A ternary or an `if` whose condition compares a Channel (a
+    `channel`, or the `kind` of a Channel-bearing value) with a Channel literal decides for one
+    Channel and sends every other through the fall-through, where a new Channel lands unnoticed.
+    Only a Channel's own folder (`src/pages/broadcasts/<channel>/`) compares freely, since its code
+    is for that Channel alone. Elsewhere a value per Channel is a table typed as a full `Record` of
+    the Channel, and a branch is a `switch` with a case per Channel and no `default`.

@@ -38,11 +38,11 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 			before, err := c.SiteBroadcastsList(ctx, list)
 			require.NoError(t, err)
 
-			_, err = edited.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
+			_, err = edited.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 				Name:      "Typo",
-				Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
+				Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
 				SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-			}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 			after, listErr := c.SiteBroadcastsList(ctx, list)
 
 			require.NoError(t, listErr)
@@ -61,11 +61,11 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 		body["content"].(map[string]any)["subject"] = 3
 	}))
 
-	_, err := c.SiteBroadcastsCreate(t.Context(), &siteapi.CreateBroadcastInput{
+	_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Wrong type",
-		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: fixtures.AcmeID})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Errors.Or(nil), "content.subject")

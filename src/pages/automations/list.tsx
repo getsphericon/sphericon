@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks'
 import {
   IconArchive,
   IconArchiveOff,
-  IconEye,
+  IconChartBar,
   IconPencil,
   IconPlayerPause,
   IconUpload,
@@ -31,10 +31,11 @@ import {
 import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { Route as automationsDetailRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/index.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
@@ -100,6 +101,7 @@ export function AutomationsListPage() {
   // of the version it arms (ADR 0188), which the confirmation reads: the list holds none.
   const publishReview = usePublishReview()
 
+  const confirm = useConfirmation()
   const deactivateMutation = useResourceMutation({
     mutation: siteAutomationsDeactivateMutation(),
     successMessage: t(($) => $.notifications.automationDeactivated),
@@ -188,14 +190,27 @@ export function AutomationsListPage() {
   // Archive is undone by Restore, so no action is red; an archived one is read-only until then.
   const rowActions = (record: SiteAutomationResource) => {
     const path = { workspaceId, id: record.id }
+    const params = { workspaceId, automationId: record.id }
+    const reportLink = (
+      <MenuItemLink
+        leftSection={<IconChartBar size={16} />}
+        to={automationsReportRoute.to}
+        params={params}
+      >
+        {t(($) => $.actions.report)}
+      </MenuItemLink>
+    )
     if (record.archivedAt) {
       return (
-        <Menu.Item
-          leftSection={<IconArchiveOff size={16} />}
-          onClick={() => unarchiveMutation.mutate({ path })}
-        >
-          {t(($) => $.actions.unarchive)}
-        </Menu.Item>
+        <>
+          {reportLink}
+          <Menu.Item
+            leftSection={<IconArchiveOff size={16} />}
+            onClick={() => unarchiveMutation.mutate({ path })}
+          >
+            {t(($) => $.actions.unarchive)}
+          </Menu.Item>
+        </>
       )
     }
     const { publishable } = draftState({
@@ -204,16 +219,9 @@ export function AutomationsListPage() {
       hasDraft: record.draft !== null,
       dirty: false,
     })
-    const params = { workspaceId, automationId: record.id }
     return (
       <>
-        <MenuItemLink
-          leftSection={<IconEye size={16} />}
-          to={automationsDetailRoute.to}
-          params={params}
-        >
-          {t(($) => $.actions.view)}
-        </MenuItemLink>
+        {reportLink}
         <MenuItemLink
           leftSection={<IconPencil size={16} />}
           to={automationsEditRoute.to}
@@ -237,7 +245,14 @@ export function AutomationsListPage() {
         {record.status === 'active' ? (
           <Menu.Item
             leftSection={<IconPlayerPause size={16} />}
-            onClick={() => deactivateMutation.mutate({ path })}
+            onClick={() =>
+              confirm({
+                title: t(($) => $.automations.deactivateTitle),
+                description: t(($) => $.automations.deactivateDescription),
+                confirmLabel: t(($) => $.automations.deactivate),
+                onConfirm: () => deactivateMutation.mutate({ path }),
+              })
+            }
           >
             {t(($) => $.automations.deactivate)}
           </Menu.Item>
@@ -293,7 +308,7 @@ export function AutomationsListPage() {
         empty={empty}
         onRowClick={(record) =>
           void navigate({
-            to: automationsDetailRoute.to,
+            to: automationsReportRoute.to,
             params: { workspaceId, automationId: record.id },
           })
         }
@@ -310,7 +325,7 @@ export function AutomationsListPage() {
                 c="inherit"
                 fw={500}
                 underline="never"
-                to={automationsDetailRoute.to}
+                to={automationsReportRoute.to}
                 params={{ workspaceId, automationId: record.id }}
               >
                 {record.name}

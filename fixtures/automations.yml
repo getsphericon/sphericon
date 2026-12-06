@@ -1040,3 +1040,21 @@
   workspace_id: 1553
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22001
+  revision: 1
+  name: Workshop signup reminder
+  status: inactive
+  draft_version_id: 22001
+  workspace_id: 20
+  created_at: '{{hoursAgo 12}}'
+  updated_at: '{{hoursAgo 12}}'
+- id: 22002
+  revision: 1
+  name: Welcome to the study club
+  status: inactive
+  draft_version_id: 22002
+  workspace_id: 20
+  created_at: '{{hoursAgo 12}}'
+  updated_at: '{{hoursAgo 12}}'

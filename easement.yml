@@ -177,11 +177,13 @@ components:
   # surfaces, with no TypeSpec contract of its own (the protocol's RFCs are its contract).
   api-oauth: { in: internal/api/oauth }
   # The drivers of the public endpoints that have no TypeSpec contract (ADR 0111): the tracked
-  # links of the messages sent (`/e/`, `/c/`), the Ingest hook (`/hooks/{key}`, ADR 0037) and the
-  # edge's on-demand TLS question on the internal listener (ADR 0038).
+  # links of the messages sent (`/e/`, `/c/`), the Ingest hook (`/hooks/{key}`, ADR 0037), the
+  # edge's on-demand TLS question on the internal listener (ADR 0038) and the image route
+  # (`/media/{key}`, ADR 0078).
   api-tracking: { in: internal/api/tracking }
   api-hooks: { in: internal/api/hooks }
   api-tlsask: { in: internal/api/tlsask }
+  api-media: { in: internal/api/media }
   # The security handlers every surface shares. `layers` puts them below every driver, so the ones
   # that take no request (the job runners, the command line, the Edition) are closed out by name.
   api-auth:
@@ -606,6 +608,7 @@ layers:
       api-tracking,
       api-hooks,
       api-tlsask,
+      api-media,
       mcp,
       runner,
       cli,
@@ -676,6 +679,8 @@ rules:
     because: the Ingest hook hands each callback to the Callback interpretation, which finds the Integration and scopes to its Workspace (ADR 0111)
   api-tlsask:
     because: the TLS question asks the Tracking domains whether a host is served (ADR 0038, ADR 0111)
+  api-media:
+    because: the image route reads a picture by its key through the image library, with no session and no Workspace scope (ADR 0078, ADR 0111)
   mcp:
     because: MCP projects the external API's operations as tools over the shared auth handlers and the Problem mapping, never over another surface's handlers
   api-auth:

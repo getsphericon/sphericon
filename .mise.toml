@@ -179,6 +179,8 @@ SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PO
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
 SPHERICON_SMTP_HOST = "127.0.0.1"
 SPHERICON_SMTP_PORT = "{{ env.MAILPIT_PORT | int - 8025 + 1025 }}"
+# The pictures uploaded in the dev app, in the checkout's ignored tmp/ (each worktree its own).
+SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tmp_dir=true"
 # One Postgres serves every checkout: the primary checkout's `db` daemon (below), started
 # by `mise run db:up`. A daemon declared in a linked worktree would export its own offset port
 # and database, so the connection is spelled out here, from the checkout's directory name:

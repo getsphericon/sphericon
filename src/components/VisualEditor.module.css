@@ -7,15 +7,103 @@
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  /* The block handle's layer is placed in this element (Tiptap's DragHandle appends it to the
+     editable's parent): positioned, the handle scrolls with the text it sits beside. */
+  position: relative;
+  /* The handle stands left of its block, inside this element, which clips what overflows it. */
+  padding-inline-start: var(--mantine-spacing-xl);
+}
+
+/* The editor draws a column with no edge (its theme gives `.node-column` only `flex: 1`), so an empty
+   column is not seen and hard to click into. A dashed outline marks each in the editor alone: the
+   email's HTML is rendered from the document, not from this markup, and an outline takes no space,
+   so the columns keep the widths the email gives them. */
+.editable :global(.node-column) {
+  outline: 1px dashed var(--mantine-color-gray-4);
+  outline-offset: -1px;
+}
+
+/* The message's background (the Brand kit's, written by the editor's theme onto its `.tiptap` root)
+   fills the sheet to its edges: the sheet has no padding of its own, which would frame a colored
+   message in white, and the space around the text is the message's. The theme zeroes the root's
+   padding with `.tiptap.ProseMirror[data-editor-theme-scope]`, so this selector is one element
+   more specific. */
+.editable > div:global(.tiptap.ProseMirror) {
+  min-height: 100%;
+  padding: var(--mantine-spacing-md);
 }
 
 /* The Inspector's color, number and select inputs are native controls: in the app's dark scheme they
-   would draw dark on the light panel, and `color-scheme` is a property no Mantine prop sets. */
+   would draw dark on the light panel, and `color-scheme` is a property no Mantine prop sets.
+   Its width and its small text are the documentation's (`w-60`, `text-xs`): the Inspector's own
+   stylesheet sizes only its labels, and its inputs and units take the size of the text around them. */
 .inspector {
-  width: 280px;
+  width: 240px;
   flex-shrink: 0;
   overflow-y: auto;
-  padding-left: var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-md);
   border-left: 1px solid var(--mantine-color-gray-3);
+  font-size: var(--mantine-font-size-xs);
   color-scheme: light;
+}
+
+/* The Inspector's stylesheet draws the frame of a number or color control on its wrapper and leaves
+   the inputs inside it bare, as Tailwind's Preflight leaves every input in the editor's own app;
+   without Preflight each kept the browser's border and white fill, a box inside the box. Reached
+   through the `data-re-*` attributes the editor documents for styling it. */
+.inspector [data-re-inspector-number] [data-re-inspector-input],
+.inspector [data-re-inspector-color-hex] {
+  border: 0;
+  background-color: transparent;
+}
+
+.inspector [data-re-inspector-color-trigger] {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+}
+
+/* The Inspector's own markup lays out its Border, Rounded and Padding pickers and a Typography row
+   with Tailwind utility classes, which its stylesheet leaves to an app built on Tailwind. The app
+   has none, so the few it uses are defined here, for the Inspector only and with Tailwind's values
+   (0.25rem a spacing step, not Mantine's), so the pickers lay out as in the editor's documentation.
+   Check the list when the editor is upgraded: it is every class of `@react-email/editor/ui`. */
+.inspector :global(.flex) {
+  display: flex;
+}
+
+.inspector :global(.flex-col) {
+  flex-direction: column;
+}
+
+.inspector :global(.items-center) {
+  align-items: center;
+}
+
+.inspector :global(.w-full) {
+  width: 100%;
+}
+
+.inspector :global(.pointer-events-none) {
+  pointer-events: none;
+}
+
+.inspector :global(.gap-0\.5) {
+  gap: 0.125rem;
+}
+
+.inspector :global(.gap-1) {
+  gap: 0.25rem;
+}
+
+.inspector :global(.gap-1\.5) {
+  gap: 0.375rem;
+}
+
+.inspector :global(.gap-2) {
+  gap: 0.5rem;
+}
+
+.inspector :global(.gap-3) {
+  gap: 0.75rem;
 }

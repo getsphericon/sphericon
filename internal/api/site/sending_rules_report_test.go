@@ -63,7 +63,7 @@ func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testi
 }
 
 // The sends a Sending window judged by a single zone (ADR 0134): Lacuna's Greeting texts Bea, whose
-// Boston number is in New York's zone alone. An email Broadcast has no window, and no such count.
+// Boston number is in New York's zone alone. Only SMS has a window, so only SMS's figures count them.
 func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -71,17 +71,12 @@ func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 	sent := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsGreetingID)
 	require.NoError(t, sent)
 
-	sms, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
+	sms, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{
 		WorkspaceId: fixtures.LacunaID, ID: siteapi.EntityId(fixtures.BroadcastLacunaSmsGreetingID),
 	})
 	require.NoError(t, err)
-	email, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: fixtures.AcmeID, ID: siteapi.EntityId(fixtures.BroadcastSendingID),
-	})
-	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.NewNilInt32(1), sms.Stats.SingleZoneCount)
-	assert.True(t, email.Stats.SingleZoneCount.Null)
+	assert.EqualValues(t, 1, sms.Stats.SingleZoneCount)
 }
 
 // A Broadcast no longer sending has no Recipient waiting: one deferred when it failed waits for

@@ -225,3 +225,14 @@
   workspace_id: 96
   created_at: '2026-02-02 00:00:00'
   updated_at: '2026-02-02 00:00:00'
+
+# Brightpath (workspace 20): SMS workshops and the Telegram study club.
+- id: 22003
+  channel: sms
+  destination: '+13035550144'
+  sending_source: everything
+  via: keyword
+  contact_id: 20044
+  workspace_id: 20
+  created_at: '{{hoursAgo 30}}'
+  updated_at: '{{hoursAgo 30}}'

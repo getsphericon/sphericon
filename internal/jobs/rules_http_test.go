@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -62,7 +63,7 @@ func (h *httpRuleHarness) reload() *ent.RuleFiring {
 }
 
 func (h *httpRuleHarness) worker(client webhook.Doer) *jobs.RunRuleHTTPWorker {
-	return jobs.NewRunRuleHTTPWorker(h.env.DB, rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), client, func() time.Time { return h.clock }), lowestDraw)
+	return jobs.NewRunRuleHTTPWorker(h.env.DB, rules.New(h.env.Cipher, h.env.Bus, testhelper.Module[*contacts.Module](h.env), testhelper.Module[*knownhosts.Module](h.env), client, func() time.Time { return h.clock }), lowestDraw)
 }
 
 func (h *httpRuleHarness) allowing() *jobs.RunRuleHTTPWorker {
@@ -97,7 +98,7 @@ func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	rcv := newHookReceiver(t)
 	quahog := env.DB.Scoped(fixtures.QuahogID)
 
-	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
+	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))
 
 	f := env.DB.RuleFiring.GetX(t.Context(), fixtures.RuleFiringQuahogHookToRunID)
 	results := f.Results

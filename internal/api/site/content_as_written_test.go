@@ -36,17 +36,17 @@ func TestSiteStoresBodiesAsWritten(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, `<img src="https://example.com/a.png" onerror="fallback()">{{ first_name }}`, updated.Body)
 
-	bc, err := c.SiteBroadcastsCreate(ctx, &siteapi.CreateBroadcastInput{
+	bc, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "As written",
-		Content:   testhelper.SiteEmail(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString(writtenBody)}),
+		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Body: siteapi.NewOptString(writtenBody)}),
 		SegmentId: siteapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
-	}, siteapi.SiteBroadcastsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
 	require.NoError(t, err)
-	assert.Equal(t, writtenBody, testhelper.SiteEmailOf(bc).Body)
+	assert.Equal(t, writtenBody, bc.Content.Body)
 
-	bu, err := c.SiteBroadcastsUpdate(ctx, testhelper.SiteEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateBroadcastInput) {
-		testhelper.SiteEmailIn(in).Body = writtenBody
-	}), siteapi.SiteBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: fixtures.BroadcastDraftID})
+	bu, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
+		in.Content.Body = writtenBody
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: workspaceID, ID: fixtures.BroadcastDraftID})
 	require.NoError(t, err)
-	assert.Equal(t, writtenBody, testhelper.SiteEmailOf(bu).Body)
+	assert.Equal(t, writtenBody, bu.Content.Body)
 }

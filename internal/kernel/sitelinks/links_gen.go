@@ -222,6 +222,11 @@ func DomainJoinGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/domain-join").Link(workspaceId)
 }
 
+// EmailBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/email/{id} (SiteEmailBroadcasts_get).
+func EmailBroadcastsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/email/{id}").Link(workspaceId, id)
+}
+
 // EngagementTrackingGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking (SiteEngagementTracking_get).
 func EngagementTrackingGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking").Link(workspaceId, contactId)
@@ -265,6 +270,11 @@ func IdentitiesList() applink.Link {
 // IdentitySecretGet is the link of GET /site/workspaces/{workspaceId}/identity-secret (SiteIdentitySecret_get).
 func IdentitySecretGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/identity-secret").Link(workspaceId)
+}
+
+// ImagesList is the link of GET /site/workspaces/{workspaceId}/images (SiteImages_list).
+func ImagesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/images").Link(workspaceId)
 }
 
 // InstanceGetRelease is the link of GET /site/instance/release (SiteInstance_getRelease).
@@ -422,6 +432,11 @@ func SkippedEntriesList(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/skipped-entries").Link(workspaceId, automationId)
 }
 
+// SmsBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/sms/{id} (SiteSmsBroadcasts_get).
+func SmsBroadcastsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/sms/{id}").Link(workspaceId, id)
+}
+
 // SmsConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/sms-consent (SiteSmsConsents_get).
 func SmsConsentsGet(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/sms-consent").Link(workspaceId, contactId)
@@ -440,6 +455,11 @@ func TagsList(workspaceId string) applink.Link {
 // TagsListForContact is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/tags (SiteTags_listForContact).
 func TagsListForContact(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/tags").Link(workspaceId, contactId)
+}
+
+// TelegramBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/telegram/{id} (SiteTelegramBroadcasts_get).
+func TelegramBroadcastsGet(workspaceId, id string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/telegram/{id}").Link(workspaceId, id)
 }
 
 // TelegramListBindings is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/bindings (SiteTelegram_listBindings).

@@ -15,6 +15,7 @@ const (
 	CodeRevisionChanged           Code = "revision_changed"
 	CodePostalAddressRequired     Code = "postal_address_required"
 	CodeConfirmationEmailRequired Code = "confirmation_email_required"
+	CodeImageStorageNotConfigured Code = "image_storage_not_configured"
 )
 
 // Codes is every Code, in the contract's order.
@@ -26,4 +27,5 @@ var Codes = []Code{
 	CodeRevisionChanged,
 	CodePostalAddressRequired,
 	CodeConfirmationEmailRequired,
+	CodeImageStorageNotConfigured,
 }

@@ -13,10 +13,41 @@ enum AttentionObjectType {
   webhookEndpoint,
 }
 
-/** The object that needs attention. */
-model AttentionObject {
-  type: AttentionObjectType;
+/** A Broadcast that needs attention. */
+model AttentionBroadcastObject {
+  type: AttentionObjectType.broadcast;
   id: EntityId;
+
+  /** The Channel the Broadcast sends on. */
+  channel: BroadcastChannel;
+}
+
+/** Any other object that needs attention, of the given `type`. */
+model AttentionObjectOf<Type extends AttentionObjectType> {
+  type: Type;
+  id: EntityId;
+}
+
+model AttentionSendingDomainObject
+  is AttentionObjectOf<AttentionObjectType.sendingDomain>;
+model AttentionSendingDomainEnvelopeObject
+  is AttentionObjectOf<AttentionObjectType.sendingDomainEnvelope>;
+model AttentionIntegrationObject
+  is AttentionObjectOf<AttentionObjectType.integration>;
+model AttentionAutomationObject
+  is AttentionObjectOf<AttentionObjectType.automation>;
+model AttentionWebhookEndpointObject
+  is AttentionObjectOf<AttentionObjectType.webhookEndpoint>;
+
+/** The object that needs attention, by `type`. */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "type" })
+union AttentionObject {
+  broadcast: AttentionBroadcastObject,
+  sendingDomain: AttentionSendingDomainObject,
+  sendingDomainEnvelope: AttentionSendingDomainEnvelopeObject,
+  integration: AttentionIntegrationObject,
+  automation: AttentionAutomationObject,
+  webhookEndpoint: AttentionWebhookEndpointObject,
 }
 
 /** One current item in the Workspace's Needs attention report. */

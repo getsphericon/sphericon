@@ -17,6 +17,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/riverdriver/riverdatabasesql"
 	"github.com/samber/do/v2"
+	"gocloud.dev/blob"
 
 	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/config"
@@ -34,6 +35,7 @@ import (
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	externalresources "github.com/getsphericon/sphericon/internal/api/external/resources"
 	apihooks "github.com/getsphericon/sphericon/internal/api/hooks"
+	apimedia "github.com/getsphericon/sphericon/internal/api/media"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
@@ -58,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -97,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -108,6 +112,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/blobstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -127,6 +132,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/domainname"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/mcpserver"
 	"github.com/getsphericon/sphericon/internal/server"
@@ -137,6 +143,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
+	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -239,6 +246,12 @@ type SystemSender struct {
 // SigninEndpoints replace where the Sign-in providers (ADR 0048) are reached, by name: a test's
 // fake; none in production.
 type SigninEndpoints map[string]signinprovider.Endpoints
+
+// Storage is the bucket of the image library's files (SPHERICON_BLOB_URL, ADR 0078), nil when the
+// Instance has none. The test harness puts the fixture Images' files in its own.
+type Storage struct {
+	Bucket *blob.Bucket
+}
 
 // OAuthFetcher downloads OAuth Client ID Metadata Documents (ADR 0016).
 type OAuthFetcher struct {
@@ -808,6 +821,19 @@ var contactsPackage = do.Package(
 			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*downloadlinks.Module](i),
 			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
+	// The storage of the image library (SPHERICON_BLOB_URL), a seam of the tests.
+	do.Lazy(func(i do.Injector) (Storage, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		bucket, err := blobstore.Open(context.Background(), cfg.BlobURL, cfg.Replicas)
+		return Storage{Bucket: bucket}, err
+	}),
+	do.Lazy(func(i do.Injector) (*images.Module, error) {
+		return images.New(do.MustInvoke[Storage](i).Bucket, do.MustInvoke[*config.Config](i).BodyLimits.Image), nil
+	}),
+	do.Lazy(func(i do.Injector) (*imageupload.UseCase, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*trackingdomains.Module](i), cfg.AppURL, cfg.MediaURL), nil
+	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1038,9 +1064,19 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
+	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
+	// the operator set one.
+	do.Lazy(func(i do.Injector) (*knownhosts.Module, error) {
+		cfg := do.MustInvoke[*config.Config](i)
+		own := []origin.Origin{cfg.AppURL}
+		if cfg.MediaURL != "" {
+			own = append(own, cfg.MediaURL)
+		}
+		return knownhosts.New(own...), nil
+	}),
 	// Publish asks the Send route of Outbound send whether the email steps can send.
 	do.Lazy(func(i do.Injector) (*automations.Module, error) {
-		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return automations.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.
@@ -1049,7 +1085,7 @@ var orchestrationPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*rules.Module, error) {
 		return rules.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
-			do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[deliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
 	// The steps of the Enrollments (the run_step and http_step jobs): a send is fenced against an
 	// exit of its Enrollment on the raw client.
@@ -1060,7 +1096,7 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*config.Config](i).EventsRetention), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1138,10 +1174,10 @@ var usecasePackage = do.Package(
 	}),
 	// The use case of the Workspace deletion cycle's erase (ADR 0043, ADR 0102), over the raw
 	// client; it removes every Workspace-owned table's rows itself, the Enterprise Edition's too
-	// (ADR 0110).
+	// (ADR 0110), and the image library's stored files.
 	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
 		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*images.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
@@ -1301,8 +1337,14 @@ var surfacesPackage = do.Package(
 		}
 		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i), do.MustInvoke[*ent.Client](i),
 			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
-			do.MustInvoke[*apicollect.Handlers](i), linksSurface(i), apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
-			do.MustInvoke[*externalAPI](i).Handler, mcp, staff, do.MustInvoke[*oauth.Server](i))
+			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
+				Links:    linksSurface(i),
+				Hooks:    apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i)),
+				Media:    apimedia.New(do.MustInvoke[*images.Module](i)),
+				External: do.MustInvoke[*externalAPI](i).Handler,
+				MCP:      mcp,
+				Staff:    staff,
+			}, do.MustInvoke[*oauth.Server](i))
 		if err != nil {
 			return Handler{}, err
 		}
@@ -1397,6 +1439,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Automations:           do.MustInvoke[*automations.Module](i),
 		Rules:                 do.MustInvoke[*rules.Module](i),
 		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
+		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),
 	}, nil
 }
 
@@ -1446,8 +1489,9 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		ChannelStops:    do.MustInvoke[*channelstop.Module](i),
 		Exports:         dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
 		ContactImports:  do.MustInvoke[*contactimports.Module](i),
+		ImageUpload:     do.MustInvoke[*imageupload.UseCase](i),
+		Images:          do.MustInvoke[*images.Module](i),
 		TemplateViews:   do.MustInvoke[*emailtemplates.Views](i),
-		BroadcastViews:  do.MustInvoke[*broadcasts.Views](i),
 		AutomationViews: do.MustInvoke[*automations.Views](i),
 		JoinDomains:     do.MustInvoke[*joindomains.Module](i),
 		Sessions:        do.MustInvoke[*apiauth.Sessions](i),

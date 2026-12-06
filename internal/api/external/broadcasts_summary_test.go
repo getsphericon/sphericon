@@ -1,0 +1,104 @@
+package external_test
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// What every Channel shares of a Broadcast stays on /broadcasts (ADR 0210): the list and its read
+// answer a summary that names the Channel, carries the figures every Channel reports and no
+// content, and the Segment, Schedule, Unschedule, Cancel, the review and archiving work on a
+// Broadcast of every Channel alike.
+
+// channelDrafts are one draft of Acme on each Channel, ready to go out.
+var channelDrafts = []externalapi.EntityId{fixtures.BroadcastDraftID, fixtures.BroadcastTelegramDraftID, fixtures.BroadcastSmsDraftID}
+
+// summaryKeys are the top-level keys of a summary's JSON.
+func summaryKeys(t *testing.T, b *externalapi.BroadcastSummary) map[string]json.RawMessage {
+	t.Helper()
+	raw := testhelper.JSONOf(t, b)
+	var keys map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal([]byte(raw), &keys))
+	return keys
+}
+
+func TestExternalBroadcastSummaryNamesTheChannelWithoutContent(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, authorScopes...)
+
+	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(100)})
+	require.NoError(t, err)
+	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
+
+	seen := make([]externalapi.BroadcastChannel, 0, len(channelDrafts))
+	for _, id := range channelDrafts {
+		read, err := c.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{ID: id})
+		require.NoError(t, err)
+		listedOne, ok := inList[id]
+		require.True(t, ok, "broadcast %d is listed", id)
+
+		assert.Equal(t, read.Channel, listedOne.Channel, "broadcast %d", id)
+		assert.Equal(t, read.Stats.RecipientsTotal, listedOne.Stats.RecipientsTotal, "broadcast %d", id)
+		keys := summaryKeys(t, read)
+		listedKeys := summaryKeys(t, &listedOne)
+		for _, present := range []string{"channel", "holdReason", "stats"} {
+			assert.Contains(t, keys, present, "broadcast %d", id)
+			assert.Contains(t, listedKeys, present, "broadcast %d listed", id)
+		}
+		assert.NotContains(t, keys, "content", "broadcast %d", id)
+		assert.NotContains(t, listedKeys, "content", "broadcast %d listed", id)
+		seen = append(seen, read.Channel)
+	}
+	assert.ElementsMatch(t, externalapi.BroadcastChannel("").AllValues(), seen, "a draft of every Channel")
+}
+
+func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	// The Telegram draft names no Integration: it schedules through the Telegram default.
+	env.MakeDefaultTelegram(t, env.AcmeTelegram(t))
+	env.AcmeTwilio(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, append(authorScopes, apitokens.ScopeBroadcastsSend)...)
+
+	for _, id := range channelDrafts {
+		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{ID: id})
+		require.NoError(t, err, "read %d", id)
+		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{Revision: read.Revision, SegmentId: fixtures.SegmentAllContactsAcmeID},
+			externalapi.BroadcastsSetSegmentParams{ID: id})
+		require.NoError(t, err, "segment %d", id)
+		assert.EqualValues(t, fixtures.SegmentAllContactsAcmeID, targeted.SegmentId.Value, "broadcast %d", id)
+
+		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{ID: id})
+		require.NoError(t, err, "review %d", id)
+
+		scheduled, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{
+			Revision: review.Revision, ScheduledAt: externalapi.Timestamp(time.Now().Add(24 * time.Hour)),
+		}, externalapi.BroadcastsScheduleParams{ID: id})
+		require.NoError(t, err, "schedule %d", id)
+		assert.Equal(t, externalapi.BroadcastStatusScheduled, scheduled.Status, "broadcast %d", id)
+		assert.True(t, scheduled.Recipients.Set, "schedule of %d counts its recipients", id)
+
+		unscheduled, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{ID: id})
+		require.NoError(t, err, "unschedule %d", id)
+		assert.Equal(t, externalapi.BroadcastStatusDraft, unscheduled.Status, "broadcast %d", id)
+
+		archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{ID: id})
+		require.NoError(t, err, "archive %d", id)
+		assert.False(t, archived.ArchivedAt.IsNull(), "broadcast %d is archived", id)
+
+		restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{ID: id})
+		require.NoError(t, err, "unarchive %d", id)
+		assert.True(t, restored.ArchivedAt.IsNull(), "broadcast %d is kept again", id)
+		assert.Equal(t, externalapi.BroadcastStatusDraft, restored.Status, "broadcast %d keeps its status", id)
+	}
+}

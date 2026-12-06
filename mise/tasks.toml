@@ -862,8 +862,12 @@ description = "No call to a known-vulnerable dependency or stdlib function (netw
 run = "go tool govulncheck ./..."
 
 ["check:ast"]
-description = "Project-specific syntax rules (sgconfig.yml, ast-grep/): tests, then scan"
-run = ["ast-grep test", "ast-grep scan --error=unused-suppression"]
+description = "Project-specific syntax rules (sgconfig.yml, ast-grep/): tests, path tests (ast-grep/path-tests: files and ignores), then scan"
+run = [
+  "ast-grep test",
+  "node mise/scripts/check-ast-paths.ts",
+  "ast-grep scan --error=unused-suppression",
+]
 
 ["check:copies"]
 description = "Rule 6: no hand-written copy of a TypeSpec enum, limit, object shape or scope in Go, TypeScript or fixtures (tools/contractcopy reads openapi/*.openapi.json; a Go bound is generated instead, tools/boundgen), and rule 20: the click-to-load rule names every untrusted image field"
@@ -882,13 +886,21 @@ description = "Tracker (t.js) gzip size budget (package.json size-limit); builds
 run = ["pnpm build:tracker", "pnpm exec size-limit"]
 
 ["check:helm"]
-description = "Helm chart: lint, schema-validated render (default and all-features), and refusal without existingSecret"
+description = "Helm chart: lint, schema-validated render (default and all-features), refusal without existingSecret, and the replica count passed to the app"
 run = '''
 set -eu
 chart=charts/sphericon
 helm lint "$chart" --set existingSecret=sphericon-secrets
 if helm template r "$chart" >/dev/null 2>&1; then
   echo 'error: chart rendered without existingSecret'; exit 1
+fi
+# The app refuses more replicas than its storage serves only if it knows how many run.
+deployment=$(helm template r "$chart" --set existingSecret=sphericon-secrets --set replicaCount=3 --show-only templates/deployment.yaml)
+if ! printf '%s\n' "$deployment" | grep -A1 'name: SPHERICON_REPLICAS' | grep -q 'value: "3"'; then
+  echo 'error: the Deployment does not pass replicaCount as SPHERICON_REPLICAS'; exit 1
+fi
+if printf '%s\n' "$deployment" | grep -q 'SPHERICON_BLOB_URL'; then
+  echo 'error: the chart sets a storage by default'; exit 1
 fi
 # ServiceMonitor is a CRD kind: kubeconform has no built-in schema for it.
 kc='kubeconform -strict -summary -ignore-missing-schemas'

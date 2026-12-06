@@ -39,9 +39,9 @@ func TestExternalBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T
 			before, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{})
 			require.NoError(t, err)
 
-			_, err = edited.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
+			_, err = edited.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
 				Name:      "Typo",
-				Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
+				Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Hello")}),
 				SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 			})
 

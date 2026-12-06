@@ -13,6 +13,7 @@ import {
   siteCapturedMessagesDeleteMutation,
   siteCapturedMessagesGetOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
@@ -39,6 +40,7 @@ function CapturedMessage() {
   const message = useSuspenseQuery(
     siteCapturedMessagesGetOptions({ path: { workspaceId, id: messageId } }),
   ).data
+  const confirm = useConfirmation()
   const deleteMessage = useResourceMutation({
     mutation: siteCapturedMessagesDeleteMutation(),
     successMessage: t(($) => $.capturedMessages.deleted),
@@ -55,7 +57,14 @@ function CapturedMessage() {
             color="red"
             leftSection={<IconTrash size={16} />}
             disabled={deleteMessage.isPending}
-            onClick={() => deleteMessage.mutate({ path: { workspaceId, id: message.id } })}
+            onClick={() =>
+              confirm({
+                title: t(($) => $.capturedMessages.deleteTitle),
+                description: t(($) => $.capturedMessages.deleteDescription),
+                destructive: true,
+                onConfirm: () => deleteMessage.mutate({ path: { workspaceId, id: message.id } }),
+              })
+            }
           >
             {t(($) => $.actions.delete)}
           </Menu.Item>

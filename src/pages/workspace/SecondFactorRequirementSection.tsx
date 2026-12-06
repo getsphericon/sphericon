@@ -2,6 +2,7 @@ import { Box, Stack, Switch, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import {
   useLiftSecondFactorRequirement,
@@ -25,6 +26,7 @@ export function SecondFactorRequirementSection({
   const graceEndsAt = workspace.secondFactorRequirementGraceEndsAt
   const requireMutation = useRequireSecondFactor()
   const liftMutation = useLiftSecondFactorRequirement()
+  const confirm = useConfirmation()
 
   return (
     <Box>
@@ -44,7 +46,12 @@ export function SecondFactorRequirementSection({
             if (event.currentTarget.checked) {
               requireMutation.mutate({ path, body: {} })
             } else {
-              liftMutation.mutate({ path })
+              confirm({
+                title: t(($) => $.secondFactorRequirement.turnOffTitle),
+                description: t(($) => $.secondFactorRequirement.turnOffDescription),
+                confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
+                onConfirm: () => liftMutation.mutate({ path }),
+              })
             }
           }}
         />

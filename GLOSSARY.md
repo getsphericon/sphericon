@@ -911,8 +911,8 @@ Contact is enrolled and walks the Automation's ordered steps (send on a Channel,
 surface where every Channel meets. Each
 Automation is its own unsubscribe Sending source. What it does is its **live version**: an edit
 writes a draft, and only **Publish** makes it live. Publishing starts enrolling; deactivating
-stops _new_ enrollments and, as the person deactivating chooses, either lets in-flight Enrollments
-finish or ends them (`exited`), so their waiting steps send nothing.
+stops _new_ enrollments and ends the in-flight ones (`exited`), so their waiting steps send
+nothing.
 An Automation is never deleted: it is **Archived** once no Enrollment is active, which hides it
 and enrolls nobody while its Enrollments stay.
 _Avoid_: Workflow, flow, journey, drip, campaign
@@ -1174,7 +1174,7 @@ What one message on one Channel says, its shape fixed by the Channel and never s
 Channels: on email a subject plus a body of email-ready HTML; on SMS a text; on Telegram a
 formatted text with an optional image and link buttons; on web and mobile push a title, a text, a
 link and an optional image; on WhatsApp a WhatsApp template reference. Every Channel uses the same
-Liquid merge tags, and images are linked by URL. A Telegram text is Telegram's HTML subset (`b strong i em u ins s strike del a code pre tg-spoiler blockquote`, `a` with an http(s) `href` only): merge-tag values are HTML-escaped, then the whole text is sanitized to the subset and balanced, and its length is checked as written (Publish of an Automation and Schedule of a Broadcast refuse it, by the same rule) and as rendered (`content_too_long` fails that one message): 4096 characters, or 1024 when the message has an image, where the text is the image's caption. A Telegram message may also carry an `https` image (sent by `sendPhoto`), up to 8 link buttons (one per row, an inline keyboard) and a link-preview switch (on by default). `{{ unsubscribe_url }}` is a merge tag on Telegram: it renders a source-scoped unsubscribe link whose token names the Channel, so it opts the chat's Telegram user id out of that source on Telegram only and leaves email untouched. An SMS text is plain: merge-tag values are written as they are, nothing is appended to it, and `{{ unsubscribe_url }}` renders the same source-scoped link for the phone number on SMS only. An SMS text is counted as written in characters and segments (the parts it is sent in): GSM-7 is 160 characters in one segment or 153 per segment, with an extension character (`€ { } [ ] ~ | \ ^`) counting two; one character outside GSM-7 (any Cyrillic, any emoji) makes the whole text UCS-2, 70 or 67 per segment. The editor shows the count as the text is typed and flags a text longer than the provider sends, and a save refuses it: the provider's length limit is in characters of the text's encoding, counted the same way (Twilio's: 1,600 in GSM-7, 700 in UCS-2; it caps no number of segments). A Telegram Broadcast holds the same Message content as a Telegram step (text, image, link buttons, link preview, unsubscribe button): its columns are the step's fields. One shared editor edits it, in the Automation step and the Broadcast. On email, A body written in the editor is built from the editor's document, which is kept with it; a
+Liquid merge tags. An email's image is referenced by its address, never carried inside the email, and may be an **Image** of the Workspace's image library; the other Channels' images are https URLs. A Telegram text is Telegram's HTML subset (`b strong i em u ins s strike del a code pre tg-spoiler blockquote`, `a` with an http(s) `href` only): merge-tag values are HTML-escaped, then the whole text is sanitized to the subset and balanced, and its length is checked as written (Publish of an Automation and Schedule of a Broadcast refuse it, by the same rule) and as rendered (`content_too_long` fails that one message): 4096 characters, or 1024 when the message has an image, where the text is the image's caption. A Telegram message may also carry an `https` image (sent by `sendPhoto`), up to 8 link buttons (one per row, an inline keyboard) and a link-preview switch (on by default). `{{ unsubscribe_url }}` is a merge tag on Telegram: it renders a source-scoped unsubscribe link whose token names the Channel, so it opts the chat's Telegram user id out of that source on Telegram only and leaves email untouched. An SMS text is plain: merge-tag values are written as they are, nothing is appended to it, and `{{ unsubscribe_url }}` renders the same source-scoped link for the phone number on SMS only. An SMS text is counted as written in characters and segments (the parts it is sent in): GSM-7 is 160 characters in one segment or 153 per segment, with an extension character (`€ { } [ ] ~ | \ ^`) counting two; one character outside GSM-7 (any Cyrillic, any emoji) makes the whole text UCS-2, 70 or 67 per segment. The editor shows the count as the text is typed and flags a text longer than the provider sends, and a save refuses it: the provider's length limit is in characters of the text's encoding, counted the same way (Twilio's: 1,600 in GSM-7, 700 in UCS-2; it caps no number of segments). A Telegram Broadcast holds the same Message content as a Telegram step (text, image, link buttons, link preview, unsubscribe button): its columns are the step's fields. One shared editor edits it, in the Automation step and the Broadcast. On email, A body written in the editor is built from the editor's document, which is kept with it; a
 body that arrived as HTML (from the API) has no document and opens as source. On email a Template is the saved,
 named instance of it; a Broadcast and each email Automation send step each hold their own
 copy; a Transactional send renders a _referenced_ Template's content with per-call variables.
@@ -1202,6 +1202,12 @@ sets the palette the editor offers, where the starter Templates link, and what a
 use. Its values are written into a message when the message is authored, so changing the Brand kit
 never changes a message that is already written. The **Preference page** reads it live, as the sender's page.
 _Avoid_: Theme, style guide
+
+**Image**:
+A picture in a Workspace's image library: a file a Member uploaded and the permanent public address
+it is served at. A message, a Template or the Brand kit's logo shows it by that address, and it is
+delivered as a link, never inside the email.
+_Avoid_: Attachment, asset, media, embedded image
 
 ### Operational
 
@@ -1524,8 +1530,9 @@ _Avoid_: Owner, creator, last editor (an object has several authors)
 
 **Known host**:
 A host a Workspace has used in a send a person confirmed (a User's Schedule or Publish), or one of
-its Sending and Tracking domains. Schedule and Publish mark any other host as new, beside every
-author of the change; a Test send or anything an agent did makes no host known.
+its own hosts: its Sending and Tracking domains, the media host its Images are served from, and the
+Instance host. Schedule and Publish mark any other host as new, beside every author of the change;
+a Test send or anything an agent did makes no host known.
 _Avoid_: Allowlist, trusted domain
 
 **Connection**:

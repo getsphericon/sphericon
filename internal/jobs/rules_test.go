@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,7 +24,7 @@ import (
 func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
-	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
+	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
 	return env.DB.RuleFiring.GetX(ctx, firingID)
 }
 
@@ -33,7 +34,7 @@ func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, 
 	t.Helper()
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now)
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
 	require.NoError(t, err)
 	firing, err := env.DB.RuleFiring.Query().Where(rulefiring.ContactID(contactID), rulefiring.SourceID(sourceID)).OnlyID(ctx)
@@ -95,7 +96,7 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	f := runFiring(t, env, fixtures.RuleFiringPendingID)
 	env.DB.Tag.Delete().Where(tag.Name("rule-clicked")).ExecX(ctx)
 
-	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, f.ID)
+	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(ctx, s, f.ID)
 
 	require.NoError(t, err)
 	tags := tagNames(t, env, fixtures.ContactBobID)
@@ -109,7 +110,7 @@ func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	env.DB.RuleFiring.Delete().Where(rulefiring.ID(fixtures.RuleFiringPendingID)).ExecX(t.Context())
 
-	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, fixtures.RuleFiringPendingID)
+	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), nil, time.Now), ruleEnroller(env)).Run(t.Context(), s, fixtures.RuleFiringPendingID)
 
 	assert.NoError(t, err)
 }

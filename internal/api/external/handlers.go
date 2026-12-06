@@ -70,11 +70,13 @@ type Handlers struct {
 	sendingDomains  *sendingdomains.Module
 	trackingDomains *trackingdomains.Module
 	broadcasts      *broadcasts.Module
-	reputation      *reputation.Module
-	contacts        *contacts.Module
-	erasure         *contacterasure.UseCase
-	tags            *tags.Module
-	tagDeletion     *tagdeletion.UseCase
+	// broadcastViews answers a Broadcast with its figures, as its summary shows them (ADR 0210).
+	broadcastViews *broadcasts.Views
+	reputation     *reputation.Module
+	contacts       *contacts.Module
+	erasure        *contacterasure.UseCase
+	tags           *tags.Module
+	tagDeletion    *tagdeletion.UseCase
 	// customFieldRetyping is the use case behind editing a Custom field.
 	customFieldRetyping *customfieldretyping.UseCase
 	// integrationDeletion and sendingDomainDeletion are the use cases behind deleting an Integration
@@ -127,7 +129,7 @@ func NewHandlers(d Deps) *Handlers {
 		now:       d.Clock,
 		revenues:  d.Revenues, workspaceView: d.WorkspaceView, webhooks: d.Webhooks, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, captured: d.CapturedMessages, sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, outbound: d.Outbound, segments: d.Segments, segmentSaving: d.SegmentSaving, segmentPreview: d.SegmentPreview,
 		eventrecording: d.EventRecording, contacts: d.Contacts, erasure: d.Erasure, tags: d.Tags, tagDeletion: d.TagDeletion, customFieldRetyping: d.CustomFieldRetyping, templates: d.Templates, brandKit: brandkits.New(), automations: d.Automations, rules: d.Rules,
-		broadcasts: d.Broadcasts, reputation: d.Reputation, tokens: d.Tokens,
+		broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews, reputation: d.Reputation, tokens: d.Tokens,
 		audit: d.Audit, export: d.Export,
 		unsubscribe: d.Unsubscribe, suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests,
 		tracking: d.Tracking, exports: d.Exports,

@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
+	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -68,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
+	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
@@ -173,6 +175,10 @@ type Handlers struct {
 	exports              *dataexport.Exporter
 	// contactImports is the CSV import of Contacts (ADR 0138).
 	contactImports *contactimports.Module
+	// imageUpload uploads a picture to a Workspace's image library (a use case, ADR 0078).
+	imageUpload *imageupload.UseCase
+	// images lists a Workspace's image library.
+	images *images.Module
 }
 
 // Origins are the public origins besides the app's own that a Workspace resource names: where an
@@ -213,7 +219,6 @@ type Deps struct {
 	ContactsExport  *contactsexport.Module
 	TemplateViews   *emailtemplates.Views
 	AutomationViews *automations.Views
-	BroadcastViews  *broadcasts.Views
 	JoinDomains     *joindomains.Module
 	Tracker         *messagetoken.Tracker
 	AppURL          origin.Origin
@@ -266,6 +271,10 @@ type Deps struct {
 	Exports *dataexport.Exporter
 	// ContactImports is the CSV import of Contacts (ADR 0138).
 	ContactImports *contactimports.Module
+	// ImageUpload uploads a picture to a Workspace's image library (ADR 0078).
+	ImageUpload *imageupload.UseCase
+	// Images is a Workspace's image library, which a Member lists to reuse a picture.
+	Images *images.Module
 }
 
 // Migrations is the seam of the error page's button: it runs the migrations the database has
@@ -285,7 +294,7 @@ func NewHandlers(d *Deps) *Handlers {
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, locale: i18n.Normalize(d.Locale), supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, eventLog: d.EventLog, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,
-		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, channelStops: d.ChannelStops, exports: d.Exports, contactImports: d.ContactImports,
+		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, channelStops: d.ChannelStops, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
 		signin:     d.Signin,
 		migrations: d.Migrations,
 		login:      d.UserLogin,

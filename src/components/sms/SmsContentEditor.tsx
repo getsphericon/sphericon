@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SmsBroadcastContent } from '../../generated/site/types.gen.ts'
+import type { SiteSmsBroadcastContent } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { channelTags, insertTag, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
@@ -13,7 +13,7 @@ import { MergeTagMenu } from '../MergeTagMenu.tsx'
 
 // SmsContent is an SMS's Message content: the text, and whether its links go out as short tracked
 // links (ADR 0083).
-export type SmsContent = Omit<SmsBroadcastContent, 'channel'>
+export type SmsContent = Omit<SiteSmsBroadcastContent, 'channel'>
 
 interface Props {
   value: SmsContent

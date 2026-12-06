@@ -21,9 +21,9 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
 
 	create := func(from string) error {
-		_, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
+		_, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
 			Name:      "from check",
-			Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(from))}),
+			Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(from))}),
 			SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 		})
 		return err
@@ -32,13 +32,13 @@ func TestExternalBroadcastFromEmailMustBeAVerifiedSendingDomain(t *testing.T) {
 	testhelper.ExternalRefusal(t, create("news@"+fixtures.SendingDomainUnverifiedDomain), http.StatusUnprocessableEntity)
 	testhelper.ExternalRefusal(t, create("news@"+fixtures.SendingDomainGlobexDomain), http.StatusUnprocessableEntity)
 
-	_, err := c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(fixtures.BroadcastDraftID))),
-		Content: testhelper.ExternalEmailEdit(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)}),
-	}, externalapi.BroadcastsUpdateParams{ID: fixtures.BroadcastDraftID})
+	_, err := c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(fixtures.BroadcastDraftID))),
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{FromEmail: externalapi.NewOptNilEmailAddress("news@" + fixtures.SendingDomainUnverifiedDomain)}),
+	}, externalapi.BroadcastsEmailUpdateParams{ID: fixtures.BroadcastDraftID})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 
-	_, err = c.BroadcastsUpdate(ctx, &externalapi.UpdateBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(fixtures.BroadcastDraftFromLostDomainID))),
-		Content: testhelper.ExternalEmailEdit(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")}),
-	}, externalapi.BroadcastsUpdateParams{ID: fixtures.BroadcastDraftFromLostDomainID})
+	_, err = c.BroadcastsEmailUpdate(ctx, &externalapi.UpdateEmailBroadcastInput{Revision: externalapi.Revision(env.BroadcastRevision(ctx, t, int64(fixtures.BroadcastDraftFromLostDomainID))),
+		Content: testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("New subject")}),
+	}, externalapi.BroadcastsEmailUpdateParams{ID: fixtures.BroadcastDraftFromLostDomainID})
 	require.NoError(t, err)
 }

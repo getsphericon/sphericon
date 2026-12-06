@@ -25,11 +25,11 @@ func TestExternalStoresBodiesAsWritten(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, body, tpl.Body)
 
-	bc, err := c.BroadcastsCreate(ctx, &externalapi.CreateBroadcastInput{
+	bc, err := c.BroadcastsEmailCreate(ctx, &externalapi.CreateEmailBroadcastInput{
 		Name:      "As written",
-		Content:   testhelper.ExternalEmail(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString(body)}),
+		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Body: externalapi.NewOptString(body)}),
 		SegmentId: externalapi.NewOptEntityId(fixtures.SegmentAllContactsAcmeID),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, body, testhelper.ExternalEmailOf(bc).Body)
+	assert.Equal(t, body, bc.Content.Body)
 }

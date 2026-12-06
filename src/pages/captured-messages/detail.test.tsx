@@ -95,7 +95,7 @@ test('opens a link of the message in a new tab without an opener or a referrer',
     .toBeInTheDocument()
 })
 
-test('deletes the message from its menu without a confirmation', async () => {
+test('deletes the message from its menu once the confirmation is accepted', async () => {
   let deleted = false
   serve()
   worker.use(
@@ -108,6 +108,9 @@ test('deletes the message from its menu without a confirmation', async () => {
 
   await screen.getByRole('button', { name: 'Message actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deleted).toBe(false)
+  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
 })

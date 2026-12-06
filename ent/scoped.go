@@ -55,6 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/identitysecret"
+	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
@@ -52341,6 +52342,807 @@ const (
 	RoleOf_IdentitySecretScopedUpdate_Exec   = RoleStep
 )
 
+// ImageScoped reaches Image entities of one Workspace.
+type ImageScoped struct{ s *Scoped }
+
+// Image returns the Image entities of the Workspace.
+func (s *Scoped) Image() *ImageScoped { return &ImageScoped{s: s} }
+
+const (
+	TypeOf_ImageScoped             = TypeWrapper
+	EntityOf_ImageScoped           = "Image"
+	RoleOf_Scoped_Image            = RoleNone
+	RoleOf_ImageScoped_Query       = RoleRead
+	RoleOf_ImageScoped_Get         = RoleRead
+	RoleOf_ImageScoped_DeleteOneID = RoleStart
+	RoleOf_ImageScoped_UpdateOneID = RoleStart
+	RoleOf_ImageScoped_Delete      = RoleStart
+	RoleOf_ImageScoped_Create      = RoleStart
+	RoleOf_ImageScoped_CreateBulk  = RoleStart
+	RoleOf_ImageScoped_Update      = RoleStart
+)
+
+// inImage confines predicates of Image rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inImage(ps ...predicate.Image) []predicate.Image {
+	return append([]predicate.Image{image.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a Image query already confined to the Workspace.
+func (t *ImageScoped) Query() *ImageQuery {
+	return t.s.c.Image.Query().Where(t.s.inImage()...)
+}
+
+// Get returns the Image with the id; a row of another Workspace is not found.
+func (t *ImageScoped) Get(ctx context.Context, id int64) (*Image, error) {
+	return t.Query().Where(image.ID(id)).Only(ctx)
+}
+
+// writeImage runs a write of Image rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeImage(ctx context.Context, verb string, where []predicate.Image, unchanged unchangedRows, run func(s *Scoped) (wrote[Image], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// checkImage verifies every reference the mutations set against the Workspace of s, in one
+// statement for all of them (verifyRefs).
+func (s *Scoped) checkImage(ctx context.Context, ms ...*ImageMutation) error {
+	return s.verifyRefs(ctx,
+		scopedRef{name: "membership", entity: "Membership", table: "memberships", ids: refIDs(ms, (*ImageMutation).MembershipIDs)},
+	)
+}
+
+// ImageScopedDeleteOne deletes one Image: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ImageScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Image
+}
+
+// DeleteOneID deletes the Image with the id; a row of another Workspace is not found.
+func (t *ImageScoped) DeleteOneID(id int64) *ImageScopedDeleteOne {
+	return &ImageScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ImageScopedDeleteOne) Where(ps ...predicate.Image) *ImageScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ImageScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ImageScopedDeleteOne     = "Image"
+	RoleOf_ImageScopedDeleteOne_Where = RoleStep
+	RoleOf_ImageScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ImageScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inImage(x.where...)
+	return x.s.writeImage(ctx, "delete", append([]predicate.Image{image.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		return wrote[Image]{gone: true}, s.c.Image.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ImageScopedDelete deletes the Image rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ImageScopedDelete struct {
+	s     *Scoped
+	where []predicate.Image
+}
+
+// Delete deletes the Image entities of the Workspace that match the predicates.
+func (t *ImageScoped) Delete() *ImageScopedDelete {
+	return &ImageScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ImageScopedDelete) Where(ps ...predicate.Image) *ImageScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ImageScopedDelete       = TypeScopedDelete
+	EntityOf_ImageScopedDelete     = "Image"
+	RoleOf_ImageScopedDelete_Where = RoleStep
+	RoleOf_ImageScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ImageScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inImage(x.where...)
+	var n int
+	err := x.s.writeImage(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		var err error
+		n, err = s.c.Image.Delete().Where(where...).Exec(ctx)
+		return wrote[Image]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ImageScopedCreate creates a Image of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ImageScopedCreate struct {
+	s   *Scoped
+	set []func(*ImageCreate)
+}
+
+// Create starts a Image in the Workspace.
+func (t *ImageScoped) Create() *ImageScopedCreate {
+	return &ImageScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace, its references not yet verified
+// (a bulk create verifies all of its creates' at once).
+func (x *ImageScopedCreate) raw(s *Scoped) *ImageCreate {
+	b := s.c.Image.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s and verifies its references.
+func (x *ImageScopedCreate) build(ctx context.Context, s *Scoped) (*ImageCreate, error) {
+	b := x.raw(s)
+	return written(b, s.checkImage(ctx, b.Mutation()))
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ImageScopedCreate) SetCreatedAt(v time.Time) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ImageScopedCreate) SetNillableCreatedAt(v *time.Time) *ImageScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ImageScopedCreate) SetUpdatedAt(v time.Time) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ImageScopedCreate) SetNillableUpdatedAt(v *time.Time) *ImageScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetMembershipID sets the "membership_id" field.
+func (x *ImageScopedCreate) SetMembershipID(v int64) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetMembershipID(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetMembershipID = RoleStep
+
+// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
+func (x *ImageScopedCreate) SetNillableMembershipID(v *int64) *ImageScopedCreate {
+	if v != nil {
+		x.SetMembershipID(*v)
+	}
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetNillableMembershipID = RoleStep
+
+// SetType sets the "type" field.
+func (x *ImageScopedCreate) SetType(v image.Type) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetType(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetType = RoleStep
+
+// SetSize sets the "size" field.
+func (x *ImageScopedCreate) SetSize(v int64) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetSize(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetSize = RoleStep
+
+// SetKey sets the "key" field.
+func (x *ImageScopedCreate) SetKey(v string) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetKey(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetKey = RoleStep
+
+// SetURL sets the "url" field.
+func (x *ImageScopedCreate) SetURL(v string) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetURL(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetURL = RoleStep
+
+// SetMembership sets the "membership" edge to the Membership entity.
+func (x *ImageScopedCreate) SetMembership(v *Membership) *ImageScopedCreate {
+	x.set = append(x.set, func(b *ImageCreate) { b.SetMembership(v) })
+	return x
+}
+
+const RoleOf_ImageScopedCreate_SetMembership = RoleStep
+
+const (
+	TypeOf_ImageScopedCreate                        = TypeScopedCreate
+	EntityOf_ImageScopedCreate                      = "Image"
+	RoleOf_ImageScopedCreate_Save                   = RoleStep
+	RoleOf_ImageScopedCreate_Exec                   = RoleStep
+	RoleOf_ImageScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_ImageScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save verifies the references against the Workspace, then creates the Image.
+func (x *ImageScopedCreate) Save(ctx context.Context) (*Image, error) {
+	var created *Image
+	err := x.s.writeImage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[Image]{}, err
+		}
+		if created, err = b.Save(ctx); err != nil {
+			return wrote[Image]{}, err
+		}
+		return wrote[Image]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ImageScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ImageScopedCreateBulk creates several Image entities of one Workspace at once.
+type ImageScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ImageScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ImageScoped) CreateBulk(xs ...*ImageScopedCreate) *ImageScopedCreateBulk {
+	return &ImageScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ImageScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("Image: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace, and
+// verifies the references of all of them, one query per reference rather than one per row.
+func (b *ImageScopedCreateBulk) build(ctx context.Context, s *Scoped) (*ImageCreateBulk, error) {
+	builders := make([]*ImageCreate, len(b.xs))
+	ms := make([]*ImageMutation, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+		ms[i] = builders[i].Mutation()
+	}
+	if err := s.checkImage(ctx, ms...); err != nil {
+		return nil, err
+	}
+	return s.c.Image.CreateBulk(builders...), nil
+}
+
+// Save verifies every builder's references, then creates the Image entities.
+func (b *ImageScopedCreateBulk) Save(ctx context.Context) ([]*Image, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*Image
+	err := b.s.writeImage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		raw, err := b.build(ctx, s)
+		if err != nil {
+			return wrote[Image]{}, err
+		}
+		if created, err = raw.Save(ctx); err != nil {
+			return wrote[Image]{}, err
+		}
+		return wrote[Image]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ImageScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ImageScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_ImageScopedCreateBulk                 = "Image"
+	RoleOf_ImageScopedCreateBulk_Save              = RoleStep
+	RoleOf_ImageScopedCreateBulk_Exec              = RoleStep
+	RoleOf_ImageScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// ImageScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at a value that was not verified on create.
+type ImageScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_ImageScopedUpsert   = TypeScopedUpsert
+	EntityOf_ImageScopedUpsert = "Image"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ImageScopedUpsert) SetUpdatedAt(v time.Time) *ImageScopedUpsert {
+	u.u.Set(image.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_ImageScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ImageScopedUpsert) UpdateUpdatedAt() *ImageScopedUpsert {
+	u.u.SetExcluded(image.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_ImageScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// UpdateMembershipID sets the "membership_id" field to the value that was provided on create.
+func (u *ImageScopedUpsert) UpdateMembershipID() *ImageScopedUpsert {
+	u.u.SetExcluded(image.FieldMembershipID)
+	return u
+}
+
+const RoleOf_ImageScopedUpsert_UpdateMembershipID = RoleStep
+
+// ClearMembershipID clears the value of the "membership_id" field.
+func (u *ImageScopedUpsert) ClearMembershipID() *ImageScopedUpsert {
+	u.u.SetNull(image.FieldMembershipID)
+	return u
+}
+
+const RoleOf_ImageScopedUpsert_ClearMembershipID = RoleStep
+
+// ImageScopedUpsertOne is the "upsert" of one Image: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type ImageScopedUpsertOne struct {
+	x        *ImageScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*ImageUpsertOne)
+}
+
+const (
+	TypeOf_ImageScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_ImageScopedUpsertOne               = "Image"
+	RoleOf_ImageScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_ImageScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_ImageScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_ImageScopedUpsertOne_Update          = RoleStep
+	RoleOf_ImageScopedUpsertOne_Exec            = RoleStep
+	RoleOf_ImageScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *ImageScopedCreate) OnConflictColumns(columns ...string) *ImageScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *ImageScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ImageScopedUpsertOne {
+	return &ImageScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *ImageScopedUpsertOne) UpdateNewValues() *ImageScopedUpsertOne {
+	u.set = append(u.set, func(r *ImageUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *ImageScopedUpsertOne) Ignore() *ImageScopedUpsertOne {
+	u.set = append(u.set, func(r *ImageUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *ImageScopedUpsertOne) DoNothing() *ImageScopedUpsertOne {
+	u.set = append(u.set, func(r *ImageUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *ImageScopedUpsertOne) Update(set func(*ImageScopedUpsert)) *ImageScopedUpsertOne {
+	u.set = append(u.set, func(r *ImageUpsertOne) {
+		r.Update(func(s *ImageUpsert) { set(&ImageScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s and verifies the create's references.
+func (u *ImageScopedUpsertOne) build(ctx context.Context, s *Scoped) (*ImageUpsertOne, error) {
+	b, err := u.x.build(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, nil
+}
+
+// Exec verifies the references, then executes the upsert.
+func (u *ImageScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *ImageScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeImage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		r, err := u.build(ctx, s)
+		if err != nil {
+			return wrote[Image]{}, err
+		}
+		if id, err = r.ID(ctx); err != nil {
+			return wrote[Image]{}, err
+		}
+		return wrote[Image]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// ImageScopedUpsertBulk is the "upsert" of several Image entities.
+type ImageScopedUpsertBulk struct {
+	b        *ImageScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*ImageUpsertBulk)
+}
+
+const (
+	TypeOf_ImageScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_ImageScopedUpsertBulk               = "Image"
+	RoleOf_ImageScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_ImageScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_ImageScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_ImageScopedUpsertBulk_Update          = RoleStep
+	RoleOf_ImageScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *ImageScopedCreateBulk) OnConflictColumns(columns ...string) *ImageScopedUpsertBulk {
+	return &ImageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *ImageScopedUpsertBulk) UpdateNewValues() *ImageScopedUpsertBulk {
+	u.set = append(u.set, func(r *ImageUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *ImageScopedUpsertBulk) Ignore() *ImageScopedUpsertBulk {
+	u.set = append(u.set, func(r *ImageUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *ImageScopedUpsertBulk) DoNothing() *ImageScopedUpsertBulk {
+	u.set = append(u.set, func(r *ImageUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *ImageScopedUpsertBulk) Update(set func(*ImageScopedUpsert)) *ImageScopedUpsertBulk {
+	u.set = append(u.set, func(r *ImageUpsertBulk) {
+		r.Update(func(s *ImageUpsert) { set(&ImageScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec verifies every builder's references, then executes the upsert.
+func (u *ImageScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeImage(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		raw, err := u.b.build(ctx, s)
+		if err != nil {
+			return wrote[Image]{}, err
+		}
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[Image]{}, r.Exec(ctx)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// ImageScopedUpdateOne updates one Image. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ImageScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.Image
+	set   []func(*ImageUpdateOne)
+}
+
+// UpdateOneID updates the Image with the id; a row of another Workspace is not found.
+func (t *ImageScoped) UpdateOneID(id int64) *ImageScopedUpdateOne {
+	return &ImageScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ImageScopedUpdateOne) Where(ps ...predicate.Image) *ImageScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ImageScopedUpdateOne) SetUpdatedAt(v time.Time) *ImageScopedUpdateOne {
+	x.set = append(x.set, func(b *ImageUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ImageScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetMembershipID sets the "membership_id" field.
+func (x *ImageScopedUpdateOne) SetMembershipID(v int64) *ImageScopedUpdateOne {
+	x.set = append(x.set, func(b *ImageUpdateOne) { b.SetMembershipID(v) })
+	return x
+}
+
+const RoleOf_ImageScopedUpdateOne_SetMembershipID = RoleStep
+
+// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
+func (x *ImageScopedUpdateOne) SetNillableMembershipID(v *int64) *ImageScopedUpdateOne {
+	if v != nil {
+		x.SetMembershipID(*v)
+	}
+	return x
+}
+
+const RoleOf_ImageScopedUpdateOne_SetNillableMembershipID = RoleStep
+
+// ClearMembershipID clears the value of the "membership_id" field.
+func (x *ImageScopedUpdateOne) ClearMembershipID() *ImageScopedUpdateOne {
+	x.set = append(x.set, func(b *ImageUpdateOne) { b.ClearMembershipID() })
+	return x
+}
+
+const RoleOf_ImageScopedUpdateOne_ClearMembershipID = RoleStep
+
+// SetMembership sets the "membership" edge to the Membership entity.
+func (x *ImageScopedUpdateOne) SetMembership(v *Membership) *ImageScopedUpdateOne {
+	x.set = append(x.set, func(b *ImageUpdateOne) { b.SetMembership(v) })
+	return x
+}
+
+const RoleOf_ImageScopedUpdateOne_SetMembership = RoleStep
+
+// ClearMembership clears the "membership" edge to the Membership entity.
+func (x *ImageScopedUpdateOne) ClearMembership() *ImageScopedUpdateOne {
+	x.set = append(x.set, func(b *ImageUpdateOne) { b.ClearMembership() })
+	return x
+}
+
+const RoleOf_ImageScopedUpdateOne_ClearMembership = RoleStep
+
+// Save verifies the references against the Workspace, then updates the Image.
+func (x *ImageScopedUpdateOne) Save(ctx context.Context) (*Image, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *ImageScopedUpdateOne) build(ctx context.Context, s *Scoped) (*ImageUpdateOne, error) {
+	b := s.c.Image.UpdateOneID(x.id).Where(s.inImage(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkImage(ctx, b.Mutation()))
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ImageScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*Image, error) {
+	where := x.s.inImage(x.where...)
+	var updated *Image
+	err := x.s.writeImage(ctx, verb, append([]predicate.Image{image.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[Image], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[Image]{}, err
+		}
+		updated, err = b.Save(ctx)
+		return wrote[Image]{rows: []*Image{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ImageScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ImageScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ImageScopedUpdateOne     = "Image"
+	RoleOf_ImageScopedUpdateOne_Where = RoleStep
+	RoleOf_ImageScopedUpdateOne_Save  = RoleStep
+	RoleOf_ImageScopedUpdateOne_Exec  = RoleStep
+)
+
+// ImageScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ImageScopedUpdate struct {
+	s     *Scoped
+	where []predicate.Image
+	set   []func(*ImageUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the Image entities of the Workspace that match the predicates.
+func (t *ImageScoped) Update() *ImageScopedUpdate {
+	return &ImageScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ImageScopedUpdate) Where(ps ...predicate.Image) *ImageScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ImageScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ImageScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(image.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ImageUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ImageScopedUpdate) SetUpdatedAt(v time.Time) *ImageScopedUpdate {
+	x.set = append(x.set, func(b *ImageUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ImageScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetMembershipID sets the "membership_id" field.
+func (x *ImageScopedUpdate) SetMembershipID(v int64) *ImageScopedUpdate {
+	x.set = append(x.set, func(b *ImageUpdate) { b.SetMembershipID(v) })
+	return x
+}
+
+const RoleOf_ImageScopedUpdate_SetMembershipID = RoleStep
+
+// SetNillableMembershipID sets the "membership_id" field if the given value is not nil.
+func (x *ImageScopedUpdate) SetNillableMembershipID(v *int64) *ImageScopedUpdate {
+	if v != nil {
+		x.SetMembershipID(*v)
+	}
+	return x
+}
+
+const RoleOf_ImageScopedUpdate_SetNillableMembershipID = RoleStep
+
+// ClearMembershipID clears the value of the "membership_id" field.
+func (x *ImageScopedUpdate) ClearMembershipID() *ImageScopedUpdate {
+	x.set = append(x.set, func(b *ImageUpdate) { b.ClearMembershipID() })
+	return x
+}
+
+const RoleOf_ImageScopedUpdate_ClearMembershipID = RoleStep
+
+// SetMembership sets the "membership" edge to the Membership entity.
+func (x *ImageScopedUpdate) SetMembership(v *Membership) *ImageScopedUpdate {
+	x.set = append(x.set, func(b *ImageUpdate) { b.SetMembership(v) })
+	return x
+}
+
+const RoleOf_ImageScopedUpdate_SetMembership = RoleStep
+
+// ClearMembership clears the "membership" edge to the Membership entity.
+func (x *ImageScopedUpdate) ClearMembership() *ImageScopedUpdate {
+	x.set = append(x.set, func(b *ImageUpdate) { b.ClearMembership() })
+	return x
+}
+
+const RoleOf_ImageScopedUpdate_ClearMembership = RoleStep
+
+// build makes the ent update on the client of s and verifies the references it sets.
+func (x *ImageScopedUpdate) build(ctx context.Context, s *Scoped) (*ImageUpdate, error) {
+	b := s.c.Image.Update().Where(s.inImage(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return written(b, s.checkImage(ctx, b.Mutation()))
+}
+
+// Save verifies the references against the Workspace, then updates the rows and
+// returns how many changed.
+func (x *ImageScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inImage(x.where...)
+	var n int
+	err := x.s.writeImage(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[Image], error) {
+		b, err := x.build(ctx, s)
+		if err != nil {
+			return wrote[Image]{}, err
+		}
+		n, err = b.Save(ctx)
+		return wrote[Image]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ImageScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ImageScopedUpdate        = TypeScopedUpdate
+	EntityOf_ImageScopedUpdate      = "Image"
+	RoleOf_ImageScopedUpdate_Where  = RoleStep
+	RoleOf_ImageScopedUpdate_Modify = RoleStep
+	RoleOf_ImageScopedUpdate_Save   = RoleStep
+	RoleOf_ImageScopedUpdate_Exec   = RoleStep
+)
+
 // IntegrationScoped reaches Integration entities of one Workspace.
 type IntegrationScoped struct{ s *Scoped }
 
@@ -59215,6 +60017,7 @@ func (s *Scoped) checkMembership(ctx context.Context, ms ...*MembershipMutation)
 		scopedRef{name: "connections", entity: "ApiToken", table: "api_tokens", ids: refIDs(ms, (*MembershipMutation).ConnectionsIDs)},
 		scopedRef{name: "oauth_codes", entity: "OAuthCode", table: "oauth_codes", ids: refIDs(ms, (*MembershipMutation).OauthCodesIDs)},
 		scopedRef{name: "contact_imports", entity: "ContactImport", table: "contact_imports", ids: refIDs(ms, (*MembershipMutation).ContactImportsIDs)},
+		scopedRef{name: "images", entity: "Image", table: "images", ids: refIDs(ms, (*MembershipMutation).ImagesIDs)},
 	)
 }
 
@@ -59453,6 +60256,22 @@ func (x *MembershipScopedCreate) AddContactImports(v ...*ContactImport) *Members
 }
 
 const RoleOf_MembershipScopedCreate_AddContactImports = RoleStep
+
+// AddImageIDs adds the "images" edge to the Image entity by IDs.
+func (x *MembershipScopedCreate) AddImageIDs(ids ...int64) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.AddImageIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_AddImageIDs = RoleStep
+
+// AddImages adds the "images" edges to the Image entity.
+func (x *MembershipScopedCreate) AddImages(v ...*Image) *MembershipScopedCreate {
+	x.set = append(x.set, func(b *MembershipCreate) { b.AddImages(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedCreate_AddImages = RoleStep
 
 const (
 	TypeOf_MembershipScopedCreate                        = TypeScopedCreate
@@ -60061,6 +60880,46 @@ func (x *MembershipScopedUpdateOne) RemoveContactImports(v ...*ContactImport) *M
 
 const RoleOf_MembershipScopedUpdateOne_RemoveContactImports = RoleStep
 
+// AddImageIDs adds the "images" edge to the Image entity by IDs.
+func (x *MembershipScopedUpdateOne) AddImageIDs(ids ...int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddImageIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_AddImageIDs = RoleStep
+
+// AddImages adds the "images" edges to the Image entity.
+func (x *MembershipScopedUpdateOne) AddImages(v ...*Image) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.AddImages(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_AddImages = RoleStep
+
+// ClearImages clears the "images" edges to the Image entity.
+func (x *MembershipScopedUpdateOne) ClearImages() *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.ClearImages() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_ClearImages = RoleStep
+
+// RemoveImageIDs removes the "images" edge to Image entities by IDs.
+func (x *MembershipScopedUpdateOne) RemoveImageIDs(ids ...int64) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveImageIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_RemoveImageIDs = RoleStep
+
+// RemoveImages removes "images" edges to Image entities.
+func (x *MembershipScopedUpdateOne) RemoveImages(v ...*Image) *MembershipScopedUpdateOne {
+	x.set = append(x.set, func(b *MembershipUpdateOne) { b.RemoveImages(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdateOne_RemoveImages = RoleStep
+
 // Save verifies the references against the Workspace, then updates the Membership.
 func (x *MembershipScopedUpdateOne) Save(ctx context.Context) (*Membership, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -60367,6 +61226,46 @@ func (x *MembershipScopedUpdate) RemoveContactImports(v ...*ContactImport) *Memb
 }
 
 const RoleOf_MembershipScopedUpdate_RemoveContactImports = RoleStep
+
+// AddImageIDs adds the "images" edge to the Image entity by IDs.
+func (x *MembershipScopedUpdate) AddImageIDs(ids ...int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.AddImageIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_AddImageIDs = RoleStep
+
+// AddImages adds the "images" edges to the Image entity.
+func (x *MembershipScopedUpdate) AddImages(v ...*Image) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.AddImages(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_AddImages = RoleStep
+
+// ClearImages clears the "images" edges to the Image entity.
+func (x *MembershipScopedUpdate) ClearImages() *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.ClearImages() })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_ClearImages = RoleStep
+
+// RemoveImageIDs removes the "images" edge to Image entities by IDs.
+func (x *MembershipScopedUpdate) RemoveImageIDs(ids ...int64) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveImageIDs(ids...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_RemoveImageIDs = RoleStep
+
+// RemoveImages removes "images" edges to Image entities.
+func (x *MembershipScopedUpdate) RemoveImages(v ...*Image) *MembershipScopedUpdate {
+	x.set = append(x.set, func(b *MembershipUpdate) { b.RemoveImages(v...) })
+	return x
+}
+
+const RoleOf_MembershipScopedUpdate_RemoveImages = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *MembershipScopedUpdate) build(ctx context.Context, s *Scoped) (*MembershipUpdate, error) {

@@ -127,6 +127,7 @@ var owners = map[string]string{
 	"HeldOrderEvent":                "internal/domain/contacts/orders",
 	"Hold":                          "internal/domain/sending/holds",
 	"IdentitySecret":                "internal/domain/contacts/identitytokens",
+	"Image":                         "internal/domain/content/images",
 	"InstanceAuditEntry":            "internal/domain/instance/instanceauditentries",
 	"InstanceState":                 "internal/domain/instance/instancestates",
 	"Integration":                   "internal/domain/sending/integrations",

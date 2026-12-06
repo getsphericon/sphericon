@@ -597,6 +597,201 @@ func (s *ApplyTagStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionAutomationObject
+type AttentionAutomationObject struct {
+	Type AttentionAutomationObjectType `json:"type"`
+	ID   EntityId                      `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionAutomationObject) GetType() AttentionAutomationObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionAutomationObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionAutomationObject) SetType(val AttentionAutomationObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionAutomationObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionAutomationObjectType string
+
+const (
+	AttentionAutomationObjectTypeAutomation AttentionAutomationObjectType = "automation"
+)
+
+// AllValues returns all AttentionAutomationObjectType values.
+func (AttentionAutomationObjectType) AllValues() []AttentionAutomationObjectType {
+	return []AttentionAutomationObjectType{
+		AttentionAutomationObjectTypeAutomation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionAutomationObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionAutomationObjectTypeAutomation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionAutomationObjectType) UnmarshalText(data []byte) error {
+	switch AttentionAutomationObjectType(data) {
+	case AttentionAutomationObjectTypeAutomation:
+		*s = AttentionAutomationObjectTypeAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Broadcast that needs attention.
+// Ref: #/components/schemas/AttentionBroadcastObject
+type AttentionBroadcastObject struct {
+	Type AttentionBroadcastObjectType `json:"type"`
+	ID   EntityId                     `json:"id"`
+	// The Channel the Broadcast sends on.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionBroadcastObject) GetType() AttentionBroadcastObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionBroadcastObject) GetID() EntityId {
+	return s.ID
+}
+
+// GetChannel returns the value of Channel.
+func (s *AttentionBroadcastObject) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetType sets the value of Type.
+func (s *AttentionBroadcastObject) SetType(val AttentionBroadcastObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionBroadcastObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AttentionBroadcastObject) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+type AttentionBroadcastObjectType string
+
+const (
+	AttentionBroadcastObjectTypeBroadcast AttentionBroadcastObjectType = "broadcast"
+)
+
+// AllValues returns all AttentionBroadcastObjectType values.
+func (AttentionBroadcastObjectType) AllValues() []AttentionBroadcastObjectType {
+	return []AttentionBroadcastObjectType{
+		AttentionBroadcastObjectTypeBroadcast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionBroadcastObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionBroadcastObjectTypeBroadcast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionBroadcastObjectType) UnmarshalText(data []byte) error {
+	switch AttentionBroadcastObjectType(data) {
+	case AttentionBroadcastObjectTypeBroadcast:
+		*s = AttentionBroadcastObjectTypeBroadcast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionIntegrationObject
+type AttentionIntegrationObject struct {
+	Type AttentionIntegrationObjectType `json:"type"`
+	ID   EntityId                       `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionIntegrationObject) GetType() AttentionIntegrationObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionIntegrationObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionIntegrationObject) SetType(val AttentionIntegrationObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionIntegrationObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionIntegrationObjectType string
+
+const (
+	AttentionIntegrationObjectTypeIntegration AttentionIntegrationObjectType = "integration"
+)
+
+// AllValues returns all AttentionIntegrationObjectType values.
+func (AttentionIntegrationObjectType) AllValues() []AttentionIntegrationObjectType {
+	return []AttentionIntegrationObjectType{
+		AttentionIntegrationObjectTypeIntegration,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionIntegrationObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionIntegrationObjectTypeIntegration:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionIntegrationObjectType) UnmarshalText(data []byte) error {
+	switch AttentionIntegrationObjectType(data) {
+	case AttentionIntegrationObjectTypeIntegration:
+		*s = AttentionIntegrationObjectTypeIntegration
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One current item in the Workspace's Needs attention report.
 // Ref: #/components/schemas/AttentionItem
 type AttentionItem struct {
@@ -811,72 +1006,247 @@ func (s *AttentionList) SetItems(val []AttentionItem) {
 	s.Items = val
 }
 
-// The object that needs attention.
+// The object that needs attention, by `type`.
 // Ref: #/components/schemas/AttentionObject
 type AttentionObject struct {
-	Type AttentionObjectType `json:"type"`
-	ID   EntityId            `json:"id"`
+	OneOf AttentionObjectSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AttentionObject) GetOneOf() AttentionObjectSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AttentionObject) SetOneOf(val AttentionObjectSum) {
+	s.OneOf = val
+}
+
+// AttentionObjectSum represents sum type.
+type AttentionObjectSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                                 AttentionObjectSumType
+	AttentionBroadcastObject             AttentionBroadcastObject
+	AttentionSendingDomainObject         AttentionSendingDomainObject
+	AttentionSendingDomainEnvelopeObject AttentionSendingDomainEnvelopeObject
+	AttentionIntegrationObject           AttentionIntegrationObject
+	AttentionAutomationObject            AttentionAutomationObject
+	AttentionWebhookEndpointObject       AttentionWebhookEndpointObject
+}
+
+// AttentionObjectSumType is oneOf type of AttentionObjectSum.
+type AttentionObjectSumType string
+
+// Possible values for AttentionObjectSumType.
+const (
+	AttentionBroadcastObjectAttentionObjectSum             AttentionObjectSumType = "broadcast"
+	AttentionSendingDomainObjectAttentionObjectSum         AttentionObjectSumType = "sendingDomain"
+	AttentionSendingDomainEnvelopeObjectAttentionObjectSum AttentionObjectSumType = "sendingDomainEnvelope"
+	AttentionIntegrationObjectAttentionObjectSum           AttentionObjectSumType = "integration"
+	AttentionAutomationObjectAttentionObjectSum            AttentionObjectSumType = "automation"
+	AttentionWebhookEndpointObjectAttentionObjectSum       AttentionObjectSumType = "webhookEndpoint"
+)
+
+// IsAttentionBroadcastObject reports whether AttentionObjectSum is AttentionBroadcastObject.
+func (s AttentionObjectSum) IsAttentionBroadcastObject() bool {
+	return s.Type == AttentionBroadcastObjectAttentionObjectSum
+}
+
+// IsAttentionSendingDomainObject reports whether AttentionObjectSum is AttentionSendingDomainObject.
+func (s AttentionObjectSum) IsAttentionSendingDomainObject() bool {
+	return s.Type == AttentionSendingDomainObjectAttentionObjectSum
+}
+
+// IsAttentionSendingDomainEnvelopeObject reports whether AttentionObjectSum is AttentionSendingDomainEnvelopeObject.
+func (s AttentionObjectSum) IsAttentionSendingDomainEnvelopeObject() bool {
+	return s.Type == AttentionSendingDomainEnvelopeObjectAttentionObjectSum
+}
+
+// IsAttentionIntegrationObject reports whether AttentionObjectSum is AttentionIntegrationObject.
+func (s AttentionObjectSum) IsAttentionIntegrationObject() bool {
+	return s.Type == AttentionIntegrationObjectAttentionObjectSum
+}
+
+// IsAttentionAutomationObject reports whether AttentionObjectSum is AttentionAutomationObject.
+func (s AttentionObjectSum) IsAttentionAutomationObject() bool {
+	return s.Type == AttentionAutomationObjectAttentionObjectSum
+}
+
+// IsAttentionWebhookEndpointObject reports whether AttentionObjectSum is AttentionWebhookEndpointObject.
+func (s AttentionObjectSum) IsAttentionWebhookEndpointObject() bool {
+	return s.Type == AttentionWebhookEndpointObjectAttentionObjectSum
+}
+
+// SetAttentionBroadcastObject sets AttentionObjectSum to AttentionBroadcastObject.
+func (s *AttentionObjectSum) SetAttentionBroadcastObject(v AttentionBroadcastObject) {
+	s.Type = AttentionBroadcastObjectAttentionObjectSum
+	s.AttentionBroadcastObject = v
+}
+
+// GetAttentionBroadcastObject returns AttentionBroadcastObject and true boolean if AttentionObjectSum is AttentionBroadcastObject.
+func (s AttentionObjectSum) GetAttentionBroadcastObject() (v AttentionBroadcastObject, ok bool) {
+	if !s.IsAttentionBroadcastObject() {
+		return v, false
+	}
+	return s.AttentionBroadcastObject, true
+}
+
+// NewAttentionBroadcastObjectAttentionObjectSum returns new AttentionObjectSum from AttentionBroadcastObject.
+func NewAttentionBroadcastObjectAttentionObjectSum(v AttentionBroadcastObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionBroadcastObject(v)
+	return s
+}
+
+// SetAttentionSendingDomainObject sets AttentionObjectSum to AttentionSendingDomainObject.
+func (s *AttentionObjectSum) SetAttentionSendingDomainObject(v AttentionSendingDomainObject) {
+	s.Type = AttentionSendingDomainObjectAttentionObjectSum
+	s.AttentionSendingDomainObject = v
+}
+
+// GetAttentionSendingDomainObject returns AttentionSendingDomainObject and true boolean if AttentionObjectSum is AttentionSendingDomainObject.
+func (s AttentionObjectSum) GetAttentionSendingDomainObject() (v AttentionSendingDomainObject, ok bool) {
+	if !s.IsAttentionSendingDomainObject() {
+		return v, false
+	}
+	return s.AttentionSendingDomainObject, true
+}
+
+// NewAttentionSendingDomainObjectAttentionObjectSum returns new AttentionObjectSum from AttentionSendingDomainObject.
+func NewAttentionSendingDomainObjectAttentionObjectSum(v AttentionSendingDomainObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionSendingDomainObject(v)
+	return s
+}
+
+// SetAttentionSendingDomainEnvelopeObject sets AttentionObjectSum to AttentionSendingDomainEnvelopeObject.
+func (s *AttentionObjectSum) SetAttentionSendingDomainEnvelopeObject(v AttentionSendingDomainEnvelopeObject) {
+	s.Type = AttentionSendingDomainEnvelopeObjectAttentionObjectSum
+	s.AttentionSendingDomainEnvelopeObject = v
+}
+
+// GetAttentionSendingDomainEnvelopeObject returns AttentionSendingDomainEnvelopeObject and true boolean if AttentionObjectSum is AttentionSendingDomainEnvelopeObject.
+func (s AttentionObjectSum) GetAttentionSendingDomainEnvelopeObject() (v AttentionSendingDomainEnvelopeObject, ok bool) {
+	if !s.IsAttentionSendingDomainEnvelopeObject() {
+		return v, false
+	}
+	return s.AttentionSendingDomainEnvelopeObject, true
+}
+
+// NewAttentionSendingDomainEnvelopeObjectAttentionObjectSum returns new AttentionObjectSum from AttentionSendingDomainEnvelopeObject.
+func NewAttentionSendingDomainEnvelopeObjectAttentionObjectSum(v AttentionSendingDomainEnvelopeObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionSendingDomainEnvelopeObject(v)
+	return s
+}
+
+// SetAttentionIntegrationObject sets AttentionObjectSum to AttentionIntegrationObject.
+func (s *AttentionObjectSum) SetAttentionIntegrationObject(v AttentionIntegrationObject) {
+	s.Type = AttentionIntegrationObjectAttentionObjectSum
+	s.AttentionIntegrationObject = v
+}
+
+// GetAttentionIntegrationObject returns AttentionIntegrationObject and true boolean if AttentionObjectSum is AttentionIntegrationObject.
+func (s AttentionObjectSum) GetAttentionIntegrationObject() (v AttentionIntegrationObject, ok bool) {
+	if !s.IsAttentionIntegrationObject() {
+		return v, false
+	}
+	return s.AttentionIntegrationObject, true
+}
+
+// NewAttentionIntegrationObjectAttentionObjectSum returns new AttentionObjectSum from AttentionIntegrationObject.
+func NewAttentionIntegrationObjectAttentionObjectSum(v AttentionIntegrationObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionIntegrationObject(v)
+	return s
+}
+
+// SetAttentionAutomationObject sets AttentionObjectSum to AttentionAutomationObject.
+func (s *AttentionObjectSum) SetAttentionAutomationObject(v AttentionAutomationObject) {
+	s.Type = AttentionAutomationObjectAttentionObjectSum
+	s.AttentionAutomationObject = v
+}
+
+// GetAttentionAutomationObject returns AttentionAutomationObject and true boolean if AttentionObjectSum is AttentionAutomationObject.
+func (s AttentionObjectSum) GetAttentionAutomationObject() (v AttentionAutomationObject, ok bool) {
+	if !s.IsAttentionAutomationObject() {
+		return v, false
+	}
+	return s.AttentionAutomationObject, true
+}
+
+// NewAttentionAutomationObjectAttentionObjectSum returns new AttentionObjectSum from AttentionAutomationObject.
+func NewAttentionAutomationObjectAttentionObjectSum(v AttentionAutomationObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionAutomationObject(v)
+	return s
+}
+
+// SetAttentionWebhookEndpointObject sets AttentionObjectSum to AttentionWebhookEndpointObject.
+func (s *AttentionObjectSum) SetAttentionWebhookEndpointObject(v AttentionWebhookEndpointObject) {
+	s.Type = AttentionWebhookEndpointObjectAttentionObjectSum
+	s.AttentionWebhookEndpointObject = v
+}
+
+// GetAttentionWebhookEndpointObject returns AttentionWebhookEndpointObject and true boolean if AttentionObjectSum is AttentionWebhookEndpointObject.
+func (s AttentionObjectSum) GetAttentionWebhookEndpointObject() (v AttentionWebhookEndpointObject, ok bool) {
+	if !s.IsAttentionWebhookEndpointObject() {
+		return v, false
+	}
+	return s.AttentionWebhookEndpointObject, true
+}
+
+// NewAttentionWebhookEndpointObjectAttentionObjectSum returns new AttentionObjectSum from AttentionWebhookEndpointObject.
+func NewAttentionWebhookEndpointObjectAttentionObjectSum(v AttentionWebhookEndpointObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionWebhookEndpointObject(v)
+	return s
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionSendingDomainEnvelopeObject
+type AttentionSendingDomainEnvelopeObject struct {
+	Type AttentionSendingDomainEnvelopeObjectType `json:"type"`
+	ID   EntityId                                 `json:"id"`
 }
 
 // GetType returns the value of Type.
-func (s *AttentionObject) GetType() AttentionObjectType {
+func (s *AttentionSendingDomainEnvelopeObject) GetType() AttentionSendingDomainEnvelopeObjectType {
 	return s.Type
 }
 
 // GetID returns the value of ID.
-func (s *AttentionObject) GetID() EntityId {
+func (s *AttentionSendingDomainEnvelopeObject) GetID() EntityId {
 	return s.ID
 }
 
 // SetType sets the value of Type.
-func (s *AttentionObject) SetType(val AttentionObjectType) {
+func (s *AttentionSendingDomainEnvelopeObject) SetType(val AttentionSendingDomainEnvelopeObjectType) {
 	s.Type = val
 }
 
 // SetID sets the value of ID.
-func (s *AttentionObject) SetID(val EntityId) {
+func (s *AttentionSendingDomainEnvelopeObject) SetID(val EntityId) {
 	s.ID = val
 }
 
-// The type of object a Needs attention item identifies.
-// Ref: #/components/schemas/AttentionObjectType
-type AttentionObjectType string
+type AttentionSendingDomainEnvelopeObjectType string
 
 const (
-	AttentionObjectTypeSendingDomain         AttentionObjectType = "sendingDomain"
-	AttentionObjectTypeSendingDomainEnvelope AttentionObjectType = "sendingDomainEnvelope"
-	AttentionObjectTypeIntegration           AttentionObjectType = "integration"
-	AttentionObjectTypeBroadcast             AttentionObjectType = "broadcast"
-	AttentionObjectTypeAutomation            AttentionObjectType = "automation"
-	AttentionObjectTypeWebhookEndpoint       AttentionObjectType = "webhookEndpoint"
+	AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope AttentionSendingDomainEnvelopeObjectType = "sendingDomainEnvelope"
 )
 
-// AllValues returns all AttentionObjectType values.
-func (AttentionObjectType) AllValues() []AttentionObjectType {
-	return []AttentionObjectType{
-		AttentionObjectTypeSendingDomain,
-		AttentionObjectTypeSendingDomainEnvelope,
-		AttentionObjectTypeIntegration,
-		AttentionObjectTypeBroadcast,
-		AttentionObjectTypeAutomation,
-		AttentionObjectTypeWebhookEndpoint,
+// AllValues returns all AttentionSendingDomainEnvelopeObjectType values.
+func (AttentionSendingDomainEnvelopeObjectType) AllValues() []AttentionSendingDomainEnvelopeObjectType {
+	return []AttentionSendingDomainEnvelopeObjectType{
+		AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s AttentionObjectType) MarshalText() ([]byte, error) {
+func (s AttentionSendingDomainEnvelopeObjectType) MarshalText() ([]byte, error) {
 	switch s {
-	case AttentionObjectTypeSendingDomain:
-		return []byte(s), nil
-	case AttentionObjectTypeSendingDomainEnvelope:
-		return []byte(s), nil
-	case AttentionObjectTypeIntegration:
-		return []byte(s), nil
-	case AttentionObjectTypeBroadcast:
-		return []byte(s), nil
-	case AttentionObjectTypeAutomation:
-		return []byte(s), nil
-	case AttentionObjectTypeWebhookEndpoint:
+	case AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -884,25 +1254,71 @@ func (s AttentionObjectType) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AttentionObjectType) UnmarshalText(data []byte) error {
-	switch AttentionObjectType(data) {
-	case AttentionObjectTypeSendingDomain:
-		*s = AttentionObjectTypeSendingDomain
+func (s *AttentionSendingDomainEnvelopeObjectType) UnmarshalText(data []byte) error {
+	switch AttentionSendingDomainEnvelopeObjectType(data) {
+	case AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope:
+		*s = AttentionSendingDomainEnvelopeObjectTypeSendingDomainEnvelope
 		return nil
-	case AttentionObjectTypeSendingDomainEnvelope:
-		*s = AttentionObjectTypeSendingDomainEnvelope
-		return nil
-	case AttentionObjectTypeIntegration:
-		*s = AttentionObjectTypeIntegration
-		return nil
-	case AttentionObjectTypeBroadcast:
-		*s = AttentionObjectTypeBroadcast
-		return nil
-	case AttentionObjectTypeAutomation:
-		*s = AttentionObjectTypeAutomation
-		return nil
-	case AttentionObjectTypeWebhookEndpoint:
-		*s = AttentionObjectTypeWebhookEndpoint
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionSendingDomainObject
+type AttentionSendingDomainObject struct {
+	Type AttentionSendingDomainObjectType `json:"type"`
+	ID   EntityId                         `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionSendingDomainObject) GetType() AttentionSendingDomainObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionSendingDomainObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionSendingDomainObject) SetType(val AttentionSendingDomainObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionSendingDomainObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionSendingDomainObjectType string
+
+const (
+	AttentionSendingDomainObjectTypeSendingDomain AttentionSendingDomainObjectType = "sendingDomain"
+)
+
+// AllValues returns all AttentionSendingDomainObjectType values.
+func (AttentionSendingDomainObjectType) AllValues() []AttentionSendingDomainObjectType {
+	return []AttentionSendingDomainObjectType{
+		AttentionSendingDomainObjectTypeSendingDomain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionSendingDomainObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionSendingDomainObjectTypeSendingDomain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionSendingDomainObjectType) UnmarshalText(data []byte) error {
+	switch AttentionSendingDomainObjectType(data) {
+	case AttentionSendingDomainObjectTypeSendingDomain:
+		*s = AttentionSendingDomainObjectTypeSendingDomain
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -955,6 +1371,67 @@ func (s *AttentionSeverity) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionSeverityNotice:
 		*s = AttentionSeverityNotice
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Any other object that needs attention, of the given `type`.
+// Ref: #/components/schemas/AttentionWebhookEndpointObject
+type AttentionWebhookEndpointObject struct {
+	Type AttentionWebhookEndpointObjectType `json:"type"`
+	ID   EntityId                           `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionWebhookEndpointObject) GetType() AttentionWebhookEndpointObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionWebhookEndpointObject) GetID() EntityId {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionWebhookEndpointObject) SetType(val AttentionWebhookEndpointObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionWebhookEndpointObject) SetID(val EntityId) {
+	s.ID = val
+}
+
+type AttentionWebhookEndpointObjectType string
+
+const (
+	AttentionWebhookEndpointObjectTypeWebhookEndpoint AttentionWebhookEndpointObjectType = "webhookEndpoint"
+)
+
+// AllValues returns all AttentionWebhookEndpointObjectType values.
+func (AttentionWebhookEndpointObjectType) AllValues() []AttentionWebhookEndpointObjectType {
+	return []AttentionWebhookEndpointObjectType{
+		AttentionWebhookEndpointObjectTypeWebhookEndpoint,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionWebhookEndpointObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionWebhookEndpointObjectTypeWebhookEndpoint:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionWebhookEndpointObjectType) UnmarshalText(data []byte) error {
+	switch AttentionWebhookEndpointObjectType(data) {
+	case AttentionWebhookEndpointObjectTypeWebhookEndpoint:
+		*s = AttentionWebhookEndpointObjectTypeWebhookEndpoint
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -7590,230 +8067,185 @@ func (s *BroadcastChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078).
-// Ref: #/components/schemas/BroadcastContent
-type BroadcastContent struct {
-	OneOf BroadcastContentSum
+// The delivery figures every Channel reports of a broadcast, derived from its recipients and their
+// messages: a Broadcast's summary answers them, and each Channel's figures on /site spread them beside
+// the figures of its own (ADR 0210).
+// Ref: #/components/schemas/BroadcastFigures
+type BroadcastFigures struct {
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
 }
 
-// GetOneOf returns the value of OneOf.
-func (s *BroadcastContent) GetOneOf() BroadcastContentSum {
-	return s.OneOf
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *BroadcastFigures) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
 }
 
-// SetOneOf sets the value of OneOf.
-func (s *BroadcastContent) SetOneOf(val BroadcastContentSum) {
-	s.OneOf = val
+// GetSentCount returns the value of SentCount.
+func (s *BroadcastFigures) GetSentCount() int32 {
+	return s.SentCount
 }
 
-// What a Broadcast says, in the shape of its Channel, discriminated by `channel` (ADR 0078).
-// Ref: #/components/schemas/BroadcastContentInput
-type BroadcastContentInput struct {
-	OneOf BroadcastContentInputSum
+// GetSkippedCount returns the value of SkippedCount.
+func (s *BroadcastFigures) GetSkippedCount() int32 {
+	return s.SkippedCount
 }
 
-// GetOneOf returns the value of OneOf.
-func (s *BroadcastContentInput) GetOneOf() BroadcastContentInputSum {
-	return s.OneOf
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *BroadcastFigures) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
 }
 
-// SetOneOf sets the value of OneOf.
-func (s *BroadcastContentInput) SetOneOf(val BroadcastContentInputSum) {
-	s.OneOf = val
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *BroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
 }
 
-// BroadcastContentInputSum represents sum type.
-type BroadcastContentInputSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                          BroadcastContentInputSumType
-	EmailBroadcastContentInput    EmailBroadcastContentInput
-	TelegramBroadcastContentInput TelegramBroadcastContentInput
-	SmsBroadcastContentInput      SmsBroadcastContentInput
+// GetFailedCount returns the value of FailedCount.
+func (s *BroadcastFigures) GetFailedCount() int32 {
+	return s.FailedCount
 }
 
-// BroadcastContentInputSumType is oneOf type of BroadcastContentInputSum.
-type BroadcastContentInputSumType string
-
-// Possible values for BroadcastContentInputSumType.
-const (
-	EmailBroadcastContentInputBroadcastContentInputSum    BroadcastContentInputSumType = "email"
-	TelegramBroadcastContentInputBroadcastContentInputSum BroadcastContentInputSumType = "telegram"
-	SmsBroadcastContentInputBroadcastContentInputSum      BroadcastContentInputSumType = "sms"
-)
-
-// IsEmailBroadcastContentInput reports whether BroadcastContentInputSum is EmailBroadcastContentInput.
-func (s BroadcastContentInputSum) IsEmailBroadcastContentInput() bool {
-	return s.Type == EmailBroadcastContentInputBroadcastContentInputSum
+// GetPendingCount returns the value of PendingCount.
+func (s *BroadcastFigures) GetPendingCount() int32 {
+	return s.PendingCount
 }
 
-// IsTelegramBroadcastContentInput reports whether BroadcastContentInputSum is TelegramBroadcastContentInput.
-func (s BroadcastContentInputSum) IsTelegramBroadcastContentInput() bool {
-	return s.Type == TelegramBroadcastContentInputBroadcastContentInputSum
+// GetCancelledCount returns the value of CancelledCount.
+func (s *BroadcastFigures) GetCancelledCount() int32 {
+	return s.CancelledCount
 }
 
-// IsSmsBroadcastContentInput reports whether BroadcastContentInputSum is SmsBroadcastContentInput.
-func (s BroadcastContentInputSum) IsSmsBroadcastContentInput() bool {
-	return s.Type == SmsBroadcastContentInputBroadcastContentInputSum
+// GetClickedCount returns the value of ClickedCount.
+func (s *BroadcastFigures) GetClickedCount() int32 {
+	return s.ClickedCount
 }
 
-// SetEmailBroadcastContentInput sets BroadcastContentInputSum to EmailBroadcastContentInput.
-func (s *BroadcastContentInputSum) SetEmailBroadcastContentInput(v EmailBroadcastContentInput) {
-	s.Type = EmailBroadcastContentInputBroadcastContentInputSum
-	s.EmailBroadcastContentInput = v
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *BroadcastFigures) GetUntrackedCount() int32 {
+	return s.UntrackedCount
 }
 
-// GetEmailBroadcastContentInput returns EmailBroadcastContentInput and true boolean if BroadcastContentInputSum is EmailBroadcastContentInput.
-func (s BroadcastContentInputSum) GetEmailBroadcastContentInput() (v EmailBroadcastContentInput, ok bool) {
-	if !s.IsEmailBroadcastContentInput() {
-		return v, false
-	}
-	return s.EmailBroadcastContentInput, true
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *BroadcastFigures) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
 }
 
-// NewEmailBroadcastContentInputBroadcastContentInputSum returns new BroadcastContentInputSum from EmailBroadcastContentInput.
-func NewEmailBroadcastContentInputBroadcastContentInputSum(v EmailBroadcastContentInput) BroadcastContentInputSum {
-	var s BroadcastContentInputSum
-	s.SetEmailBroadcastContentInput(v)
-	return s
+// GetClickRate returns the value of ClickRate.
+func (s *BroadcastFigures) GetClickRate() float32 {
+	return s.ClickRate
 }
 
-// SetTelegramBroadcastContentInput sets BroadcastContentInputSum to TelegramBroadcastContentInput.
-func (s *BroadcastContentInputSum) SetTelegramBroadcastContentInput(v TelegramBroadcastContentInput) {
-	s.Type = TelegramBroadcastContentInputBroadcastContentInputSum
-	s.TelegramBroadcastContentInput = v
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *BroadcastFigures) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
 }
 
-// GetTelegramBroadcastContentInput returns TelegramBroadcastContentInput and true boolean if BroadcastContentInputSum is TelegramBroadcastContentInput.
-func (s BroadcastContentInputSum) GetTelegramBroadcastContentInput() (v TelegramBroadcastContentInput, ok bool) {
-	if !s.IsTelegramBroadcastContentInput() {
-		return v, false
-	}
-	return s.TelegramBroadcastContentInput, true
+// GetFailureRate returns the value of FailureRate.
+func (s *BroadcastFigures) GetFailureRate() float32 {
+	return s.FailureRate
 }
 
-// NewTelegramBroadcastContentInputBroadcastContentInputSum returns new BroadcastContentInputSum from TelegramBroadcastContentInput.
-func NewTelegramBroadcastContentInputBroadcastContentInputSum(v TelegramBroadcastContentInput) BroadcastContentInputSum {
-	var s BroadcastContentInputSum
-	s.SetTelegramBroadcastContentInput(v)
-	return s
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *BroadcastFigures) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
 }
 
-// SetSmsBroadcastContentInput sets BroadcastContentInputSum to SmsBroadcastContentInput.
-func (s *BroadcastContentInputSum) SetSmsBroadcastContentInput(v SmsBroadcastContentInput) {
-	s.Type = SmsBroadcastContentInputBroadcastContentInputSum
-	s.SmsBroadcastContentInput = v
+// SetSentCount sets the value of SentCount.
+func (s *BroadcastFigures) SetSentCount(val int32) {
+	s.SentCount = val
 }
 
-// GetSmsBroadcastContentInput returns SmsBroadcastContentInput and true boolean if BroadcastContentInputSum is SmsBroadcastContentInput.
-func (s BroadcastContentInputSum) GetSmsBroadcastContentInput() (v SmsBroadcastContentInput, ok bool) {
-	if !s.IsSmsBroadcastContentInput() {
-		return v, false
-	}
-	return s.SmsBroadcastContentInput, true
+// SetSkippedCount sets the value of SkippedCount.
+func (s *BroadcastFigures) SetSkippedCount(val int32) {
+	s.SkippedCount = val
 }
 
-// NewSmsBroadcastContentInputBroadcastContentInputSum returns new BroadcastContentInputSum from SmsBroadcastContentInput.
-func NewSmsBroadcastContentInputBroadcastContentInputSum(v SmsBroadcastContentInput) BroadcastContentInputSum {
-	var s BroadcastContentInputSum
-	s.SetSmsBroadcastContentInput(v)
-	return s
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *BroadcastFigures) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
 }
 
-// BroadcastContentSum represents sum type.
-type BroadcastContentSum struct {
-	// Type selects the active sum variant, switch on this field.
-	Type                     BroadcastContentSumType
-	EmailBroadcastContent    EmailBroadcastContent
-	TelegramBroadcastContent TelegramBroadcastContent
-	SmsBroadcastContent      SmsBroadcastContent
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *BroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
 }
 
-// BroadcastContentSumType is oneOf type of BroadcastContentSum.
-type BroadcastContentSumType string
-
-// Possible values for BroadcastContentSumType.
-const (
-	EmailBroadcastContentBroadcastContentSum    BroadcastContentSumType = "email"
-	TelegramBroadcastContentBroadcastContentSum BroadcastContentSumType = "telegram"
-	SmsBroadcastContentBroadcastContentSum      BroadcastContentSumType = "sms"
-)
-
-// IsEmailBroadcastContent reports whether BroadcastContentSum is EmailBroadcastContent.
-func (s BroadcastContentSum) IsEmailBroadcastContent() bool {
-	return s.Type == EmailBroadcastContentBroadcastContentSum
+// SetFailedCount sets the value of FailedCount.
+func (s *BroadcastFigures) SetFailedCount(val int32) {
+	s.FailedCount = val
 }
 
-// IsTelegramBroadcastContent reports whether BroadcastContentSum is TelegramBroadcastContent.
-func (s BroadcastContentSum) IsTelegramBroadcastContent() bool {
-	return s.Type == TelegramBroadcastContentBroadcastContentSum
+// SetPendingCount sets the value of PendingCount.
+func (s *BroadcastFigures) SetPendingCount(val int32) {
+	s.PendingCount = val
 }
 
-// IsSmsBroadcastContent reports whether BroadcastContentSum is SmsBroadcastContent.
-func (s BroadcastContentSum) IsSmsBroadcastContent() bool {
-	return s.Type == SmsBroadcastContentBroadcastContentSum
+// SetCancelledCount sets the value of CancelledCount.
+func (s *BroadcastFigures) SetCancelledCount(val int32) {
+	s.CancelledCount = val
 }
 
-// SetEmailBroadcastContent sets BroadcastContentSum to EmailBroadcastContent.
-func (s *BroadcastContentSum) SetEmailBroadcastContent(v EmailBroadcastContent) {
-	s.Type = EmailBroadcastContentBroadcastContentSum
-	s.EmailBroadcastContent = v
+// SetClickedCount sets the value of ClickedCount.
+func (s *BroadcastFigures) SetClickedCount(val int32) {
+	s.ClickedCount = val
 }
 
-// GetEmailBroadcastContent returns EmailBroadcastContent and true boolean if BroadcastContentSum is EmailBroadcastContent.
-func (s BroadcastContentSum) GetEmailBroadcastContent() (v EmailBroadcastContent, ok bool) {
-	if !s.IsEmailBroadcastContent() {
-		return v, false
-	}
-	return s.EmailBroadcastContent, true
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *BroadcastFigures) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
 }
 
-// NewEmailBroadcastContentBroadcastContentSum returns new BroadcastContentSum from EmailBroadcastContent.
-func NewEmailBroadcastContentBroadcastContentSum(v EmailBroadcastContent) BroadcastContentSum {
-	var s BroadcastContentSum
-	s.SetEmailBroadcastContent(v)
-	return s
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *BroadcastFigures) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
 }
 
-// SetTelegramBroadcastContent sets BroadcastContentSum to TelegramBroadcastContent.
-func (s *BroadcastContentSum) SetTelegramBroadcastContent(v TelegramBroadcastContent) {
-	s.Type = TelegramBroadcastContentBroadcastContentSum
-	s.TelegramBroadcastContent = v
+// SetClickRate sets the value of ClickRate.
+func (s *BroadcastFigures) SetClickRate(val float32) {
+	s.ClickRate = val
 }
 
-// GetTelegramBroadcastContent returns TelegramBroadcastContent and true boolean if BroadcastContentSum is TelegramBroadcastContent.
-func (s BroadcastContentSum) GetTelegramBroadcastContent() (v TelegramBroadcastContent, ok bool) {
-	if !s.IsTelegramBroadcastContent() {
-		return v, false
-	}
-	return s.TelegramBroadcastContent, true
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *BroadcastFigures) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
 }
 
-// NewTelegramBroadcastContentBroadcastContentSum returns new BroadcastContentSum from TelegramBroadcastContent.
-func NewTelegramBroadcastContentBroadcastContentSum(v TelegramBroadcastContent) BroadcastContentSum {
-	var s BroadcastContentSum
-	s.SetTelegramBroadcastContent(v)
-	return s
-}
-
-// SetSmsBroadcastContent sets BroadcastContentSum to SmsBroadcastContent.
-func (s *BroadcastContentSum) SetSmsBroadcastContent(v SmsBroadcastContent) {
-	s.Type = SmsBroadcastContentBroadcastContentSum
-	s.SmsBroadcastContent = v
-}
-
-// GetSmsBroadcastContent returns SmsBroadcastContent and true boolean if BroadcastContentSum is SmsBroadcastContent.
-func (s BroadcastContentSum) GetSmsBroadcastContent() (v SmsBroadcastContent, ok bool) {
-	if !s.IsSmsBroadcastContent() {
-		return v, false
-	}
-	return s.SmsBroadcastContent, true
-}
-
-// NewSmsBroadcastContentBroadcastContentSum returns new BroadcastContentSum from SmsBroadcastContent.
-func NewSmsBroadcastContentBroadcastContentSum(v SmsBroadcastContent) BroadcastContentSum {
-	var s BroadcastContentSum
-	s.SetSmsBroadcastContent(v)
-	return s
+// SetFailureRate sets the value of FailureRate.
+func (s *BroadcastFigures) SetFailureRate(val float32) {
+	s.FailureRate = val
 }
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
@@ -8167,200 +8599,6 @@ func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
 }
 
-// Broadcast resource.
-// Ref: #/components/schemas/BroadcastResource
-type BroadcastResource struct {
-	// Unique identifier.
-	ID EntityId `json:"id"`
-	// Internal broadcast name.
-	Name string `json:"name"`
-	// The Channel the broadcast sends on, fixed when it was created.
-	Channel BroadcastChannel `json:"channel"`
-	// What the broadcast says, in the shape of its Channel.
-	Content BroadcastContent `json:"content"`
-	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
-	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds
-	// a copy of the segment's condition taken then, and this names the segment only as where its audience
-	// came from.
-	SegmentId NilEntityId `json:"segmentId"`
-	// Lifecycle status. Broadcasts created here are always drafts.
-	Status BroadcastStatus `json:"status"`
-	// When the broadcast is scheduled to send.
-	ScheduledAt NilTimestamp `json:"scheduledAt"`
-	// The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with
-	// a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by
-	// Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from
-	// the condition copied then (ADR 0065).
-	Recipients OptInt32 `json:"recipients"`
-	// The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message
-	// already handed to the provider goes out and is not counted. Answered by Cancel only.
-	Unsent OptInt32 `json:"unsent"`
-	// When the broadcast finished sending.
-	SentAt NilTimestamp `json:"sentAt"`
-	// When the broadcast failed.
-	FailedAt NilTimestamp `json:"failedAt"`
-	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
-	// is unarchived.
-	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The revision of the state this answer shows (ADR 0119): an update, a change of its segment and
-	// Schedule name it.
-	Revision Revision `json:"revision"`
-	// Creation timestamp.
-	CreatedAt Timestamp `json:"createdAt"`
-	// Last update timestamp.
-	UpdatedAt Timestamp `json:"updatedAt"`
-}
-
-// GetID returns the value of ID.
-func (s *BroadcastResource) GetID() EntityId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *BroadcastResource) GetName() string {
-	return s.Name
-}
-
-// GetChannel returns the value of Channel.
-func (s *BroadcastResource) GetChannel() BroadcastChannel {
-	return s.Channel
-}
-
-// GetContent returns the value of Content.
-func (s *BroadcastResource) GetContent() BroadcastContent {
-	return s.Content
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *BroadcastResource) GetSegmentId() NilEntityId {
-	return s.SegmentId
-}
-
-// GetStatus returns the value of Status.
-func (s *BroadcastResource) GetStatus() BroadcastStatus {
-	return s.Status
-}
-
-// GetScheduledAt returns the value of ScheduledAt.
-func (s *BroadcastResource) GetScheduledAt() NilTimestamp {
-	return s.ScheduledAt
-}
-
-// GetRecipients returns the value of Recipients.
-func (s *BroadcastResource) GetRecipients() OptInt32 {
-	return s.Recipients
-}
-
-// GetUnsent returns the value of Unsent.
-func (s *BroadcastResource) GetUnsent() OptInt32 {
-	return s.Unsent
-}
-
-// GetSentAt returns the value of SentAt.
-func (s *BroadcastResource) GetSentAt() NilTimestamp {
-	return s.SentAt
-}
-
-// GetFailedAt returns the value of FailedAt.
-func (s *BroadcastResource) GetFailedAt() NilTimestamp {
-	return s.FailedAt
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *BroadcastResource) GetArchivedAt() NilTimestamp {
-	return s.ArchivedAt
-}
-
-// GetRevision returns the value of Revision.
-func (s *BroadcastResource) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *BroadcastResource) GetCreatedAt() Timestamp {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *BroadcastResource) GetUpdatedAt() Timestamp {
-	return s.UpdatedAt
-}
-
-// SetID sets the value of ID.
-func (s *BroadcastResource) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *BroadcastResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *BroadcastResource) SetChannel(val BroadcastChannel) {
-	s.Channel = val
-}
-
-// SetContent sets the value of Content.
-func (s *BroadcastResource) SetContent(val BroadcastContent) {
-	s.Content = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *BroadcastResource) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
-}
-
-// SetStatus sets the value of Status.
-func (s *BroadcastResource) SetStatus(val BroadcastStatus) {
-	s.Status = val
-}
-
-// SetScheduledAt sets the value of ScheduledAt.
-func (s *BroadcastResource) SetScheduledAt(val NilTimestamp) {
-	s.ScheduledAt = val
-}
-
-// SetRecipients sets the value of Recipients.
-func (s *BroadcastResource) SetRecipients(val OptInt32) {
-	s.Recipients = val
-}
-
-// SetUnsent sets the value of Unsent.
-func (s *BroadcastResource) SetUnsent(val OptInt32) {
-	s.Unsent = val
-}
-
-// SetSentAt sets the value of SentAt.
-func (s *BroadcastResource) SetSentAt(val NilTimestamp) {
-	s.SentAt = val
-}
-
-// SetFailedAt sets the value of FailedAt.
-func (s *BroadcastResource) SetFailedAt(val NilTimestamp) {
-	s.FailedAt = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *BroadcastResource) SetArchivedAt(val NilTimestamp) {
-	s.ArchivedAt = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *BroadcastResource) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *BroadcastResource) SetCreatedAt(val Timestamp) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *BroadcastResource) SetUpdatedAt(val Timestamp) {
-	s.UpdatedAt = val
-}
-
 // What a person approves when they schedule or send a broadcast (ADR 0132): who wrote it since it was
 // last scheduled or sent, and who last changed its segment. It warns and never blocks; a draft whose
 // audience is not chosen has none.
@@ -8490,10 +8728,217 @@ func (s *BroadcastStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+// answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without its
+// content, which its Channel's own read (`/broadcasts/<channel>/{id}`) answers.
+// Ref: #/components/schemas/BroadcastSummary
+type BroadcastSummary struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Internal broadcast name.
+	Name string `json:"name"`
+	// The Channel the broadcast sends on, fixed when it was created: its own endpoints are this Channel's.
+	Channel BroadcastChannel `json:"channel"`
+	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
+	// 0202). Once the broadcast leaves draft it holds a copy of the segment's condition taken then, and
+	// this names the segment only as where its audience came from.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Lifecycle status. Broadcasts created here are always drafts.
+	Status BroadcastStatus `json:"status"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, a change of its segment and
+	// Schedule name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Why sending is currently held, when it is.
+	HoldReason NilHoldReason `json:"holdReason"`
+	// The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with
+	// a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by
+	// Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from
+	// the condition copied then (ADR 0065).
+	Recipients OptInt32 `json:"recipients"`
+	// The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message
+	// already handed to the provider goes out and is not counted. Answered by Cancel only.
+	Unsent OptInt32 `json:"unsent"`
+	// The delivery figures every Channel reports; the report adds the rest.
+	Stats BroadcastFigures `json:"stats"`
+}
+
+// GetID returns the value of ID.
+func (s *BroadcastSummary) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *BroadcastSummary) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *BroadcastSummary) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *BroadcastSummary) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetStatus returns the value of Status.
+func (s *BroadcastSummary) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *BroadcastSummary) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *BroadcastSummary) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *BroadcastSummary) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *BroadcastSummary) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *BroadcastSummary) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *BroadcastSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *BroadcastSummary) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *BroadcastSummary) GetHoldReason() NilHoldReason {
+	return s.HoldReason
+}
+
+// GetRecipients returns the value of Recipients.
+func (s *BroadcastSummary) GetRecipients() OptInt32 {
+	return s.Recipients
+}
+
+// GetUnsent returns the value of Unsent.
+func (s *BroadcastSummary) GetUnsent() OptInt32 {
+	return s.Unsent
+}
+
+// GetStats returns the value of Stats.
+func (s *BroadcastSummary) GetStats() BroadcastFigures {
+	return s.Stats
+}
+
+// SetID sets the value of ID.
+func (s *BroadcastSummary) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *BroadcastSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *BroadcastSummary) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *BroadcastSummary) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *BroadcastSummary) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *BroadcastSummary) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *BroadcastSummary) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *BroadcastSummary) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *BroadcastSummary) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *BroadcastSummary) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *BroadcastSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *BroadcastSummary) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *BroadcastSummary) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
+}
+
+// SetRecipients sets the value of Recipients.
+func (s *BroadcastSummary) SetRecipients(val OptInt32) {
+	s.Recipients = val
+}
+
+// SetUnsent sets the value of Unsent.
+func (s *BroadcastSummary) SetUnsent(val OptInt32) {
+	s.Unsent = val
+}
+
+// SetStats sets the value of Stats.
+func (s *BroadcastSummary) SetStats(val BroadcastFigures) {
+	s.Stats = val
+}
+
 // Paginated response.
 type BroadcastsListOK struct {
 	// List of items.
-	Items []BroadcastResource `json:"items"`
+	Items []BroadcastSummary `json:"items"`
 	// Page number (1-based).
 	Page int32 `json:"page"`
 	// Page size.
@@ -8505,7 +8950,7 @@ type BroadcastsListOK struct {
 }
 
 // GetItems returns the value of Items.
-func (s *BroadcastsListOK) GetItems() []BroadcastResource {
+func (s *BroadcastsListOK) GetItems() []BroadcastSummary {
 	return s.Items
 }
 
@@ -8530,7 +8975,7 @@ func (s *BroadcastsListOK) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *BroadcastsListOK) SetItems(val []BroadcastResource) {
+func (s *BroadcastsListOK) SetItems(val []BroadcastSummary) {
 	s.Items = val
 }
 
@@ -8554,8 +8999,8 @@ func (s *BroadcastsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// BroadcastsTestSendNoContent is response for BroadcastsTestSend operation.
-type BroadcastsTestSendNoContent struct{}
+// BroadcastsSmsTestSendNoContent is response for BroadcastsSmsTestSend operation.
+type BroadcastsSmsTestSendNoContent struct{}
 
 // One header line of a Captured message.
 // Ref: #/components/schemas/CapturedMessageHeader
@@ -11692,64 +12137,6 @@ func (s *CreateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for creating a broadcast.
-// Ref: #/components/schemas/CreateBroadcastInput
-type CreateBroadcastInput struct {
-	// Internal broadcast name.
-	Name Name `json:"name"`
-	// What the broadcast says. Its `channel` is the Channel the broadcast sends on, fixed from now on: a
-	// broadcast is never converted to another Channel. An SMS broadcast in a Workspace with no SMS
-	// integration is refused with 422.
-	Content BroadcastContentInput `json:"content"`
-	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
-	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
-	// an update or a change of its segment names one. An archived segment is refused with 422.
-	SegmentId OptEntityId `json:"segmentId"`
-	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
-	// archived integration, or one of another Channel, is refused with 422.
-	IntegrationId OptNilEntityId `json:"integrationId"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateBroadcastInput) GetName() Name {
-	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *CreateBroadcastInput) GetContent() BroadcastContentInput {
-	return s.Content
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *CreateBroadcastInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *CreateBroadcastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
-}
-
-// SetName sets the value of Name.
-func (s *CreateBroadcastInput) SetName(val Name) {
-	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *CreateBroadcastInput) SetContent(val BroadcastContentInput) {
-	s.Content = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *CreateBroadcastInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *CreateBroadcastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
-}
-
 // Request body for recording consent collected outside sphericon.
 // Ref: #/components/schemas/CreateConfirmationInput
 type CreateConfirmationInput struct {
@@ -11983,6 +12370,62 @@ func (s *CreateContactInput) SetCustomFields(val OptNilJsonObject) {
 	s.CustomFields = val
 }
 
+// Request body for creating an email broadcast: an omitted field takes its default.
+// Ref: #/components/schemas/CreateEmailBroadcastInput
+type CreateEmailBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update or a change of its segment names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 422.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
+	Content OptEmailBroadcastContentInput `json:"content"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateEmailBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *CreateEmailBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *CreateEmailBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *CreateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
+	return s.Content
+}
+
+// SetName sets the value of Name.
+func (s *CreateEmailBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *CreateEmailBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *CreateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *CreateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
+	s.Content = val
+}
+
 // Create an Integration. The provider and channel are derived from `config.kind`. A Test inbox
 // (`inbox`) takes no credentials, never becomes the default by itself, and a second one is refused
 // with 409. A Telegram bot (`telegram`) is checked with Telegram and its webhook set before the save;
@@ -12204,6 +12647,63 @@ func (s *CreateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
 }
 
+// Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no
+// SMS integration is refused with 422.
+// Ref: #/components/schemas/CreateSmsBroadcastInput
+type CreateSmsBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update or a change of its segment names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 422.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; omitted is an empty text with link tracking on.
+	Content OptSmsBroadcastContentInput `json:"content"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateSmsBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *CreateSmsBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *CreateSmsBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *CreateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
+	return s.Content
+}
+
+// SetName sets the value of Name.
+func (s *CreateSmsBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *CreateSmsBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *CreateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *CreateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
+	s.Content = val
+}
+
 // Request body for suppressing a destination.
 // Ref: #/components/schemas/CreateSuppressionInput
 type CreateSuppressionInput struct {
@@ -12232,6 +12732,63 @@ func (s *CreateSuppressionInput) SetChannel(val OptSuppressionChannel) {
 // SetDestination sets the value of Destination.
 func (s *CreateSuppressionInput) SetDestination(val string) {
 	s.Destination = val
+}
+
+// Request body for creating a Telegram broadcast: an omitted field takes its default.
+// Ref: #/components/schemas/CreateTelegramBroadcastInput
+type CreateTelegramBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
+	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 422 until
+	// an update or a change of its segment names one. An archived segment is refused with 422.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
+	// archived integration, or one of another Channel, is refused with 422.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
+	// no unsubscribe button.
+	Content OptTelegramBroadcastContentInput `json:"content"`
+}
+
+// GetName returns the value of Name.
+func (s *CreateTelegramBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *CreateTelegramBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *CreateTelegramBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *CreateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentInput {
+	return s.Content
+}
+
+// SetName sets the value of Name.
+func (s *CreateTelegramBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *CreateTelegramBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *CreateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *CreateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
+	s.Content = val
 }
 
 // Request body for creating a template.
@@ -14209,6 +14766,160 @@ func (s *EmailBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An email broadcast.
+// Ref: #/components/schemas/EmailBroadcastResource
+type EmailBroadcastResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Internal broadcast name.
+	Name string `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content EmailBroadcastContent `json:"content"`
+	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
+	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds
+	// a copy of the segment's condition taken then, and this names the segment only as where its audience
+	// came from.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Lifecycle status. Broadcasts created here are always drafts.
+	Status BroadcastStatus `json:"status"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, a change of its segment and
+	// Schedule name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailBroadcastResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *EmailBroadcastResource) GetName() string {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *EmailBroadcastResource) GetContent() EmailBroadcastContent {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *EmailBroadcastResource) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetStatus returns the value of Status.
+func (s *EmailBroadcastResource) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *EmailBroadcastResource) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *EmailBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *EmailBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *EmailBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *EmailBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *EmailBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *EmailBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *EmailBroadcastResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *EmailBroadcastResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *EmailBroadcastResource) SetContent(val EmailBroadcastContent) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *EmailBroadcastResource) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *EmailBroadcastResource) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *EmailBroadcastResource) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *EmailBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *EmailBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *EmailBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *EmailBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *EmailBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *EmailBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
 }
 
 // One attribute of a node or mark in the editor's document.
@@ -24418,71 +25129,6 @@ func (o OptBroadcastChannel) Ptr() *BroadcastChannel {
 	return &v
 }
 
-// NewOptBroadcastContentInput returns new OptBroadcastContentInput with value set to v.
-func NewOptBroadcastContentInput(v BroadcastContentInput) OptBroadcastContentInput {
-	return OptBroadcastContentInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptBroadcastContentInput is optional BroadcastContentInput.
-type OptBroadcastContentInput struct {
-	Value BroadcastContentInput
-	Set   bool
-}
-
-// IsSet returns true if OptBroadcastContentInput was set.
-func (o OptBroadcastContentInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptBroadcastContentInput) Reset() {
-	var v BroadcastContentInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptBroadcastContentInput) SetTo(v BroadcastContentInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptBroadcastContentInput) Get() (v BroadcastContentInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptBroadcastContentInput) Or(d BroadcastContentInput) BroadcastContentInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptBroadcastContentInputFromPtr returns new OptBroadcastContentInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptBroadcastContentInputFromPtr(v *BroadcastContentInput) OptBroadcastContentInput {
-	if v == nil {
-		return OptBroadcastContentInput{}
-	}
-	return NewOptBroadcastContentInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptBroadcastContentInput) Ptr() *BroadcastContentInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptConsentChannel returns new OptConsentChannel with value set to v.
 func NewOptConsentChannel(v ConsentChannel) OptConsentChannel {
 	return OptConsentChannel{
@@ -24866,6 +25512,71 @@ func NewOptEmailAddressFromPtr(v *EmailAddress) OptEmailAddress {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptEmailAddress) Ptr() *EmailAddress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptEmailBroadcastContentInput returns new OptEmailBroadcastContentInput with value set to v.
+func NewOptEmailBroadcastContentInput(v EmailBroadcastContentInput) OptEmailBroadcastContentInput {
+	return OptEmailBroadcastContentInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptEmailBroadcastContentInput is optional EmailBroadcastContentInput.
+type OptEmailBroadcastContentInput struct {
+	Value EmailBroadcastContentInput
+	Set   bool
+}
+
+// IsSet returns true if OptEmailBroadcastContentInput was set.
+func (o OptEmailBroadcastContentInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptEmailBroadcastContentInput) Reset() {
+	var v EmailBroadcastContentInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptEmailBroadcastContentInput) SetTo(v EmailBroadcastContentInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptEmailBroadcastContentInput) Get() (v EmailBroadcastContentInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptEmailBroadcastContentInput) Or(d EmailBroadcastContentInput) EmailBroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptEmailBroadcastContentInputFromPtr returns new OptEmailBroadcastContentInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptEmailBroadcastContentInputFromPtr(v *EmailBroadcastContentInput) OptEmailBroadcastContentInput {
+	if v == nil {
+		return OptEmailBroadcastContentInput{}
+	}
+	return NewOptEmailBroadcastContentInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptEmailBroadcastContentInput) Ptr() *EmailBroadcastContentInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -27685,6 +28396,71 @@ func (o OptSigningSecret) Ptr() *SigningSecret {
 	return &v
 }
 
+// NewOptSmsBroadcastContentInput returns new OptSmsBroadcastContentInput with value set to v.
+func NewOptSmsBroadcastContentInput(v SmsBroadcastContentInput) OptSmsBroadcastContentInput {
+	return OptSmsBroadcastContentInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSmsBroadcastContentInput is optional SmsBroadcastContentInput.
+type OptSmsBroadcastContentInput struct {
+	Value SmsBroadcastContentInput
+	Set   bool
+}
+
+// IsSet returns true if OptSmsBroadcastContentInput was set.
+func (o OptSmsBroadcastContentInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSmsBroadcastContentInput) Reset() {
+	var v SmsBroadcastContentInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSmsBroadcastContentInput) SetTo(v SmsBroadcastContentInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSmsBroadcastContentInput) Get() (v SmsBroadcastContentInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSmsBroadcastContentInput) Or(d SmsBroadcastContentInput) SmsBroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSmsBroadcastContentInputFromPtr returns new OptSmsBroadcastContentInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSmsBroadcastContentInputFromPtr(v *SmsBroadcastContentInput) OptSmsBroadcastContentInput {
+	if v == nil {
+		return OptSmsBroadcastContentInput{}
+	}
+	return NewOptSmsBroadcastContentInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSmsBroadcastContentInput) Ptr() *SmsBroadcastContentInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptStepId returns new OptStepId with value set to v.
 func NewOptStepId(v StepId) OptStepId {
 	return OptStepId{
@@ -27873,6 +28649,71 @@ func NewOptSuppressionChannelFromPtr(v *SuppressionChannel) OptSuppressionChanne
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSuppressionChannel) Ptr() *SuppressionChannel {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptTelegramBroadcastContentInput returns new OptTelegramBroadcastContentInput with value set to v.
+func NewOptTelegramBroadcastContentInput(v TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
+	return OptTelegramBroadcastContentInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptTelegramBroadcastContentInput is optional TelegramBroadcastContentInput.
+type OptTelegramBroadcastContentInput struct {
+	Value TelegramBroadcastContentInput
+	Set   bool
+}
+
+// IsSet returns true if OptTelegramBroadcastContentInput was set.
+func (o OptTelegramBroadcastContentInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptTelegramBroadcastContentInput) Reset() {
+	var v TelegramBroadcastContentInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptTelegramBroadcastContentInput) SetTo(v TelegramBroadcastContentInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptTelegramBroadcastContentInput) Get() (v TelegramBroadcastContentInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptTelegramBroadcastContentInput) Or(d TelegramBroadcastContentInput) TelegramBroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptTelegramBroadcastContentInputFromPtr returns new OptTelegramBroadcastContentInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptTelegramBroadcastContentInputFromPtr(v *TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
+	if v == nil {
+		return OptTelegramBroadcastContentInput{}
+	}
+	return NewOptTelegramBroadcastContentInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptTelegramBroadcastContentInput) Ptr() *TelegramBroadcastContentInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -29516,6 +30357,7 @@ const (
 	ProblemCodeRevisionChanged           ProblemCode = "revision_changed"
 	ProblemCodePostalAddressRequired     ProblemCode = "postal_address_required"
 	ProblemCodeConfirmationEmailRequired ProblemCode = "confirmation_email_required"
+	ProblemCodeImageStorageNotConfigured ProblemCode = "image_storage_not_configured"
 )
 
 // AllValues returns all ProblemCode values.
@@ -29528,6 +30370,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeRevisionChanged,
 		ProblemCodePostalAddressRequired,
 		ProblemCodeConfirmationEmailRequired,
+		ProblemCodeImageStorageNotConfigured,
 	}
 }
 
@@ -29547,6 +30390,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodePostalAddressRequired:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
+		return []byte(s), nil
+	case ProblemCodeImageStorageNotConfigured:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -29576,6 +30421,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
+		return nil
+	case ProblemCodeImageStorageNotConfigured:
+		*s = ProblemCodeImageStorageNotConfigured
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -35686,6 +36534,160 @@ func (s *SmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
 	}
 }
 
+// An SMS broadcast.
+// Ref: #/components/schemas/SmsBroadcastResource
+type SmsBroadcastResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Internal broadcast name.
+	Name string `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SmsBroadcastContent `json:"content"`
+	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
+	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds
+	// a copy of the segment's condition taken then, and this names the segment only as where its audience
+	// came from.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Lifecycle status. Broadcasts created here are always drafts.
+	Status BroadcastStatus `json:"status"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, a change of its segment and
+	// Schedule name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SmsBroadcastResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SmsBroadcastResource) GetName() string {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *SmsBroadcastResource) GetContent() SmsBroadcastContent {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *SmsBroadcastResource) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetStatus returns the value of Status.
+func (s *SmsBroadcastResource) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *SmsBroadcastResource) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SmsBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SmsBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SmsBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SmsBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SmsBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SmsBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SmsBroadcastResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SmsBroadcastResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *SmsBroadcastResource) SetContent(val SmsBroadcastContent) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *SmsBroadcastResource) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *SmsBroadcastResource) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *SmsBroadcastResource) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SmsBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SmsBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SmsBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SmsBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SmsBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SmsBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
 // The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it
 // carries.
 // Ref: #/components/schemas/SmsConfirmation
@@ -38333,6 +39335,160 @@ func (s *TelegramBroadcastContentInputChannel) UnmarshalText(data []byte) error 
 	}
 }
 
+// A Telegram broadcast.
+// Ref: #/components/schemas/TelegramBroadcastResource
+type TelegramBroadcastResource struct {
+	// Unique identifier.
+	ID EntityId `json:"id"`
+	// Internal broadcast name.
+	Name string `json:"name"`
+	// What the broadcast says, in the shape of its Channel.
+	Content TelegramBroadcastContent `json:"content"`
+	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
+	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it holds
+	// a copy of the segment's condition taken then, and this names the segment only as where its audience
+	// came from.
+	SegmentId NilEntityId `json:"segmentId"`
+	// Lifecycle status. Broadcasts created here are always drafts.
+	Status BroadcastStatus `json:"status"`
+	// When the broadcast is scheduled to send.
+	ScheduledAt NilTimestamp `json:"scheduledAt"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, a change of its segment and
+	// Schedule name it.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramBroadcastResource) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *TelegramBroadcastResource) GetName() string {
+	return s.Name
+}
+
+// GetContent returns the value of Content.
+func (s *TelegramBroadcastResource) GetContent() TelegramBroadcastContent {
+	return s.Content
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *TelegramBroadcastResource) GetSegmentId() NilEntityId {
+	return s.SegmentId
+}
+
+// GetStatus returns the value of Status.
+func (s *TelegramBroadcastResource) GetStatus() BroadcastStatus {
+	return s.Status
+}
+
+// GetScheduledAt returns the value of ScheduledAt.
+func (s *TelegramBroadcastResource) GetScheduledAt() NilTimestamp {
+	return s.ScheduledAt
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *TelegramBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *TelegramBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *TelegramBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *TelegramBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *TelegramBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *TelegramBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *TelegramBroadcastResource) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *TelegramBroadcastResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetContent sets the value of Content.
+func (s *TelegramBroadcastResource) SetContent(val TelegramBroadcastContent) {
+	s.Content = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *TelegramBroadcastResource) SetSegmentId(val NilEntityId) {
+	s.SegmentId = val
+}
+
+// SetStatus sets the value of Status.
+func (s *TelegramBroadcastResource) SetStatus(val BroadcastStatus) {
+	s.Status = val
+}
+
+// SetScheduledAt sets the value of ScheduledAt.
+func (s *TelegramBroadcastResource) SetScheduledAt(val NilTimestamp) {
+	s.ScheduledAt = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *TelegramBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *TelegramBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *TelegramBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *TelegramBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *TelegramBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *TelegramBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
 // A link button under a Telegram message: an inline URL button on a row of its own.
 // Ref: #/components/schemas/TelegramButton
 type TelegramButton struct {
@@ -39152,34 +40308,69 @@ func (s *TemplatesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// Request body for a test send: where the preview goes, in the field of the broadcast's Channel. The
-// field of the other Channel is not read.
-// Ref: #/components/schemas/TestSendBroadcastInput
-type TestSendBroadcastInput struct {
-	// Address to send the rendered preview of an email broadcast to; required on email.
-	Email OptEmailAddress `json:"email"`
-	// Phone number to send the rendered text of an SMS broadcast to, in international format with its
-	// country code (+14155550100); required on SMS, and a value that is no such number is a 422.
-	Phone OptString `json:"phone"`
+// Request body for the Test send of an email broadcast.
+// Ref: #/components/schemas/TestSendEmailBroadcastInput
+type TestSendEmailBroadcastInput struct {
+	// Address to send the rendered preview to.
+	Email EmailAddress `json:"email"`
 }
 
 // GetEmail returns the value of Email.
-func (s *TestSendBroadcastInput) GetEmail() OptEmailAddress {
+func (s *TestSendEmailBroadcastInput) GetEmail() EmailAddress {
 	return s.Email
 }
 
-// GetPhone returns the value of Phone.
-func (s *TestSendBroadcastInput) GetPhone() OptString {
-	return s.Phone
-}
-
 // SetEmail sets the value of Email.
-func (s *TestSendBroadcastInput) SetEmail(val OptEmailAddress) {
+func (s *TestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
 	s.Email = val
 }
 
+// What the Test send of an email broadcast did.
+// Ref: #/components/schemas/TestSendEmailBroadcastResult
+type TestSendEmailBroadcastResult struct {
+	// The From address of the preview: the Workspace's own on a verified Sending domain, or else the
+	// System sender, which is not the address Contacts will see (ADR 0041).
+	From EmailAddress `json:"from"`
+	// True when the Integration the broadcast sends through keeps what it is sent (a Test inbox): the
+	// preview was captured there, not sent to the address named.
+	Captured bool `json:"captured"`
+}
+
+// GetFrom returns the value of From.
+func (s *TestSendEmailBroadcastResult) GetFrom() EmailAddress {
+	return s.From
+}
+
+// GetCaptured returns the value of Captured.
+func (s *TestSendEmailBroadcastResult) GetCaptured() bool {
+	return s.Captured
+}
+
+// SetFrom sets the value of From.
+func (s *TestSendEmailBroadcastResult) SetFrom(val EmailAddress) {
+	s.From = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *TestSendEmailBroadcastResult) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// Request body for the Test send of an SMS broadcast.
+// Ref: #/components/schemas/TestSendSmsBroadcastInput
+type TestSendSmsBroadcastInput struct {
+	// Phone number to send the rendered text to, in international format with its country code
+	// (+14155550100); a value that is no such number is a 422.
+	Phone string `json:"phone"`
+}
+
+// GetPhone returns the value of Phone.
+func (s *TestSendSmsBroadcastInput) GetPhone() string {
+	return s.Phone
+}
+
 // SetPhone sets the value of Phone.
-func (s *TestSendBroadcastInput) SetPhone(val OptString) {
+func (s *TestSendSmsBroadcastInput) SetPhone(val string) {
 	s.Phone = val
 }
 
@@ -40212,75 +41403,6 @@ func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Request body for updating a draft broadcast: an omitted field keeps its value, null clears it.
-// Ref: #/components/schemas/UpdateBroadcastInput
-type UpdateBroadcastInput struct {
-	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
-	Revision Revision `json:"revision"`
-	// Internal broadcast name.
-	Name OptName `json:"name"`
-	// What the broadcast says; its `channel` must be the broadcast's own (422 otherwise). Omitted keeps
-	// the content.
-	Content OptBroadcastContentInput `json:"content"`
-	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
-	// one written again is kept, archived or not.
-	SegmentId OptEntityId `json:"segmentId"`
-	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 422; the stored one written
-	// again is kept.
-	IntegrationId OptNilEntityId `json:"integrationId"`
-}
-
-// GetRevision returns the value of Revision.
-func (s *UpdateBroadcastInput) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetName returns the value of Name.
-func (s *UpdateBroadcastInput) GetName() OptName {
-	return s.Name
-}
-
-// GetContent returns the value of Content.
-func (s *UpdateBroadcastInput) GetContent() OptBroadcastContentInput {
-	return s.Content
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *UpdateBroadcastInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *UpdateBroadcastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
-}
-
-// SetRevision sets the value of Revision.
-func (s *UpdateBroadcastInput) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetName sets the value of Name.
-func (s *UpdateBroadcastInput) SetName(val OptName) {
-	s.Name = val
-}
-
-// SetContent sets the value of Content.
-func (s *UpdateBroadcastInput) SetContent(val OptBroadcastContentInput) {
-	s.Content = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *UpdateBroadcastInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *UpdateBroadcastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
-}
-
 // Request body for updating a contact.
 // Ref: #/components/schemas/UpdateContactInput
 type UpdateContactInput struct {
@@ -40486,6 +41608,74 @@ func (s *UpdateCustomFieldInput) SetName(val OptName) {
 // SetType sets the value of Type.
 func (s *UpdateCustomFieldInput) SetType(val OptCustomFieldType) {
 	s.Type = val
+}
+
+// Request body for updating a draft email broadcast: an omitted field keeps its value, null clears it.
+// Ref: #/components/schemas/UpdateEmailBroadcastInput
+type UpdateEmailBroadcastInput struct {
+	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
+	Revision Revision `json:"revision"`
+	// Internal broadcast name.
+	Name OptName `json:"name"`
+	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// one written again is kept, archived or not.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
+	Content OptEmailBroadcastContentInput `json:"content"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *UpdateEmailBroadcastInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *UpdateEmailBroadcastInput) GetName() OptName {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *UpdateEmailBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *UpdateEmailBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *UpdateEmailBroadcastInput) GetContent() OptEmailBroadcastContentInput {
+	return s.Content
+}
+
+// SetRevision sets the value of Revision.
+func (s *UpdateEmailBroadcastInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *UpdateEmailBroadcastInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *UpdateEmailBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *UpdateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *UpdateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput) {
+	s.Content = val
 }
 
 // Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep
@@ -40738,6 +41928,143 @@ func (s *UpdateSendingDomainInput) GetDkimSelector() OptString {
 // SetDkimSelector sets the value of DkimSelector.
 func (s *UpdateSendingDomainInput) SetDkimSelector(val OptString) {
 	s.DkimSelector = val
+}
+
+// Request body for updating a draft SMS broadcast: an omitted field keeps its value, null clears it.
+// Ref: #/components/schemas/UpdateSmsBroadcastInput
+type UpdateSmsBroadcastInput struct {
+	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
+	Revision Revision `json:"revision"`
+	// Internal broadcast name.
+	Name OptName `json:"name"`
+	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// one written again is kept, archived or not.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
+	Content OptSmsBroadcastContentInput `json:"content"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *UpdateSmsBroadcastInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *UpdateSmsBroadcastInput) GetName() OptName {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *UpdateSmsBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *UpdateSmsBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *UpdateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
+	return s.Content
+}
+
+// SetRevision sets the value of Revision.
+func (s *UpdateSmsBroadcastInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *UpdateSmsBroadcastInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *UpdateSmsBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *UpdateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *UpdateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
+	s.Content = val
+}
+
+// Request body for updating a draft Telegram broadcast: an omitted field keeps its value, null clears
+// it.
+// Ref: #/components/schemas/UpdateTelegramBroadcastInput
+type UpdateTelegramBroadcastInput struct {
+	// The broadcast's `revision` the edit was made on (ADR 0119): the one it was read with.
+	Revision Revision `json:"revision"`
+	// Internal broadcast name.
+	Name OptName `json:"name"`
+	// The segment the broadcast goes to. A change to an archived segment is refused with 422; the stored
+	// one written again is kept, archived or not.
+	SegmentId OptEntityId `json:"segmentId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 422; the stored one written
+	// again is kept.
+	IntegrationId OptNilEntityId `json:"integrationId"`
+	// What the broadcast says; an omitted field of it keeps its value. Omitted keeps the content.
+	Content OptTelegramBroadcastContentInput `json:"content"`
+}
+
+// GetRevision returns the value of Revision.
+func (s *UpdateTelegramBroadcastInput) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetName returns the value of Name.
+func (s *UpdateTelegramBroadcastInput) GetName() OptName {
+	return s.Name
+}
+
+// GetSegmentId returns the value of SegmentId.
+func (s *UpdateTelegramBroadcastInput) GetSegmentId() OptEntityId {
+	return s.SegmentId
+}
+
+// GetIntegrationId returns the value of IntegrationId.
+func (s *UpdateTelegramBroadcastInput) GetIntegrationId() OptNilEntityId {
+	return s.IntegrationId
+}
+
+// GetContent returns the value of Content.
+func (s *UpdateTelegramBroadcastInput) GetContent() OptTelegramBroadcastContentInput {
+	return s.Content
+}
+
+// SetRevision sets the value of Revision.
+func (s *UpdateTelegramBroadcastInput) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetName sets the value of Name.
+func (s *UpdateTelegramBroadcastInput) SetName(val OptName) {
+	s.Name = val
+}
+
+// SetSegmentId sets the value of SegmentId.
+func (s *UpdateTelegramBroadcastInput) SetSegmentId(val OptEntityId) {
+	s.SegmentId = val
+}
+
+// SetIntegrationId sets the value of IntegrationId.
+func (s *UpdateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
+	s.IntegrationId = val
+}
+
+// SetContent sets the value of Content.
+func (s *UpdateTelegramBroadcastInput) SetContent(val OptTelegramBroadcastContentInput) {
+	s.Content = val
 }
 
 // Request body for updating a template.

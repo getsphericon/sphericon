@@ -2,10 +2,12 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
+  handleSiteWorkspacesLiftSecondFactorRequirement,
   handleSiteWorkspacesList,
   handleSiteWorkspacesRequireSecondFactor,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
@@ -46,6 +48,33 @@ test('a member holding second_factor:manage switches the requirement on', async 
   await toggle.click()
 
   await expect.poll(() => required).toEqual([workspace().id])
+})
+
+test('switching the requirement off asks first, then lifts it', async () => {
+  const lifted: string[] = []
+  worker.use(
+    listRoute,
+    handleSiteWorkspacesLiftSecondFactorRequirement(({ params }) => {
+      lifted.push(params.workspaceId)
+      return HttpResponse.json(workspace())
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <SecondFactorRequirementSection
+      workspace={workspace({
+        permissions: ['second_factor:manage'],
+        secondFactorRequiredAt: '2026-03-01T00:00:00Z',
+      })}
+    />,
+  )
+
+  await screen.getByRole('switch', { name: 'Require two-factor authentication' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expectAccessible()
+  expect(lifted).toEqual([])
+  await screen.getByRole('dialog').getByRole('button', { name: 'Turn off the requirement' }).click()
+
+  await expect.poll(() => lifted).toEqual([workspace().id])
 })
 
 test('without second_factor:manage the requirement and its grace show but do not change', async () => {
