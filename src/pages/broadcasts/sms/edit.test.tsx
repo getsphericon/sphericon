@@ -22,6 +22,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
   page,
+  smsBroadcast,
   testId,
   TIMESTAMPS,
   workspace as workspacePayload,
@@ -34,7 +35,6 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatDateTime } from '../../../utils/datetime.ts'
 import { SmsBroadcastEditPage } from './edit.tsx'
-import { smsBroadcast } from './fixtures.ts'
 
 const EDIT_ROUTE = routeMount(smsEditRoute, { workspaceId: '101', broadcastId: testId(7) })
 

@@ -7,11 +7,10 @@ import {
 } from '../../../generated/site/msw.gen.ts'
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/sms/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId } from '../../../test/payloads.ts'
+import { SMS_BROADCAST_FIGURES, smsBroadcast, testId } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { SMS_FIGURES, smsBroadcast } from './fixtures.ts'
 import { SmsBroadcastReportPage } from './report.tsx'
 
 const REPORT_ROUTE = routeMount(smsReportRoute, { workspaceId: '101', broadcastId: testId(7) })
@@ -33,7 +32,7 @@ test('an SMS broadcast shows its delivered and undelivered figures', async () =>
       ...NO_AUDIENCE,
       status: 'sent',
       stats: {
-        ...SMS_FIGURES,
+        ...SMS_BROADCAST_FIGURES,
         recipientsTotal: 200,
         sentCount: 190,
         clickedCount: 20,
