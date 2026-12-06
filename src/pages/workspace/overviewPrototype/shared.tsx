@@ -1,12 +1,22 @@
 // PROTOTYPE, throwaway: pieces the overview variants share. Not production code.
 import { CompositeChart } from '@mantine/charts'
-import { Group, SegmentedControl, Stack, Table, Text, ThemeIcon } from '@mantine/core'
-import { IconBrandTelegram, IconMail, IconMessage } from '@tabler/icons-react'
+import {
+  Alert,
+  Group,
+  SegmentedControl,
+  Stack,
+  Table,
+  Text,
+  ThemeIcon,
+  Tooltip,
+} from '@mantine/core'
+import { IconAlertCircle, IconBrandTelegram, IconMail, IconMessage } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { siteSetupChecklistGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
@@ -14,7 +24,9 @@ import type {
   SiteAnalyticsRange,
 } from '../../../generated/site/types.gen.ts'
 import { zSiteAnalyticsRange } from '../../../generated/site/zod.gen.ts'
+import { useAttentionRows } from '../../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
+import { Route as attentionRoute } from '../../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as overviewRoute } from '../../../routes/workspaces/$workspaceId/index.tsx'
 import { SetupChecklist } from '../SetupChecklist.tsx'
 
@@ -38,6 +50,19 @@ export function ChannelIcon({
     <ThemeIcon color={color} variant="light" size={size} radius="sm">
       <Icon size={size === 'xs' ? 10 : 14} />
     </ThemeIcon>
+  )
+}
+
+// QuietChannelIcon is the Channel as a dimmed icon with no background, its name on hover, so a
+// column of Channels does not pull the eye from what the row is about.
+export function QuietChannelIcon({ channel }: { channel: Channel }) {
+  const { label, Icon } = CHANNELS[channel]
+  return (
+    <Tooltip label={label} withArrow>
+      <ThemeIcon variant="transparent" c="dimmed" size="sm" aria-label={label}>
+        <Icon size={16} stroke={1.5} />
+      </ThemeIcon>
+    </Tooltip>
   )
 }
 
@@ -207,7 +232,7 @@ export function ChannelTable({ rows, compact = false }: { rows: ChannelRow[]; co
           <Table.Tr key={r.channel}>
             <Table.Td>
               <Group gap="xs" wrap="nowrap">
-                <ChannelIcon channel={r.channel} />
+                <QuietChannelIcon channel={r.channel} />
                 <Text size="sm">{CHANNELS[r.channel].label}</Text>
               </Group>
             </Table.Td>
@@ -273,5 +298,38 @@ export function ChannelSeries({ series, h = 180 }: { series: ChannelPoint[]; h?:
         { name: 'clicked', label: 'Clicked', color: 'orange.6', type: 'line' as const },
       ]}
     />
+  )
+}
+
+// AttentionAlert is the overview's pointer to Needs attention as an alert rather than a bare line:
+// still one neutral sentence with the count and no item named (ADR 0209), and nothing while the
+// count is zero, while it loads or when its read fails.
+function AttentionAlertBody({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  const count = useAttentionRows(workspaceId).length
+  if (count === 0) {
+    return null
+  }
+  return (
+    <Alert variant="light" color="blue" icon={<IconAlertCircle size={18} />} py="sm">
+      <Group justify="space-between" wrap="nowrap">
+        <Text size="sm">{t(($) => $.overview.attention, { count })}</Text>
+        <AnchorLink to={attentionRoute.to} params={{ workspaceId }} size="sm" fw={500}>
+          Review
+        </AnchorLink>
+      </Group>
+    </Alert>
+  )
+}
+
+export function AttentionAlert({ workspaceId }: { workspaceId: string }) {
+  return (
+    <QueryBoundary
+      fallback={null}
+      errorTitle="Needs attention did not load"
+      renderError={() => null}
+    >
+      <AttentionAlertBody workspaceId={workspaceId} />
+    </QueryBoundary>
   )
 }

@@ -33,7 +33,7 @@ import { Route as automationReportRoute } from '../../../routes/workspaces/$work
 import { Route as automationsRoute } from '../../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
-import { CHANNELS, ChannelIcon } from './shared.tsx'
+import { ChannelIcon, QuietChannelIcon } from './shared.tsx'
 
 export type SendsLayout = 'table' | 'tabs' | 'tiles'
 
@@ -168,10 +168,7 @@ function SendsAsTable({ workspaceId }: { workspaceId: string }) {
                   </AnchorLink>
                 </Table.Td>
                 <Table.Td>
-                  <Group gap="xs" wrap="nowrap">
-                    <ChannelIcon channel={b.channel} size="xs" />
-                    <Text size="sm">{CHANNELS[b.channel].label}</Text>
-                  </Group>
+                  <QuietChannelIcon channel={b.channel} />
                 </Table.Td>
                 <Table.Td>
                   <StatusBadge b={b} />

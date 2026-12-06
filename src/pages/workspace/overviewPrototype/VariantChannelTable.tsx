@@ -1,21 +1,29 @@
 // PROTOTYPE, variant A: the overview #2213 describes, literally. Today's order of blocks; the
 // Sending and Audience cards become one table of Channels with a totals row and a stacked series.
-import { Card, Group, SimpleGrid, Stack } from '@mantine/core'
+import { Card, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { StatCard } from '../../../components/StatCard.tsx'
 import { siteAnalyticsOverviewOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteAnalyticsRange } from '../../../generated/site/types.gen.ts'
+import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as emailMetricsRoute } from '../../../routes/workspaces/$workspaceId/analytics/email-metrics.tsx'
-import { AttentionSummary } from '../AttentionSummary.tsx'
+import { Route as contactsRoute } from '../../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { RevenueBlock } from '../RevenueBlock.tsx'
 import { SendsBlockPrototype } from './SendsVariants.tsx'
 import type { SendsLayout } from './SendsVariants.tsx'
-import { ChannelSeries, ChannelTable, Checklist, PeriodControl, channelFigures } from './shared.tsx'
+import {
+  AttentionAlert,
+  ChannelSeries,
+  ChannelTable,
+  Checklist,
+  Figure,
+  PeriodControl,
+  channelFigures,
+} from './shared.tsx'
 
 interface Props {
   workspaceId: string
@@ -23,6 +31,7 @@ interface Props {
 }
 
 function Channels({ workspaceId, range }: Props) {
+  const { formatNumber } = useFormat()
   const overview = useSuspenseQuery(
     siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
   ).data
@@ -46,19 +55,32 @@ function Channels({ workspaceId, range }: Props) {
         </Stack>
       </Card>
       <Card withBorder padding="lg">
-        <PageHeader order={4} title="Contacts" />
-        <SimpleGrid cols={{ base: 2, sm: 4 }}>
-          <StatCard label="Contacts" value={overview.contacts.total} />
-          <StatCard
-            label="New contacts"
-            value={overview.current.newContacts}
-            comparison={{
-              label: 'Previous period',
-              value: overview.previous.newContacts,
-              change: null,
-            }}
-          />
-        </SimpleGrid>
+        <Group justify="space-between" align="center" wrap="nowrap">
+          <Group gap={48} align="flex-start" wrap="nowrap">
+            <Title order={4}>Contacts</Title>
+            <Stack gap={0}>
+              <Text size="xs" c="dimmed" tt="uppercase">
+                In all
+              </Text>
+              <Text size="lg" fw={600}>
+                {formatNumber(overview.contacts.total)}
+              </Text>
+            </Stack>
+            <Stack gap={0}>
+              <Text size="xs" c="dimmed" tt="uppercase">
+                New in the period
+              </Text>
+              <Figure
+                now={overview.current.newContacts}
+                before={overview.previous.newContacts}
+                size="lg"
+              />
+            </Stack>
+          </Group>
+          <AnchorLink to={contactsRoute.to} params={{ workspaceId }} size="sm">
+            People
+          </AnchorLink>
+        </Group>
       </Card>
     </>
   )
@@ -68,7 +90,7 @@ export function VariantChannelTable({ workspaceId, range, sends }: Props & { sen
   return (
     <Stack>
       <PageHeader title="Overview" />
-      <AttentionSummary workspaceId={workspaceId} />
+      <AttentionAlert workspaceId={workspaceId} />
       <Checklist workspaceId={workspaceId} />
       <SendsBlockPrototype workspaceId={workspaceId} layout={sends} />
       <Group>
