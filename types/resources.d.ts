@@ -1995,6 +1995,13 @@ export default interface Resources {
       "insert": "Insert a merge tag"
     },
     "messageEditor": {
+      "block": {
+        "delete": "Delete",
+        "duplicate": "Duplicate",
+        "handle": "Drag to move, click for actions"
+      },
+      "collapse": "Collapse",
+      "expand": "Expand",
       "inspector": "Styles",
       "label": "Message",
       "placeholder": "Write your message, or type / to add a heading, list or button",

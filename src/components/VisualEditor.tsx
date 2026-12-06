@@ -1,9 +1,21 @@
-import { Group, Paper, Stack } from '@mantine/core'
+import { ActionIcon, Group, Menu, Paper, Stack, Tooltip } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { EmailEditor } from '@react-email/editor'
 import type { EmailEditorRef } from '@react-email/editor'
 import { Inspector } from '@react-email/editor/ui'
+import {
+  IconArrowsMaximize,
+  IconArrowsMinimize,
+  IconCopy,
+  IconGripVertical,
+  IconTrash,
+} from '@tabler/icons-react'
+import type { NestedOptions } from '@tiptap/extension-drag-handle'
+import { DragHandle } from '@tiptap/extension-drag-handle-react'
+import type { DragHandleProps } from '@tiptap/extension-drag-handle-react'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
@@ -45,6 +57,95 @@ type Editor = NonNullable<EmailEditorRef['editor']>
 // function refuses, as the server render's does (packages/emaildoc).
 const refuseUpload: UploadImage = async () => Promise.reject(new Error('upload is not available'))
 
+interface Block {
+  node: NonNullable<Parameters<NonNullable<DragHandleProps['onNodeChange']>>[0]['node']>
+  pos: number
+}
+
+// The message's blocks sit inside other blocks (a column inside its row of columns), so the handle
+// follows the block under the pointer at any depth, as Tiptap's nested mode does; near a block's
+// left edge it takes the block around it, which is how a whole row of columns is grabbed. A column
+// alone is never the target: the editor moves a column only with its row.
+const NESTING: NestedOptions = {
+  rules: [
+    {
+      id: 'columnMovesWithItsRow',
+      evaluate: ({ node }) => (node.type.name === 'columnsColumn' ? 1000 : 0),
+    },
+  ],
+}
+
+// The handle beside the block under the pointer, as in Notion: drag it to move the block, click it
+// for the block's actions. The editor ships none (`@react-email/editor` 1.8), so it is Tiptap's own
+// DragHandle, the documented extension for the editor Tiptap builds on. The menu selects the block,
+// so the Inspector shows its styles (its alignment among them) while the menu is open, and holds
+// the handle in place until the menu closes.
+function BlockHandle({ editor }: { editor: Editor }) {
+  const { t } = useTranslation()
+  const block = useRef<Block | null>(null)
+
+  const end = () => (block.current ? block.current.pos + block.current.node.nodeSize : 0)
+
+  return (
+    <DragHandle
+      editor={editor}
+      nested={NESTING}
+      onNodeChange={({ node, pos }) => {
+        block.current = node ? { node, pos } : null
+      }}
+    >
+      <Menu
+        position="left-start"
+        onOpen={() => {
+          const pos = block.current?.pos
+          editor
+            .chain()
+            .setMeta('lockDragHandle', true)
+            .command(({ commands }) => pos === undefined || commands.setNodeSelection(pos))
+            .run()
+        }}
+        onClose={() => {
+          editor.commands.setMeta('hideDragHandle', true)
+        }}
+      >
+        <Menu.Target>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="sm"
+            aria-label={t(($) => $.messageEditor.block.handle)}
+          >
+            <IconGripVertical size={16} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<IconCopy size={14} />}
+            onClick={() => {
+              if (block.current) {
+                editor.chain().focus().insertContentAt(end(), block.current.node.toJSON()).run()
+              }
+            }}
+          >
+            {t(($) => $.messageEditor.block.duplicate)}
+          </Menu.Item>
+          <Menu.Item
+            color="red"
+            leftSection={<IconTrash size={14} />}
+            onClick={() => {
+              if (block.current) {
+                editor.chain().focus().deleteRange({ from: block.current.pos, to: end() }).run()
+              }
+            }}
+          >
+            {t(($) => $.messageEditor.block.delete)}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </DragHandle>
+  )
+}
+
 // The only module that imports the editor, so MessageEditor loads it lazily and a page that
 // edits no message never pays for it.
 export function VisualEditor({
@@ -59,6 +160,12 @@ export function VisualEditor({
   const { t } = useTranslation()
   const notify = useNotify()
   const [tiptap, setTiptap] = useState<Editor | null>(null)
+  // Expanded, the editor takes the window's height below the app's header and the page scrolls to
+  // it. It stays in the page rather than covering it: the editor's `/` menu renders into
+  // `document.body` with no z-index of its own, so a layer over the page (a full-screen element,
+  // a modal) would hide it.
+  const [expanded, { toggle: toggleExpanded }] = useDisclosure(false)
+  const root = useRef<HTMLDivElement>(null)
 
   // The editor builds its image node with the first function it is given and keeps it, so the one it
   // gets never changes and calls the caller's latest through a ref: the upload, or without one the
@@ -121,7 +228,15 @@ export function VisualEditor({
   }
 
   return (
-    <Stack gap="xs">
+    <Stack
+      ref={root}
+      gap="xs"
+      h={
+        expanded
+          ? 'calc(100dvh - var(--app-shell-header-offset, 0rem) - var(--mantine-spacing-md))'
+          : undefined
+      }
+    >
       <Group gap="xs">
         <MergeTagMenu
           tags={variables}
@@ -135,16 +250,38 @@ export function VisualEditor({
           onInsert={insertImage}
         />
         {actions}
+        <Tooltip
+          withArrow
+          label={t(($) => (expanded ? $.messageEditor.collapse : $.messageEditor.expand))}
+        >
+          <ActionIcon
+            ml="auto"
+            variant="subtle"
+            color="gray"
+            aria-label={t(($) => (expanded ? $.messageEditor.collapse : $.messageEditor.expand))}
+            aria-pressed={expanded}
+            onClick={() => {
+              // The new height is laid out before the scroll, which brings the sheet's bottom edge
+              // to the window's: the whole editor then shows below the header.
+              flushSync(toggleExpanded)
+              if (!expanded) {
+                root.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+              }
+            }}
+          >
+            {expanded ? <IconArrowsMinimize size={18} /> : <IconArrowsMaximize size={18} />}
+          </ActionIcon>
+        </Tooltip>
       </Group>
       {/* The sheet is white and its text black in both app schemes, on purpose: it is a preview of the
           email, and the email does not follow the app's scheme. The editor's basic theme sets no
           colors of its own, so without this the message would turn dark in the dark scheme while
           the recipient sees it on white. A Brand kit's colors are explicit in the document and
           win over these; the editor's menus and Inspector stay light too (editorCssVariables.ts).
-          The sheet has a fixed height, and a click on it outside the text puts the caret at
-          the end. The rest is the editor's own UI: its menu over the selected text, `/` for the
-          blocks, and the Inspector beside the text, a child of EmailEditor as its documentation
-          places it. */}
+          The sheet has a fixed height (the window's, expanded), and a click on it outside the text
+          puts the caret at the end. The rest is the editor's own UI: its menu over the selected
+          text, `/` for the blocks, and the Inspector beside the text, a child of EmailEditor as its
+          documentation places it; and the handle beside each block, which the editor lacks. */}
       <Paper
         withBorder
         display="flex"
@@ -194,6 +331,7 @@ export function VisualEditor({
             <Inspector.Node />
             <Inspector.Text />
           </Inspector.Root>
+          {tiptap && <BlockHandle editor={tiptap} />}
         </EmailEditor>
       </Paper>
     </Stack>

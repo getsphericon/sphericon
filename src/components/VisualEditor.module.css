@@ -7,6 +7,18 @@
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  /* The block handle's layer is placed in this element (Tiptap's DragHandle appends it to the
+     editable's parent): positioned, the handle scrolls with the text it sits beside. */
+  position: relative;
+}
+
+/* The editor draws a column with no edge (its theme gives `.node-column` only `flex: 1`), so an empty
+   column is not seen and hard to click into. A dashed outline marks each in the editor alone: the
+   email's HTML is rendered from the document, not from this markup, and an outline takes no space,
+   so the columns keep the widths the email gives them. */
+.editable :global(.node-column) {
+  outline: 1px dashed var(--mantine-color-gray-4);
+  outline-offset: -1px;
 }
 
 /* The Inspector's color, number and select inputs are native controls: in the app's dark scheme they
