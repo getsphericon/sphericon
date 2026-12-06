@@ -32,8 +32,8 @@ type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate'>
 // period before with the change since, as a report's card shows it (usePeriodComparison).
 function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalyticsRange }) {
   const { formatNumber, formatPercent } = useFormat()
-  const { of } = usePeriodComparison(range)
-  const comparison = of(figure)
+  const { comparisonOf } = usePeriodComparison(range)
+  const comparison = comparisonOf(figure)
   const format = figure.percent ? formatPercent : formatNumber
   return (
     <Stack gap={0} align="flex-end">
@@ -41,7 +41,7 @@ function PeriodFigure({ range, ...figure }: PeriodChange & { range: SiteAnalytic
         {format(figure.current)}
       </Text>
       <Text size="xs" c="dimmed">
-        {comparison.label}: {format(comparison.value)}
+        {comparison.label}: {format(figure.previous)}
         {comparison.change === null ? null : ` (${comparison.change})`}
       </Text>
     </Stack>

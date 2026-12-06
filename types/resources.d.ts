@@ -108,14 +108,12 @@ export default interface Resources {
         "telegram": "Telegram"
       },
       "clicksByLink": {
-        "automation": "Automation",
-        "broadcast": "Broadcast",
+        "automationClicks": "Automation: {{clicks, number}}",
+        "broadcastClicks": "Broadcast on {{channel}}: {{clicks, number}}",
         "carriedBy": "Sent in",
-        "channelOwnerClicks": "{{kind}} on {{channel}}: {{clicks, number}}",
         "clicks": "Clicks",
         "empty": "No links were clicked in this window",
         "hint": "Every human click counts, so a link clicked twice by one person shows twice. Link scanners and other software are left out.",
-        "ownerClicks": "{{kind}}: {{clicks, number}}",
         "retentionNote": "Clicks are kept for {{days, number}} days on this instance, so this window counts only the last {{days, number}} days",
         "url": "Link"
       },
