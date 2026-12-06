@@ -79,6 +79,20 @@ func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
 	assert.Equal(t, from, *b.FromEmail)
 }
 
+// A Broadcast takes its Channel from its content (ADR 0210): one created with none has no Channel
+// to take, and is refused before anything is stored.
+func TestCreateRefusesABroadcastWithNoContent(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := env.DB.Scoped(fixtures.AcmeID)
+	name := "No content yet"
+
+	_, err := testhelper.Module[*broadcasts.Module](env).Create(ctx, s, broadcasts.CreateInput{Name: &name})
+	require.ErrorIs(t, err, broadcasts.ErrNoChannel)
+
+	assert.False(t, s.Broadcast().Query().Where(broadcast.NameEQ(name)).ExistX(ctx), "nothing is stored")
+}
+
 // A Broadcast keeps the Channel it was created on (ADR 0080): an edit that carries another
 // Channel's content is refused and changes nothing.
 func TestUpdateOnRefusesContentOfAnotherChannel(t *testing.T) {
