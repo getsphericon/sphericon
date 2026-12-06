@@ -96,9 +96,11 @@ function NavGroup({
 // severity, and nothing while it holds none (ADR 0209). A plain query rather than a boundary: the
 // navigation stays mounted from page to page, so a read that failed or is still loading shows no
 // badge and holds nothing back, and the next read the page or a later visit makes brings it in.
+// The badge shows only on a successful read: TanStack Query keeps the last rows when a read
+// again fails, and their count would then be stale.
 function AttentionBadge({ workspaceId }: { workspaceId: string }) {
-  const { data: rows = [] } = useQuery(attentionRowsOptions(workspaceId))
-  return rows.length === 0 ? null : (
+  const { data: rows = [], isSuccess } = useQuery(attentionRowsOptions(workspaceId))
+  return !isSuccess || rows.length === 0 ? null : (
     <Badge variant="light" color="gray">
       {rows.length}
     </Badge>

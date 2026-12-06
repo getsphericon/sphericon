@@ -12,7 +12,7 @@ import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspa
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { testId } from '../test/payloads.ts'
 import { problem } from '../test/problem.ts'
-import { idle } from '../test/queryClients.ts'
+import { idle, readAgain } from '../test/queryClients.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
@@ -200,6 +200,20 @@ test('Needs attention stays without a badge when the read fails', async () => {
     .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
     .toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Overview', exact: true })).toBeVisible()
+})
+
+test('Needs attention drops its count when a later read fails', async () => {
+  worker.use(handleSiteAttentionGet({ body: { items: [failedRuns] } }))
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
+  const entry = screen.getByRole('link', { name: /^Needs attention/ })
+  await expect.element(entry.getByText('1', { exact: true })).toBeVisible()
+
+  worker.use(handleSiteAttentionGet(() => problem(500)))
+  await readAgain()
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Needs attention', exact: true }))
+    .toBeVisible()
 })
 
 test('Needs attention is current on its page, and the overview is not', async () => {
