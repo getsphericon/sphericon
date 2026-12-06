@@ -381,8 +381,9 @@ export const connectionAuthor = (host: string | null): Author => ({
   ...WRITES,
 })
 
-// SMS's figures of a Broadcast that sent nothing yet; a test overrides those it reads.
-export const SMS_BROADCAST_FIGURES = {
+// The figures every Channel's Broadcast reports, and what it earned, of one that sent nothing yet; a
+// test overrides those it reads.
+const BROADCAST_FIGURES = {
   recipientsTotal: 0,
   sentCount: 0,
   skippedCount: 0,
@@ -405,13 +406,22 @@ export const SMS_BROADCAST_FIGURES = {
     value: null,
     creditClosesAt: null,
   },
+}
+
+// SMS's figures of a Broadcast that sent nothing yet.
+export const SMS_BROADCAST_FIGURES = {
+  ...BROADCAST_FIGURES,
   singleZoneCount: 0,
   deliveredCount: 0,
   undeliveredCount: 0,
 }
 
-// An SMS Broadcast as SMS's endpoint reads it: only SMS's fields (ADR 0210).
-export function smsBroadcast(fields: Record<string, unknown> = {}) {
+// Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
+export const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
+
+// A Broadcast as its Channel's endpoint reads it (ADR 0210): the fields every Channel's has, its
+// Channel's figures and content, and what a test overrides.
+function broadcastRead(stats: object, content: object, fields: Record<string, unknown>) {
   return {
     id: testId(7),
     name: 'Launch',
@@ -420,14 +430,36 @@ export function smsBroadcast(fields: Record<string, unknown> = {}) {
     scheduledAt: null,
     sentAt: null,
     failedAt: null,
-    stats: SMS_BROADCAST_FIGURES,
+    stats,
     progress: null,
     archivedAt: null,
     revision: 1,
     ...TIMESTAMPS,
-    content: { channel: 'sms', text: 'Hello', linkTracking: true },
+    content,
     segmentId: testId(8),
     integrationId: null,
     ...fields,
   }
+}
+
+// An SMS Broadcast as SMS's endpoint reads it: only SMS's fields.
+export function smsBroadcast(fields: Record<string, unknown> = {}) {
+  return broadcastRead(
+    SMS_BROADCAST_FIGURES,
+    { channel: 'sms', text: 'Hello', linkTracking: true },
+    fields,
+  )
+}
+
+// A Telegram Broadcast as Telegram's endpoint reads it: only Telegram's fields.
+export function telegramBroadcast(fields: Record<string, unknown> = {}) {
+  const content = {
+    channel: 'telegram',
+    text: 'Hello',
+    imageUrl: '',
+    buttons: [],
+    linkPreview: true,
+    unsubscribeButton: '',
+  }
+  return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
 }

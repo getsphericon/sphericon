@@ -53,9 +53,9 @@ function BroadcastEdit() {
   return <BroadcastEditForm broadcast={data} />
 }
 
-// The edit of an email or Telegram Broadcast through the shared endpoints: its Save blocks the form
-// and sends the form's values, and the Broadcast the server answered is the form's new start, so
-// the form is clean once it is saved. A test goes to an address on email; Telegram has none.
+// The edit of an email Broadcast through the shared endpoints: its Save blocks the form and sends
+// the form's values, and the Broadcast the server answered is the form's new start, so the form is
+// clean once it is saved. A test goes to an address.
 function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = broadcastsEditRoute.useParams()

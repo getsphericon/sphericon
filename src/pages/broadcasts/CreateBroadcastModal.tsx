@@ -14,6 +14,7 @@ import {
   siteBroadcastsCreateMutation,
   siteIntegrationsListOptions,
   siteSmsBroadcastsCreateMutation,
+  siteTelegramBroadcastsCreateMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zCreateBroadcastInput } from '../../generated/site/zod.gen.ts'
@@ -79,13 +80,22 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
     errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
     form,
   }
-  // SMS has a create of its own (ADR 0210), which takes the name and leaves the text blank; email
-  // and Telegram still take the shared one.
+  // SMS and Telegram have a create of their own (ADR 0210), which takes the name and leaves the
+  // message blank; email still takes the shared one.
   const createSms = useResourceMutation({
     mutation: siteSmsBroadcastsCreateMutation(),
     ...created,
     onDone: async (draft) =>
       navigate({ to: broadcastRoutes.sms.edit, params: { workspaceId, broadcastId: draft.id } }),
+  })
+  const createTelegram = useResourceMutation({
+    mutation: siteTelegramBroadcastsCreateMutation(),
+    ...created,
+    onDone: async (draft) =>
+      navigate({
+        to: broadcastRoutes.telegram.edit,
+        params: { workspaceId, broadcastId: draft.id },
+      }),
   })
   const createShared = useResourceMutation({
     mutation: siteBroadcastsCreateMutation(),
@@ -96,7 +106,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         params: { workspaceId, broadcastId: draft.id },
       }),
   })
-  const pending = createSms.isPending || createShared.isPending
+  const pending = createSms.isPending || createTelegram.isPending || createShared.isPending
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
   function create(value: CreateBroadcastValues) {
     const path = { workspaceId }
@@ -104,8 +114,10 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
       case 'sms':
         createSms.mutate({ path, body: { name: value.name } })
         return
-      case 'email':
       case 'telegram':
+        createTelegram.mutate({ path, body: { name: value.name } })
+        return
+      case 'email':
         createShared.mutate({ path, body: value })
     }
   }

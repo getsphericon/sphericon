@@ -233,45 +233,6 @@ test('editing a draft; a cleared sender name is sent empty and the rest as it wa
   await expect.poll(() => requests.detail).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
 })
 
-test('editing a Telegram draft loads its message content and clears what is emptied', async () => {
-  const { bodies } = serve('draft')
-  const read = {
-    id: testId(7),
-    name: 'News',
-    channel: 'telegram',
-    status: 'draft',
-    revision: 1,
-    segmentId: EVERYONE.id,
-    integrationId: null,
-    editorVersion: null,
-    content: {
-      channel: 'telegram',
-      text: 'Hi',
-      imageUrl: 'https://example.com/a.png',
-      buttons: [{ label: 'Open', url: 'https://example.com/b' }],
-      linkPreview: false,
-      unsubscribeButton: 'Stop',
-    },
-  }
-  worker.use(handleSiteBroadcastsGet(() => HttpResponse.json(read)))
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText('Image URL')).toHaveValue('https://example.com/a.png')
-  await expect.element(screen.getByRole('textbox', { name: 'Button 1 label' })).toHaveValue('Open')
-  await expect
-    .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
-    .not.toBeChecked()
-  await expect.element(screen.getByLabelText('Button label')).toHaveValue('Stop')
-
-  await screen.getByLabelText('Image URL').fill('')
-  await screen.getByRole('button', { name: 'Remove button 1' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ ...read, content: { ...read.content, imageUrl: '', buttons: [] } }])
-})
-
 test('a draft can be sent now', async () => {
   serve('draft')
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
@@ -502,6 +463,15 @@ test('an SMS broadcast at the shared edit path opens its own editor', async () =
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(`/workspaces/101/broadcasts/sms/${testId(7)}/edit`)
+})
+
+test('a Telegram broadcast at the shared edit path opens its own editor', async () => {
+  serveDraft({ text: 'Hello', imageUrl: '', buttons: [], linkPreview: true }, 'telegram')
+  const { router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(`/workspaces/101/broadcasts/telegram/${testId(7)}/edit`)
 })
 
 const SEND_FAILED = 'Failed to send broadcast'
@@ -787,30 +757,6 @@ test('a rejected test send shows the error toast', async () => {
   await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
-})
-
-// Telegram has no Test send (ADR 0080): the action is not offered, and scheduling is.
-test('a Telegram broadcast offers no test send and can be scheduled', async () => {
-  const bodies: unknown[] = []
-  const draft = serveDraft(
-    { text: 'Hello', imageUrl: '', buttons: [], linkPreview: true, unsubscribeButton: '' },
-    'telegram',
-  )
-  worker.use(
-    handleSiteSegmentsPreview({ body: { count: 3, recipients: 2, unknownEngagement: 0 } }),
-    handleSiteBroadcastsSchedule(recording(bodies, draft.as('scheduled'))),
-  )
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-  await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
-
-  await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(bodies).toEqual([{ scheduledAt: '2030-05-06T07:08', revision: REVIEWED }])
-  const sendATestToControl = screen.getByLabelText('Send a test to').elements()
-  expect(sendATestToControl).toEqual([])
-  const sendTestButton = screen.getByRole('button', { name: /Send test/ }).elements()
-  expect(sendTestButton).toEqual([])
 })
 
 // The lint's warnings of a save (ADR 0040), as the server words them: never a refusal.

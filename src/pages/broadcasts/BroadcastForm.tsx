@@ -10,7 +10,6 @@ import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { MessageEditor } from '../../components/MessageEditor.tsx'
 import { PostalAddressNotice } from '../../components/PostalAddressNotice.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { TelegramContentEditor } from '../../components/telegram/TelegramContentEditor.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { withFieldGroup, withForm } from '../../forms/useAppForm.ts'
 import {
@@ -269,44 +268,6 @@ export const BASICS = {
 } as const
 export const INTEGRATION = { integrationId: 'integrationId' } as const
 
-// A Telegram Broadcast reaches the Segment's Contacts who have a Binding on the bot.
-const TelegramBroadcastForm = withForm({
-  defaultValues: blankBroadcast,
-  validators: { onChange: zSiteUpdateBroadcastInput },
-  props: formProps,
-  render: function Render({ form, ...props }) {
-    const { t } = useTranslation()
-    const content = useSelector(form.store, (state) => state.values.content)
-    const integrationId = useSelector(form.store, (state) => state.values.integrationId)
-    const integrations = useIntegrations('telegram')
-    if (content.channel !== 'telegram') {
-      return null
-    }
-    const { channel, ...message } = content
-    return (
-      <BroadcastShell
-        form={form}
-        fields={BASICS}
-        {...props}
-        reach="telegram"
-        note={t(($) => $.broadcasts.segmentNoteTelegram)}
-        from={{
-          summary:
-            chosenIntegration(integrations, integrationId) ??
-            t(($) => $.broadcasts.integrationDefault),
-          fields: ['integrationId'],
-          panel: <IntegrationSelect form={form} fields={INTEGRATION} integrations={integrations} />,
-        }}
-      >
-        <TelegramContentEditor
-          value={message}
-          onChange={(next) => form.setFieldValue('content', { channel, ...next })}
-        />
-      </BroadcastShell>
-    )
-  },
-})
-
 // The From's address, shown as its local part beside a domain picked from the verified Sending
 // domains (ADR 0010): a widget's own shape. The field is the address as the contract writes it,
 // which the server trims and checks; a saved From whose domain lost verification stays visible,
@@ -546,17 +507,14 @@ const EmailBroadcastForm = withForm({
   },
 })
 
-// The editor of the Broadcast's Channel, which it keeps from its creation (ADR 0080). An SMS
-// Broadcast is edited on its own page (ADR 0210), never here.
+// The editor of the Broadcast's Channel, which it keeps from its creation (ADR 0080). An SMS or
+// Telegram Broadcast is edited on its own page (ADR 0210), never here.
 export const BroadcastForm = withForm({
   defaultValues: blankBroadcast,
   validators: { onChange: zSiteUpdateBroadcastInput },
   props: formProps,
   render: function Render({ form, ...props }) {
     const channel = useSelector(form.store, (state) => state.values.content.channel)
-    if (channel === 'telegram') {
-      return <TelegramBroadcastForm form={form} {...props} />
-    }
     if (channel === 'email') {
       return <EmailBroadcastForm form={form} {...props} />
     }
