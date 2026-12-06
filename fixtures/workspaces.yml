@@ -561,7 +561,8 @@
 # Lacuna: SMS and Telegram Broadcasts to every Contact of their Workspace, kept off Acme so its
 # audiences and its Broadcast lists stay as they are: a Twilio account with four confirmed phones,
 # one without a Confirmation and one suppressed; a Telegram bot with a Contact in two chats, three
-# in one (one of them through a Visitor) and one who stopped; a second bot with one chat.
+# in one (one of them through a Visitor) and one who stopped; a second bot with one chat, and a
+# third where that chat's Contact is bound too.
 - id: 96 # fixture: Lacuna
   revision: 1
   name: Lacuna

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
@@ -21,27 +22,45 @@ func subscribedAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsre
 	return report
 }
 
-// subscribedByDay is the report's points by their date.
-func subscribedByDay(report *analyticsreport.SubscribedPeople) map[string]analyticsreport.SubscribedPoint {
-	days := map[string]analyticsreport.SubscribedPoint{}
-	for _, p := range report.Series {
-		days[p.Date] = p
-	}
-	return days
+// subscribedOn is the part of the report about ch; the zero part when the report has none, which
+// the assertion on it then shows.
+func subscribedOn(report *analyticsreport.SubscribedPeople, ch channels.Channel) analyticsreport.ChannelSubscribers {
+	part, _ := lo.Find(report.Channels, func(c analyticsreport.ChannelSubscribers) bool { return c.Channel == ch })
+	return part
 }
 
-// Fixtures (Gotham, America/New_York), the window being 4-10 March 2026. Subscribed is the
-// marketing.confirmed Event, unsubscribed the email.unsubscribed Event, each on the Report day of
+// subscribedByDay is the points of a Channel's flow by their date.
+func subscribedByDay(part analyticsreport.ChannelSubscribers) map[string]analyticsreport.SubscribedPoint {
+	return lo.KeyBy(part.Series, func(p analyticsreport.SubscribedPoint) string { return p.Date })
+}
+
+// currentOf is each Channel's current number.
+func currentOf(report *analyticsreport.SubscribedPeople) map[channels.Channel]int {
+	return lo.SliceToMap(report.Channels, func(c analyticsreport.ChannelSubscribers) (channels.Channel, int) { return c.Channel, c.Current })
+}
+
+// The report has a part per Channel, in the order email, Telegram, SMS.
+func TestSubscribedPeopleHasAPartPerChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
+
+	got := lo.Map(report.Channels, func(c analyticsreport.ChannelSubscribers, _ int) channels.Channel { return c.Channel })
+
+	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram, channels.SMS}, got)
+}
+
+// Fixtures (Gotham, America/New_York), the window being 4-10 March 2026. Email's subscribed is the
+// marketing.confirmed Event, its unsubscribed the email.unsubscribed Event, each on the Report day of
 // its occurred_at: 6 March one confirmed,
 // 7 March one (23:59 EST), 8 March two confirmed and one unsubscribed (the midnight EST one, the
 // 23:59 EDT one and the 01:00 one), 9 March one confirmed (backfilled: recorded on the 10th) and
-// one unsubscribed (midnight EDT). A signup Event, an unsubscribe from February and a phone's SMS
-// consent (sms.confirmed) on 6 March count nowhere.
+// one unsubscribed (midnight EDT). A signup Event, an unsubscribe from February and the SMS and
+// Telegram consent Events count nowhere in email's flow.
 //
 // A Contact created with marketing allowed adds nothing of its own: Absence means subscribed
 // (GLOSSARY "Unsubscribe"), a Contact has no marketing flag, and the marketing.confirmed Event is
 // the one record of a person subscribing, so counting creations too would count them twice.
-func TestSubscribedAndUnsubscribedAreCountedPerReportDay(t *testing.T) {
+func TestEmailsSubscribedAndUnsubscribedAreCountedPerReportDay(t *testing.T) {
 	env := testhelper.Setup(t)
 	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
@@ -54,41 +73,105 @@ func TestSubscribedAndUnsubscribedAreCountedPerReportDay(t *testing.T) {
 		{Date: "2026-03-09", Subscribed: 1, Unsubscribed: 1, Net: 0},
 		{Date: "2026-03-10"},
 	}
-	assert.Equal(t, want, report.Series)
+	assert.Equal(t, want, subscribedOn(report, channels.Email).Series)
+}
+
+// Each Channel's flow counts its own Events (ADR 0211), Gotham, 4-10 March 2026: SMS a confirmation
+// on 6 March (sms.confirmed) and a STOP on 8 March (sms.unsubscribed); Telegram a chat bound on 7
+// March (23:30 EST), and on 9 March a return by /start (telegram.resubscribed) and a stop.
+func TestEachChannelsFlowCountsItsOwnEvents(t *testing.T) {
+	env := testhelper.Setup(t)
+	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
+
+	sms := []analyticsreport.SubscribedPoint{
+		{Date: "2026-03-04"},
+		{Date: "2026-03-05"},
+		{Date: "2026-03-06", Subscribed: 1, Net: 1},
+		{Date: "2026-03-07"},
+		{Date: "2026-03-08", Unsubscribed: 1, Net: -1},
+		{Date: "2026-03-09"},
+		{Date: "2026-03-10"},
+	}
+	telegram := []analyticsreport.SubscribedPoint{
+		{Date: "2026-03-04"},
+		{Date: "2026-03-05"},
+		{Date: "2026-03-06"},
+		{Date: "2026-03-07", Subscribed: 1, Net: 1},
+		{Date: "2026-03-08"},
+		{Date: "2026-03-09", Subscribed: 1, Unsubscribed: 1, Net: 0},
+		{Date: "2026-03-10"},
+	}
+	assert.Equal(t, sms, subscribedOn(report, channels.SMS).Series)
+	assert.Equal(t, telegram, subscribedOn(report, channels.Telegram).Series)
 }
 
 func TestAZoneChangeMovesSubscriptionsToOtherDays(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
-	inNewYork := subscribedByDay(subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now))
+	inNewYork := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
 
 	require.NoError(t, env.DB.Workspace.UpdateOneID(fixtures.GothamID).SetTimezone("UTC").Exec(t.Context()))
-	byDay := subscribedByDay(subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now))
+	inUTC := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
+	email, emailInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Email)), subscribedByDay(subscribedOn(inUTC, channels.Email))
+	telegram, telegramInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Telegram)), subscribedByDay(subscribedOn(inUTC, channels.Telegram))
 
-	assert.Equal(t, 1, inNewYork["2026-03-07"].Subscribed, "23:59 EST on the 7th")
-	assert.Equal(t, 0, byDay["2026-03-07"].Subscribed, "23:59 EST on the 7th is the 8th in UTC")
-	assert.Equal(t, 2, byDay["2026-03-08"].Subscribed)
-	assert.Equal(t, 2, byDay["2026-03-09"].Subscribed)
+	assert.Equal(t, 1, email["2026-03-07"].Subscribed, "23:59 EST on the 7th")
+	assert.Equal(t, 0, emailInUTC["2026-03-07"].Subscribed, "23:59 EST on the 7th is the 8th in UTC")
+	assert.Equal(t, 2, emailInUTC["2026-03-08"].Subscribed)
+	assert.Equal(t, 2, emailInUTC["2026-03-09"].Subscribed)
+	assert.Equal(t, 1, telegram["2026-03-07"].Subscribed, "the chat bound at 23:30 EST on the 7th")
+	assert.Equal(t, 1, telegramInUTC["2026-03-08"].Subscribed, "is bound on the 8th in UTC")
 }
 
-func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeries(t *testing.T) {
+func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeriesOnEveryChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC))
 
 	zeros := lo.Map(reportDays(t, "2026-06-01", 30), func(day string, _ int) analyticsreport.SubscribedPoint {
 		return analyticsreport.SubscribedPoint{Date: day}
 	})
-	assert.Equal(t, zeros, report.Series)
+	assert.Equal(t, zeros, subscribedOn(report, channels.Email).Series)
+	assert.Equal(t, zeros, subscribedOn(report, channels.Telegram).Series)
+	assert.Equal(t, zeros, subscribedOn(report, channels.SMS).Series)
 }
 
-// The current number is read from Contact state: Tyrell's seven Contacts (contacts.yml,
-// "Eligibility matrix") less the three globally opted out (TyrellMatrixSuppressed,
-// TyrellMatrixUnsubEverything, TyrellMatrixConfirmedSuppressed).
-func TestTheCurrentNumberIsTheContactsThatAreNotGloballyOptedOut(t *testing.T) {
+// The current number of a Channel is the Contacts a marketing Broadcast on it would reach now, read
+// from state (ADR 0211). Tyrell's eligibility matrix (contacts.yml): on email the clean Contact, the
+// one opted out of an Automation only and the confirmed one, not the suppressed ones, nor those
+// opted out of everything or of Broadcasts; on SMS the confirmed phone only, not the clean phone,
+// which has no Confirmation, nor the one with a Confirmation and a STOP; on Telegram nobody, the
+// Workspace having no bot.
+func TestTheCurrentNumberIsTheContactsABroadcastOnTheChannelWouldReach(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.TyrellID), analyticsreport.Window7Days)
 
 	require.NoError(t, err)
-	assert.Equal(t, 4, report.Current)
+	assert.Equal(t, map[channels.Channel]int{channels.Email: 3, channels.Telegram: 0, channels.SMS: 1}, currentOf(report))
+}
+
+// Lacuna's Contacts have no email, so none is in email's number. On SMS its four confirmed phones,
+// not the unconfirmed one nor the suppressed one. On Telegram a Contact counts once however many
+// eligible Bindings it has on the Workspace's bots: Tia (two chats on the first bot), Ben, Eve, Fay
+// and Cal (on the second and the third), not Sid, whose one chat stopped Broadcasts.
+func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.LacunaID), analyticsreport.Window7Days)
+
+	require.NoError(t, err)
+	assert.Equal(t, map[channels.Channel]int{channels.Email: 0, channels.Telegram: 5, channels.SMS: 4}, currentOf(report))
+}
+
+// A bot that cannot send reaches nobody: the Bindings of a disabled bot leave Telegram's number.
+// Without Lacuna's first bot only Cal is left, on the other two.
+func TestTheCurrentNumberLeavesOutTheBindingsOfADisabledBot(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.LacunaID)
+	require.NoError(t, s.Integration().UpdateOneID(fixtures.IntegrationLacunaTelegramID).SetEnabled(false).Exec(t.Context()))
+
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), s, analyticsreport.Window7Days)
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, currentOf(report)[channels.Telegram])
 }

@@ -165,28 +165,35 @@ func TestSubscribedPeopleRequiresAuth(t *testing.T) {
 	require.Error(t, err)
 }
 
-// The handler maps the module's report (rules are tested in internal/usecase/analyticsreport).
-func TestSubscribedPeopleMapsTheModule(t *testing.T) {
+// The handler maps the module's report, a current number and a flow per Channel in the order
+// email, Telegram, SMS (rules are tested in internal/usecase/analyticsreport): Lacuna's Contacts have
+// no email, four confirmed phones and five Contacts bound to its bots.
+func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	// The report runs on the instant the fixtures count from, so its days are known.
 	clock.Set(env.FixturesNow())
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 
-	res, err := c.SiteAnalyticsSubscribedPeople(ctx, siteapi.SiteAnalyticsSubscribedPeopleParams{
-		WorkspaceId: fixtures.AcmeID,
+	res, err := c.SiteAnalyticsSubscribedPeople(t.Context(), siteapi.SiteAnalyticsSubscribedPeopleParams{
+		WorkspaceId: fixtures.LacunaID,
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
-	report := res
 
-	dates := lo.Map(report.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.Date })
-	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
-	assert.Positive(t, report.Current)
-	for _, p := range report.Series {
-		assert.Equal(t, p.Subscribed-p.Unsubscribed, p.Net)
-	}
+	current := lo.Map(res.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) lo.Tuple2[siteapi.SiteAnalyticsChannel, int32] {
+		return lo.T2(c.Channel, c.Current)
+	})
+	dates := lo.Map(res.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) []string {
+		return lo.Map(c.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.Date })
+	})
+	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
+	assert.Equal(t, []lo.Tuple2[siteapi.SiteAnalyticsChannel, int32]{
+		lo.T2(siteapi.SiteAnalyticsChannelEmail, int32(0)),
+		lo.T2(siteapi.SiteAnalyticsChannelTelegram, int32(5)),
+		lo.T2(siteapi.SiteAnalyticsChannelSMS, int32(4)),
+	}, current)
+	assert.Equal(t, [][]string{days, days, days}, dates)
 }
 
 func TestSiteAnalyticsClicksByLinkRequireAuth(t *testing.T) {
