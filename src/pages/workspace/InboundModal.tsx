@@ -16,6 +16,7 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
+import { refusalsOf } from '../../forms/showFieldErrors.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteIntegrationsGetOptions,
@@ -27,9 +28,8 @@ import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
 import { useIntegrationGone } from './integrationGone.ts'
-import { formSchema, formUi, serverErrors } from './presetParams.ts'
+import { formSchema, formUi, paramErrors } from './presetParams.ts'
 import type { PresetParams } from './presetParams.ts'
 
 // A Preset's params are full JSON Schema 2020-12 (a custom Preset may use any of it), so the form
@@ -46,13 +46,6 @@ const validator = customizeValidator<PresetParams>({
 // The Integration as the form holds it: the update's input, which the read is (ADR 0206). Its
 // params are read without their secrets, and a secret left blank keeps the stored one.
 type InboundValues = z.input<typeof zSiteUpdateIntegrationInput>
-
-// Whether a refusal names the params alone: the generated form shows it (serverErrors), and no
-// toast repeats it.
-function refusesParamsOnly(error: unknown) {
-  const names = Object.keys(getProblemFieldErrors(error) ?? {})
-  return names.length > 0 && names.every((name) => name === 'params' || name.startsWith('params.'))
-}
 
 // The inbound side of the Integration as read (ADR 0037): its hook URL with the operations on it,
 // and the Preset its provider callbacks are read with, with that Preset's params in a form
@@ -89,7 +82,7 @@ function InboundForm({
     successMessage: t(($) => $.settings.integrations.inbound.saved),
     errorTitle: saveError,
     // An Integration deleted while the modal was open closes it, and the list drops it.
-    handleError: (error) => gone(error, saveError) || refusesParamsOnly(error),
+    handleError: (error) => gone(error, saveError),
     form,
     onDone: onClose,
   })
@@ -120,9 +113,6 @@ function InboundForm({
   const selected = presets.find((p) => p.name === preset)
   // Only the stored Preset's secrets have a stored value to keep; no secret carries over.
   const saved = new Set(selected?.name === data.preset ? data.secretsSet : [])
-  // The last Save's refusal of the params, which the generated form shows until they change.
-  const refused = serverErrors(mutation.error)
-  const refusedWhole = getProblemFieldErrors(mutation.error)?.params ?? []
 
   const onRegenerate = () => {
     confirm({
@@ -213,40 +203,45 @@ function InboundForm({
               {selected ? (
                 <form.Field
                   name="params"
-                  // A change of the params, or of the Preset, which starts them anew, takes the
-                  // last Save's refusal of them away, as a field's next change takes its own.
-                  listeners={{ onChange: () => mutation.reset() }}
                   validators={{
                     // The generated form shows its own errors; this only holds the Save back.
                     onSubmit: () =>
                       paramsForm.current?.validateForm() === false ? 'params' : undefined,
                   }}
                 >
-                  {(field) => (
-                    <>
-                      <Form
-                        key={selected.name}
-                        ref={paramsForm}
-                        // Inside the Save's form: a `<form>` may not hold another.
-                        tagName="div"
-                        schema={formSchema(selected, saved)}
-                        uiSchema={formUi(selected, saved, {
-                          keep: t(($) => $.settings.integrations.inbound.secretKeep),
-                          rotates: t(($) => $.settings.integrations.inbound.secretRotates),
-                        })}
-                        formData={field.state.value}
-                        validator={validator}
-                        showErrorList={false}
-                        extraErrors={refused}
-                        onChange={({ formData }) => field.handleChange(formData ?? {})}
-                      />
-                      {/* The Mantine theme shows a param's error on its input and hides the rest
-                      (its FieldErrorTemplate): a refusal of the params as a whole shows here. */}
-                      {refusedWhole.map((message) => (
-                        <Input.Error key={message}>{message}</Input.Error>
-                      ))}
-                    </>
-                  )}
+                  {(field) => {
+                    // The last Save's refusal of the params (showFieldErrors), which their next
+                    // change takes away, as the Preset's does, which starts them anew.
+                    const refusals = refusalsOf(field.state.meta.errorMap.onSubmit)
+                    return (
+                      <>
+                        <Form
+                          key={selected.name}
+                          ref={paramsForm}
+                          // Inside the Save's form: a `<form>` may not hold another.
+                          tagName="div"
+                          schema={formSchema(selected, saved)}
+                          uiSchema={formUi(selected, saved, {
+                            keep: t(($) => $.settings.integrations.inbound.secretKeep),
+                            rotates: t(($) => $.settings.integrations.inbound.secretRotates),
+                          })}
+                          formData={field.state.value}
+                          validator={validator}
+                          showErrorList={false}
+                          extraErrors={paramErrors(refusals)}
+                          onChange={({ formData }) => field.handleChange(formData ?? {})}
+                        />
+                        {/* The Mantine theme shows a param's error on its input and hides the
+                            rest (its FieldErrorTemplate): a refusal of the params as a whole
+                            shows here. */}
+                        {refusals
+                          .filter((refusal) => refusal.path === '')
+                          .map(({ message }) => (
+                            <Input.Error key={message}>{message}</Input.Error>
+                          ))}
+                      </>
+                    )
+                  }}
                 </form.Field>
               ) : null}
               <Group justify="flex-end">

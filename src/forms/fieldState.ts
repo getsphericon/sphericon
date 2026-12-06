@@ -6,7 +6,7 @@
 // 0205), so it has a verdict on fields the person has not reached yet; those stay quiet until then.
 // A submit touches every field on screen (handleSubmit), and so does a refusal (showFieldErrors).
 // An error is an issue of the schema (a Standard Schema issue: zod's, worded by the error map of
-// src/i18n.ts) or the string showFieldErrors put there from the server.
+// src/i18n.ts) or a Refusal showFieldErrors put there from the server (a `message` too).
 export function shownError(meta: {
   isTouched: boolean
   errors: readonly unknown[]
