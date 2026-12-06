@@ -511,11 +511,12 @@ type Module struct {
 // step's body from its document; out is Outbound send, whose Send route Publish asks whether the
 // Automation's email steps can send; clicks counts the Link clicks of its report; enrollers reads
 // the Rules that enroll Contacts in an Automation, which hold it against its Archive; people is the
-// contacts module, whose Custom field catalogue an Event filter names; now is the Instance clock.
-func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, now func() time.Time, eventsRetention time.Duration) *Module {
+// contacts module, whose Custom field catalogue an Event filter names; hosts is the Known hosts a
+// Publish confirms and a review reads (ADR 0132); now is the Instance clock.
+func New(cipher *secrets.Cipher, bus *events.Bus, renderer *emaildoc.Renderer, out *outboundmessages.Module, clicks *linkclick.Module, enrollers *rules.Module, people *contacts.Module, hosts *knownhosts.Module, now func() time.Time, eventsRetention time.Duration) *Module {
 	m := &Module{cipher: cipher, bus: bus, renderer: renderer, out: out, clicks: clicks, rules: enrollers, people: people, now: now, eventsRetention: eventsRetention,
 		revenues: orders.NewRevenues(), tags: tags.New(), conditions: condition.New(now), senders: messagesenders.New(),
-		hosts: knownhosts.New()}
+		hosts: hosts}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		Archived:         ErrArchived,
