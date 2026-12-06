@@ -383,6 +383,12 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   return (
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
+        {/* What a suppression does is the same on every Channel, so it is said once, above the
+            fields: each field's hint is then a single line about its format, and the form keeps
+            its height when the Channel changes. */}
+        <Text size="sm" c="dimmed">
+          {t(($) => $.suppressions.createDescription)}
+        </Text>
         <form.AppField name="channel">
           {(field) => (
             <field.NativeSelectField
