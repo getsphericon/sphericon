@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
@@ -53,14 +54,14 @@ export function BroadcastEditPage() {
   )
 }
 
-// An archived Broadcast is read-only until it is unarchived (ADR 0100): its edit URL opens its
-// report, which has no Edit, instead of a form whose Save would answer 409.
+// Only a draft is edited: one past it, or archived (ADR 0100), opens its report by its edit URL,
+// which shows what it sends, instead of a form whose Save would answer 409.
 function BroadcastEdit() {
   const { workspaceId, broadcastId } = broadcastsEditRoute.useParams()
   const { data } = useSuspenseQuery(
     siteBroadcastsGetOptions({ path: { workspaceId, id: broadcastId } }),
   )
-  if (data.archivedAt) {
+  if (data.status !== 'draft' || data.archivedAt) {
     return <Navigate to={broadcastsReportRoute.to} params={{ workspaceId, broadcastId }} replace />
   }
   return <BroadcastEditForm broadcast={data} />
@@ -192,50 +193,48 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
       : t(($) => $.broadcasts.checklist.sendAtNone)
   }
 
-  // Only a draft goes out from here; a Broadcast past it is followed on its report. The time is
-  // Schedule's own form, whose errors the row shows.
-  const sendRow: ChecklistRow | null =
-    broadcast.status === 'draft'
-      ? {
-          value: 'send',
-          label: t(($) => $.broadcasts.checklist.send),
-          summary: sendSummary(),
-          done: mode === 'now' || scheduledAt !== '',
-          form: scheduleForm,
-          fields: mode === 'at' ? ['scheduledAt'] : [],
-          panel: (
-            <Stack gap="xs">
-              <SegmentedControl
-                value={mode}
-                onChange={(next) => setMode(next === 'at' ? 'at' : 'now')}
-                data={[
-                  { value: 'now', label: t(($) => $.broadcasts.checklist.modeNow) },
-                  { value: 'at', label: t(($) => $.broadcasts.checklist.modeAt) },
-                ]}
+  // The time is Schedule's own form, whose errors the row shows.
+  const sendRow: ChecklistRow = {
+    value: 'send',
+    label: t(($) => $.broadcasts.checklist.send),
+    summary: sendSummary(),
+    done: mode === 'now' || scheduledAt !== '',
+    form: scheduleForm,
+    fields: mode === 'at' ? ['scheduledAt'] : [],
+    panel: (
+      <Stack gap="xs">
+        <SegmentedControl
+          value={mode}
+          onChange={(next) => setMode(next === 'at' ? 'at' : 'now')}
+          data={[
+            { value: 'now', label: t(($) => $.broadcasts.checklist.modeNow) },
+            { value: 'at', label: t(($) => $.broadcasts.checklist.modeAt) },
+          ]}
+        />
+        {mode === 'at' ? (
+          <scheduleForm.AppField name="scheduledAt">
+            {(field) => (
+              <field.TextField
+                type="datetime-local"
+                label={t(($) => $.broadcasts.scheduleLabel)}
+                {...(zone !== undefined && {
+                  description: t(($) => $.broadcasts.scheduleZone, { zone }),
+                })}
               />
-              {mode === 'at' ? (
-                <scheduleForm.AppField name="scheduledAt">
-                  {(field) => (
-                    <field.TextField
-                      type="datetime-local"
-                      label={t(($) => $.broadcasts.scheduleLabel)}
-                      {...(zone !== undefined && {
-                        description: t(($) => $.broadcasts.scheduleZone, { zone }),
-                      })}
-                    />
-                  )}
-                </scheduleForm.AppField>
-              ) : null}
-            </Stack>
-          ),
-        }
-      : null
+            )}
+          </scheduleForm.AppField>
+        ) : null}
+      </Stack>
+    ),
+  }
 
   return (
     <Stack>
       {/* The header names the Broadcast and what it is (docs/standards/ui.md, "Page header"); its
           status is in the line under it, as on its report. */}
-      <PageHeader title={broadcast.name} kind={kind} />
+      <PageHeader title={broadcast.name} kind={kind}>
+        <ViewLink target={{ to: broadcastsReportRoute.to, params: { workspaceId, broadcastId } }} />
+      </PageHeader>
       <Group gap="lg">
         <BroadcastStatusBadge status={broadcast.status} />
       </Group>
@@ -253,24 +252,22 @@ function BroadcastEditForm({ broadcast }: { broadcast: SiteBroadcastDetail }) {
             <Button type="submit" variant="default" loading={update.isPending}>
               {t(($) => $.actions.save)}
             </Button>
-            {broadcast.status === 'draft' && (
-              <Button
-                leftSection={<IconSend size={14} aria-hidden />}
-                loading={delivering}
-                disabled={changed}
-                onClick={() => {
-                  if (mode === 'now') {
-                    confirmSend.open()
-                    return
-                  }
-                  void submitForm(scheduleForm)
-                }}
-              >
-                {mode === 'now'
-                  ? t(($) => $.broadcasts.sendNowReview)
-                  : t(($) => $.broadcasts.scheduleReview)}
-              </Button>
-            )}
+            <Button
+              leftSection={<IconSend size={14} aria-hidden />}
+              loading={delivering}
+              disabled={changed}
+              onClick={() => {
+                if (mode === 'now') {
+                  confirmSend.open()
+                  return
+                }
+                void submitForm(scheduleForm)
+              }}
+            >
+              {mode === 'now'
+                ? t(($) => $.broadcasts.sendNowReview)
+                : t(($) => $.broadcasts.scheduleReview)}
+            </Button>
           </Group>
         </Stack>
       </SaveForm>

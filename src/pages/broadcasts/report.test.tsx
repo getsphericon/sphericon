@@ -133,6 +133,75 @@ test('leaves out a subject that starts with the name', async () => {
 })
 
 // Why recipients were skipped and what their sends wait for are lines under those figures.
+// A draft is edited from its page; one past draft, or archived, shows what it sends instead.
+test('a draft links to its edit page and offers no preview', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() => HttpResponse.json({ ...BROADCAST, status: 'draft' })),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Edit' }))
+    .toHaveAttribute('href', `/workspaces/101/broadcasts/${testId(5)}/edit`)
+  await expect.element(screen.getByRole('button', { name: 'Preview' })).not.toBeInTheDocument()
+})
+
+test('a sent email broadcast previews its sender, subject and body', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        content: {
+          channel: 'email',
+          subject: 'Read this',
+          fromName: 'Team',
+          fromEmail: 'team@example.com',
+          body: '<p>Hello</p>',
+          doc: null,
+        },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Preview' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'What this broadcast sends' })
+  await expect.element(dialog.getByText('From: Team <team@example.com>')).toBeVisible()
+  await expect.element(dialog.getByText('Subject: Read this')).toBeVisible()
+  await expect.element(dialog.getByTitle('The email as sent')).toBeVisible()
+  await expectAccessible()
+})
+
+test('an archived draft previews its SMS text instead of offering Edit', async () => {
+  worker.use(
+    handleSiteBroadcastsGet(() =>
+      HttpResponse.json({
+        ...BROADCAST,
+        status: 'draft',
+        archivedAt: '2026-01-02T00:00:00Z',
+        channel: 'sms',
+        content: { channel: 'sms', text: 'Sale today\nReply STOP to opt out', linkTracking: false },
+      }),
+    ),
+    handleSiteBroadcastLinksList(() => HttpResponse.json({ items: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastReportPage />, REPORT_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Preview' }).click()
+  // The text keeps its lines.
+  await expect
+    .element(screen.getByText(/^Sale today/))
+    .toContainHTML('Sale today<br>Reply STOP to opt out')
+  await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
+})
+
 test('names why recipients were skipped and what the pending wait for', async () => {
   worker.use(
     handleSiteBroadcastsGet(() =>

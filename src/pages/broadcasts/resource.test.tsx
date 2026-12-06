@@ -310,19 +310,6 @@ test('a draft larger than the Send cap is warned about and can still be sent now
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
-test('a non-draft broadcast offers no send or schedule, test send stays available', async () => {
-  serve('sent')
-  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Send now…' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: /^Send Right away/ }))
-    .not.toBeInTheDocument()
-  await screen.getByLabelText('Send a test to').fill('qa@example.com')
-  await expect.element(screen.getByRole('button', { name: 'Send test' })).toBeEnabled()
-})
-
 const DOC = {
   type: 'doc',
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
@@ -486,15 +473,14 @@ test('a saved Integration is shown, and switching back to the default clears it'
   await expect.poll(() => bodies).toMatchObject([{ integrationId: null }])
 })
 
-// An archived Broadcast is read-only until it is unarchived (ADR 0100): its edit URL opens its
-// report, which has no Edit, instead of a form whose Save would answer 409.
-test('an archived broadcast opens its report instead of the form', async () => {
+// Only a draft is edited: one past it, or an archived one (ADR 0100), opens its report by its edit
+// URL instead of a form whose Save would answer 409.
+test.each([
+  ['a sent broadcast', broadcast('sent')],
+  ['an archived draft', { ...broadcast('draft'), archivedAt: '2026-01-02T00:00:00Z' }],
+])('%s opens its report instead of the form', async (_, stored) => {
   serve('draft')
-  worker.use(
-    handleSiteBroadcastsGet(() =>
-      HttpResponse.json({ ...broadcast('draft'), archivedAt: '2026-01-02T00:00:00Z' }),
-    ),
-  )
+  worker.use(handleSiteBroadcastsGet(() => HttpResponse.json(stored)))
 
   const { screen, router } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
 
@@ -1155,4 +1141,11 @@ test('Schedule without a time asks for one and schedules nothing', async () => {
     .element(screen.getByLabelText('Schedule for'))
     .toHaveAttribute('aria-invalid', 'true')
   expect(reviewed).toEqual([])
+})
+
+test("the header links to the broadcast's report", async () => {
+  serveDraft()
+  const { screen } = await renderWithRouter(<BroadcastEditPage />, EDIT_ROUTE)
+
+  await expect.element(screen.getByRole('link', { name: 'View' })).toHaveAttribute('href', REPORT)
 })

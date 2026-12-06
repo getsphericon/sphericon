@@ -1,4 +1,4 @@
-import { Badge, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
+import { Badge, Button, Group, Menu, Stack, Tabs, Text } from '@mantine/core'
 import { IconX } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import { MailboxProviderTable } from '../../components/MailboxProviderTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
@@ -17,10 +18,12 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteBroadcastResource } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as broadcastsEditRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/edit.tsx'
 import { Route as broadcastsReportRoute } from '../../routes/workspaces/$workspaceId/broadcasts/$broadcastId/report.tsx'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import { BroadcastHoldAlert } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
+import { BroadcastPreviewButton } from './BroadcastPreview.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { BroadcastStatusBadge } from './BroadcastStatusBadge.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
@@ -135,18 +138,29 @@ function BroadcastReport() {
   return (
     <Stack>
       <PageHeader title={broadcast.name} kind={kind}>
-        {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
-        {broadcast.status === 'sending' && (
-          <ResourceActionsMenu label={t(($) => $.broadcasts.actions)}>
-            <Menu.Item
-              color="red"
-              leftSection={<IconX size={16} />}
-              onClick={() => cancelBroadcast(broadcast)}
-            >
-              {t(($) => $.broadcasts.cancel.action)}
-            </Menu.Item>
-          </ResourceActionsMenu>
-        )}
+        <Button.Group>
+          {/* Only a draft is edited (ADR 0100 keeps an archived one read-only); past it, the page
+              shows what the Broadcast sends. */}
+          {broadcast.status === 'draft' && !broadcast.archivedAt ? (
+            <EditLink
+              target={{ to: broadcastsEditRoute.to, params: { workspaceId, broadcastId } }}
+            />
+          ) : (
+            <BroadcastPreviewButton content={broadcast.content} />
+          )}
+          {/* Cancelling stops a send for good, so it is in the menu, never in view. */}
+          {broadcast.status === 'sending' && (
+            <ResourceActionsMenu label={t(($) => $.broadcasts.actions)}>
+              <Menu.Item
+                color="red"
+                leftSection={<IconX size={16} />}
+                onClick={() => cancelBroadcast(broadcast)}
+              >
+                {t(($) => $.broadcasts.cancel.action)}
+              </Menu.Item>
+            </ResourceActionsMenu>
+          )}
+        </Button.Group>
       </PageHeader>
       {/* What the Broadcast is now, its status first; its Channel is in the header. */}
       <Group gap="lg" c="dimmed">

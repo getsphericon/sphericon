@@ -687,6 +687,14 @@
     "websiteUrlDescription": "The https address of your site, where the starter templates' buttons link",
     "websiteUrlLabel": "Website"
   },
+  "broadcastPreview": {
+    "action": "Preview",
+    "emailTitle": "The email as sent",
+    "from": "From: {{from}}",
+    "fromDefault": "the provider's default sender",
+    "mergeTags": "Merge tags show as written: each recipient got their own values",
+    "title": "What this broadcast sends"
+  },
   "broadcastReport": {
     "allFigures": "All figures",
     "base": {
