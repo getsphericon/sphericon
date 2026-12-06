@@ -31,6 +31,14 @@ export interface VisualEditorProps {
 }
 
 type Editor = NonNullable<EmailEditorRef['editor']>
+
+// The editor adds its image node to the schema only with an upload function; without the node it
+// drops a whole document that holds an image, text included. Upload is not offered, so the function
+// refuses, as the server render's does (packages/emaildoc). A module constant: the editor rebuilds
+// its extensions when the function changes.
+const refuseUpload = async (): Promise<{ url: string }> =>
+  Promise.reject(new Error('upload is not available'))
+
 // The only module that imports the editor, so MessageEditor loads it lazily and a page that
 // edits no message never pays for it.
 export function VisualEditor({
@@ -100,6 +108,7 @@ export function VisualEditor({
           theme={theme}
           {...(initial && { content: initial })}
           placeholder={t(($) => $.messageEditor.placeholder)}
+          onUploadImage={refuseUpload}
           onReady={(current) => {
             // The editable area is a textbox of its own, which the editor leaves without a name. Set on
             // its element: ProseMirror keeps an attribute it did not set, while `editorProps` would be

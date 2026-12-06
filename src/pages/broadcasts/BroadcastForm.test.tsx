@@ -1,5 +1,6 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   handleSiteBroadcastsGet,
@@ -52,7 +53,7 @@ const BLANK: Record<BroadcastChannel, object> = {
   sms: { channel: 'sms', text: '', linkTracking: true },
 }
 
-function draft(channel: BroadcastChannel) {
+function draft(channel: BroadcastChannel, content: object = BLANK[channel]) {
   return {
     id: testId(7),
     name: 'Launch',
@@ -62,7 +63,7 @@ function draft(channel: BroadcastChannel) {
     segmentId: EVERYONE.id,
     integrationId: null,
     editorVersion: null,
-    content: BLANK[channel],
+    content,
   }
 }
 
@@ -103,11 +104,11 @@ const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefaul
 // Where the edit page's Saves are recorded: the bodies `serve` was given.
 let saved: unknown[] = []
 
-// The draft's edit page, on its Channel's editor.
-async function openEditor(channel: BroadcastChannel = 'email') {
+// The draft's edit page, on its Channel's editor, with the content given or none.
+async function openEditor(channel: BroadcastChannel = 'email', content?: object) {
   worker.use(
-    handleSiteBroadcastsGet(() => HttpResponse.json(draft(channel))),
-    handleSiteBroadcastsUpdate(recording(saved, draft(channel))),
+    handleSiteBroadcastsGet(() => HttpResponse.json(draft(channel, content))),
+    handleSiteBroadcastsUpdate(recording(saved, draft(channel, content))),
   )
   const { screen } = await renderWithRouter(<BroadcastEditPage />, mount)
   return screen
@@ -174,6 +175,46 @@ test('picking a template copies its subject, document and body, and saves them a
     .toMatchObject([
       { content: { channel: 'email', subject: 'Welcome aboard', doc: DOC, body: '<p>1</p>' } },
     ])
+})
+
+// A picture between two paragraphs, as an agent may write a message through the API (ADR 0078).
+const WITH_IMAGE = {
+  type: 'doc',
+  content: [
+    { type: 'paragraph', content: [{ type: 'text', text: 'Before the picture' }] },
+    { type: 'image', attrs: { src: 'https://cdn.example.com/hero.png', alt: 'Our new product' } },
+    { type: 'paragraph', content: [{ type: 'text', text: 'After the picture' }] },
+  ],
+}
+
+// The editor opens a document it can read in full, an image included, instead of dropping it,
+// and an edit saves the editor's document with its picture. No control offers an upload.
+test('a message with an image opens with its picture and text, and an edit keeps the picture', async () => {
+  const bodies: unknown[] = []
+  serve([], bodies)
+  const screen = await openEditor('email', { ...BLANK.email, subject: 'Launch', doc: WITH_IMAGE })
+
+  await expect
+    .element(screen.getByRole('img', { name: 'Our new product' }))
+    .toHaveAttribute('src', 'https://cdn.example.com/hero.png')
+  await expect.element(screen.getByText('Before the picture')).toBeInTheDocument()
+  await expect.element(screen.getByText('After the picture')).toBeInTheDocument()
+  // The editor's "/" menu lists its blocks, and an image is not among them: it would upload one.
+  await screen.getByText('After the picture').click()
+  await userEvent.keyboard('{End}{Enter}/')
+  await expect.element(screen.getByRole('button', { name: 'Divider' })).toBeVisible()
+  expect(screen.getByRole('button', { name: /image/i }).elements()).toEqual([])
+  await userEvent.keyboard('{Escape}{Backspace}')
+  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
+  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
+  const doc = JSON.stringify(bodies)
+  expect(doc).toContain('"src":"https://cdn.example.com/hero.png"')
+  expect(doc).toContain('"alt":"Our new product"')
+  expect(doc).toContain('Before the picture')
+  expect(doc).toContain('After the picture')
 })
 
 test('a template written as HTML is copied as source and saves its body with no document', async () => {
