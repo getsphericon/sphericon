@@ -156,6 +156,38 @@ func TestConfigLoadReadsTheOriginsAsOrigins(t *testing.T) {
 	require.Equal(t, origin.Origin("https://mcp.example"), cfg.MCPOrigin())
 }
 
+// Storage only one process sees cannot serve the pictures of several replicas: one replica would
+// store a file the others answer 404 for.
+func TestConfigLoadRefusesStorageOneReplicaSeesWhenThereAreMore(t *testing.T) {
+	refused := map[string]string{
+		"file":  "file:///var/lib/sphericon/uploads",
+		"mem":   "mem://",
+		"empty": "",
+	}
+	for name, url := range refused {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("SPHERICON_REPLICAS", "2")
+			t.Setenv("SPHERICON_BLOB_URL", url)
+			_, err := config.Load(config.EnvTest)
+			require.ErrorContains(t, err, "SPHERICON_BLOB_URL")
+		})
+	}
+
+	t.Run("one replica on a volume", func(t *testing.T) {
+		unset(t, "SPHERICON_REPLICAS")
+		t.Setenv("SPHERICON_BLOB_URL", "file:///var/lib/sphericon/uploads")
+		cfg, err := config.Load(config.EnvTest)
+		require.NoError(t, err)
+		require.Equal(t, 1, cfg.Replicas)
+	})
+	t.Run("two replicas on a shared bucket", func(t *testing.T) {
+		t.Setenv("SPHERICON_REPLICAS", "2")
+		t.Setenv("SPHERICON_BLOB_URL", "s3://pictures?region=eu-west-1")
+		_, err := config.Load(config.EnvTest)
+		require.NoError(t, err)
+	})
+}
+
 func TestSecretValuesRedactOnlyTheSecretVariables(t *testing.T) {
 	secrets := []string{
 		"SPHERICON_DATABASE_URL",

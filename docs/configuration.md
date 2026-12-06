@@ -45,11 +45,22 @@ Empty serves MCP on `SPHERICON_APP_URL`; a value that is not an origin stops the
 `https://t.example.com`, when the tracker has a host of its own routed to the same Instance.
 Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
  - `SPHERICON_BLOB_URL` - Where the pictures Members upload to a Workspace's image library are stored, a
-`gocloud.dev/blob` URL: `file:///var/lib/sphericon/uploads` (a directory, such as a volume),
-`s3://bucket?region=…` (S3, or an S3-compatible store such as MinIO), `gs://bucket` or
-`azblob://container`, the credentials coming from each provider's own environment. Empty turns
-upload off; inserting a picture by its URL keeps working. A value that cannot be opened stops
-the start.
+`gocloud.dev/blob` URL of one of four kinds. A directory, such as a persistent volume:
+`file:///var/lib/sphericon/uploads?no_tmp_dir=true` (`no_tmp_dir` writes an upload's temporary
+file beside it rather than in `/tmp`, which may be another device; `create_dir=true` creates
+the directory); only the process that mounts it sees it, so it serves one replica only
+(`SPHERICON_REPLICAS`). S3: `s3://bucket?region=eu-west-1`, credentials from the AWS SDK's own
+environment (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, a profile or a role); an
+S3-compatible store such as MinIO adds its address and path-style requests,
+`s3://bucket?endpoint=https://minio.example.com&use_path_style=true&region=us-east-1`. Google
+Cloud Storage: `gs://bucket`, with Application Default Credentials
+(`GOOGLE_APPLICATION_CREDENTIALS` or the workload's service account). Azure Blob Storage:
+`azblob://container`, the account from `AZURE_STORAGE_ACCOUNT` and the credential from
+`AZURE_STORAGE_KEY` or Azure's default credential chain. `mem://` keeps the files in the
+process's memory, for tests. A file's key is part of its public address, and so of mail
+already sent: when the storage moves, copy every object under its key as it is, never renamed.
+Empty turns upload off, and the editor and the Brand kit say so; inserting a picture by its
+URL keeps working. A value that cannot be opened stops the start.
  - `SPHERICON_MEDIA_URL` - The public origin of a domain of your own that serves the stored pictures at their keys, such
 as `https://media.example.com`: a CDN or a public bucket domain over `SPHERICON_BLOB_URL`, whose
 root answers `/<key>` with the stored file (a CDN whose origin is the Instance maps it to the
@@ -58,6 +69,10 @@ Workspace's Tracking domain while it serves, else on `SPHERICON_APP_URL`. An add
 it was built, so a change applies to new uploads only, and mail already sent keeps the old
 host: pick the domain once and never change it. The Instance's `/media/<key>` keeps serving
 every key. A value that is not an origin stops the start.
+ - `SPHERICON_REPLICAS` (default: `1`) - How many replicas of the Instance run, each its own process (the Helm chart sets it from
+`replicaCount`). With more than one, the start is refused unless `SPHERICON_BLOB_URL` names
+storage every replica shares (`s3://`, `gs://` or `azblob://`): with `file://`, `mem://` or
+none, a picture one replica stored would be missing on the others.
  - `SPHERICON_BOOTSTRAP_TOKEN` - The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
 token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
