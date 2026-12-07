@@ -82,7 +82,7 @@ func TestTheConsentReadListsAnOptOutOfOneAutomationWithItsMessage(t *testing.T) 
 
 	email := channelOf(t, read, externalapi.ChannelStateChannelEmail)
 	at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
-	assert.Equal(t, fixtures.VantageOptedOutAutomationEmail, email.Destination)
+	assert.Equal(t, externalapi.NewNilString(fixtures.VantageOptedOutAutomationEmail), email.Destination)
 	assert.Equal(t, externalapi.ChannelStateMayReceive, email.State)
 	assert.Equal(t, []externalapi.StandingOptOut{{
 		SendingSource: externalapi.SendingSource{
@@ -178,7 +178,7 @@ func TestAnAPIClientReadsAContactsSMSConfirmationAndOptOut(t *testing.T) {
 	consent := channelOf(t, consentOf(t, c, fixtures.ContactKrustyConfirmedID), externalapi.ChannelStateChannelSMS)
 	optedOut := channelOf(t, consentOf(t, c, fixtures.ContactKrustyOptedOutID), externalapi.ChannelStateChannelSMS)
 
-	assert.Equal(t, fixtures.ContactKrustyTexterPhone, none.Destination)
+	assert.Equal(t, externalapi.NewNilString(fixtures.ContactKrustyTexterPhone), none.Destination)
 	assert.Equal(t, externalapi.ChannelStateNeedsConfirmation, none.State)
 	assert.True(t, none.Confirmation.Null, "no consent yet")
 	assert.Empty(t, none.OptOuts, "no opt-out yet")

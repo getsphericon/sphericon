@@ -499,8 +499,11 @@ func (UnimplementedHandler) ConfirmationsCreate(ctx context.Context, req *Create
 // or the API brought), the Suppression that stands, every opt-out that stands (the Sending source,
 // when, how the person stopped, and the Broadcast or Automation of the message whose link or button
 // they used), and the Engagement tracking consent of each Destination. An opt-out of one Automation is
-// listed though the state reads `may_receive`. Read this before recording an opt-out, so as not to
-// record one that already stands.
+// listed though the state reads `may_receive`. Each Channel also gives the Consent history of every
+// Destination whose consent facts are kept, the ones the contact no longer holds (an email address an
+// update replaced) included, in time order; a Channel the contact has no Destination on now but had
+// one reads `none` with its history alone. Read this before recording an opt-out, so as not to record
+// one that already stands.
 //
 // GET /contacts/{contactId}/consent
 func (UnimplementedHandler) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (r *ContactConsent, _ error) {

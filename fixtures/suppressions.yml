@@ -235,3 +235,14 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Vantage: the reachable address bounced once, and the Suppression was lifted the next day, which
+# its Consent history shows (ADR 0141).
+- id: 22324
+  channel: email
+  destination: reachable@vantage.test
+  reason: bounce
+  contact_id: 22321
+  lifted_at: '2026-01-05 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-04 00:00:00'
+  updated_at: '2026-01-05 00:00:00'

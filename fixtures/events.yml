@@ -7036,3 +7036,62 @@
   workspace_id: 2232
   occurred_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
+# Vantage: the Consent history of the reachable Contact (ADR 0141). Its address was confirmed, opted
+# out of everything by hand, returned through a confirmation link, and in between a stop that
+# occurred before the return arrived after it and changed nothing (ADR 0154); its Suppression and
+# lifting are rows (fixtures/suppressions.yml). The address an Update replaced was confirmed through
+# an import and opted out of Broadcasts the same way (fixtures/unsubscribes.yml).
+- id: 22323
+  contact_id: 22321
+  subject_id: reachable@vantage.test
+  email: reachable@vantage.test
+  action: marketing.confirmed
+  properties: '{"provenance":"double_opt_in"}'
+  workspace_id: 2232
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 22324
+  contact_id: 22321
+  subject_id: reachable@vantage.test
+  email: reachable@vantage.test
+  action: email.unsubscribed
+  properties: '{"via":"manual","sendingSource":"everything"}'
+  workspace_id: 2232
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 22325
+  contact_id: 22321
+  subject_id: reachable@vantage.test
+  email: reachable@vantage.test
+  action: contact.consent_superseded
+  properties: '{"channel":"email","observation":"stop","via":"one_click"}'
+  workspace_id: 2232
+  occurred_at: '2026-01-02 12:00:00'
+  created_at: '2026-01-03 12:00:00'
+- id: 22326
+  contact_id: 22321
+  subject_id: reachable@vantage.test
+  email: reachable@vantage.test
+  action: email.resubscribed
+  properties: '{"source":"everything","via":"confirmation"}'
+  workspace_id: 2232
+  occurred_at: '2026-01-03 00:00:00'
+  created_at: '2026-01-03 00:00:00'
+- id: 22327
+  contact_id: 22321
+  subject_id: reachable.before@vantage.test
+  email: reachable.before@vantage.test
+  action: marketing.confirmed
+  properties: '{"provenance":"imported","wording":"Keep me posted","source":"vantage.test/old-signup","brand":"Vantage"}'
+  workspace_id: 2232
+  occurred_at: '2025-06-01 00:00:00'
+  created_at: '2025-06-01 00:00:00'
+- id: 22328
+  contact_id: 22321
+  subject_id: reachable.before@vantage.test
+  email: reachable.before@vantage.test
+  action: email.unsubscribed
+  properties: '{"via":"imported","sendingSource":"broadcasts"}'
+  workspace_id: 2232
+  occurred_at: '2025-07-01 00:00:00'
+  created_at: '2025-07-01 00:00:00'

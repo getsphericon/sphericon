@@ -127,6 +127,9 @@ import (
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
+// goverter:extend nilConfirmationProvenance
+// goverter:extend nilSuppressionReason
+// goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
 // goverter:extend omitEmpty
@@ -815,6 +818,12 @@ type Converter interface {
 	// goverter:map At OptedOutAt
 	StandingOptOutToResource(source contactconsent.OptOut) siteapi.StandingOptOut
 	OptOutMessageToResource(source contactconsent.Message) siteapi.OptOutMessage
+	// A Destination's Consent history (ADR 0141), past Destinations included.
+	// goverter:useEmptyOnNil:slice
+	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) siteapi.DestinationConsentHistory
+	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) siteapi.ConsentHistoryEntry
+	// goverter:enum:transform value
+	ConsentHistoryKindToResource(source contactconsent.HistoryKind) siteapi.ConsentHistoryKind
 	// goverter:enum:transform value
 	EngagementTrackingChannelToResource(source channels.Channel) siteapi.EngagementTrackingChannel
 	// goverter:enum:transform value
@@ -2385,4 +2394,20 @@ func sourceToResource(c Converter, src sendingsource.Source) siteapi.SendingSour
 		return sendingSource(c, src.Kind(), nil)
 	}
 	return sendingSource(c, src.Kind(), &automationID)
+}
+
+func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) siteapi.NilConfirmationProvenance {
+	return convert.NilVia[siteapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
+}
+
+func nilSuppressionReason(c Converter, v *suppression.Reason) siteapi.NilSuppressionReason {
+	return convert.NilVia[siteapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
+}
+
+// nilSourceToResource is a Sending source as the contract shows it, null where none is named.
+func nilSourceToResource(c Converter, v *sendingsource.Source) siteapi.NilSendingSource {
+	if v == nil {
+		return siteapi.NilSendingSource{Null: true}
+	}
+	return siteapi.NewNilSendingSource(sourceToResource(c, *v))
 }

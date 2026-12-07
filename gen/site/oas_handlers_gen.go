@@ -13788,8 +13788,8 @@ func (s *Server) handleSiteConnectionsListRequest(args [1]string, argsEscaped bo
 //
 // Read the contact's consent on every Channel it has a Destination on: the Channel state, the
 // Confirmation with its evidence, the Suppression, every standing opt-out with its Sending source,
-// when, how and the message it answered, and the Engagement tracking consent, as the API's consent
-// read of a contact gives them.
+// when, how and the message it answered, the Engagement tracking consent, and the Consent history of
+// each Destination, past ones included, as the API's consent read of a contact gives them.
 //
 // GET /workspaces/{workspaceId}/contacts/{contactId}/consent
 func (s *Server) handleSiteContactConsentsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

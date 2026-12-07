@@ -7609,15 +7609,16 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Contact's consent on one Channel it has a Destination on.
+// A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
 type ChannelConsent struct {
 	// The Channel.
 	Channel ChannelStateChannel `json:"channel"`
 	// The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on
-	// `telegram` the Telegram user id of the chat that fares best.
-	Destination string `json:"destination"`
-	// The Destination's standing as a Broadcast meets it.
+	// `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the
+	// Channel now and only its history is read.
+	Destination NilString `json:"destination"`
+	// The Destination's standing as a Broadcast meets it; `none` on an entry of history only.
 	State ChannelState `json:"state"`
 	// The Destination's Confirmation; null when it holds none.
 	Confirmation NilDestinationConfirmation `json:"confirmation"`
@@ -7629,6 +7630,9 @@ type ChannelConsent struct {
 	// The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram`
 	// the Telegram user of each of its chats.
 	EngagementTracking []EngagementTrackingConsent `json:"engagementTracking"`
+	// The Consent history of each Destination whose consent rows or consent Events name it, the current
+	// one first, then past ones by their latest fact.
+	History []DestinationConsentHistory `json:"history"`
 }
 
 // GetChannel returns the value of Channel.
@@ -7637,7 +7641,7 @@ func (s *ChannelConsent) GetChannel() ChannelStateChannel {
 }
 
 // GetDestination returns the value of Destination.
-func (s *ChannelConsent) GetDestination() string {
+func (s *ChannelConsent) GetDestination() NilString {
 	return s.Destination
 }
 
@@ -7666,13 +7670,18 @@ func (s *ChannelConsent) GetEngagementTracking() []EngagementTrackingConsent {
 	return s.EngagementTracking
 }
 
+// GetHistory returns the value of History.
+func (s *ChannelConsent) GetHistory() []DestinationConsentHistory {
+	return s.History
+}
+
 // SetChannel sets the value of Channel.
 func (s *ChannelConsent) SetChannel(val ChannelStateChannel) {
 	s.Channel = val
 }
 
 // SetDestination sets the value of Destination.
-func (s *ChannelConsent) SetDestination(val string) {
+func (s *ChannelConsent) SetDestination(val NilString) {
 	s.Destination = val
 }
 
@@ -7699,6 +7708,11 @@ func (s *ChannelConsent) SetOptOuts(val []StandingOptOut) {
 // SetEngagementTracking sets the value of EngagementTracking.
 func (s *ChannelConsent) SetEngagementTracking(val []EngagementTrackingConsent) {
 	s.EngagementTracking = val
+}
+
+// SetHistory sets the value of History.
+func (s *ChannelConsent) SetHistory(val []DestinationConsentHistory) {
+	s.History = val
 }
 
 // A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
@@ -8324,6 +8338,238 @@ func (s *ConsentEvidence) SetBrand(val string) {
 	s.Brand = val
 }
 
+// One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are
+// set on the kinds they describe and null on the rest.
+// Ref: #/components/schemas/ConsentHistoryEntry
+type ConsentHistoryEntry struct {
+	// What the fact is.
+	Kind ConsentHistoryKind `json:"kind"`
+	// When it occurred.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded
+	// at its own time, with no effect.
+	ChangedNothing bool `json:"changedNothing"`
+	// How a Confirmation was obtained; null on every other kind.
+	Provenance NilConfirmationProvenance `json:"provenance"`
+	// The consent wording a Confirmation's evidence carries, as an import or the API brought it; null
+	// without one.
+	Wording NilString `json:"wording"`
+	// Where a Confirmation's consent was collected, as an import or the API brought it; null without one.
+	Source NilString `json:"source"`
+	// The brand a Confirmation's evidence names, as an import or the API brought it; null without one.
+	Brand NilString `json:"brand"`
+	// The Sending source of an opt-out or a return; null on every other kind.
+	SendingSource NilSendingSource `json:"sendingSource"`
+	// How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say.
+	Via NilOptOutVia `json:"via"`
+	// The message whose link or button an opt-out used; null when it names none.
+	Message NilOptOutMessage `json:"message"`
+	// Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind.
+	SuppressionReason NilSuppressionReason `json:"suppressionReason"`
+	// Who recorded an Engagement tracking consent; null on every other kind.
+	TrackingProvenance NilEngagementTrackingProvenance `json:"trackingProvenance"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ConsentHistoryEntry) GetKind() ConsentHistoryKind {
+	return s.Kind
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ConsentHistoryEntry) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetChangedNothing returns the value of ChangedNothing.
+func (s *ConsentHistoryEntry) GetChangedNothing() bool {
+	return s.ChangedNothing
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *ConsentHistoryEntry) GetProvenance() NilConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *ConsentHistoryEntry) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *ConsentHistoryEntry) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *ConsentHistoryEntry) GetBrand() NilString {
+	return s.Brand
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *ConsentHistoryEntry) GetSendingSource() NilSendingSource {
+	return s.SendingSource
+}
+
+// GetVia returns the value of Via.
+func (s *ConsentHistoryEntry) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// GetMessage returns the value of Message.
+func (s *ConsentHistoryEntry) GetMessage() NilOptOutMessage {
+	return s.Message
+}
+
+// GetSuppressionReason returns the value of SuppressionReason.
+func (s *ConsentHistoryEntry) GetSuppressionReason() NilSuppressionReason {
+	return s.SuppressionReason
+}
+
+// GetTrackingProvenance returns the value of TrackingProvenance.
+func (s *ConsentHistoryEntry) GetTrackingProvenance() NilEngagementTrackingProvenance {
+	return s.TrackingProvenance
+}
+
+// SetKind sets the value of Kind.
+func (s *ConsentHistoryEntry) SetKind(val ConsentHistoryKind) {
+	s.Kind = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ConsentHistoryEntry) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetChangedNothing sets the value of ChangedNothing.
+func (s *ConsentHistoryEntry) SetChangedNothing(val bool) {
+	s.ChangedNothing = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *ConsentHistoryEntry) SetProvenance(val NilConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *ConsentHistoryEntry) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *ConsentHistoryEntry) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *ConsentHistoryEntry) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *ConsentHistoryEntry) SetSendingSource(val NilSendingSource) {
+	s.SendingSource = val
+}
+
+// SetVia sets the value of Via.
+func (s *ConsentHistoryEntry) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// SetMessage sets the value of Message.
+func (s *ConsentHistoryEntry) SetMessage(val NilOptOutMessage) {
+	s.Message = val
+}
+
+// SetSuppressionReason sets the value of SuppressionReason.
+func (s *ConsentHistoryEntry) SetSuppressionReason(val NilSuppressionReason) {
+	s.SuppressionReason = val
+}
+
+// SetTrackingProvenance sets the value of TrackingProvenance.
+func (s *ConsentHistoryEntry) SetTrackingProvenance(val NilEngagementTrackingProvenance) {
+	s.TrackingProvenance = val
+}
+
+// What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a
+// Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent
+// granted or denied.
+// Ref: #/components/schemas/ConsentHistoryKind
+type ConsentHistoryKind string
+
+const (
+	ConsentHistoryKindConfirmed         ConsentHistoryKind = "confirmed"
+	ConsentHistoryKindOptedOut          ConsentHistoryKind = "opted_out"
+	ConsentHistoryKindReturned          ConsentHistoryKind = "returned"
+	ConsentHistoryKindSuppressed        ConsentHistoryKind = "suppressed"
+	ConsentHistoryKindSuppressionLifted ConsentHistoryKind = "suppression_lifted"
+	ConsentHistoryKindTrackingGranted   ConsentHistoryKind = "tracking_granted"
+	ConsentHistoryKindTrackingDenied    ConsentHistoryKind = "tracking_denied"
+)
+
+// AllValues returns all ConsentHistoryKind values.
+func (ConsentHistoryKind) AllValues() []ConsentHistoryKind {
+	return []ConsentHistoryKind{
+		ConsentHistoryKindConfirmed,
+		ConsentHistoryKindOptedOut,
+		ConsentHistoryKindReturned,
+		ConsentHistoryKindSuppressed,
+		ConsentHistoryKindSuppressionLifted,
+		ConsentHistoryKindTrackingGranted,
+		ConsentHistoryKindTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConsentHistoryKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ConsentHistoryKindConfirmed:
+		return []byte(s), nil
+	case ConsentHistoryKindOptedOut:
+		return []byte(s), nil
+	case ConsentHistoryKindReturned:
+		return []byte(s), nil
+	case ConsentHistoryKindSuppressed:
+		return []byte(s), nil
+	case ConsentHistoryKindSuppressionLifted:
+		return []byte(s), nil
+	case ConsentHistoryKindTrackingGranted:
+		return []byte(s), nil
+	case ConsentHistoryKindTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
+	switch ConsentHistoryKind(data) {
+	case ConsentHistoryKindConfirmed:
+		*s = ConsentHistoryKindConfirmed
+		return nil
+	case ConsentHistoryKindOptedOut:
+		*s = ConsentHistoryKindOptedOut
+		return nil
+	case ConsentHistoryKindReturned:
+		*s = ConsentHistoryKindReturned
+		return nil
+	case ConsentHistoryKindSuppressed:
+		*s = ConsentHistoryKindSuppressed
+		return nil
+	case ConsentHistoryKindSuppressionLifted:
+		*s = ConsentHistoryKindSuppressionLifted
+		return nil
+	case ConsentHistoryKindTrackingGranted:
+		*s = ConsentHistoryKindTrackingGranted
+		return nil
+	case ConsentHistoryKindTrackingDenied:
+		*s = ConsentHistoryKindTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A text attribute of a Contact.
 // Ref: #/components/schemas/ContactAttribute
 type ContactAttribute string
@@ -8416,11 +8662,12 @@ func (s *ContactAttribute) UnmarshalText(data []byte) error {
 	}
 }
 
-// A Contact's consent on every Channel it has a Destination on.
+// A Contact's consent on every Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ContactConsent
 type ContactConsent struct {
-	// One entry per Channel the Contact has a Destination on, in the order email, sms, telegram; empty
-	// when it has none.
+	// One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in
+	// the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no
+	// Destination on now reads `none` with only its history.
 	Channels []ChannelConsent `json:"channels"`
 }
 
@@ -14999,6 +15246,49 @@ func (s *DestinationConfirmation) SetConfirmedAt(val Timestamp) {
 	s.ConfirmedAt = val
 }
 
+// The Consent history of one Destination of the Contact's on a Channel, current or past.
+// Ref: #/components/schemas/DestinationConsentHistory
+type DestinationConsentHistory struct {
+	// The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for
+	// facts of a Telegram user the Contact has no chat with and no row names.
+	Destination NilString `json:"destination"`
+	// Whether the Contact holds the Destination now: false for an address an Update replaced or a key a
+	// Merge dropped.
+	Current bool `json:"current"`
+	// The Destination's facts in the order they occurred.
+	Entries []ConsentHistoryEntry `json:"entries"`
+}
+
+// GetDestination returns the value of Destination.
+func (s *DestinationConsentHistory) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetCurrent returns the value of Current.
+func (s *DestinationConsentHistory) GetCurrent() bool {
+	return s.Current
+}
+
+// GetEntries returns the value of Entries.
+func (s *DestinationConsentHistory) GetEntries() []ConsentHistoryEntry {
+	return s.Entries
+}
+
+// SetDestination sets the value of Destination.
+func (s *DestinationConsentHistory) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *DestinationConsentHistory) SetCurrent(val bool) {
+	s.Current = val
+}
+
+// SetEntries sets the value of Entries.
+func (s *DestinationConsentHistory) SetEntries(val []ConsentHistoryEntry) {
+	s.Entries = val
+}
+
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -20887,6 +21177,72 @@ func (o NilBool) Ptr() *bool {
 	return &v
 }
 
+// NewNilConfirmationProvenance returns new NilConfirmationProvenance with value set to v.
+func NewNilConfirmationProvenance(v ConfirmationProvenance) NilConfirmationProvenance {
+	return NilConfirmationProvenance{
+		Value: v,
+	}
+}
+
+// NilConfirmationProvenance is nullable ConfirmationProvenance.
+type NilConfirmationProvenance struct {
+	Value ConfirmationProvenance
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConfirmationProvenance) SetTo(v ConfirmationProvenance) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConfirmationProvenance) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConfirmationProvenance) SetToNull() {
+	o.Null = true
+	var v ConfirmationProvenance
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConfirmationProvenance) Get() (v ConfirmationProvenance, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConfirmationProvenance) Or(d ConfirmationProvenance) ConfirmationProvenance {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConfirmationProvenanceFromPtr returns new NilConfirmationProvenance with value set to *v.
+//
+// A nil v is null.
+func NewNilConfirmationProvenanceFromPtr(v *ConfirmationProvenance) NilConfirmationProvenance {
+	if v == nil {
+		return NilConfirmationProvenance{
+			Null: true,
+		}
+	}
+	return NewNilConfirmationProvenance(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConfirmationProvenance) Ptr() *ConfirmationProvenance {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilContactImportDateFormat returns new NilContactImportDateFormat with value set to v.
 func NewNilContactImportDateFormat(v ContactImportDateFormat) NilContactImportDateFormat {
 	return NilContactImportDateFormat{
@@ -23586,6 +23942,72 @@ func NewNilStringFromPtr(v *string) NilString {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilString) Ptr() *string {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSuppressionReason returns new NilSuppressionReason with value set to v.
+func NewNilSuppressionReason(v SuppressionReason) NilSuppressionReason {
+	return NilSuppressionReason{
+		Value: v,
+	}
+}
+
+// NilSuppressionReason is nullable SuppressionReason.
+type NilSuppressionReason struct {
+	Value SuppressionReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSuppressionReason) SetTo(v SuppressionReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSuppressionReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSuppressionReason) SetToNull() {
+	o.Null = true
+	var v SuppressionReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSuppressionReason) Get() (v SuppressionReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSuppressionReason) Or(d SuppressionReason) SuppressionReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSuppressionReasonFromPtr returns new NilSuppressionReason with value set to *v.
+//
+// A nil v is null.
+func NewNilSuppressionReasonFromPtr(v *SuppressionReason) NilSuppressionReason {
+	if v == nil {
+		return NilSuppressionReason{
+			Null: true,
+		}
+	}
+	return NewNilSuppressionReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSuppressionReason) Ptr() *SuppressionReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
