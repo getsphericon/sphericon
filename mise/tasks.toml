@@ -202,7 +202,7 @@ run = "go run ./cmd/sphericon genkey"
 # --- worktrees ----------------------------------------------------------------------
 
 ["land"]
-description = "Open the pull request for the work of this worktree: rebase onto origin/main, the title and body checks, push the branch, gh pr create. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
+description = "Open the pull request for the work of this worktree: rebase onto origin/main, the title, body, upgrade, ADR and i18n checks, push the branch, gh pr create. `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>] [<issue>...]`; a branch with a clean tree"
 # The flags are parsed and checked here; the script reads them from the usage_* variables.
 usage = '''
 flag "--door <door>" required=#true help="the template's Merge Danger door" {
@@ -218,7 +218,7 @@ arg "[issue]" var=#true help="the issues the work closes"
 run = "node mise/scripts/land.ts"
 
 ["pr:wait"]
-description = "Wait for a pull request's CI (this branch's by default) and print only the red checks with their failed logs' tails; --merge squashes it once green, rebasing it first when it is behind main. Exits 1 on a red check: run it in the background and wait for it to exit"
+description = "Wait for a pull request's CI (this branch's by default), every check main's ruleset requires included, and print only the red checks with their failed steps' tails; --merge squashes it once green, rebasing it first when it is behind main. Exits 1 on a red check: run it in the background and wait for it to exit"
 usage = '''
 flag "--merge" help="squash-merge the pull request once every check passed"
 arg "[pr]" help="the pull request number (the current branch's by default)"

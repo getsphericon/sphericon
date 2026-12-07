@@ -185,7 +185,8 @@ The rest of this file is for maintainers and the agents they run: how work lands
   contracts, schemas or paths requiring owner review.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
-  `origin/main`, the title and body checks CI will run, push of the worktree's branch and
+  `origin/main`, the checks CI runs on the title, the body and the rebased branch (`check:upgrade`:
+  a breaking change's `Upgrade:` line; `check:adr`; `check:i18n`), push of the worktree's branch and
   `gh pr create` (an open pull request of the branch is updated instead). It runs neither `check`
   nor `test`: run the ones that cover the change first ("Run only what the change touches"), CI runs
   the rest. On a pull request
