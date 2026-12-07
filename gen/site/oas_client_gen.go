@@ -17501,6 +17501,46 @@ func (c *Client) sendSiteEventsList(ctx context.Context, params SiteEventsListPa
 		}
 	}
 	{
+		// Encode "broadcastId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "broadcastId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.BroadcastId.Get(); ok {
+				if unwrapped := int64(val); true {
+					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "automationId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "automationId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.AutomationId.Get(); ok {
+				if unwrapped := int64(val); true {
+					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
 		// Encode "includeMachine" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "includeMachine",

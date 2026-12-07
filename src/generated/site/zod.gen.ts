@@ -344,6 +344,15 @@ export const zAutomationSkippedCounts = z.object({
 export const zAutomationStatus = z.enum(['active', 'inactive']);
 
 /**
+ * An automation's unsubscribes on each Channel it sends on
+ */
+export const zAutomationUnsubscribed = z.object({
+  email: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  sms: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  telegram: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+/**
  * The Contact's date of birth, a date field every Contact has
  */
 export const zBirthdayDateField = z.object({
@@ -5998,6 +6007,7 @@ export const zAutomationReport = z.object({
   bounced: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   complained: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
   captured: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+  unsubscribed: zAutomationUnsubscribed,
   revenue: zMessageRevenue,
   revenuePerRecipient: zRevenuePerRecipient,
   links: z.array(zLinkClicks),
@@ -11001,6 +11011,8 @@ export const zSiteEventsListQuery = z.object({
   action: z.string().exactOptional(),
   contactId: zEntityId.exactOptional(),
   email: z.string().exactOptional(),
+  broadcastId: zEntityId.exactOptional(),
+  automationId: zEntityId.exactOptional(),
   includeMachine: z.boolean().exactOptional()
 });
 

@@ -15,6 +15,7 @@ import (
 func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEventsListParams) (*siteapi.SiteEventsListOK, error) {
 	f := events.LogFilter{Action: params.Action.Or(""), Email: params.Email.Or(""), IncludeMachine: params.IncludeMachine.Or(false)}
 	f.ContactID = (*int64)(params.ContactId.Ptr())
+	f.BroadcastID, f.AutomationID = (*int64)(params.BroadcastId.Ptr()), (*int64)(params.AutomationId.Ptr())
 	page, err := h.eventLog.List(ctx, workspaceScope(ctx), f, pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err

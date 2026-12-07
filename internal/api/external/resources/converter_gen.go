@@ -391,6 +391,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) ex
 	externalapiAutomationReport.Bounced = count(source.Bounced)
 	externalapiAutomationReport.Complained = count(source.Complained)
 	externalapiAutomationReport.Captured = count(source.Captured)
+	externalapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToExternalapiAutomationUnsubscribed(source.Unsubscribed)
 	externalapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	externalapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	if source.Links != nil {
@@ -3248,6 +3249,13 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationStepFigures
+}
+func (c *ConverterImpl) automationsUnsubscribedToExternalapiAutomationUnsubscribed(source automations.Unsubscribed) external.AutomationUnsubscribed {
+	var externalapiAutomationUnsubscribed external.AutomationUnsubscribed
+	externalapiAutomationUnsubscribed.Email = count(source.Email)
+	externalapiAutomationUnsubscribed.SMS = count(source.SMS)
+	externalapiAutomationUnsubscribed.Telegram = count(source.Telegram)
+	return externalapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {
 	var externalapiAutomationWaitUntilFigures external.AutomationWaitUntilFigures

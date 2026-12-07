@@ -8213,6 +8213,26 @@
             "explode": false
           },
           {
+            "name": "broadcastId",
+            "in": "query",
+            "required": false,
+            "description": "Filter by the Broadcast whose message the event is about",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
+            "name": "automationId",
+            "in": "query",
+            "required": false,
+            "description": "Filter by the Automation the event is about (an Enrollment's, or the one whose message it\nis about)",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "explode": false
+          },
+          {
             "name": "includeMachine",
             "in": "query",
             "required": false,
@@ -14128,6 +14148,7 @@
           "bounced",
           "complained",
           "captured",
+          "unsubscribed",
           "revenue",
           "revenuePerRecipient",
           "links",
@@ -14183,6 +14204,14 @@
             "type": "integer",
             "format": "int32",
             "description": "Messages that went through a Test inbox: captured, not delivered; they count as delivered too"
+          },
+          "unsubscribed": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomationUnsubscribed"
+              }
+            ],
+            "description": "The unsubscribes recorded through the automation on each Channel, over its whole history: its\n`<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's\nEvents, so their unsubscribes no longer count here"
           },
           "revenue": {
             "allOf": [
@@ -14655,6 +14684,28 @@
           }
         },
         "description": "What enrolls a Contact in an automation, by `kind`: an Event matcher or a date"
+      },
+      "AutomationUnsubscribed": {
+        "type": "object",
+        "required": ["email", "sms", "telegram"],
+        "properties": {
+          "email": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`email.unsubscribed` Events that name the automation"
+          },
+          "sms": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`sms.unsubscribed` Events that name the automation"
+          },
+          "telegram": {
+            "type": "integer",
+            "format": "int32",
+            "description": "`telegram.unsubscribed` Events that name the automation"
+          }
+        },
+        "description": "An automation's unsubscribes on each Channel it sends on"
       },
       "AutomationVersion": {
         "type": "object",
