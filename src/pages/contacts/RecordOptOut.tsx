@@ -35,7 +35,8 @@ const banIcon = <IconBan size={14} aria-hidden />
 // Workspace's unarchived Automations that send email, those the list keeps with `sendsEmail`; a
 // scope already left is not offered. SMS and Telegram take an opt-out of everything alone. The
 // control reads the Contact's consent read, which its section reads too, and is absent while the
-// Contact has no Destination on the Channel or has opted out of everything there.
+// Contact has no Destination on the Channel now (an entry of history only) or has opted out of
+// everything there.
 export function RecordOptOut({ workspaceId, contactId, channel }: Props) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
@@ -47,7 +48,7 @@ export function RecordOptOut({ workspaceId, contactId, channel }: Props) {
     errorTitle: t(($) => $.contacts.optOutError),
   })
   const entry = consent.data?.channels.find((c) => c.channel === channel)
-  if (!entry || stands(entry.optOuts, { kind: 'everything' })) {
+  if (!entry || entry.destination === null || stands(entry.optOuts, { kind: 'everything' })) {
     return null
   }
 

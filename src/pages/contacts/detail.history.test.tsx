@@ -141,6 +141,9 @@ test('a Contact whose only email facts are of a past address shows the history w
   await expect
     .element(screen.getByRole('button', { name: 'Send confirmation request' }))
     .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Record opt-out' }))
+    .not.toBeInTheDocument()
 })
 
 test('the SMS section keeps the history of its number closed and opens it', async () => {
@@ -204,4 +207,31 @@ test('the Telegram section keeps the history of its user closed and opens it', a
   await expect.element(screen.getByText('How: Blocked the bot')).not.toBeVisible()
   await screen.getByRole('button', { name: 'Consent history' }).click()
   await expect.element(screen.getByText('How: Blocked the bot')).toBeVisible()
+})
+
+test('a Telegram section of a past chat alone offers no opt-out to record', async () => {
+  worker.use(
+    consentOf(
+      channelConsent({
+        channel: 'telegram',
+        destination: null,
+        state: 'none',
+        history: [
+          {
+            destination: '4242',
+            current: false,
+            entries: [consentHistoryEntry({ via: 'block' })],
+          },
+        ],
+      }),
+    ),
+  )
+
+  const { screen } = await renderChannels()
+
+  await expect.element(screen.getByRole('heading', { name: 'Telegram' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Consent history' })).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Record opt-out' }))
+    .not.toBeInTheDocument()
 })
