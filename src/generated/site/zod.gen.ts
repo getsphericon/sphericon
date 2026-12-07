@@ -2303,6 +2303,14 @@ export const zSendingSourceInput = z.strictObject({
 });
 
 /**
+ * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
+ */
+export const zContactOptOutInput = z.strictObject({
+  channel: zChannelStateChannel,
+  sendingSource: zSendingSourceInput
+});
+
+/**
  * A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any
  * hour
  */
@@ -9293,6 +9301,11 @@ export const zSiteAutomationsListFilterDirection = zSortDirection;
 export const zSiteAutomationsListFilterName = z.string();
 
 /**
+ * true keeps the automations whose live version has an email step, in any of its paths
+ */
+export const zSiteAutomationsListFilterSendsEmail = z.boolean();
+
+/**
  * What the list is ordered by; the default is createdAt
  */
 export const zSiteAutomationsListFilterSort = zSiteAutomationsSort;
@@ -10986,6 +10999,18 @@ export const zSiteEngagementTrackingCreatePath = z.object({
  */
 export const zSiteEngagementTrackingCreateResponse = zEngagementTrackingObservationResult;
 
+export const zSiteContactOptOutsCreateBody = zContactOptOutInput;
+
+export const zSiteContactOptOutsCreatePath = z.object({
+  workspaceId: zEntityId,
+  contactId: zEntityId
+});
+
+/**
+ * The request has succeeded.
+ */
+export const zSiteContactOptOutsCreateResponse = zContactConsent;
+
 export const zSiteSmsConsentsConfirmBody = zConsentEvidence;
 
 export const zSiteSmsConsentsConfirmPath = z.object({
@@ -10997,16 +11022,6 @@ export const zSiteSmsConsentsConfirmPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSmsConsentsConfirmResponse = zSmsConsent;
-
-export const zSiteSmsConsentsOptOutPath = z.object({
-  workspaceId: zEntityId,
-  contactId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSmsConsentsOptOutResponse = zSmsConsent;
 
 export const zSiteTagsListForContactPath = z.object({
   workspaceId: zEntityId,
@@ -12129,6 +12144,7 @@ export const zSiteAutomationsListQuery = z.object({
   archived: z.boolean().exactOptional(),
   name: z.string().exactOptional(),
   state: zSiteAutomationState.exactOptional(),
+  sendsEmail: z.boolean().exactOptional(),
   sort: zSiteAutomationsSort.exactOptional(),
   direction: zSortDirection.exactOptional()
 });

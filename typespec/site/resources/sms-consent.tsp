@@ -58,17 +58,6 @@ namespace SiteSmsConsents {
     @path contactId: EntityId,
     @body body: ConsentEvidence,
   ): SmsConsent | Problem;
-
-  /**
-   * Record an SMS opt-out that reached you by another route (an email, a call): the contact's
-   * number gets no more texts from the Workspace. Idempotent. 422 when the contact has no phone.
-   */
-  @route("/sms-opt-outs")
-  @post
-  @requiresPermissions(#[])
-  op optOut(@path workspaceId: EntityId, @path contactId: EntityId):
-    | SmsConsent
-    | Problem;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/consent")
@@ -86,6 +75,37 @@ namespace SiteContactConsents {
   op get(@path workspaceId: EntityId, @path contactId: EntityId):
     | ContactConsent
     | Problem;
+}
+
+/** An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page */
+model ContactOptOutInput {
+  /** The Channel of the contact's Destination that opted out */
+  channel: ChannelStateChannel;
+
+  /** The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived Automation of the Workspace whose live version has an email step; on `sms` and `telegram` `everything` only */
+  sendingSource: SendingSourceInput;
+}
+
+// Consent narrows from the contact's page and widens only by the evidence of consent (ADR 0077):
+// there is deliberately no operation that lifts an opt-out, which only the person does (ADR 0121).
+@route("/workspaces/{workspaceId}/contacts/{contactId}/opt-outs")
+@tag("Site Consent")
+namespace SiteContactOptOuts {
+  /**
+   * Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
+   * Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
+   * of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the
+   * Telegram user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact
+   * has no Destination on the Channel, for a source the Channel does not take, and for an Automation
+   * that is archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+   */
+  @post
+  @requiresPermissions(#[])
+  op create(
+    @path workspaceId: EntityId,
+    @path contactId: EntityId,
+    @body body: ContactOptOutInput,
+  ): ContactConsent | Problem;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests")

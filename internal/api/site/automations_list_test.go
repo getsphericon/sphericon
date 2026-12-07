@@ -60,3 +60,30 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 		}, 1), state)
 	}
 }
+
+// The list keeps, on request, the Automations whose live version has an email step in any of its
+// paths: the Automations a member may record an opt-out of. Meridian's draft-only Automation has
+// its email step in the draft alone, its HTTP and Tags one names "email" only in a body and a Tag,
+// its inactive one still has its email step, and its archived one is not listed at all; Vantage's
+// split Automation has its email step inside a Split's path.
+func TestSiteAutomationsListKeepsThoseThatSendEmail(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	sendersOf := func(actor string, workspaceID int64) []siteapi.EntityId {
+		t.Helper()
+		res, err := env.SiteActor(t, actor).SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{
+			WorkspaceId: siteapi.EntityId(workspaceID), SendsEmail: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
+		})
+		require.NoError(t, err)
+		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })
+	}
+
+	meridian := sendersOf(fixtures.MeridianOwnerMonaEmail, fixtures.MeridianID)
+	vantage := sendersOf(fixtures.VantageOwnerVeraEmail, fixtures.VantageID)
+
+	assert.Subset(t, meridian, []siteapi.EntityId{idStr(fixtures.AutomationMeridianWelcomeID), idStr(fixtures.AutomationMeridianInactiveID)})
+	for _, left := range []int64{fixtures.AutomationMeridianDraftOnlyID, fixtures.AutomationMeridianNoEmailID, fixtures.AutomationMeridianArchivedID, fixtures.AutomationMeridianEmptyID} {
+		assert.NotContains(t, meridian, idStr(left))
+	}
+	assert.Equal(t, []siteapi.EntityId{idStr(fixtures.AutomationVantageSplitEmailID)}, vantage, "the email step in a Split's path counts, a wait alone does not")
+}

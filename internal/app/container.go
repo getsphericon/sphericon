@@ -1226,7 +1226,7 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		watch := do.MustInvoke[*ee.Edition](i).AbuseWatch()
@@ -1491,7 +1491,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		APITokens:       do.MustInvoke[*apitokens.Module](i),
 		IdentityTokens:  do.MustInvoke[*identitytokens.Module](i),
 		ContactsExport:  do.MustInvoke[*contactsexport.Module](i),
-		ChannelStops:    do.MustInvoke[*channelstop.Module](i),
 		Exports:         dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
 		ContactImports:  do.MustInvoke[*contactimports.Module](i),
 		ImageUpload:     do.MustInvoke[*imageupload.UseCase](i),

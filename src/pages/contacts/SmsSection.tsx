@@ -1,6 +1,6 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconBan, IconCircleCheck } from '@tabler/icons-react'
+import { IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +11,6 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteContactConsentsGetOptions,
   siteSmsConsentsConfirmMutation,
-  siteSmsConsentsOptOutMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   ConfirmationProvenance,
@@ -19,11 +18,11 @@ import type {
   OptOutVia,
 } from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
+import { RecordOptOut } from './RecordOptOut.tsx'
 
 interface Props {
   workspaceId: string
@@ -42,7 +41,6 @@ const blankEvidence: ConsentEvidence = { wording: '', source: '', brand: '' }
 export function SmsSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
-  const confirmOptOut = useConfirmation()
   const [consentOpened, { open: openConsent, close: closeConsent }] = useDisclosure(false)
   const path = { workspaceId, contactId }
   const consent = useQuery(siteContactConsentsGetOptions({ path }))
@@ -66,12 +64,6 @@ export function SmsSection({ workspaceId, contactId }: Props) {
     grandfathered: t(($) => $.contacts.smsProvenanceGrandfathered),
   }
 
-  const optOut = useResourceMutation({
-    mutation: siteSmsConsentsOptOutMutation(),
-    successMessage: t(($) => $.contacts.smsOptOutRecorded),
-    errorTitle: t(($) => $.contacts.smsOptOutError),
-  })
-
   const sms = consent.data?.channels.find((entry) => entry.channel === 'sms')
   if (!sms) {
     return null
@@ -89,14 +81,6 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   // An SMS opt-out is of every SMS of the Workspace: the one opt-out the phone has.
   const stop = sms.optOuts[0]
 
-  const onOptOut = () =>
-    confirmOptOut({
-      title: t(($) => $.contacts.smsOptOutConfirmTitle),
-      description: t(($) => $.contacts.smsOptOutConfirmDescription),
-      confirmLabel: t(($) => $.contacts.smsRecordOptOut),
-      onConfirm: () => optOut.mutate({ path }),
-    })
-
   return (
     <Stack>
       <PageHeader order={5} title={t(($) => $.contacts.smsTitle)}>
@@ -108,16 +92,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           >
             {t(($) => $.contacts.smsRecordConsent)}
           </Button>
-          {stop ? null : (
-            <Button
-              {...headerControl}
-              leftSection={<IconBan size={14} aria-hidden />}
-              loading={optOut.isPending}
-              onClick={onOptOut}
-            >
-              {t(($) => $.contacts.smsRecordOptOut)}
-            </Button>
-          )}
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="sms" />
         </Button.Group>
       </PageHeader>
       {stop ? (

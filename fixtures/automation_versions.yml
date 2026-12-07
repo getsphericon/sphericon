@@ -1090,6 +1090,14 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 2233
+  automation_id: 2233
+  trigger_action: signed_up
+  version: 1
+  steps: '{"id":"22330000-0000-4000-8000-000000000000","steps":[{"id":"22330000-0000-4000-8000-000000000001","type":"split","paths":[{"id":"22330000-0000-4000-8000-000000000002","weight":50,"steps":[{"id":"22330000-0000-4000-8000-000000000003","type":"email","subject":"Hello","body":"<p>Hello</p>"}]},{"id":"22330000-0000-4000-8000-000000000004","weight":50,"steps":[]}]}]}'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 5550
   automation_id: 5550
   trigger_action: signed_up

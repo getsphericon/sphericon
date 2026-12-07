@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/api/surface"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -173,7 +172,6 @@ type Handlers struct {
 	confirmationRequests *confirmationrequests.Module
 	tracking             *engagementtracking.Module
 	consent              *contactconsent.Module
-	channelStops         *channelstop.Module
 	exports              *dataexport.Exporter
 	// contactImports is the CSV import of Contacts (ADR 0138).
 	contactImports *contactimports.Module
@@ -266,8 +264,6 @@ type Deps struct {
 	// Migrations runs the pending migrations from the error page of a development server
 	// (ADR 0033); nil on any other, which leaves the operation answering 404.
 	Migrations Migrations
-	// ChannelStops records an SMS opt-out of a Contact's phone by hand.
-	ChannelStops *channelstop.Module
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter
@@ -296,7 +292,7 @@ func NewHandlers(d *Deps) *Handlers {
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, locale: i18n.Normalize(d.Locale), supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, eventLog: d.EventLog, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,
-		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, consent: d.Consent, channelStops: d.ChannelStops, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
+		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, consent: d.Consent, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
 		signin:     d.Signin,
 		migrations: d.Migrations,
 		login:      d.UserLogin,

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -54,7 +55,7 @@ func TestALateDoubleOptInIsRecordedAsChangingNothing(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	_, err := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
+		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), func() time.Time { return left }).
 		Unsubscribe(t.Context(), s, fixtures.ContactAliceEmail, sendingsource.Everything())
 	require.NoError(t, err)
 

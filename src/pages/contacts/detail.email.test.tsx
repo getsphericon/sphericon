@@ -3,25 +3,34 @@ import { beforeEach, expect, test } from 'vitest'
 
 import {
   handleSiteAutomationsGet,
+  handleSiteAutomationsList,
   handleSiteBroadcastsGet,
   handleSiteConfirmationRequestsCreate,
   handleSiteContactConsentsGet,
+  handleSiteContactOptOutsCreate,
   handleSiteContactsGet,
   handleSiteIntegrationsList,
   handleSiteTelegramListBindings,
 } from '../../generated/site/msw.gen.ts'
-import type { ChannelConsent, SiteContactResource } from '../../generated/site/types.gen.ts'
+import type {
+  ChannelConsent,
+  SiteAutomationResource,
+  SiteContactResource,
+  StandingOptOut,
+} from '../../generated/site/types.gen.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   broadcastSummary,
   channelConsent,
   NO_CONTACT_FIELDS,
+  page,
   stepId,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
+import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -200,34 +209,35 @@ test('an address with no Confirmation says so', async () => {
 const AUTOMATION_ID = testId(6)
 const BROADCAST_ID = testId(5)
 
+// The Workspace's Automation an opt-out names.
+const WELCOME_SERIES: SiteAutomationResource = {
+  archivedAt: null,
+  id: AUTOMATION_ID,
+  name: 'Welcome series',
+  status: 'active',
+  live: {
+    number: 1,
+    trigger: {
+      kind: 'event',
+      action: 'contact.created',
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
+    exitEvents: [],
+    goalEvent: null,
+    steps: { id: stepId(1), steps: [] },
+  },
+  draft: null,
+  revision: 1,
+  ...TIMESTAMPS,
+}
+
 // The Workspace's Automation and Broadcast an opt-out names, read by their ids.
 function serveSenders() {
   worker.use(
     handleSiteBroadcastsGet({ body: broadcastSummary({ id: BROADCAST_ID, name: 'Spring sale' }) }),
-    handleSiteAutomationsGet({
-      body: {
-        archivedAt: null,
-        id: AUTOMATION_ID,
-        name: 'Welcome series',
-        status: 'active',
-        live: {
-          number: 1,
-          trigger: {
-            kind: 'event',
-            action: 'contact.created',
-            entryPolicy: 'once',
-            cooldownHours: 1,
-            enrollmentKey: '',
-          },
-          exitEvents: [],
-          goalEvent: null,
-          steps: { id: stepId(1), steps: [] },
-        },
-        draft: null,
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    }),
+    handleSiteAutomationsGet({ body: WELCOME_SERIES }),
   )
 }
 
@@ -396,4 +406,124 @@ test('a name that fails to load shows a dash and leaves the rest of the section'
   await expect.element(screen.getByRole('row', { name: /^— .* Unsubscribe link —$/ })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Can receive' })).toBeVisible()
   await expect.element(screen.getByText(ONLY_THE_PERSON)).toBeVisible()
+})
+
+// The consent read of Ada, which lists the opt-out the page records once its request is seen.
+function recordingOptOut(recorded: StandingOptOut) {
+  const bodies: unknown[] = []
+  const targets: string[] = []
+  worker.use(
+    handleSiteContactConsentsGet(() =>
+      HttpResponse.json({
+        channels: [channelConsent({ optOuts: bodies.length > 0 ? [recorded] : [] })],
+      }),
+    ),
+    handleSiteContactOptOutsCreate(async ({ request }) => {
+      bodies.push(await request.json())
+      return HttpResponse.json({ channels: [channelConsent({ optOuts: [recorded] })] })
+    }),
+    handleSiteAutomationsList(({ request }) => {
+      targets.push(requestTarget(request))
+      return HttpResponse.json(page([WELCOME_SERIES]))
+    }),
+  )
+  return { bodies, targets }
+}
+
+test('Record opt-out offers each scope, asks first, and the new row appears in the section', async () => {
+  serveSenders()
+  const { bodies, targets } = recordingOptOut({
+    sendingSource: { kind: 'automation', automationId: AUTOMATION_ID },
+    optedOutAt: NOW,
+    via: 'manual',
+    message: null,
+  })
+
+  const { screen } = await renderChannels()
+
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  const menu = screen.getByRole('menu')
+  await expect.element(menu.getByRole('menuitem', { name: 'All broadcasts' })).toBeVisible()
+  await expect.element(menu.getByRole('menuitem', { name: 'Everything' })).toBeVisible()
+  await menu.getByRole('menuitem', { name: 'Welcome series' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/Only the person can undo an opt-out/)).toBeVisible()
+  await expect.element(dialog.getByText(/enrollment in it ends/)).toBeVisible()
+  expect(bodies).toEqual([])
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Record opt-out' }).click()
+
+  await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('row', { name: /^Welcome series .* Recorded by hand —$/ }))
+    .toBeVisible()
+  expect(bodies).toEqual([
+    { channel: 'email', sendingSource: { kind: 'automation', automationId: AUTOMATION_ID } },
+  ])
+  // Only the unarchived Automations that send email are offered: the list keeps them.
+  expect(new Set(targets)).toEqual(
+    new Set(['GET /site/workspaces/101/automations?sendsEmail=true&pageSize=100']),
+  )
+})
+
+test('an opt-out of all broadcasts is recorded as one, after its confirmation', async () => {
+  const { bodies } = recordingOptOut({
+    sendingSource: { kind: 'broadcasts' },
+    optedOutAt: NOW,
+    via: 'manual',
+    message: null,
+  })
+
+  const { screen } = await renderChannels()
+
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  await screen.getByRole('menuitem', { name: 'All broadcasts' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
+
+  await expect
+    .element(screen.getByRole('row', { name: /^All broadcasts .* Recorded by hand —$/ }))
+    .toBeVisible()
+  expect(bodies).toEqual([{ channel: 'email', sendingSource: { kind: 'broadcasts' } }])
+})
+
+test('a scope the address already left is not offered again', async () => {
+  serveSenders()
+  worker.use(
+    handleSiteAutomationsList({ body: page([WELCOME_SERIES]) }),
+    emailConsent({
+      state: 'opted_out',
+      optOuts: [
+        { sendingSource: { kind: 'broadcasts' }, optedOutAt: NOW, via: 'link', message: null },
+        {
+          sendingSource: { kind: 'automation', automationId: AUTOMATION_ID },
+          optedOutAt: NOW,
+          via: 'link',
+          message: null,
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await renderChannels()
+
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Everything' })).toBeVisible()
+  expect(screen.getByRole('menuitem', { name: 'All broadcasts' }).query()).toBeNull()
+  expect(screen.getByRole('menuitem', { name: 'Welcome series' }).query()).toBeNull()
+})
+
+test('an address that opted out of everything offers no Record opt-out', async () => {
+  worker.use(
+    emailConsent({
+      state: 'opted_out',
+      optOuts: [
+        { sendingSource: { kind: 'everything' }, optedOutAt: NOW, via: 'link', message: null },
+      ],
+    }),
+  )
+
+  const { screen } = await renderChannels()
+
+  await expect.element(screen.getByRole('button', { name: 'Opted out' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
 })

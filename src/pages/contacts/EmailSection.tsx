@@ -27,6 +27,7 @@ import { AttributeTable } from './AttributeTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
 import { useOptOutVias } from './optOutVias.ts'
+import { RecordOptOut } from './RecordOptOut.tsx'
 
 interface Props {
   workspaceId: string
@@ -71,6 +72,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       <PageHeader order={5} title={t(($) => $.contacts.emailTitle)}>
         <Button.Group>
           <ConfirmationRequestButton workspaceId={workspaceId} contactId={contactId} />
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="email" />
         </Button.Group>
       </PageHeader>
       <EmailState email={email} />

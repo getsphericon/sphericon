@@ -175,6 +175,7 @@ var (
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}
 	ErrorsConsentSuperseded                               = ID{key: "errors.consent_superseded"}
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
+	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}
 	ErrorsContactEmailMissing                             = ID{key: "errors.contact_email_missing"}
 	ErrorsContactExportIdentifier                         = ID{key: "errors.contact_export_identifier"}
 	ErrorsContactExportNoColumns                          = ID{key: "errors.contact_export_no_columns"}
@@ -412,6 +413,7 @@ var (
 	ErrorsSendingRuleChannelUnknown                       = ID{key: "errors.sending_rule_channel_unknown"}
 	ErrorsSendingRuleCountryOffPhone                      = ID{key: "errors.sending_rule_country_off_phone"}
 	ErrorsSendingRuleRepeated                             = ID{key: "errors.sending_rule_repeated"}
+	ErrorsSendingSourceAutomationSendsNoEmail             = ID{key: "errors.sending_source_automation_sends_no_email"}
 	ErrorsSendingSourceAutomationUnknown                  = ID{key: "errors.sending_source_automation_unknown"}
 	ErrorsSendingSourceInvalid                            = ID{key: "errors.sending_source_invalid"}
 	ErrorsSendingSourceSms                                = ID{key: "errors.sending_source_sms"}

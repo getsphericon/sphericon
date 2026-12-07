@@ -2,11 +2,13 @@ package automations
 
 import (
 	"context"
+	"fmt"
 
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -43,6 +45,8 @@ type ListFilter struct {
 	Name string
 	// State keeps the Automations in it; empty keeps every one.
 	State State
+	// SendsEmail keeps the Automations that SendEmail lets through.
+	SendsEmail bool
 	// Sort is what the list is ordered by; empty is SortCreatedAt.
 	Sort Sort
 	// Direction of the order; empty is the newest first by creation, A to Z by name.
@@ -93,5 +97,37 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 	if f.Name != "" {
 		q = q.Where(automation.NameContainsFold(f.Name))
 	}
+	if f.SendsEmail {
+		q = q.Where(SendsEmail())
+	}
 	return pagination.List(ctx, p, withVersions(q.Where(f.State.where()...)).Order(f.terms()...))
+}
+
+// emailStep is the SQL/JSON path of an email step in a version's Steps: any object of the document,
+// at any depth, whose type is email. Only a Step carries a `type` (automationstep.Step), so it finds
+// the email steps of the root path and of every path of its forks, as automationstep.All walks them.
+const emailStep = `$.** ? (@.type == "email")`
+
+// SendsEmail is the predicate of an Automation whose live version has an email step in any of its
+// paths: a draft sends nothing until it is published, and an Automation never published sends
+// nothing at all.
+func SendsEmail() predicate.Automation {
+	return automation.HasLiveVersionWith(func(s *sql.Selector) {
+		// raw sql: ent has no SQL/JSON path predicate; the path is a bound argument.
+		s.Where(sql.P(func(b *sql.Builder) {
+			b.WriteString("jsonb_path_exists(").Ident(s.C(automationversion.FieldSteps)).
+				WriteString(", ").Arg(emailStep).WriteString("::jsonpath)")
+		}))
+	})
+}
+
+// KeptEmailSender reports whether the Workspace has an unarchived Automation of the id that
+// SendsEmail lets through: the Automations a member may record an opt-out of from a Contact's page,
+// as the list with SendsEmail offers them.
+func (m *Module) KeptEmailSender(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	found, err := s.Automation().Query().Where(automation.ID(id), SendsEmail()).Exist(ctx)
+	if err != nil {
+		return false, fmt.Errorf("look up the automation: %w", err)
+	}
+	return found, nil
 }

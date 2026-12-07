@@ -57,6 +57,7 @@ import (
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
+	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
@@ -197,6 +198,7 @@ func (c *InputsImpl) AutomationsListFilter(source site.SiteAutomationsListParams
 	automationsListFilter.Archived = boolIn(source.Archived)
 	automationsListFilter.Name = stringIn(source.Name)
 	automationsListFilter.State = automationStateIn(c, source.State)
+	automationsListFilter.SendsEmail = boolIn(source.SendsEmail)
 	automationsListFilter.Sort = automationsSortIn(c, source.Sort)
 	automationsListFilter.Direction = sortDirectionIn(c, source.Direction)
 	return automationsListFilter
@@ -334,6 +336,20 @@ func (c *InputsImpl) BroadcastsOrder(source site.SiteBroadcastsOrder) broadcasts
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return broadcastsOrder
+}
+func (c *InputsImpl) ChannelStateChannelIn(source site.ChannelStateChannel) channels.Channel {
+	var channelsChannel channels.Channel
+	switch source {
+	case site.ChannelStateChannelEmail:
+		channelsChannel = channels.Email
+	case site.ChannelStateChannelSMS:
+		channelsChannel = channels.SMS
+	case site.ChannelStateChannelTelegram:
+		channelsChannel = channels.Telegram
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return channelsChannel
 }
 func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State {
 	var eligibilityState eligibility.State
@@ -586,6 +602,19 @@ func (c *InputsImpl) ContactImportUpload(source site.SiteContactImportsUploadReq
 	contactimportsUploadInput.File = fileIn(source.Data)
 	// contactimportsUploadInput.MembershipID: ignore
 	return contactimportsUploadInput
+}
+func (c *InputsImpl) ContactOptOut(source *site.ContactOptOutInput) (unsubscriberecording.ContactOptOutInput, error) {
+	var unsubscriberecordingContactOptOutInput unsubscriberecording.ContactOptOutInput
+	if source != nil {
+		// unsubscriberecordingContactOptOutInput.ContactID: ignore
+		unsubscriberecordingContactOptOutInput.Channel = c.ChannelStateChannelIn((*source).Channel)
+		sendingsourceSource, err := requiredSendingSourceIn(c, (*source).SendingSource)
+		if err != nil {
+			return unsubscriberecordingContactOptOutInput, err
+		}
+		unsubscriberecordingContactOptOutInput.Source = sendingsourceSource
+	}
+	return unsubscriberecordingContactOptOutInput, nil
 }
 func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts.UpdateInput {
 	var contactsUpdateInput contacts.UpdateInput

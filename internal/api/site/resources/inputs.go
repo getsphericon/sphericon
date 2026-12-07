@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/samber/lo"
 )
@@ -222,6 +223,12 @@ type Inputs interface {
 	// A Channel state is Send eligibility's (ADR 0213), member by member: see ChannelStateToResource.
 	// goverter:enum:transform value
 	ChannelStateIn(source siteapi.ChannelState) eligibility.State
+	// An opt-out a member records from a Contact's page (ADR 0213); the Contact is the path's.
+	// goverter:ignore ContactID
+	// goverter:map SendingSource Source | requiredSendingSourceIn
+	ContactOptOut(source *siteapi.ContactOptOutInput) (unsubscriberecording.ContactOptOutInput, error)
+	// goverter:enum:transform value
+	ChannelStateChannelIn(source siteapi.ChannelStateChannel) channels.Channel
 	// goverter:enum:transform value
 	EngagementTrackingState(source siteapi.EngagementTrackingState) engagementtrackingconsent.State
 	// Where an email Broadcast's Test send goes. OnlyTo is a Connection's (ADR 0132), which /site has
@@ -1351,4 +1358,10 @@ func limitIn(o siteapi.OptInt32) int { return int(o.Or(0)) }
 
 func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Field[postaladdress.Address] {
 	return convert.Patch(in).Map(c.PostalAddress)
+}
+
+// requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
+// Automation, its id; sendingsource.Of refuses a kind and an id that do not go together.
+func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
+	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
 }
