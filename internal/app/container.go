@@ -969,9 +969,8 @@ var sendingPackage = do.Package(
 	// The Mailbox providers of the recipient domains (ADR 0185), looked up by their jobs through the
 	// host's resolver, the one the Contact intake's address check reads.
 	do.Lazy(func(i do.Injector) (*mailboxproviders.Module, error) {
-		// An Event retention of 0 keeps every Event (ADR 0215).
 		return mailboxproviders.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[addresscheck.Resolver](i).LookupMX,
-			0, do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[Clock](i)), nil
 	}),
 	// The split of the email messages by the Mailbox provider of their recipient domain (ADR 0185),
 	// which the Deliverability report reads.

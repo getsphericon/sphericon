@@ -1,6 +1,7 @@
 # Recipient domains with their Mailbox provider (ADR 0185), Instance-wide. Only Wayne's Events name
 # the first three (events.yml 60100 and up): fresh.test was looked up a day ago, stale.test past the
-# refresh period, and lapsed.test is named only by an Event older than the retention window.
+# refresh period, and lapsed.test is named only by an Event of 500 days ago, its record kept all the
+# same (ADR 0215).
 # yahoo-hosted.test holds the deliveries and complaints of the rates' fixtures, which the
 # Complaint rate counts; google-hosted.test holds the abuse detector's deliveries at Gmail, which it
 # does not.

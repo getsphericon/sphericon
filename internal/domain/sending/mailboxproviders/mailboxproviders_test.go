@@ -74,6 +74,31 @@ func TestADomainNotYetLookedUpIsAtNoProviderUntilTheJobRuns(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredErasedID}, after, "only the Event that names no domain")
 }
 
+// The lookup finds a delivery Event by when it was recorded, not by when it happened (ADR 0215):
+// Wayne's delivery at hosted-by-google.test, recorded within the hour with a time a year ago (a
+// backfill), names its domain to the next lookup, which records its provider.
+func TestADeliveryRecordedNowWithAnOldTimeNamesItsDomainToTheNextLookup(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(waynesExchangers()))
+
+	env.LookUpMailboxProviders(t)
+
+	gmail := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Gmail))
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, gmail)
+}
+
+// A Mailbox provider record is never deleted (ADR 0215): lapsed.test, which only a delivery of
+// 500 days ago names, keeps its record three years on, and the lookup refreshes it as any other.
+func TestARecordNoDeliveryHasNamedForYearsIsKept(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithMailResolver(waynesExchangers()), testhelper.WithClock(clock.Now))
+
+	clock.Advance(3 * 365 * day)
+	env.LookUpMailboxProviders(t)
+
+	icloud := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.ICloud))
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID}, icloud)
+}
+
 // A domain the job has looked up is not looked up again until its record is older than the
 // period: a domain that moves to another provider keeps its old one until then, and is
 // reclassified after (user story 17). A record past the period is refreshed at once.
@@ -97,18 +122,16 @@ func TestADomainIsLookedUpAgainOnlyOnceItsRecordIsPastThePeriod(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, moved)
 }
 
-// Outbound messages follow a retention of their own, which can outlast the Events': a domain that
-// only a retained sent message names (Gotham's not-looked-up.test, which no Event names) is recorded
-// and looked up, and every later sweep keeps it, so the split of the messages puts it at its
-// provider rather than among the domains not looked up.
-func TestADomainOnlyARetainedMessageNamesIsKeptAndLookedUp(t *testing.T) {
+// The split of the messages puts a message at the provider of its domain once a lookup has read
+// the delivery that names it: Gotham's message to not-looked-up.test, whose delivery was recorded
+// 20 hours ago, is at iCloud after the run of the hour that followed it.
+func TestAMessageIsSplitAtTheProviderItsDeliveryNamed(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	dns := testhelper.NewMailExchangers(map[string]string{"not-looked-up.test": "mx01.mail.icloud.com"})
 	env := testhelper.Setup(t, testhelper.WithMailResolver(dns), testhelper.WithClock(clock.Now))
 	message := outboundmessage.ID(fixtures.OutboundMessageGothamNotLookedUpID)
 
-	env.LookUpMailboxProviders(t)
-	clock.Advance(day)
+	clock.Set(env.FixturesNow().Add(-19 * time.Hour))
 	env.LookUpMailboxProviders(t)
 	rows, err := mailboxproviders.NewSplit().Of(t.Context(), env.DB.Scoped(fixtures.GothamID), message)
 	require.NoError(t, err)

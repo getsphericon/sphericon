@@ -6800,27 +6800,29 @@
 
 # Wayne's mail at the recipient domains the Mailbox provider lookup reads (ADR 0185,
 # internal/domain/sending/mailboxproviders): a test's resolver says who hosts each domain. Wayne
-# reads no rate, so these move no other suite's figures. lapsed.test is named only by a delivery
-# long ago; fresh.test and stale.test have records (recipient_domains.yml). An Erasure
-# cleared the address of the last one, so it names no domain.
+# reads no rate, so these move no other suite's figures. The first three were recorded within the
+# hour, so the next lookup reads them (by created_at) and records their domains; the first was
+# backfilled with a time a year ago. lapsed.test is named only by a delivery long ago; fresh.test
+# and stale.test have records (recipient_domains.yml). An Erasure cleared the address of the last
+# one, so it names no domain.
 - id: 60100 # fixture: EventWayneDeliveredGoogleHosted
   email: ann@hosted-by-google.test
   action: email.delivered
   workspace_id: 9
-  occurred_at: '{{daysAgo 2}}'
-  created_at: '{{daysAgo 2}}'
+  occurred_at: '{{daysAgo 365}}'
+  created_at: '{{hoursAgo 1}}'
 - id: 60101 # fixture: EventWayneDeliveredOutlookCom
   email: bob@outlook.com
   action: email.delivered
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
-  created_at: '{{daysAgo 2}}'
+  created_at: '{{hoursAgo 1}}'
 - id: 60102 # fixture: EventWayneComplainedYahooHosted
   email: cat@hosted-by-yahoo.test
   action: email.complained
   workspace_id: 9
   occurred_at: '{{daysAgo 1}}'
-  created_at: '{{daysAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
 - id: 60103 # fixture: EventWayneDeliveredLapsed
   email: dan@lapsed.test
   action: email.delivered
@@ -6844,6 +6846,14 @@
   workspace_id: 9
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
+# Gotham's delivery at not-looked-up.test (outbound_messages.yml 18533), recorded when it happened,
+# 20 hours ago: a lookup run then names its domain, a lookup run now does not.
+- id: 60107 # fixture: EventGothamDeliveredNotLookedUp
+  email: dan@not-looked-up.test
+  action: email.delivered
+  workspace_id: 61
+  occurred_at: '{{hoursAgo 20}}'
+  created_at: '{{hoursAgo 20}}'
 
 # Brightpath (workspace 20): SMS workshops and the Telegram study club.
 - id: 22001
