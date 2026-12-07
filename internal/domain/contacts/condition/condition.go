@@ -802,23 +802,6 @@ func filterNames(n node) Definitions {
 	return NamedDefinitions(l.action, *l.filter)
 }
 
-// ReachesPastKept reports whether an event leaf of the group, at any depth, counts Events older than
-// the keptDays days of Events the Instance keeps (ADR 0153): one with no window, or a window longer
-// than that. keptDays 0 keeps every Event, and nothing reaches past it. A malformed entry counts
-// nothing.
-func ReachesPastKept(g conditiontree.Group, keptDays int) bool {
-	if keptDays <= 0 {
-		return false
-	}
-	for n := range decodeSkipping(g).leaves() {
-		l, ok := n.(eventCountLeaf)
-		if ok && (l.withinDays == nil || *l.withinDays > keptDays) {
-			return true
-		}
-	}
-	return false
-}
-
 // StepMessageTest is a test of the Enrollment's own message a Branch path's Condition holds (ADR
 // 0122): the send Step whose message it reads, and whether it asks for an open or a click.
 type StepMessageTest struct {

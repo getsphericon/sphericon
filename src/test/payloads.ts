@@ -122,12 +122,12 @@ export function ruleAction(
 }
 
 // The event actions a Workspace has seen, as the pickers read them: none of them a message's
-// System event or one retention keeps, unless the test says otherwise.
+// System event, unless the test says otherwise.
 export function eventActions(
   actions: string[] = [],
   extra: Partial<SiteEventActionsResult> = {},
 ): SiteEventActionsResult {
-  return { actions, eventsKeptDays: 400, messageActions: [], keptActions: [], ...extra }
+  return { actions, messageActions: [], ...extra }
 }
 
 // What a Custom field's Condition tests are to a page that does not offer them.

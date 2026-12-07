@@ -17036,8 +17036,7 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 // A count of how many times a Contact performed an Event action, over all time or within the last
 // `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1, not
 // performed is atMost 0; "exactly" is a group of both. Engagement Events made by software (machine
-// opens and clicks) are not counted. A window longer than Event retention is capped by it: expired
-// Events are no longer counted.
+// opens and clicks) are not counted. All time is every Event the Contact ever recorded (ADR 0215).
 // Ref: #/components/schemas/EventLeaf
 type EventLeaf struct {
 	Kind EventLeafKind `json:"kind"`
@@ -17120,8 +17119,7 @@ func (s *EventLeaf) SetFilter(val OptEventFilter) {
 // A count of how many times a Contact performed an Event action, over all time or within the last
 // `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1, not
 // performed is atMost 0; "exactly" is a group of both. Engagement Events made by software (machine
-// opens and clicks) are not counted. A window longer than Event retention is capped by it: expired
-// Events are no longer counted.
+// opens and clicks) are not counted. All time is every Event the Contact ever recorded (ADR 0215).
 // Ref: #/components/schemas/EventLeafInput
 type EventLeafInput struct {
 	Kind EventLeafInputKind `json:"kind"`
@@ -43891,15 +43889,9 @@ func (s *SiteEnrollmentsListOK) SetTotalPages(val int32) {
 // Ref: #/components/schemas/SiteEventActionsResult
 type SiteEventActionsResult struct {
 	Actions []string `json:"actions"`
-	// How many days of analytical Events the Instance keeps (ADR 0019), so an event test with no window,
-	// or one longer than that, counts only the Events kept; 0 means every Event is kept.
-	EventsKeptDays int32 `json:"eventsKeptDays"`
 	// The actions of a message's sent, delivery and engagement System events, on every Channel: the Events
 	// an Event filter may test by what sent the message (`sentBy`).
 	MessageActions []string `json:"messageActions"`
-	// The evidentiary System events retention never deletes by age (ADR 0019), which an event test counts
-	// back to their first.
-	KeptActions []string `json:"keptActions"`
 }
 
 // GetActions returns the value of Actions.
@@ -43907,19 +43899,9 @@ func (s *SiteEventActionsResult) GetActions() []string {
 	return s.Actions
 }
 
-// GetEventsKeptDays returns the value of EventsKeptDays.
-func (s *SiteEventActionsResult) GetEventsKeptDays() int32 {
-	return s.EventsKeptDays
-}
-
 // GetMessageActions returns the value of MessageActions.
 func (s *SiteEventActionsResult) GetMessageActions() []string {
 	return s.MessageActions
-}
-
-// GetKeptActions returns the value of KeptActions.
-func (s *SiteEventActionsResult) GetKeptActions() []string {
-	return s.KeptActions
 }
 
 // SetActions sets the value of Actions.
@@ -43927,19 +43909,9 @@ func (s *SiteEventActionsResult) SetActions(val []string) {
 	s.Actions = val
 }
 
-// SetEventsKeptDays sets the value of EventsKeptDays.
-func (s *SiteEventActionsResult) SetEventsKeptDays(val int32) {
-	s.EventsKeptDays = val
-}
-
 // SetMessageActions sets the value of MessageActions.
 func (s *SiteEventActionsResult) SetMessageActions(val []string) {
 	s.MessageActions = val
-}
-
-// SetKeptActions sets the value of KeptActions.
-func (s *SiteEventActionsResult) SetKeptActions(val []string) {
-	s.KeptActions = val
 }
 
 // The Broadcast an event names, as the Workspace has it now.
@@ -47932,10 +47904,6 @@ type SitePreviewSegmentResult struct {
 	// mailable address, on Telegram those with an eligible Binding on the routed Integration. Absent
 	// unless a channel was given.
 	Recipients OptInt32 `json:"recipients"`
-	// How many days of analytical Events the Instance keeps (ADR 0019): present when an event test counts
-	// with no window, or with one longer than that, since it counts only the Events kept. Absent when
-	// every Event is kept, or no event test reaches past them.
-	EventsKeptDays OptInt32 `json:"eventsKeptDays"`
 }
 
 // GetCount returns the value of Count.
@@ -47953,11 +47921,6 @@ func (s *SitePreviewSegmentResult) GetRecipients() OptInt32 {
 	return s.Recipients
 }
 
-// GetEventsKeptDays returns the value of EventsKeptDays.
-func (s *SitePreviewSegmentResult) GetEventsKeptDays() OptInt32 {
-	return s.EventsKeptDays
-}
-
 // SetCount sets the value of Count.
 func (s *SitePreviewSegmentResult) SetCount(val int32) {
 	s.Count = val
@@ -47971,11 +47934,6 @@ func (s *SitePreviewSegmentResult) SetUnknownEngagement(val int32) {
 // SetRecipients sets the value of Recipients.
 func (s *SitePreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
-}
-
-// SetEventsKeptDays sets the value of EventsKeptDays.
-func (s *SitePreviewSegmentResult) SetEventsKeptDays(val OptInt32) {
-	s.EventsKeptDays = val
 }
 
 // The Brand kit of a public page, as it stands.
