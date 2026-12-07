@@ -178,7 +178,7 @@ const warnedBody = `<p style="font-family:Georgia, serif">Sale</p><img src="http
 
 // hiddenDoc is a document whose text holds a zero-width space, which the lint warns of in what
 // any renderer makes of it.
-var hiddenDoc = json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}`)
+var hiddenDoc = json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift"}]}]}]}`)
 
 func codes(fs []emailrender.Finding) []emailrender.Code {
 	return lo.Map(fs, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })

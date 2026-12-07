@@ -166,7 +166,7 @@ func TestSiteAutomationSaveReturnsTheWarningsOfEachEmailStep(t *testing.T) {
 			siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(clean))), Subject: "Again", Doc: siteapi.NewOptNilEditorDocument(testhelper.ParagraphDoc("Hi"))},
 			testhelper.SiteSplit(t, `{"type":"split","paths":[`+
 				`{"weight":50,"steps":[{"type":"email","id":"`+nested+`","subject":"A","doc":`+
-				`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft"}]}]}}]},`+
+				`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Gi\u2060ft"}]}]}]}}]},`+
 				`{"weight":50,"steps":[]}]}`),
 		),
 	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})

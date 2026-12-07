@@ -9,14 +9,22 @@ const image = (src: string) => ({ type: 'image', attrs: { src, alt: '' } })
 test('a document is uploading while it holds a picture at a blob: address', () => {
   const nested = {
     type: 'doc',
-    content: [paragraph, { type: 'section', content: [image('blob:https://app.test/1')] }],
+    content: [
+      {
+        type: 'container',
+        content: [paragraph, { type: 'section', content: [image('blob:https://app.test/1')] }],
+      },
+    ],
   }
 
   expect(uploading(nested)).toBe(true)
 })
 
 test('a document whose pictures all have their addresses is not uploading', () => {
-  const done = { type: 'doc', content: [paragraph, image('https://app.test/media/a.png')] }
+  const done = {
+    type: 'doc',
+    content: [{ type: 'container', content: [paragraph, image('https://app.test/media/a.png')] }],
+  }
 
   expect(uploading(done)).toBe(false)
   expect(uploading(null)).toBe(false)

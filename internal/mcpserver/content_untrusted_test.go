@@ -120,7 +120,7 @@ func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
 	var doc map[string]any
-	require.NoError(t, json.Unmarshal([]byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`"}]}]}`), &doc))
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"`+injection+`"}]}]}]}`), &doc))
 	steps := map[string]any{"steps": []any{
 		map[string]any{"type": "email", "subject": injection, "doc": doc},
 		map[string]any{

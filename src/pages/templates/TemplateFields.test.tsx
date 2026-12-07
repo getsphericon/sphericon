@@ -24,7 +24,12 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
 
 const DOC = {
   type: 'doc',
-  content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+  content: [
+    {
+      type: 'container',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+    },
+  ],
 }
 
 const WITH_DOC = {
@@ -85,21 +90,30 @@ const STARTER = {
     type: 'doc',
     content: [
       {
-        type: 'section',
-        attrs: { style: 'background-color:#ffffff' },
+        type: 'container',
         content: [
           {
-            type: 'image',
-            attrs: {
-              src: 'https://cdn.example.com/logo.png',
-              alt: 'Logo',
-              alignment: 'left',
-              width: '120',
-              height: 'auto',
-            },
+            type: 'section',
+            attrs: { style: 'background-color:#ffffff' },
+            content: [
+              {
+                type: 'image',
+                attrs: {
+                  src: 'https://cdn.example.com/logo.png',
+                  alt: 'Logo',
+                  alignment: 'left',
+                  width: '120',
+                  height: 'auto',
+                },
+              },
+              {
+                type: 'heading',
+                attrs: { level: 1 },
+                content: [{ type: 'text', text: 'Welcome' }],
+              },
+              { type: 'paragraph', content: [{ type: 'text', text: 'Glad to have you.' }] },
+            ],
           },
-          { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Welcome' }] },
-          { type: 'paragraph', content: [{ type: 'text', text: 'Glad to have you.' }] },
         ],
       },
     ],
@@ -130,6 +144,39 @@ test('a starter Template opens with its logo and its text, and keeps the logo th
   expect(doc).toContain('"src":"https://cdn.example.com/logo.png"')
   expect(doc).toContain('"alt":"Logo"')
   expect(doc).toContain('Glad to have you.')
+})
+
+// A message that ends in a picture keeps it when a tag goes in before the Member has clicked into
+// the text: the tag goes at the end of the message, after the picture, not over it.
+test('a merge tag inserted before any click keeps a picture that ends the message', async () => {
+  const endsInPicture = {
+    ...WITH_DOC,
+    doc: {
+      type: 'doc',
+      content: [
+        {
+          type: 'container',
+          content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'See you soon.' }] },
+            { type: 'image', attrs: { src: 'https://cdn.example.com/sign.png', alt: 'Signature' } },
+          ],
+        },
+      ],
+    },
+  }
+  worker.use(handleSiteTemplatesGet({ body: endsInPicture }))
+  const bodies = captureUpdates(endsInPicture)
+
+  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByRole('img', { name: 'Signature' })).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
+  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
+  const doc = JSON.stringify(bodies)
+  expect(doc).toContain('"src":"https://cdn.example.com/sign.png"')
+  expect(doc).toContain('See you soon.')
 })
 
 test('a refused save shows the reason the server gave', async () => {

@@ -91,10 +91,10 @@ func TestBroadcastWrittenInTheEditorIsDelivered(t *testing.T) {
 	w.ImportContacts(to)
 	w.SendBroadcast(Broadcast{
 		Subject: "From the editor",
-		Doc: []byte(`{"type":"doc","content":[` +
+		Doc: []byte(`{"type":"doc","content":[{"type":"container","content":[` +
 			`{"type":"heading","attrs":{"level":1},"content":[{"type":"text","text":"Big news"}]},` +
 			`{"type":"paragraph","content":[{"type":"text","text":"Hello {{ email }}"}]},` +
-			`{"type":"button","attrs":{"href":"https://example.com/news","alignment":"center"},"content":[{"type":"text","text":"Read more"}]}]}`),
+			`{"type":"button","attrs":{"href":"https://example.com/news","alignment":"center"},"content":[{"type":"text","text":"Read more"}]}]}]}`),
 	})
 	msg := w.Inbox.Wait(Match{To: to})
 

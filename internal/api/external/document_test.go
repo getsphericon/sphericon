@@ -26,7 +26,7 @@ import (
 func badHeadingDoc() map[string]jx.Raw {
 	return map[string]jx.Raw{
 		"type":    jx.Raw(`"doc"`),
-		"content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`),
+		"content": jx.Raw(`[{"type":"container","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}]`),
 	}
 }
 
@@ -47,7 +47,7 @@ func TestExternalTemplatesSaveADocumentWithItsBody(t *testing.T) {
 
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
 	assert.Equal(t, res.Body, row.Body)
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(row.Doc))
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}]}`, string(row.Doc))
 
 	// A read returns the document: an agent copies a Template by reading it and writing a new one.
 	read, err := c.TemplatesGet(ctx, externalapi.TemplatesGetParams{ID: res.ID})
@@ -83,8 +83,8 @@ func TestExternalTemplatesRefuseAnInvalidDocumentWithTheReasonAndStoreNothing(t 
 	// what is wrong with the document, never repairs it.
 	hostile := map[string]jx.Raw{
 		"type": jx.Raw(`"doc"`),
-		"content": jx.Raw(`[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[` +
-			`{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]`),
+		"content": jx.Raw(`[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"x","marks":[` +
+			`{"type":"link","attrs":{"href":"javascript:alert(1)"}}]}]}]}]`),
 	}
 	_, err = c.TemplatesCreate(ctx, &externalapi.CreateTemplateInput{
 		Name: "Hostile", Doc: externalapi.NewOptEditorDocument(hostile),
