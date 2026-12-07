@@ -237,7 +237,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
           {
             accessor: 'via',
             title: t(($) => $.contacts.emailOptOutVia),
-            render: (record) => (record.via ? vias[record.via] : '—'),
+            render: (record) => (record.via ? vias[record.via] : '-'),
           },
           {
             accessor: 'message',
@@ -246,7 +246,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
               record.message ? (
                 <OptOutMessageLink workspaceId={workspaceId} message={record.message} />
               ) : (
-                '—'
+                '-'
               ),
           },
         ]}

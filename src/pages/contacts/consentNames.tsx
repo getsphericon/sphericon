@@ -32,7 +32,7 @@ export function SendingSourceName({ workspaceId, source }: Named & { source: Sen
   }
   // The contract sets the id exactly on an Automation's source; without one there is nothing to name.
   return source.automationId === undefined ? (
-    '—'
+    '-'
   ) : (
     <AutomationLink workspaceId={workspaceId} id={source.automationId} />
   )
@@ -47,7 +47,7 @@ export function OptOutMessageLink({ workspaceId, message }: Named & { message: O
   if (message.automationId !== null) {
     return <AutomationLink workspaceId={workspaceId} id={message.automationId} />
   }
-  return '—'
+  return '-'
 }
 
 const pendingName = <Skeleton height={12} width={96} radius="sm" display="inline-block" />
@@ -58,7 +58,7 @@ function AutomationLink({ workspaceId, id }: Named & { id: EntityId }) {
     return pendingName
   }
   if (automation.isError) {
-    return '—'
+    return '-'
   }
   return (
     <AnchorLink to={automationReportRoute.to} params={{ workspaceId, automationId: id }}>
@@ -73,7 +73,7 @@ function BroadcastLink({ workspaceId, id }: Named & { id: EntityId }) {
     return pendingName
   }
   if (broadcast.isError) {
-    return '—'
+    return '-'
   }
   return (
     <AnchorLink
