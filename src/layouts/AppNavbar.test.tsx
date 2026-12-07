@@ -1,3 +1,4 @@
+import { Outlet } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
 
 import { handleSiteAttentionGet } from '../generated/site/msw.gen.ts'
@@ -10,6 +11,7 @@ import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/atten
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
+import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -137,6 +139,34 @@ test.each([
   const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />, mount)
 
   await expect.element(screen.getByRole('link', { name: link, exact: true })).toBeVisible()
+})
+
+// The navigation stays mounted from page to page, as under the workspace layout: a page of a closed
+// group reached by a link outside the navigation (the overview's "All automations") opens it.
+test('a closed group opens when one of its pages is reached from outside the navigation', async () => {
+  const { screen, router } = await renderWithRouter(
+    <>
+      <AppNavbar workspaceId="1" />
+      <Outlet />
+    </>,
+    {
+      route: workspaceRoute,
+      initialPath: routeMount(overviewRoute, { workspaceId: '1' }).initialPath,
+      destinations: [
+        { route: overviewRoute, ui: <span /> },
+        { route: rulesRoute, ui: <span /> },
+      ],
+    },
+  )
+  await expect
+    .element(screen.getByRole('link', { name: 'Rules', exact: true }))
+    .not.toBeInTheDocument()
+
+  await router.navigate({ to: rulesRoute.to, params: { workspaceId: '1' } })
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Rules', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
 })
 
 test('the website group announces its pages as coming soon, without links', async () => {
