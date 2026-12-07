@@ -152,7 +152,7 @@ type factEvent struct {
 func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*ent.Binding, current map[channels.Channel][]string) (historyRead, error) {
 	r := historyRead{destinations: map[channels.Channel][]held{}, facts: map[destKey][]factEvent{}}
 	add := func(ch channels.Channel, dest string, isCurrent bool) {
-		if dest == "" || slices.ContainsFunc(r.destinations[ch], func(h held) bool { return h.destination == dest }) {
+		if dest == "" || r.holds(ch, dest) {
 			return
 		}
 		r.destinations[ch] = append(r.destinations[ch], held{destination: dest, current: isCurrent})
@@ -199,7 +199,6 @@ func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*en
 	}
 	// Every consent Event that names one of the Destinations, whoever's it was, and the Contact's own
 	// Telegram ones, which name no Telegram user.
-	keys := r.keys()
 	all, err := s.Event().Query().
 		Where(events.IsConsentFact(), event.Or(
 			event.ContactID(c.ID),
@@ -235,16 +234,20 @@ func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*en
 			// Named by its email or its phone.
 		}
 		k := destKey{f.Channel, f.Destination}
-		isHeld := slices.ContainsFunc(r.destinations[f.Channel], func(h held) bool { return h.destination == f.Destination })
-		if !isHeld {
+		if !r.holds(f.Channel, f.Destination) {
 			continue
 		}
 		r.facts[k] = append(r.facts[k], factEvent{event: e, fact: f})
 	}
-	if err := r.readRows(ctx, s, keys); err != nil {
+	if err := r.readRows(ctx, s); err != nil {
 		return r, err
 	}
 	return r, nil
+}
+
+// holds reports whether dest is one of the Contact's Destinations on ch.
+func (r *historyRead) holds(ch channels.Channel, dest string) bool {
+	return slices.ContainsFunc(r.destinations[ch], func(h held) bool { return h.destination == dest })
 }
 
 // keys are the keys each Destination's rows may be kept by (destkey): on sms the number and its
@@ -262,7 +265,8 @@ func (r *historyRead) keys() map[destKey]string {
 }
 
 // readRows reads the consent rows of the Destinations, by the Destination each is kept for.
-func (r *historyRead) readRows(ctx context.Context, s *ent.Scoped, keys map[destKey]string) error {
+func (r *historyRead) readRows(ctx context.Context, s *ent.Scoped) error {
+	keys := r.keys()
 	if len(keys) == 0 {
 		return nil
 	}

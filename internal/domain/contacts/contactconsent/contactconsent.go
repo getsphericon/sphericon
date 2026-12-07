@@ -84,9 +84,6 @@ type Message struct {
 // pageOrder is every Channel in the order the Contact's page shows them: email, sms, Telegram.
 var pageOrder = closedset.Order[channels.Channel]{channels.Email: 0, channels.SMS: 1, channels.Telegram: 2}
 
-// unsubscribedActions are the consent Events of an opt-out on each Channel.
-var unsubscribedActions = []string{systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed}
-
 // Read reads the consent of a Contact of the Workspace on every Channel it has a Destination on, or
 // had one whose consent facts are kept; ErrContactNotFound for a Contact the Workspace does not have.
 func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Consent, error) {
@@ -108,7 +105,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	// The Contact's opt-out Events, the latest first: an opt-out that stands is the latest of its
 	// source, past ones a return lifted come before it.
 	unsubscribed, err := s.Event().Query().
-		Where(event.ContactID(contactID), event.ActionIn(unsubscribedActions...)).
+		Where(event.ContactID(contactID), event.ActionIn(lo.Values(systemevent.UnsubscribedActions)...)).
 		Order(ent.Desc(event.FieldOccurredAt), ent.Desc(event.FieldID)).
 		All(ctx)
 	if err != nil {
@@ -119,7 +116,9 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	if err != nil {
 		return Consent{}, err
 	}
-	history, err := historyOf(ctx, s, c, chats, currentDestinations(c, cs, chats))
+	// The Destinations the Contact holds now, the Telegram user that fares best first.
+	current := destinationsOn(c, chats, lo.Compact([]string{cs.Telegram.Destination}))
+	history, err := historyOf(ctx, s, c, chats, current)
 	if err != nil {
 		return Consent{}, err
 	}
@@ -174,12 +173,6 @@ func chatsOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]*ent.Bindin
 	return chats, nil
 }
 
-// currentDestinations is each Channel's Destinations the Contact holds now, the Telegram user that
-// fares best first.
-func currentDestinations(c *ent.Contact, cs eligibility.ContactStates, chats []*ent.Binding) map[channels.Channel][]string {
-	return destinationsOn(c, chats, lo.Compact([]string{cs.Telegram.Destination}))
-}
-
 // destinationsOn is each Channel's Destinations the Contact holds now: its address, its number, and
 // the Telegram user of each of its chats, once each, after the Telegram users first lists.
 func destinationsOn(c *ent.Contact, chats []*ent.Binding, first []string) map[channels.Channel][]string {
@@ -225,7 +218,7 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 // taken. chats are the Contact's Telegram chats, which tie a telegram.unsubscribed to a user.
 func eventOf(ch channels.Channel, destination string, src sendingsource.Source, unsubscribed []*ent.Event, chats []*ent.Binding) *ent.Event {
 	for _, e := range unsubscribed {
-		if e.Action == unsubscribedAction(ch) && names(ch, destination, src, e, chats) {
+		if e.Action == systemevent.UnsubscribedActions[ch] && names(ch, destination, src, e, chats) {
 			return e
 		}
 	}
@@ -256,19 +249,6 @@ func names(ch channels.Channel, destination string, src sendingsource.Source, e 
 		return slices.Equal(users, []string{destination})
 	}
 	return false
-}
-
-// unsubscribedAction is the consent Event of an opt-out on ch.
-func unsubscribedAction(ch channels.Channel) string {
-	switch ch {
-	case channels.Email:
-		return systemevent.EmailUnsubscribed
-	case channels.SMS:
-		return systemevent.SmsUnsubscribed
-	case channels.Telegram:
-		return systemevent.TelegramUnsubscribed
-	}
-	return ""
 }
 
 // messageOf is the message an opt-out Event of ch answered, nil when it names none. An
