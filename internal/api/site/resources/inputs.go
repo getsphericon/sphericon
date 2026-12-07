@@ -638,7 +638,7 @@ func sendingSourceIn(c Inputs, o siteapi.OptSendingSourceInput) (sendingsource.S
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
+	return requiredSendingSourceIn(c, v)
 }
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 	return intPtr(o)

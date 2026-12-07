@@ -1768,13 +1768,9 @@ func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) externalapi.Sendi
 	return sendingSource(c, u.SendingSource, u.AutomationID)
 }
 
-// outboundMessageSendingSource is the Sending source of a message: an Automation's names the
-// message's own Automation.
+// outboundMessageSendingSource is the Sending source of a message, null for one that carries none.
 func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) externalapi.NilSendingSource {
-	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindAutomation {
-		return nilSendingSource(c, m.SendingSource, nil)
-	}
-	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m))
 }
 
 // capturedMessageSendingSource is the Sending source of a captured message, null for one of a
@@ -1800,11 +1796,7 @@ func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOpt
 
 // sourceToResource is a Sending source as the contract shows it.
 func sourceToResource(c Converter, src sendingsource.Source) externalapi.SendingSource {
-	automationID, isAutomation := src.AutomationID()
-	if !isAutomation {
-		return sendingSource(c, src.Kind(), nil)
-	}
-	return sendingSource(c, src.Kind(), &automationID)
+	return sendingSource(c, src.Kind(), src.AutomationRef())
 }
 
 func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {

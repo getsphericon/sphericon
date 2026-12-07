@@ -463,6 +463,16 @@ func (r Request) policy() kindPolicy { return r.Ref.policy() }
 // Automation's), the zero Source for a message that carries none.
 func (r Request) source() sendingsource.Source { return r.Mode().Source() }
 
+// SourceAutomationID is the Automation the Sending source of the stored message m names: its own
+// Automation on an `automation` source, nil on any other, whose message may still name the
+// Automation that sent it.
+func SourceAutomationID(m *ent.OutboundMessage) *int64 {
+	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindAutomation {
+		return nil
+	}
+	return m.AutomationID
+}
+
 // broadcastID is the Broadcast the message is sent for, 0 for none.
 func (r Request) broadcastID() int64 {
 	b, _ := r.Ref.owners()
