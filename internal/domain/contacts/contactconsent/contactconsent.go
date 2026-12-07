@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// ErrContactNotFound: no such Contact in the Workspace.
+// ErrContactNotFound is the refusal of a Contact the Workspace does not have.
 var ErrContactNotFound = validation.NotFound("consent: contact not found", i18n.ErrorsContactNotFound)
 
 // Module reads a Contact's consent.
@@ -186,8 +186,12 @@ func unsubscribedAction(ch channels.Channel) string {
 // names a message; an SMS or Telegram one names a Broadcast or an Automation only for a message's
 // link or button.
 func messageOf(ch channels.Channel, e *ent.Event) *Message {
-	if _, fromMessage := events.OutboundMessageID(e); ch == channels.Email && !fromMessage {
-		return nil
+	switch ch {
+	case channels.Email:
+		if _, fromMessage := events.OutboundMessageID(e); !fromMessage {
+			return nil
+		}
+	case channels.SMS, channels.Telegram:
 	}
 	if e.BroadcastID == nil && e.AutomationID == nil {
 		return nil

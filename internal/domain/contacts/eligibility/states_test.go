@@ -76,7 +76,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 			OptOuts: []eligibility.OptOut{{Scope: sendingsource.Everything(), At: matrixDay}},
 			Confirmation: &eligibility.ConfirmationFact{
 				Provenance: confirmation.ProvenanceImported, At: matrixDay,
-				Wording: lo.ToPtr(tyrellWording), Source: lo.ToPtr("checkout form"), Brand: lo.ToPtr("Tyrell"),
+				Wording: new(tyrellWording), Source: new("checkout form"), Brand: new("Tyrell"),
 			},
 		},
 		Telegram: none,
@@ -158,7 +158,7 @@ func TestChannelStateTellsWhenTheConfirmationWasGiven(t *testing.T) {
 	assert.Equal(t, &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: given}, confirmed.Email.Confirmation)
 	assert.Equal(t, &eligibility.ConfirmationFact{
 		Provenance: confirmation.ProvenanceImported, At: given,
-		Wording: lo.ToPtr(tyrellWording), Source: lo.ToPtr("checkout form"), Brand: lo.ToPtr("Tyrell"),
+		Wording: new(tyrellWording), Source: new("checkout form"), Brand: new("Tyrell"),
 	}, confirmed.SMS.Confirmation)
 }
 
