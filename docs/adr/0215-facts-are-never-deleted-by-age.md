@@ -49,13 +49,20 @@ plan tier), it caps it for cost.
   expired short link led to (a short link keeps working). A machine-open count is always known.
 - **Receipts end after 30 days**, a constant. A redelivered fact that has an Event is refused by
   `events (workspace_id, source_id)` for as long as the Event lives; a receipt matters only for a
-  fact with no Event, and a provider redelivers within hours or days.
+  fact with no Event, and a provider redelivers within hours or days. A redelivery later than that
+  runs again: a fact with no Event (an inbound STOP with no time of its own counts as new), and an
+  Event an Erasure scrubbed of its `source_id`.
+- **A Transactional `Idempotency-Key` never frees.** It is held by its Outbound message, which is
+  kept, so the same key replays its first answer, or is refused for another request, at any age.
+- **Test send receipts are kept**, as the sends they identify are: no window filters the match of a
+  callback, and Erasure still deletes them.
 - **Inbound text stays in its Event.** `sms.received` and `telegram.received` keep their text (cut
   at `MaxReceivedText`), and Erasure deletes the Event with it.
 - **Counters kept for speed stay.** An On-site form's daily rollup (ADR 0095) and the open and click
   stamps on an Outbound message (ADR 0053) stand on read speed, not on Events expiring.
-- **A Mailbox provider record is never deleted** (ADR 0185), and the job that fills it reads only
-  the delivery Events recorded since its last run, not every delivery Event each day.
+- **A Mailbox provider record is never deleted** (ADR 0185). The daily sweep, which read every
+  delivery Event to delete unnamed records, goes; the hourly lookup reads the delivery Events
+  recorded in its last hours by when they were recorded, so a backfilled one is found too.
 - **`events` is not partitioned.** A unique key must hold the partition key, which breaks
   `source_id` deduplication, and partitioning gains most where old partitions are dropped. A slow
   query over the whole history gets an index first; at hundreds of millions of rows the question is
