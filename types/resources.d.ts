@@ -18,7 +18,6 @@ export default interface Resources {
       "title": "Accept invitation"
     },
     "accessibility": {
-      "eyeDropper": "Pick a color from the screen",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
       "workspace": "Workspace"

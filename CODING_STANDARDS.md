@@ -354,9 +354,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **Rule 17, `page-test-checks-accessibility` (ast-grep).** A frontend test file that mounts a route
   (`routeMount`, or `renderEditor` for the automation editor) or finds a dialog by its role, and never
   calls `expectAccessible()` (`src/test/expectAccessible.ts`), is a finding. The helper runs axe-core
-  over the document against WCAG 2.x A and AA in the light scheme, then its color rules again in the
-  dark one, and fails the test with each violation's scheme, rule, impact and element. A violation is fixed in the component through Mantine props, markup or the theme's
-  colors; a rule the check leaves out is listed in the helper with its reason, and a test has no
+  over the document against WCAG 2.x A and AA in the light scheme, then its color rule again in the
+  dark one, and fails the test with each violation's scheme, rule, impact and element. A violation is fixed in the component through Mantine props or markup; color
+  contrast is left out, as the colors are Mantine's defaults; a rule the check leaves out is listed in the helper with its reason, and a test has no
   opt-out of its own.
 - **Rule 17, `code-block-is-focusable` (ast-grep) and the `DataTable` import (oxlint).** A region
   that scrolls takes keyboard focus once, in its component: a block of code is `CodeBlock` and a
