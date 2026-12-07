@@ -189,7 +189,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect
     .element(
       screen.getByText(
-        'Every open and click counts here, so a person who opens twice shows twice',
+        'Every open and click counts here, so a person who opens twice shows twice. Delivered, bounced and complained count each message once.',
         { exact: true },
       ),
     )
