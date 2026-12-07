@@ -2,7 +2,7 @@ import { Text, Tooltip } from '@mantine/core'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { SystemEventAction } from '../generated/site/types.gen.ts'
+import { SendingSourceKind, SystemEventAction } from '../generated/site/types.gen.ts'
 import type { JsonObject, SiteEventResource } from '../generated/site/types.gen.ts'
 import { Route as automationReportRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
@@ -19,13 +19,23 @@ interface Row {
   event: SiteEventResource
 }
 
+// The unsubscribes of every Channel, whose rows say alike what the person left (Unsubscribed).
+const UNSUBSCRIBE_ACTIONS: ReadonlySet<string> = new Set([
+  SystemEventAction.EMAIL_UNSUBSCRIBED,
+  SystemEventAction.SMS_UNSUBSCRIBED,
+  SystemEventAction.TELEGRAM_UNSUBSCRIBED,
+])
+
 // EventSummary is an Event's row in a feed (a Contact's events, the Activity feed): a System event
 // about a Contact names what it is about, the Tag, the Custom field or the Automation, as the
-// server resolved it, a link while that still exists; a page view names the page. Any other Event
-// shows its action by its words (EventActionName).
+// server resolved it, a link while that still exists; an unsubscribe names what the person left;
+// a page view names the page. Any other Event shows its action by its words (EventActionName).
 export function EventSummary({ workspaceId, event }: Row) {
   const { t } = useTranslation()
   const row = { workspaceId, event }
+  if (UNSUBSCRIBE_ACTIONS.has(event.action)) {
+    return <Unsubscribed {...row} />
+  }
   switch (event.action) {
     case SystemEventAction.CONTACT_TAGGED:
       return <TagChange {...row} verb={t(($) => $.eventRows.tagged)} />
@@ -53,8 +63,6 @@ export function EventSummary({ workspaceId, event }: Row) {
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.dropped)} />
     case SystemEventAction.EMAIL_OPENED:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.opened)} />
-    case SystemEventAction.EMAIL_UNSUBSCRIBED:
-      return <EmailEvent {...row} prefix={t(($) => $.eventRows.unsubscribedFrom)} />
     case SystemEventAction.EMAIL_COMPLAINED:
       return (
         <EmailEvent
@@ -126,19 +134,31 @@ function FieldChange({ event }: { event: SiteEventResource }) {
   )
 }
 
-function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) {
+// AutomationName is the Automation an Event names, quoted, a link to its report.
+function AutomationName({
+  workspaceId,
+  id,
+  name,
+}: {
+  workspaceId: string
+  id: string
+  name: string
+}) {
   const { t } = useTranslation()
+  return (
+    <AnchorLink to={automationReportRoute.to} params={{ workspaceId, automationId: id }}>
+      {t(($) => $.eventRows.quoted, { name })}
+    </AnchorLink>
+  )
+}
+
+function EnrollmentChange({ workspaceId, event, verb }: Row & { verb: string }) {
   const { automation } = event
   if (automation !== null && automation.id !== null) {
     return (
       <Text span inherit>
         <ActionName action={event.action} label={verb} />{' '}
-        <AnchorLink
-          to={automationReportRoute.to}
-          params={{ workspaceId, automationId: automation.id }}
-        >
-          {t(($) => $.eventRows.quoted, { name: automation.name })}
-        </AnchorLink>
+        <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
       </Text>
     )
   }
@@ -165,12 +185,12 @@ function sentBy({ workspaceId, event }: Row) {
   return undefined
 }
 
-// EmailSubject is the subject of the email an Event is about, quoted, a link to the Broadcast or
-// the Automation that sent it while that still exists. A Broadcast or an Automation that is gone
-// leaves the subject plain.
-function EmailSubject({ workspaceId, event, subject }: Row & { subject: string }) {
+// SentMessage names the message an Event is about (an email by its subject, a message without one
+// by its sender's name), quoted, a link to the Broadcast or the Automation that sent it while that
+// still exists. A Broadcast or an Automation that is gone leaves the name plain.
+function SentMessage({ workspaceId, event, name }: Row & { name: string }) {
   const { t } = useTranslation()
-  const quoted = t(($) => $.eventRows.quoted, { name: subject })
+  const quoted = t(($) => $.eventRows.quoted, { name })
   const link = sentBy({ workspaceId, event })
   return link === undefined ? quoted : <AnchorLink {...link}>{quoted}</AnchorLink>
 }
@@ -191,10 +211,75 @@ function EmailEvent({
   return (
     <Text span inherit>
       <ActionName action={event.action} label={prefix} />{' '}
-      <EmailSubject workspaceId={workspaceId} event={event} subject={subject} />
+      <SentMessage workspaceId={workspaceId} event={event} name={subject} />
       {suffix === undefined ? null : ` ${suffix}`}
     </Text>
   )
+}
+
+// Unsubscribed is the row of an unsubscribe: what the person left, and the message they left it by
+// when they left by one. Without a scope it can name, it shows the action's words.
+function Unsubscribed(row: Row) {
+  const { t } = useTranslation()
+  const scope = useUnsubscribeScope(row)
+  if (scope === undefined) {
+    return <EventActionName action={row.event.action} />
+  }
+  const message = unsubscribeMessage(row)
+  return (
+    <Text span inherit>
+      <ActionName action={row.event.action} label={t(($) => $.eventRows.unsubscribedFrom)} />{' '}
+      {scope}
+      {message === undefined ? null : (
+        <>
+          {' '}
+          {t(($) => $.eventRows.by)} {message}
+        </>
+      )}
+    </Text>
+  )
+}
+
+// useUnsubscribeScope names what an unsubscribe left. An email opt-out left the Sending source the
+// Event's sendingSource gives, whose Automation is the one the Event names; an SMS or a Telegram
+// opt-out is always of everything on its Channel. Undefined for a source it cannot name: an unknown
+// kind, or an Automation the Event no longer names.
+function useUnsubscribeScope({ workspaceId, event }: Row) {
+  const { t } = useTranslation()
+  if (event.action === SystemEventAction.SMS_UNSUBSCRIBED) {
+    return t(($) => $.eventRows.everythingOnSms)
+  }
+  if (event.action === SystemEventAction.TELEGRAM_UNSUBSCRIBED) {
+    return t(($) => $.eventRows.everythingOnTelegram)
+  }
+  const kind = text(event.properties, 'sendingSource')
+  if (kind === SendingSourceKind.EVERYTHING) {
+    return t(($) => $.eventRows.everything)
+  }
+  if (kind === SendingSourceKind.BROADCASTS) {
+    return t(($) => $.eventRows.allBroadcasts)
+  }
+  const { automation } = event
+  if (kind === SendingSourceKind.AUTOMATION && automation !== null && automation.id !== null) {
+    return <AutomationName workspaceId={workspaceId} id={automation.id} name={automation.name} />
+  }
+  return undefined
+}
+
+// unsubscribeMessage names the message an unsubscribe answered: an email by its subject; a text or a
+// Telegram message, which has none, by the Broadcast or the Automation that sent it. Each is a link
+// to its sender while that still exists. Undefined when the opt-out answered no message (by hand,
+// imported, a keyword) or the message is no longer known.
+function unsubscribeMessage(row: Row) {
+  if (row.event.action === SystemEventAction.EMAIL_UNSUBSCRIBED) {
+    const subject = subjectOf(row.event)
+    return subject === undefined ? undefined : <SentMessage {...row} name={subject} />
+  }
+  const sender = row.event.broadcast ?? row.event.automation
+  if (sender === null) {
+    return undefined
+  }
+  return <SentMessage {...row} name={sender.name} />
 }
 
 // ClickedLink is the row of a click: the link without its scheme, a long one shortened with the
@@ -215,7 +300,7 @@ function ClickedLink({ workspaceId, event }: Row) {
         </Text>
       </Tooltip>{' '}
       {t(($) => $.eventRows.in)}{' '}
-      <EmailSubject workspaceId={workspaceId} event={event} subject={subject} />
+      <SentMessage workspaceId={workspaceId} event={event} name={subject} />
     </Text>
   )
 }
