@@ -7101,7 +7101,7 @@
     "/workspaces/{workspaceId}/contacts/{contactId}/consent": {
       "get": {
         "operationId": "SiteContactConsents_get",
-        "description": "Read the contact's consent on every Channel it has a Destination on: the Channel state, the\nConfirmation with its evidence, the Suppression, every standing opt-out with its Sending\nsource, when, how and the message it answered, and the Engagement tracking consent, as the\nAPI's consent read of a contact gives them",
+        "description": "Read the contact's consent on every Channel it has a Destination on: the Channel state, the\nConfirmation with its evidence, the Suppression, every standing opt-out with its Sending\nsource, when, how and the message it answered, the Engagement tracking consent, and the\nConsent history of each Destination, past ones included, as the API's consent read of a\ncontact gives them",
         "parameters": [
           {
             "name": "workspaceId",
@@ -15815,7 +15815,8 @@
           "confirmation",
           "suppression",
           "optOuts",
-          "engagementTracking"
+          "engagementTracking",
+          "history"
         ],
         "properties": {
           "channel": {
@@ -15828,7 +15829,8 @@
           },
           "destination": {
             "type": "string",
-            "description": "The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best"
+            "nullable": true,
+            "description": "The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read"
           },
           "state": {
             "allOf": [
@@ -15836,7 +15838,7 @@
                 "$ref": "#/components/schemas/ChannelState"
               }
             ],
-            "description": "The Destination's standing as a Broadcast meets it"
+            "description": "The Destination's standing as a Broadcast meets it; `none` on an entry of history only"
           },
           "confirmation": {
             "type": "object",
@@ -15871,9 +15873,16 @@
               "$ref": "#/components/schemas/EngagementTrackingConsent"
             },
             "description": "The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DestinationConsentHistory"
+            },
+            "description": "The Consent history of each Destination whose consent rows or consent Events name it, the current one first, then past ones by their latest fact"
           }
         },
-        "description": "A Contact's consent on one Channel it has a Destination on"
+        "description": "A Contact's consent on one Channel it has, or had, a Destination on"
       },
       "ChannelState": {
         "type": "string",
@@ -16037,6 +16046,133 @@
         "description": "The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable `sms.confirmed` Event to answer a proof request",
         "additionalProperties": false
       },
+      "ConsentHistoryEntry": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "changedNothing",
+          "provenance",
+          "wording",
+          "source",
+          "brand",
+          "sendingSource",
+          "via",
+          "message",
+          "suppressionReason",
+          "trackingProvenance"
+        ],
+        "properties": {
+          "kind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConsentHistoryKind"
+              }
+            ],
+            "description": "What the fact is"
+          },
+          "occurredAt": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              }
+            ],
+            "description": "When it occurred"
+          },
+          "changedNothing": {
+            "type": "boolean",
+            "description": "An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect"
+          },
+          "provenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConfirmationProvenance"
+              }
+            ],
+            "nullable": true,
+            "description": "How a Confirmation was obtained; null on every other kind"
+          },
+          "wording": {
+            "type": "string",
+            "nullable": true,
+            "description": "The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one",
+            "x-untrusted": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "Where a Confirmation's consent was collected, as an import or the API brought it; null without one",
+            "x-untrusted": true
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "description": "The brand a Confirmation's evidence names, as an import or the API brought it; null without one",
+            "x-untrusted": true
+          },
+          "sendingSource": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSource"
+              }
+            ],
+            "nullable": true,
+            "description": "The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which"
+          },
+          "via": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutVia"
+              }
+            ],
+            "nullable": true,
+            "description": "How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say"
+          },
+          "message": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OptOutMessage"
+              }
+            ],
+            "nullable": true,
+            "description": "The message whose link or button an opt-out used; null when it names none"
+          },
+          "suppressionReason": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SuppressionReason"
+              }
+            ],
+            "nullable": true,
+            "description": "Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind"
+          },
+          "trackingProvenance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EngagementTrackingProvenance"
+              }
+            ],
+            "nullable": true,
+            "description": "Who recorded an Engagement tracking consent; null on every other kind"
+          }
+        },
+        "description": "One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest"
+      },
+      "ConsentHistoryKind": {
+        "type": "string",
+        "enum": [
+          "confirmed",
+          "opted_out",
+          "returned",
+          "suppressed",
+          "suppression_lifted",
+          "tracking_granted",
+          "tracking_denied"
+        ],
+        "description": "What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied"
+      },
       "ContactAttribute": {
         "type": "string",
         "enum": [
@@ -16061,10 +16197,10 @@
             "items": {
               "$ref": "#/components/schemas/ChannelConsent"
             },
-            "description": "One entry per Channel the Contact has a Destination on, in the order email, sms, telegram; empty when it has none"
+            "description": "One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history"
           }
         },
-        "description": "A Contact's consent on every Channel it has a Destination on"
+        "description": "A Contact's consent on every Channel it has, or had, a Destination on"
       },
       "ContactCsvColumn": {
         "type": "string",
@@ -18865,6 +19001,29 @@
           }
         },
         "description": "The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries"
+      },
+      "DestinationConsentHistory": {
+        "type": "object",
+        "required": ["destination", "current", "entries"],
+        "properties": {
+          "destination": {
+            "type": "string",
+            "nullable": true,
+            "description": "The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Whether the Contact holds the Destination now: false for an address an Update replaced or a key a Merge dropped"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentHistoryEntry"
+            },
+            "description": "The Destination's facts in the order they occurred"
+          }
+        },
+        "description": "The Consent history of one Destination of the Contact's on a Channel, current or past"
       },
       "DestinationSuppression": {
         "type": "object",

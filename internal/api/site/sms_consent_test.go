@@ -39,7 +39,7 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	require.NoError(t, err)
 	read := siteChannelOf(t, member, smsParams(fixtures.ContactTexterID), siteapi.ChannelStateChannelSMS)
 
-	assert.Equal(t, fixtures.ContactTexterPhone, before.Destination)
+	assert.Equal(t, siteapi.NewNilString(fixtures.ContactTexterPhone), before.Destination)
 	assert.True(t, before.Confirmation.Null, "no consent yet")
 	assert.Empty(t, before.OptOuts, "no opt-out yet")
 

@@ -881,7 +881,7 @@ func (c *ConverterImpl) CapturedMessagesToSummaries(source []*ent.CapturedMessag
 func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) external.ChannelConsent {
 	var externalapiChannelConsent external.ChannelConsent
 	externalapiChannelConsent.Channel = c.ChannelStateChannelToResource(source.Channel)
-	externalapiChannelConsent.Destination = source.Destination
+	externalapiChannelConsent.Destination = external.NewNilStringFromPtr(source.Destination)
 	externalapiChannelConsent.State = c.ChannelStateToResource(source.State)
 	externalapiChannelConsent.Confirmation = nilDestinationConfirmation(c, source.Confirmation)
 	externalapiChannelConsent.Suppression = nilDestinationSuppression(c, source.Suppression)
@@ -892,6 +892,10 @@ func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) 
 	externalapiChannelConsent.EngagementTracking = make([]external.EngagementTrackingConsent, len(source.EngagementTracking))
 	for j := 0; j < len(source.EngagementTracking); j++ {
 		externalapiChannelConsent.EngagementTracking[j] = c.EngagementTrackingConsentToResource(source.EngagementTracking[j])
+	}
+	externalapiChannelConsent.History = make([]external.DestinationConsentHistory, len(source.History))
+	for k := 0; k < len(source.History); k++ {
+		externalapiChannelConsent.History[k] = c.DestinationConsentHistoryToResource(source.History[k])
 	}
 	return externalapiChannelConsent
 }
@@ -1012,6 +1016,44 @@ func (c *ConverterImpl) ConsentChannelToResource(source channels.Channel) extern
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiConsentChannel
+}
+func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) external.ConsentHistoryEntry {
+	var externalapiConsentHistoryEntry external.ConsentHistoryEntry
+	externalapiConsentHistoryEntry.Kind = c.ConsentHistoryKindToResource(source.Kind)
+	externalapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
+	externalapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
+	externalapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	externalapiConsentHistoryEntry.Wording = external.NewNilStringFromPtr(source.Wording)
+	externalapiConsentHistoryEntry.Source = external.NewNilStringFromPtr(source.Source)
+	externalapiConsentHistoryEntry.Brand = external.NewNilStringFromPtr(source.Brand)
+	externalapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
+	externalapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	externalapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
+	externalapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
+	externalapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
+	return externalapiConsentHistoryEntry
+}
+func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.HistoryKind) external.ConsentHistoryKind {
+	var externalapiConsentHistoryKind external.ConsentHistoryKind
+	switch source {
+	case contactconsent.HistoryConfirmed:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindConfirmed
+	case contactconsent.HistoryOptedOut:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindOptedOut
+	case contactconsent.HistoryReturned:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindReturned
+	case contactconsent.HistorySuppressed:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindSuppressed
+	case contactconsent.HistorySuppressionLifted:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindSuppressionLifted
+	case contactconsent.HistoryTrackingDenied:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindTrackingDenied
+	case contactconsent.HistoryTrackingGranted:
+		externalapiConsentHistoryKind = external.ConsentHistoryKindTrackingGranted
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConsentHistoryKind
 }
 func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.ContactBatchWarning {
 	var externalapiContactBatchWarning external.ContactBatchWarning
@@ -1257,6 +1299,16 @@ func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.Con
 	externalapiDestinationConfirmation.Brand = external.NewNilStringFromPtr(source.Brand)
 	externalapiDestinationConfirmation.ConfirmedAt = timestamp(source.At)
 	return externalapiDestinationConfirmation
+}
+func (c *ConverterImpl) DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) external.DestinationConsentHistory {
+	var externalapiDestinationConsentHistory external.DestinationConsentHistory
+	externalapiDestinationConsentHistory.Destination = external.NewNilStringFromPtr(source.Destination)
+	externalapiDestinationConsentHistory.Current = source.Current
+	externalapiDestinationConsentHistory.Entries = make([]external.ConsentHistoryEntry, len(source.Entries))
+	for i := 0; i < len(source.Entries); i++ {
+		externalapiDestinationConsentHistory.Entries[i] = c.ConsentHistoryEntryToResource(source.Entries[i])
+	}
+	return externalapiDestinationConsentHistory
 }
 func (c *ConverterImpl) DestinationSuppressionToResource(source eligibility.SuppressionFact) external.DestinationSuppression {
 	var externalapiDestinationSuppression external.DestinationSuppression

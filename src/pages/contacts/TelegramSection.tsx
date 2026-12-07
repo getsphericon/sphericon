@@ -8,12 +8,14 @@ import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import {
+  siteContactConsentsGetOptions,
   siteIntegrationsListOptions,
   siteTelegramIssueStartLinkMutation,
   siteTelegramListBindingsOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { ConsentHistory } from './ConsentHistory.tsx'
 
 const copyIcon = <IconCopy size={14} aria-hidden />
 
@@ -23,8 +25,9 @@ interface Props {
 }
 
 // The Contact's Telegram chats (a Binding is made only by what the bot receives, so the card
-// reads them and never edits them) and the action that issues the start link a person opens to
-// bind theirs. With several bots the action offers each of them.
+// reads them and never edits them), the action that issues the start link a person opens to
+// bind theirs, and the Consent history of its Telegram users from the contact's consent read. With
+// several bots the action offers each of them.
 export function TelegramSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
@@ -33,6 +36,9 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const integrations = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
   const bots = (integrations.data ?? []).filter((i) => i.channel === 'telegram' && i.enabled)
   const chats = bindings.data ?? []
+  const consent = useQuery(siteContactConsentsGetOptions({ path: { workspaceId, contactId } }))
+  const history =
+    consent.data?.channels.find((entry) => entry.channel === 'telegram')?.history ?? []
 
   const issue = useResourceMutation({
     mutation: siteTelegramIssueStartLinkMutation(),
@@ -44,7 +50,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const copyLink = (integrationId: string) =>
     issue.mutate({ path: { workspaceId, contactId }, body: { integrationId } })
 
-  if (chats.length === 0 && bots.length === 0) {
+  if (chats.length === 0 && bots.length === 0 && history.length === 0) {
     return null
   }
 
@@ -114,6 +120,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           </Table.Tbody>
         </Table>
       )}
+      <ConsentHistory workspaceId={workspaceId} history={history} />
     </Stack>
   )
 }

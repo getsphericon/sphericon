@@ -508,6 +508,19 @@ export const zConsentEvidence = z.strictObject({
 });
 
 /**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export const zConsentHistoryKind = z.enum([
+  'confirmed',
+  'opted_out',
+  'returned',
+  'suppressed',
+  'suppression_lifted',
+  'tracking_granted',
+  'tracking_denied'
+]);
+
+/**
  * A text attribute of a Contact
  */
 export const zContactAttribute = z.enum([
@@ -5749,6 +5762,24 @@ export const zBroadcastReview = z.object({
 });
 
 /**
+ * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
+ */
+export const zConsentHistoryEntry = z.object({
+  kind: zConsentHistoryKind,
+  occurredAt: zTimestamp,
+  changedNothing: z.boolean(),
+  provenance: zConfirmationProvenance.nullable(),
+  wording: z.string().nullable(),
+  source: z.string().nullable(),
+  brand: z.string().nullable(),
+  sendingSource: zSendingSource.nullable(),
+  via: zOptOutVia.nullable(),
+  message: zOptOutMessage.nullable(),
+  suppressionReason: zSuppressionReason.nullable(),
+  trackingProvenance: zEngagementTrackingProvenance.nullable()
+});
+
+/**
  * The contact's place in one broadcast's audience (how its send ended, and whether it was opened or clicked, is in `outboundMessages`)
  */
 export const zContactExportBroadcastRecipient = z.object({
@@ -5942,6 +5973,15 @@ export const zDestinationConfirmation = z.object({
   source: z.string().nullable(),
   brand: z.string().nullable(),
   confirmedAt: zTimestamp
+});
+
+/**
+ * The Consent history of one Destination of the Contact's on a Channel, current or past
+ */
+export const zDestinationConsentHistory = z.object({
+  destination: z.string().nullable(),
+  current: z.boolean(),
+  entries: z.array(zConsentHistoryEntry)
 });
 
 /**
@@ -7142,20 +7182,21 @@ export const zStandingOptOut = z.object({
 });
 
 /**
- * A Contact's consent on one Channel it has a Destination on
+ * A Contact's consent on one Channel it has, or had, a Destination on
  */
 export const zChannelConsent = z.object({
   channel: zChannelStateChannel,
-  destination: z.string(),
+  destination: z.string().nullable(),
   state: zChannelState,
   confirmation: zDestinationConfirmation.nullable(),
   suppression: zDestinationSuppression.nullable(),
   optOuts: z.array(zStandingOptOut),
-  engagementTracking: z.array(zEngagementTrackingConsent)
+  engagementTracking: z.array(zEngagementTrackingConsent),
+  history: z.array(zDestinationConsentHistory)
 });
 
 /**
- * A Contact's consent on every Channel it has a Destination on
+ * A Contact's consent on every Channel it has, or had, a Destination on
  */
 export const zContactConsent = z.object({
   channels: z.array(zChannelConsent)

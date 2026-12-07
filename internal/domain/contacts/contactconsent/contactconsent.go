@@ -7,9 +7,13 @@ package contactconsent
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -37,8 +41,8 @@ func New(states *eligibility.Module, tracking *engagementtracking.Module) *Modul
 	return &Module{states: states, tracking: tracking}
 }
 
-// Consent is a Contact's consent on each Channel it has a Destination on, in the order email, sms,
-// Telegram.
+// Consent is a Contact's consent on each Channel it has a Destination on, or had one whose consent
+// facts are kept, in the order email, sms, Telegram.
 type Consent struct {
 	Channels []Channel
 }
@@ -46,15 +50,18 @@ type Consent struct {
 // Channel is a Contact's consent on one Channel: its Destination there (on Telegram the chat that
 // fares best), its State, the Confirmation and the Suppression behind it, every opt-out that stands
 // whatever the State, and the Engagement tracking consent of each of the Contact's Destinations on
-// the Channel (on Telegram the user of each of its chats).
+// the Channel (on Telegram the user of each of its chats), and the Consent history of each
+// Destination it has or had there. On a Channel the Contact has no Destination on now, Destination is
+// nil, State StateNone, and only History is read.
 type Channel struct {
 	Channel            channels.Channel
-	Destination        string
+	Destination        *string
 	State              eligibility.State
 	Confirmation       *eligibility.ConfirmationFact
 	Suppression        *eligibility.SuppressionFact
 	OptOuts            []OptOut
 	EngagementTracking []engagementtracking.Consent
+	History            []DestinationHistory
 }
 
 // OptOut is an opt-out that stands: the Sending source left, when the person stopped, how (nil on
@@ -76,8 +83,8 @@ type Message struct {
 // unsubscribedActions are the consent Events of an opt-out on each Channel.
 var unsubscribedActions = []string{systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed}
 
-// Read reads the consent of a Contact of the Workspace on every Channel it has a Destination on;
-// ErrContactNotFound for a Contact the Workspace does not have.
+// Read reads the consent of a Contact of the Workspace on every Channel it has a Destination on, or
+// had one whose consent facts are kept; ErrContactNotFound for a Contact the Workspace does not have.
 func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Consent, error) {
 	c, err := s.Contact().Get(ctx, contactID)
 	if ent.IsNotFound(err) {
@@ -104,23 +111,56 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 		return Consent{}, fmt.Errorf("read the contact's opt-out events: %w", err)
 	}
 	cs := states[c.ID]
+	chats, err := s.Binding().Query().Where(binding.ContactID(c.ID)).Order(ent.Asc(binding.FieldID)).All(ctx)
+	if err != nil {
+		return Consent{}, fmt.Errorf("read the contact's chats: %w", err)
+	}
+	history, err := historyOf(ctx, s, c, chats, currentDestinations(c, cs, chats))
+	if err != nil {
+		return Consent{}, err
+	}
 	out := Consent{Channels: []Channel{}}
 	// The Channels in the order the Contact's page shows them.
 	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
 		st := cs.On(ch)
 		if st.State == eligibility.StateNone {
+			// A Channel the Contact has no Destination on now shows the history of those it had.
+			if len(history[ch]) > 0 {
+				out.Channels = append(out.Channels, Channel{
+					Channel: ch, State: eligibility.StateNone, OptOuts: []OptOut{},
+					EngagementTracking: []engagementtracking.Consent{}, History: history[ch],
+				})
+			}
 			continue
 		}
-		out.Channels = append(out.Channels, channelOf(ch, st, tracking, unsubscribed))
+		entry := channelOf(ch, st, tracking, unsubscribed)
+		entry.History = lo.CoalesceSliceOrEmpty(history[ch], []DestinationHistory{})
+		out.Channels = append(out.Channels, entry)
 	}
 	return out, nil
+}
+
+// currentDestinations is each Channel's Destinations the Contact holds now: its address, its number,
+// and the Telegram user of each of its chats, the one that fares best first.
+func currentDestinations(c *ent.Contact, cs eligibility.ContactStates, chats []*ent.Binding) map[channels.Channel][]string {
+	telegram := lo.Compact([]string{cs.Telegram.Destination})
+	for _, b := range chats {
+		if !slices.Contains(telegram, b.Destination) {
+			telegram = append(telegram, b.Destination)
+		}
+	}
+	return map[channels.Channel][]string{
+		channels.Email:    lo.Compact([]string{lo.FromPtr(c.Email)}),
+		channels.SMS:      lo.Compact([]string{lo.FromPtr(c.Phone)}),
+		channels.Telegram: telegram,
+	}
 }
 
 // channelOf is the consent of the Channel whose state st is, with the tracking consent of its
 // Destinations and the message each opt-out answered.
 func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engagementtracking.ContactConsents, unsubscribed []*ent.Event) Channel {
 	out := Channel{
-		Channel: ch, Destination: st.Destination, State: st.State,
+		Channel: ch, Destination: new(st.Destination), State: st.State,
 		Confirmation: st.Confirmation, Suppression: st.Suppression,
 		OptOuts: make([]OptOut, 0, len(st.OptOuts)), EngagementTracking: []engagementtracking.Consent{},
 	}
