@@ -192,9 +192,14 @@ func contactStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]contactRo
 				sql.As(sel.C(contact.FieldEmail), "email"),
 				sql.As(sel.C(contact.FieldPhone), "phone"),
 			)
+			// raw sql: the State is the CASE StateIn tests (stateOf), selected as a column; ent has no
+			// conditional expression.
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Email)), "email_state")
+			// raw sql: as above, on sms.
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.SMS)), "sms_state")
+			// raw sql: the chat of the best-ranked Binding is a scalar subquery ordered by a CASE.
 			sel.AppendSelectExprAs(sql.ExprFunc(bestBinding(sel, entbinding.FieldDestination)), "telegram")
+			// raw sql: as the email State, on Telegram.
 			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Telegram)), "telegram_state")
 		}).
 		Scan(ctx, &rows)

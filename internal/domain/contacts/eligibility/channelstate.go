@@ -91,6 +91,7 @@ func bestBinding(s *sql.Selector, column string) func(*sql.Builder) {
 		bindings.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
 			firstBlocking(b, ls, stateLabel, string(StateMayReceive))
 		}), "state")
+		// raw sql: the rank, as the State above.
 		bindings.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
 			firstBlocking(b, ls, rankLabel, strconv.Itoa(rank(StateMayReceive)))
 		}), "rank")
