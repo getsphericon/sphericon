@@ -36305,9 +36305,6 @@ func (s *SiteAnalyticsClickCohort) SetClickRate(val float32) {
 type SiteAnalyticsClicksByLink struct {
 	// Each link with clicks in the range, most clicked first; machine clicks are left out.
 	Links []SiteAnalyticsLink `json:"links"`
-	// The configured Event retention in whole days (SPHERICON_EVENTS_RETENTION); 0 means Events are kept
-	// forever. Clicks are Events, so a range longer than this is counted only over the retained days.
-	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 }
 
 // GetLinks returns the value of Links.
@@ -36315,19 +36312,9 @@ func (s *SiteAnalyticsClicksByLink) GetLinks() []SiteAnalyticsLink {
 	return s.Links
 }
 
-// GetEventsRetentionDays returns the value of EventsRetentionDays.
-func (s *SiteAnalyticsClicksByLink) GetEventsRetentionDays() int32 {
-	return s.EventsRetentionDays
-}
-
 // SetLinks sets the value of Links.
 func (s *SiteAnalyticsClicksByLink) SetLinks(val []SiteAnalyticsLink) {
 	s.Links = val
-}
-
-// SetEventsRetentionDays sets the value of EventsRetentionDays.
-func (s *SiteAnalyticsClicksByLink) SetEventsRetentionDays(val int32) {
-	s.EventsRetentionDays = val
 }
 
 // The Contacts now (a point-in-time snapshot, not range-scoped). Whether a Contact is subscribed is a

@@ -114,7 +114,6 @@ export default interface Resources {
         "clicks": "Clicks",
         "empty": "No links were clicked in this window",
         "hint": "Every human click counts, so a link clicked twice by one person shows twice. Link scanners and other software are left out.",
-        "retentionNote": "Clicks are kept for {{days, number}} days on this instance, so this window counts only the last {{days, number}} days",
         "url": "Link"
       },
       "deliverability": {
@@ -1981,7 +1980,7 @@ export default interface Resources {
     },
     "linkClicks": {
       "clicks": "Clicks",
-      "hint": "Every click counts here, so a link clicked twice by one person shows twice. Counts cover the Event retention window.",
+      "hint": "Every click counts here, so a link clicked twice by one person shows twice.",
       "title": "Clicked links",
       "url": "Link"
     },

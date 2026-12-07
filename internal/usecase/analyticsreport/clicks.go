@@ -36,7 +36,7 @@ type LinkClicks struct {
 
 // ClicksByLink counts the human clicks of the window over the whole Workspace by link, each
 // link split by the Broadcast or Automation that carried it (ADR 0053 leaves machine clicks
-// out). Every click is an Event, so the counts cover the Event retention window.
+// out).
 func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, w Window) ([]LinkClicks, error) {
 	days, err := m.days(ctx, s, w)
 	if err != nil {

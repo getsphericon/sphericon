@@ -23472,7 +23472,7 @@
       },
       "SiteAnalyticsClicksByLink": {
         "type": "object",
-        "required": ["links", "eventsRetentionDays"],
+        "required": ["links"],
         "properties": {
           "links": {
             "type": "array",
@@ -23480,11 +23480,6 @@
               "$ref": "#/components/schemas/SiteAnalyticsLink"
             },
             "description": "Each link with clicks in the range, most clicked first; machine clicks are left out"
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The configured Event retention in whole days (SPHERICON_EVENTS_RETENTION); 0 means Events\nare kept forever. Clicks are Events, so a range longer than this is counted only over the\nretained days."
           }
         },
         "description": "The Clicks by link report"

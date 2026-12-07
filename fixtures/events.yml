@@ -454,6 +454,16 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
+# A click as old, which Clicks by link counts for a period that covers it.
+- id: 316 # fixture: EventOldClick
+  email: old316@example.com
+  action: email.clicked
+  properties: '{"broadcastId":201,"url":"https://codebasics.dev/archive"}'
+  broadcast_id: 201
+  url: 'https://codebasics.dev/archive'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
 
 # --- Globex (workspace 2) foreign row — DO NOT change. Its action is unique to
 # the workspace so a leak into workspace 1's action list is detectable. ---

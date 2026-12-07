@@ -2171,6 +2171,14 @@ const (
 	EventOldAnalyticalSoftBounceEmail = "old302@example.com"
 	// EventOldAnalyticalSoftBounceID is from fixtures/events.
 	EventOldAnalyticalSoftBounceID = 302
+	// EventOldClickAction is from fixtures/events.
+	EventOldClickAction = "email.clicked"
+	// EventOldClickEmail is from fixtures/events.
+	EventOldClickEmail = "old316@example.com"
+	// EventOldClickID is from fixtures/events.
+	EventOldClickID = 316
+	// EventOldClickURL is from fixtures/events.
+	EventOldClickURL = "https://codebasics.dev/archive"
 	// EventOldComplainedAction is from fixtures/events.
 	EventOldComplainedAction = "email.complained"
 	// EventOldComplainedEmail is from fixtures/events.

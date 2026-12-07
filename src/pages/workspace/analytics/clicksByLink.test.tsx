@@ -17,7 +17,6 @@ const base = routeMount(clicksByLinkRoute, { workspaceId: '101' })
 const mountFor = (range: string) => withSearch(base, { range })
 
 const report: SiteAnalyticsClicksByLink = {
-  eventsRetentionDays: 400,
   links: [
     {
       url: 'https://shop.test/pricing',
@@ -116,25 +115,10 @@ test('a window without clicks shows the empty state', async () => {
   await expect.element(screen.getByText('No links were clicked in this window')).toBeInTheDocument()
 })
 
-test('says so when the Event retention is shorter than the window', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, eventsRetentionDays: 30 } }))
-  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('90d'))
-
-  await expect.element(screen.getByText(/only the last 30 days/)).toBeInTheDocument()
-})
-
-test('shows no retention note when the window fits the retention', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, eventsRetentionDays: 30 } }))
-  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
-
-  await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
-  await expect.element(screen.getByText(/only the last/)).not.toBeInTheDocument()
-})
-
-test('shows no retention note when Events are kept forever', async () => {
-  worker.use(handleSiteAnalyticsClicksByLink({ body: { ...report, eventsRetentionDays: 0 } }))
+test('the longest window shows its clicks with no note about older ones', async () => {
+  worker.use(handleSiteAnalyticsClicksByLink({ body: report }))
   const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('90d'))
 
   await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
-  await expect.element(screen.getByText(/only the last/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
 })

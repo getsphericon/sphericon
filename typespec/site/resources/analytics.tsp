@@ -302,11 +302,6 @@ model SiteAnalyticsLink {
 model SiteAnalyticsClicksByLink {
   /** Each link with clicks in the range, most clicked first; machine clicks are left out */
   links: SiteAnalyticsLink[];
-
-  /** The configured Event retention in whole days (SPHERICON_EVENTS_RETENTION); 0 means Events
-   * are kept forever. Clicks are Events, so a range longer than this is counted only over the
-   * retained days. */
-  eventsRetentionDays: int32;
 }
 
 /** One action of the Events report */

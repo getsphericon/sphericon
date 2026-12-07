@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
@@ -50,18 +49,14 @@ func (h *Handlers) SiteAnalyticsSubscribedPeople(ctx context.Context, params sit
 	})
 }
 
-// SiteAnalyticsClicksByLink maps the Analytics report use case's Clicks by link report onto the DTO, with
-// the Event retention the counts cover.
+// SiteAnalyticsClicksByLink maps the Analytics report use case's Clicks by link report onto the DTO.
 func (h *Handlers) SiteAnalyticsClicksByLink(ctx context.Context, params siteapi.SiteAnalyticsClicksByLinkParams) (*siteapi.SiteAnalyticsClicksByLink, error) {
 	return analyticsReport(ctx, params.Range, func(s *ent.Scoped, w analyticsreport.Window) (*siteapi.SiteAnalyticsClicksByLink, error) {
 		links, err := h.analytics.ClicksByLink(ctx, s, w)
 		if err != nil {
 			return nil, err
 		}
-		return &siteapi.SiteAnalyticsClicksByLink{
-			Links:               mapper.AnalyticsLinksToResources(links),
-			EventsRetentionDays: narrow.Int32(h.analytics.RetentionDays()),
-		}, nil
+		return &siteapi.SiteAnalyticsClicksByLink{Links: mapper.AnalyticsLinksToResources(links)}, nil
 	})
 }
 
