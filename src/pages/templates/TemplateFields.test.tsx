@@ -1,15 +1,19 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { page as browser, userEvent } from 'vitest/browser'
 
 import {
   handleSiteBrandKitGet,
+  handleSiteImagesUpload,
   handleSiteTemplatesCreate,
   handleSiteTemplatesGet,
   handleSiteTemplatesUpdate,
 } from '../../generated/site/msw.gen.ts'
+import { zSiteEmailTemplateResource } from '../../generated/site/zod.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { hex, TIMESTAMPS, UNSAVED_BRAND_KIT, testId } from '../../test/payloads.ts'
+import { emailTemplate, hex, testId, TIMESTAMPS, UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -22,27 +26,7 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
   templateId: testId(7),
 })
 
-const DOC = {
-  type: 'doc',
-  content: [
-    {
-      type: 'container',
-      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
-    },
-  ],
-}
-
-const WITH_DOC = {
-  id: testId(7),
-  name: 'Welcome',
-  subject: 'Hi',
-  body: '<p>Hello there</p>',
-  doc: DOC,
-  editorVersion: '1.7.14',
-  authors: [],
-  revision: 1,
-  ...TIMESTAMPS,
-}
+const WITH_DOC = emailTemplate()
 
 function captureUpdates(saved: object) {
   const bodies: unknown[] = []
@@ -50,158 +34,191 @@ function captureUpdates(saved: object) {
   return bodies
 }
 
-// A message already written keeps the look it has: its document goes back as it came, not
-// rewritten in the Brand kit's palette as a new message's is. The Template is sent as read, its
-// body beside the document, which the server does not read (ADR 0206).
-test('saving a message written in the editor sends the Template as read, its document unchanged', async () => {
-  worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
-  const bodies = captureUpdates(WITH_DOC)
-
+// The editor of the open Template, once it has drawn its document.
+async function openEditor(template = WITH_DOC) {
+  worker.use(handleSiteTemplatesGet({ body: template }))
+  const bodies = captureUpdates(template)
   const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
+  await expect.element(screen.getByText('Hello there')).toBeVisible()
+  return { screen, bodies }
+}
+
+type Screen = Awaited<ReturnType<typeof openEditor>>['screen']
+
+// The caret on a new empty line after the message's text.
+async function newLine(screen: Screen) {
+  await screen.getByText('Hello there').click()
+  await userEvent.keyboard('{End}{Enter}')
+}
+
+// The blocks of the documents the saves sent; a save sends the Template as read.
+function savedBlocks(bodies: unknown[]) {
+  return bodies.flatMap((body) => zSiteEmailTemplateResource.parse(body).doc ?? [])
+}
+
+// Content pasted into the message from another application.
+function paste(screen: Screen, data: DataTransfer) {
+  screen
+    .getByText('Hello there')
+    .element()
+    .dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    )
+}
+
+// A message already written keeps the look it has: its style and document go back as they came.
+// The Template is sent as read, its body beside them, which the server does not read (ADR 0206).
+test('saving a message written in the editor sends the Template as read, its document unchanged', async () => {
+  const { screen, bodies } = await openEditor()
   await expectAccessible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toEqual([WITH_DOC])
 })
 
-// The picker offers the Contact's fields and the Telegram start link alike.
-test.each(['first_name', 'telegram_start_url'])(
-  'the variable picker inserts the %s merge tag into the document',
-  async (tag) => {
-    worker.use(handleSiteTemplatesGet({ body: WITH_DOC }))
-    const bodies = captureUpdates(WITH_DOC)
+const EMAIL_BLOCKS = [
+  'Heading 1',
+  'Heading 3',
+  'Bullet List',
+  'Numbered List',
+  'Quote',
+  'Image',
+  'Divider',
+  'Button',
+]
+const LEFT_OUT = ['Heading 4', 'Table', 'Code Block', 'Check List', 'Video', 'Emoji']
 
-    const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-    await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
-    await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
-    await screen.getByRole('menuitem', { name: tag }).click()
+// The "/" menu offers the Email blocks and nothing else (ADR 0218), the button among them; a button
+// comes with its text, since a save refuses a button without one.
+test('the "/" menu offers the Email blocks, and a button goes in with its text', async () => {
+  const { screen, bodies } = await openEditor()
+  await newLine(screen)
+  await userEvent.keyboard('/')
+
+  await expect.element(screen.getByRole('option', { name: /^Heading 1/ })).toBeVisible()
+  const titles = screen
+    .getByRole('option')
+    .elements()
+    .map((option) => option.textContent)
+  const offered = (block: string) => titles.some((title) => title.startsWith(block))
+  expect(EMAIL_BLOCKS.filter((block) => !offered(block))).toEqual([])
+  expect(LEFT_OUT.filter((block) => offered(block))).toEqual([])
+  await screen.getByRole('option', { name: /^Button/ }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => savedBlocks(bodies))
+    .toContainEqual(
+      expect.objectContaining({
+        type: 'button',
+        props: expect.objectContaining({ text: 'Learn more' }),
+      }),
+    )
+})
+
+// "{{" offers the merge tags of email, and the one picked goes in as a variable, which the server
+// sends as Liquid.
+test.each(['first_name', 'telegram_start_url'])(
+  '"{{" inserts the %s variable into the document',
+  async (tag) => {
+    const { screen, bodies } = await openEditor()
+    await newLine(screen)
+    await userEvent.keyboard('{{{{')
+    await screen.getByRole('option', { name: tag, exact: true }).click()
     await screen.getByRole('button', { name: 'Save' }).click()
 
-    await expect.poll(() => JSON.stringify(bodies)).toContain(`{{ ${tag} }}`)
+    await expect
+      .poll(() => JSON.stringify(savedBlocks(bodies)))
+      .toContain(JSON.stringify({ type: 'variable', props: { name: tag } }))
   },
 )
 
-// A starter Template as the Brand kit makes it (brandkits.Starters): the kit's logo as an image
-// above the copy, in a section of the kit's background.
-const STARTER = {
-  ...WITH_DOC,
-  doc: {
-    type: 'doc',
-    content: [
-      {
-        type: 'container',
-        content: [
-          {
-            type: 'section',
-            attrs: { style: 'background-color:#ffffff' },
-            content: [
-              {
-                type: 'image',
-                attrs: {
-                  src: 'https://cdn.example.com/logo.png',
-                  alt: 'Logo',
-                  alignment: 'left',
-                  width: '120',
-                  height: 'auto',
-                },
-              },
-              {
-                type: 'heading',
-                attrs: { level: 1 },
-                content: [{ type: 'text', text: 'Welcome' }],
-              },
-              { type: 'paragraph', content: [{ type: 'text', text: 'Glad to have you.' }] },
-            ],
-          },
-        ],
-      },
-    ],
-  },
+const UPLOADED = {
+  id: testId(30),
+  url: 'https://app.test/media/0123456789abcdef0123456789abcdef.png',
+  type: 'png',
+  size: 4,
+  createdAt: TIMESTAMPS.createdAt,
 }
 
-test('a starter Template opens with its logo and its text, and keeps the logo through an edit', async () => {
-  worker.use(handleSiteTemplatesGet({ body: STARTER }))
-  const bodies = captureUpdates(STARTER)
+// A picture put into the message goes to the Workspace's image library (ADR 0078), and the message
+// holds its public address.
+test('a pasted picture is uploaded to the image library and saved at its address', async () => {
+  const uploads: unknown[] = []
+  worker.use(
+    handleSiteImagesUpload(() => {
+      uploads.push('upload')
+      return HttpResponse.json(UPLOADED)
+    }),
+  )
+  const { screen, bodies } = await openEditor()
+  const files = new DataTransfer()
+  files.items.add(new File([new Uint8Array([137, 80, 78, 71])], 'hero.png', { type: 'image/png' }))
+  await screen.getByText('Hello there').click()
+  paste(screen, files)
 
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
+  await expect.poll(() => uploads).toEqual(['upload'])
   await expect
-    .element(screen.getByRole('img', { name: 'Logo' }))
-    .toHaveAttribute('src', 'https://cdn.example.com/logo.png')
-  // The Template's name, the page's title, is "Welcome" too: the heading is the message's.
-  await expect
-    .element(
-      screen.getByLabelText('Message', { exact: false }).getByRole('heading', { name: 'Welcome' }),
-    )
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Glad to have you.')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
-  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+    .poll(() => document.querySelector('.bn-editor img')?.getAttribute('src'))
+    .toBe(UPLOADED.url)
   await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
-  const doc = JSON.stringify(bodies)
-  expect(doc).toContain('"src":"https://cdn.example.com/logo.png"')
-  expect(doc).toContain('"alt":"Logo"')
-  expect(doc).toContain('Glad to have you.')
+  await expect
+    .poll(() => savedBlocks(bodies))
+    .toContainEqual(
+      expect.objectContaining({
+        type: 'image',
+        props: expect.objectContaining({ url: UPLOADED.url }),
+      }),
+    )
 })
 
-// A message that ends in a picture keeps it when a tag goes in before the Member has clicked into
-// the text: the tag goes at the end of the message, after the picture, not over it.
-test('a merge tag inserted before any click keeps a picture that ends the message', async () => {
-  const endsInPicture = {
-    ...WITH_DOC,
-    doc: {
-      type: 'doc',
-      content: [
-        {
-          type: 'container',
-          content: [
-            { type: 'paragraph', content: [{ type: 'text', text: 'See you soon.' }] },
-            { type: 'image', attrs: { src: 'https://cdn.example.com/sign.png', alt: 'Signature' } },
-          ],
-        },
-      ],
-    },
-  }
-  worker.use(handleSiteTemplatesGet({ body: endsInPicture }))
-  const bodies = captureUpdates(endsInPicture)
-
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByRole('img', { name: 'Signature' })).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
-  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+// Paste goes around the editor's schema; what it brings in is fitted to the Email blocks before it
+// is saved, since the server refuses what is outside them (ADR 0040).
+test('a pasted level-4 heading is saved as a level-3 one, and a color outside the nine is dropped', async () => {
+  const { screen, bodies } = await openEditor()
+  const html = new DataTransfer()
+  html.setData('text/html', '<h4>Deep heading</h4><p><span style="color: crimson">Red</span></p>')
+  await newLine(screen)
+  paste(screen, html)
+  await expect.element(screen.getByText('Deep heading')).toBeVisible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => JSON.stringify(bodies)).toContain('{{ first_name }}')
-  const doc = JSON.stringify(bodies)
-  expect(doc).toContain('"src":"https://cdn.example.com/sign.png"')
-  expect(doc).toContain('See you soon.')
+  await expect
+    .poll(() => savedBlocks(bodies))
+    .toContainEqual(
+      expect.objectContaining({ type: 'heading', props: expect.objectContaining({ level: 3 }) }),
+    )
+  const colors = JSON.stringify(savedBlocks(bodies)).match(
+    /"(?:textColor|backgroundColor)":"[^"]*"/g,
+  )
+  expect(new Set(colors?.map((color) => color.split(':')[1]))).toEqual(new Set(['"default"']))
 })
 
 test('a refused save shows the reason the server gave', async () => {
+  const { screen } = await openEditor()
   worker.use(
-    handleSiteTemplatesGet({ body: WITH_DOC }),
-    handleSiteTemplatesUpdate(() => problem(422, { detail: 'heading level 9 is not allowed' })),
+    handleSiteTemplatesUpdate(() =>
+      problem(422, { detail: 'The heading level is not one of 1, 2 or 3' }),
+    ),
   )
-
-  const { screen } = await renderWithRouter(<TemplateEditPage />, EDIT_ROUTE)
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByText('heading level 9 is not allowed')).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('The heading level is not one of 1, 2 or 3'))
+    .toBeInTheDocument()
 })
 
-test('a new message is authored in the Brand kit and its palette is written into the document', async () => {
-  worker.use(
-    handleSiteBrandKitGet({
-      body: {
-        ...UNSAVED_BRAND_KIT,
-        saved: true,
-        accentColor: hex('ff5500'),
-        updatedAt: TIMESTAMPS.updatedAt,
-      },
-    }),
-  )
+// A new Template is authored in the Brand kit's style (ADR 0218): the style is copied into it, and
+// a later change of the kit never reaches it.
+test('a new Template starts in the Brand kit style and is saved with it', async () => {
+  const kit = {
+    ...UNSAVED_BRAND_KIT,
+    saved: true,
+    accentColor: hex('ff5500'),
+    headingFont: 'Georgia, serif',
+    updatedAt: TIMESTAMPS.updatedAt,
+  }
+  worker.use(handleSiteBrandKitGet({ body: kit }))
   const bodies: unknown[] = []
   worker.use(handleSiteTemplatesCreate(recording(bodies, WITH_DOC, 201)))
 
@@ -210,11 +227,32 @@ test('a new message is authored in the Brand kit and its palette is written into
     routeMount(templatesCreateRoute, { workspaceId: '101' }),
   )
   await screen.getByLabelText('Name', { exact: false }).fill('Branded')
-  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Insert a merge tag' }).click()
-  await screen.getByRole('menuitem', { name: 'first_name' }).click()
+  await screen.getByRole('button', { name: 'Style' }).click()
+  await expect.element(screen.getByLabelText('Accent color')).toHaveValue(hex('ff5500'))
+  await expect.element(screen.getByLabelText('Heading font')).toHaveValue('Georgia, serif')
+  await userEvent.keyboard('{Escape}')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => JSON.stringify(bodies)).toContain('globalContent')
-  expect(JSON.stringify(bodies)).toContain(hex('ff5500'))
+  await expect
+    .poll(() => bodies)
+    .toMatchObject([
+      {
+        name: 'Branded',
+        style: {
+          accentColor: hex('ff5500'),
+          headingFont: 'Georgia, serif',
+          buttonRadius: kit.buttonRadius,
+        },
+      },
+    ])
+})
+
+// The sheet is the email's: a block takes in the editor the 552 px it takes in the email (600 px
+// less 24 px on each side), so an image sized there is that size in the email.
+test('the message is written on a sheet whose content is 552 px wide, as in the email', async () => {
+  await browser.viewport(1280, 900)
+  await openEditor()
+
+  const block = document.querySelector('.bn-block-content')
+  expect(block?.getBoundingClientRect().width).toBe(552)
 })

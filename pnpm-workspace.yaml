@@ -83,6 +83,13 @@ minimumReleaseAgeExclude:
   - '@tanstack/router-plugin@1.170.0'
   - '@tanstack/eslint-plugin-query@5.108.6'
   - xstate@5.33.5
+# BlockNote 0.57.1 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
+# (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes in
+# 10's pre-releases). Drop these once BlockNote's range covers Mantine 10.
+peerDependencyRules:
+  allowedVersions:
+    '@blocknote/mantine>@mantine/core': '^10.0.0-0'
+    '@blocknote/mantine>@mantine/hooks': '^10.0.0-0'
 # Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
 # release whichever package asks for them.
 overrides:

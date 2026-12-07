@@ -89,6 +89,10 @@ export default defineConfig({
     include: [
       '@mantine/code-highlight',
       'react-dom/client',
+      '@blocknote/core',
+      '@blocknote/core/locales',
+      '@blocknote/mantine',
+      '@blocknote/react',
       '@dagrejs/dagre',
       '@mantine/charts',
       '@mantine/core',

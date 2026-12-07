@@ -11,8 +11,6 @@ import {
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
   handleSiteSendingDomainsList,
-  handleSiteTemplatesGet,
-  handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type { SegmentCondition, SendCap } from '../../../generated/site/types.gen.ts'
@@ -64,16 +62,6 @@ const DOC = {
   ],
 }
 
-const template = (n: number, subject: string, doc: object | null = null) => ({
-  id: testId(n),
-  name: `Template ${n}`,
-  subject,
-  body: `<p>${n}</p>`,
-  doc,
-  editorVersion: doc ? '1.7.14' : null,
-  ...TIMESTAMPS,
-})
-
 const workspace = workspacePayload({
   postalAddress: null,
 })
@@ -120,53 +108,17 @@ async function chooseAudience(screen: Screen, audience: string) {
   await screen.getByRole('option', { name: audience }).click()
 }
 
-// Picks a Template for the message: its menu beside the merge tags.
-async function pickTemplate(screen: Screen, name: string) {
-  await screen.getByRole('button', { name: 'Start from template' }).click()
-  await screen.getByRole('menuitem', { name }).click()
-}
-
-function serve(
-  templates: ReturnType<typeof template>[],
-  bodies: unknown[] = [],
-  sendCap: SendCap | null = null,
-) {
+function serve(bodies: unknown[] = [], sendCap: SendCap | null = null) {
   saved = bodies
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, sendCap }] }),
     handleSiteSegmentsList(() =>
       HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
     ),
-    handleSiteTemplatesList(() => HttpResponse.json(page(templates))),
-    // A Template is copied as it is stored when it is picked (ADR 0003).
-    handleSiteTemplatesGet(({ params }) =>
-      HttpResponse.json(templates.find((tpl) => tpl.id === params.id)),
-    ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
   )
 }
-
-// A Save sends the content as the form holds it (ADR 0203): the server renders the body from its
-// document (ADR 0216).
-test('picking a template copies its subject and document, and saves them as they are', async () => {
-  const bodies: unknown[] = []
-  serve([template(1, 'Welcome aboard', DOC)], bodies)
-  const screen = await openEditor()
-
-  await pickTemplate(screen, 'Template 1')
-  await openRow(screen, 'Subject')
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toHaveValue('Welcome aboard')
-  await expectAccessible()
-  await expect.element(screen.getByRole('button', { name: 'Insert a merge tag' })).toBeEnabled()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ content: { channel: 'email', subject: 'Welcome aboard', doc: DOC } }])
-})
 
 // A picture between two paragraphs, as an agent may write a message through the API (ADR 0078).
 const WITH_IMAGE = {
@@ -190,7 +142,7 @@ const WITH_IMAGE = {
 // and an edit saves the editor's document with its picture. The "/" menu offers no image block.
 test('a message with an image opens with its picture and text, and an edit keeps the picture', async () => {
   const bodies: unknown[] = []
-  serve([], bodies)
+  serve(bodies)
   const screen = await openEditor({ ...DRAFT.content, subject: 'Launch', doc: WITH_IMAGE })
 
   await expect
@@ -247,7 +199,7 @@ const UPLOADED = {
 // it uploads the message points at a picture only this browser has, so Save refuses and says why.
 test('a pasted picture uploads, and Save refuses until it has its address', async () => {
   const bodies: unknown[] = []
-  serve([], bodies)
+  serve(bodies)
   // The upload answers when the test says so.
   const upload = Promise.withResolvers<Response>()
   worker.use(handleSiteImagesUpload(async () => upload.promise))
@@ -271,7 +223,7 @@ test('a pasted picture uploads, and Save refuses until it has its address', asyn
 
 // The editor takes out a picture whose upload failed; the Member is told the server's reason.
 test('a failed upload shows its reason and leaves no picture', async () => {
-  serve([])
+  serve()
   worker.use(
     handleSiteImagesUpload(() =>
       problem(422, { detail: 'the file is not a PNG, JPEG or GIF picture' }),
@@ -330,7 +282,7 @@ function between(bodies: unknown[], src: string) {
 // The dialog lists the library newest first; the picture picked goes where the caret was.
 test('"Insert image" inserts an earlier upload at the caret', async () => {
   const bodies: unknown[] = []
-  serve([], bodies)
+  serve(bodies)
   worker.use(handleSiteImagesList(() => HttpResponse.json(page([UPLOADED, EARLIER]))))
   const screen = await openInsertImage()
 
@@ -347,7 +299,7 @@ test('"Insert image" inserts an earlier upload at the caret', async () => {
 // with Enter as with the button; an address of another scheme is refused under the field.
 test('"Insert image" inserts a picture by its URL', async () => {
   const bodies: unknown[] = []
-  serve([], bodies)
+  serve(bodies)
   worker.use(handleSiteImagesList(() => HttpResponse.json(page([]))))
   const screen = await openInsertImage()
 
@@ -381,7 +333,7 @@ async function pickFile(screen: Screen) {
 // then the picture is at its public address.
 test('"Upload new" shows the picture chosen at once and swaps in its address', async () => {
   const bodies: unknown[] = []
-  serve([], bodies)
+  serve(bodies)
   // The upload answers when the test says so.
   const upload = Promise.withResolvers<Response>()
   worker.use(
@@ -409,7 +361,7 @@ test('"Upload new" shows the picture chosen at once and swaps in its address', a
 
 // A picture chosen with "Upload new" whose upload fails is taken out, and the Member is told why.
 test('"Upload new" takes out a picture whose upload failed and says why', async () => {
-  serve([])
+  serve()
   worker.use(
     handleSiteImagesList(() => HttpResponse.json(page([]))),
     handleSiteImagesUpload(() =>
@@ -428,7 +380,7 @@ test('"Upload new" takes out a picture whose upload failed and says why', async 
 // uploads and insert by URL, and a pasted picture is not sent anywhere and says why it is gone.
 test('without storage the editor offers no upload, says so, and keeps insert by URL', async () => {
   const bodies: unknown[] = []
-  serve([], bodies)
+  serve(bodies)
   const uploads: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [{ ...workspace, imageUploadAvailable: false }] }),
@@ -469,36 +421,10 @@ test('without storage the editor offers no upload, says so, and keeps insert by 
   expect(uploads).toEqual([])
 })
 
-test('a template without a subject keeps the subject already typed', async () => {
-  serve([template(3, '', DOC)])
-  const screen = await openEditor()
-
-  await openRow(screen, 'Subject')
-  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('My subject')
-  await pickTemplate(screen, 'Template 3')
-
-  await expect.element(screen.getByText('Hello there')).toBeVisible()
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toHaveValue('My subject')
-})
-
-test('the template picker is hidden when the workspace has no templates', async () => {
-  serve([])
-  const screen = await openEditor()
-
-  await openRow(screen, 'Subject')
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toBeInTheDocument()
-  const startFromTemplateMessage = screen.getByText('Start from template').elements()
-  expect(startFromTemplateMessage).toEqual([])
-})
-
 // No preview handler is installed: a count asked without a Send cap fails the test as an unmocked
 // request once it settles.
 test('without a Send cap nothing is warned about and the audience is not counted', async () => {
-  serve([])
+  serve()
   const screen = await openEditor()
 
   await openRow(screen, 'To')
@@ -517,7 +443,7 @@ test('the chosen Segment is counted by its condition', async () => {
     [EVERYONE.condition.entries.length, 3000],
     [VIPS.entries.length, 20_000],
   ])
-  serve([], [], { perDay: 5000, sentLast24h: 0 })
+  serve([], { perDay: 5000, sentLast24h: 0 })
   worker.use(
     handleSiteSegmentsPreview(async ({ request }) => {
       const body = await request.json()
@@ -537,7 +463,7 @@ test('the chosen Segment is counted by its condition', async () => {
 
 test('the Send cap warning does not stop the Broadcast from being saved', async () => {
   const bodies: unknown[] = []
-  serve([], bodies, { perDay: 5000, sentLast24h: 0 })
+  serve(bodies, { perDay: 5000, sentLast24h: 0 })
   worker.use(handleSiteSegmentsPreview({ body: { count: 12_000, unknownEngagement: 0 } }))
   const screen = await openEditor()
 

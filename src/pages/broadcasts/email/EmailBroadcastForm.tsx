@@ -1,6 +1,6 @@
-import { Alert, Button, Group, Menu, Select, Stack, TextInput } from '@mantine/core'
+import { Alert, Group, Select, Stack, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -11,19 +11,12 @@ import { PostalAddressNotice } from '../../../components/PostalAddressNotice.tsx
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { blurOf, shownError } from '../../../forms/fieldState.ts'
 import { withForm } from '../../../forms/useAppForm.ts'
-import {
-  siteSendingDomainsListOptions,
-  siteTemplatesGetOptions,
-  siteTemplatesListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { siteSendingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type { LintFinding } from '../../../generated/site/types.gen.ts'
 import {
   zSiteSendingDomainsListQuery,
-  zSiteTemplatesListQuery,
   zSiteUpdateEmailBroadcastInput,
 } from '../../../generated/site/zod.gen.ts'
-import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { maxPageSize } from '../../../utils/bounds.ts'
@@ -130,8 +123,6 @@ export const EmailBroadcastForm = withForm({
   render: function Render({ form, ...props }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    const confirm = useConfirmation()
-    const queryClient = useQueryClient()
     const content = useSelector(form.store, (state) => state.values.content)
     const integrationId = useSelector(form.store, (state) => state.values.integrationId)
     const integrations = useIntegrations('email')
@@ -148,54 +139,8 @@ export const EmailBroadcastForm = withForm({
       .map((d) => d.domain)
     const noDomain = domainsQuery.isSuccess && verifiedDomains.length === 0
 
-    const templates =
-      useQuery(
-        siteTemplatesListOptions({
-          path: { workspaceId },
-          query: { pageSize: maxPageSize(zSiteTemplatesListQuery) },
-        }),
-      ).data?.items ?? []
-
-    // A copy, never a reference (ADR 0003): the Template as it is stored now is read, and its
-    // subject, document and body are written into the form; editing the Template afterwards changes
-    // nothing here. The editor reads its message once when it mounts: the copy's answer mounts it
-    // again (its key below).
-    const copy = useResourceMutation({
-      mutation: {
-        mutationFn: async (id: string) =>
-          queryClient.query({
-            ...siteTemplatesGetOptions({ path: { workspaceId, id } }),
-            staleTime: 0,
-          }),
-      },
-      invalidate: false,
-      errorTitle: t(($) => $.alerts.templateLoadErrorTitle),
-      onDone: (tpl) => {
-        form.setFieldValue('content', {
-          ...form.getFieldValue('content'),
-          ...(tpl.subject && { subject: tpl.subject }),
-          doc: tpl.doc,
-        })
-      },
-    })
-
     const { fromName, fromEmail, subject } = content
     const savedDomain = splitEmail(fromEmail).domain
-
-    // It replaces what is written, so a message that has content asks first.
-    const applyTemplate = (id: string, name: string) => {
-      if (content.doc === null) {
-        copy.mutate(id)
-        return
-      }
-      confirm({
-        title: t(($) => $.broadcasts.templateReplace.title),
-        description: t(($) => $.broadcasts.templateReplace.description, { template: name }),
-        confirmLabel: t(($) => $.broadcasts.templateReplace.confirm),
-        destructive: true,
-        onConfirm: () => copy.mutate(id),
-      })
-    }
 
     // Who it is from, as an inbox shows it; without a From, whose default it takes.
     const fromSummary = () => {
@@ -207,24 +152,6 @@ export const EmailBroadcastForm = withForm({
       }
       return t(($) => $.broadcasts.checklist.fromDefault)
     }
-
-    const templateMenu =
-      templates.length > 0 ? (
-        <Menu position="bottom-start">
-          <Menu.Target>
-            <Button variant="default" loading={copy.isPending}>
-              {t(($) => $.broadcasts.useTemplate)}
-            </Button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {templates.map((tpl) => (
-              <Menu.Item key={tpl.id} onClick={() => applyTemplate(tpl.id, tpl.name)}>
-                {tpl.name}
-              </Menu.Item>
-            ))}
-          </Menu.Dropdown>
-        </Menu>
-      ) : null
 
     return (
       <BroadcastShell
@@ -273,9 +200,9 @@ export const EmailBroadcastForm = withForm({
           },
         ]}
       >
+        {/* A Template is written in Email blocks (ADR 0218) and a Broadcast is not yet: until it
+            is, a Broadcast is not started from a Template, whose document it cannot hold. */}
         <MessageEditor
-          key={copy.data === undefined ? 'read' : copy.submittedAt}
-          actions={templateMenu}
           doc={content.doc}
           // A message is its document, from which the server renders the body (ADR 0216).
           onChange={(doc) => form.setFieldValue('content', { ...content, doc })}

@@ -1004,19 +1004,13 @@ export default interface Resources {
       },
       "statusLabel": "Status",
       "subjectLabel": "Subject",
-      "templateReplace": {
-        "confirm": "Replace",
-        "description": "The subject and the message are replaced with the template “{{template}}”. What you wrote here is lost.",
-        "title": "Replace the message?"
-      },
       "testSendButton": "Send test",
       "testSendCaptured": "Captured in your Test inbox, not sent to the address you named",
       "testSendEmailLabel": "Send a test to",
       "testSendFrom": "Sent from {{from}}. Until a sending domain is verified this is the platform's own address, not the one your contacts will see.",
       "testSendOpen": "Send test…",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
-      "testSendPhoneLabel": "Send a test text to",
-      "useTemplate": "Start from template"
+      "testSendPhoneLabel": "Send a test text to"
     },
     "capturedMessages": {
       "actions": "Message actions",
@@ -1861,6 +1855,23 @@ export default interface Resources {
       "revert": "Revert",
       "revertDescription": "The unpublished changes are discarded for good. The live version stays as it is.",
       "revertTitle": "Revert to the live version?"
+    },
+    "emailEditor": {
+      "alignCenter": "Center",
+      "alignLeft": "Left",
+      "alignRight": "Right",
+      "buttonAlignmentLabel": "Button alignment",
+      "buttonDefaultText": "Learn more",
+      "buttonGroup": "Basic blocks",
+      "buttonItem": "Button",
+      "buttonItemHint": "A call to action that links to a page",
+      "buttonTextLabel": "Button text",
+      "buttonUrlDescription": "The https address the button opens, or a merge tag that gives one",
+      "buttonUrlLabel": "Button link",
+      "previewTextDescription": "The line an inbox shows after the subject",
+      "previewTextLabel": "Preview text",
+      "styleButton": "Style",
+      "styleTitle": "Message style"
     },
     "eventActions": {
       "auditEntry": "Audit log entry",

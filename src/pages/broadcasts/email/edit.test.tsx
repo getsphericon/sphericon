@@ -16,7 +16,6 @@ import {
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
   handleSiteSendingDomainsList,
-  handleSiteTemplatesList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import { HostUse } from '../../../generated/site/types.gen.ts'
@@ -142,7 +141,6 @@ function serve(status: BroadcastStatus, domains = [sendingDomain('example.com', 
     handleSiteEmailBroadcastsGet(() => HttpResponse.json(broadcast(status))),
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
-    handleSiteTemplatesList(empty),
     handleSiteSendingDomainsList(() => domainsPage(domains)),
     handleSiteIntegrationsList({ body: INTEGRATIONS }),
     // What Schedule and Send now count and review before they deliver (ADR 0149, ADR 0132):

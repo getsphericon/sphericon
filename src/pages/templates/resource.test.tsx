@@ -8,6 +8,7 @@ import {
   siteTemplatesListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
+  handleSiteBrandKitGet,
   handleSiteTemplatesCreate,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
@@ -16,7 +17,14 @@ import {
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  DEFAULT_STYLE,
+  emailTemplate,
+  page,
+  paragraphBlocks,
+  testId,
+  UNSAVED_BRAND_KIT,
+} from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -32,28 +40,12 @@ const EDIT_ROUTE = routeMount(templatesEditRoute, {
   templateId: testId(7),
 })
 
-// A Template as /site reads it: its document, and the body the server rendered from it (ADR 0216).
-const STORED = {
-  id: testId(7),
-  name: 'Welcome',
-  subject: 'Hi',
+// A Template as /site reads it: its style and document, and the body the server rendered from them
+// (ADR 0218).
+const STORED = emailTemplate({
   body: '<p>Welcome to the course</p>',
-  doc: {
-    type: 'doc',
-    content: [
-      {
-        type: 'container',
-        content: [
-          { type: 'paragraph', content: [{ type: 'text', text: 'Welcome to the course' }] },
-        ],
-      },
-    ],
-  },
-  editorVersion: '1.8.15',
-  authors: [],
-  revision: 1,
-  ...TIMESTAMPS,
-}
+  doc: paragraphBlocks('Welcome to the course'),
+})
 
 const LIST_REQUEST = 'GET /site/workspaces/101/templates'
 const DETAIL_REQUEST = `GET /site/workspaces/101/templates/${testId(7)}`
@@ -72,6 +64,7 @@ test('creating a template sends the form as it is, refreshes the list and opens 
   const bodies: unknown[] = []
   const listRequests: string[] = []
   worker.use(
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
     handleSiteTemplatesCreate(recording(bodies, { id: testId(42), name: 'Welcome' }, 201)),
     handleSiteTemplatesList(({ request }) => {
       listRequests.push(requestTarget(request))
@@ -92,7 +85,9 @@ test('creating a template sends the form as it is, refreshes the list and opens 
   await screen.getByLabelText('Subject').fill('Hi')
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect.poll(() => bodies).toEqual([{ name: 'Welcome', subject: 'Hi', doc: null }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ name: 'Welcome', subject: 'Hi', previewText: '', style: DEFAULT_STYLE, doc: null }])
   await expect.element(screen.getByText('Template created')).toBeInTheDocument()
   await expectAccessible()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
@@ -107,6 +102,7 @@ test('creating a template sends the form as it is, refreshes the list and opens 
 test('a blank name is refused under its field, and nothing is created', async () => {
   const bodies: unknown[] = []
   worker.use(
+    handleSiteBrandKitGet({ body: UNSAVED_BRAND_KIT }),
     handleSiteTemplatesCreate(async ({ request }) => {
       bodies.push(await request.json())
       return problem(422, { title: 'Unprocessable', errors: { name: ['Name is required'] } })
@@ -121,7 +117,9 @@ test('a blank name is refused under its field, and nothing is created', async ()
   await expect
     .element(screen.getByLabelText('Name', { exact: false }))
     .toHaveAttribute('aria-invalid', 'true')
-  expect(bodies).toEqual([{ name: '  ', subject: '', doc: null }])
+  expect(bodies).toEqual([
+    { name: '  ', subject: '', previewText: '', style: DEFAULT_STYLE, doc: null },
+  ])
   expect(router.state.location.pathname).toBe(CREATE_ROUTE.initialPath)
 })
 

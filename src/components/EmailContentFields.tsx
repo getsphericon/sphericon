@@ -1,0 +1,145 @@
+import { Button, Drawer, Group, SimpleGrid, Stack } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconPalette } from '@tabler/icons-react'
+import { useTranslation } from 'react-i18next'
+
+import { withFieldGroup } from '../forms/useAppForm.ts'
+import type { EmailDocument, MessageStyle } from '../generated/site/types.gen.ts'
+import { zSiteSaveBrandKitInput } from '../generated/site/zod.gen.ts'
+import { boundsOf } from '../utils/bounds.ts'
+import { NOTHING_BOUND } from '../utils/mergeTags.ts'
+import { EmailMessageEditor } from './EmailMessageEditor.tsx'
+
+// A message's style takes the Brand kit's rules (internal/kernel/emailblocks).
+const RADIUS = boundsOf(zSiteSaveBrandKitInput.shape.buttonRadius)
+
+// A message's content on email as a form holds it (ADR 0218): its preview text, its style and its
+// document of Email blocks, null while nothing is written.
+interface EmailContentValues {
+  previewText: string
+  style: MessageStyle
+  doc: EmailDocument | null
+}
+
+const noContent: EmailContentValues = {
+  previewText: '',
+  style: {
+    backgroundColor: '',
+    textColor: '',
+    accentColor: '',
+    buttonTextColor: '',
+    headingFont: '',
+    bodyFont: '',
+    buttonRadius: 0,
+  },
+  doc: null,
+}
+
+// The fields of a message's content on email, for every place that holds one; a form renders them
+// with `fields={{ previewText: 'previewText', style: 'style', doc: 'doc' }}`. The style is the
+// message's own: it starts as the Brand kit's and is changed in its panel for this message alone,
+// and the editor draws the message in it.
+export const EmailContentFields = withFieldGroup({
+  defaultValues: noContent,
+  props: { bound: NOTHING_BOUND },
+  render: function Render({ group, bound }) {
+    const { t } = useTranslation()
+    const [opened, { open, close }] = useDisclosure(false)
+    return (
+      <Stack>
+        <group.AppField name="previewText">
+          {(field) => (
+            <field.TextField
+              label={t(($) => $.emailEditor.previewTextLabel)}
+              description={t(($) => $.emailEditor.previewTextDescription)}
+            />
+          )}
+        </group.AppField>
+        <Drawer
+          opened={opened}
+          onClose={close}
+          position="right"
+          title={t(($) => $.emailEditor.styleTitle)}
+        >
+          <SimpleGrid cols={1}>
+            <group.AppField name="style.backgroundColor">
+              {(field) => (
+                <field.ColorField label={t(($) => $.brandKit.backgroundColorLabel)} format="hex" />
+              )}
+            </group.AppField>
+            <group.AppField name="style.textColor">
+              {(field) => (
+                <field.ColorField label={t(($) => $.brandKit.textColorLabel)} format="hex" />
+              )}
+            </group.AppField>
+            <group.AppField name="style.accentColor">
+              {(field) => (
+                <field.ColorField label={t(($) => $.brandKit.accentColorLabel)} format="hex" />
+              )}
+            </group.AppField>
+            <group.AppField name="style.buttonTextColor">
+              {(field) => (
+                <field.ColorField label={t(($) => $.brandKit.buttonTextColorLabel)} format="hex" />
+              )}
+            </group.AppField>
+            <group.AppField name="style.headingFont">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.brandKit.headingFontLabel)}
+                  description={t(($) => $.brandKit.fontDescription)}
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="style.bodyFont">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.brandKit.bodyFontLabel)}
+                  description={t(($) => $.brandKit.fontDescription)}
+                />
+              )}
+            </group.AppField>
+            <group.AppField name="style.buttonRadius">
+              {(field) => (
+                <field.NumberField
+                  label={t(($) => $.brandKit.buttonRadiusLabel)}
+                  min={RADIUS.min}
+                  max={RADIUS.max}
+                  allowDecimal={false}
+                />
+              )}
+            </group.AppField>
+          </SimpleGrid>
+        </Drawer>
+        <group.AppField name="style">
+          {(style) => (
+            <group.AppField name="doc">
+              {(doc) => (
+                <>
+                  <EmailMessageEditor
+                    doc={doc.state.value}
+                    onChange={doc.handleChange}
+                    messageStyle={style.state.value}
+                    bound={bound}
+                    actions={
+                      <Group justify="flex-end" mb="xs">
+                        <Button
+                          variant="default"
+                          size="xs"
+                          leftSection={<IconPalette size={14} />}
+                          onClick={open}
+                        >
+                          {t(($) => $.emailEditor.styleButton)}
+                        </Button>
+                      </Group>
+                    }
+                  />
+                  <doc.ErrorText />
+                </>
+              )}
+            </group.AppField>
+          )}
+        </group.AppField>
+      </Stack>
+    )
+  },
+})
