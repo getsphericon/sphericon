@@ -400,15 +400,19 @@ test('the lookup lists the refusals that stand, each by what it refuses, how and
 })
 
 test('an address no refusal stands for shows the empty list', async () => {
+  // Only a lifted Suppression is held: it is counted, and refuses nothing any more.
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteContactsLookup({ body: held }),
+    handleSiteContactsLookup({
+      body: { ...held, unsubscribes: 0, suppressions: 1, ...noneStanding },
+    }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'alice@example.com')
 
   await expect.element(screen.getByText('No refusals stand')).toBeInTheDocument()
+  await expect.element(screen.getByText('Suppressions: 1')).toBeInTheDocument()
 })
 
 test('a phone number shows its refusals without the counts and actions of an address', async () => {
