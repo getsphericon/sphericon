@@ -196,7 +196,12 @@ export function BroadcastReportView({
           <Tabs.Tab value="links">{t(($) => $.linkClicks.title)}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="figures" pt="md">
-          <BroadcastFigureTable status={broadcast.status} stats={stats} channel={figures} />
+          <BroadcastFigureTable
+            status={broadcast.status}
+            stats={stats}
+            channel={figures}
+            send={{ broadcastId, channel }}
+          />
         </Tabs.Panel>
         {tabs.map((tab) => (
           <Tabs.Panel key={tab.value} value={tab.value} pt="md">

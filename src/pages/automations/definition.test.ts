@@ -168,7 +168,7 @@ test("a Branch path's stored Condition of every leaf kind is saved back as read"
         channel: 'email',
         test: { kind: 'text', operator: 'eq', value: 'granted' },
       },
-      { kind: 'telegram', operator: 'has' },
+      { kind: 'channelState', channel: 'telegram', operator: 'isNot', states: ['none'] },
       {
         kind: 'group',
         combinator: 'and',

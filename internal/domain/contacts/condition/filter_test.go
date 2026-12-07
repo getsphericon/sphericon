@@ -302,7 +302,7 @@ func TestFilterContainsOfNothingHoldsForAnyText(t *testing.T) {
 }
 
 // An Event filter holds property tests of the one Event it is about and nothing else: a test of the
-// Contact (an attribute, the birthday, a Custom field, a Tag, Telegram or SMS reachability) or of
+// Contact (an attribute, the birthday, a Custom field, a Tag, a Channel state) or of
 // its history (an event count) has no value in its tree, and a property test that names a subject
 // is a Rule's. Each refusal names its entry.
 func TestAnEventFilterHoldsPropertyTestsOnly(t *testing.T) {
@@ -314,8 +314,7 @@ func TestAnEventFilterHoldsPropertyTestsOnly(t *testing.T) {
 		"the birthday":                {birthday(withinLast(7)), `unknown entry kind "birthday"`},
 		"a Custom field":              {customField("plan", text("eq", "pro")), `unknown entry kind "customField"`},
 		"a Tag":                       {tagLeaf("vip", "has"), `unknown entry kind "tag"`},
-		"Telegram reachability":       {telegram("has"), `unknown entry kind "telegram"`},
-		"SMS reachability":            {sms("has"), `unknown entry kind "sms"`},
+		"a Channel state":             {channelState("sms", "is", "may_receive"), `unknown entry kind "channelState"`},
 		"history":                     {eventLeaf("signup", "atLeast", 1, 0), `unknown entry kind "event"`},
 		"the triggering Event's test": {property("tag", text("eq", "vip")), "a filter's property test names no subject"},
 	} {

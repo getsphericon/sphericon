@@ -21087,6 +21087,14 @@ func (s *Server) handleSiteEventsListRequest(args [1]string, argsEscaped bool, w
 					In:   "query",
 				}: params.Email,
 				{
+					Name: "broadcastId",
+					In:   "query",
+				}: params.BroadcastId,
+				{
+					Name: "automationId",
+					In:   "query",
+				}: params.AutomationId,
+				{
 					Name: "includeMachine",
 					In:   "query",
 				}: params.IncludeMachine,

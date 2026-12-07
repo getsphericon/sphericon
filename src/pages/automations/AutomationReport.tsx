@@ -16,6 +16,7 @@ import {
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
+import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
 import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   AutomationReport,
@@ -24,7 +25,7 @@ import type {
   AutomationStep,
   DeferralCauseCount,
 } from '../../generated/site/types.gen.ts'
-import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
+import { zAutomationReportPeriod, zBroadcastChannel } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { SkippedEntriesLink } from './SkippedEntries.tsx'
@@ -328,8 +329,50 @@ function WaitUntilFigures({
   )
 }
 
-// How the emails of an Automation were engaged with over its whole history.
-function Engagement({ report }: { report: AutomationReport }) {
+// The unsubscribes recorded through an Automation, with a link per Channel any were recorded on to
+// the people who unsubscribed there (ADR 0213).
+function UnsubscribedCard({
+  workspaceId,
+  automationId,
+  report,
+}: {
+  workspaceId: string
+  automationId: string
+  report: AutomationReport
+}) {
+  const { t } = useTranslation()
+  const { formatNumber } = useFormat()
+  const counts = report.unsubscribed
+  const channels = zBroadcastChannel.options.filter((channel) => counts[channel] > 0)
+  return (
+    <StatCard
+      label={t(($) => $.automations.unsubscribed)}
+      value={sumBy(channels, (channel) => counts[channel])}
+    >
+      {channels.map((channel) => (
+        <Text key={channel} size="xs">
+          <UnsubscribesLink workspaceId={workspaceId} channel={channel} send={{ automationId }}>
+            {t(($) => $.automations.unsubscribedOn, {
+              channel: t(($) => $.broadcasts.channels[channel]),
+              n: formatNumber(counts[channel]),
+            })}
+          </UnsubscribesLink>
+        </Text>
+      ))}
+    </StatCard>
+  )
+}
+
+// How the messages of an Automation were engaged with over its whole history.
+function Engagement({
+  workspaceId,
+  automationId,
+  report,
+}: {
+  workspaceId: string
+  automationId: string
+  report: AutomationReport
+}) {
   const { t } = useTranslation()
   const { locale } = useFormat()
   const revenue = formatMessageRevenue(report.revenue, locale)
@@ -351,6 +394,7 @@ function Engagement({ report }: { report: AutomationReport }) {
         <StatCard label={t(($) => $.automations.bounced)} value={report.bounced} />
         <StatCard label={t(($) => $.automations.complained)} value={report.complained} />
         <StatCard label={t(($) => $.automations.captured)} value={report.captured} />
+        <UnsubscribedCard workspaceId={workspaceId} automationId={automationId} report={report} />
         {revenue !== null && (
           <>
             <StatCard label={t(($) => $.messageRevenue.orders)} value={report.revenue.orders} />
@@ -455,7 +499,7 @@ function ReportFigures({
       </Stack>
       <WaitUntilFigures report={report} liveSteps={liveSteps} />
       <StepFigures report={report} liveSteps={liveSteps} />
-      <Engagement report={report} />
+      <Engagement workspaceId={workspaceId} automationId={automationId} report={report} />
     </Stack>
   )
 }

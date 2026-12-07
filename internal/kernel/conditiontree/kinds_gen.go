@@ -11,8 +11,7 @@ const (
 	KindAttribute          Kind = "attribute"
 	KindBirthday           Kind = "birthday"
 	KindTag                Kind = "tag"
-	KindTelegram           Kind = "telegram"
-	KindSms                Kind = "sms"
+	KindChannelState       Kind = "channelState"
 	KindEngagementTracking Kind = "engagementTracking"
 	KindCustomField        Kind = "customField"
 	KindEvent              Kind = "event"
@@ -27,8 +26,7 @@ var SegmentKinds = []Kind{
 	KindAttribute,
 	KindBirthday,
 	KindTag,
-	KindTelegram,
-	KindSms,
+	KindChannelState,
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
@@ -40,8 +38,7 @@ var RuleKinds = []Kind{
 	KindAttribute,
 	KindBirthday,
 	KindTag,
-	KindTelegram,
-	KindSms,
+	KindChannelState,
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
@@ -54,8 +51,7 @@ var BranchKinds = []Kind{
 	KindAttribute,
 	KindBirthday,
 	KindTag,
-	KindTelegram,
-	KindSms,
+	KindChannelState,
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,
@@ -69,8 +65,7 @@ var WaitForEventKinds = []Kind{
 	KindAttribute,
 	KindBirthday,
 	KindTag,
-	KindTelegram,
-	KindSms,
+	KindChannelState,
 	KindEngagementTracking,
 	KindCustomField,
 	KindEvent,

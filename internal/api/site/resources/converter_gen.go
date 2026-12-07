@@ -35,6 +35,7 @@ import (
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	contactsexport "github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -664,6 +665,7 @@ func (c *ConverterImpl) AutomationReportToResource(source automations.Report) si
 	siteapiAutomationReport.Bounced = count(source.Bounced)
 	siteapiAutomationReport.Complained = count(source.Complained)
 	siteapiAutomationReport.Captured = count(source.Captured)
+	siteapiAutomationReport.Unsubscribed = c.automationsUnsubscribedToSiteapiAutomationUnsubscribed(source.Unsubscribed)
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
@@ -1154,6 +1156,24 @@ func (c *ConverterImpl) CapturedMessagesToSummaries(source []*ent.CapturedMessag
 		siteapiSiteCapturedMessageSummaryList[i] = c.CapturedMessageToSummary(source[i])
 	}
 	return siteapiSiteCapturedMessageSummaryList
+}
+func (c *ConverterImpl) ChannelStateToResource(source eligibility.State) site.ChannelState {
+	var siteapiChannelState site.ChannelState
+	switch source {
+	case eligibility.StateMayReceive:
+		siteapiChannelState = site.ChannelStateMayReceive
+	case eligibility.StateNeedsConfirmation:
+		siteapiChannelState = site.ChannelStateNeedsConfirmation
+	case eligibility.StateNone:
+		siteapiChannelState = site.ChannelStateNone
+	case eligibility.StateOptedOut:
+		siteapiChannelState = site.ChannelStateOptedOut
+	case eligibility.StateSuppressed:
+		siteapiChannelState = site.ChannelStateSuppressed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiChannelState
 }
 func (c *ConverterImpl) CnameRecordToResource(source trackingdomains.Record) site.CnameRecord {
 	var siteapiCnameRecord site.CnameRecord
@@ -5002,6 +5022,13 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationStepFigures
+}
+func (c *ConverterImpl) automationsUnsubscribedToSiteapiAutomationUnsubscribed(source automations.Unsubscribed) site.AutomationUnsubscribed {
+	var siteapiAutomationUnsubscribed site.AutomationUnsubscribed
+	siteapiAutomationUnsubscribed.Email = count(source.Email)
+	siteapiAutomationUnsubscribed.SMS = count(source.SMS)
+	siteapiAutomationUnsubscribed.Telegram = count(source.Telegram)
+	return siteapiAutomationUnsubscribed
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) site.AutomationWaitUntilFigures {
 	var siteapiAutomationWaitUntilFigures site.AutomationWaitUntilFigures

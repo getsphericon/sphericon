@@ -346,3 +346,10 @@
   period_minutes: 1440
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 2232
+  workspace_id: 2232
+  channel: sms
+  max_messages: 3
+  period_minutes: 1440
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

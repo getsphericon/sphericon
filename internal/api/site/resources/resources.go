@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -310,6 +311,10 @@ type Converter interface {
 	SendingWindowToResource(source workspaces.SendingWindow) siteapi.SiteSendingWindow
 	// goverter:enum:transform value
 	FrequencyCapChannelToResource(source channels.Channel) siteapi.FrequencyCapChannel
+	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
+	// added on either side alone fails generation, here or in ChannelStateIn.
+	// goverter:enum:transform value
+	ChannelStateToResource(source eligibility.State) siteapi.ChannelState
 	// Only SMS has a Sending window (workspaces.HasSendingWindow).
 	// goverter:enum:transform value
 	// goverter:enum:map Email @panic

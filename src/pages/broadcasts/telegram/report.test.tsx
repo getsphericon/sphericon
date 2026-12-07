@@ -11,7 +11,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { TELEGRAM_BROADCAST_FIGURES, telegramBroadcast, testId } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastReportPage } from './report.tsx'
 
@@ -77,6 +77,26 @@ test('a Telegram broadcast shows its figures without open or delivery ones', asy
     expect(absentMessage).toEqual([])
   }
   await expectAccessible()
+})
+
+test('links its unsubscribe count to its Telegram unsubscribes on the Activity page', async () => {
+  serve(
+    telegramBroadcast({
+      ...NO_AUDIENCE,
+      id: testId(7),
+      status: 'sent',
+      stats: { ...TELEGRAM_BROADCAST_FIGURES, sentCount: 190, unsubscribedCount: 3 },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<TelegramBroadcastReportPage />, REPORT_ROUTE)
+
+  const link = screen.getByRole('row', { name: /^Unsubscribed/ }).getByRole('link', { name: '3' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/activity',
+    search: { action: 'telegram.unsubscribed', broadcastId: testId(7) },
+  })
 })
 
 // A bot whose token Telegram refused holds a Telegram broadcast; the report says how to lift it.

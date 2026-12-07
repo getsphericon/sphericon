@@ -1,7 +1,12 @@
 import type { TFunction } from 'i18next'
 import type { Field, InputType, Operator } from 'react-querybuilder'
 
-import { CustomFieldType, HasOperator, StateOperator } from '../../generated/site/types.gen.ts'
+import {
+  ChannelStateOperator,
+  CustomFieldType,
+  HasOperator,
+  StateOperator,
+} from '../../generated/site/types.gen.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import { leafTests, namedOperator, operatorName, testOperators } from './condition.ts'
 import type { NamedOperator, TestKind } from './condition.ts'
@@ -86,10 +91,12 @@ export function tagOperators(t: TFunction): Operator[] {
   }))
 }
 
-// Telegram and SMS: a Contact has a chat bound, or a phone that can be texted, or does not; no
-// value to type.
-export function haveOperators(t: TFunction): Operator[] {
-  return tagOperators(t).map((has) => ({ ...has, arity: 'unary' }))
+// A Channel state is, or is not, one of the states picked as the value (ADR 0213).
+export function channelStateOperators(t: TFunction): Operator[] {
+  return Object.values(ChannelStateOperator).map((op) => ({
+    name: op,
+    label: t(($) => $.conditions.channelStateOperators[op]),
+  }))
 }
 
 // isPresence tells a presence test's operator, which compares with no value.

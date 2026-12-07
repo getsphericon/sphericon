@@ -142,10 +142,13 @@ func TestGenerateConditionOperatorsTypesEachOperatorEnumWithItsList(t *testing.T
 	 "PresenceOperator":{"type":"string","enum":["set","notSet"]},
 	 "StateOperator":{"type":"string","enum":["eq","neq"]},
 	 "HasOperator":{"type":"string","enum":["has","doesNotHave"]},
+	 "ChannelStateOperator":{"type":"string","enum":["is","isNot"]},
 	 "EventCountOperator":{"type":"string","enum":["atLeast","atMost"]},
 	 "MessageSender":{"type":"string","enum":["broadcast","automation"]},
 	 "EngagementTrackingChannel":{"type":"string","enum":["email","telegram"]},
-	 "MessageEngagement":{"type":"string","enum":["opened","clicked"]}}}}`))
+	 "MessageEngagement":{"type":"string","enum":["opened","clicked"]},
+	 "ChannelStateChannel":{"type":"string","enum":["email","sms"]},
+	 "ChannelState":{"type":"string","enum":["none","may_receive"]}}}}`))
 	require.NoError(t, err)
 
 	out := string(src)
@@ -154,6 +157,9 @@ func TestGenerateConditionOperatorsTypesEachOperatorEnumWithItsList(t *testing.T
 	require.Regexp(t, `PresenceNotSet\s+PresenceOperator = "notSet"`, out)
 	require.Regexp(t, `var StateOperators = \[\]StateOperator\{\s+StateEq,\s+StateNeq,\s+\}`, out)
 	require.Regexp(t, `DoesNotHave\s+HasOperator = "doesNotHave"`, out)
+	require.Regexp(t, `var StateChannels = \[\]StateChannel\{\s+StateEmail,\s+StateSms,\s+\}`, out)
+	require.Regexp(t, `ChannelStateMayReceive\s+ChannelState = "may_receive"`, out)
+	require.Regexp(t, `var ChannelStateOperators = \[\]ChannelStateOperator\{\s+Is,\s+IsNot,\s+\}`, out)
 	require.Regexp(t, `AtMost\s+EventCountOperator = "atMost"`, out)
 	require.Regexp(t, `var Senders = \[\]Sender\{\s+SenderBroadcast,\s+SenderAutomation,\s+\}`, out)
 	require.Regexp(t, `var TrackingChannels = \[\]TrackingChannel\{\s+TrackingEmail,\s+TrackingTelegram,\s+\}`, out)

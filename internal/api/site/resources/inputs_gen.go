@@ -18,6 +18,7 @@ import (
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	contactsexport "github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -332,6 +333,24 @@ func (c *InputsImpl) BroadcastsOrder(source site.SiteBroadcastsOrder) broadcasts
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return broadcastsOrder
+}
+func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State {
+	var eligibilityState eligibility.State
+	switch source {
+	case site.ChannelStateMayReceive:
+		eligibilityState = eligibility.StateMayReceive
+	case site.ChannelStateNeedsConfirmation:
+		eligibilityState = eligibility.StateNeedsConfirmation
+	case site.ChannelStateNone:
+		eligibilityState = eligibility.StateNone
+	case site.ChannelStateOptedOut:
+		eligibilityState = eligibility.StateOptedOut
+	case site.ChannelStateSuppressed:
+		eligibilityState = eligibility.StateSuppressed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return eligibilityState
 }
 func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput {
 	var workspacesSetConfirmationEmailInput workspaces.SetConfirmationEmailInput

@@ -29,6 +29,9 @@ type LogFilter struct {
 	// Email matches case-insensitively: Contact emails are stored as entered, but collect
 	// ingestion lowercases Event emails, so an exact match would miss tracked Events.
 	Email string
+	// BroadcastID and AutomationID select the Events that name the Broadcast or the Automation
+	// (their own columns, which an Erasure clears from an erased Contact's Events).
+	BroadcastID, AutomationID *int64
 	// IncludeMachine lists the opens and clicks made by software too (ADR 0053); by default
 	// they stay in the log and out of the page.
 	IncludeMachine bool
@@ -45,6 +48,12 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 	}
 	if f.Email != "" {
 		q = q.Where(event.EmailEqualFold(f.Email))
+	}
+	if f.BroadcastID != nil {
+		q = q.Where(event.BroadcastID(*f.BroadcastID))
+	}
+	if f.AutomationID != nil {
+		q = q.Where(event.AutomationID(*f.AutomationID))
 	}
 	if !f.IncludeMachine {
 		// The machine column is the projection's (Projection.Machine), set by an open or a click

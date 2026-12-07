@@ -8,13 +8,17 @@ import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { OpenFigureBar } from '../../components/openFigure/OpenFigureBar.tsx'
 import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
+import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
 import type {
+  BroadcastChannel,
   BroadcastStatus,
+  EntityId,
   OpenCount,
   OpenRate,
   SiteBroadcastFigures,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { shareOf } from './shareOf.ts'
 
@@ -62,8 +66,32 @@ export interface ChannelFigures {
   rows: Record<Stage, Row[]>
 }
 
+// The Broadcast a report is of and its Channel, whose unsubscribe Events its count links to.
+interface Send {
+  broadcastId: EntityId
+  channel: BroadcastChannel
+}
+
+// The unsubscribe count, a link to the people who unsubscribed while there are any.
+function UnsubscribedCount({ send, count }: { send: Send; count: number }) {
+  const { formatNumber } = useFormat()
+  const { workspaceId } = workspaceRoute.useParams()
+  return (
+    <UnsubscribesLink
+      workspaceId={workspaceId}
+      channel={send.channel}
+      send={{ broadcastId: send.broadcastId }}
+    >
+      {formatNumber(count)}
+    </UnsubscribesLink>
+  )
+}
+
 // The rows every Channel has, by stage, in the same place on every report.
-function sharedRows(t: TFunction, status: BroadcastStatus, stats: SiteBroadcastFigures) {
+function sharedRows(
+  t: TFunction,
+  { status, stats, send }: { status: BroadcastStatus; stats: SiteBroadcastFigures; send: Send },
+) {
   const recipients = stats.recipientsTotal
   const sending: Row[] = [
     { label: t(($) => $.broadcasts.stats.recipients), count: recipients },
@@ -119,7 +147,12 @@ function sharedRows(t: TFunction, status: BroadcastStatus, stats: SiteBroadcastF
     },
     {
       label: t(($) => $.broadcasts.stats.unsubscribed),
-      count: stats.unsubscribedCount,
+      count:
+        stats.unsubscribedCount > 0 ? (
+          <UnsubscribedCount send={send} count={stats.unsubscribedCount} />
+        ) : (
+          stats.unsubscribedCount
+        ),
       rate: stats.unsubscribeRate,
       base: 'sent',
       adverse: true,
@@ -134,10 +167,16 @@ function rowGroups(
     status,
     stats,
     channel,
-  }: { status: BroadcastStatus; stats: SiteBroadcastFigures; channel: ChannelFigures },
+    send,
+  }: {
+    status: BroadcastStatus
+    stats: SiteBroadcastFigures
+    channel: ChannelFigures
+    send: Send
+  },
   locale: string,
 ): RowGroup[] {
-  const shared = sharedRows(t, status, stats)
+  const shared = sharedRows(t, { status, stats, send })
   const stage = (key: Stage) => [...shared[key], ...channel.rows[key]]
   const groups: RowGroup[] = [
     { title: t(($) => $.broadcastReport.groups.sending), rows: stage('sending') },
@@ -208,15 +247,18 @@ function RateBar({ rate, adverse }: { rate: number | OpenRate | null; adverse: b
 // Every figure of a Broadcast in one table, grouped by stage (sending, delivery, engagement,
 // revenue): a row's count, its share and what the share is over, so a count and its rate are never
 // apart. Each stage holds the rows every Channel has, then its Channel's own (`channel`); a stage
-// with no row has no group (Telegram has no delivery figure).
+// with no row has no group (Telegram has no delivery figure). The unsubscribe count links to the
+// Broadcast's unsubscribe Events of its Channel (`send`).
 export function BroadcastFigureTable({
   status,
   stats,
   channel,
+  send,
 }: {
   status: BroadcastStatus
   stats: SiteBroadcastFigures
   channel: ChannelFigures
+  send: Send
 }) {
   const { t } = useTranslation()
   const { locale } = useFormat()
@@ -241,7 +283,7 @@ export function BroadcastFigureTable({
             <Table.Th>{t(($) => $.broadcastReport.columns.base)}</Table.Th>
           </Table.Tr>
         </Table.Thead>
-        {rowGroups(t, { status, stats, channel }, locale).map((group) => (
+        {rowGroups(t, { status, stats, channel, send }, locale).map((group) => (
           <Table.Tbody key={group.title}>
             <Table.Tr bg="var(--mantine-color-default-hover)">
               <Table.Th colSpan={5} scope="colgroup">

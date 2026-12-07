@@ -63,9 +63,10 @@ func property(key string, test leaf) leaf {
 
 func tagLeaf(name, op string) leaf { return leaf{"kind": "tag", "name": name, "operator": op} }
 
-func telegram(op string) leaf { return leaf{"kind": "telegram", "operator": op} }
-
-func sms(op string) leaf { return leaf{"kind": "sms", "operator": op} }
+// channelState is a test of the Contact's Channel state on channel: is or isNot one of states.
+func channelState(channel, op string, states ...string) leaf {
+	return leaf{"kind": "channelState", "channel": channel, "operator": op, "states": states}
+}
 
 // eventLeaf is an event count leaf; withinDays 0 leaves the window out (all time).
 func eventLeaf(action, op string, times, withinDays int) leaf {

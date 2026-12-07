@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   siteSegmentsGetOptions,
@@ -419,8 +420,8 @@ const EVERY_LEAF: SegmentCondition = {
     },
     { kind: 'attribute', attribute: 'city', test: { kind: 'presence', operator: 'notSet' } },
     { kind: 'birthday', test: { kind: 'withinLast', days: 7 } },
-    { kind: 'telegram', operator: 'has' },
-    { kind: 'sms', operator: 'doesNotHave' },
+    { kind: 'channelState', channel: 'telegram', operator: 'isNot', states: ['none'] },
+    { kind: 'channelState', channel: 'sms', operator: 'is', states: ['may_receive'] },
     {
       kind: 'group',
       combinator: 'and',
@@ -509,6 +510,86 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         },
       },
     ])
+})
+
+// A Channel state is tested as a Channel's field (ADR 0213): is or is not one of the states picked.
+test('the builder offers a Channel state test: a Channel, is or is not, and the states picked', async () => {
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(handleSiteSegmentsCreate(recording(bodies, { id: testId(42), name: 'Blocked' }, 201)))
+
+  const { screen } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
+  await screen.getByLabelText('Name', { exact: false }).fill('Blocked')
+  await screen.getByRole('button', { name: 'Add rule' }).click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
+  await screen.getByRole('option', { name: 'Email state' }).click()
+  await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('is one of')
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'is not one of' }).click()
+  // The states' list opens from the box around the picked ones, which covers its input.
+  await screen.getByRole('combobox', { name: 'Value' }).click({ force: true })
+  await screen.getByRole('option', { name: 'opted out' }).click()
+  await screen.getByRole('option', { name: 'suppressed' }).click()
+  await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        name: 'Blocked',
+        condition: {
+          ...EMPTY_CONDITION,
+          entries: [
+            {
+              kind: 'channelState',
+              channel: 'email',
+              operator: 'isNot',
+              states: ['opted_out', 'suppressed'],
+            },
+          ],
+        },
+      },
+    ])
+})
+
+test('a stored Channel state test reads as its Channel, is or is not, and its states', async () => {
+  serveCatalogue()
+  worker.use(
+    handleSiteSegmentsGet({
+      body: {
+        archivedAt: null,
+        id: testId(7),
+        name: 'Unreachable on Telegram',
+        condition: {
+          ...EMPTY_CONDITION,
+          entries: [
+            {
+              kind: 'channelState',
+              channel: 'telegram',
+              operator: 'isNot',
+              states: ['may_receive', 'needs_confirmation'],
+            },
+          ],
+        },
+        authors: [],
+        revision: 1,
+        ...TIMESTAMPS,
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
+  const rule = screen.getByRole('group', { name: 'Rule 1', exact: true })
+
+  await expect.element(rule.getByRole('combobox', { name: 'Field' })).toHaveValue('Telegram state')
+  await expect
+    .element(rule.getByRole('combobox', { name: 'Operator' }))
+    .toHaveValue('is not one of')
+  // Each state picked shows as a pill; the closed list of the states offered stays hidden.
+  await expect.element(rule.getByText('may receive', { exact: true }).first()).toBeVisible()
+  await expect.element(rule.getByText('needs confirmation', { exact: true }).first()).toBeVisible()
+  await expect.element(rule.getByText('opted out', { exact: true }).first()).not.toBeVisible()
 })
 
 // A stored Segment that counts purchases over all time.

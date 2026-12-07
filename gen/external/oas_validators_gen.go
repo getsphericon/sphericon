@@ -3117,13 +3117,8 @@ func (s BranchConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafInputBranchConditionNodeInputSum:
-		if err := s.TelegramLeafInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafInputBranchConditionNodeInputSum:
-		if err := s.SmsLeafInput.Validate(); err != nil {
+	case ChannelStateLeafInputBranchConditionNodeInputSum:
+		if err := s.ChannelStateLeafInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -3179,13 +3174,8 @@ func (s BranchConditionNodeSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafBranchConditionNodeSum:
-		if err := s.TelegramLeaf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafBranchConditionNodeSum:
-		if err := s.SmsLeaf.Validate(); err != nil {
+	case ChannelStateLeafBranchConditionNodeSum:
+		if err := s.ChannelStateLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -4440,6 +4430,227 @@ func (s *CapturedMessagesListOK) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s ChannelState) Validate() error {
+	switch s {
+	case "none":
+		return nil
+	case "may_receive":
+		return nil
+	case "needs_confirmation":
+		return nil
+	case "opted_out":
+		return nil
+	case "suppressed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ChannelStateChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	case "sms":
+		return nil
+	case "telegram":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *ChannelStateLeaf) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.States == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    1,
+			MinLengthSet: true,
+			MaxLength:    0,
+			MaxLengthSet: false,
+		}).ValidateLength(len(s.States)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.States {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "states",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ChannelStateLeafInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.States == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    1,
+			MinLengthSet: true,
+			MaxLength:    0,
+			MaxLengthSet: false,
+		}).ValidateLength(len(s.States)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.States {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "states",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s ChannelStateLeafInputKind) Validate() error {
+	switch s {
+	case "channelState":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ChannelStateLeafKind) Validate() error {
+	switch s {
+	case "channelState":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ChannelStateOperator) Validate() error {
+	switch s {
+	case "is":
+		return nil
+	case "isNot":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *CnameRecord) Validate() error {
@@ -12374,13 +12585,8 @@ func (s RuleConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafInputRuleConditionNodeInputSum:
-		if err := s.TelegramLeafInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafInputRuleConditionNodeInputSum:
-		if err := s.SmsLeafInput.Validate(); err != nil {
+	case ChannelStateLeafInputRuleConditionNodeInputSum:
+		if err := s.ChannelStateLeafInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -12431,13 +12637,8 @@ func (s RuleConditionNodeSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafRuleConditionNodeSum:
-		if err := s.TelegramLeaf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafRuleConditionNodeSum:
-		if err := s.SmsLeaf.Validate(); err != nil {
+	case ChannelStateLeafRuleConditionNodeSum:
+		if err := s.ChannelStateLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -13272,13 +13473,8 @@ func (s SegmentConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafInputSegmentConditionNodeInputSum:
-		if err := s.TelegramLeafInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafInputSegmentConditionNodeInputSum:
-		if err := s.SmsLeafInput.Validate(); err != nil {
+	case ChannelStateLeafInputSegmentConditionNodeInputSum:
+		if err := s.ChannelStateLeafInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -13324,13 +13520,8 @@ func (s SegmentConditionNodeSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafSegmentConditionNodeSum:
-		if err := s.TelegramLeaf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafSegmentConditionNodeSum:
-		if err := s.SmsLeaf.Validate(); err != nil {
+	case ChannelStateLeafSegmentConditionNodeSum:
+		if err := s.ChannelStateLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -14724,92 +14915,6 @@ func (s SmsFromKind) Validate() error {
 	}
 }
 
-func (s *SmsLeaf) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Operator.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "operator",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SmsLeafInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Operator.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "operator",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SmsLeafInputKind) Validate() error {
-	switch s {
-	case "sms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SmsLeafKind) Validate() error {
-	switch s {
-	case "sms":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SmsOptOut) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -15928,92 +16033,6 @@ func (s TelegramConfigInputKind) Validate() error {
 }
 
 func (s TelegramConfigKind) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *TelegramLeaf) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Operator.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "operator",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *TelegramLeafInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Operator.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "operator",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s TelegramLeafInputKind) Validate() error {
-	switch s {
-	case "telegram":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s TelegramLeafKind) Validate() error {
 	switch s {
 	case "telegram":
 		return nil
@@ -18065,13 +18084,8 @@ func (s WaitForEventConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafInputWaitForEventConditionNodeInputSum:
-		if err := s.TelegramLeafInput.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafInputWaitForEventConditionNodeInputSum:
-		if err := s.SmsLeafInput.Validate(); err != nil {
+	case ChannelStateLeafInputWaitForEventConditionNodeInputSum:
+		if err := s.ChannelStateLeafInput.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -18122,13 +18136,8 @@ func (s WaitForEventConditionNodeSum) Validate() error {
 			return err
 		}
 		return nil
-	case TelegramLeafWaitForEventConditionNodeSum:
-		if err := s.TelegramLeaf.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SmsLeafWaitForEventConditionNodeSum:
-		if err := s.SmsLeaf.Validate(); err != nil {
+	case ChannelStateLeafWaitForEventConditionNodeSum:
+		if err := s.ChannelStateLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil

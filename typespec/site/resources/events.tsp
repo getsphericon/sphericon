@@ -144,6 +144,13 @@ namespace SiteEvents {
     /** Filter by the email associated with the event */
     @query email?: string,
 
+    /** Filter by the Broadcast whose message the event is about */
+    @query broadcastId?: EntityId,
+
+    /** Filter by the Automation the event is about (an Enrollment's, or the one whose message it
+     * is about) */
+    @query automationId?: EntityId,
+
     /** List the opens and clicks made by software (machine engagement) too; omitted, they are left out */
     @query includeMachine?: boolean,
   ): Page<SiteEventResource> | Problem;

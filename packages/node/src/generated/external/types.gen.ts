@@ -930,6 +930,12 @@ export type AutomationReport = {
    */
   captured: number;
   /**
+   * The unsubscribes recorded through the automation on each Channel, over its whole history: its
+   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
+   * Events, so their unsubscribes no longer count here
+   */
+  unsubscribed: AutomationUnsubscribed;
+  /**
    * Orders credited to the automation and their net revenue, over its whole history (ADR 0064)
    */
   revenue: MessageRevenue;
@@ -1284,6 +1290,24 @@ export type AutomationTriggerInput = ({
 } & DateTriggerInput);
 
 /**
+ * An automation's unsubscribes on each Channel it sends on
+ */
+export type AutomationUnsubscribed = {
+  /**
+   * `email.unsubscribed` Events that name the automation
+   */
+  email: number;
+  /**
+   * `sms.unsubscribed` Events that name the automation
+   */
+  sms: number;
+  /**
+   * `telegram.unsubscribed` Events that name the automation
+   */
+  telegram: number;
+};
+
+/**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)
  */
 export type AutomationVersion = {
@@ -1595,10 +1619,8 @@ export type BranchConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -1623,10 +1645,8 @@ export type BranchConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -2386,6 +2406,100 @@ export const CapturedMessageSurface = {
  * The surface that asked for the send a Captured message belongs to
  */
 export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
+
+/**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export const ChannelState = {
+  NONE: 'none',
+  MAY_RECEIVE: 'may_receive',
+  NEEDS_CONFIRMATION: 'needs_confirmation',
+  OPTED_OUT: 'opted_out',
+  SUPPRESSED: 'suppressed'
+} as const;
+
+/**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export type ChannelState = typeof ChannelState[keyof typeof ChannelState];
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export const ChannelStateChannel = {
+  EMAIL: 'email',
+  SMS: 'sms',
+  TELEGRAM: 'telegram'
+} as const;
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export type ChannelStateChannel = typeof ChannelStateChannel[keyof typeof ChannelStateChannel];
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export type ChannelStateLeaf = {
+  kind: 'channelState';
+  /**
+   * The Channel whose state is tested
+   */
+  channel: ChannelStateChannel;
+  /**
+   * Whether the state is one of the states, or none of them
+   */
+  operator: ChannelStateOperator;
+  /**
+   * The states compared with
+   */
+  states: Array<ChannelState>;
+};
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export type ChannelStateLeafInput = {
+  kind: 'channelState';
+  /**
+   * The Channel whose state is tested
+   */
+  channel: ChannelStateChannel;
+  /**
+   * Whether the state is one of the states, or none of them
+   */
+  operator: ChannelStateOperator;
+  /**
+   * The states compared with
+   */
+  states: Array<ChannelState>;
+};
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export const ChannelStateOperator = { IS: 'is', IS_NOT: 'isNot' } as const;
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export type ChannelStateOperator = typeof ChannelStateOperator[keyof typeof ChannelStateOperator];
 
 /**
  * The CNAME record to publish: `host` must point at `target`
@@ -5584,12 +5698,12 @@ export const GrantableScope = {
 export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
 
 /**
- * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
+ * Whether a Contact has a Tag
  */
 export const HasOperator = { HAS: 'has', DOES_NOT_HAVE: 'doesNotHave' } as const;
 
 /**
- * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
+ * Whether a Contact has a Tag
  */
 export type HasOperator = typeof HasOperator[keyof typeof HasOperator];
 
@@ -7208,10 +7322,8 @@ export type RuleConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -7234,10 +7346,8 @@ export type RuleConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -7544,10 +7654,8 @@ export type SegmentConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -7568,10 +7676,8 @@ export type SegmentConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
@@ -8398,30 +8504,6 @@ export const SmsFromKind = {
 export type SmsFromKind = typeof SmsFromKind[keyof typeof SmsFromKind];
 
 /**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export type SmsLeaf = {
-  kind: 'sms';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
-};
-
-/**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export type SmsLeafInput = {
-  kind: 'sms';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
-};
-
-/**
  * The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped
  */
 export type SmsOptOut = {
@@ -9051,28 +9133,6 @@ export type TelegramConfigInput = {
    * The bot token
    */
   token: string;
-};
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export type TelegramLeaf = {
-  kind: 'telegram';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
-};
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export type TelegramLeafInput = {
-  kind: 'telegram';
-  /**
-   * Has one or does not
-   */
-  operator: HasOperator;
 };
 
 /**
@@ -10094,10 +10154,8 @@ export type WaitForEventConditionNode = ({
 } & BirthdayLeaf) | ({
   kind: 'tag';
 } & TagLeaf) | ({
-  kind: 'telegram';
-} & TelegramLeaf) | ({
-  kind: 'sms';
-} & SmsLeaf) | ({
+  kind: 'channelState';
+} & ChannelStateLeaf) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeaf) | ({
   kind: 'customField';
@@ -10121,10 +10179,8 @@ export type WaitForEventConditionNodeInput = ({
 } & BirthdayLeafInput) | ({
   kind: 'tag';
 } & TagLeafInput) | ({
-  kind: 'telegram';
-} & TelegramLeafInput) | ({
-  kind: 'sms';
-} & SmsLeafInput) | ({
+  kind: 'channelState';
+} & ChannelStateLeafInput) | ({
   kind: 'engagementTracking';
 } & EngagementTrackingLeafInput) | ({
   kind: 'customField';
