@@ -115,8 +115,10 @@ test('shows the automation and the contacts enrolled in it', async () => {
 
   await expect.element(screen.getByText('Welcome series')).toBeInTheDocument()
   await expectAccessible()
+  await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   await expect.element(screen.getByText('Events retained indefinitely.')).toBeVisible()
-  await expect.element(screen.getByText(testId(42))).toBeInTheDocument()
+  await screen.getByRole('tab', { name: 'Enrollments' }).click()
+  await expect.element(screen.getByText(testId(42))).toBeVisible()
   await expect.element(screen.getByRole('cell', { name: 'Completed' })).toBeInTheDocument()
   // An Enrollment on a wait shows when the wait is due.
   await expect.element(screen.getByRole('cell', { name: 'Waiting until' })).toBeInTheDocument()
@@ -177,6 +179,7 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
+  await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   // The opens and the machine opens are both low-confidence figures: this is the opens'.
   const opens = screen.getByRole('paragraph').filter({ hasText: /^12 Low confidence$/ })
   await expect.element(opens.getByText('Low confidence', { exact: true })).toBeVisible()
@@ -193,8 +196,9 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await expect.element(screen.getByText('5', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Captured, not delivered')).toBeInTheDocument()
   await expect.element(screen.getByText('8', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('https://dest.test/a')).toBeInTheDocument()
-  await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
+  await screen.getByRole('tab', { name: 'Clicked links' }).click()
+  await expect.element(screen.getByText('https://dest.test/a')).toBeVisible()
+  await expect.element(screen.getByText('https://dest.test/b')).toBeVisible()
 })
 
 test('shows the orders, the net revenue and the revenue per recipient credited to the automation', async () => {
@@ -475,16 +479,20 @@ test('shows what the live version does, its exit and goal events included, not t
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
-  await expect.element(screen.getByText('Live version 1')).toBeInTheDocument()
-  await expect.element(screen.getByText('signup')).toBeInTheDocument()
-  await expect.element(screen.getByText('account_closed')).toBeInTheDocument()
-  await expect.element(screen.getByText('course_started')).toBeInTheDocument()
-  await expect.element(screen.getByText('Send email: Welcome aboard')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Send email: Second look · Mailgun relay'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Apply tag: onboarded')).toBeInTheDocument()
-  await expect.element(screen.getByText('End', { exact: true })).toBeInTheDocument()
+  // The status line names the live version, what enrolls a contact and its goal.
+  await expect.element(screen.getByText('Live version 1')).toBeVisible()
+  await expect.element(screen.getByText('Enrolls on signup')).toBeVisible()
+  await expect.element(screen.getByText('Goal course_started')).toBeVisible()
+
+  await screen.getByRole('tab', { name: 'Live version' }).click()
+  const live = screen.getByRole('tabpanel', { name: 'Live version' })
+  await expect.element(live.getByText('signup')).toBeVisible()
+  await expect.element(live.getByText('account_closed')).toBeVisible()
+  await expect.element(live.getByText('course_started')).toBeVisible()
+  await expect.element(live.getByText('Send email: Welcome aboard')).toBeVisible()
+  await expect.element(live.getByText('Send email: Second look · Mailgun relay')).toBeVisible()
+  await expect.element(live.getByText('Apply tag: onboarded')).toBeVisible()
+  await expect.element(live.getByText('End', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('course_completed')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Call a URL')).not.toBeInTheDocument()
 })
@@ -714,46 +722,54 @@ test('shows what the enrollments did in the period against the period before', a
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
-  await expect.element(screen.getByText('Entered', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 0', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('23h 37m')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 16h (+47.66%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('$35.00')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: $25.00 (+40%)')).toBeInTheDocument()
-  // Both periods are still accruing: the current one, and the one before under it.
+  // The key figures: an outcome's share is over the 4 enrollments that ended, its change in points.
+  await expect
+    .element(screen.getByRole('article', { name: 'Entered' }))
+    .toMatchTextContent(/^Entered\+33\.33%44 contacts · 62 refused$/)
+  await expect
+    .element(screen.getByRole('article', { name: 'Goal conversion' }))
+    .toMatchTextContent(/^Goal conversion-8\.3 pp25%1 of 4 ended$/)
+  await expect
+    .element(screen.getByRole('article', { name: 'Exited or failed' }))
+    .toMatchTextContent(/^Exited or failed\+16\.7 pp50%2 of 4 ended$/)
+  await expect
+    .element(screen.getByRole('article', { name: 'Revenue in the period' }))
+    .toMatchTextContent(/^Revenue in the period\+40%\$35\.001 order$/)
+
+  // Every figure in the table, against the 30 days before.
+  await expect.element(screen.getByText('Previous 30 days', { exact: true })).toBeVisible()
+  const row = (name: string | RegExp) => screen.getByRole('row', { name })
+  await expect.element(row('Entered 4 3 +33.33%')).toBeVisible()
+  await expect.element(row('Contacts 4 2 +100%')).toBeVisible()
   await expect
     .element(
-      screen.getByRole('article', {
-        name: 'Revenue per recipient by messages sent in the period',
-      }),
+      row('Refused at entry See the refused entries 62 93.94% of entry attempts 30 +106.67%'),
     )
-    .toMatchTextContent(
-      /\$5\.00Still accruing until .*2999Previous 30 days: \$4\.00Still accruing until .*2999/,
-    )
-  await expect.element(screen.getByText('Contacts', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 2 (+100%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Skipped: a cycle')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 3 (+100%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Skipped: an enrollment was active')).toBeInTheDocument()
-  await expect.element(screen.getByText('Skipped: enrolled before')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 5 (+40%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Skipped: within the cooldown')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 4 (+150%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Skipped: no enrollment key')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 8 (+50%)')).toBeInTheDocument()
+    .toBeVisible()
+  await expect.element(row('Skipped: a cycle 6 3 +100%')).toBeVisible()
+  await expect.element(row('Skipped: an enrollment was active 2 1 +100%')).toBeVisible()
+  await expect.element(row('Skipped: enrolled before 7 5 +40%')).toBeVisible()
+  await expect.element(row('Skipped: within the cooldown 10 4 +150%')).toBeVisible()
+  await expect.element(row('Skipped: no enrollment key 12 8 +50%')).toBeVisible()
+  await expect.element(row('Skipped: too many enrollments of one contact 3 1 +200%')).toBeVisible()
+  await expect.element(row('Skipped: reached more than 24 hours late 9 2 +350%')).toBeVisible()
   await expect
-    .element(screen.getByText('Skipped: too many enrollments of one contact'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 1 (+200%)')).toBeInTheDocument()
+    .element(row('Skipped: the date was set by an agent that may not send 13 6 +116.67%'))
+    .toBeVisible()
+  await expect.element(row('Reached goal 1 25% of those that ended 1 · 33.33% 0%')).toBeVisible()
+  await expect.element(row('Exited 1 25% of those that ended 1 · 33.33% 0%')).toBeVisible()
+  // None failed before, so the change has no share.
+  await expect.element(row('Failed 1 25% of those that ended 0 · 0%')).toBeVisible()
+  await expect.element(row('Average duration 23h 37m 16h +47.66%')).toBeVisible()
+  await expect.element(row('Revenue in the period $35.00 $25.00 +40%')).toBeVisible()
+  // Both periods are still accruing: the current one, and the one before beside it.
   await expect
-    .element(screen.getByText('Skipped: reached more than 24 hours late'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 2 (+350%)')).toBeInTheDocument()
+    .element(row(/^Revenue per recipient by messages sent in the period/))
+    .toMatchTextContent(/\$5\.00Still accruing until .*2999\$4\.00Still accruing until .*2999/)
+  // The refused entries are a link away.
   await expect
-    .element(screen.getByText('Skipped: the date was set by an agent that may not send'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 6 (+116.67%)')).toBeInTheDocument()
+    .element(screen.getByRole('link', { name: 'See the refused entries' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/skipped-entries`)
 })
 
 test('the period picked shows the results of that period', async () => {
@@ -769,13 +785,18 @@ test('the period picked shows the results of that period', async () => {
     handleSiteEnrollmentsList({ body: page([]) }),
   )
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).toBeInTheDocument()
+  await expect.element(screen.getByRole('row', { name: 'Entered 4 3 +33.33%' })).toBeVisible()
 
   await screen.getByText('7 days', { exact: true }).click()
 
-  await expect.element(screen.getByText('Previous 7 days: 6 (+50%)')).toBeInTheDocument()
-  await expect.element(screen.getByText(/from 03\/11\/2026 to 03\/17\/2026/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 3 (+33.33%)')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('row', { name: 'Entered 9 6 +50%' })).toBeVisible()
+  await expect.element(screen.getByText('Previous 7 days', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByText('03/11/2026 – 03/17/2026, against the 7 days before'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('row', { name: 'Entered 4 3 +33.33%' }))
+    .not.toBeInTheDocument()
 })
 
 test('shows what each send step sent, skipped by reason, has waiting by cause and earned per recipient, by its id across versions, named by the live version', async () => {
@@ -889,18 +910,22 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
-  await expect.element(screen.getByText('Send steps')).toBeInTheDocument()
+  await screen.getByRole('tab', { name: 'Steps' }).click()
+  await expect.element(screen.getByText('Send steps')).toBeVisible()
   await expect
     .element(screen.getByRole('row', { name: /^1\. Send email: Welcome aboard 41 3.* \$0\.76$/ }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Suppressed: 3')).toBeInTheDocument()
-  await expect.element(screen.getByText('Provider limit: 2')).toBeInTheDocument()
+    .toBeVisible()
+  await expect.element(screen.getByText('Suppressed: 3')).toBeVisible()
+  await expect.element(screen.getByText('Provider limit: 2')).toBeVisible()
   await expect
     .element(screen.getByRole('row', { name: 'Not in the live version 17 29 0 -' }))
-    .toBeInTheDocument()
+    .toBeVisible()
+
+  // More than one version sent: each version's share is a switch away.
+  await screen.getByText('By version', { exact: true }).click()
   await expect
     .element(screen.getByRole('row', { name: '2 1. Send email: Welcome aboard 21 0 0 $1.00' }))
-    .toBeInTheDocument()
+    .toBeVisible()
 })
 
 test('an archived automation is read-only: it offers no edit and no publish', async () => {
