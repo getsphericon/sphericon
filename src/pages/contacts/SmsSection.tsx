@@ -12,9 +12,9 @@ import {
   siteContactConsentsGetOptions,
   siteSmsConsentsConfirmMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConsentEvidence, OptOutVia } from '../../generated/site/types.gen.ts'
+import type { ConsentEvidence } from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
-import { useConfirmationProvenances } from '../../hooks/useConsentLabels.ts'
+import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
@@ -43,18 +43,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const path = { workspaceId, contactId }
   const consent = useQuery(siteContactConsentsGetOptions({ path }))
 
-  const optOutVias: Record<OptOutVia, string> = {
-    keyword: t(($) => $.contacts.smsOptOutViaKeyword),
-    button: t(($) => $.contacts.smsOptOutViaButton),
-    block: t(($) => $.contacts.smsOptOutViaBlock),
-    link: t(($) => $.contacts.smsOptOutViaLink),
-    // An email-only way; the type covers every Channel, so the SMS section names it too.
-    one_click: t(($) => $.contacts.smsOptOutViaOneClick),
-    refused_send: t(($) => $.contacts.smsOptOutViaRefusedSend),
-    manual: t(($) => $.contacts.smsOptOutViaManual),
-    imported: t(($) => $.contacts.smsOptOutViaImported),
-  }
-
+  const optOutVias = useOptOutVias()
   const provenances = useConfirmationProvenances()
 
   const sms = channelConsent(consent.data, 'sms')
