@@ -151,3 +151,25 @@ func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 	assert.Equal(t, zero, report.Current.MachineOpened)
 	assert.Equal(t, zero, report.Previous.MachineOpened)
 }
+
+// Every Event is kept (ADR 0215), so the machine-open figure is known for a period however old:
+// on a clock 494 days back, the 7-day window starts 500 days ago and the figure is there, a count
+// rather than null, for it and the period before.
+func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().AddDate(0, 0, -494))
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
+		WorkspaceId: fixtures.AcmeID,
+		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	})
+	require.NoError(t, err)
+
+	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
+	assert.Equal(t, zero, report.Current.MachineOpened)
+	assert.Equal(t, zero, report.Previous.MachineOpened)
+	keys := jsonKeys(t, &report.Current)
+	assert.Contains(t, keys, "machineOpened")
+}

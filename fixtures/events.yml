@@ -464,6 +464,22 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
+# A text and a Telegram message in, as old, which the SMS and Telegram reports count as Received
+# for a period that covers them.
+- id: 317 # fixture: EventOldSmsReceived
+  phone: '+14155550317'
+  action: sms.received
+  properties: '{"text":"still open?"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 318 # fixture: EventOldTelegramReceived
+  email: old318@example.com
+  action: telegram.received
+  properties: '{"text":"hello"}'
+  workspace_id: 1
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
 
 # --- Globex (workspace 2) foreign row — DO NOT change. Its action is unique to
 # the workspace so a leak into workspace 1's action list is detectable. ---

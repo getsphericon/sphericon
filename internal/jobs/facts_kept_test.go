@@ -18,13 +18,14 @@ import (
 )
 
 // oldEvents are the fixture Events 500 days old, of every kind of action: deliveries, opens and
-// bounces as much as consent proof, complaints and unsubscribes.
+// bounces as much as consent proof, complaints, unsubscribes and the texts and messages in.
 var oldEvents = []int64{
 	fixtures.EventOldPageViewID, fixtures.EventOldSentID, fixtures.EventOldSoftBounceID,
 	fixtures.EventOldDeliveredID, fixtures.EventOldDelayedID, fixtures.EventOldDroppedID,
 	fixtures.EventOldConfirmedID, fixtures.EventOldSmsConfirmedID, fixtures.EventOldComplainedID,
 	fixtures.EventOldUnsubscribedID, fixtures.EventOldHardBounceID, fixtures.EventOldSmsUnsubscribedID,
 	fixtures.EventOldTelegramUnsubscribedID, fixtures.EventOldTelegramBoundID, fixtures.EventOldTelegramResubscribedID,
+	fixtures.EventOldClickID, fixtures.EventOldSmsReceivedID, fixtures.EventOldTelegramReceivedID,
 }
 
 // No fact is deleted for being old (ADR 0215): with the clock a thousand days ahead and the daily

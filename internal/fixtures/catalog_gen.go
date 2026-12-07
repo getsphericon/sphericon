@@ -2213,6 +2213,12 @@ const (
 	EventOldSmsConfirmedID = 311
 	// EventOldSmsConfirmedPhone is from fixtures/events.
 	EventOldSmsConfirmedPhone = "+14155550311"
+	// EventOldSmsReceivedAction is from fixtures/events.
+	EventOldSmsReceivedAction = "sms.received"
+	// EventOldSmsReceivedID is from fixtures/events.
+	EventOldSmsReceivedID = 317
+	// EventOldSmsReceivedPhone is from fixtures/events.
+	EventOldSmsReceivedPhone = "+14155550317"
 	// EventOldSmsUnsubscribedAction is from fixtures/events.
 	EventOldSmsUnsubscribedAction = "sms.unsubscribed"
 	// EventOldSmsUnsubscribedID is from fixtures/events.
@@ -2231,6 +2237,12 @@ const (
 	EventOldTelegramBoundEmail = "old314@example.com"
 	// EventOldTelegramBoundID is from fixtures/events.
 	EventOldTelegramBoundID = 314
+	// EventOldTelegramReceivedAction is from fixtures/events.
+	EventOldTelegramReceivedAction = "telegram.received"
+	// EventOldTelegramReceivedEmail is from fixtures/events.
+	EventOldTelegramReceivedEmail = "old318@example.com"
+	// EventOldTelegramReceivedID is from fixtures/events.
+	EventOldTelegramReceivedID = 318
 	// EventOldTelegramResubscribedAction is from fixtures/events.
 	EventOldTelegramResubscribedAction = "telegram.resubscribed"
 	// EventOldTelegramResubscribedEmail is from fixtures/events.
