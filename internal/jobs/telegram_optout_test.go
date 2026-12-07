@@ -574,3 +574,27 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.OutboundMessageParkedClaimID, fixtures.OutboundMessageParkedClaimID}, attributedMessages,
 		"and its own attribution fact")
 }
+
+// A telegram.unsubscribed names the bot it came through: one made by the link of a message names
+// the bot the message went out through, so the Contact's page ties the opt-out to that chat's user.
+func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := boundBob(t, env)
+	// The parked recipient has received its message through the bot in this scenario.
+	env.DB.OutboundMessage.UpdateOneID(fixtures.OutboundMessageParkedClaimID).
+		SetStatus(outboundmessage.StatusSent).SetChannel(channels.Telegram).SetIntegrationID(int64(bot.Integration.ID)).
+		SetContactID(fixtures.ContactBobID).SetDestination(strconv.Itoa(optOutUser)).ExecX(t.Context())
+	link := linktarget.Unsubscribe{
+		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(optOutUser),
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, BroadcastID: fixtures.BroadcastArchivedID,
+		OutboundMessageID: fixtures.OutboundMessageParkedClaimID,
+	}
+	u := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
+		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), time.Now)
+
+	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), link))
+
+	unsubscribed := testhelper.Queued[*events.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
+	bots := lo.Map(unsubscribed, func(e *events.TelegramUnsubscribed, _ int) int64 { return e.IntegrationID })
+	assert.Equal(t, []int64{int64(bot.Integration.ID)}, bots)
+}

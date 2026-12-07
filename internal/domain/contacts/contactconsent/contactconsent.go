@@ -136,7 +136,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 			}
 			continue
 		}
-		entry := channelOf(ch, st, tracking, unsubscribed)
+		entry := channelOf(ch, st, tracking, unsubscribed, chats)
 		entry.History = lo.CoalesceSliceOrEmpty(history[ch], []DestinationHistory{})
 		out.Channels = append(out.Channels, entry)
 	}
@@ -197,8 +197,8 @@ func destinationsOn(c *ent.Contact, chats []*ent.Binding, first []string) map[ch
 }
 
 // channelOf is the consent of the Channel whose state st is, with the tracking consent of its
-// Destinations and the message each opt-out answered.
-func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engagementtracking.ContactConsents, unsubscribed []*ent.Event) Channel {
+// Destinations and the message each opt-out answered; chats are the Contact's Telegram chats.
+func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engagementtracking.ContactConsents, unsubscribed []*ent.Event, chats []*ent.Binding) Channel {
 	out := Channel{
 		Channel: ch, Destination: new(st.Destination), State: st.State,
 		Confirmation: st.Confirmation, Suppression: st.Suppression,
@@ -206,7 +206,7 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 	}
 	for _, o := range st.OptOuts {
 		opt := OptOut{Source: o.Scope, At: o.At, Via: o.Via}
-		if e := eventOf(ch, st.Destination, o.Scope, unsubscribed); e != nil {
+		if e := eventOf(ch, st.Destination, o.Scope, unsubscribed, chats); e != nil {
 			opt.Message = messageOf(ch, e)
 		}
 		out.OptOuts = append(out.OptOuts, opt)
@@ -222,10 +222,10 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 // eventOf is the latest Event of an opt-out of destination from src on ch, nil when none is kept.
 // An email.unsubscribed names its address and the source it left; sms.unsubscribed names its
 // number, and both it and telegram.unsubscribed carry no source, so the latest of the Channel's is
-// taken.
-func eventOf(ch channels.Channel, destination string, src sendingsource.Source, unsubscribed []*ent.Event) *ent.Event {
+// taken. chats are the Contact's Telegram chats, which tie a telegram.unsubscribed to a user.
+func eventOf(ch channels.Channel, destination string, src sendingsource.Source, unsubscribed []*ent.Event, chats []*ent.Binding) *ent.Event {
 	for _, e := range unsubscribed {
-		if e.Action == unsubscribedAction(ch) && names(ch, destination, src, e) {
+		if e.Action == unsubscribedAction(ch) && names(ch, destination, src, e, chats) {
 			return e
 		}
 	}
@@ -233,7 +233,10 @@ func eventOf(ch channels.Channel, destination string, src sendingsource.Source, 
 }
 
 // names reports whether e, an opt-out Event of ch, is about destination's opt-out from src.
-func names(ch channels.Channel, destination string, src sendingsource.Source, e *ent.Event) bool {
+// telegram.unsubscribed names the Contact and the bot it came through, not the Telegram user: it is
+// destination's when the Contact's chats with that bot are destination's alone, and an Event that
+// names no bot, or a bot the Contact has no chat or several users' chats with, is no one user's.
+func names(ch channels.Channel, destination string, src sendingsource.Source, e *ent.Event, chats []*ent.Binding) bool {
 	switch ch {
 	case channels.Email:
 		left, ok := events.UnsubscribedSource(e)
@@ -241,8 +244,16 @@ func names(ch channels.Channel, destination string, src sendingsource.Source, e 
 	case channels.SMS:
 		return e.Phone != nil && *e.Phone == destination
 	case channels.Telegram:
-		// telegram.unsubscribed names the Contact, not the Telegram user.
-		return true
+		fact, ok := events.ConsentFactOf(e)
+		if !ok || fact.IntegrationID == 0 {
+			return false
+		}
+		// The users of the Contact's chats with the bot: one of destination's alone, or the Event is
+		// no one user's.
+		users := lo.Uniq(lo.FilterMap(chats, func(b *ent.Binding, _ int) (string, bool) {
+			return b.Destination, b.IntegrationID == fact.IntegrationID
+		}))
+		return slices.Equal(users, []string{destination})
 	}
 	return false
 }

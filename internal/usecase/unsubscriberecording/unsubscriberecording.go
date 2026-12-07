@@ -134,12 +134,16 @@ func (u *UseCase) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publ
 }
 
 // stopTelegram records the opt-out of a Telegram link with the Channel stops' Telegram effects (the
-// row and telegram.unsubscribed say `link`) and adds the effects above
-// contacts (exitAndAttribute) before the telegram.unsubscribed of every Contact the user is Bound
-// to, in the transaction sc is bound to.
+// row and telegram.unsubscribed say `link`, and the Event names the bot the message went out
+// through) and adds the effects above contacts (exitAndAttribute) before the telegram.unsubscribed
+// of every Contact the user is Bound to, in the transaction sc is bound to.
 func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
+	origin, err := u.out.FindOrigin(ctx, sc, target.OutboundMessageID)
+	if err != nil {
+		return err
+	}
 	stopped, err := u.stops.StopTelegramByLink(ctx, sc, channelstop.TelegramLinkStop{
-		Destination: target.Destination, Source: target.Source, At: st.at,
+		Destination: target.Destination, Source: target.Source, At: st.at, IntegrationID: origin.IntegrationID,
 		ContactID: target.ContactID, BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID,
 	})
 	if err != nil || !stopped.Recorded() {
