@@ -120,11 +120,7 @@ function WebhookDetail() {
                   size="compact-xs"
                   variant="subtle"
                   aria-expanded={expanded.includes(latest.id)}
-                  // The row would toggle it back: a control of an expandable row stops its click.
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    setExpanded(expanded.includes(latest.id) ? [] : [latest.id])
-                  }}
+                  onClick={() => setExpanded(expanded.includes(latest.id) ? [] : [latest.id])}
                 >
                   {t(($) => $.settings.webhooks.showAttempts, { count: attempts.length })}
                 </Button>

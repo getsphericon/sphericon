@@ -9,6 +9,7 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -26,7 +27,6 @@ import { zCreateSendingDomainInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { SendingDomainRecordsModal } from './SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
@@ -66,7 +66,12 @@ function SendingDomainsTable({
         idAccessor="id"
         emptyState={<EmptyState title={t(($) => $.settings.sendingDomains.empty)} />}
         columns={[
-          { accessor: 'domain' } satisfies FieldColumn<(typeof records)[number]>,
+          {
+            accessor: 'domain',
+            render: (record) => (
+              <RowButton onClick={() => onShowRecords(record.id)}>{record.domain}</RowButton>
+            ),
+          },
           {
             accessor: 'verified',
             title: t(($) => $.settings.sendingDomains.statusColumn),

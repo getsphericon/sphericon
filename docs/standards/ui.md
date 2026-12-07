@@ -242,10 +242,13 @@ the confirmation.
   declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
   with a page of its own (a resource, its report, a Contact it is about), whose name is a `RowLink`
   to the same target, so the row is reachable by keyboard and opens in a new tab, as a Cmd- or
-  Ctrl-click on the row does; `open` for a row edited in a modal, opening it (never a destructive
-  action); `expand` for a row whose details open under it. The link looks like the row's text (its
-  color, weight 500, no underline): the whole row is the target, the name is not singled out. A
-  row whose target is gone (a Suppression without a Contact) keeps the default cursor and opens
+  Ctrl-click on the row does; `open` for a row shown in a modal (its edit form, a Sending domain's
+  DNS records), never a destructive action, whose name is a `RowButton` that opens the same;
+  `expand` for a row whose details open under it, with a chevron at its end when they must open by
+  keyboard (the Audit log). A click on a control in a row (a link, a filter, a menu) does its own
+  thing and never opens the row. A name looks like the row's text (its color, weight 500, no
+  underline): the whole row is the target, the name is not singled out. A row whose target is gone
+  (a Suppression without a Contact) or that has no details keeps the default cursor and opens
   nothing. A row with nothing to open (a member, a token, a line of a deliverability report)
   declares `'none'`, and a table that is not a list (key-value pairs, figures, an import preview)
   is a Mantine `Table`, which no click opens. A departure from Cloudscape, whose table opens a

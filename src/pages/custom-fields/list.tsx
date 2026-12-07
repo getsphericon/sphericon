@@ -10,6 +10,7 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { RouteFilterReset } from '../../components/TableFilters.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
@@ -114,9 +115,16 @@ function CustomFieldsTable({
         // A Custom field is edited in its modal; a member who cannot manage it has nothing to open.
         rowClick={canManage ? { open: ({ record }) => setEditing(record) } : 'none'}
         columns={[
-          { accessor: 'name', title: t(($) => $.customFields.nameLabel) } satisfies FieldColumn<
-            (typeof records)[number]
-          >,
+          {
+            accessor: 'name',
+            title: t(($) => $.customFields.nameLabel),
+            render: (record) =>
+              canManage ? (
+                <RowButton onClick={() => setEditing(record)}>{record.name}</RowButton>
+              ) : (
+                record.name
+              ),
+          },
           { accessor: 'key', title: t(($) => $.customFields.keyLabel) } satisfies FieldColumn<
             (typeof records)[number]
           >,
