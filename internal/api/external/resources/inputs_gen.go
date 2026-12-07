@@ -27,6 +27,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/kernel/channels"
 	conditiontree "github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	datetrigger "github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	emailblocks "github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
@@ -366,7 +367,9 @@ func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.L
 	var emailtemplatesLintInput emailtemplates.LintInput
 	if source != nil {
 		emailtemplatesLintInput.Subject = stringIn((*source).Subject)
-		emailtemplatesLintInput.Doc = requiredDocumentIn((*source).Doc)
+		emailtemplatesLintInput.PreviewText = stringIn((*source).PreviewText)
+		emailtemplatesLintInput.Style = messageStyleIn(c, (*source).Style)
+		emailtemplatesLintInput.Doc = blocksIn((*source).Doc)
 		emailtemplatesLintInput.FromEmail = emailIn((*source).FromEmail)
 	}
 	return emailtemplatesLintInput
@@ -530,6 +533,17 @@ func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) cond
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return conditiontreeEngagement
+}
+func (c *InputsImpl) MessageStyleIn(source external.MessageStyle) emailblocks.Style {
+	var emailblocksStyle emailblocks.Style
+	emailblocksStyle.BackgroundColor = source.BackgroundColor
+	emailblocksStyle.TextColor = source.TextColor
+	emailblocksStyle.AccentColor = source.AccentColor
+	emailblocksStyle.ButtonTextColor = source.ButtonTextColor
+	emailblocksStyle.HeadingFont = source.HeadingFont
+	emailblocksStyle.BodyFont = source.BodyFont
+	emailblocksStyle.ButtonRadius = int32ToInt(source.ButtonRadius)
+	return emailblocksStyle
 }
 func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error) {
 	var unsubscriberecordingOptOutInput unsubscriberecording.OptOutInput

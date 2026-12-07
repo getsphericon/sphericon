@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -172,8 +173,8 @@ func TestDelete(t *testing.T) {
 	assert.ErrorIs(t, m.Delete(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.TemplateGlobexID), emailtemplates.ErrNotFound)
 }
 
-// warnedBody breaks two warning rules against Acme's saved Brand kit (Arial): a font outside it and
-// an image with no alt attribute.
+// warnedBody is in a font outside Acme's saved Brand kit (Arial), which the lint does not warn of
+// (ADR 0218), and holds an image with no alt attribute, which it does.
 const warnedBody = `<p style="font-family:Georgia, serif">Sale</p><img src="https://cdn.acme.co/a.png">`
 
 // hiddenDoc is a document whose text holds a zero-width space, which the lint warns of in what
@@ -198,7 +199,7 @@ func TestCreateReturnsTheWarningsOfTheRender(t *testing.T) {
 	assert.JSONEq(t, string(hiddenDoc), string(saved.Template.Doc))
 }
 
-// A write that leaves the body lints the body stored, against the Workspace's Brand kit.
+// A write that leaves the body lints the body stored.
 func TestUpdateOfTheSubjectAloneLintsTheStoredBody(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -207,20 +208,11 @@ func TestUpdateOfTheSubjectAloneLintsTheStoredBody(t *testing.T) {
 	saved, err := testhelper.Module[*emailtemplates.Views](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID),
 		fixtures.TemplateWelcomeID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
 	require.NoError(t, err)
-	assert.ElementsMatch(t, []emailrender.Code{emailrender.CodeOffBrandFont, emailrender.CodeMissingAlt}, codes(saved.Warnings))
-}
-
-// A Workspace with no Brand kit saved has nothing to compare a message to.
-func TestASaveWithoutABrandKitSkipsBrandWarnings(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.DB.EmailTemplate.UpdateOneID(fixtures.TemplateVandelayID).SetBody(warnedBody).ExecX(ctx)
-
-	saved, err := testhelper.Module[*emailtemplates.Views](env).Update(ctx, env.DB.Scoped(fixtures.VandelayID),
-		fixtures.TemplateVandelayID, emailtemplates.UpdateInput{Subject: patch.Set("Hello")})
-	require.NoError(t, err)
 	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingAlt}, codes(saved.Warnings))
 }
+
+// hiddenBlocks is an email document (ADR 0218) whose text holds a zero-width space.
+var hiddenBlocks = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
 
 // The lint without a save reads a document rendered as a save renders it; a message that cannot
 // render is the report's Error, not a failure of the call.
@@ -230,7 +222,7 @@ func TestLintWithoutASave(t *testing.T) {
 	m := testhelper.Module[*emailtemplates.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	report, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: hiddenDoc})
+	report, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: hiddenBlocks})
 	require.NoError(t, err)
 	require.NoError(t, report.Error)
 	assert.Contains(t, codes(report.Warnings), emailrender.CodeHiddenCharacters)
@@ -239,4 +231,27 @@ func TestLintWithoutASave(t *testing.T) {
 	require.NoError(t, err)
 	require.ErrorIs(t, report.Error, emailrender.ErrInvalidContent, "a document that cannot render")
 	assert.Empty(t, report.Warnings)
+}
+
+// A lint without a style renders the document in the Workspace's Brand kit's, as a save without one
+// does (ADR 0218): pale text there is pale in the message.
+func TestLintWithoutAStyleTakesTheBrandKits(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	m := testhelper.Module[*emailtemplates.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	env.DB.BrandKit.UpdateOneID(fixtures.BrandKitAcmeID).SetTextColor("#eeeeee").ExecX(ctx)
+	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Pale","styles":{}}]}]`)
+	dark := emailblocks.Style{
+		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#1a73e8", ButtonTextColor: "#ffffff",
+		HeadingFont: "Arial, sans-serif", BodyFont: "Arial, sans-serif", ButtonRadius: 4,
+	}
+
+	kits, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: doc})
+	require.NoError(t, err)
+	own, err := m.Lint(ctx, s, emailtemplates.LintInput{Subject: "Hi", Doc: doc, Style: &dark})
+	require.NoError(t, err)
+
+	assert.Contains(t, codes(kits.Warnings), emailrender.CodeLowContrast, "the Brand kit's pale text")
+	assert.NotContains(t, codes(own.Warnings), emailrender.CodeLowContrast, "the message's own style")
 }

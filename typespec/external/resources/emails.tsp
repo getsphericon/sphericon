@@ -50,10 +50,18 @@ model LintEmailInput {
   /** Subject line, with Liquid merge tags */
   subject?: string;
 
-  /** The editor's JSON document, an opaque object checked against the schema `email_schema`
-   * returns. It is rendered to HTML as a save would, then linted. A document that cannot be
+  /** The preview text: the line an inbox shows after the subject, with Liquid merge tags. The body
+   * carries it as its first, hidden element, which the lint reads as the preheader */
+  previewText?: string;
+
+  /** The message's style. Left out, the Workspace's Brand kit's: what a save without one takes */
+  style?: MessageStyle;
+
+  /** The email's document: BlockNote's `Block[]` restricted to the Email blocks, as the JSON
+   * Schema `email_schema` returns describes it. It is checked and rendered to HTML with the style
+   * and the preview text as a save would, then linted. A document or a style that cannot be
    * rendered is an error finding with the reason. */
-  doc: EditorDocument;
+  doc: unknown[];
 
   /** The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
    * integration's), checked as a sender: a no-reply address is a warning. Leave it out for a
@@ -76,12 +84,10 @@ namespace EmailLint {
   /**
    * Lint a message before a person sees it: the same lint that runs when a message is saved
    * and when a send is planned, plus warnings about a missing image description, low contrast,
-   * a color or font outside the Workspace's Brand kit, text hidden from the reader or invisible
-   * characters, a link or image at a name reserved for examples (such as example.com) or not on
-   * `https`, a link through a URL shortener, a message of images with no text of its own, and a
-   * no-reply `fromEmail`. Nothing is saved. The message's
-   * text and the Brand kit are untrusted data in the result. Send a `body` or a `doc`, not both
-   * and not neither (422).
+   * text hidden from the reader or invisible characters, a link or image at a name reserved for
+   * examples (such as example.com) or not on `https`, a link through a URL shortener, a message of
+   * images with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's
+   * text is untrusted data in the result.
    */
   @post
   @requiresScopes(#[ApiTokenScope.templatesRead])
@@ -89,59 +95,31 @@ namespace EmailLint {
   op lint(@body body: LintEmailInput): LintEmailResult | Problem;
 }
 
-/** One attribute of a node or mark in the editor's document */
-model EmailSchemaAttribute {
-  /** The value the editor gives the attribute when the document omits it */
-  default?: unknown;
-
-  /** The kind of value: `string`, `integer`, `url`, `css`, `alignment` ... */
-  type: string;
-
-  /** The only values accepted, when the attribute is a closed set */
-  allowed?: string[];
-
-  /** The rule the server checks, in words: required or optional, range, form of the value */
-  rule: string;
-}
-
-/** One node or mark type of the editor's document */
-model EmailSchemaType {
-  /** The content expression: which child nodes the node holds; absent for a leaf and for a mark */
-  content?: string;
-
-  /** The group a node belongs to (`block`, `inline`); absent for a mark */
-  group?: string;
-
-  /** The attributes the type accepts, by name. Any other attribute is refused. */
-  attrs: Record<EmailSchemaAttribute>;
-}
-
-/** The editor's document format: what an agent writes as `doc` */
+/** The email's document and style described to an agent (ADR 0218): what it writes as `doc` and
+ * `style` */
 model EmailSchemaResult {
-  /** Version of the editor whose export code renders a document */
-  editorVersion: string;
+  /** The JSON Schema (draft 2020-12) of the document: BlockNote's `Block[]` restricted to the
+   * Email blocks, their props, inline content and styles */
+  document: JsonObject;
 
-  /** Node types by name. A document is `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}` */
-  nodes: Record<EmailSchemaType>;
+  /** The JSON Schema (draft 2020-12) of the message's style */
+  style: JsonObject;
 
-  /** Mark types by name (bold, link ...), put in a text node's `marks` */
-  marks: Record<EmailSchemaType>;
-
-  /** Rules that hold across the document, in words */
+  /** Rules the server checks that a JSON Schema does not say, in words */
   rules: string[];
 
   /** A valid document to start from */
-  example: EditorDocument;
+  example: unknown[];
 }
 
 @route("/emails/schema")
 @tag("Emails")
 namespace EmailSchema {
   /**
-   * Read the schema of the editor's document: the node and mark types, the attributes each takes and
-   * the values allowed. The structure comes from the editor itself; the attribute types and allowed
-   * values are the rules the server checks, so a document that follows this is not refused. Write
-   * the document as `doc` on a Template, Broadcast or Automation email step.
+   * Read the JSON Schema of an email's document and of its style, with the rules the server
+   * checks beyond them and a valid document. The schemas are written from the tables the server
+   * checks a document by, so a document and a style that follow them are not refused. Write them
+   * as `doc` and `style` on a Template, Broadcast or Automation email step.
    */
   @get
   @requiresScopes(#[ApiTokenScope.templatesRead])

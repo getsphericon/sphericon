@@ -11,6 +11,7 @@ package brandkits
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 )
 
@@ -62,17 +63,29 @@ func Defaults() Kit {
 	}
 }
 
-// Brand is the kit as the lint compares a message to it, or nil for a Workspace that has not saved
-// a kit: there is no brand to lint against then.
+// Brand is the kit as the lint reads it: the colors of text that names none and the footer (ADR
+// 0218). Nil for a Workspace that has not saved a kit: the lint reads text as black on white then.
 func (k Kit) Brand() *emailrender.Brand {
 	if !k.Saved {
 		return nil
 	}
 	return &emailrender.Brand{
-		Colors:          []string{k.AccentColor, k.TextColor, k.BackgroundColor, k.ButtonTextColor},
-		Fonts:           []string{k.HeadingFont, k.BodyFont},
 		TextColor:       k.TextColor,
 		BackgroundColor: k.BackgroundColor,
 		FooterText:      k.FooterText,
+	}
+}
+
+// Style is the style a message takes from the kit when its write names none (ADR 0218): the kit's
+// message fields, whole. A Workspace that has not saved a kit gives the defaults'.
+func (k Kit) Style() emailblocks.Style {
+	return emailblocks.Style{
+		BackgroundColor: k.BackgroundColor,
+		TextColor:       k.TextColor,
+		AccentColor:     k.AccentColor,
+		ButtonTextColor: k.ButtonTextColor,
+		HeadingFont:     k.HeadingFont,
+		BodyFont:        k.BodyFont,
+		ButtonRadius:    k.ButtonRadius,
 	}
 }

@@ -63,12 +63,24 @@ func Check(doc []byte, style Style) error {
 	return &InvalidError{Violations: c.violations}
 }
 
+// The keys of the objects of a document.
+const (
+	keyID       = "id"
+	keyType     = "type"
+	keyProps    = "props"
+	keyContent  = "content"
+	keyChildren = "children"
+	keyText     = "text"
+	keyStyles   = "styles"
+	keyHref     = "href"
+)
+
 // The keys each object of a document may have.
 var (
-	blockKeys    = []string{"id", "type", "props", "content", "children"}
-	textKeys     = []string{"type", "text", "styles"}
-	linkKeys     = []string{"type", "href", "content"}
-	variableKeys = []string{"type", "props"}
+	blockKeys    = []string{keyID, keyType, keyProps, keyContent, keyChildren}
+	textKeys     = []string{keyType, keyText, keyStyles}
+	linkKeys     = []string{keyType, keyHref, keyContent}
+	variableKeys = []string{keyType, keyProps}
 )
 
 var (

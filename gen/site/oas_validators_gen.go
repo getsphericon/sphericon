@@ -10477,10 +10477,6 @@ func (s LintCode) Validate() error {
 		return nil
 	case "low_contrast":
 		return nil
-	case "off_brand_color":
-		return nil
-	case "off_brand_font":
-		return nil
 	case "no_reply_sender":
 		return nil
 	case "reserved_host":

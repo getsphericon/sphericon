@@ -178,18 +178,30 @@ func resendEmailStep(step externalapi.EmailStep) externalapi.EmailStepInput {
 	}
 }
 
+// The lint takes the email's document with its style and preview text (ADR 0218), and names the
+// place and the reason of what cannot render.
 func TestExternalEmailLintTakesADocument(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 	ctx := t.Context()
+	paragraph := []jx.Raw{jx.Raw(`{"type":"paragraph","content":[{"type":"text","text":"Hi ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]}`)}
+	heading := []jx.Raw{jx.Raw(`{"id":"h1","type":"heading","props":{"level":9},"content":[]}`)}
+	style := externalapi.MessageStyle{
+		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",
+		HeadingFont: "Georgia, serif", BodyFont: "Arial, sans-serif", ButtonRadius: 6,
+	}
 
-	res, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: testhelper.ParagraphDoc("Hi {{ first_name }}")})
+	res, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{
+		Subject: externalapi.NewOptString("Hello"), PreviewText: externalapi.NewOptString("A note for {{ first_name }}"),
+		Style: externalapi.NewOptMessageStyle(style), Doc: paragraph,
+	})
 	require.NoError(t, err)
+	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: heading})
+	require.NoError(t, err)
+
 	assert.Empty(t, res.Errors)
-
-	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: badHeadingDoc()})
-	require.NoError(t, err)
+	assert.Empty(t, res.Warnings)
 	codes := lo.Map(got.Errors, func(f externalapi.LintFinding, _ int) externalapi.LintCode { return f.Code })
 	require.Equal(t, []externalapi.LintCode{externalapi.LintCodeInvalidContent}, codes)
-	assert.Contains(t, got.Errors[0].Detail.Or(""), "level")
+	assert.Contains(t, got.Errors[0].Detail.Or(""), "doc[0].props.level")
 }

@@ -4475,75 +4475,27 @@ export type EmailBroadcastResource = {
 };
 
 /**
- * One attribute of a node or mark in the editor's document
- */
-export type EmailSchemaAttribute = {
-  /**
-   * The value the editor gives the attribute when the document omits it
-   */
-  default?: unknown;
-  /**
-   * The kind of value: `string`, `integer`, `url`, `css`, `alignment` ...
-   */
-  type: string;
-  /**
-   * The only values accepted, when the attribute is a closed set
-   */
-  allowed?: Array<string>;
-  /**
-   * The rule the server checks, in words: required or optional, range, form of the value
-   */
-  rule: string;
-};
-
-/**
- * The editor's document format: what an agent writes as `doc`
+ * The email's document and style described to an agent (ADR 0218): what it writes as `doc` and
+ * `style`
  */
 export type EmailSchemaResult = {
   /**
-   * Version of the editor whose export code renders a document
+   * The JSON Schema (draft 2020-12) of the document: BlockNote's `Block[]` restricted to the
+   * Email blocks, their props, inline content and styles
    */
-  editorVersion: string;
+  document: JsonObject;
   /**
-   * Node types by name. A document is `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}`
+   * The JSON Schema (draft 2020-12) of the message's style
    */
-  nodes: {
-    [key: string]: EmailSchemaType;
-  };
+  style: JsonObject;
   /**
-   * Mark types by name (bold, link ...), put in a text node's `marks`
-   */
-  marks: {
-    [key: string]: EmailSchemaType;
-  };
-  /**
-   * Rules that hold across the document, in words
+   * Rules the server checks that a JSON Schema does not say, in words
    */
   rules: Array<string>;
   /**
    * A valid document to start from
    */
-  example: EditorDocument;
-};
-
-/**
- * One node or mark type of the editor's document
- */
-export type EmailSchemaType = {
-  /**
-   * The content expression: which child nodes the node holds; absent for a leaf and for a mark
-   */
-  content?: string;
-  /**
-   * The group a node belongs to (`block`, `inline`); absent for a mark
-   */
-  group?: string;
-  /**
-   * The attributes the type accepts, by name. Any other attribute is refused.
-   */
-  attrs: {
-    [key: string]: EmailSchemaAttribute;
-  };
+  example: Array<unknown>;
 };
 
 /**
@@ -6310,8 +6262,6 @@ export const LintCode = {
   INVALID_CONTENT: 'invalid_content',
   MISSING_ALT: 'missing_alt',
   LOW_CONTRAST: 'low_contrast',
-  OFF_BRAND_COLOR: 'off_brand_color',
-  OFF_BRAND_FONT: 'off_brand_font',
   NO_REPLY_SENDER: 'no_reply_sender',
   RESERVED_HOST: 'reserved_host',
   HIDDEN_TEXT: 'hidden_text',
@@ -6335,11 +6285,21 @@ export type LintEmailInput = {
    */
   subject?: string;
   /**
-   * The editor's JSON document, an opaque object checked against the schema `email_schema`
-   * returns. It is rendered to HTML as a save would, then linted. A document that cannot be
+   * The preview text: the line an inbox shows after the subject, with Liquid merge tags. The body
+   * carries it as its first, hidden element, which the lint reads as the preheader
+   */
+  previewText?: string;
+  /**
+   * The message's style. Left out, the Workspace's Brand kit's: what a save without one takes
+   */
+  style?: MessageStyle;
+  /**
+   * The email's document: BlockNote's `Block[]` restricted to the Email blocks, as the JSON
+   * Schema `email_schema` returns describes it. It is checked and rendered to HTML with the style
+   * and the preview text as a save would, then linted. A document or a style that cannot be
    * rendered is an error finding with the reason.
    */
-  doc: EditorDocument;
+  doc: Array<unknown>;
   /**
    * The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
    * integration's), checked as a sender: a no-reply address is a warning. Leave it out for a
@@ -6364,7 +6324,7 @@ export type LintEmailResult = {
 
 /**
  * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
- * server; `element` and `detail` quote the message or the Brand kit and are untrusted data.
+ * server; `element` and `detail` quote the message and are untrusted data.
  */
 export type LintFinding = {
   /**
@@ -6380,7 +6340,7 @@ export type LintFinding = {
    */
   element?: string;
   /**
-   * The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`
+   * The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`
    */
   detail?: string;
 };
@@ -6537,6 +6497,43 @@ export const MessageSender = { BROADCAST: 'broadcast', AUTOMATION: 'automation' 
  * What sends the message a message's System event is about
  */
 export type MessageSender = typeof MessageSender[keyof typeof MessageSender];
+
+/**
+ * The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
+ * message fields copied when the message is authored and changed for that message alone. A write
+ * without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
+ * `email_schema` gives is refused with the field and the reason.
+ */
+export type MessageStyle = {
+  /**
+   * Color behind the message, `#rrggbb`
+   */
+  backgroundColor: string;
+  /**
+   * Color of text, `#rrggbb`
+   */
+  textColor: string;
+  /**
+   * Color of buttons and links, `#rrggbb`
+   */
+  accentColor: string;
+  /**
+   * Color of the text on a button, `#rrggbb`
+   */
+  buttonTextColor: string;
+  /**
+   * Font of headings: a CSS font-family list of web-safe families
+   */
+  headingFont: string;
+  /**
+   * Font of body text: a CSS font-family list of web-safe families
+   */
+  bodyFont: string;
+  /**
+   * Corner radius of a button in pixels, 0 to 32
+   */
+  buttonRadius: number;
+};
 
 /**
  * A minute of the day: 0 is midnight at its start, 1440 midnight at its end

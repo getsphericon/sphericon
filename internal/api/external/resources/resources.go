@@ -68,7 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
@@ -582,14 +582,13 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	LintFindingsToResource(source []emailrender.Finding) []externalapi.LintFinding
 
-	// The editor's document described to an agent (ADR 0040); the example is an opaque object.
+	// The email's document and style described to an agent (ADR 0218): two JSON Schemas as opaque
+	// objects and the example as an array of opaque blocks.
+	// goverter:map Document Document | schemaObject
+	// goverter:map Style Style | schemaObject
 	// goverter:map Example Example | schemaExample
-	// goverter:useEmptyOnNil:map
-	EmailSchemaToResource(source emaildoc.AgentDescription) externalapi.EmailSchemaResult
-	// goverter:map Content Content | optNonEmpty
-	// goverter:map Group Group | optNonEmpty
-	// goverter:useEmptyOnNil:map
-	EmailSchemaTypeToResource(source emaildoc.AgentType) externalapi.EmailSchemaType
+	// goverter:useEmptyOnNil:slice
+	EmailSchemaToResource(source emailblocks.AgentDescription) externalapi.EmailSchemaResult
 	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) externalapi.CustomFieldConditionTests
 	// goverter:enum:transform value
@@ -1582,9 +1581,14 @@ func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason 
 	return convert.NilVia[externalapi.NilHoldReason](v, c.HoldReasonToResource)
 }
 
-// schemaExample is the agent schema's example document as the contract's opaque object.
-func schemaExample(doc json.RawMessage) externalapi.EditorDocument {
-	return convert.DocObject[externalapi.EditorDocument](doc)
+// schemaObject is a JSON Schema of the agent schema as the contract's opaque object.
+func schemaObject(schema json.RawMessage) externalapi.JsonObject {
+	return convert.DocObject[externalapi.JsonObject](schema)
+}
+
+// schemaExample is the agent schema's example document as the contract's array of opaque blocks.
+func schemaExample(doc json.RawMessage) []jx.Raw {
+	return convert.Blocks(doc)
 }
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the

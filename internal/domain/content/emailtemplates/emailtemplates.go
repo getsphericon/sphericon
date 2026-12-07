@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/emaildoc"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -32,8 +33,8 @@ var (
 )
 
 // Module holds no Workspace state: every call receives the Workspace-scoped client (ADR 0017).
-// It holds the document renderer a save with a document runs, and builds the Brand kit module whose
-// brand a lint compares a message to: Lint, and the lint of a save in Views.
+// It holds the document renderer a save with a document runs, and builds the Brand kit module the
+// lint reads: the colors of text and the footer, and the style of a Lint that names none.
 type Module struct {
 	renderer *emaildoc.Renderer
 	kits     *brandkits.Module
@@ -50,40 +51,58 @@ func (m *Module) Prepare(ctx context.Context, subject *string, doc []byte) (emai
 	return emailrender.FromDocument(ctx, m.renderer, subject, doc)
 }
 
-// LintInput is a message to lint without a save: its subject and its document.
+// LintInput is a message to lint without a save: its subject, preview text, style and document
+// (ADR 0218).
 type LintInput struct {
-	Subject string
-	// Doc is the editor's JSON document, rendered as a save renders it (Prepare).
+	Subject     string
+	PreviewText string
+	// Style is the message's style; nil takes the Workspace's Brand kit's, as a save without one.
+	Style *emailblocks.Style
+	// Doc is the email's document, BlockNote's Block[], checked and rendered with the style and the
+	// preview text (emailblocks.Render).
 	Doc json.RawMessage
 	// FromEmail is the address the message goes out with, checked as its sender; "" for none (a
 	// Template's).
 	FromEmail string
 }
 
-// Lint is the lint of ADR 0040 without a save, against the Workspace's Brand kit: of the document
-// rendered as a save renders it (Prepare). A message that cannot render, its document included, is
-// the report's Error; its warnings are advice for the author.
+// Lint is the lint of ADR 0040 without a save: of the document rendered in Go with its style and
+// preview text (ADR 0218), the style the Workspace's Brand kit's when the input names none. A
+// message that cannot render, its document or style included, is the report's Error with the
+// reason; its warnings are advice for the author.
 func (m *Module) Lint(ctx context.Context, s *ent.Scoped, in LintInput) (emailrender.Report, error) {
-	subject := in.Subject
-	authored, err := m.Prepare(ctx, &subject, in.Doc)
+	kit, err := m.kits.Get(ctx, s)
+	if err != nil {
+		return emailrender.Report{}, err
+	}
+	style := kit.Style()
+	if in.Style != nil {
+		style = *in.Style
+	}
+	body, err := emailrender.RenderBlocks(in.Doc, style, in.PreviewText)
 	if errors.Is(err, emailrender.ErrInvalidContent) {
 		return emailrender.Report{Error: err}, nil
 	}
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return m.lint(ctx, s, emailrender.Message{Subject: subject, Body: authored.Body, From: in.FromEmail})
+	return lintWith(kit, emailrender.Message{Subject: in.Subject, Body: body, From: in.FromEmail}), nil
 }
 
-// lint runs emailrender.Lint over a message against the Workspace's Brand kit.
+// lint runs emailrender.Lint over a message with the Workspace's Brand kit.
 func (m *Module) lint(ctx context.Context, s *ent.Scoped, msg emailrender.Message) (emailrender.Report, error) {
 	kit, err := m.kits.Get(ctx, s)
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	// A Workspace that has saved no Brand kit has no brand: no brand warnings.
+	return lintWith(kit, msg), nil
+}
+
+// lintWith runs emailrender.Lint over a message with the kit: the colors of text that names none
+// and the footer, none for a Workspace that has saved no kit.
+func lintWith(kit brandkits.Kit, msg emailrender.Message) emailrender.Report {
 	msg.Brand = kit.Brand()
-	return emailrender.Lint(msg), nil
+	return emailrender.Lint(msg)
 }
 
 // CreateInput is a new Template; a nil Subject keeps its default.

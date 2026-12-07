@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/go-faster/jx"
+
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -30,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/datetrigger"
+	"github.com/getsphericon/sphericon/internal/kernel/emailblocks"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -106,7 +109,6 @@ import (
 // goverter:extend stepIDIn
 // goverter:extend ruleActionsPtrIn
 // goverter:extend documentIn
-// goverter:extend requiredDocumentIn
 // goverter:extend documentPatch
 // goverter:extend objectIn
 // goverter:extend objectPatch
@@ -114,6 +116,7 @@ import (
 // goverter:extend nilObjectPatch
 // goverter:extend customFieldTypePatch
 // goverter:extend consentIn
+// goverter:extend messageStyleIn
 // goverter:extend engagementTrackingIn
 // goverter:extend engagementTrackingObservationIn
 // goverter:extend timeIn
@@ -128,7 +131,10 @@ type Inputs interface {
 
 	TemplateCreate(source *externalapi.CreateTemplateInput) emailtemplates.CreateInput
 	TemplateUpdate(source *externalapi.UpdateTemplateInput) emailtemplates.UpdateInput
+	// A lint takes the email's document (ADR 0218) and a style, nil when the request names none.
+	// goverter:map Doc Doc | blocksIn
 	EmailLint(source *externalapi.LintEmailInput) emailtemplates.LintInput
+	MessageStyleIn(source externalapi.MessageStyle) emailblocks.Style
 
 	// The content of each Channel's create and update.
 	EmailBroadcastContentIn(source externalapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
@@ -835,9 +841,15 @@ func documentIn(o externalapi.OptEditorDocument) json.RawMessage {
 	return convert.DocJSON(o.Value, o.Set)
 }
 
-// requiredDocumentIn is a document the request must name: the message a lint reads.
-func requiredDocumentIn(d externalapi.EditorDocument) json.RawMessage {
-	return convert.DocJSON(d, true)
+// blocksIn is an email's document (ADR 0218), BlockNote's Block[], as the JSON the modules check
+// and render.
+func blocksIn(blocks []jx.Raw) json.RawMessage {
+	return convert.BlocksJSON(blocks)
+}
+
+// messageStyleIn is a message's style, nil when the request names none: the Brand kit's then.
+func messageStyleIn(c Inputs, o externalapi.OptMessageStyle) *emailblocks.Style {
+	return convert.PtrVia(o, c.MessageStyleIn)
 }
 
 // documentPatch is the editor document of an update: an absent key keeps the stored document.

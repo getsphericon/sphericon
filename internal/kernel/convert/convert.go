@@ -139,6 +139,34 @@ func DocJSON[M ~map[string]jx.Raw](fields M, set bool) json.RawMessage {
 	return b
 }
 
+// BlocksJSON is an email's document of a write, an array of opaque blocks (ADR 0218), as the JSON
+// the modules check and render; an absent array is an empty one.
+func BlocksJSON(blocks []jx.Raw) json.RawMessage {
+	raw := make([]json.RawMessage, len(blocks))
+	for i, b := range blocks {
+		raw[i] = json.RawMessage(b)
+	}
+	out, err := json.Marshal(raw)
+	if err != nil {
+		return nil
+	}
+	return out
+}
+
+// Blocks is an email's document as the array of opaque blocks of a contract; nil for one that is
+// not an array.
+func Blocks(doc json.RawMessage) []jx.Raw {
+	var raw []json.RawMessage
+	if err := json.Unmarshal(doc, &raw); err != nil {
+		return nil
+	}
+	out := make([]jx.Raw, len(raw))
+	for i, b := range raw {
+		out[i] = jx.Raw(b)
+	}
+	return out
+}
+
 // DocObject is a stored editor document as the opaque object of a contract; nil for a message
 // with nothing written, which has none.
 func DocObject[M ~map[string]jx.Raw](doc json.RawMessage) M {

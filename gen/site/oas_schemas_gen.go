@@ -20161,8 +20161,6 @@ const (
 	LintCodeInvalidContent   LintCode = "invalid_content"
 	LintCodeMissingAlt       LintCode = "missing_alt"
 	LintCodeLowContrast      LintCode = "low_contrast"
-	LintCodeOffBrandColor    LintCode = "off_brand_color"
-	LintCodeOffBrandFont     LintCode = "off_brand_font"
 	LintCodeNoReplySender    LintCode = "no_reply_sender"
 	LintCodeReservedHost     LintCode = "reserved_host"
 	LintCodeHiddenText       LintCode = "hidden_text"
@@ -20178,8 +20176,6 @@ func (LintCode) AllValues() []LintCode {
 		LintCodeInvalidContent,
 		LintCodeMissingAlt,
 		LintCodeLowContrast,
-		LintCodeOffBrandColor,
-		LintCodeOffBrandFont,
 		LintCodeNoReplySender,
 		LintCodeReservedHost,
 		LintCodeHiddenText,
@@ -20198,10 +20194,6 @@ func (s LintCode) MarshalText() ([]byte, error) {
 	case LintCodeMissingAlt:
 		return []byte(s), nil
 	case LintCodeLowContrast:
-		return []byte(s), nil
-	case LintCodeOffBrandColor:
-		return []byte(s), nil
-	case LintCodeOffBrandFont:
 		return []byte(s), nil
 	case LintCodeNoReplySender:
 		return []byte(s), nil
@@ -20234,12 +20226,6 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 	case LintCodeLowContrast:
 		*s = LintCodeLowContrast
 		return nil
-	case LintCodeOffBrandColor:
-		*s = LintCodeOffBrandColor
-		return nil
-	case LintCodeOffBrandFont:
-		*s = LintCodeOffBrandFont
-		return nil
 	case LintCodeNoReplySender:
 		*s = LintCodeNoReplySender
 		return nil
@@ -20267,7 +20253,7 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 }
 
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
-// `element` and `detail` quote the message or the Brand kit and are untrusted data.
+// `element` and `detail` quote the message and are untrusted data.
 // Ref: #/components/schemas/LintFinding
 type LintFinding struct {
 	// What the finding is.
@@ -20276,7 +20262,7 @@ type LintFinding struct {
 	Message string `json:"message"`
 	// The element it is about, as a short tag description such as `<img src="…">`.
 	Element OptString `json:"element"`
-	// The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`.
+	// The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`.
 	Detail OptString `json:"detail"`
 }
 

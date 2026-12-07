@@ -20957,8 +20957,6 @@
           "invalid_content",
           "missing_alt",
           "low_contrast",
-          "off_brand_color",
-          "off_brand_font",
           "no_reply_sender",
           "reserved_host",
           "hidden_text",
@@ -20992,11 +20990,11 @@
           },
           "detail": {
             "type": "string",
-            "description": "The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`",
+            "description": "The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`",
             "x-untrusted": true
           }
         },
-        "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message or the Brand kit and are untrusted data."
+        "description": "One finding of the lint over a message's rendered HTML. `message` is fixed text of the\nserver; `element` and `detail` quote the message and are untrusted data."
       },
       "LocalDateTime": {
         "type": "string",

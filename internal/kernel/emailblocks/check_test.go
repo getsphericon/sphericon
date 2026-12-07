@@ -212,21 +212,7 @@ func TestCheckReturnsEveryViolation(t *testing.T) {
 
 // A style is held to the rules of the Brand kit's values it is copied from.
 func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
-	cases := []struct {
-		name  string
-		style func(*emailblocks.Style)
-		path  string
-	}{
-		{"a color by name", func(s *emailblocks.Style) { s.AccentColor = "blue" }, "style.accentColor"},
-		{"a short hex color", func(s *emailblocks.Style) { s.TextColor = "#fff" }, "style.textColor"},
-		{"an empty color", func(s *emailblocks.Style) { s.ButtonTextColor = "" }, "style.buttonTextColor"},
-		{"a font with a quote", func(s *emailblocks.Style) { s.HeadingFont = `"Comic Sans", cursive` }, "style.headingFont"},
-		{"a font that ends the style", func(s *emailblocks.Style) { s.BodyFont = "Arial;background:url(x)" }, "style.bodyFont"},
-		{"a font too long", func(s *emailblocks.Style) { s.BodyFont = strings.Repeat("Arial, ", 40) + "serif" }, "style.bodyFont"},
-		{"a negative radius", func(s *emailblocks.Style) { s.ButtonRadius = -1 }, "style.buttonRadius"},
-		{"a radius over the bound", func(s *emailblocks.Style) { s.ButtonRadius = 33 }, "style.buttonRadius"},
-	}
-	for _, tc := range cases {
+	for _, tc := range styleRefusals {
 		t.Run(tc.name, func(t *testing.T) {
 			s := style
 			tc.style(&s)
@@ -237,6 +223,22 @@ func TestCheckRefusesAStyleOutsideTheBrandKitsRules(t *testing.T) {
 			assert.Equal(t, []string{tc.path}, lo.Map(got, func(v emailblocks.Violation, _ int) string { return v.Path }))
 		})
 	}
+}
+
+// styleRefusals are styles Check refuses for one field.
+var styleRefusals = []struct {
+	name  string
+	style func(*emailblocks.Style)
+	path  string
+}{
+	{"a color by name", func(s *emailblocks.Style) { s.AccentColor = "blue" }, "style.accentColor"},
+	{"a short hex color", func(s *emailblocks.Style) { s.TextColor = "#fff" }, "style.textColor"},
+	{"an empty color", func(s *emailblocks.Style) { s.ButtonTextColor = "" }, "style.buttonTextColor"},
+	{"a font with a quote", func(s *emailblocks.Style) { s.HeadingFont = `"Comic Sans", cursive` }, "style.headingFont"},
+	{"a font that ends the style", func(s *emailblocks.Style) { s.BodyFont = "Arial;background:url(x)" }, "style.bodyFont"},
+	{"a font too long", func(s *emailblocks.Style) { s.BodyFont = strings.Repeat("Arial, ", 40) + "serif" }, "style.bodyFont"},
+	{"a negative radius", func(s *emailblocks.Style) { s.ButtonRadius = -1 }, "style.buttonRadius"},
+	{"a radius over the bound", func(s *emailblocks.Style) { s.ButtonRadius = 33 }, "style.buttonRadius"},
 }
 
 // The limits are the document module's: its size, its depth and its count of nodes.

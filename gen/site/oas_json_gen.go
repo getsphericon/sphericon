@@ -36269,10 +36269,6 @@ func (s *LintCode) Decode(d *jx.Decoder) error {
 		*s = LintCodeMissingAlt
 	case LintCodeLowContrast:
 		*s = LintCodeLowContrast
-	case LintCodeOffBrandColor:
-		*s = LintCodeOffBrandColor
-	case LintCodeOffBrandFont:
-		*s = LintCodeOffBrandFont
 	case LintCodeNoReplySender:
 		*s = LintCodeNoReplySender
 	case LintCodeReservedHost:

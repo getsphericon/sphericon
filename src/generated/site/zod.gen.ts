@@ -1518,8 +1518,6 @@ export const zLintCode = z.enum([
   'invalid_content',
   'missing_alt',
   'low_contrast',
-  'off_brand_color',
-  'off_brand_font',
   'no_reply_sender',
   'reserved_host',
   'hidden_text',
@@ -1531,7 +1529,7 @@ export const zLintCode = z.enum([
 
 /**
  * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
- * server; `element` and `detail` quote the message or the Brand kit and are untrusted data.
+ * server; `element` and `detail` quote the message and are untrusted data.
  */
 export const zLintFinding = z.object({
   code: zLintCode,

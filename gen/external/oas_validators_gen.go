@@ -8048,6 +8048,17 @@ func (s *EmailSchemaResult) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if s.Example == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "example",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -10715,10 +10726,6 @@ func (s LintCode) Validate() error {
 		return nil
 	case "low_contrast":
 		return nil
-	case "off_brand_color":
-		return nil
-	case "off_brand_font":
-		return nil
 	case "no_reply_sender":
 		return nil
 	case "reserved_host":
@@ -10744,6 +10751,17 @@ func (s *LintEmailInput) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if s.Doc == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "doc",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if value, ok := s.FromEmail.Get(); ok {
 			if err := func() error {

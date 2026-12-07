@@ -5518,8 +5518,6 @@ export const LintCode = {
   INVALID_CONTENT: 'invalid_content',
   MISSING_ALT: 'missing_alt',
   LOW_CONTRAST: 'low_contrast',
-  OFF_BRAND_COLOR: 'off_brand_color',
-  OFF_BRAND_FONT: 'off_brand_font',
   NO_REPLY_SENDER: 'no_reply_sender',
   RESERVED_HOST: 'reserved_host',
   HIDDEN_TEXT: 'hidden_text',
@@ -5536,7 +5534,7 @@ export type LintCode = typeof LintCode[keyof typeof LintCode];
 
 /**
  * One finding of the lint over a message's rendered HTML. `message` is fixed text of the
- * server; `element` and `detail` quote the message or the Brand kit and are untrusted data.
+ * server; `element` and `detail` quote the message and are untrusted data.
  */
 export type LintFinding = {
   /**
@@ -5552,7 +5550,7 @@ export type LintFinding = {
    */
   element?: string;
   /**
-   * The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`
+   * The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`
    */
   detail?: string;
 };

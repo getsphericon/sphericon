@@ -15799,88 +15799,28 @@ func (s *EmailBroadcastResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// One attribute of a node or mark in the editor's document.
-// Ref: #/components/schemas/EmailSchemaAttribute
-type EmailSchemaAttribute struct {
-	// The value the editor gives the attribute when the document omits it.
-	Default jx.Raw `json:"default"`
-	// The kind of value: `string`, `integer`, `url`, `css`, `alignment` ...
-	Type string `json:"type"`
-	// The only values accepted, when the attribute is a closed set.
-	Allowed []string `json:"allowed"`
-	// The rule the server checks, in words: required or optional, range, form of the value.
-	Rule string `json:"rule"`
-}
-
-// GetDefault returns the value of Default.
-func (s *EmailSchemaAttribute) GetDefault() jx.Raw {
-	return s.Default
-}
-
-// GetType returns the value of Type.
-func (s *EmailSchemaAttribute) GetType() string {
-	return s.Type
-}
-
-// GetAllowed returns the value of Allowed.
-func (s *EmailSchemaAttribute) GetAllowed() []string {
-	return s.Allowed
-}
-
-// GetRule returns the value of Rule.
-func (s *EmailSchemaAttribute) GetRule() string {
-	return s.Rule
-}
-
-// SetDefault sets the value of Default.
-func (s *EmailSchemaAttribute) SetDefault(val jx.Raw) {
-	s.Default = val
-}
-
-// SetType sets the value of Type.
-func (s *EmailSchemaAttribute) SetType(val string) {
-	s.Type = val
-}
-
-// SetAllowed sets the value of Allowed.
-func (s *EmailSchemaAttribute) SetAllowed(val []string) {
-	s.Allowed = val
-}
-
-// SetRule sets the value of Rule.
-func (s *EmailSchemaAttribute) SetRule(val string) {
-	s.Rule = val
-}
-
-// The editor's document format: what an agent writes as `doc`.
+// The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
 type EmailSchemaResult struct {
-	// Version of the editor whose export code renders a document.
-	EditorVersion string `json:"editorVersion"`
-	// Node types by name. A document is
-	// `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}`.
-	Nodes EmailSchemaResultNodes `json:"nodes"`
-	// Mark types by name (bold, link ...), put in a text node's `marks`.
-	Marks EmailSchemaResultMarks `json:"marks"`
-	// Rules that hold across the document, in words.
+	// The JSON Schema (draft 2020-12) of the document: BlockNote's `Block[]` restricted to the Email
+	// blocks, their props, inline content and styles.
+	Document JsonObject `json:"document"`
+	// The JSON Schema (draft 2020-12) of the message's style.
+	Style JsonObject `json:"style"`
+	// Rules the server checks that a JSON Schema does not say, in words.
 	Rules []string `json:"rules"`
 	// A valid document to start from.
-	Example EditorDocument `json:"example"`
+	Example []jx.Raw `json:"example"`
 }
 
-// GetEditorVersion returns the value of EditorVersion.
-func (s *EmailSchemaResult) GetEditorVersion() string {
-	return s.EditorVersion
+// GetDocument returns the value of Document.
+func (s *EmailSchemaResult) GetDocument() JsonObject {
+	return s.Document
 }
 
-// GetNodes returns the value of Nodes.
-func (s *EmailSchemaResult) GetNodes() EmailSchemaResultNodes {
-	return s.Nodes
-}
-
-// GetMarks returns the value of Marks.
-func (s *EmailSchemaResult) GetMarks() EmailSchemaResultMarks {
-	return s.Marks
+// GetStyle returns the value of Style.
+func (s *EmailSchemaResult) GetStyle() JsonObject {
+	return s.Style
 }
 
 // GetRules returns the value of Rules.
@@ -15889,23 +15829,18 @@ func (s *EmailSchemaResult) GetRules() []string {
 }
 
 // GetExample returns the value of Example.
-func (s *EmailSchemaResult) GetExample() EditorDocument {
+func (s *EmailSchemaResult) GetExample() []jx.Raw {
 	return s.Example
 }
 
-// SetEditorVersion sets the value of EditorVersion.
-func (s *EmailSchemaResult) SetEditorVersion(val string) {
-	s.EditorVersion = val
+// SetDocument sets the value of Document.
+func (s *EmailSchemaResult) SetDocument(val JsonObject) {
+	s.Document = val
 }
 
-// SetNodes sets the value of Nodes.
-func (s *EmailSchemaResult) SetNodes(val EmailSchemaResultNodes) {
-	s.Nodes = val
-}
-
-// SetMarks sets the value of Marks.
-func (s *EmailSchemaResult) SetMarks(val EmailSchemaResultMarks) {
-	s.Marks = val
+// SetStyle sets the value of Style.
+func (s *EmailSchemaResult) SetStyle(val JsonObject) {
+	s.Style = val
 }
 
 // SetRules sets the value of Rules.
@@ -15914,86 +15849,8 @@ func (s *EmailSchemaResult) SetRules(val []string) {
 }
 
 // SetExample sets the value of Example.
-func (s *EmailSchemaResult) SetExample(val EditorDocument) {
+func (s *EmailSchemaResult) SetExample(val []jx.Raw) {
 	s.Example = val
-}
-
-// Mark types by name (bold, link ...), put in a text node's `marks`.
-type EmailSchemaResultMarks map[string]EmailSchemaType
-
-func (s *EmailSchemaResultMarks) init() EmailSchemaResultMarks {
-	m := *s
-	if m == nil {
-		m = map[string]EmailSchemaType{}
-		*s = m
-	}
-	return m
-}
-
-// Node types by name. A document is
-// `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}`.
-type EmailSchemaResultNodes map[string]EmailSchemaType
-
-func (s *EmailSchemaResultNodes) init() EmailSchemaResultNodes {
-	m := *s
-	if m == nil {
-		m = map[string]EmailSchemaType{}
-		*s = m
-	}
-	return m
-}
-
-// One node or mark type of the editor's document.
-// Ref: #/components/schemas/EmailSchemaType
-type EmailSchemaType struct {
-	// The content expression: which child nodes the node holds; absent for a leaf and for a mark.
-	Content OptString `json:"content"`
-	// The group a node belongs to (`block`, `inline`); absent for a mark.
-	Group OptString `json:"group"`
-	// The attributes the type accepts, by name. Any other attribute is refused.
-	Attrs EmailSchemaTypeAttrs `json:"attrs"`
-}
-
-// GetContent returns the value of Content.
-func (s *EmailSchemaType) GetContent() OptString {
-	return s.Content
-}
-
-// GetGroup returns the value of Group.
-func (s *EmailSchemaType) GetGroup() OptString {
-	return s.Group
-}
-
-// GetAttrs returns the value of Attrs.
-func (s *EmailSchemaType) GetAttrs() EmailSchemaTypeAttrs {
-	return s.Attrs
-}
-
-// SetContent sets the value of Content.
-func (s *EmailSchemaType) SetContent(val OptString) {
-	s.Content = val
-}
-
-// SetGroup sets the value of Group.
-func (s *EmailSchemaType) SetGroup(val OptString) {
-	s.Group = val
-}
-
-// SetAttrs sets the value of Attrs.
-func (s *EmailSchemaType) SetAttrs(val EmailSchemaTypeAttrs) {
-	s.Attrs = val
-}
-
-// The attributes the type accepts, by name. Any other attribute is refused.
-type EmailSchemaTypeAttrs map[string]EmailSchemaAttribute
-
-func (s *EmailSchemaTypeAttrs) init() EmailSchemaTypeAttrs {
-	m := *s
-	if m == nil {
-		m = map[string]EmailSchemaAttribute{}
-		*s = m
-	}
-	return m
 }
 
 // A Step that sends an email through the Integration it names.
@@ -21325,8 +21182,6 @@ const (
 	LintCodeInvalidContent   LintCode = "invalid_content"
 	LintCodeMissingAlt       LintCode = "missing_alt"
 	LintCodeLowContrast      LintCode = "low_contrast"
-	LintCodeOffBrandColor    LintCode = "off_brand_color"
-	LintCodeOffBrandFont     LintCode = "off_brand_font"
 	LintCodeNoReplySender    LintCode = "no_reply_sender"
 	LintCodeReservedHost     LintCode = "reserved_host"
 	LintCodeHiddenText       LintCode = "hidden_text"
@@ -21342,8 +21197,6 @@ func (LintCode) AllValues() []LintCode {
 		LintCodeInvalidContent,
 		LintCodeMissingAlt,
 		LintCodeLowContrast,
-		LintCodeOffBrandColor,
-		LintCodeOffBrandFont,
 		LintCodeNoReplySender,
 		LintCodeReservedHost,
 		LintCodeHiddenText,
@@ -21362,10 +21215,6 @@ func (s LintCode) MarshalText() ([]byte, error) {
 	case LintCodeMissingAlt:
 		return []byte(s), nil
 	case LintCodeLowContrast:
-		return []byte(s), nil
-	case LintCodeOffBrandColor:
-		return []byte(s), nil
-	case LintCodeOffBrandFont:
 		return []byte(s), nil
 	case LintCodeNoReplySender:
 		return []byte(s), nil
@@ -21398,12 +21247,6 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 	case LintCodeLowContrast:
 		*s = LintCodeLowContrast
 		return nil
-	case LintCodeOffBrandColor:
-		*s = LintCodeOffBrandColor
-		return nil
-	case LintCodeOffBrandFont:
-		*s = LintCodeOffBrandFont
-		return nil
 	case LintCodeNoReplySender:
 		*s = LintCodeNoReplySender
 		return nil
@@ -21435,10 +21278,16 @@ func (s *LintCode) UnmarshalText(data []byte) error {
 type LintEmailInput struct {
 	// Subject line, with Liquid merge tags.
 	Subject OptString `json:"subject"`
-	// The editor's JSON document, an opaque object checked against the schema `email_schema` returns. It
-	// is rendered to HTML as a save would, then linted. A document that cannot be rendered is an error
+	// The preview text: the line an inbox shows after the subject, with Liquid merge tags. The body
+	// carries it as its first, hidden element, which the lint reads as the preheader.
+	PreviewText OptString `json:"previewText"`
+	// The message's style. Left out, the Workspace's Brand kit's: what a save without one takes.
+	Style OptMessageStyle `json:"style"`
+	// The email's document: BlockNote's `Block[]` restricted to the Email blocks, as the JSON Schema
+	// `email_schema` returns describes it. It is checked and rendered to HTML with the style and the
+	// preview text as a save would, then linted. A document or a style that cannot be rendered is an error
 	// finding with the reason.
-	Doc EditorDocument `json:"doc"`
+	Doc []jx.Raw `json:"doc"`
 	// The sender email address the message goes out with (a Broadcast's `fromEmail`, else its
 	// integration's), checked as a sender: a no-reply address is a warning. Leave it out for a Template,
 	// whose sender is chosen when it is sent.
@@ -21450,8 +21299,18 @@ func (s *LintEmailInput) GetSubject() OptString {
 	return s.Subject
 }
 
+// GetPreviewText returns the value of PreviewText.
+func (s *LintEmailInput) GetPreviewText() OptString {
+	return s.PreviewText
+}
+
+// GetStyle returns the value of Style.
+func (s *LintEmailInput) GetStyle() OptMessageStyle {
+	return s.Style
+}
+
 // GetDoc returns the value of Doc.
-func (s *LintEmailInput) GetDoc() EditorDocument {
+func (s *LintEmailInput) GetDoc() []jx.Raw {
 	return s.Doc
 }
 
@@ -21465,8 +21324,18 @@ func (s *LintEmailInput) SetSubject(val OptString) {
 	s.Subject = val
 }
 
+// SetPreviewText sets the value of PreviewText.
+func (s *LintEmailInput) SetPreviewText(val OptString) {
+	s.PreviewText = val
+}
+
+// SetStyle sets the value of Style.
+func (s *LintEmailInput) SetStyle(val OptMessageStyle) {
+	s.Style = val
+}
+
 // SetDoc sets the value of Doc.
-func (s *LintEmailInput) SetDoc(val EditorDocument) {
+func (s *LintEmailInput) SetDoc(val []jx.Raw) {
 	s.Doc = val
 }
 
@@ -21505,7 +21374,7 @@ func (s *LintEmailResult) SetWarnings(val []LintFinding) {
 }
 
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
-// `element` and `detail` quote the message or the Brand kit and are untrusted data.
+// `element` and `detail` quote the message and are untrusted data.
 // Ref: #/components/schemas/LintFinding
 type LintFinding struct {
 	// What the finding is.
@@ -21514,7 +21383,7 @@ type LintFinding struct {
 	Message string `json:"message"`
 	// The element it is about, as a short tag description such as `<img src="…">`.
 	Element OptString `json:"element"`
-	// The offending value or the parser's reason, such as `#ff0000` or `3.2:1, needs 4.5:1`.
+	// The offending value or the parser's reason, such as `3.2:1, needs 4.5:1` or `U+200B`.
 	Detail OptString `json:"detail"`
 }
 
@@ -22004,6 +21873,98 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The style of an email message (ADR 0218): its colors, fonts and button radius, the Brand kit's
+// message fields copied when the message is authored and changed for that message alone. A write
+// without one takes the Workspace's Brand kit. Every field is required; a value outside the rules
+// `email_schema` gives is refused with the field and the reason.
+// Ref: #/components/schemas/MessageStyle
+type MessageStyle struct {
+	// Color behind the message, `#rrggbb`.
+	BackgroundColor string `json:"backgroundColor"`
+	// Color of text, `#rrggbb`.
+	TextColor string `json:"textColor"`
+	// Color of buttons and links, `#rrggbb`.
+	AccentColor string `json:"accentColor"`
+	// Color of the text on a button, `#rrggbb`.
+	ButtonTextColor string `json:"buttonTextColor"`
+	// Font of headings: a CSS font-family list of web-safe families.
+	HeadingFont string `json:"headingFont"`
+	// Font of body text: a CSS font-family list of web-safe families.
+	BodyFont string `json:"bodyFont"`
+	// Corner radius of a button in pixels, 0 to 32.
+	ButtonRadius int32 `json:"buttonRadius"`
+}
+
+// GetBackgroundColor returns the value of BackgroundColor.
+func (s *MessageStyle) GetBackgroundColor() string {
+	return s.BackgroundColor
+}
+
+// GetTextColor returns the value of TextColor.
+func (s *MessageStyle) GetTextColor() string {
+	return s.TextColor
+}
+
+// GetAccentColor returns the value of AccentColor.
+func (s *MessageStyle) GetAccentColor() string {
+	return s.AccentColor
+}
+
+// GetButtonTextColor returns the value of ButtonTextColor.
+func (s *MessageStyle) GetButtonTextColor() string {
+	return s.ButtonTextColor
+}
+
+// GetHeadingFont returns the value of HeadingFont.
+func (s *MessageStyle) GetHeadingFont() string {
+	return s.HeadingFont
+}
+
+// GetBodyFont returns the value of BodyFont.
+func (s *MessageStyle) GetBodyFont() string {
+	return s.BodyFont
+}
+
+// GetButtonRadius returns the value of ButtonRadius.
+func (s *MessageStyle) GetButtonRadius() int32 {
+	return s.ButtonRadius
+}
+
+// SetBackgroundColor sets the value of BackgroundColor.
+func (s *MessageStyle) SetBackgroundColor(val string) {
+	s.BackgroundColor = val
+}
+
+// SetTextColor sets the value of TextColor.
+func (s *MessageStyle) SetTextColor(val string) {
+	s.TextColor = val
+}
+
+// SetAccentColor sets the value of AccentColor.
+func (s *MessageStyle) SetAccentColor(val string) {
+	s.AccentColor = val
+}
+
+// SetButtonTextColor sets the value of ButtonTextColor.
+func (s *MessageStyle) SetButtonTextColor(val string) {
+	s.ButtonTextColor = val
+}
+
+// SetHeadingFont sets the value of HeadingFont.
+func (s *MessageStyle) SetHeadingFont(val string) {
+	s.HeadingFont = val
+}
+
+// SetBodyFont sets the value of BodyFont.
+func (s *MessageStyle) SetBodyFont(val string) {
+	s.BodyFont = val
+}
+
+// SetButtonRadius sets the value of ButtonRadius.
+func (s *MessageStyle) SetButtonRadius(val int32) {
+	s.ButtonRadius = val
 }
 
 type MinuteOfDay int32
@@ -27603,6 +27564,71 @@ func NewOptJsonObjectFromPtr(v *JsonObject) OptJsonObject {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptJsonObject) Ptr() *JsonObject {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptMessageStyle returns new OptMessageStyle with value set to v.
+func NewOptMessageStyle(v MessageStyle) OptMessageStyle {
+	return OptMessageStyle{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptMessageStyle is optional MessageStyle.
+type OptMessageStyle struct {
+	Value MessageStyle
+	Set   bool
+}
+
+// IsSet returns true if OptMessageStyle was set.
+func (o OptMessageStyle) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptMessageStyle) Reset() {
+	var v MessageStyle
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptMessageStyle) SetTo(v MessageStyle) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptMessageStyle) Get() (v MessageStyle, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptMessageStyle) Or(d MessageStyle) MessageStyle {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptMessageStyleFromPtr returns new OptMessageStyle with value set to *v.
+//
+// A nil v is not set.
+func NewOptMessageStyleFromPtr(v *MessageStyle) OptMessageStyle {
+	if v == nil {
+		return OptMessageStyle{}
+	}
+	return NewOptMessageStyle(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptMessageStyle) Ptr() *MessageStyle {
 	v, ok := o.Get()
 	if !ok {
 		return nil
