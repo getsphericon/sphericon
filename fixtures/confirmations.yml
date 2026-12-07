@@ -292,7 +292,8 @@
   workspace_id: 20
   created_at: '{{hoursAgo 160}}'
   updated_at: '{{hoursAgo 160}}'
-# Vantage: a Confirmation of every address and phone but the unconfirmed Contact's.
+# Vantage: a Confirmation of every address and phone but the unconfirmed Contact's; the address
+# that left one Automation consented through an import, with its evidence.
 - id: 22321
   channel: email
   destination: reachable@vantage.test
@@ -349,10 +350,13 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 22328
+- id: 22328 # fixture: ConfirmationVantageImported
   channel: email
   destination: automation@vantage.test
-  provenance: double_opt_in
+  provenance: imported
+  wording: 'Send me the Welcome series'
+  source: 'vantage.test/signup'
+  brand: 'Vantage'
   contact_id: 22325
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'

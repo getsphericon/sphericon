@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -171,6 +172,7 @@ type Handlers struct {
 	// confirmationRequests asks for a Contact's confirmation email and reads the confirmation page.
 	confirmationRequests *confirmationrequests.Module
 	tracking             *engagementtracking.Module
+	consent              *contactconsent.Module
 	channelStops         *channelstop.Module
 	exports              *dataexport.Exporter
 	// contactImports is the CSV import of Contacts (ADR 0138).
@@ -294,7 +296,7 @@ func NewHandlers(d *Deps) *Handlers {
 		automations: d.Automations, automationViews: d.AutomationViews, rules: d.Rules, broadcasts: d.Broadcasts, broadcastViews: d.BroadcastViews,
 		sendingDomains: d.SendingDomains, trackingDomains: d.TrackingDomains, joinDomains: d.JoinDomains, integrations: d.Integrations, integrationDeletion: d.IntegrationDeletion, sendingDomainDeletion: d.SendingDomainDeletion, confirmationEmailSaving: d.ConfirmationEmailSaving, captured: d.CapturedMessages, links: d.Links, requests: users.NewRequests(d.Users, d.Attempts), tracker: d.Tracker, appURL: d.AppURL,
 		oauth: d.OAuth, apiTokens: d.APITokens, audit: d.Audit, attention: d.Attention, setupChecklist: d.SetupChecklist, locale: i18n.Normalize(d.Locale), supportEmail: d.SupportEmail, origins: d.Origins, analytics: d.Analytics, eventLog: d.EventLog, sessions: d.Sessions, secondFactor: d.SecondFactor, admission: d.Admission, signUp: d.SignUp, userDeletion: d.UserDeletion, passkeys: d.Passkeys, now: now, instance: d.Instance, accountLink: d.AccountLink, workspaceView: d.WorkspaceView, signupSurvey: d.SignupSurvey, signupItems: d.SignupItems, consentRecords: d.ConsentRecords,
-		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, channelStops: d.ChannelStops, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
+		suppressions: d.Suppressions, confirmations: d.Confirmations, confirmationRequests: d.ConfirmationRequests, tracking: d.Tracking, consent: d.Consent, channelStops: d.ChannelStops, exports: d.Exports, contactImports: d.ContactImports, imageUpload: d.ImageUpload, images: d.Images,
 		signin:     d.Signin,
 		migrations: d.Migrations,
 		login:      d.UserLogin,

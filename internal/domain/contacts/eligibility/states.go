@@ -39,11 +39,12 @@ const (
 	StateSuppressed State = "suppressed"
 )
 
-// OptOut is one scope a Destination opted out of (a Sending source, or everything) and when the
-// person stopped (ADR 0154).
+// OptOut is one scope a Destination opted out of (a Sending source, or everything), when the
+// person stopped (ADR 0154) and how, nil on an opt-out recorded before the way was kept.
 type OptOut struct {
 	Scope sendingsource.Source
 	At    time.Time
+	Via   *unsubscribe.Via
 }
 
 // SuppressionFact is the Suppression standing on a Destination: its reason and when it was made.
@@ -52,11 +53,13 @@ type SuppressionFact struct {
 	At     time.Time
 }
 
-// ConfirmationFact is the Confirmation a Destination holds: how it was obtained and when it was
-// given (ADR 0154), which its consent stamp keeps, else when it was recorded.
+// ConfirmationFact is the Confirmation a Destination holds: how it was obtained, when it was
+// given (ADR 0154), which its consent stamp keeps, else when it was recorded, and the evidence an
+// imported one carries (nil on one that carries none).
 type ConfirmationFact struct {
-	Provenance confirmation.Provenance
-	At         time.Time
+	Provenance             confirmation.Provenance
+	At                     time.Time
+	Wording, Source, Brand *string
 }
 
 // ChannelState is a Contact's standing on one Channel: its Destination there ("" for none, with
@@ -230,6 +233,7 @@ type facts struct {
 type optOutRow struct {
 	source sendingsource.Source
 	at     time.Time
+	via    *unsubscribe.Via
 }
 
 // readFacts reads, in one query a store, the opt-outs, the standing Suppressions, the
@@ -258,7 +262,7 @@ func readFacts(ctx context.Context, s *ent.Scoped, dests map[channels.Channel][]
 			return facts{}, fmt.Errorf("channel states' opt-out %d: %w", u.ID, err)
 		}
 		k := destKey{u.Channel, u.Destination}
-		f.optOuts[k] = append(f.optOuts[k], optOutRow{source: src, at: u.CreatedAt})
+		f.optOuts[k] = append(f.optOuts[k], optOutRow{source: src, at: u.CreatedAt, via: u.Via})
 	}
 	suppressions, err := s.Suppression().Query().
 		Where(of, entsuppression.LiftedAtIsNil()).Order(ent.Asc(entsuppression.FieldID)).All(ctx)
@@ -312,7 +316,7 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 			if st := stamps[u.source]; st != nil && st.OptOutOccurredAt != nil {
 				at = *st.OptOutOccurredAt
 			}
-			out.OptOuts = append(out.OptOuts, OptOut{Scope: u.source, At: at.UTC()})
+			out.OptOuts = append(out.OptOuts, OptOut{Scope: u.source, At: at.UTC(), Via: u.via})
 		}
 		if sup := lo.FirstOr(f.suppressions[k], nil); sup != nil && out.Suppression == nil {
 			out.Suppression = &SuppressionFact{Reason: sup.Reason, At: sup.CreatedAt.UTC()}
@@ -323,7 +327,9 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 			if st := stamps[sendingsource.Everything()]; st != nil && st.ConfirmationOccurredAt != nil {
 				at = *st.ConfirmationOccurredAt
 			}
-			out.Confirmation = &ConfirmationFact{Provenance: c.Provenance, At: at.UTC()}
+			out.Confirmation = &ConfirmationFact{
+				Provenance: c.Provenance, At: at.UTC(), Wording: c.Wording, Source: c.Source, Brand: c.Brand,
+			}
 		}
 	}
 	slices.SortFunc(out.OptOuts, func(a, b OptOut) int { return cmp.Compare(a.Scope.String(), b.Scope.String()) })

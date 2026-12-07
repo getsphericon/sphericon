@@ -90,13 +90,17 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 	states, err := eligibility.New().ChannelStates(ctx, acme, contacts)
 
 	require.NoError(t, err)
-	imported := &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceImported, At: given}
+	imported := &eligibility.ConfirmationFact{
+		Provenance: confirmation.ProvenanceImported, At: given,
+		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Acme"),
+	}
+	byImport := new(unsubscribe.ViaImported)
 	alice := states[fixtures.ContactAliceID].Email
-	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left}}, alice.OptOuts)
+	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left, Via: byImport}}, alice.OptOuts)
 	assert.Equal(t, imported, alice.Confirmation)
 	assert.Equal(t, imported, states[fixtures.ContactTexterID].SMS.Confirmation)
 	stopped := states[fixtures.ContactTexterConfirmedID].SMS.OptOuts
-	assert.Contains(t, stopped, eligibility.OptOut{Scope: sendingsource.Everything(), At: left})
+	assert.Contains(t, stopped, eligibility.OptOut{Scope: sendingsource.Everything(), At: left, Via: byImport})
 }
 
 // An email opt-out older than the address's later return changes nothing (ADR 0154): no opt-out

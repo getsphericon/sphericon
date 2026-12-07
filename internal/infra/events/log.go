@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -105,6 +106,22 @@ func OutboundMessageID(e *ent.Event) (int64, bool) {
 		return 0, false
 	}
 	return messageIDOf(e)
+}
+
+// UnsubscribedSource is the Sending source an email.unsubscribed Event says the address left: its
+// `sendingSource` property, with the Event's Automation for an `automation` source. False for any
+// other Event and for one that names no valid source. sms.unsubscribed and telegram.unsubscribed
+// carry none.
+func UnsubscribedSource(e *ent.Event) (sendingsource.Source, bool) {
+	if e.Action != systemevent.EmailUnsubscribed {
+		return sendingsource.Source{}, false
+	}
+	kind, ok := textOf(e, sendingSourceProperty)
+	if !ok {
+		return sendingsource.Source{}, false
+	}
+	src, err := sendingsource.Of(sendingsource.Kind(kind), e.AutomationID)
+	return src, err == nil
 }
 
 // ClickedMessageID is the Outbound message a click Event (systemevent.ClickActions) was on, from the id the

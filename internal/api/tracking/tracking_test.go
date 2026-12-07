@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -298,11 +299,17 @@ func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 	w := env.Serve(httptest.NewRequestWithContext(ctx, http.MethodPost, path, nil))
 	require.Equal(t, http.StatusNoContent, w.Code)
 
-	optOut := env.DB.Unsubscribe.Query().Where(
-		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(*c.Email),
-		unsubscribes.FromSource(sendingsource.Broadcasts()),
-	).OnlyX(ctx)
-	assert.Equal(t, unsubscribe.ViaOneClick, lo.FromPtr(optOut.Via))
+	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{
+		WorkspaceId: fixtures.AcmeID, ContactId: siteapi.EntityId(c.ID),
+	})
+	require.NoError(t, err)
+	email, ok := lo.Find(read.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == siteapi.ChannelStateChannelEmail })
+	require.True(t, ok)
+	optOut, ok := lo.Find(email.OptOuts, func(o siteapi.StandingOptOut) bool {
+		return o.SendingSource.Kind == siteapi.SendingSourceKindBroadcasts
+	})
+	require.True(t, ok, "the consent read lists the opt-out of Broadcasts")
+	assert.Equal(t, siteapi.NewNilOptOutVia(siteapi.OptOutViaOneClick), optOut.Via)
 	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
 	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
 	assert.Equal(t, []any{events.UnsubscribedByOneClick}, vias)

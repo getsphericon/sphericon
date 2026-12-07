@@ -366,6 +366,19 @@ type Invoker interface {
 	//
 	// POST /confirmations
 	ConfirmationsCreate(ctx context.Context, request *CreateConfirmationInput) (*ConfirmationResource, error)
+	// ContactConsentsGet invokes ContactConsents_get operation.
+	//
+	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
+	// on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast meets it, the
+	// Confirmation (when and how the Destination consented, with the wording, source and brand an import
+	// or the API brought), the Suppression that stands, every opt-out that stands (the Sending source,
+	// when, how the person stopped, and the Broadcast or Automation of the message whose link or button
+	// they used), and the Engagement tracking consent of each Destination. An opt-out of one Automation is
+	// listed though the state reads `may_receive`. Read this before recording an opt-out, so as not to
+	// record one that already stands.
+	//
+	// GET /contacts/{contactId}/consent
+	ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error)
 	// ContactsBatchUpsert invokes ContactsBatch_upsert operation.
 	//
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -481,15 +494,6 @@ type Invoker interface {
 	//
 	// POST /engagement-tracking-consents
 	EngagementTrackingCreate(ctx context.Context, request *RecordEngagementTrackingInput) (*EngagementTrackingObservationResult, error)
-	// EngagementTrackingGetForContact invokes EngagementTracking_getForContact operation.
-	//
-	// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-	// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-	// with what it means now. The consent is keyed by the Destination, so it follows the address and the
-	// phone the contact has now.
-	//
-	// GET /contacts/{contactId}/engagement-tracking
-	EngagementTrackingGetForContact(ctx context.Context, params EngagementTrackingGetForContactParams) (*ContactEngagementTracking, error)
 	// EnrollmentsGet invokes Enrollments_get operation.
 	//
 	// Get one Enrollment of an Automation. Needs the enrollments:read scope.
@@ -776,15 +780,6 @@ type Invoker interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntriesListOK, error)
-	// SmsConsentsGet invokes SmsConsents_get operation.
-	//
-	// Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number
-	// consented, with the wording, source and brand it carries) and its opt-out from every SMS of the
-	// Workspace (when, and how the person stopped). Both are keyed by the number, so they follow the phone
-	// the contact has now.
-	//
-	// GET /contacts/{contactId}/sms-consent
-	SmsConsentsGet(ctx context.Context, params SmsConsentsGetParams) (*SmsConsent, error)
 	// SuppressionsCreate invokes Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -7447,6 +7442,148 @@ func (c *Client) sendConfirmationsCreate(ctx context.Context, request *CreateCon
 	return result, nil
 }
 
+// ContactConsentsGet invokes ContactConsents_get operation.
+//
+// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
+// on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast meets it, the
+// Confirmation (when and how the Destination consented, with the wording, source and brand an import
+// or the API brought), the Suppression that stands, every opt-out that stands (the Sending source,
+// when, how the person stopped, and the Broadcast or Automation of the message whose link or button
+// they used), and the Engagement tracking consent of each Destination. An opt-out of one Automation is
+// listed though the state reads `may_receive`. Read this before recording an opt-out, so as not to
+// record one that already stands.
+//
+// GET /contacts/{contactId}/consent
+func (c *Client) ContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (*ContactConsent, error) {
+	res, err := c.sendContactConsentsGet(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendContactConsentsGet(ctx context.Context, params ContactConsentsGetParams) (res *ContactConsent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("ContactConsents_get"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/contacts/{contactId}/consent"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ContactConsentsGetOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [3]string
+	pathParts[0] = "/contacts/"
+	{
+		// Encode "contactId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "contactId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := int64(params.ContactId); true {
+				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/consent"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, ContactConsentsGetOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	stage = "DecodeResponse"
+	result, err := decodeContactConsentsGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // ContactsBatchUpsert invokes ContactsBatch_upsert operation.
 //
 // Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
@@ -9312,144 +9449,6 @@ func (c *Client) sendEngagementTrackingCreate(ctx context.Context, request *Reco
 
 	stage = "DecodeResponse"
 	result, err := decodeEngagementTrackingCreateResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// EngagementTrackingGetForContact invokes EngagementTracking_getForContact operation.
-//
-// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-// with what it means now. The consent is keyed by the Destination, so it follows the address and the
-// phone the contact has now.
-//
-// GET /contacts/{contactId}/engagement-tracking
-func (c *Client) EngagementTrackingGetForContact(ctx context.Context, params EngagementTrackingGetForContactParams) (*ContactEngagementTracking, error) {
-	res, err := c.sendEngagementTrackingGetForContact(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendEngagementTrackingGetForContact(ctx context.Context, params EngagementTrackingGetForContactParams) (res *ContactEngagementTracking, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("EngagementTracking_getForContact"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/contacts/{contactId}/engagement-tracking"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, EngagementTrackingGetForContactOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/contacts/"
-	{
-		// Encode "contactId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "contactId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ContactId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/engagement-tracking"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, EngagementTrackingGetForContactOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeEngagementTrackingGetForContactResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -15486,144 +15485,6 @@ func (c *Client) sendSkippedEntriesList(ctx context.Context, params SkippedEntri
 
 	stage = "DecodeResponse"
 	result, err := decodeSkippedEntriesListResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SmsConsentsGet invokes SmsConsents_get operation.
-//
-// Read whether a contact's phone may be texted: its SMS Confirmation (when and how the number
-// consented, with the wording, source and brand it carries) and its opt-out from every SMS of the
-// Workspace (when, and how the person stopped). Both are keyed by the number, so they follow the phone
-// the contact has now.
-//
-// GET /contacts/{contactId}/sms-consent
-func (c *Client) SmsConsentsGet(ctx context.Context, params SmsConsentsGetParams) (*SmsConsent, error) {
-	res, err := c.sendSmsConsentsGet(ctx, params)
-	return res, err
-}
-
-func (c *Client) sendSmsConsentsGet(ctx context.Context, params SmsConsentsGetParams) (res *SmsConsent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SmsConsents_get"),
-		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/contacts/{contactId}/sms-consent"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SmsConsentsGetOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
-	var pathParts [3]string
-	pathParts[0] = "/contacts/"
-	{
-		// Encode "contactId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "contactId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := int64(params.ContactId); true {
-				return e.EncodeValue(conv.StringInt64ToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/sms-consent"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "GET", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:BearerAuth"
-			switch err := c.securityBearerAuth(ctx, SmsConsentsGetOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"BearerAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	stage = "DecodeResponse"
-	result, err := decodeSmsConsentsGetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

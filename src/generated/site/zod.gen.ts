@@ -1826,6 +1826,14 @@ export const zOpenRate = z.object({
 });
 
 /**
+ * The message an opt-out answered, by its Broadcast or its Automation
+ */
+export const zOptOutMessage = z.object({
+  broadcastId: zEntityId.nullable(),
+  automationId: zEntityId.nullable()
+});
+
+/**
  * How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or through the API, which reached the Workspace by another route (manual), or one brought by an import from another platform (imported)
  */
 export const zOptOutVia = z.enum([
@@ -5912,6 +5920,25 @@ export const zControlGroupReport = z.object({
 });
 
 /**
+ * The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries
+ */
+export const zDestinationConfirmation = z.object({
+  provenance: zConfirmationProvenance,
+  wording: z.string().nullable(),
+  source: z.string().nullable(),
+  brand: z.string().nullable(),
+  confirmedAt: zTimestamp
+});
+
+/**
+ * The Suppression standing on a Destination: why, and since when
+ */
+export const zDestinationSuppression = z.object({
+  reason: zSuppressionReason,
+  suppressedAt: zTimestamp
+});
+
+/**
  * A link a browser follows once, in the session that asked for it, within a minute
  */
 export const zDownloadLink = z.object({
@@ -5929,13 +5956,6 @@ export const zEngagementTrackingConsent = z.object({
   provenance: zEngagementTrackingProvenance.nullable(),
   effective: zEngagementTrackingDecision,
   updatedAt: zTimestamp.nullable()
-});
-
-/**
- * The Engagement tracking consent of each Destination of a contact: its email address, its phone, and the Telegram user of each of its chats
- */
-export const zContactEngagementTracking = z.object({
-  destinations: z.array(zEngagementTrackingConsent)
 });
 
 /**
@@ -7095,6 +7115,36 @@ export const zSmsConsent = z.object({
   phone: z.string().nullable(),
   confirmation: zSmsConfirmation.nullable(),
   optOut: zSmsOptOut.nullable()
+});
+
+/**
+ * An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered
+ */
+export const zStandingOptOut = z.object({
+  sendingSource: zSendingSource,
+  optedOutAt: zTimestamp,
+  via: zOptOutVia.nullable(),
+  message: zOptOutMessage.nullable()
+});
+
+/**
+ * A Contact's consent on one Channel it has a Destination on
+ */
+export const zChannelConsent = z.object({
+  channel: zChannelStateChannel,
+  destination: z.string(),
+  state: zChannelState,
+  confirmation: zDestinationConfirmation.nullable(),
+  suppression: zDestinationSuppression.nullable(),
+  optOuts: z.array(zStandingOptOut),
+  engagementTracking: z.array(zEngagementTrackingConsent)
+});
+
+/**
+ * A Contact's consent on every Channel it has a Destination on
+ */
+export const zContactConsent = z.object({
+  channels: z.array(zChannelConsent)
 });
 
 /**
@@ -10827,7 +10877,7 @@ export const zSiteConfirmationRequestsCreatePath = z.object({
  */
 export const zSiteConfirmationRequestsCreateResponse = zConfirmationRequestResult;
 
-export const zSiteEngagementTrackingGetPath = z.object({
+export const zSiteContactConsentsGetPath = z.object({
   workspaceId: zEntityId,
   contactId: zEntityId
 });
@@ -10835,7 +10885,7 @@ export const zSiteEngagementTrackingGetPath = z.object({
 /**
  * The request has succeeded.
  */
-export const zSiteEngagementTrackingGetResponse = zContactEngagementTracking;
+export const zSiteContactConsentsGetResponse = zContactConsent;
 
 export const zSiteEngagementTrackingCreateBody = zSiteRecordEngagementTrackingInput;
 
@@ -10860,16 +10910,6 @@ export const zSiteSmsConsentsConfirmPath = z.object({
  * The request has succeeded.
  */
 export const zSiteSmsConsentsConfirmResponse = zSmsConsent;
-
-export const zSiteSmsConsentsGetPath = z.object({
-  workspaceId: zEntityId,
-  contactId: zEntityId
-});
-
-/**
- * The request has succeeded.
- */
-export const zSiteSmsConsentsGetResponse = zSmsConsent;
 
 export const zSiteSmsConsentsOptOutPath = z.object({
   workspaceId: zEntityId,

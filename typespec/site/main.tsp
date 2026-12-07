@@ -47,6 +47,7 @@ import "../common/conditions.tsp";
 import "../common/rules.tsp";
 import "../common/segments.tsp";
 import "../common/suppressions.tsp";
+import "../common/contact-consent.tsp";
 import "../common/workspaces.tsp";
 import "../common/sending-rules.tsp";
 import "../common/control-group.tsp";

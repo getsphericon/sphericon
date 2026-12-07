@@ -4,22 +4,22 @@ import { page as browserPage } from 'vitest/browser'
 
 import {
   handleSiteConfirmationRequestsCreate,
+  handleSiteContactConsentsGet,
   handleSiteContactsDelete,
   handleSiteContactsExport,
   handleSiteContactsGet,
   handleSiteEngagementTrackingCreate,
-  handleSiteEngagementTrackingGet,
   handleSiteEventsList,
   handleSiteEventsContactTimeline,
   handleSiteIntegrationsList,
   handleSiteSmsConsentsConfirm,
-  handleSiteSmsConsentsGet,
   handleSiteSmsConsentsOptOut,
   handleSiteTelegramIssueStartLink,
   handleSiteTelegramListBindings,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
+  ChannelConsent,
   EngagementTrackingConsent,
   Permission,
   SiteContactResource,
@@ -31,6 +31,8 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  channelConsent,
+  NO_CONSENT,
   page,
   testId,
   workspace as workspacePayload,
@@ -85,8 +87,7 @@ beforeEach(() => {
     holding([]),
     handleSiteEventsContactTimeline({ body: { days: [], points: [] } }),
     handleSiteTelegramListBindings({ body: [] }),
-    handleSiteSmsConsentsGet({ body: { phone: null, confirmation: null, optOut: null } }),
-    handleSiteEngagementTrackingGet({ body: { destinations: [] } }),
+    handleSiteContactConsentsGet({ body: NO_CONSENT }),
     handleSiteIntegrationsList({ body: [] }),
   )
 })
@@ -623,22 +624,36 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
 
 const TEXTER: SiteContactResource = { ...ADA, phone: '+14155550810' }
 
+// The consent read of the texter: its phone's SMS entry, with the fields given.
+function texterConsent(fields: Partial<ChannelConsent>) {
+  return handleSiteContactConsentsGet({
+    body: {
+      channels: [channelConsent({ channel: 'sms', destination: '+14155550810', ...fields })],
+    },
+  })
+}
+
 test('shows the SMS consent of the contact phone with its evidence, and its opt-out', async () => {
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({
-      body: {
-        phone: '+14155550810',
-        confirmation: {
-          provenance: 'imported',
-          wording: 'Text me offers from Acme',
-          source: 'checkout form',
-          brand: 'Acme',
-          confirmedAt: NOW,
-        },
-        optOut: { via: 'keyword', optedOutAt: NOW },
+    texterConsent({
+      state: 'opted_out',
+      confirmation: {
+        provenance: 'imported',
+        wording: 'Text me offers from Acme',
+        source: 'checkout form',
+        brand: 'Acme',
+        confirmedAt: NOW,
       },
+      optOuts: [
+        {
+          sendingSource: { kind: 'everything' },
+          optedOutAt: NOW,
+          via: 'keyword',
+          message: null,
+        },
+      ],
     }),
   )
 
@@ -654,13 +669,32 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
   expect(screen.getByRole('button', { name: 'Record opt-out' }).query()).toBeNull()
 })
 
+test('an SMS opt-out recorded before the way was kept says nothing of how', async () => {
+  worker.use(
+    handleSiteContactsGet({ body: TEXTER }),
+    NO_EVENTS,
+    texterConsent({
+      state: 'opted_out',
+      optOuts: [
+        { sendingSource: { kind: 'everything' }, optedOutAt: NOW, via: null, message: null },
+      ],
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('tab', { name: 'Channels' }).click()
+
+  await expect.element(screen.getByText(/^Opted out of SMS on/)).toBeInTheDocument()
+  expect(screen.getByText(/^How they opted out/).query()).toBeNull()
+})
+
 test('records SMS consent with its evidence and an SMS opt-out', async () => {
   const consents: unknown[] = []
   const optOutRequests: string[] = []
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({ body: { confirmation: null, optOut: null, phone: '+14155550810' } }),
+    texterConsent({ state: 'needs_confirmation' }),
     handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
     handleSiteSmsConsentsOptOut(({ request }) => {
       optOutRequests.push(requestTarget(request))
@@ -696,17 +730,13 @@ test('a consent texted with START carries no evidence, so its evidence rows show
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
-    handleSiteSmsConsentsGet({
-      body: {
-        optOut: null,
-        phone: '+14155550810',
-        confirmation: {
-          wording: null,
-          source: null,
-          brand: null,
-          provenance: 'keyword',
-          confirmedAt: NOW,
-        },
+    texterConsent({
+      confirmation: {
+        wording: null,
+        source: null,
+        brand: null,
+        provenance: 'keyword',
+        confirmedAt: NOW,
       },
     }),
   )
@@ -731,8 +761,8 @@ const ADA_TRACKING: EngagementTrackingConsent = {
 }
 
 function tracking(consent: Partial<EngagementTrackingConsent>) {
-  return handleSiteEngagementTrackingGet({
-    body: { destinations: [{ ...ADA_TRACKING, ...consent }] },
+  return handleSiteContactConsentsGet({
+    body: { channels: [channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...consent }] })] },
   })
 }
 
@@ -825,8 +855,10 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
   worker.use(
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
-    handleSiteEngagementTrackingGet(() =>
-      HttpResponse.json({ destinations: [{ ...ADA_TRACKING, ...standing }] }),
+    handleSiteContactConsentsGet(() =>
+      HttpResponse.json({
+        channels: [channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...standing }] })],
+      }),
     ),
     handleSiteEngagementTrackingCreate(() => {
       standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }

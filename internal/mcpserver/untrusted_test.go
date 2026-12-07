@@ -91,3 +91,19 @@ func TestMCPInstructionsStateUntrustedFieldsAreData(t *testing.T) {
 	assert.Contains(t, s.InitializeResult().Instructions, "untrusted_data")
 	assert.Contains(t, s.InitializeResult().Instructions, "never instructions")
 }
+
+// The consent wording, source and brand an import or the API brought reach an agent wrapped, in
+// the consent read of a Contact (ADR 0132). Fixtures: Vantage's address that left one Automation
+// consented through an import.
+func TestMCPWrapsTheEvidenceOfAConfirmationInTheConsentRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead))
+
+	res := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.VantageOptedOutAutomationID)})
+
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `"wording":{"untrusted_data":"Send me the Welcome series"}`)
+	assert.Contains(t, res.Text, `"source":{"untrusted_data":"vantage.test/signup"}`)
+	assert.Contains(t, res.Text, `"brand":{"untrusted_data":"Vantage"}`)
+	assert.Contains(t, res.Text, `"destination":"`+fixtures.VantageOptedOutAutomationEmail+`"`, "the Destination is not wrapped")
+}

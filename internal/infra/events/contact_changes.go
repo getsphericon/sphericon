@@ -122,6 +122,10 @@ const fieldKeyProperty = "key"
 // of a send is about.
 const outboundMessageIDProperty = "outboundMessageId"
 
+// sendingSourceProperty is the key of the Event property naming the kind of the Sending source a
+// send was made under, or an email opt-out left.
+const sendingSourceProperty = "sendingSource"
+
 // ReceivedText is a message's text as a received Event keeps it: cut at MaxReceivedText bytes,
 // never inside a character.
 func ReceivedText(s string) string {
@@ -184,7 +188,7 @@ func (e *messageSent) project(action string) Projection {
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)
 	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, "sendingSource", e.SendingSource)
+	setNonZero(props, sendingSourceProperty, e.SendingSource)
 	return Projection{
 		Subject: e.Email, Action: action, Email: e.Email, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, BroadcastID: e.BroadcastID, Properties: props,
@@ -243,7 +247,7 @@ func (e *SmsDelivery) Project() Projection {
 	props := map[string]any{"destination": e.Destination, outboundMessageIDProperty: e.OutboundMessageID}
 	setNonZero(props, "errorCode", e.ErrorCode)
 	setNonZero(props, "surface", e.Surface)
-	setNonZero(props, "sendingSource", e.SendingSource)
+	setNonZero(props, sendingSourceProperty, e.SendingSource)
 	setNonZero(props, "integrationId", e.IntegrationID)
 	setNonZero(props, "broadcastId", e.BroadcastID)
 	setNonZero(props, "automationId", e.AutomationID)

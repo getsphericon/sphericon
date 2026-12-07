@@ -23,18 +23,6 @@ model SiteRecordEngagementTrackingInput {
 @tag("Site engagement tracking")
 namespace SiteEngagementTracking {
   /**
-   * Read whether each Destination of a contact (its email address, its phone, the Telegram user
-   * of each of its chats) is tracked: the consent
-   * recorded with who recorded it, or `default` where none is, with what the Workspace's default
-   * means now
-   */
-  @get
-  @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId, @path contactId: EntityId):
-    | ContactEngagementTracking
-    | Problem;
-
-  /**
    * Record a refusal or a grant of tracking the person made to you (by phone, by reply) for one of
    * the contact's Destinations, as `manual`, now. A `denied` always applies and is kept in the
    * immutable `<channel>.engagement_tracking_denied` event; a `granted` is refused with a conflict over

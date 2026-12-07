@@ -55,45 +55,6 @@ model SendingSource {
 /** A Sending source a request names (ADR 0148) */
 model SendingSourceInput is SendingSource;
 
-/** The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it carries */
-model SmsConfirmation {
-  /** How the consent was obtained */
-  provenance: ConfirmationProvenance;
-
-  /** The consent wording the person was shown; null when the confirmation carries no evidence */
-  wording: string | null;
-
-  /** Where the consent was collected; null when the confirmation carries no evidence */
-  source: string | null;
-
-  /** The brand the person agreed to hear from; null when the confirmation carries no evidence */
-  brand: string | null;
-
-  /** When the consent was recorded */
-  confirmedAt: Timestamp;
-}
-
-/** The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped */
-model SmsOptOut {
-  /** How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link), a send Twilio refused because the number had texted STOP to the sender there (refused_send), recorded by hand (manual), or brought by an import (imported) */
-  via: OptOutVia;
-
-  /** When the phone opted out */
-  optedOutAt: Timestamp;
-}
-
-/** Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both keyed by the number */
-model SmsConsent {
-  /** The contact's phone in E.164; null when it has none, and then nothing else is */
-  phone: string | null;
-
-  /** The phone's SMS Confirmation; null when the number never consented, and a text does not go to it */
-  confirmation: SmsConfirmation | null;
-
-  /** The phone's opt-out of every SMS of the Workspace; null while it has none */
-  optOut: SmsOptOut | null;
-}
-
 /** What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`) */
 enum ConfirmationRequestStatus {
   accepted,

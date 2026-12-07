@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -852,6 +853,9 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*engagementtracking.Module, error) {
 		return engagementtracking.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*contactconsent.Module, error) {
+		return contactconsent.New(eligibility.New(), do.MustInvoke[*engagementtracking.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*channelstop.Module, error) {
 		return do.MustInvoke[*consentBus](i).stops, nil
 	}),
@@ -1425,6 +1429,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Confirmations:        do.MustInvoke[*confirmations.Module](i),
 		ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
 		Tracking:             do.MustInvoke[*engagementtracking.Module](i),
+		Consent:              do.MustInvoke[*contactconsent.Module](i),
 		Templates:            do.MustInvoke[*emailtemplates.Module](i),
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),

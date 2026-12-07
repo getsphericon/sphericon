@@ -529,6 +529,15 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]SiteConnectionResource, error)
+	// SiteContactConsentsGet implements SiteContactConsents_get operation.
+	//
+	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
+	// Confirmation with its evidence, the Suppression, every standing opt-out with its Sending source,
+	// when, how and the message it answered, and the Engagement tracking consent, as the API's consent
+	// read of a contact gives them.
+	//
+	// GET /workspaces/{workspaceId}/contacts/{contactId}/consent
+	SiteContactConsentsGet(ctx context.Context, params SiteContactConsentsGetParams) (*ContactConsent, error)
 	// SiteContactCsvExportsCreate implements SiteContactCsvExports_create operation.
 	//
 	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
@@ -736,14 +745,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
 	SiteEngagementTrackingCreate(ctx context.Context, req *SiteRecordEngagementTrackingInput, params SiteEngagementTrackingCreateParams) (*EngagementTrackingObservationResult, error)
-	// SiteEngagementTrackingGet implements SiteEngagementTracking_get operation.
-	//
-	// Read whether each Destination of a contact (its email address, its phone, the Telegram user of each
-	// of its chats) is tracked: the consent recorded with who recorded it, or `default` where none is,
-	// with what the Workspace's default means now.
-	//
-	// GET /workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking
-	SiteEngagementTrackingGet(ctx context.Context, params SiteEngagementTrackingGetParams) (*ContactEngagementTracking, error)
 	// SiteEnrollmentsGet implements SiteEnrollments_get operation.
 	//
 	// Get one Enrollment of an Automation.
@@ -1460,12 +1461,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
-	// SiteSmsConsentsGet implements SiteSmsConsents_get operation.
-	//
-	// Read the SMS Confirmation and opt-out of a contact's phone.
-	//
-	// GET /workspaces/{workspaceId}/contacts/{contactId}/sms-consent
-	SiteSmsConsentsGet(ctx context.Context, params SiteSmsConsentsGetParams) (*SmsConsent, error)
 	// SiteSmsConsentsOptOut implements SiteSmsConsents_optOut operation.
 	//
 	// Record an SMS opt-out that reached you by another route (an email, a call): the contact's number

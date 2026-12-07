@@ -1403,6 +1403,10 @@ const (
 	ConfirmationTyrellSmsDestination = "+14155551515"
 	// ConfirmationTyrellSmsID is from fixtures/confirmations.
 	ConfirmationTyrellSmsID = 5504
+	// ConfirmationVantageImportedDestination is from fixtures/confirmations.
+	ConfirmationVantageImportedDestination = "automation@vantage.test"
+	// ConfirmationVantageImportedID is from fixtures/confirmations.
+	ConfirmationVantageImportedID = 22328
 	// ContactAliceEmail is from fixtures/contacts.
 	ContactAliceEmail = "alice@example.com"
 	// ContactAliceID is from fixtures/contacts.
@@ -2477,6 +2481,18 @@ const (
 	EventUnsubscribedArchivedAutomationEmail = "feed.names@example.com"
 	// EventUnsubscribedArchivedAutomationID is from fixtures/events.
 	EventUnsubscribedArchivedAutomationID = 20445
+	// EventVantageUnsubscribedByHandAction is from fixtures/events.
+	EventVantageUnsubscribedByHandAction = "email.unsubscribed"
+	// EventVantageUnsubscribedByHandEmail is from fixtures/events.
+	EventVantageUnsubscribedByHandEmail = "broadcasts@vantage.test"
+	// EventVantageUnsubscribedByHandID is from fixtures/events.
+	EventVantageUnsubscribedByHandID = 22321
+	// EventVantageUnsubscribedByLinkAction is from fixtures/events.
+	EventVantageUnsubscribedByLinkAction = "email.unsubscribed"
+	// EventVantageUnsubscribedByLinkEmail is from fixtures/events.
+	EventVantageUnsubscribedByLinkEmail = "automation@vantage.test"
+	// EventVantageUnsubscribedByLinkID is from fixtures/events.
+	EventVantageUnsubscribedByLinkID = 22322
 	// EventWayneComplainedYahooHostedAction is from fixtures/events.
 	EventWayneComplainedYahooHostedAction = "email.complained"
 	// EventWayneComplainedYahooHostedEmail is from fixtures/events.
@@ -5087,6 +5103,14 @@ const (
 	UnsubscribeTyrellTransactionalDestination = "txn-both@tyrell.test"
 	// UnsubscribeTyrellTransactionalID is from fixtures/unsubscribes.
 	UnsubscribeTyrellTransactionalID = 5506
+	// UnsubscribeVantageAutomationByLinkDestination is from fixtures/unsubscribes.
+	UnsubscribeVantageAutomationByLinkDestination = "automation@vantage.test"
+	// UnsubscribeVantageAutomationByLinkID is from fixtures/unsubscribes.
+	UnsubscribeVantageAutomationByLinkID = 22326
+	// UnsubscribeVantageBroadcastsByHandDestination is from fixtures/unsubscribes.
+	UnsubscribeVantageBroadcastsByHandDestination = "broadcasts@vantage.test"
+	// UnsubscribeVantageBroadcastsByHandID is from fixtures/unsubscribes.
+	UnsubscribeVantageBroadcastsByHandID = 22324
 	// VandelayArtMembershipID is from fixtures/memberships.
 	VandelayArtMembershipID = 14
 	// VandelayCollectKey is from fixtures/workspaces.

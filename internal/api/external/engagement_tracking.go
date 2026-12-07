@@ -20,14 +20,3 @@ func (h *Handlers) EngagementTrackingCreate(ctx context.Context, req *externalap
 	res := mapper.EngagementTrackingRecordedToResource(recorded)
 	return &res, nil
 }
-
-// EngagementTrackingGetForContact reads the Engagement tracking consent of each Destination of the
-// Contact.
-func (h *Handlers) EngagementTrackingGetForContact(ctx context.Context, params externalapi.EngagementTrackingGetForContactParams) (*externalapi.ContactEngagementTracking, error) {
-	read, err := h.tracking.ReadContact(ctx, auth.TokenScoped(ctx), int64(params.ContactId))
-	if err != nil {
-		return nil, err
-	}
-	res := mapper.ContactEngagementTrackingToResource(read)
-	return &res, nil
-}

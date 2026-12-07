@@ -172,6 +172,11 @@ func ConnectionsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/connections").Link(workspaceId)
 }
 
+// ContactConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/consent (SiteContactConsents_get).
+func ContactConsentsGet(workspaceId, contactId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/consent").Link(workspaceId, contactId)
+}
+
 // ContactCsvExportsDownload is the link of GET /site/workspaces/{workspaceId}/contact-exports/{token} (SiteContactCsvExports_download).
 func ContactCsvExportsDownload(workspaceId, token string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contact-exports/{token}").Link(workspaceId, token)
@@ -225,11 +230,6 @@ func DomainJoinGet(workspaceId string) applink.Link {
 // EmailBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/email/{id} (SiteEmailBroadcasts_get).
 func EmailBroadcastsGet(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/email/{id}").Link(workspaceId, id)
-}
-
-// EngagementTrackingGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking (SiteEngagementTracking_get).
-func EngagementTrackingGet(workspaceId, contactId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking").Link(workspaceId, contactId)
 }
 
 // EnrollmentsGet is the link of GET /site/workspaces/{workspaceId}/automations/{automationId}/enrollments/{enrollmentId} (SiteEnrollments_get).
@@ -435,11 +435,6 @@ func SkippedEntriesList(workspaceId, automationId string) applink.Link {
 // SmsBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/broadcasts/sms/{id} (SiteSmsBroadcasts_get).
 func SmsBroadcastsGet(workspaceId, id string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/sms/{id}").Link(workspaceId, id)
-}
-
-// SmsConsentsGet is the link of GET /site/workspaces/{workspaceId}/contacts/{contactId}/sms-consent (SiteSmsConsents_get).
-func SmsConsentsGet(workspaceId, contactId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/sms-consent").Link(workspaceId, contactId)
 }
 
 // SuppressionsList is the link of GET /site/workspaces/{workspaceId}/suppressions (SiteSuppressions_list).
