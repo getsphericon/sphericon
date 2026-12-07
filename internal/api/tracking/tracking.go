@@ -130,7 +130,7 @@ func New(d Deps) http.Handler {
 			return
 		}
 		// Safe method: record nothing, render the SPA confirmation page. The page's
-		// button POSTs back to this same URL to perform the opt-out. For a per-source
+		// button performs the opt-out through the site API (`link`). For a per-source
 		// opt-out we pass the deliberate "unsubscribe from everything" escalation link
 		// so the page can offer it (a click, never an auto-fired request).
 		http.Redirect(w, r, confirmRedirect(d.Tracker, d.AppURL, tokenStr, target), http.StatusSeeOther)
