@@ -522,8 +522,8 @@ shared with SMS), a press on the message's unsubscribe button (a callback button
 payload `unsubscribe`, attributed to the Broadcast or Automation of the message when its provider
 message id resolves to an Outbound message) and blocking the bot, which Telegram reports by an update
 or by refusing a send. A `/start`, bare or with a token, and unblocking the bot lift it; a `/start`
-that lifts it and binds no chat anew records `telegram.resubscribed` for every Contact the user is
-Bound to, one that binds records `telegram.bound` (ADR 0211). A deactivated
+or an unblock that lifts it and binds no chat anew records `telegram.resubscribed` for every Contact
+the user is Bound to, a `/start` that binds records `telegram.bound` (ADR 0211). A deactivated
 user is no opt-out: the Binding goes (`telegram.unbound`). A stop from a Destination nobody is Bound to
 is still kept, and records nothing else.
 On WhatsApp, turning marketing messages off inside WhatsApp is such an opt-out, and turning them on

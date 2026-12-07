@@ -443,7 +443,8 @@ model SiteBroadcastLinkClicksList {
 namespace SiteBroadcastLinks {
   /**
    * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
-   * come from the `email.clicked` Events, so they cover the Event retention window; the unique
+   * come from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
+   * `sms.clicked`), so they cover the Event retention window; the unique
    * click figure in the broadcast's stats does not.
    */
   @get
