@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
@@ -80,6 +81,9 @@ type Message struct {
 	AutomationID *int64
 }
 
+// pageOrder is every Channel in the order the Contact's page shows them: email, sms, Telegram.
+var pageOrder = closedset.Order[channels.Channel]{channels.Email: 0, channels.SMS: 1, channels.Telegram: 2}
+
 // unsubscribedActions are the consent Events of an opt-out on each Channel.
 var unsubscribedActions = []string{systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed}
 
@@ -120,8 +124,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 		return Consent{}, err
 	}
 	out := Consent{Channels: []Channel{}}
-	// The Channels in the order the Contact's page shows them.
-	for _, ch := range []channels.Channel{channels.Email, channels.SMS, channels.Telegram} {
+	for _, ch := range pageOrder.Members() {
 		st := cs.On(ch)
 		if st.State == eligibility.StateNone {
 			// A Channel the Contact has no Destination on now shows the history of those it had.
