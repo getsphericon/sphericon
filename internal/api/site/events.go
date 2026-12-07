@@ -6,7 +6,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
@@ -22,10 +21,9 @@ func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEvents
 	return mapper.EventsListPage(page), nil
 }
 
-// SiteEventsActions returns the distinct event actions in the workspace, sorted, with how many days
-// of analytical Events the Instance keeps, which an event test with no window counts back to, the
-// actions whose filter may name what sent a message and the actions kept whatever their age —
-// used to populate the segment builder's event-condition picker.
+// SiteEventsActions returns the distinct event actions in the workspace, sorted, and the actions
+// whose filter may name what sent a message — used to populate the segment builder's
+// event-condition picker.
 func (h *Handlers) SiteEventsActions(ctx context.Context, _ siteapi.SiteEventsActionsParams) (*siteapi.SiteEventActionsResult, error) {
 	scoped := workspaceScope(ctx)
 
@@ -33,10 +31,7 @@ func (h *Handlers) SiteEventsActions(ctx context.Context, _ siteapi.SiteEventsAc
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteEventActionsResult{
-		Actions: actions, EventsKeptDays: narrow.Int32(h.segments.EventsKeptDays()),
-		MessageActions: slices.Clone(systemevent.MessageActions), KeptActions: slices.Clone(systemevent.KeptActions),
-	}, nil
+	return &siteapi.SiteEventActionsResult{Actions: actions, MessageActions: slices.Clone(systemevent.MessageActions)}, nil
 }
 
 // SiteEventsPropertyKeys returns the property keys of the action's most recent events, distinct

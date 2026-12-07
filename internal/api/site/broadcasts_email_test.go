@@ -69,10 +69,11 @@ func TestSiteEmailBroadcastReadHoldsOnlyEmailFigures(t *testing.T) {
 
 	assert.Empty(t, lo.Intersect(stats, []string{"singleZoneCount", "undeliveredCount"}))
 	assert.Subset(t, stats, []string{
-		"openedCount", "machineOpenedCount", "eventsRetentionDays", "deliveredCount", "bouncedCount",
+		"openedCount", "machineOpenedCount", "deliveredCount", "bouncedCount",
 		"complainedCount", "capturedCount", "deliveryRate", "openRate", "clickToOpenRate",
 		"mailboxProviders", "revenue", "revenuePerRecipient",
 	})
+	assert.NotContains(t, stats, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
 // An email create that names no content takes email's defaults: an empty subject and body, and the

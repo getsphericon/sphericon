@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -20,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
 )
@@ -141,45 +139,6 @@ func TestAnOrderCreditedByABroadcastClickCountsOnNoAutomationStep(t *testing.T) 
 	assert.Zero(t, step)
 }
 
-// setupRetainingADay is an Instance that keeps messages a day: Emporium's, two days old and more
-// in the fixtures, are past the window.
-func setupRetainingADay(t *testing.T) *testhelper.TestEnv {
-	t.Helper()
-	return testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MessagesRetention = day }))
-}
-
-// Message retention deletes the clicked message (ADR 0143); the credit, fixed when it was set
-// (ADR 0064), keeps its version and Step, so the Step's figure keeps the Order.
-func TestACreditStaysOnItsStepAfterTheMessageIsPruned(t *testing.T) {
-	env := setupRetainingADay(t)
-	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
-
-	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
-	require.NoError(t, err)
-	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
-	require.False(t, pruned.More, "every message past the window is gone")
-
-	version, step := clicksStepRevenue(t, env)
-	assert.EqualValues(t, 2000, version)
-	assert.EqualValues(t, 2000, step)
-}
-
-// Message retention deletes the clicked message before the Order comes (ADR 0143); its click, still
-// kept, names the message's version and Step, so the credit set now counts on the Step (ADR 0191).
-func TestACreditSetAfterTheMessageIsPrunedCountsOnItsStep(t *testing.T) {
-	env := setupRetainingADay(t)
-	pruned, err := testhelper.Module[*messageretention.UseCase](env).Prune(t.Context(), fixtures.EmporiumID, messageretention.Budget)
-	require.NoError(t, err)
-	require.NotZero(t, pruned.Automation, "the Automation messages are gone")
-	require.False(t, pruned.More, "every message past the window is gone")
-
-	placeOrder(t, env, fixtures.ContactClickerAutomationID, "C-1")
-
-	version, step := clicksStepRevenue(t, env)
-	assert.EqualValues(t, 2000, version)
-	assert.EqualValues(t, 2000, step)
-}
-
 // A refusal of tracking by the clicked message's Destination takes the whole credit, its version
 // and Step with it (ADR 0120): the Step's figure loses the Order.
 func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
@@ -198,6 +157,25 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	assert.Zero(t, a)
 	assert.Zero(t, version)
 	assert.Zero(t, step)
+}
+
+// The withdrawal of a message's tracking stays on the message, which is kept at any age (ADR 0120,
+// ADR 0215): a thousand days on, a Backfilled Order dated by the clicks passes over the withdrawn
+// Broadcast email's later click for the Automation's earlier one.
+func TestAClickOfAWithdrawnMessageCreditsNoOrderAtAnyAge(t *testing.T) {
+	later := time.Now().Add(1000 * day)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return later }))
+	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), env.DB.Scoped(fixtures.EmporiumID), trackingwithdrawal.Ungranted{
+		Before: env.FixturesNow(), After: fixtures.OutboundEmporiumLaterWinsID - 1, Limit: 1, Batches: 1,
+	})
+	require.NoError(t, err)
+
+	o := record(t, env, completed("W-1", fixtures.ContactClickerLaterWinsID, env.FixturesNow()))
+
+	b, a := creditedTo(o)
+	assert.Zero(t, b, "the withdrawn Broadcast email's click credits nothing")
+	assert.EqualValues(t, fixtures.AutomationEmporiumClicksID, a, "the Automation's earlier click does")
+	assert.EqualValues(t, fixtures.OutboundEmporiumLaterWinsAutomationID, creditedMessage(o))
 }
 
 // Clicks: the Broadcast 6 days ago and a day ahead.
@@ -294,27 +272,4 @@ func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing
 	got, err := orders.NewRevenues().CreditedToBroadcasts(t.Context(), s, fixtures.BroadcastEmporiumID)
 	require.NoError(t, err)
 	assert.Equal(t, orders.Credited{Orders: 1, Amount: 1500}, got.ByID[fixtures.BroadcastEmporiumID])
-}
-
-// Retention counts from when an Event is stored (ADR 0019, ADR 0064): once the winning click
-// has been pruned a Backfilled Order has nothing to be credited to. The click was stored 31 days
-// ago, a day past the window, so the prune takes it.
-func TestABackfilledOrderWhoseClickWasPrunedIsUnattributed(t *testing.T) {
-	const retention = 30 * day
-	env := testhelper.Setup(t)
-	first := record(t, env, completed("R-1", fixtures.ContactClickerPrunedID, ago(retention)))
-	b, _ := creditedTo(first)
-	require.EqualValues(t, fixtures.BroadcastEmporiumID, b, "while the click is kept it credits a Backfilled Order")
-	require.EqualValues(t, fixtures.OutboundEmporiumPrunedID, creditedMessage(first))
-
-	pruned, err := events.PruneEvents(t.Context(), env.DB, retention, 100, time.Now())
-	require.NoError(t, err)
-	require.NotZero(t, pruned)
-	second := record(t, env, completed("R-2", fixtures.ContactClickerPrunedID, ago(retention)))
-
-	b, a := creditedTo(second)
-	assert.Zero(t, b)
-	assert.Zero(t, a)
-	assert.Zero(t, creditedMessage(second))
-	assert.Nil(t, second.CreditedClickAt)
 }

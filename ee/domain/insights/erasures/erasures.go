@@ -1,6 +1,6 @@
 // Package erasures owns the Erasures of the Export streams (ADR 0045, GLOSSARY "Export stream"):
 // the record an erased Contact leaves so a consumer of the streams learns of the removal, written
-// by the consumer of `contact.erased` and removed by its prune job and by a Workspace's erase.
+// by the consumer of `contact.erased` and removed by a Workspace's erase, never by age (ADR 0215).
 //
 // Governed by ee/LICENSE, not the AGPL.
 package erasures
@@ -8,7 +8,6 @@ package erasures
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/samber/lo"
@@ -25,20 +24,19 @@ var _ = db.Declare(
 	db.Fault("erasures_workspace_id_erasure_key", "a row is inserted ON CONFLICT (workspace_id, erasure_key), the Event's envelope id"),
 )
 
-// Module is the Erasures stream's store: the consumer that adds an Erasure and the prune that
-// removes the old ones.
+// Module is the Erasures stream's store: the consumer that adds an Erasure. No Erasure is deleted
+// by age (ADR 0215).
 type Module struct {
 	client *ent.Client
 	lic    *licensekey.License
 	cipher *secrets.Cipher
-	now    func() time.Time
 }
 
 // New builds the module over the raw client (an envelope carries only a Workspace id, ADR 0017),
-// the license whose `export` feature switches it on, the Instance's cipher, which seals the
-// hashes a row stores, and the Instance clock the prune measures the retention from.
-func New(client *ent.Client, lic *licensekey.License, cipher *secrets.Cipher, now func() time.Time) *Module {
-	return &Module{client: client, lic: lic, cipher: cipher, now: now}
+// the license whose `export` feature switches it on and the Instance's cipher, which seals the
+// hashes a row stores.
+func New(client *ent.Client, lic *licensekey.License, cipher *secrets.Cipher) *Module {
+	return &Module{client: client, lic: lic, cipher: cipher}
 }
 
 // Record adds the Erasure a contact.erased event carries to the Erasures stream, once:
@@ -129,23 +127,4 @@ func SecretSweeps(c *ent.Client) []secrets.Sweep {
 				return u.Where(erasure.PhoneHashEncrypted(prev)).SetPhoneHashEncrypted(next)
 			}),
 	}
-}
-
-// Interval is how often the Edition prunes the stream; the window is in days, so hourly is ample.
-const Interval = time.Hour
-
-// Prune deletes the Erasures rows of every Workspace that are older than retention before the
-// clock's now and returns how many it removed. Rows live for the Event retention window: past it the Events
-// they announce are gone from a fresh read anyway, and a consumer that was away longer re-seeds
-// from an empty cursor. A retention of zero or less keeps every row for good. Without the
-// `export` license it removes nothing.
-func (m *Module) Prune(ctx context.Context, retention time.Duration) (int, error) {
-	if retention <= 0 || !m.lic.Has(licensekey.FeatureExport) {
-		return 0, nil
-	}
-	n, err := m.client.Erasure.Delete().Where(erasure.ErasedAtLT(m.now().Add(-retention))).Exec(ctx)
-	if err != nil {
-		return 0, fmt.Errorf("prune erasures: %w", err)
-	}
-	return n, nil
 }

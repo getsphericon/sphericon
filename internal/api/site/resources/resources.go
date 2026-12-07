@@ -172,7 +172,6 @@ import (
 // goverter:extend transactionalStatus
 // goverter:extend transactionalError
 // goverter:extend openCount
-// goverter:extend nilOpenCount
 // goverter:extend openRate
 // goverter:extend nilInt32
 // goverter:extend count
@@ -329,8 +328,7 @@ type Converter interface {
 	RevenuePeriodToResource(source orders.RevenuePeriod) siteapi.SiteAnalyticsRevenuePeriod
 
 	// The analytics reports map whole from the module's report, so a field the response gains
-	// with no source fails generation. A figure the module does not hold (the Event retention) is
-	// attached by the handler.
+	// with no source fails generation.
 	// goverter:useEmptyOnNil:slice
 	AnalyticsOverviewToResource(source *analyticsreport.Overview) *siteapi.SiteAnalyticsOverview
 	// goverter:useEmptyOnNil:slice
@@ -525,8 +523,8 @@ type Converter interface {
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	TelegramBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteTelegramBroadcastFigures
 	// An email Broadcast's figures: those every Channel reports, the opens, deliveries, bounces,
-	// complaints and captured mail email always reports, the machine count and the split by Mailbox
-	// provider, which stay null for want of retained Events or messages, and what it earned.
+	// complaints, captured mail and machine count email always reports, the split by Mailbox
+	// provider, and what it earned.
 	// goverter:autoMap Figures
 	// goverter:map Figures.Recipients RecipientsTotal
 	// goverter:map Figures.Sent SentCount
@@ -543,7 +541,6 @@ type Converter interface {
 	// goverter:map Figures.Captured CapturedCount
 	// goverter:map Figures.Untracked UntrackedCount
 	// goverter:map MachineOpens.MachineOpenedCount MachineOpenedCount
-	// goverter:map MachineOpens.EventsRetentionDays EventsRetentionDays
 	// goverter:map Earned.Revenue Revenue
 	// goverter:map Earned.RevenuePerRecipient RevenuePerRecipient
 	EmailBroadcastFiguresToResource(source broadcasts.DetailFigures) siteapi.SiteEmailBroadcastFigures
@@ -1270,10 +1267,6 @@ func openCount(n int) siteapi.OpenCount {
 
 func openRate(v float32) siteapi.OpenRate {
 	return siteapi.OpenRate{Value: v, Confidence: openFigureConfidence}
-}
-
-func nilOpenCount(v *int) siteapi.NilOpenCount {
-	return convert.NilVia[siteapi.NilOpenCount](v, openCount)
 }
 
 // nilInt32 renders a limit: null when there is none.

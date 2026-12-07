@@ -1,7 +1,6 @@
 package schema
 
 import (
-	"strings"
 	"time"
 
 	"entgo.io/ent"
@@ -12,18 +11,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
-
-// ExpirableEventPredicate selects the Events that expire by age (ADR 0019): every
-// Event except the evidentiary ones (systemevent.KeptActions: consent proof, Engagement tracking
-// consent, complaints, unsubscribes and returns, Telegram Bindings) and hard bounces. A bounce with no bounceKind counts as soft.
-// It is the single source of truth for both the partial index below and the retention
-// delete (internal/infra/events.PruneEvents), so the delete can always use the index.
-var ExpirableEventPredicate = "action NOT IN ('" + strings.Join(systemevent.KeptActions, "', '") +
-	"') AND NOT (action = '" +
-	systemevent.EmailBounced + "' AND COALESCE(properties->>'" + systemevent.BounceKindProperty + "', '') = '" +
-	systemevent.BounceKindHard + "')"
 
 type Event struct {
 	ent.Schema
@@ -101,14 +89,6 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
-		// The tracking of a Broadcast's machine open's message (outboundmessages.IsTracked), copied
-		// in the transaction where message retention deletes the message (ADR 0143), so the machine
-		// count keeps its tracked cohort (ADR 0189). Unset while the message exists.
-		field.Enum("pruned_message_tracking").
-			Values("tracked", "untracked").
-			Annotations(Attribute("a copy of its deleted message's tracking, written once while unset; no move depends on it")).
-			Optional().
-			Nillable(),
 		// About a send through a sender that delivers nowhere outside (a Test inbox): captured,
 		// not delivered, so it moves no deliverability rate.
 		field.Bool("captured").
@@ -125,9 +105,8 @@ func (Event) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The version and the Step id of the Automation message the Event is about (ADR 0122), as
-		// the message holds them, so a click names its Step after message retention deleted the
-		// message (ADR 0143) and the credit it earns carries it (ADR 0191). Cleared with the
-		// Automation when an Erasure anonymizes the Event.
+		// the message holds them, so the credit a click earns carries its Step (ADR 0191). Cleared
+		// with the Automation when an Erasure anonymizes the Event.
 		field.Int64("automation_version_id").
 			Optional().
 			Nillable(),
@@ -214,12 +193,9 @@ func (Event) Indexes() []ent.Index {
 		// Backs the Events Export stream (ADR 0045): the keyset page over
 		// (updated_at, id) inside one Workspace, so a deep back-fill never scans.
 		index.Fields("workspace_id", "updated_at", "id"),
-		// Backs the Event retention delete (ADR 0019): created_at is the age
-		// column (when the Event was stored, not when it happened). Partial: evidentiary Events are
-		// never deleted by age, so they stay out of the index. The predicate is shared
-		// with the retention delete (ExpirableEventPredicate).
-		index.Fields("created_at").
-			StorageKey("events_created_at_analytical_idx").
-			Annotations(entsql.IndexWhere(ExpirableEventPredicate)),
+		// Backs the hourly Mailbox provider lookup (mailboxproviders.Module.named): the delivery
+		// Events of every Workspace recorded in the last few hours, so it reads them, not the
+		// whole table that facts never leave by age (ADR 0215).
+		index.Fields("created_at"),
 	}
 }

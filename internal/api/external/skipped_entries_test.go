@@ -27,7 +27,7 @@ func TestExternalSkippedEntriesOfAContactAreReadWithAutomationsRead(t *testing.T
 
 	require.NoError(t, err)
 	ids := lo.Map(listed.Items, func(e externalapi.SkippedEntryResource, _ int) externalapi.EntityId { return e.ID })
-	assert.Equal(t, []externalapi.EntityId{entityIDString(fixtures.SkippedEntryWelcomeLiamID), entityIDString(fixtures.SkippedEntryExpiredID)}, ids,
+	assert.Equal(t, []externalapi.EntityId{entityIDString(fixtures.SkippedEntryWelcomeLiamID), entityIDString(fixtures.SkippedEntryOldID)}, ids,
 		"Liam's, newest first; Emma's is not his")
 	newest := listed.Items[0]
 	assert.Equal(t, externalapi.SkippedEntryReasonOnce, newest.Reason)

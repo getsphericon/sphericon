@@ -41,7 +41,7 @@ type OwnerClicks struct {
 }
 
 // Between is the half-open span [Since, Until) the clicks happened in, by the Events'
-// `occurred_at` (ADR 0044); the zero value is all the retained history.
+// `occurred_at` (ADR 0044); the zero value is the whole history.
 type Between struct {
 	Since, Until time.Time
 }
@@ -54,7 +54,7 @@ func New() *Module { return &Module{} }
 
 // ByLink counts the click Events of every Channel that owner narrows to (the Events of one
 // Broadcast or Automation) within the span, by link, most clicked first. Every click is an Event, so these are
-// repeat counts that cover the Event retention window.
+// repeat counts.
 func (m *Module) ByLink(ctx context.Context, s *ent.Scoped, in Between, owner predicate.Event) ([]Clicks, error) {
 	rows := []Clicks{}
 	err := clicks(s, in, owner).

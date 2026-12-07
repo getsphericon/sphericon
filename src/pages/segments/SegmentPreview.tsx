@@ -51,13 +51,6 @@ export function SegmentPreview({
           })}
         </Text>
       ) : null}
-      {/* An event test with no window, or a longer one, counts only the Events kept (ADR 0153):
-          the preview says how far back they reach. */}
-      {preview.data?.eventsKeptDays === undefined ? null : (
-        <Text size="sm" c="dimmed">
-          {t(($) => $.segments.eventsKept, { count: preview.data.eventsKeptDays })}
-        </Text>
-      )}
     </Group>
   )
 }

@@ -457,8 +457,9 @@ test("an event test's filter opens in its own builder, offering the senders of t
   serveClicks()
   const { screen } = await renderBuilder(clickedLastMonth)
 
-  await expect.element(screen.getByText('Events of the last 400 days are kept')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
+  // Every Event is kept (ADR 0215): the test, with no window, carries no hint of a capped one.
+  await expect.element(screen.getByText(/are kept/)).not.toBeInTheDocument()
 
   const archived = screen.getByLabelText('Offer archived broadcasts and automations')
   await expect.element(archived).toBeChecked()

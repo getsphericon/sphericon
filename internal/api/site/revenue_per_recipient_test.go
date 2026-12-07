@@ -156,23 +156,6 @@ func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testin
 	assert.True(t, got.CreditClosesAt.Null)
 }
 
-// Message retention freezes the sent offer and deletes its texts (ADR 0143): the figure reads the
-// same, its tracked messages and the close of its credit kept.
-func TestAFrozenBroadcastKeepsItsRevenuePerRecipient(t *testing.T) {
-	env, clock := setupRetainingAnHour(t)
-	sendLacunaOffer(t, env)
-	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
-	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	fresh := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-
-	clock.Advance(2 * time.Hour)
-	pruned := pruneLacuna(t, env)
-
-	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
-	assert.Positive(t, pruned.Broadcast, "the texts are gone")
-	assert.Equal(t, fresh, got)
-}
-
 // Ada and Dot granted the tracking of Lacuna's texts; Ada and Bea follow their links and order.
 // Lacuna then turns its default to dont_track, which withdraws Bea's and Cyd's texts and deletes
 // nothing (ADR 0120): Bea's credit leaves the figure with her text, Ada's 30.00 over Ada's and Dot's
@@ -197,30 +180,24 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t
 	assert.EqualValues(t, 5000, revenue.Amount)
 }
 
-// Message retention then freezes the offer and deletes its texts (ADR 0143): the figure reads as it
-// did after the withdrawal, and Bea's later Order, inside the window of her kept click, is credited
-// to nothing, since a click of a withdrawn text earns no credit, its text gone or not.
-func TestAWithdrawnTextsKeptClickCreditsNoOrderOnceTheTextIsPruned(t *testing.T) {
-	env, clock := setupRetainingAnHour(t)
+// Bea's later Order, inside the window of her kept click, is credited to nothing, since a click of
+// a withdrawn text earns no credit: the figure reads as it did after the withdrawal.
+func TestAWithdrawnTextsClickCreditsNoLaterOrder(t *testing.T) {
+	env := testhelper.Setup(t)
 	env.GrantTextTracking(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaDotPhone)
 	sendLacunaOffer(t, env)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaAdaPhone, "Order Completed", shopOrder("A-1", "30.00", "USD"))
 	env.FollowTextLink(t, fixtures.ContactLacunaBeaPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-1", "20.00", "USD"))
-	// The texts were created on the wall clock: the default changes after them.
-	clock.Set(time.Now())
 	env.TurnTrackingDefaultOff(t, fixtures.LacunaOwnerLenaEmail, fixtures.LacunaID)
 	withdrawn := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
-	clock.Advance(2 * time.Hour)
-	pruned := pruneLacuna(t, env)
 
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
 
 	got := lacunaPerRecipient(t, env, fixtures.BroadcastLacunaSmsOfferID)
 	revenue := lacunaFigures(t, env, fixtures.BroadcastLacunaSmsOfferID).Revenue
-	assert.Positive(t, pruned.Broadcast, "the texts are gone")
 	assert.Equal(t, withdrawn, got)
 	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")
 	assert.EqualValues(t, 5000, revenue.Amount)

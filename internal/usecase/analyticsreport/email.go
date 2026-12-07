@@ -2,12 +2,10 @@ package analyticsreport
 
 import (
 	"context"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -18,22 +16,19 @@ import (
 type EmailReport struct {
 	Current, Previous EmailPeriod
 	Series            []EmailPoint
-	// EventsRetentionDays is the Event retention in whole days, 0 when Events are kept forever:
-	// machine opens are Events, so a period that began before it has them unknown.
-	EventsRetentionDays int
 }
 
 // EmailPeriod is the emails of one period of Report days. A confirmation email (ADR 0013) is no
 // surface and is in no figure but bounced and complained. Opened is the send cohort's (ADR 0120)
 // opened, with the open rate over tracked and the click-to-open rate over opened, and
-// MachineOpened the cohort's messages a machine opened, unknown when the period began before the
-// Event retention cutoff. Bounced and Complained are the stamps among every email sent in the
+// MachineOpened the cohort's messages a machine opened, known for any period since every Event is
+// kept (ADR 0215). Bounced and Complained are the stamps among every email sent in the
 // period, a confirmation email included: list hygiene is every address mailed.
 type EmailPeriod struct {
 	ChannelPeriod
 
 	Opened                    int
-	MachineOpened             *int
+	MachineOpened             int
 	OpenRate, ClickToOpenRate float32
 	Bounced, Complained       int
 }
@@ -63,7 +58,7 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 	if err != nil {
 		return nil, err
 	}
-	current, err := m.emailPeriod(ctx, s, days, now, byDay)
+	current, err := emailPeriod(ctx, s, days, byDay)
 	if err != nil {
 		return nil, err
 	}
@@ -72,14 +67,11 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 	if err != nil {
 		return nil, err
 	}
-	previous, err := m.emailPeriod(ctx, s, prev, now, before)
+	previous, err := emailPeriod(ctx, s, prev, before)
 	if err != nil {
 		return nil, err
 	}
-	return &EmailReport{
-		Current: current, Previous: previous, Series: dailySeries(days, byDay, emailPoint),
-		EventsRetentionDays: m.RetentionDays(),
-	}, nil
+	return &EmailReport{Current: current, Previous: previous, Series: dailySeries(days, byDay, emailPoint)}, nil
 }
 
 func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window, byDay bool) ([]emailRow, error) {
@@ -112,9 +104,9 @@ func listHygieneIn(ctx context.Context, s *ent.Scoped, w reportday.Window) (list
 	return rows[0], nil
 }
 
-// emailPeriod is the period w from its rows, with its list hygiene read beside them, and its
-// machine opens while the Events of the whole period are kept.
-func (m *UseCase) emailPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, now time.Time, rows []emailRow) (EmailPeriod, error) {
+// emailPeriod is the period w from its rows, with its list hygiene and its machine opens read
+// beside them.
+func emailPeriod(ctx context.Context, s *ent.Scoped, w reportday.Window, rows []emailRow) (EmailPeriod, error) {
 	hygiene, err := listHygieneIn(ctx, s, w)
 	if err != nil {
 		return EmailPeriod{}, err
@@ -126,12 +118,9 @@ func (m *UseCase) emailPeriod(ctx context.Context, s *ent.Scoped, w reportday.Wi
 	}
 	p.OpenRate = ratio.Of(p.Opened, p.Cohort.Tracked)
 	p.ClickToOpenRate = ratio.Of(p.Cohort.Clicked, p.Opened)
-	if events.HorizonAt(m.eventsRetention, now).Covers(w.Since) {
-		n, err := machineOpenedCount(ctx, s, w)
-		if err != nil {
-			return EmailPeriod{}, err
-		}
-		p.MachineOpened = &n
+	p.MachineOpened, err = machineOpenedCount(ctx, s, w)
+	if err != nil {
+		return EmailPeriod{}, err
 	}
 	return p, nil
 }

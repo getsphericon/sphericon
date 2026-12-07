@@ -23,8 +23,8 @@ model SiteAnalyticsEmailPeriod {
   /** Tracked emails sent in the period that were opened */
   opened: OpenCount;
 
-  /** Tracked emails sent in the period with a machine open, or null when the period's first Report day predates Event retention. Machine opens enter no rate. */
-  machineOpened: OpenCount | null;
+  /** Tracked emails sent in the period with a machine open. Machine opens enter no rate. */
+  machineOpened: OpenCount;
 
   /** Opened ÷ tracked (0–1) */
   openRate: OpenRate;
@@ -64,9 +64,6 @@ model SiteAnalyticsEmailReport {
 
   /** One point per Report day of the range, oldest first */
   timeseries: SiteAnalyticsEmailPoint[];
-
-  /** Event retention in whole days, 0 when Events are kept forever */
-  eventsRetentionDays: int32;
 }
 
 /** The Complaint and Bounce rates of one Sending domain over a window */

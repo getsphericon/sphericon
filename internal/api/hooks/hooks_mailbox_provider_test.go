@@ -29,8 +29,7 @@ func acmeEventsTo(t *testing.T, env *testhelper.TestEnv, address string, where p
 }
 
 // The Ingest hook records a delivery without asking DNS who hosts its domain (ADR 0185): the
-// delivery is at no Mailbox provider until the hourly lookup job has run, and at Google's after,
-// with no sweep in between.
+// delivery is at no Mailbox provider until the hourly lookup job has run, and at Google's after.
 func TestADeliveryToANewDomainIsAtNoProviderUntilTheLookupJobRuns(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }),
 		testhelper.WithMailResolver(testhelper.NewMailExchangers(map[string]string{"brand-new.test": "aspmx.l.google.com"})))

@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -70,14 +69,15 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 		Surfaces:        siteapi.SiteAnalyticsSurfaces{Broadcast: 3},
 		Cohort:          siteapi.SiteAnalyticsClickCohort{Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3},
 		Opened:          siteapi.OpenCount{Value: 1, Confidence: low},
-		MachineOpened:   siteapi.NewNilOpenCount(siteapi.OpenCount{Value: 0, Confidence: low}),
+		MachineOpened:   siteapi.OpenCount{Value: 0, Confidence: low},
 		OpenRate:        siteapi.OpenRate{Value: float32(1) / 3, Confidence: low},
 		ClickToOpenRate: siteapi.OpenRate{Value: 1, Confidence: low},
 	}, report.Current)
 	assert.Equal(t, "2026-03-01", report.Previous.From)
 	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.Date, p })
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
-	assert.Equal(t, int32(400), report.EventsRetentionDays, "the default SPHERICON_EVENTS_RETENTION, in days")
+	keys := jsonKeys(t, report)
+	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
 // Email metrics became the email report, and Opens by hour and Deliverability its pages: the old
@@ -137,31 +137,39 @@ func everyWeekHour() [][2]int32 {
 	return slots
 }
 
-// At 05:00 UTC on March 14, the current period started exactly six days ago
-// (March 8 midnight EST). A single nanosecond decides whether its count is complete.
-func TestTheEmailReportsMachineOpensUseEachPeriodsLocalMidnight(t *testing.T) {
+// Every Event is kept (ADR 0215), so the machine opens of the current period and of the previous
+// one are both known.
+func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
-	zero := siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow})
-	unknown := siteapi.NilOpenCount{Null: true}
-	for _, tc := range []struct {
-		name              string
-		retention         time.Duration
-		days              int32
-		current, previous siteapi.NilOpenCount
-	}{
-		{"at cutoff", 6 * 24 * time.Hour, 6, zero, unknown},
-		{"past cutoff", 6*24*time.Hour - time.Nanosecond, 6, unknown, unknown},
-		{"one hour", time.Hour, 1, unknown, unknown},
-		{"forever", 0, 0, zero, zero},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = tc.retention }))
-			client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
-			report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GothamID})
-			require.NoError(t, err)
-			assert.Equal(t, tc.days, report.EventsRetentionDays)
-			assert.Equal(t, tc.current, report.Current.MachineOpened)
-			assert.Equal(t, tc.previous, report.Previous.MachineOpened)
-		})
-	}
+	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+
+	report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GothamID})
+
+	require.NoError(t, err)
+	assert.Equal(t, zero, report.Current.MachineOpened)
+	assert.Equal(t, zero, report.Previous.MachineOpened)
+}
+
+// Every Event is kept (ADR 0215), so the machine-open figure is known for a period however old:
+// on a clock 494 days back, the 7-day window starts 500 days ago and the figure is there, a count
+// rather than null, for it and the period before.
+func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().AddDate(0, 0, -494))
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
+		WorkspaceId: fixtures.AcmeID,
+		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	})
+	require.NoError(t, err)
+
+	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
+	assert.Equal(t, zero, report.Current.MachineOpened)
+	assert.Equal(t, zero, report.Previous.MachineOpened)
+	keys := jsonKeys(t, &report.Current)
+	assert.Contains(t, keys, "machineOpened")
 }

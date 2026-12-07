@@ -204,9 +204,8 @@ func TestSiteAnalyticsClicksByLinkRequireAuth(t *testing.T) {
 }
 
 // Every Membership role reads the report; the handler maps the module's links with their
-// owners, a Broadcast with its Channel, and the configured Event retention in days (rules are tested
-// in internal/usecase/analyticsreport).
-func TestSiteAnalyticsClicksByLinkIsReadByAMemberAndCarriesTheRetention(t *testing.T) {
+// owners, a Broadcast with its Channel (rules are tested in internal/usecase/analyticsreport).
+func TestSiteAnalyticsClicksByLinkIsReadByAMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
@@ -230,5 +229,29 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMemberAndCarriesTheRetention(t *testi
 			Kind: siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation, ID: siteapi.EntityId(fixtures.AutomationWinBackID), Name: "Win-back lapsed learners", Clicks: 1,
 		})},
 	}, report.Links[0].Owners)
-	assert.Equal(t, int32(400), report.EventsRetentionDays, "the default SPHERICON_EVENTS_RETENTION, in days")
+}
+
+// Every Event is kept (ADR 0215), so a click 500 days old counts for a period that covers it: on a
+// clock 497 days back, the 7-day window holds the old click on Broadcast 201 and none of today's.
+func TestSiteAnalyticsClicksByLinkCountsAClick500DaysOld(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().AddDate(0, 0, -497))
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	report, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{
+		WorkspaceId: fixtures.AcmeID,
+		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, []siteapi.SiteAnalyticsLink{{
+		URL: "https://codebasics.dev/archive", Clicks: 1,
+		Owners: []siteapi.SiteAnalyticsLinkOwner{
+			{OneOf: siteapi.NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(siteapi.SiteAnalyticsBroadcastLinkOwner{
+				Kind: siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast, ID: siteapi.EntityId(fixtures.BroadcastSentNineDaysAgoID),
+				Name: "Top 5 SQL mistakes to avoid", Channel: siteapi.BroadcastChannelEmail, Clicks: 1,
+			})},
+		},
+	}}, report.Links)
 }

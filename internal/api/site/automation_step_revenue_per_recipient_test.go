@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"testing"
-	"time"
 	"uuid"
 
 	"github.com/samber/lo"
@@ -76,12 +75,10 @@ func publishRevisedCart(t *testing.T, env *testhelper.TestEnv) {
 }
 
 // revisedCartOrders runs the story above: Ada's Order of 30.00 on version 1's text, Cyd's of 20.00
-// on version 2's first, Dot's of 10.00 on version 2's second. It returns the moment between the two
-// rounds of carts.
-func revisedCartOrders(t *testing.T, env *testhelper.TestEnv) time.Time {
+// on version 2's first, Dot's of 10.00 on version 2's second.
+func revisedCartOrders(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	textCarts(t, env, "cart_abandoned_revised", fixtures.ContactLacunaAdaPhone, fixtures.ContactLacunaBeaPhone)
-	between := time.Now()
 	publishRevisedCart(t, env)
 	textCarts(t, env, "cart_abandoned_revised", fixtures.ContactLacunaCydPhone, fixtures.ContactLacunaDotPhone)
 	env.FollowTextLink(t, fixtures.ContactLacunaAdaPhone)
@@ -90,7 +87,6 @@ func revisedCartOrders(t *testing.T, env *testhelper.TestEnv) time.Time {
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaCydPhone, "Order Completed", shopOrder("C-1", "20.00", "USD"))
 	env.FollowLatestTextLink(t, fixtures.ContactLacunaDotPhone)
 	env.ShopOrder(t, fixtures.LacunaID, fixtures.ContactLacunaDotPhone, "Order Completed", shopOrder("D-1", "10.00", "USD"))
-	return between
 }
 
 // Each version of the cart Step shows its own texts' Order: Ada's 30.00 over version 1's two texts,
@@ -147,28 +143,4 @@ func TestTheStepsRevenuePerRecipientAddsUpToTheWholeHistorys(t *testing.T) {
 	assert.Equal(t, report.RevenuePerRecipient.Amount, versionStepAmounts, "so do the versions' Steps'")
 	assert.Equal(t, report.RevenuePerRecipient.TrackedMessages, stepTracked, "and their tracked texts")
 	assert.Equal(t, report.RevenuePerRecipient.TrackedMessages, versionStepTracked)
-}
-
-// Message retention folds the Automation's texts into its figures as it deletes them (ADR 0143):
-// first version 1's, while version 2's stay, then the rest. The Step figures read the same after
-// each prune, their tracked texts and the close of their credit kept.
-func TestAStepsRevenuePerRecipientReadsTheSameAfterRetentionPrunesItsTexts(t *testing.T) {
-	env, clock := setupRetainingAnHour(t)
-	env.LacunaTwilio(t)
-	between := revisedCartOrders(t, env)
-	fresh := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)
-
-	clock.Set(between.Add(time.Hour))
-	first := pruneLacuna(t, env).Automation
-	partly := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)
-	clock.Advance(time.Hour)
-	rest := pruneLacuna(t, env).Automation
-	wholly := lacunaReport(t, env, fixtures.AutomationLacunaSmsCartRevisedID)
-
-	assert.Equal(t, 2, first, "version 1's texts went first")
-	assert.Equal(t, fresh.Steps, partly.Steps)
-	assert.Equal(t, fresh.VersionSteps, partly.VersionSteps)
-	assert.Equal(t, 4, rest, "then version 2's")
-	assert.Equal(t, fresh.Steps, wholly.Steps)
-	assert.Equal(t, fresh.VersionSteps, wholly.VersionSteps)
 }

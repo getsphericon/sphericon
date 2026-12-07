@@ -1080,8 +1080,7 @@ model AutomationPeriodResults {
   /** The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's
    * messages sent in the period, whenever its Movements are dated, refunds included, over the
    * tracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs
-   * from `revenue`, which is dated by Movements. Both sides read the messages message retention
-   * still keeps. */
+   * from `revenue`, which is dated by Movements. */
   revenuePerRecipient: RevenuePerRecipient;
 }
 
@@ -1143,25 +1142,22 @@ model AutomationResults {
 
 /** An automation's engagement figures over its whole history and its results over a period */
 model AutomationReport {
-  /** Human opens recorded on the automation's emails, every open counted; bounded by Event retention */
+  /** Human opens recorded on the automation's emails, every open counted */
   opens: OpenCount;
 
-  /** Machine opens recorded on the automation's emails, every open counted; bounded by Event retention */
+  /** Machine opens recorded on the automation's emails, every open counted */
   machineOpens: OpenCount;
 
-  /** Event retention in whole days; zero when Events are kept forever */
-  eventsRetentionDays: int32;
-
-  /** Clicks recorded on the automation's emails, every click counted; bounded by Event retention */
+  /** Clicks recorded on the automation's emails, every click counted */
   clicks: int32;
 
-  /** Messages the provider reported delivered, read from the delivery result stamped on each message; not bounded by Event retention */
+  /** Messages the provider reported delivered, read from the delivery result stamped on each message */
   delivered: int32;
 
-  /** Messages the provider reported bounced, read from the delivery result stamped on each message; not bounded by Event retention */
+  /** Messages the provider reported bounced, read from the delivery result stamped on each message */
   bounced: int32;
 
-  /** Messages a recipient complained about, read from the delivery result stamped on each message; not bounded by Event retention */
+  /** Messages a recipient complained about, read from the delivery result stamped on each message */
   complained: int32;
 
   /** Messages that went through a Test inbox: captured, not delivered; they count as delivered too */
@@ -1170,7 +1166,7 @@ model AutomationReport {
   /** Orders credited to the automation and their net revenue, over its whole history (ADR 0064) */
   revenue: MessageRevenue;
 
-  /** The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact */
+  /** The automation's attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact */
   revenuePerRecipient: RevenuePerRecipient;
 
   /** One entry per clicked link, most clicked first */
@@ -1259,9 +1255,8 @@ model AutomationStepFigures {
   singleZone: int32;
 
   /** The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
-   * over every version that had the Step, its pruned messages included (ADR 0191): every
-   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
-   * automation's `revenuePerRecipient` */
+   * over every version that had the Step (ADR 0191): every Automation credit names its Step, so the
+   * Steps' amounts and tracked messages add up to the automation's `revenuePerRecipient` */
   revenuePerRecipient: RevenuePerRecipient;
 }
 

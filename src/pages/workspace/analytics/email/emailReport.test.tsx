@@ -36,7 +36,6 @@ const report: SiteAnalyticsEmailReport = {
   current: period,
   previous: { ...period, from: '2026-09-02', to: '2026-10-01', bounced: 1 },
   timeseries: [{ date: period.from, sent: 120, opened: openFigure(60), clicked: 20 }],
-  eventsRetentionDays: 15,
 }
 
 test("shows email's figures, each with the previous period", async () => {
@@ -64,18 +63,6 @@ test('shows the number of machine-opened messages beside human opens', async () 
 
   await expect.element(screen.getByText('Machine opens', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('13', { exact: true })).toBeVisible()
-})
-
-test('explains unavailable machine opens with the retention of the period', async () => {
-  worker.use(
-    handleSiteAnalyticsEmailReport({
-      body: { ...report, current: { ...period, machineOpened: null } },
-    }),
-  )
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect.element(screen.getByText(/Unavailable\./)).toBeVisible()
-  await expect.element(screen.getByText('Events retained for 15 days.')).toBeVisible()
 })
 
 // Click-to-open is clicked over opened, so a previous period without an open has no rate to
@@ -176,7 +163,7 @@ test('a window without sent email shows the empty state instead of the chart', a
   }
   worker.use(
     handleSiteAnalyticsEmailReport({
-      body: { current: none, previous: none, timeseries: [], eventsRetentionDays: 0 },
+      body: { current: none, previous: none, timeseries: [] },
     }),
   )
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)

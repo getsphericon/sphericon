@@ -11,7 +11,6 @@ import {
   eventActionOf,
   eventCountOf,
   isCountOperator,
-  reachesPastKept,
 } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
@@ -34,8 +33,7 @@ function typed(input: unknown): number | undefined {
 
 // EventCountEditor is the value editor of an event field: its count (for atLeast and atMost; a
 // preset has its own), its window in days, blank for all time, and the filter of the Events it
-// counts, edited in a modal. A blank count stays blank and is marked required. A count that reaches
-// past the Events kept says how far back they are.
+// counts, edited in a modal. A blank count stays blank and is marked required.
 export function EventCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
@@ -49,7 +47,6 @@ export function EventCountEditor(props: MantineValueEditorProps) {
     context.eventFilterEditor === undefined || context.workspaceId === undefined
       ? undefined
       : { Editor: context.eventFilterEditor, workspaceId: context.workspaceId }
-  const keptDays = context.eventsKeptDays ?? 0
   const tests = count.filter?.entries.length ?? 0
   return (
     <Stack gap={4}>
@@ -100,16 +97,6 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           </Button>
         ) : null}
       </Group>
-      {reachesPastKept({
-        action,
-        withinDays: count.withinDays,
-        keptDays,
-        keptActions: context.keptActions ?? [],
-      }) ? (
-        <Text size="xs" c="dimmed">
-          {t(($) => $.segments.eventsKept, { count: keptDays })}
-        </Text>
-      ) : null}
       {filterEditing ? (
         <Modal
           opened={opened}

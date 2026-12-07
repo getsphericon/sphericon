@@ -543,8 +543,8 @@
   updated_at: '{{daysAgo 400}}'
 
 # Umbrella's sent email Broadcast whose three messages (outbound_messages.yml) are one tracked, one whose
-# tracking was withdrawn since and one sent untracked (ADR 0120): its figures, the Engagement rates and
-# the figures message retention freezes count opens and clicks over the tracked one only.
+# tracking was withdrawn since and one sent untracked (ADR 0120): its figures and the Engagement rates
+# count opens and clicks over the tracked one only.
 - id: 7347 # fixture: BroadcastUmbrellaTrackingMix
   channel: email
   revision: 1
@@ -1306,8 +1306,9 @@
   updated_at: '{{daysAgo 2}}'
 # Gotham's Broadcast split by Mailbox provider (ADR 0185): its four messages (outbound_messages.yml
 # 18530 up) go to hosted-by-google.test and hosted-by-yahoo.test, which Wayne's Events name
-# (events.yml 60100 up), and to not-looked-up.test, which only its message names: the Mailbox
-# provider jobs record all three, and a test that wants a row not looked up fails its lookup.
+# (events.yml 60100 up), and to not-looked-up.test, which only its message and its delivery of 20
+# hours ago name: a lookup run now records the first two, and a test that wants a row not looked
+# up fails the third's lookup.
 # Unlike Gotham's other sends they are dated from now: no Report-day test of Gotham's, each on its
 # fixed clock, reaches them, and they are its only email of the last 7 days.
 - id: 18520 # fixture: BroadcastGothamProviderMix

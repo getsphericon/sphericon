@@ -1,5 +1,5 @@
 // Package testsendreceipts names the opaque references a Test send leaves for callback
-// correlation, Contact erasure and retention. No receipt holds a mailbox or provider id.
+// correlation and Contact erasure. No receipt holds a mailbox or provider id.
 package testsendreceipts
 
 import (

@@ -887,8 +887,7 @@ export type AutomationPeriodResults = {
    * The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's
    * messages sent in the period, whenever its Movements are dated, refunds included, over the
    * tracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs
-   * from `revenue`, which is dated by Movements. Both sides read the messages message retention
-   * still keeps.
+   * from `revenue`, which is dated by Movements.
    */
   revenuePerRecipient: RevenuePerRecipient;
 };
@@ -898,31 +897,27 @@ export type AutomationPeriodResults = {
  */
 export type AutomationReport = {
   /**
-   * Human opens recorded on the automation's emails, every open counted; bounded by Event retention
+   * Human opens recorded on the automation's emails, every open counted
    */
   opens: OpenCount;
   /**
-   * Machine opens recorded on the automation's emails, every open counted; bounded by Event retention
+   * Machine opens recorded on the automation's emails, every open counted
    */
   machineOpens: OpenCount;
   /**
-   * Event retention in whole days; zero when Events are kept forever
-   */
-  eventsRetentionDays: number;
-  /**
-   * Clicks recorded on the automation's emails, every click counted; bounded by Event retention
+   * Clicks recorded on the automation's emails, every click counted
    */
   clicks: number;
   /**
-   * Messages the provider reported delivered, read from the delivery result stamped on each message; not bounded by Event retention
+   * Messages the provider reported delivered, read from the delivery result stamped on each message
    */
   delivered: number;
   /**
-   * Messages the provider reported bounced, read from the delivery result stamped on each message; not bounded by Event retention
+   * Messages the provider reported bounced, read from the delivery result stamped on each message
    */
   bounced: number;
   /**
-   * Messages a recipient complained about, read from the delivery result stamped on each message; not bounded by Event retention
+   * Messages a recipient complained about, read from the delivery result stamped on each message
    */
   complained: number;
   /**
@@ -934,7 +929,7 @@ export type AutomationReport = {
    */
   revenue: MessageRevenue;
   /**
-   * The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact
+   * The automation's attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact
    */
   revenuePerRecipient: RevenuePerRecipient;
   /**
@@ -1229,9 +1224,8 @@ export type AutomationStepFigures = {
   singleZone: number;
   /**
    * The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,
-   * over every version that had the Step, its pruned messages included (ADR 0191): every
-   * Automation credit names its Step, so the Steps' amounts and tracked messages add up to the
-   * automation's `revenuePerRecipient`
+   * over every version that had the Step (ADR 0191): every Automation credit names its Step, so the
+   * Steps' amounts and tracked messages add up to the automation's `revenuePerRecipient`
    */
   revenuePerRecipient: RevenuePerRecipient;
 };
@@ -2029,13 +2023,9 @@ export type BroadcastReport = {
    */
   openedCount: OpenCount | null;
   /**
-   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired.
+   * Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
    */
   machineOpenedCount: OpenCount | null;
-  /**
-   * How long Events are kept, in whole days. Zero means they are kept forever.
-   */
-  eventsRetentionDays: number;
   /**
    * Tracked messages that were clicked
    */
@@ -2085,7 +2075,7 @@ export type BroadcastReport = {
    */
   revenuePerRecipient: RevenuePerRecipient;
   /**
-   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null off email, and once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone.
+   * The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email.
    */
   mailboxProviders: Array<MailboxProviderFigures> | null;
 };
@@ -4860,8 +4850,8 @@ export type EventInput = {
  * A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted.
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
  */
 export type EventLeaf = {
   kind: 'event';
@@ -4895,8 +4885,8 @@ export type EventLeaf = {
  * A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted.
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
  */
 export type EventLeafInput = {
   kind: 'event';
@@ -5982,7 +5972,7 @@ export type LinkClicks = {
    */
   url: string;
   /**
-   * Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention
+   * Clicks recorded on it, every click counted (not unique per contact)
    */
   clicks: number;
 };
@@ -6606,12 +6596,6 @@ export type PreviewSegmentResult = {
    * on the routed Integration). The figure Schedule answers too. Absent unless a channel was given.
    */
   recipients?: number;
-  /**
-   * How many days of analytical Events the Instance keeps (ADR 0019): present when an event test
-   * counts with no window, or with one longer than that, since it counts only the Events kept.
-   * Absent when every Event is kept, or no event test reaches past them.
-   */
-  eventsKeptDays?: number;
 };
 
 /**
@@ -8120,7 +8104,7 @@ export type SkippedEntryReason = typeof SkippedEntryReason[keyof typeof SkippedE
 
 /**
  * An entry of a contact into an automation that its entry checks refused. Erased with the contact,
- * and kept for the Event retention window.
+ * and never deleted for its age.
  */
 export type SkippedEntryResource = {
   /**

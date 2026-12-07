@@ -19,8 +19,8 @@ func (EventReceipt) Annotations() []schema.Annotation {
 
 func (EventReceipt) Mixin() []ent.Mixin { return []ent.Mixin{TimeMixin{}} }
 
-// Indexes backs the prune by age (events.PruneReceipts), which ends a receipt with the Event
-// retention window.
+// Indexes backs the prune by age (events.PruneReceipts), which ends a receipt after
+// events.ReceiptLifetime (ADR 0215).
 func (EventReceipt) Indexes() []ent.Index {
 	return []ent.Index{index.Fields("created_at")}
 }

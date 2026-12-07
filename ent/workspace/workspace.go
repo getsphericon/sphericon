@@ -169,14 +169,6 @@ const (
 	EdgeRuleAuthors = "rule_authors"
 	// EdgeBroadcastRecipients holds the string denoting the broadcast_recipients edge name in mutations.
 	EdgeBroadcastRecipients = "broadcast_recipients"
-	// EdgeBroadcastFigures holds the string denoting the broadcast_figures edge name in mutations.
-	EdgeBroadcastFigures = "broadcast_figures"
-	// EdgeAutomationFigures holds the string denoting the automation_figures edge name in mutations.
-	EdgeAutomationFigures = "automation_figures"
-	// EdgeBroadcastFigureSkips holds the string denoting the broadcast_figure_skips edge name in mutations.
-	EdgeBroadcastFigureSkips = "broadcast_figure_skips"
-	// EdgeAutomationFigureSkips holds the string denoting the automation_figure_skips edge name in mutations.
-	EdgeAutomationFigureSkips = "automation_figure_skips"
 	// EdgeAutomationSkippedEntries holds the string denoting the automation_skipped_entries edge name in mutations.
 	EdgeAutomationSkippedEntries = "automation_skipped_entries"
 	// EdgeAutomationOccurrenceCursors holds the string denoting the automation_occurrence_cursors edge name in mutations.
@@ -227,8 +219,6 @@ const (
 	EdgeOutboundMessages = "outbound_messages"
 	// EdgeTrackedLinks holds the string denoting the tracked_links edge name in mutations.
 	EdgeTrackedLinks = "tracked_links"
-	// EdgeWithdrawalTombstones holds the string denoting the withdrawal_tombstones edge name in mutations.
-	EdgeWithdrawalTombstones = "withdrawal_tombstones"
 	// EdgeCapturedMessages holds the string denoting the captured_messages edge name in mutations.
 	EdgeCapturedMessages = "captured_messages"
 	// EdgeMemberships holds the string denoting the memberships edge name in mutations.
@@ -540,34 +530,6 @@ const (
 	BroadcastRecipientsInverseTable = "broadcast_recipients"
 	// BroadcastRecipientsColumn is the table column denoting the broadcast_recipients relation/edge.
 	BroadcastRecipientsColumn = "workspace_id"
-	// BroadcastFiguresTable is the table that holds the broadcast_figures relation/edge.
-	BroadcastFiguresTable = "broadcast_figures"
-	// BroadcastFiguresInverseTable is the table name for the BroadcastFigure entity.
-	// It exists in this package in order to avoid circular dependency with the "broadcastfigure" package.
-	BroadcastFiguresInverseTable = "broadcast_figures"
-	// BroadcastFiguresColumn is the table column denoting the broadcast_figures relation/edge.
-	BroadcastFiguresColumn = "workspace_id"
-	// AutomationFiguresTable is the table that holds the automation_figures relation/edge.
-	AutomationFiguresTable = "automation_figures"
-	// AutomationFiguresInverseTable is the table name for the AutomationFigure entity.
-	// It exists in this package in order to avoid circular dependency with the "automationfigure" package.
-	AutomationFiguresInverseTable = "automation_figures"
-	// AutomationFiguresColumn is the table column denoting the automation_figures relation/edge.
-	AutomationFiguresColumn = "workspace_id"
-	// BroadcastFigureSkipsTable is the table that holds the broadcast_figure_skips relation/edge.
-	BroadcastFigureSkipsTable = "broadcast_figure_skips"
-	// BroadcastFigureSkipsInverseTable is the table name for the BroadcastFigureSkip entity.
-	// It exists in this package in order to avoid circular dependency with the "broadcastfigureskip" package.
-	BroadcastFigureSkipsInverseTable = "broadcast_figure_skips"
-	// BroadcastFigureSkipsColumn is the table column denoting the broadcast_figure_skips relation/edge.
-	BroadcastFigureSkipsColumn = "workspace_id"
-	// AutomationFigureSkipsTable is the table that holds the automation_figure_skips relation/edge.
-	AutomationFigureSkipsTable = "automation_figure_skips"
-	// AutomationFigureSkipsInverseTable is the table name for the AutomationFigureSkip entity.
-	// It exists in this package in order to avoid circular dependency with the "automationfigureskip" package.
-	AutomationFigureSkipsInverseTable = "automation_figure_skips"
-	// AutomationFigureSkipsColumn is the table column denoting the automation_figure_skips relation/edge.
-	AutomationFigureSkipsColumn = "workspace_id"
 	// AutomationSkippedEntriesTable is the table that holds the automation_skipped_entries relation/edge.
 	AutomationSkippedEntriesTable = "automation_skipped_entries"
 	// AutomationSkippedEntriesInverseTable is the table name for the AutomationSkippedEntry entity.
@@ -743,13 +705,6 @@ const (
 	TrackedLinksInverseTable = "tracked_links"
 	// TrackedLinksColumn is the table column denoting the tracked_links relation/edge.
 	TrackedLinksColumn = "workspace_id"
-	// WithdrawalTombstonesTable is the table that holds the withdrawal_tombstones relation/edge.
-	WithdrawalTombstonesTable = "withdrawal_tombstones"
-	// WithdrawalTombstonesInverseTable is the table name for the WithdrawalTombstone entity.
-	// It exists in this package in order to avoid circular dependency with the "withdrawaltombstone" package.
-	WithdrawalTombstonesInverseTable = "withdrawal_tombstones"
-	// WithdrawalTombstonesColumn is the table column denoting the withdrawal_tombstones relation/edge.
-	WithdrawalTombstonesColumn = "workspace_id"
 	// CapturedMessagesTable is the table that holds the captured_messages relation/edge.
 	CapturedMessagesTable = "captured_messages"
 	// CapturedMessagesInverseTable is the table name for the CapturedMessage entity.
@@ -1748,62 +1703,6 @@ func ByBroadcastRecipients(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOpti
 	}
 }
 
-// ByBroadcastFiguresCount orders the results by broadcast_figures count.
-func ByBroadcastFiguresCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newBroadcastFiguresStep(), opts...)
-	}
-}
-
-// ByBroadcastFigures orders the results by broadcast_figures terms.
-func ByBroadcastFigures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newBroadcastFiguresStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByAutomationFiguresCount orders the results by automation_figures count.
-func ByAutomationFiguresCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAutomationFiguresStep(), opts...)
-	}
-}
-
-// ByAutomationFigures orders the results by automation_figures terms.
-func ByAutomationFigures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAutomationFiguresStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByBroadcastFigureSkipsCount orders the results by broadcast_figure_skips count.
-func ByBroadcastFigureSkipsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newBroadcastFigureSkipsStep(), opts...)
-	}
-}
-
-// ByBroadcastFigureSkips orders the results by broadcast_figure_skips terms.
-func ByBroadcastFigureSkips(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newBroadcastFigureSkipsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByAutomationFigureSkipsCount orders the results by automation_figure_skips count.
-func ByAutomationFigureSkipsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAutomationFigureSkipsStep(), opts...)
-	}
-}
-
-// ByAutomationFigureSkips orders the results by automation_figure_skips terms.
-func ByAutomationFigureSkips(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAutomationFigureSkipsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByAutomationSkippedEntriesCount orders the results by automation_skipped_entries count.
 func ByAutomationSkippedEntriesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -2151,20 +2050,6 @@ func ByTrackedLinksCount(opts ...sql.OrderTermOption) OrderOption {
 func ByTrackedLinks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newTrackedLinksStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByWithdrawalTombstonesCount orders the results by withdrawal_tombstones count.
-func ByWithdrawalTombstonesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newWithdrawalTombstonesStep(), opts...)
-	}
-}
-
-// ByWithdrawalTombstones orders the results by withdrawal_tombstones terms.
-func ByWithdrawalTombstones(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newWithdrawalTombstonesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -2601,34 +2486,6 @@ func newBroadcastRecipientsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastRecipientsTable, BroadcastRecipientsColumn),
 	)
 }
-func newBroadcastFiguresStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(BroadcastFiguresInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastFiguresTable, BroadcastFiguresColumn),
-	)
-}
-func newAutomationFiguresStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AutomationFiguresInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AutomationFiguresTable, AutomationFiguresColumn),
-	)
-}
-func newBroadcastFigureSkipsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(BroadcastFigureSkipsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, BroadcastFigureSkipsTable, BroadcastFigureSkipsColumn),
-	)
-}
-func newAutomationFigureSkipsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AutomationFigureSkipsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AutomationFigureSkipsTable, AutomationFigureSkipsColumn),
-	)
-}
 func newAutomationSkippedEntriesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -2802,13 +2659,6 @@ func newTrackedLinksStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TrackedLinksInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, TrackedLinksTable, TrackedLinksColumn),
-	)
-}
-func newWithdrawalTombstonesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(WithdrawalTombstonesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, WithdrawalTombstonesTable, WithdrawalTombstonesColumn),
 	)
 }
 func newCapturedMessagesStep() *sqlgraph.Step {
@@ -3056,22 +2906,6 @@ const (
 	ReadsOf_HasBroadcastRecipientsWith            = "BroadcastRecipient"
 	ReadsOf_ByBroadcastRecipientsCount            = "BroadcastRecipient"
 	ReadsOf_ByBroadcastRecipients                 = "BroadcastRecipient"
-	ReadsOf_HasBroadcastFigures                   = "BroadcastFigure"
-	ReadsOf_HasBroadcastFiguresWith               = "BroadcastFigure"
-	ReadsOf_ByBroadcastFiguresCount               = "BroadcastFigure"
-	ReadsOf_ByBroadcastFigures                    = "BroadcastFigure"
-	ReadsOf_HasAutomationFigures                  = "AutomationFigure"
-	ReadsOf_HasAutomationFiguresWith              = "AutomationFigure"
-	ReadsOf_ByAutomationFiguresCount              = "AutomationFigure"
-	ReadsOf_ByAutomationFigures                   = "AutomationFigure"
-	ReadsOf_HasBroadcastFigureSkips               = "BroadcastFigureSkip"
-	ReadsOf_HasBroadcastFigureSkipsWith           = "BroadcastFigureSkip"
-	ReadsOf_ByBroadcastFigureSkipsCount           = "BroadcastFigureSkip"
-	ReadsOf_ByBroadcastFigureSkips                = "BroadcastFigureSkip"
-	ReadsOf_HasAutomationFigureSkips              = "AutomationFigureSkip"
-	ReadsOf_HasAutomationFigureSkipsWith          = "AutomationFigureSkip"
-	ReadsOf_ByAutomationFigureSkipsCount          = "AutomationFigureSkip"
-	ReadsOf_ByAutomationFigureSkips               = "AutomationFigureSkip"
 	ReadsOf_HasAutomationSkippedEntries           = "AutomationSkippedEntry"
 	ReadsOf_HasAutomationSkippedEntriesWith       = "AutomationSkippedEntry"
 	ReadsOf_ByAutomationSkippedEntriesCount       = "AutomationSkippedEntry"
@@ -3172,10 +3006,6 @@ const (
 	ReadsOf_HasTrackedLinksWith                   = "TrackedLink"
 	ReadsOf_ByTrackedLinksCount                   = "TrackedLink"
 	ReadsOf_ByTrackedLinks                        = "TrackedLink"
-	ReadsOf_HasWithdrawalTombstones               = "WithdrawalTombstone"
-	ReadsOf_HasWithdrawalTombstonesWith           = "WithdrawalTombstone"
-	ReadsOf_ByWithdrawalTombstonesCount           = "WithdrawalTombstone"
-	ReadsOf_ByWithdrawalTombstones                = "WithdrawalTombstone"
 	ReadsOf_HasCapturedMessages                   = "CapturedMessage"
 	ReadsOf_HasCapturedMessagesWith               = "CapturedMessage"
 	ReadsOf_ByCapturedMessagesCount               = "CapturedMessage"

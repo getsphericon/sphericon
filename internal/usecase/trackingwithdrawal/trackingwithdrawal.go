@@ -9,7 +9,7 @@
 // A default turned to `dont_track` withdraws, but deletes nothing, and leaves the Events as they
 // are (they are immutable, ADR 0002): each message of a Destination without a granted records the
 // withdrawal of its tracking, so its clicks credit no Order from then on (outboundmessages.LastClick
-// reads the message, and message retention keeps the withdrawal of a message it deletes), and so
+// reads the message, which is kept at any age, ADR 0215), and so
 // does the credit of every Order credited through one of its clicks (orders.MarkCreditsWithdrawn),
 // so the attributed revenue keeps the Order and no Revenue per recipient counts it (ADR 0191).
 //

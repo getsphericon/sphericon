@@ -3,7 +3,7 @@
 // (ADR 0021), which harms a live Contact when it runs alone: the use case
 // internal/usecase/contacterasure runs each owner's step in its order, in the one transaction of
 // the Erasure. It also holds the deletion of the opens and clicks a refusal's reach-back takes
-// back, and the mark message retention keeps on a Broadcast's machine opens. Only a use case may
+// back. Only a use case may
 // import this one, or an unchecked operation of orchestration that only a use case imports in
 // turn, the reach-back (ADR 0110). The events module does not import it.
 package eventsunchecked

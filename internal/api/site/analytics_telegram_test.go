@@ -73,3 +73,21 @@ func TestSiteAnalyticsTelegramMapsTheModule(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAnalyticsTelegramPoint{Date: "2026-04-12", Sent: 1}, byDay["2026-04-12"])
 	assert.Equal(t, siteapi.SiteAnalyticsTelegramPoint{Date: "2026-04-13", Sent: 1}, byDay["2026-04-13"])
 }
+
+// Every Event is kept (ADR 0215), so a Telegram message received 500 days ago counts for a period
+// that covers it: on a clock 497 days back, the 7-day window holds Acme's old message in and none
+// of today's.
+func TestSiteAnalyticsTelegramCountsAMessageReceived500DaysAgo(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().AddDate(0, 0, -497))
+	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+	report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{
+		WorkspaceId: fixtures.AcmeID,
+		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, int32(1), report.Current.Received)
+}

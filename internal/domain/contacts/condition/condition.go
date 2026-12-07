@@ -53,7 +53,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -440,7 +439,7 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	}
 	if l.withinDays != nil {
 		// A window reaching back past the first year starts there (since), which counts all time:
-		// no Event is older. A window longer than Event retention is capped by it (ADR 0019).
+		// no Event is older.
 		preds = append(preds, event.OccurredAtGTE(c.since(*l.withinDays)))
 	}
 	if l.path != nil {
@@ -801,23 +800,6 @@ func filterNames(n node) Definitions {
 		return Definitions{}
 	}
 	return NamedDefinitions(l.action, *l.filter)
-}
-
-// ReachesPastKept reports whether an event leaf of the group, at any depth, counts Events older than
-// the keptDays days of analytical Events the Instance keeps (ADR 0019, ADR 0153): one with no window,
-// or a window longer than that, of an action whose Events expire, so it counts only the Events kept.
-// keptDays 0 keeps every Event, and nothing reaches past it. A malformed entry counts nothing.
-func ReachesPastKept(g conditiontree.Group, keptDays int) bool {
-	if keptDays <= 0 {
-		return false
-	}
-	for n := range decodeSkipping(g).leaves() {
-		l, ok := n.(eventCountLeaf)
-		if ok && !slices.Contains(systemevent.KeptActions, l.action) && (l.withinDays == nil || *l.withinDays > keptDays) {
-			return true
-		}
-	}
-	return false
 }
 
 // StepMessageTest is a test of the Enrollment's own message a Branch path's Condition holds (ADR

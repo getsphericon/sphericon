@@ -12,7 +12,7 @@ import (
 // The System events of what happens to a Contact rather than what it does (#897): its Tags, its
 // Custom fields and its Enrollments. Each is published in the transaction of the change it
 // records, and only for a real change, so a Trigger, a Rule or a Segment that names one sees each
-// change once. All of them are analytical: Retention deletes them by age (ADR 0019).
+// change once.
 
 // ContactTagChange is a Tag applied to a Contact that did not have it (contact.tagged) or removed
 // from one that had it (contact.untagged). Tag is the Tag's name.

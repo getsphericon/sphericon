@@ -28,8 +28,7 @@ func keyText(sel *entsql.Selector, key string) func(b *entsql.Builder) {
 
 // keyValueOf is the value of the key the Event stored with sourceID carries, read from its whole
 // stored properties (an Event weighing more than a Rule sees still has its key); nil when it
-// carries none, or no such Event is stored (Retention or an Erasure removed it, or none began the
-// entry).
+// carries none, or no such Event is stored (an Erasure removed it, or none began the entry).
 func keyValueOf(ctx context.Context, s *ent.Scoped, sourceID, key string) (*string, error) {
 	if sourceID == "" {
 		return nil, nil

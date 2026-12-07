@@ -1,6 +1,6 @@
 # Entries into an Automation its entry checks refused (ADR 0127), one per Automation and Event.
 # Liam completed the Welcome series and came back: `once`. Emma's second trigger came while her
-# Enrollment ran: `active_enrollment`. One 500 days old expires with the analytical Events (ADR 0019).
+# Enrollment ran: `active_enrollment`. One is 500 days old, kept whatever its age (ADR 0215).
 - {
     id: 1, # fixture: SkippedEntryWelcomeLiam
     automation_id: 100,
@@ -24,11 +24,11 @@
     updated_at: '{{daysAgo 3}}',
   }
 - {
-    id: 3, # fixture: SkippedEntryExpired
+    id: 3, # fixture: SkippedEntryOld
     automation_id: 100,
     contact_id: 100,
     workspace_id: 1,
-    source_id: 'fixture:skipped-expired',
+    source_id: 'fixture:skipped-old',
     reason: once,
     occurred_at: '{{daysAgo 500}}',
     created_at: '{{daysAgo 500}}',

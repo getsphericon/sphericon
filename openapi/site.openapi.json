@@ -4152,7 +4152,7 @@
     "/workspaces/{workspaceId}/automations/{automationId}/report": {
       "get": {
         "operationId": "SiteAutomationReports_get",
-        "description": "The opens and clicks of an automation's messages, with a count per clicked link, and its\nresults over a period. The engagement figures are the automation's whole history: opens come\nfrom the `email.opened` Events and clicks from the click Events of every Channel\n(`email.clicked`, `telegram.clicked`, `sms.clicked`), so they cover the Event retention window.\nThe results are read from its enrollments for the chosen period and the one before it.",
+        "description": "The opens and clicks of an automation's messages, with a count per clicked link, and its\nresults over a period. The engagement figures are the automation's whole history: opens come\nfrom the `email.opened` Events and clicks from the click Events of every Channel\n(`email.clicked`, `telegram.clicked`, `sms.clicked`).\nThe results are read from its enrollments for the chosen period and the one before it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -5466,7 +5466,7 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/links": {
       "get": {
         "operationId": "SiteBroadcastLinks_list",
-        "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or\n`sms.clicked`), so they cover the Event retention window; the unique\nclick figure in the broadcast's stats does not.",
+        "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or\n`sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the\nbroadcast's stats counts each clicked message once.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -14112,7 +14112,7 @@
                 "$ref": "#/components/schemas/RevenuePerRecipient"
               }
             ],
-            "description": "The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's\nmessages sent in the period, whenever its Movements are dated, refunds included, over the\ntracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs\nfrom `revenue`, which is dated by Movements. Both sides read the messages message retention\nstill keeps."
+            "description": "The period's send cohort (ADR 0191): the revenue credited to clicks of the automation's\nmessages sent in the period, whenever its Movements are dated, refunds included, over the\ntracked messages sent in it; untracked messages excluded, not revenue per Contact. It differs\nfrom `revenue`, which is dated by Movements."
           }
         },
         "description": "One period of an automation's results. Each count is what happened in the period: an\nenrollment counts as entered on the Report day it began and under its outcome on the Report day\nit ended, whenever it began, so an enrollment still running counts as entered only."
@@ -14122,7 +14122,6 @@
         "required": [
           "opens",
           "machineOpens",
-          "eventsRetentionDays",
           "clicks",
           "delivered",
           "bounced",
@@ -14144,7 +14143,7 @@
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "description": "Human opens recorded on the automation's emails, every open counted; bounded by Event retention"
+            "description": "Human opens recorded on the automation's emails, every open counted"
           },
           "machineOpens": {
             "allOf": [
@@ -14152,32 +14151,27 @@
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "description": "Machine opens recorded on the automation's emails, every open counted; bounded by Event retention"
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Event retention in whole days; zero when Events are kept forever"
+            "description": "Machine opens recorded on the automation's emails, every open counted"
           },
           "clicks": {
             "type": "integer",
             "format": "int32",
-            "description": "Clicks recorded on the automation's emails, every click counted; bounded by Event retention"
+            "description": "Clicks recorded on the automation's emails, every click counted"
           },
           "delivered": {
             "type": "integer",
             "format": "int32",
-            "description": "Messages the provider reported delivered, read from the delivery result stamped on each message; not bounded by Event retention"
+            "description": "Messages the provider reported delivered, read from the delivery result stamped on each message"
           },
           "bounced": {
             "type": "integer",
             "format": "int32",
-            "description": "Messages the provider reported bounced, read from the delivery result stamped on each message; not bounded by Event retention"
+            "description": "Messages the provider reported bounced, read from the delivery result stamped on each message"
           },
           "complained": {
             "type": "integer",
             "format": "int32",
-            "description": "Messages a recipient complained about, read from the delivery result stamped on each message; not bounded by Event retention"
+            "description": "Messages a recipient complained about, read from the delivery result stamped on each message"
           },
           "captured": {
             "type": "integer",
@@ -14198,7 +14192,7 @@
                 "$ref": "#/components/schemas/RevenuePerRecipient"
               }
             ],
-            "description": "The automation's attributed revenue over its tracked messages on every channel, over its whole history and its pruned messages included (ADR 0191); untracked messages excluded, not revenue per Contact"
+            "description": "The automation's attributed revenue over its tracked messages on every channel, over its whole history (ADR 0191); untracked messages excluded, not revenue per Contact"
           },
           "links": {
             "type": "array",
@@ -14532,7 +14526,7 @@
                 "$ref": "#/components/schemas/RevenuePerRecipient"
               }
             ],
-            "description": "The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,\nover every version that had the Step, its pruned messages included (ADR 0191): every\nAutomation credit names its Step, so the Steps' amounts and tracked messages add up to the\nautomation's `revenuePerRecipient`"
+            "description": "The revenue of the Orders credited to clicks of the Step's messages over its tracked messages,\nover every version that had the Step (ADR 0191): every Automation credit names its Step, so the\nSteps' amounts and tracked messages add up to the automation's `revenuePerRecipient`"
           }
         },
         "description": "The messages of one send Step, over every version that had it"
@@ -19544,7 +19538,7 @@
             "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
           }
         },
-        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. A window longer than Event retention is capped by it:\nexpired Events are no longer counted."
+        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. All time is every Event the Contact ever recorded\n(ADR 0215)."
       },
       "EventLeafInput": {
         "type": "object",
@@ -19587,7 +19581,7 @@
             "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
           }
         },
-        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. A window longer than Event retention is capped by it:\nexpired Events are no longer counted.",
+        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. All time is every Event the Contact ever recorded\n(ADR 0215).",
         "additionalProperties": false
       },
       "EventMatcher": {
@@ -20378,7 +20372,7 @@
           "clicks": {
             "type": "integer",
             "format": "int32",
-            "description": "Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention"
+            "description": "Clicks recorded on it, every click counted (not unique per contact)"
           }
         },
         "description": "How often one link of a broadcast's or an automation's emails was clicked"
@@ -23460,7 +23454,7 @@
       },
       "SiteAnalyticsClicksByLink": {
         "type": "object",
-        "required": ["links", "eventsRetentionDays"],
+        "required": ["links"],
         "properties": {
           "links": {
             "type": "array",
@@ -23468,11 +23462,6 @@
               "$ref": "#/components/schemas/SiteAnalyticsLink"
             },
             "description": "Each link with clicks in the range, most clicked first; machine clicks are left out"
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "The configured Event retention in whole days (SPHERICON_EVENTS_RETENTION); 0 means Events\nare kept forever. Clicks are Events, so a range longer than this is counted only over the\nretained days."
           }
         },
         "description": "The Clicks by link report"
@@ -23588,14 +23577,12 @@
             "description": "Tracked emails sent in the period that were opened"
           },
           "machineOpened": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "nullable": true,
-            "description": "Tracked emails sent in the period with a machine open, or null when the period's first Report day predates Event retention. Machine opens enter no rate."
+            "description": "Tracked emails sent in the period with a machine open. Machine opens enter no rate."
           },
           "openRate": {
             "allOf": [
@@ -23657,7 +23644,7 @@
       },
       "SiteAnalyticsEmailReport": {
         "type": "object",
-        "required": ["current", "previous", "timeseries", "eventsRetentionDays"],
+        "required": ["current", "previous", "timeseries"],
         "properties": {
           "current": {
             "allOf": [
@@ -23681,11 +23668,6 @@
               "$ref": "#/components/schemas/SiteAnalyticsEmailPoint"
             },
             "description": "One point per Report day of the range, oldest first"
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Event retention in whole days, 0 when Events are kept forever"
           }
         },
         "description": "The email report: the range ending today, the period just before it, and the range by Report day"
@@ -27548,7 +27530,6 @@
           "revenuePerRecipient",
           "openedCount",
           "machineOpenedCount",
-          "eventsRetentionDays",
           "deliveredCount",
           "bouncedCount",
           "complainedCount",
@@ -27658,19 +27639,12 @@
             "description": "Tracked messages that were opened"
           },
           "machineOpenedCount": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "nullable": true,
-            "description": "Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired."
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
+            "description": "Distinct tracked messages opened by a machine"
           },
           "deliveredCount": {
             "type": "integer",
@@ -27718,8 +27692,7 @@
             "items": {
               "$ref": "#/components/schemas/MailboxProviderFigures"
             },
-            "nullable": true,
-            "description": "The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Null once message retention has frozen the figures (ADR 0143): the messages the rows are read from are gone."
+            "description": "The messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215)."
           }
         },
         "description": "The delivery figures of an email broadcast: those every Channel reports, and the opens,\ndeliveries, bounces, complaints and captured mail email reports, with the rates built on them and\nthe split by Mailbox provider. Email has no Sending window and no undelivered message."
@@ -28020,7 +27993,7 @@
       },
       "SiteEventActionsResult": {
         "type": "object",
-        "required": ["actions", "eventsKeptDays", "messageActions", "keptActions"],
+        "required": ["actions", "messageActions"],
         "properties": {
           "actions": {
             "type": "array",
@@ -28028,24 +28001,12 @@
               "type": "string"
             }
           },
-          "eventsKeptDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How many days of analytical Events the Instance keeps (ADR 0019), so an event test with no\nwindow, or one longer than that, counts only the Events kept; 0 means every Event is kept"
-          },
           "messageActions": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The actions of a message's sent, delivery and engagement System events, on every Channel:\nthe Events an Event filter may test by what sent the message (`sentBy`)"
-          },
-          "keptActions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The evidentiary System events retention never deletes by age (ADR 0019), which an event\ntest counts back to their first"
           }
         },
         "description": "Distinct event actions seen in a workspace (for segment/filter pickers)"
@@ -29712,11 +29673,6 @@
             "type": "integer",
             "format": "int32",
             "description": "Number of matching contacts a Broadcast on the asked Channel would take: on email those with a\nmailable address, on Telegram those with an eligible Binding on the routed Integration. Absent\nunless a channel was given."
-          },
-          "eventsKeptDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How many days of analytical Events the Instance keeps (ADR 0019): present when an event test\ncounts with no window, or with one longer than that, since it counts only the Events kept.\nAbsent when every Event is kept, or no event test reaches past them."
           }
         },
         "description": "Result of a segment preview: how many deliverable contacts match"
@@ -34909,7 +34865,7 @@
             "description": "When the entry was skipped"
           }
         },
-        "description": "An entry of a contact into an automation that its entry checks refused. Erased with the contact,\nand kept for the Event retention window."
+        "description": "An entry of a contact into an automation that its entry checks refused. Erased with the contact,\nand never deleted for its age."
       },
       "SkippedReason": {
         "type": "string",

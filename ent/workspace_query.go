@@ -19,8 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationauthor"
-	"github.com/getsphericon/sphericon/ent/automationfigure"
-	"github.com/getsphericon/sphericon/ent/automationfigureskip"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -30,8 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
-	"github.com/getsphericon/sphericon/ent/broadcastfigure"
-	"github.com/getsphericon/sphericon/ent/broadcastfigureskip"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
@@ -94,7 +90,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 )
@@ -147,10 +142,6 @@ type WorkspaceQuery struct {
 	withAutomationAuthors              *AutomationAuthorQuery
 	withRuleAuthors                    *RuleAuthorQuery
 	withBroadcastRecipients            *BroadcastRecipientQuery
-	withBroadcastFigures               *BroadcastFigureQuery
-	withAutomationFigures              *AutomationFigureQuery
-	withBroadcastFigureSkips           *BroadcastFigureSkipQuery
-	withAutomationFigureSkips          *AutomationFigureSkipQuery
 	withAutomationSkippedEntries       *AutomationSkippedEntryQuery
 	withAutomationOccurrenceCursors    *AutomationOccurrenceCursorQuery
 	withEmailTemplates                 *EmailTemplateQuery
@@ -176,7 +167,6 @@ type WorkspaceQuery struct {
 	withEngagementTrackingConsents     *EngagementTrackingConsentQuery
 	withOutboundMessages               *OutboundMessageQuery
 	withTrackedLinks                   *TrackedLinkQuery
-	withWithdrawalTombstones           *WithdrawalTombstoneQuery
 	withCapturedMessages               *CapturedMessageQuery
 	withMemberships                    *MembershipQuery
 	withInvitations                    *InvitationQuery
@@ -1127,94 +1117,6 @@ func (_q *WorkspaceQuery) QueryBroadcastRecipients() *BroadcastRecipientQuery {
 	return query
 }
 
-// QueryBroadcastFigures chains the current query on the "broadcast_figures" edge.
-func (_q *WorkspaceQuery) QueryBroadcastFigures() *BroadcastFigureQuery {
-	query := (&BroadcastFigureClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(broadcastfigure.Table, broadcastfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastFiguresTable, workspace.BroadcastFiguresColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryAutomationFigures chains the current query on the "automation_figures" edge.
-func (_q *WorkspaceQuery) QueryAutomationFigures() *AutomationFigureQuery {
-	query := (&AutomationFigureClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(automationfigure.Table, automationfigure.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationFiguresTable, workspace.AutomationFiguresColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryBroadcastFigureSkips chains the current query on the "broadcast_figure_skips" edge.
-func (_q *WorkspaceQuery) QueryBroadcastFigureSkips() *BroadcastFigureSkipQuery {
-	query := (&BroadcastFigureSkipClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(broadcastfigureskip.Table, broadcastfigureskip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastFigureSkipsTable, workspace.BroadcastFigureSkipsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryAutomationFigureSkips chains the current query on the "automation_figure_skips" edge.
-func (_q *WorkspaceQuery) QueryAutomationFigureSkips() *AutomationFigureSkipQuery {
-	query := (&AutomationFigureSkipClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(automationfigureskip.Table, automationfigureskip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationFigureSkipsTable, workspace.AutomationFigureSkipsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryAutomationSkippedEntries chains the current query on the "automation_skipped_entries" edge.
 func (_q *WorkspaceQuery) QueryAutomationSkippedEntries() *AutomationSkippedEntryQuery {
 	query := (&AutomationSkippedEntryClient{config: _q.config}).Query()
@@ -1765,28 +1667,6 @@ func (_q *WorkspaceQuery) QueryTrackedLinks() *TrackedLinkQuery {
 	return query
 }
 
-// QueryWithdrawalTombstones chains the current query on the "withdrawal_tombstones" edge.
-func (_q *WorkspaceQuery) QueryWithdrawalTombstones() *WithdrawalTombstoneQuery {
-	query := (&WithdrawalTombstoneClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(withdrawaltombstone.Table, withdrawaltombstone.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WithdrawalTombstonesTable, workspace.WithdrawalTombstonesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryCapturedMessages chains the current query on the "captured_messages" edge.
 func (_q *WorkspaceQuery) QueryCapturedMessages() *CapturedMessageQuery {
 	query := (&CapturedMessageClient{config: _q.config}).Query()
@@ -2262,10 +2142,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAutomationAuthors:              _q.withAutomationAuthors.Clone(),
 		withRuleAuthors:                    _q.withRuleAuthors.Clone(),
 		withBroadcastRecipients:            _q.withBroadcastRecipients.Clone(),
-		withBroadcastFigures:               _q.withBroadcastFigures.Clone(),
-		withAutomationFigures:              _q.withAutomationFigures.Clone(),
-		withBroadcastFigureSkips:           _q.withBroadcastFigureSkips.Clone(),
-		withAutomationFigureSkips:          _q.withAutomationFigureSkips.Clone(),
 		withAutomationSkippedEntries:       _q.withAutomationSkippedEntries.Clone(),
 		withAutomationOccurrenceCursors:    _q.withAutomationOccurrenceCursors.Clone(),
 		withEmailTemplates:                 _q.withEmailTemplates.Clone(),
@@ -2291,7 +2167,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEngagementTrackingConsents:     _q.withEngagementTrackingConsents.Clone(),
 		withOutboundMessages:               _q.withOutboundMessages.Clone(),
 		withTrackedLinks:                   _q.withTrackedLinks.Clone(),
-		withWithdrawalTombstones:           _q.withWithdrawalTombstones.Clone(),
 		withCapturedMessages:               _q.withCapturedMessages.Clone(),
 		withMemberships:                    _q.withMemberships.Clone(),
 		withInvitations:                    _q.withInvitations.Clone(),
@@ -2761,50 +2636,6 @@ func (_q *WorkspaceQuery) WithBroadcastRecipients(opts ...func(*BroadcastRecipie
 	return _q
 }
 
-// WithBroadcastFigures tells the query-builder to eager-load the nodes that are connected to
-// the "broadcast_figures" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithBroadcastFigures(opts ...func(*BroadcastFigureQuery)) *WorkspaceQuery {
-	query := (&BroadcastFigureClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withBroadcastFigures = query
-	return _q
-}
-
-// WithAutomationFigures tells the query-builder to eager-load the nodes that are connected to
-// the "automation_figures" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithAutomationFigures(opts ...func(*AutomationFigureQuery)) *WorkspaceQuery {
-	query := (&AutomationFigureClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withAutomationFigures = query
-	return _q
-}
-
-// WithBroadcastFigureSkips tells the query-builder to eager-load the nodes that are connected to
-// the "broadcast_figure_skips" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithBroadcastFigureSkips(opts ...func(*BroadcastFigureSkipQuery)) *WorkspaceQuery {
-	query := (&BroadcastFigureSkipClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withBroadcastFigureSkips = query
-	return _q
-}
-
-// WithAutomationFigureSkips tells the query-builder to eager-load the nodes that are connected to
-// the "automation_figure_skips" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithAutomationFigureSkips(opts ...func(*AutomationFigureSkipQuery)) *WorkspaceQuery {
-	query := (&AutomationFigureSkipClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withAutomationFigureSkips = query
-	return _q
-}
-
 // WithAutomationSkippedEntries tells the query-builder to eager-load the nodes that are connected to
 // the "automation_skipped_entries" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithAutomationSkippedEntries(opts ...func(*AutomationSkippedEntryQuery)) *WorkspaceQuery {
@@ -3080,17 +2911,6 @@ func (_q *WorkspaceQuery) WithTrackedLinks(opts ...func(*TrackedLinkQuery)) *Wor
 	return _q
 }
 
-// WithWithdrawalTombstones tells the query-builder to eager-load the nodes that are connected to
-// the "withdrawal_tombstones" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithWithdrawalTombstones(opts ...func(*WithdrawalTombstoneQuery)) *WorkspaceQuery {
-	query := (&WithdrawalTombstoneClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withWithdrawalTombstones = query
-	return _q
-}
-
 // WithCapturedMessages tells the query-builder to eager-load the nodes that are connected to
 // the "captured_messages" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithCapturedMessages(opts ...func(*CapturedMessageQuery)) *WorkspaceQuery {
@@ -3290,7 +3110,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [82]bool{
+		loadedTypes = [77]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3332,10 +3152,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAutomationAuthors != nil,
 			_q.withRuleAuthors != nil,
 			_q.withBroadcastRecipients != nil,
-			_q.withBroadcastFigures != nil,
-			_q.withAutomationFigures != nil,
-			_q.withBroadcastFigureSkips != nil,
-			_q.withAutomationFigureSkips != nil,
 			_q.withAutomationSkippedEntries != nil,
 			_q.withAutomationOccurrenceCursors != nil,
 			_q.withEmailTemplates != nil,
@@ -3361,7 +3177,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEngagementTrackingConsents != nil,
 			_q.withOutboundMessages != nil,
 			_q.withTrackedLinks != nil,
-			_q.withWithdrawalTombstones != nil,
 			_q.withCapturedMessages != nil,
 			_q.withMemberships != nil,
 			_q.withInvitations != nil,
@@ -3695,40 +3510,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
-	if query := _q.withBroadcastFigures; query != nil {
-		if err := _q.loadBroadcastFigures(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.BroadcastFigures = []*BroadcastFigure{} },
-			func(n *Workspace, e *BroadcastFigure) { n.Edges.BroadcastFigures = append(n.Edges.BroadcastFigures, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withAutomationFigures; query != nil {
-		if err := _q.loadAutomationFigures(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.AutomationFigures = []*AutomationFigure{} },
-			func(n *Workspace, e *AutomationFigure) {
-				n.Edges.AutomationFigures = append(n.Edges.AutomationFigures, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withBroadcastFigureSkips; query != nil {
-		if err := _q.loadBroadcastFigureSkips(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.BroadcastFigureSkips = []*BroadcastFigureSkip{} },
-			func(n *Workspace, e *BroadcastFigureSkip) {
-				n.Edges.BroadcastFigureSkips = append(n.Edges.BroadcastFigureSkips, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withAutomationFigureSkips; query != nil {
-		if err := _q.loadAutomationFigureSkips(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.AutomationFigureSkips = []*AutomationFigureSkip{} },
-			func(n *Workspace, e *AutomationFigureSkip) {
-				n.Edges.AutomationFigureSkips = append(n.Edges.AutomationFigureSkips, e)
-			}); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withAutomationSkippedEntries; query != nil {
 		if err := _q.loadAutomationSkippedEntries(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.AutomationSkippedEntries = []*AutomationSkippedEntry{} },
@@ -3919,15 +3700,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadTrackedLinks(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.TrackedLinks = []*TrackedLink{} },
 			func(n *Workspace, e *TrackedLink) { n.Edges.TrackedLinks = append(n.Edges.TrackedLinks, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withWithdrawalTombstones; query != nil {
-		if err := _q.loadWithdrawalTombstones(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.WithdrawalTombstones = []*WithdrawalTombstone{} },
-			func(n *Workspace, e *WithdrawalTombstone) {
-				n.Edges.WithdrawalTombstones = append(n.Edges.WithdrawalTombstones, e)
-			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5249,126 +5021,6 @@ func (_q *WorkspaceQuery) loadBroadcastRecipients(ctx context.Context, query *Br
 	}
 	return nil
 }
-func (_q *WorkspaceQuery) loadBroadcastFigures(ctx context.Context, query *BroadcastFigureQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastFigure)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(broadcastfigure.FieldWorkspaceID)
-	}
-	query.Where(predicate.BroadcastFigure(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.BroadcastFiguresColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadAutomationFigures(ctx context.Context, query *AutomationFigureQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AutomationFigure)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(automationfigure.FieldWorkspaceID)
-	}
-	query.Where(predicate.AutomationFigure(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.AutomationFiguresColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadBroadcastFigureSkips(ctx context.Context, query *BroadcastFigureSkipQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BroadcastFigureSkip)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(broadcastfigureskip.FieldWorkspaceID)
-	}
-	query.Where(predicate.BroadcastFigureSkip(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.BroadcastFigureSkipsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadAutomationFigureSkips(ctx context.Context, query *AutomationFigureSkipQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AutomationFigureSkip)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(automationfigureskip.FieldWorkspaceID)
-	}
-	query.Where(predicate.AutomationFigureSkip(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.AutomationFigureSkipsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 func (_q *WorkspaceQuery) loadAutomationSkippedEntries(ctx context.Context, query *AutomationSkippedEntryQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AutomationSkippedEntry)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -6104,36 +5756,6 @@ func (_q *WorkspaceQuery) loadTrackedLinks(ctx context.Context, query *TrackedLi
 	}
 	query.Where(predicate.TrackedLink(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.TrackedLinksColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadWithdrawalTombstones(ctx context.Context, query *WithdrawalTombstoneQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WithdrawalTombstone)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(withdrawaltombstone.FieldWorkspaceID)
-	}
-	query.Where(predicate.WithdrawalTombstone(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.WithdrawalTombstonesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

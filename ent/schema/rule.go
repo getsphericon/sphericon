@@ -235,8 +235,6 @@ func (RuleFiring) Indexes() []ent.Index {
 		// The contact foreign key's index: deleting a Contact finds its Firings by it.
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("rule_firings_workspace_id_contact_id"),
-		// The retention prune (ADR 0019) selects the Firings older than the window.
-		index.Fields("created_at"),
 		// The version foreign key's index.
 		index.Fields("workspace_id", "version_id"),
 	}

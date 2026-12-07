@@ -71,8 +71,32 @@ func TestADomainNotYetLookedUpIsAtNoProviderUntilTheJobRuns(t *testing.T) {
 		fixtures.EventWayneDeliveredGoogleHostedID, fixtures.EventWayneDeliveredOutlookComID,
 		fixtures.EventWayneComplainedYahooHostedID, fixtures.EventWayneDeliveredErasedID,
 	}, before)
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, after,
-		"only the domain past the retention window is left without a record, and the Event that names none")
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredErasedID}, after, "only the Event that names no domain")
+}
+
+// The lookup finds a delivery Event by when it was recorded, not by when it happened (ADR 0215):
+// Wayne's delivery at hosted-by-google.test, recorded within the hour with a time a year ago (a
+// backfill), names its domain to the next lookup, which records its provider.
+func TestADeliveryRecordedNowWithAnOldTimeNamesItsDomainToTheNextLookup(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMailResolver(waynesExchangers()))
+
+	env.LookUpMailboxProviders(t)
+
+	gmail := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Gmail))
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, gmail)
+}
+
+// A Mailbox provider record is never deleted (ADR 0215): lapsed.test, which only a delivery of
+// 500 days ago names, keeps its record three years on, and the lookup refreshes it as any other.
+func TestARecordNoDeliveryHasNamedForYearsIsKept(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithMailResolver(waynesExchangers()), testhelper.WithClock(clock.Now))
+
+	clock.Advance(3 * 365 * day)
+	env.LookUpMailboxProviders(t)
+
+	icloud := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.ICloud))
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID}, icloud)
 }
 
 // A domain the job has looked up is not looked up again until its record is older than the
@@ -94,35 +118,20 @@ func TestADomainIsLookedUpAgainOnlyOnceItsRecordIsPastThePeriod(t *testing.T) {
 	moved := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Microsoft365))
 
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, unchanged)
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredFreshID}, freshKept, "fresh.test was looked up a day before, so its new answer waits")
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredFreshID}, freshKept, "fresh.test was looked up a day before, so its new answer waits")
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, moved)
 }
 
-// A record no delivery Event named within the Event retention window is deleted: lapsed.test is
-// named only by a delivery older than the window, so its Event is left at no provider.
-func TestADomainNoDeliveryNamedWithinTheRetentionWindowIsDeleted(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMailResolver(waynesExchangers()))
-
-	before := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Other))
-	env.LookUpMailboxProviders(t)
-	lapsed := waynesEvents(t, env, mailboxproviders.NotLookedUp())
-
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID}, before)
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, lapsed)
-}
-
-// Outbound messages follow a retention of their own, which can outlast the Events': a domain that
-// only a retained sent message names (Gotham's not-looked-up.test, which no Event names) is recorded
-// and looked up, and every later sweep keeps it, so the split of the messages puts it at its
-// provider rather than among the domains not looked up.
-func TestADomainOnlyARetainedMessageNamesIsKeptAndLookedUp(t *testing.T) {
+// The split of the messages puts a message at the provider of its domain once a lookup has read
+// the delivery that names it: Gotham's message to not-looked-up.test, whose delivery was recorded
+// 20 hours ago, is at iCloud after the run of the hour that followed it.
+func TestAMessageIsSplitAtTheProviderItsDeliveryNamed(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	dns := testhelper.NewMailExchangers(map[string]string{"not-looked-up.test": "mx01.mail.icloud.com"})
 	env := testhelper.Setup(t, testhelper.WithMailResolver(dns), testhelper.WithClock(clock.Now))
 	message := outboundmessage.ID(fixtures.OutboundMessageGothamNotLookedUpID)
 
-	env.LookUpMailboxProviders(t)
-	clock.Advance(day)
+	clock.Set(env.FixturesNow().Add(-19 * time.Hour))
 	env.LookUpMailboxProviders(t)
 	rows, err := mailboxproviders.NewSplit().Of(t.Context(), env.DB.Scoped(fixtures.GothamID), message)
 	require.NoError(t, err)
@@ -149,8 +158,8 @@ func TestALookupWithoutAnAnswerKeepsWhatWasKnown(t *testing.T) {
 	unanswered := waynesEvents(t, env, mailboxproviders.NotLookedUp())
 	kept := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Other))
 	gmail := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Gmail))
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredOutlookComID, fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredErasedID}, unanswered)
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID}, kept)
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredOutlookComID, fixtures.EventWayneDeliveredErasedID}, unanswered)
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredFreshID, fixtures.EventWayneSentStaleID}, kept)
 	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID}, gmail)
 }
 
@@ -164,7 +173,7 @@ func TestADomainThatDoesNotExistIsOther(t *testing.T) {
 	env.LookUpMailboxProviders(t)
 
 	other := waynesEvents(t, env, mailboxproviders.AtProvider(mailboxproviders.Other))
-	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID, fixtures.EventWayneDeliveredFreshID}, other)
+	assert.Equal(t, []int64{fixtures.EventWayneDeliveredGoogleHostedID, fixtures.EventWayneDeliveredLapsedID, fixtures.EventWayneDeliveredFreshID}, other)
 }
 
 // Each Event is at exactly one provider or at none yet, an Event whose address an Erasure cleared

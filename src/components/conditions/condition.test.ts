@@ -15,7 +15,6 @@ import {
   emptyGroup,
   eventCount,
   eventPresets,
-  reachesPastKept,
   subjectless,
   ruleTestsOpen,
   testsOpen,
@@ -557,20 +556,6 @@ test('a sent-by test with nothing picked yet is no test', () => {
   })
 
   expect(draft.entries).toEqual([])
-})
-
-test('an event test counts only the Events kept when it has no window or a longer one', () => {
-  const kept = { keptDays: 400, keptActions: ['email.unsubscribed'] }
-
-  expect(reachesPastKept({ action: 'purchase', withinDays: undefined, ...kept })).toBe(true)
-  expect(reachesPastKept({ action: 'purchase', withinDays: 500, ...kept })).toBe(true)
-  expect(reachesPastKept({ action: 'purchase', withinDays: 30, ...kept })).toBe(false)
-  expect(reachesPastKept({ action: 'email.unsubscribed', withinDays: undefined, ...kept })).toBe(
-    false,
-  )
-  expect(
-    reachesPastKept({ action: 'purchase', withinDays: undefined, keptDays: 0, keptActions: [] }),
-  ).toBe(false)
 })
 
 test.each([

@@ -1770,10 +1770,10 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # Clicked the Broadcast 31 days ago, stored then.
-- id: 7218 # fixture: ContactClickerPruned
+- id: 7218 # fixture: ContactClickerMonthAgo
   source: manual
   revision: 1
-  email: pruned@emporium.test
+  email: month-ago@emporium.test
   workspace_id: 76
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

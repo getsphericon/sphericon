@@ -3093,98 +3093,6 @@ func HasBroadcastRecipientsWith(preds ...predicate.BroadcastRecipient) predicate
 	})
 }
 
-// HasBroadcastFigures applies the HasEdge predicate on the "broadcast_figures" edge.
-func HasBroadcastFigures() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastFiguresTable, BroadcastFiguresColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasBroadcastFiguresWith applies the HasEdge predicate on the "broadcast_figures" edge with a given conditions (other predicates).
-func HasBroadcastFiguresWith(preds ...predicate.BroadcastFigure) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newBroadcastFiguresStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasAutomationFigures applies the HasEdge predicate on the "automation_figures" edge.
-func HasAutomationFigures() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, AutomationFiguresTable, AutomationFiguresColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasAutomationFiguresWith applies the HasEdge predicate on the "automation_figures" edge with a given conditions (other predicates).
-func HasAutomationFiguresWith(preds ...predicate.AutomationFigure) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newAutomationFiguresStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasBroadcastFigureSkips applies the HasEdge predicate on the "broadcast_figure_skips" edge.
-func HasBroadcastFigureSkips() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastFigureSkipsTable, BroadcastFigureSkipsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasBroadcastFigureSkipsWith applies the HasEdge predicate on the "broadcast_figure_skips" edge with a given conditions (other predicates).
-func HasBroadcastFigureSkipsWith(preds ...predicate.BroadcastFigureSkip) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newBroadcastFigureSkipsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasAutomationFigureSkips applies the HasEdge predicate on the "automation_figure_skips" edge.
-func HasAutomationFigureSkips() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, AutomationFigureSkipsTable, AutomationFigureSkipsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasAutomationFigureSkipsWith applies the HasEdge predicate on the "automation_figure_skips" edge with a given conditions (other predicates).
-func HasAutomationFigureSkipsWith(preds ...predicate.AutomationFigureSkip) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newAutomationFigureSkipsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasAutomationSkippedEntries applies the HasEdge predicate on the "automation_skipped_entries" edge.
 func HasAutomationSkippedEntries() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -3752,29 +3660,6 @@ func HasTrackedLinks() predicate.Workspace {
 func HasTrackedLinksWith(preds ...predicate.TrackedLink) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newTrackedLinksStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasWithdrawalTombstones applies the HasEdge predicate on the "withdrawal_tombstones" edge.
-func HasWithdrawalTombstones() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, WithdrawalTombstonesTable, WithdrawalTombstonesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasWithdrawalTombstonesWith applies the HasEdge predicate on the "withdrawal_tombstones" edge with a given conditions (other predicates).
-func HasWithdrawalTombstonesWith(preds ...predicate.WithdrawalTombstone) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newWithdrawalTombstonesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

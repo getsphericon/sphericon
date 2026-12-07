@@ -114,7 +114,6 @@ export default interface Resources {
         "clicks": "Clicks",
         "empty": "No links were clicked in this window",
         "hint": "Every human click counts, so a link clicked twice by one person shows twice. Link scanners and other software are left out.",
-        "retentionNote": "Clicks are kept for {{days, number}} days on this instance, so this window counts only the last {{days, number}} days",
         "url": "Link"
       },
       "deliverability": {
@@ -492,7 +491,7 @@ export default interface Resources {
       "endNodeDescription": "Finish the path and complete the contact's enrollment",
       "endingActionLabel": "Event",
       "endingRemove": "Remove",
-      "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Opens and clicks cover the Event retention window; delivered, bounced and complained do not.",
+      "engagementHint": "Every open and click counts here, so a person who opens twice shows twice",
       "enrolledAt": "Enrolled at",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",
@@ -1981,13 +1980,9 @@ export default interface Resources {
     },
     "linkClicks": {
       "clicks": "Clicks",
-      "hint": "Every click counts here, so a link clicked twice by one person shows twice. Counts cover the Event retention window.",
+      "hint": "Every click counts here, so a link clicked twice by one person shows twice",
       "title": "Clicked links",
       "url": "Link"
-    },
-    "linkExpired": {
-      "body": "It leads nowhere now. The message it came in may be too old.",
-      "title": "This link is no longer available"
     },
     "lintWarnings": {
       "title": "{{count, number}} content warning" | "{{count, number}} content warnings"
@@ -2183,10 +2178,7 @@ export default interface Resources {
     "openFigure": {
       "explanation": "Low confidence. Privacy proxies can open an email automatically, and blocked images can hide a real open.",
       "low": "Low confidence",
-      "machineOpens": "Machine opens",
-      "retainedDays": "Events retained for {{count, number}} day." | "Events retained for {{count, number}} days.",
-      "retainedForever": "Events retained indefinitely.",
-      "unavailable": "Unavailable."
+      "machineOpens": "Machine opens"
     },
     "outcomes": {
       "deferralCause": {
@@ -2550,7 +2542,6 @@ export default interface Resources {
       "eventWindowEver": "∞",
       "eventWindowLabel": "In the last (days)",
       "eventWindowLead": "in the last",
-      "eventsKept": "Events of the last day are kept" | "Events of the last {{count, number}} days are kept",
       "loadMoreContacts": "Load more contacts",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",

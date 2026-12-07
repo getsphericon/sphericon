@@ -2,7 +2,6 @@ package tracking_test
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -11,20 +10,11 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // The Broadcast and Automation reports show the delivery result stamped on the Outbound messages
-// (ADR 0053), so an old report does not shrink when its analytical Events expire. `delayed` and
-// `dropped` are on the timeline only: the reports have no field for them.
-
-// pruneAllAnalytical expires every analytical Event, as retention does once they are old enough.
-func pruneAllAnalytical(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	_, err := events.PruneEvents(t.Context(), env.DB, time.Nanosecond, 1000, time.Now())
-	require.NoError(t, err)
-}
+// (ADR 0053). `delayed` and `dropped` are on the timeline only: the reports have no field for them.
 
 func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroadcastFigures {
 	t.Helper()
@@ -38,25 +28,19 @@ func broadcastStats(t *testing.T, env *testhelper.TestEnv) siteapi.SiteEmailBroa
 	return b.Stats
 }
 
-func TestBroadcastReportCountsTheDeliveryResultAndSurvivesEventPruning(t *testing.T) {
+func TestBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	before := broadcastStats(t, env)
-	assert.EqualValues(t, 3, before.DeliveredCount)
-	assert.EqualValues(t, 1, before.BouncedCount)
-	assert.EqualValues(t, 1, before.ComplainedCount)
+	stats := broadcastStats(t, env)
 
-	pruneAllAnalytical(t, env)
-
-	after := broadcastStats(t, env)
-	assert.Equal(t, before, after)
+	assert.EqualValues(t, 3, stats.DeliveredCount)
+	assert.EqualValues(t, 1, stats.BouncedCount)
+	assert.EqualValues(t, 1, stats.ComplainedCount)
 }
 
 func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
-
-	pruneAllAnalytical(t, env)
 
 	res, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{ID: fixtures.BroadcastSentID})
 	require.NoError(t, err)
@@ -66,23 +50,16 @@ func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	assert.EqualValues(t, 1, r.ComplainedCount.Value)
 }
 
-func TestAutomationReportCountsTheDeliveryResultAndSurvivesEventPruning(t *testing.T) {
+func TestAutomationReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
 	trackingGet(t, env, openPath(t, env, fixtures.OutboundMessageAutomationTrackedID))
 
-	before := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.EqualValues(t, 1, before.Opens.Value)
+	report := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
+
+	assert.EqualValues(t, 1, report.Opens.Value)
 	// Two messages of the Automation: both delivered, one bounced, one complained. The other
 	// Automation's message is not its figure.
-	assert.EqualValues(t, 2, before.Delivered)
-	assert.EqualValues(t, 1, before.Bounced)
-	assert.EqualValues(t, 1, before.Complained)
-
-	pruneAllAnalytical(t, env)
-
-	after := automationReport(t, env, fixtures.AutomationWelcomeSeriesID)
-	assert.Zero(t, after.Opens.Value, "engagement counts come from Events and expire with them")
-	assert.Equal(t, before.Delivered, after.Delivered)
-	assert.Equal(t, before.Bounced, after.Bounced)
-	assert.Equal(t, before.Complained, after.Complained)
+	assert.EqualValues(t, 2, report.Delivered)
+	assert.EqualValues(t, 1, report.Bounced)
+	assert.EqualValues(t, 1, report.Complained)
 }

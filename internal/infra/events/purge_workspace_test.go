@@ -41,7 +41,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.InitechID, RunID: 1})
-	env.EnqueueJob(t, jobs.PruneEventsArgs{})
+	env.EnqueueJob(t, jobs.PruneReceiptsArgs{})
 
 	require.NoError(t, env.Bus.WithinWorkspacePurgeTx(ctx, func(_ *ent.Client, purger events.WorkspacePurger) error {
 		return purger.PurgeWorkspaceJobs(ctx, fixtures.InitechID)
@@ -51,7 +51,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	deliveries := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	sends := workspacesOfJobs(t, env, broadcasts.SendArgs{}.Kind())
 	steps := workspacesOfJobs(t, env, automations.RunStepArgs{}.Kind())
-	prunes := env.JobsOf(t, jobs.PruneEventsArgs{}.Kind())
+	prunes := env.JobsOf(t, jobs.PruneReceiptsArgs{}.Kind())
 	assert.Equal(t, []int64{fixtures.AcmeID}, webhooks, "a waiting event job goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, deliveries, "a discarded delivery goes")
 	assert.Equal(t, []int64{fixtures.AcmeID}, sends, "a scheduled send goes")

@@ -46,8 +46,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
-	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
 	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
@@ -110,12 +108,7 @@ type Deps struct {
 	Deletion         *workspacedeletion.UseCase
 	// Workspaces tells the job runner that a job's Workspace is erased (WorkerConfig).
 	Workspaces *workspaces.Module
-	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
-	MessageRetention *messageretention.UseCase
-	// EventRetention deletes the analytical Events, their receipts, the Rule Firings and the
-	// withdrawal tombstones past the window (ADR 0019).
-	EventRetention *eventretention.UseCase
-	Attention      *needsattentionreport.UseCase
+	Attention  *needsattentionreport.UseCase
 	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
 	// lists the Workspaces whose endpoints ask for a Needs attention transition.
 	Endpoints *webhookendpoints.Module
@@ -127,8 +120,7 @@ type Deps struct {
 	SendingDomains *sendingdomains.Module
 	// StepExecution executes the steps of the Enrollments (the run_step and http_step jobs).
 	StepExecution *automations.StepExecution
-	// Automations prunes the skipped entries into Automations past the Events' window (ADR 0127)
-	// and lists the Automations the date scheduler ticks (ADR 0126).
+	// Automations lists the Automations the date scheduler ticks (ADR 0126).
 	Automations *automations.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
@@ -189,7 +181,6 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReleaseWebhookWorker(entClient, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(entClient, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
-	river.AddWorker(workers, NewPruneWorkspaceMessagesWorker(deps.MessageRetention))
 	// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
 	river.AddWorker(workers, NewWithdrawUngrantedWorker(entClient, deps.TrackingWithdrawal))
 	// The consumers of the domain events (EventConsumers). Those that queue the work an event
@@ -249,10 +240,9 @@ const StopTimeout = SoftStopTimeout + 5*time.Second
 // a notification. A poll-only client (no listener) keeps river's default of a second.
 const listenerFallbackPoll = 5 * time.Second
 
-// River job retention, explicit rather than river's defaults: bounds the
-// river_job table (Event retention is separate, ADR 0019). A job that ran out of attempts, an
-// event consumer's included, stays discarded for discardedJobRetention: time to notice it, fix
-// the cause and retry it from River UI (ADR 0101).
+// River job retention, explicit rather than river's defaults: bounds the river_job table. A job
+// that ran out of attempts, an event consumer's included, stays discarded for
+// discardedJobRetention: time to notice it, fix the cause and retry it from River UI (ADR 0101).
 const (
 	completedJobRetention = 24 * time.Hour
 	cancelledJobRetention = 24 * time.Hour
@@ -383,19 +373,14 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[RemindSecondFactorArgs](every(secondFactorReminderInterval), NewRemindSecondFactorWorker(deps.SecondFactor)),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
 		scheduled[RefreshPrivateRelayArgs](every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
-		// Look up the Mailbox providers of the recipient domains due one, and sweep the domains
-		// the delivery Events of the retention window or the retained messages name (ADR 0185).
+		// Look up the Mailbox providers of the recipient domains new delivery Events name and of
+		// those due a refresh (ADR 0185); no record is ever deleted (ADR 0215).
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
-		scheduled[SweepRecipientDomainsArgs](every(recipientDomainsSweepInterval), NewSweepRecipientDomainsWorker(deps.MailboxProviders)),
-		// Delete expired analytical Events (ADR 0019).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneEventsArgs](deps)),
+		// Delete the receipts of external facts past their 30 days (ADR 0215).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
-		// Delete the skipped entries into Automations past the same window (ADR 0127).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneSkippedEntriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
-		// Delete expired Outbound messages, keeping their figures (ADR 0143).
-		scheduled[PruneMessagesArgs](dailyUTC(5), NewPruneMessagesWorker(deps.MessageRetention)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
 		scheduled(every(workspaceErasureInterval), NewPruneWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).
