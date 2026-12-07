@@ -1558,6 +1558,7 @@
       "updatedAt": "Updated"
     },
     "errorTitle": "Could not export the contacts",
+    "filteredDescription": "The contacts the list shows now, one row each, with the columns you choose. The link to the file works once, for a minute.",
     "groups": {
       "attributes": "Attributes",
       "channels": "Channel states",
@@ -1712,6 +1713,12 @@
   "contacts": {
     "actions": "Contact actions",
     "addContact": "Add contact",
+    "archivedAutomation": "{{name}} (archived)",
+    "channelStateFilters": {
+      "email": "Email state",
+      "sms": "SMS state",
+      "telegram": "Telegram state"
+    },
     "channelsTitle": "Channels",
     "clearEmailSearch": "Clear email search",
     "confirmationRequest": "Send confirmation request",
@@ -1760,6 +1767,7 @@
     "moreWaysToAdd": "More ways to add contacts",
     "noMatches": "No contacts match",
     "noRecords": "No contacts yet",
+    "optedOutOfFilter": "Opted out of",
     "optOutAutomations": "Automations",
     "optOutConfirmAutomation": "This address gets no more email from {{name}}, and the contact's enrollment in it ends. Only the person can undo an opt-out.",
     "optOutConfirmBroadcasts": "This address gets no more broadcasts from this workspace. Only the person can undo an opt-out.",

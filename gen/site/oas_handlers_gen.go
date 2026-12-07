@@ -17627,6 +17627,26 @@ func (s *Server) handleSiteContactsListRequest(args [1]string, argsEscaped bool,
 					Name: "country",
 					In:   "query",
 				}: params.Country,
+				{
+					Name: "emailState",
+					In:   "query",
+				}: params.EmailState,
+				{
+					Name: "smsState",
+					In:   "query",
+				}: params.SmsState,
+				{
+					Name: "telegramState",
+					In:   "query",
+				}: params.TelegramState,
+				{
+					Name: "emailOptedOutOf",
+					In:   "query",
+				}: params.EmailOptedOutOf,
+				{
+					Name: "emailOptedOutOfAutomationId",
+					In:   "query",
+				}: params.EmailOptedOutOfAutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,

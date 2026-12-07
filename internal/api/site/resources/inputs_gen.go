@@ -485,10 +485,15 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 	}
 	return contactsexportColumn
 }
-func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) contactsexport.LinkInput {
+func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) (contactsexport.LinkInput, error) {
 	var contactsexportLinkInput contactsexport.LinkInput
 	if source != nil {
 		contactsexportLinkInput.SegmentID = entityIDPtrIn((*source).SegmentId)
+		contactsFilter, err := contactsFilterIn(c, (*source).Filter)
+		if err != nil {
+			return contactsexportLinkInput, err
+		}
+		contactsexportLinkInput.Filter = contactsFilter
 		if (*source).Columns != nil {
 			contactsexportLinkInput.Columns = make([]contactsexport.Column, len((*source).Columns))
 			for i := 0; i < len((*source).Columns); i++ {
@@ -497,7 +502,7 @@ func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) co
 		}
 		// contactsexportLinkInput.Session: ignore
 	}
-	return contactsexportLinkInput
+	return contactsexportLinkInput, nil
 }
 func (c *InputsImpl) ContactCsvExportFollow(source site.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput {
 	var contactsexportOpenInput contactsexport.OpenInput
@@ -603,7 +608,7 @@ func (c *InputsImpl) ContactOptOut(source *site.ContactOptOutInput) (unsubscribe
 	if source != nil {
 		// unsubscriberecordingContactOptOutInput.ContactID: ignore
 		unsubscriberecordingContactOptOutInput.Channel = c.ChannelStateChannelIn((*source).Channel)
-		sendingsourceSource, err := sendingSourceIn(c, (*source).SendingSource)
+		sendingsourceSource, err := requiredSendingSourceIn(c, (*source).SendingSource)
 		if err != nil {
 			return unsubscriberecordingContactOptOutInput, err
 		}
@@ -623,6 +628,66 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 		contactsUpdateInput.Tags = listSet((*source).Tags)
 	}
 	return contactsUpdateInput
+}
+func (c *InputsImpl) ContactsFilter(source site.SiteContactsFilterInput) (contacts.Filter, error) {
+	var contactsFilter contacts.Filter
+	contactsFilter.EmailContains = stringIn(source.Email)
+	contactsFilter.Tag = stringIn(source.Tag)
+	contactsFilter.Country = countryIn(source.Country)
+	if source.EmailState != nil {
+		contactsFilter.EmailStates = make([]eligibility.State, len(source.EmailState))
+		for i := 0; i < len(source.EmailState); i++ {
+			contactsFilter.EmailStates[i] = c.ChannelStateIn(source.EmailState[i])
+		}
+	}
+	if source.SmsState != nil {
+		contactsFilter.SMSStates = make([]eligibility.State, len(source.SmsState))
+		for j := 0; j < len(source.SmsState); j++ {
+			contactsFilter.SMSStates[j] = c.ChannelStateIn(source.SmsState[j])
+		}
+	}
+	if source.TelegramState != nil {
+		contactsFilter.TelegramStates = make([]eligibility.State, len(source.TelegramState))
+		for k := 0; k < len(source.TelegramState); k++ {
+			contactsFilter.TelegramStates[k] = c.ChannelStateIn(source.TelegramState[k])
+		}
+	}
+	sendingsourceSource, err := sendingSourceIn(c, source.EmailOptedOutOf)
+	if err != nil {
+		return contactsFilter, err
+	}
+	contactsFilter.EmailOptedOutOf = sendingsourceSource
+	return contactsFilter, nil
+}
+func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) (contacts.Filter, error) {
+	var contactsFilter contacts.Filter
+	contactsFilter.EmailContains = stringIn(source.Email)
+	contactsFilter.Tag = stringIn(source.Tag)
+	contactsFilter.Country = countryIn(source.Country)
+	if source.EmailState != nil {
+		contactsFilter.EmailStates = make([]eligibility.State, len(source.EmailState))
+		for i := 0; i < len(source.EmailState); i++ {
+			contactsFilter.EmailStates[i] = c.ChannelStateIn(source.EmailState[i])
+		}
+	}
+	if source.SmsState != nil {
+		contactsFilter.SMSStates = make([]eligibility.State, len(source.SmsState))
+		for j := 0; j < len(source.SmsState); j++ {
+			contactsFilter.SMSStates[j] = c.ChannelStateIn(source.SmsState[j])
+		}
+	}
+	if source.TelegramState != nil {
+		contactsFilter.TelegramStates = make([]eligibility.State, len(source.TelegramState))
+		for k := 0; k < len(source.TelegramState); k++ {
+			contactsFilter.TelegramStates[k] = c.ChannelStateIn(source.TelegramState[k])
+		}
+	}
+	sendingsourceSource, err := listOptedOutIn(c, source)
+	if err != nil {
+		return contactsFilter, err
+	}
+	contactsFilter.EmailOptedOutOf = sendingsourceSource
+	return contactsFilter, nil
 }
 func (c *InputsImpl) ControlGroupSet(source *site.SiteUpdateControlGroupInput) workspaces.SetControlGroupInput {
 	var workspacesSetControlGroupInput workspaces.SetControlGroupInput

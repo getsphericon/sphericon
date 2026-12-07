@@ -1520,6 +1520,7 @@ export default interface Resources {
         "updatedAt": "Updated"
       },
       "errorTitle": "Could not export the contacts",
+      "filteredDescription": "The contacts the list shows now, one row each, with the columns you choose. The link to the file works once, for a minute.",
       "groups": {
         "attributes": "Attributes",
         "channels": "Channel states",
@@ -1672,6 +1673,12 @@ export default interface Resources {
     "contacts": {
       "actions": "Contact actions",
       "addContact": "Add contact",
+      "archivedAutomation": "{{name}} (archived)",
+      "channelStateFilters": {
+        "email": "Email state",
+        "sms": "SMS state",
+        "telegram": "Telegram state"
+      },
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
       "confirmationRequest": "Send confirmation request",
@@ -1737,6 +1744,7 @@ export default interface Resources {
       "optOutViaManual": "Recorded by hand",
       "optOutViaOneClick": "One-click unsubscribe",
       "optOutViaRefusedSend": "Refused by Twilio",
+      "optedOutOfFilter": "Opted out of",
       "recordOptOut": "Record opt-out",
       "searchPlaceholder": "Search by email",
       "sendingSourceBroadcasts": "All broadcasts",

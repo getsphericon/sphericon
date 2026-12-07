@@ -209,6 +209,49 @@ model SiteContactsListFilter {
 
   /** Keeps the contacts in this country */
   @query country?: CountryCode;
+
+  /** Keeps the contacts whose `ChannelState` on email is one of these; every state when absent */
+  @query(#{ explode: true }) emailState?: ChannelState[];
+
+  /** Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent */
+  @query(#{ explode: true }) smsState?: ChannelState[];
+
+  /** Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent */
+  @query(#{ explode: true }) telegramState?: ChannelState[];
+
+  /**
+   * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+   * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+   * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+   */
+  @query emailOptedOutOf?: SendingSourceKind;
+
+  /** The Automation of an `automation` `emailOptedOutOf`; absent with every other kind */
+  @query emailOptedOutOfAutomationId?: EntityId;
+}
+
+/** The Contacts list's filter, as a CSV export of the filtered list carries it */
+model SiteContactsFilterInput {
+  /** As the list's `email` */
+  email?: string;
+
+  /** As the list's `tag` */
+  tag?: string;
+
+  /** As the list's `country` */
+  country?: CountryCode;
+
+  /** As the list's `emailState` */
+  emailState?: ChannelState[];
+
+  /** As the list's `smsState` */
+  smsState?: ChannelState[];
+
+  /** As the list's `telegramState` */
+  telegramState?: ChannelState[];
+
+  /** As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId` */
+  emailOptedOutOf?: SendingSourceInput;
 }
 
 @tag("Site Contacts")

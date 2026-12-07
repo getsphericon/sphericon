@@ -14937,6 +14937,121 @@ func (c *Client) sendSiteContactsList(ctx context.Context, params SiteContactsLi
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
+	{
+		// Encode "emailState" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "emailState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.EmailState != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.EmailState {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "smsState" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "smsState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SmsState != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SmsState {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "telegramState" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "telegramState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.TelegramState != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.TelegramState {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "emailOptedOutOf" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "emailOptedOutOf",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.EmailOptedOutOf.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "emailOptedOutOfAutomationId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "emailOptedOutOfAutomationId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.EmailOptedOutOfAutomationId.Get(); ok {
+				if unwrapped := int64(val); true {
+					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"

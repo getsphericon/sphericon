@@ -3073,14 +3073,6 @@ export const zSiteConfirmationEmailResource = z.object({
 });
 
 /**
- * What to export: a segment's contacts, or all of them, with the columns chosen
- */
-export const zSiteContactCsvExportInput = z.strictObject({
-  segmentId: zEntityId.exactOptional(),
-  columns: z.array(zContactCsvColumn)
-});
-
-/**
  * What an import would do with its saved mapping (ADR 0138): its first rows, and counts over the whole file
  */
 export const zSiteContactImportPreview = z.object({
@@ -3106,6 +3098,28 @@ export const zSiteContactTimelinePoint = z.object({
 export const zSiteContactTimeline = z.object({
   days: z.array(z.string()),
   points: z.array(zSiteContactTimelinePoint)
+});
+
+/**
+ * The Contacts list's filter, as a CSV export of the filtered list carries it
+ */
+export const zSiteContactsFilterInput = z.strictObject({
+  email: z.string().exactOptional(),
+  tag: z.string().exactOptional(),
+  country: zCountryCode.exactOptional(),
+  emailState: z.array(zChannelState).exactOptional(),
+  smsState: z.array(zChannelState).exactOptional(),
+  telegramState: z.array(zChannelState).exactOptional(),
+  emailOptedOutOf: zSendingSourceInput.exactOptional()
+});
+
+/**
+ * What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen
+ */
+export const zSiteContactCsvExportInput = z.strictObject({
+  segmentId: zEntityId.exactOptional(),
+  filter: zSiteContactsFilterInput.exactOptional(),
+  columns: z.array(zContactCsvColumn)
 });
 
 /**
@@ -9364,9 +9378,36 @@ export const zSiteContactsListFilterCountry = zCountryCode;
 export const zSiteContactsListFilterEmail = z.string();
 
 /**
+ * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+ * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+ * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+ */
+export const zSiteContactsListFilterEmailOptedOutOf = zSendingSourceKind;
+
+/**
+ * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+ */
+export const zSiteContactsListFilterEmailOptedOutOfAutomationId = zEntityId;
+
+/**
+ * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+ */
+export const zSiteContactsListFilterEmailState = z.array(zChannelState);
+
+/**
+ * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+ */
+export const zSiteContactsListFilterSmsState = z.array(zChannelState);
+
+/**
  * Keeps the contacts that carry the Tag of this exact name
  */
 export const zSiteContactsListFilterTag = z.string();
+
+/**
+ * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+ */
+export const zSiteContactsListFilterTelegramState = z.array(zChannelState);
 
 /**
  * Unique identifier
@@ -10805,7 +10846,12 @@ export const zSiteContactsListQuery = z.object({
   pageSize: z.int().gte(1).lte(100).optional().default(25),
   email: z.string().exactOptional(),
   tag: z.string().exactOptional(),
-  country: zCountryCode.exactOptional()
+  country: zCountryCode.exactOptional(),
+  emailState: z.array(zChannelState).exactOptional(),
+  smsState: z.array(zChannelState).exactOptional(),
+  telegramState: z.array(zChannelState).exactOptional(),
+  emailOptedOutOf: zSendingSourceKind.exactOptional(),
+  emailOptedOutOfAutomationId: zEntityId.exactOptional()
 });
 
 /**
