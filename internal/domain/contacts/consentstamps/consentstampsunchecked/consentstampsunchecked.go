@@ -55,7 +55,7 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 		return fmt.Errorf("find consent stamps: %w", err)
 	}
 	for _, row := range rows {
-		source, err := sendingsource.Of(row.SendingSource, row.AutomationID)
+		source, err := consentstamps.SourceOf(row)
 		if err != nil {
 			return fmt.Errorf("consent stamp %d: %w", row.ID, err)
 		}

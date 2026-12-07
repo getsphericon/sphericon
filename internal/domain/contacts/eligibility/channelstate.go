@@ -41,7 +41,7 @@ func StateIn(channel channels.Channel, states ...State) predicate.Contact {
 // stand, and are found by its id. A Contact without an address is never kept.
 func EmailOptedOutOf(src sendingsource.Source) predicate.Contact {
 	return func(s *sql.Selector) {
-		s.Where(sql.Exists(match(contactRef(s), unsubscribes, channels.Email, fromSource(src))))
+		s.Where(sql.Exists(match(contactRef(s), unsubscribeStore, channels.Email, fromSource(src))))
 	}
 }
 

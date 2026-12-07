@@ -24,6 +24,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
+// SourceOf is the Sending source the stamp st is kept for, or sendingsource.ErrInvalid for a row
+// whose kind and Automation disagree, which no write of this module makes.
+func SourceOf(st *ent.ConsentStamp) (sendingsource.Source, error) {
+	return sendingsource.Of(st.SendingSource, st.AutomationID)
+}
+
 // ErrNoOccurrence refuses an observation applied without the time it occurred, a caller's bug.
 var ErrNoOccurrence = errors.New("consent: an observation needs the time it occurred")
 
