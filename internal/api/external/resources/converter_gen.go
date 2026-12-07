@@ -69,6 +69,7 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	jx "github.com/go-faster/jx"
 )
@@ -887,6 +888,7 @@ func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) 
 	for i := 0; i < len(source.OptOuts); i++ {
 		externalapiChannelConsent.OptOuts[i] = c.StandingOptOutToResource(source.OptOuts[i])
 	}
+	externalapiChannelConsent.OptedOutBy = nilStandingOptOut(c, source.OptedOutBy)
 	externalapiChannelConsent.EngagementTracking = make([]external.EngagementTrackingConsent, len(source.EngagementTracking))
 	for j := 0; j < len(source.EngagementTracking); j++ {
 		externalapiChannelConsent.EngagementTracking[j] = c.EngagementTrackingConsentToResource(source.EngagementTracking[j])
@@ -1001,6 +1003,23 @@ func (c *ConverterImpl) ConfirmationToResource(source *ent.Confirmation) externa
 	}
 	return externalapiConfirmationResource
 }
+func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) external.ConsentAutomation {
+	var externalapiConsentAutomation external.ConsentAutomation
+	if source != nil {
+		externalapiConsentAutomation.ID = external.EntityId((*source).ID)
+		externalapiConsentAutomation.Name = (*source).Name
+	}
+	return externalapiConsentAutomation
+}
+func (c *ConverterImpl) ConsentBroadcastToResource(source *ent.Broadcast) external.ConsentBroadcast {
+	var externalapiConsentBroadcast external.ConsentBroadcast
+	if source != nil {
+		externalapiConsentBroadcast.ID = external.EntityId((*source).ID)
+		externalapiConsentBroadcast.Name = (*source).Name
+		externalapiConsentBroadcast.Channel = c.BroadcastChannelToResource((*source).Channel)
+	}
+	return externalapiConsentBroadcast
+}
 func (c *ConverterImpl) ConsentChannelToResource(source channels.Channel) external.ConsentChannel {
 	var externalapiConsentChannel external.ConsentChannel
 	switch source {
@@ -1079,11 +1098,19 @@ func (c *ConverterImpl) ContactBatchWarnings(source []contacts.Warning) []extern
 	}
 	return externalapiContactBatchWarningList
 }
-func (c *ConverterImpl) ContactConsentToResource(source contactconsent.Consent) external.ContactConsent {
+func (c *ConverterImpl) ContactConsentToResource(source consentview.View) external.ContactConsent {
 	var externalapiContactConsent external.ContactConsent
-	externalapiContactConsent.Channels = make([]external.ChannelConsent, len(source.Channels))
-	for i := 0; i < len(source.Channels); i++ {
-		externalapiContactConsent.Channels[i] = c.ChannelConsentToResource(source.Channels[i])
+	externalapiContactConsent.Channels = make([]external.ChannelConsent, len(source.Consent.Channels))
+	for i := 0; i < len(source.Consent.Channels); i++ {
+		externalapiContactConsent.Channels[i] = c.ChannelConsentToResource(source.Consent.Channels[i])
+	}
+	externalapiContactConsent.Automations = make([]external.ConsentAutomation, len(source.Automations))
+	for j := 0; j < len(source.Automations); j++ {
+		externalapiContactConsent.Automations[j] = c.ConsentAutomationToResource(source.Automations[j])
+	}
+	externalapiContactConsent.Broadcasts = make([]external.ConsentBroadcast, len(source.Broadcasts))
+	for k := 0; k < len(source.Broadcasts); k++ {
+		externalapiContactConsent.Broadcasts[k] = c.ConsentBroadcastToResource(source.Broadcasts[k])
 	}
 	return externalapiContactConsent
 }

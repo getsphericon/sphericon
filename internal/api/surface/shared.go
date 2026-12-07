@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -29,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
@@ -79,8 +79,8 @@ type Shared struct {
 	ConfirmationRequests *confirmationrequests.Module
 	// Tracking records and reads the Engagement tracking consent of a Contact's Destinations.
 	Tracking *engagementtracking.Module
-	// Consent reads a Contact's consent on every Channel (ADR 0141, ADR 0213).
-	Consent   *contactconsent.Module
+	// Consent reads a Contact's consent on every Channel with what it names (ADR 0141, ADR 0213).
+	Consent   *consentview.UseCase
 	Templates *emailtemplates.Module
 	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
 	BrandKitSaving *brandkitsaving.UseCase

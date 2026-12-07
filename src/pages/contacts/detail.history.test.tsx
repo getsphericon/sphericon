@@ -16,6 +16,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   channelConsent,
   consentHistoryEntry,
+  contactConsent,
   NO_CONTACT_FIELDS,
   testId,
 } from '../../test/payloads.ts'
@@ -88,7 +89,7 @@ beforeEach(() => {
 })
 
 function consentOf(...channels: ChannelConsent[]) {
-  return handleSiteContactConsentsGet({ body: { channels } })
+  return handleSiteContactConsentsGet({ body: contactConsent(channels) })
 }
 
 async function renderChannels() {
@@ -102,7 +103,7 @@ test('the email section keeps its history closed and opens it, the past address 
 
   const toggle = screen.getByRole('button', { name: 'Consent history' })
   await expect.element(toggle).toHaveAttribute('aria-expanded', 'false')
-  await expect.element(screen.getByText('ada.before@example.com')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('ada.before@example.com')).not.toBeVisible()
 
   await toggle.click()
 
@@ -169,7 +170,7 @@ test('the SMS section keeps the history of its number closed and opens it', asyn
   const { screen } = await renderChannels()
 
   await expect.element(screen.getByRole('heading', { name: 'SMS' })).toBeInTheDocument()
-  await expect.element(screen.getByText('How: Texted STOP')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('How: Texted STOP')).not.toBeVisible()
   await screen.getByRole('button', { name: 'Consent history' }).click()
   await expect.element(screen.getByText('How: Texted STOP')).toBeVisible()
 })
@@ -206,7 +207,7 @@ test('the Telegram section keeps the history of its user closed and opens it', a
   const { screen } = await renderChannels()
 
   await expect.element(screen.getByText('@acme_bot')).toBeInTheDocument()
-  await expect.element(screen.getByText('How: Blocked the bot')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('How: Blocked the bot')).not.toBeVisible()
   await screen.getByRole('button', { name: 'Consent history' }).click()
   await expect.element(screen.getByText('How: Blocked the bot')).toBeVisible()
 })

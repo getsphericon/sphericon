@@ -47,7 +47,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const provenances = useConfirmationProvenances()
 
   const sms = channelConsent(consent.data, 'sms')
-  if (!sms) {
+  if (!sms || !consent.data) {
     return null
   }
   if (sms.destination === null) {
@@ -55,6 +55,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
       <PastConsent
         title={t(($) => $.contacts.smsTitle)}
         workspaceId={workspaceId}
+        names={consent.data}
         history={sms.history}
       />
     )
@@ -111,7 +112,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           {t(($) => $.contacts.smsNoConsent)}
         </Text>
       )}
-      <ConsentHistory workspaceId={workspaceId} history={sms.history} />
+      <ConsentHistory workspaceId={workspaceId} names={consent.data} history={sms.history} />
       <Modal
         opened={consentOpened}
         onClose={closeConsent}

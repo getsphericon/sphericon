@@ -123,7 +123,9 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           </Table.Tbody>
         </Table>
       )}
-      <ConsentHistory workspaceId={workspaceId} history={history} />
+      {consent.data && (
+        <ConsentHistory workspaceId={workspaceId} names={consent.data} history={history} />
+      )}
     </Stack>
   )
 }

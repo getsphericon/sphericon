@@ -16,10 +16,13 @@ import {
   useTrackingProvenances,
 } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import type { ConsentNames } from './consentNames.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
 
 interface Props {
   workspaceId: string
+  // The consent read's names of the Automations and Broadcasts the facts name.
+  names: ConsentNames
   history: DestinationConsentHistory[]
 }
 
@@ -27,7 +30,7 @@ interface Props {
 // the current one first and past ones marked, a timeline of its facts in the order they occurred.
 // An observation that changed nothing is shown at its own time as such (ADR 0154). A Channel with
 // no kept fact shows nothing.
-export function ConsentHistory({ workspaceId, history }: Props) {
+export function ConsentHistory({ workspaceId, names, history }: Props) {
   const { t } = useTranslation()
   const [opened, { toggle }] = useDisclosure(false)
   if (history.length === 0) {
@@ -47,13 +50,13 @@ export function ConsentHistory({ workspaceId, history }: Props) {
           {t(($) => $.contacts.historyTitle)}
         </Button>
       </Group>
-      {/* Closed, the history is unmounted: its names are read by id, and a closed history reads none. */}
-      <Collapse expanded={opened} keepMounted={false}>
+      <Collapse expanded={opened}>
         <Stack>
           {history.map((destination) => (
             <DestinationHistory
               key={`${destination.destination ?? ''}:${String(destination.current)}`}
               workspaceId={workspaceId}
+              names={names}
               destination={destination}
             />
           ))}
@@ -75,12 +78,9 @@ export function PastConsent({ title, ...props }: Props & { title: string }) {
 }
 
 function DestinationHistory({
-  workspaceId,
   destination,
-}: {
-  workspaceId: string
-  destination: DestinationConsentHistory
-}) {
+  ...named
+}: Omit<Props, 'history'> & { destination: DestinationConsentHistory }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
@@ -98,7 +98,7 @@ function DestinationHistory({
         {destination.entries.map((entry, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- the facts are only read, in the server's order, and two may be alike
           <Timeline.Item key={index} title={<EntryTitle entry={entry} />}>
-            <EntryDetails workspaceId={workspaceId} entry={entry} />
+            <EntryDetails {...named} entry={entry} />
           </Timeline.Item>
         ))}
       </Timeline>
@@ -121,7 +121,10 @@ function EntryTitle({ entry }: { entry: ConsentHistoryEntry }) {
 }
 
 // EntryDetails is what a fact says beside its kind: when, and the parts its kind carries.
-function EntryDetails({ workspaceId, entry }: { workspaceId: string; entry: ConsentHistoryEntry }) {
+function EntryDetails({
+  entry,
+  ...named
+}: Omit<Props, 'history'> & { entry: ConsentHistoryEntry }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const vias = useOptOutVias()
@@ -141,7 +144,7 @@ function EntryDetails({ workspaceId, entry }: { workspaceId: string; entry: Cons
       id: 'sendingSource',
       label: t(($) => $.contacts.historySendingSource),
       value: entry.sendingSource ? (
-        <SendingSourceName workspaceId={workspaceId} source={entry.sendingSource} />
+        <SendingSourceName {...named} source={entry.sendingSource} />
       ) : null,
     },
     {
@@ -152,9 +155,7 @@ function EntryDetails({ workspaceId, entry }: { workspaceId: string; entry: Cons
     {
       id: 'message',
       label: t(($) => $.contacts.emailOptOutMessage),
-      value: entry.message ? (
-        <OptOutMessageLink workspaceId={workspaceId} message={entry.message} />
-      ) : null,
+      value: entry.message ? <OptOutMessageLink {...named} message={entry.message} /> : null,
     },
     {
       id: 'reason',

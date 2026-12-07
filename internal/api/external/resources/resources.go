@@ -78,6 +78,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
+	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
@@ -328,6 +329,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
+// goverter:extend nilStandingOptOut
 // goverter:extend nilConfirmationProvenance
 // goverter:extend nilSuppressionReason
 // goverter:extend nilSourceToResource
@@ -876,7 +878,10 @@ type Converter interface {
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) externalapi.EngagementTrackingObservationResult
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
 	// goverter:useEmptyOnNil:slice
-	ContactConsentToResource(source contactconsent.Consent) externalapi.ContactConsent
+	// goverter:map Consent.Channels Channels
+	ContactConsentToResource(source consentview.View) externalapi.ContactConsent
+	ConsentAutomationToResource(source *ent.Automation) externalapi.ConsentAutomation
+	ConsentBroadcastToResource(source *ent.Broadcast) externalapi.ConsentBroadcast
 	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) externalapi.ChannelConsent
 	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
@@ -1790,6 +1795,10 @@ func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) exte
 }
 
 // nilOptOutMessage is null exactly when the opt-out's Event names no message.
+func nilStandingOptOut(c Converter, v *contactconsent.OptOut) externalapi.NilStandingOptOut {
+	return convert.NilVia[externalapi.NilStandingOptOut](v, c.StandingOptOutToResource)
+}
+
 func nilOptOutMessage(c Converter, v *contactconsent.Message) externalapi.NilOptOutMessage {
 	return convert.NilVia[externalapi.NilOptOutMessage](v, c.OptOutMessageToResource)
 }

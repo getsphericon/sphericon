@@ -14006,7 +14006,8 @@ func (s *Server) handleSiteContactConsentsGetRequest(args [2]string, argsEscaped
 //
 // Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
 // answer is a one-time link the browser follows to download the file, which is written as it is read:
-// no file is kept. An unknown segment is a 404, no column a 422. Owners and admins only.
+// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
+// segment's when one is named. An unknown segment is a 404, no column a 422. Owners and admins only.
 //
 // POST /workspaces/{workspaceId}/contact-exports
 func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -14173,6 +14174,38 @@ func (s *Server) handleSiteContactCsvExportsCreateRequest(args [1]string, argsEs
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceId,
+				{
+					Name: "email",
+					In:   "query",
+				}: params.Email,
+				{
+					Name: "tag",
+					In:   "query",
+				}: params.Tag,
+				{
+					Name: "country",
+					In:   "query",
+				}: params.Country,
+				{
+					Name: "emailState",
+					In:   "query",
+				}: params.EmailState,
+				{
+					Name: "smsState",
+					In:   "query",
+				}: params.SmsState,
+				{
+					Name: "telegramState",
+					In:   "query",
+				}: params.TelegramState,
+				{
+					Name: "emailOptedOutOf",
+					In:   "query",
+				}: params.EmailOptedOutOf,
+				{
+					Name: "emailOptedOutOfAutomationId",
+					In:   "query",
+				}: params.EmailOptedOutOfAutomationId,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -16163,7 +16196,8 @@ func (s *Server) handleSiteContactImportsUploadRequest(args [1]string, argsEscap
 // of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
 // user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
 // Destination on the Channel, for a source the Channel does not take, and for an Automation that is
-// archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
+// after it.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
 func (s *Server) handleSiteContactOptOutsCreateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -16316,7 +16350,7 @@ func (s *Server) handleSiteContactOptOutsCreateRequest(args [2]string, argsEscap
 		}
 	}()
 
-	var response *ContactConsent
+	var response *SiteContactOptOutsCreateNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -16342,7 +16376,7 @@ func (s *Server) handleSiteContactOptOutsCreateRequest(args [2]string, argsEscap
 		type (
 			Request  = *ContactOptOutInput
 			Params   = SiteContactOptOutsCreateParams
-			Response = *ContactConsent
+			Response = *SiteContactOptOutsCreateNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -16353,12 +16387,12 @@ func (s *Server) handleSiteContactOptOutsCreateRequest(args [2]string, argsEscap
 			mreq,
 			unpackSiteContactOptOutsCreateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteContactOptOutsCreate(ctx, request, params)
+				err = s.h.SiteContactOptOutsCreate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteContactOptOutsCreate(ctx, request, params)
+		err = s.h.SiteContactOptOutsCreate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCode](err); ok {

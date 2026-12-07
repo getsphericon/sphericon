@@ -485,15 +485,11 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 	}
 	return contactsexportColumn
 }
-func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) (contactsexport.LinkInput, error) {
+func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) contactsexport.LinkInput {
 	var contactsexportLinkInput contactsexport.LinkInput
 	if source != nil {
 		contactsexportLinkInput.SegmentID = entityIDPtrIn((*source).SegmentId)
-		contactsFilter, err := contactsFilterIn(c, (*source).Filter)
-		if err != nil {
-			return contactsexportLinkInput, err
-		}
-		contactsexportLinkInput.Filter = contactsFilter
+		// contactsexportLinkInput.Filter: ignore
 		if (*source).Columns != nil {
 			contactsexportLinkInput.Columns = make([]contactsexport.Column, len((*source).Columns))
 			for i := 0; i < len((*source).Columns); i++ {
@@ -502,7 +498,7 @@ func (c *InputsImpl) ContactCsvExport(source *site.SiteContactCsvExportInput) (c
 		}
 		// contactsexportLinkInput.Session: ignore
 	}
-	return contactsexportLinkInput, nil
+	return contactsexportLinkInput
 }
 func (c *InputsImpl) ContactCsvExportFollow(source site.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput {
 	var contactsexportOpenInput contactsexport.OpenInput
@@ -629,13 +625,13 @@ func (c *InputsImpl) ContactUpdate(source *site.SiteUpdateContactInput) contacts
 	}
 	return contactsUpdateInput
 }
-func (c *InputsImpl) ContactsFilter(source site.SiteContactsFilterInput) (contacts.Filter, error) {
+func (c *InputsImpl) ContactsExportFilter(source site.SiteContactCsvExportsCreateParams) (contacts.Filter, error) {
 	var contactsFilter contacts.Filter
 	contactsFilter.EmailContains = stringIn(source.Email)
 	contactsFilter.Tag = stringIn(source.Tag)
 	contactsFilter.Country = countryIn(source.Country)
-	contactsFilter.States = filterStatesIn(c, source)
-	sendingsourceSource, err := sendingSourceIn(c, source.EmailOptedOutOf)
+	contactsFilter.States = exportStatesIn(c, source)
+	sendingsourceSource, err := exportOptedOutIn(c, source)
 	if err != nil {
 		return contactsFilter, err
 	}

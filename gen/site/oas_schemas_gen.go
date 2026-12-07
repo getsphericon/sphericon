@@ -7610,6 +7610,9 @@ type ChannelConsent struct {
 	// Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out
 	// of one Automation is listed though the state reads `may_receive`.
 	OptOuts []StandingOptOut `json:"optOuts"`
+	// The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in
+	// every other state.
+	OptedOutBy NilStandingOptOut `json:"optedOutBy"`
 	// The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram`
 	// the Telegram user of each of its chats.
 	EngagementTracking []EngagementTrackingConsent `json:"engagementTracking"`
@@ -7646,6 +7649,11 @@ func (s *ChannelConsent) GetSuppression() NilDestinationSuppression {
 // GetOptOuts returns the value of OptOuts.
 func (s *ChannelConsent) GetOptOuts() []StandingOptOut {
 	return s.OptOuts
+}
+
+// GetOptedOutBy returns the value of OptedOutBy.
+func (s *ChannelConsent) GetOptedOutBy() NilStandingOptOut {
+	return s.OptedOutBy
 }
 
 // GetEngagementTracking returns the value of EngagementTracking.
@@ -7686,6 +7694,11 @@ func (s *ChannelConsent) SetSuppression(val NilDestinationSuppression) {
 // SetOptOuts sets the value of OptOuts.
 func (s *ChannelConsent) SetOptOuts(val []StandingOptOut) {
 	s.OptOuts = val
+}
+
+// SetOptedOutBy sets the value of OptedOutBy.
+func (s *ChannelConsent) SetOptedOutBy(val NilStandingOptOut) {
+	s.OptedOutBy = val
 }
 
 // SetEngagementTracking sets the value of EngagementTracking.
@@ -8279,6 +8292,76 @@ func (s *ConfirmationRequestStatus) UnmarshalText(data []byte) error {
 	}
 }
 
+// An Automation the consent read names, archived or not.
+// Ref: #/components/schemas/ConsentAutomation
+type ConsentAutomation struct {
+	// The Automation.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentAutomation) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentAutomation) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ConsentAutomation) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentAutomation) SetName(val string) {
+	s.Name = val
+}
+
+// A Broadcast the consent read names, archived or not.
+// Ref: #/components/schemas/ConsentBroadcast
+type ConsentBroadcast struct {
+	// The Broadcast.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+	// The Channel it sends on.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentBroadcast) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentBroadcast) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *ConsentBroadcast) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetID sets the value of ID.
+func (s *ConsentBroadcast) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentBroadcast) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ConsentBroadcast) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
 // The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable
 // `sms.confirmed` Event to answer a proof request.
 // Ref: #/components/schemas/ConsentEvidence
@@ -8653,6 +8736,11 @@ type ContactConsent struct {
 	// the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no
 	// Destination on now reads `none` with only its history.
 	Channels []ChannelConsent `json:"channels"`
+	// Every Automation a Sending source or a message of the read names, by id, so a reader names them
+	// without reading each.
+	Automations []ConsentAutomation `json:"automations"`
+	// Every Broadcast a message of the read names, by id.
+	Broadcasts []ConsentBroadcast `json:"broadcasts"`
 }
 
 // GetChannels returns the value of Channels.
@@ -8660,9 +8748,29 @@ func (s *ContactConsent) GetChannels() []ChannelConsent {
 	return s.Channels
 }
 
+// GetAutomations returns the value of Automations.
+func (s *ContactConsent) GetAutomations() []ConsentAutomation {
+	return s.Automations
+}
+
+// GetBroadcasts returns the value of Broadcasts.
+func (s *ContactConsent) GetBroadcasts() []ConsentBroadcast {
+	return s.Broadcasts
+}
+
 // SetChannels sets the value of Channels.
 func (s *ContactConsent) SetChannels(val []ChannelConsent) {
 	s.Channels = val
+}
+
+// SetAutomations sets the value of Automations.
+func (s *ContactConsent) SetAutomations(val []ConsentAutomation) {
+	s.Automations = val
+}
+
+// SetBroadcasts sets the value of Broadcasts.
+func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
+	s.Broadcasts = val
 }
 
 // A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
@@ -23738,6 +23846,72 @@ func (o NilSmsOptOut) Ptr() *SmsOptOut {
 	return &v
 }
 
+// NewNilStandingOptOut returns new NilStandingOptOut with value set to v.
+func NewNilStandingOptOut(v StandingOptOut) NilStandingOptOut {
+	return NilStandingOptOut{
+		Value: v,
+	}
+}
+
+// NilStandingOptOut is nullable StandingOptOut.
+type NilStandingOptOut struct {
+	Value StandingOptOut
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStandingOptOut) SetTo(v StandingOptOut) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilStandingOptOut) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilStandingOptOut) SetToNull() {
+	o.Null = true
+	var v StandingOptOut
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStandingOptOut) Get() (v StandingOptOut, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStandingOptOut) Or(d StandingOptOut) StandingOptOut {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStandingOptOutFromPtr returns new NilStandingOptOut with value set to *v.
+//
+// A nil v is null.
+func NewNilStandingOptOutFromPtr(v *StandingOptOut) NilStandingOptOut {
+	if v == nil {
+		return NilStandingOptOut{
+			Null: true,
+		}
+	}
+	return NewNilStandingOptOut(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilStandingOptOut) Ptr() *StandingOptOut {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilStepId returns new NilStepId with value set to v.
 func NewNilStepId(v StepId) NilStepId {
 	return NilStepId{
@@ -28425,71 +28599,6 @@ func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
 	return &v
 }
 
-// NewOptSendingSourceInput returns new OptSendingSourceInput with value set to v.
-func NewOptSendingSourceInput(v SendingSourceInput) OptSendingSourceInput {
-	return OptSendingSourceInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSendingSourceInput is optional SendingSourceInput.
-type OptSendingSourceInput struct {
-	Value SendingSourceInput
-	Set   bool
-}
-
-// IsSet returns true if OptSendingSourceInput was set.
-func (o OptSendingSourceInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSendingSourceInput) Reset() {
-	var v SendingSourceInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSendingSourceInput) SetTo(v SendingSourceInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSendingSourceInput) Get() (v SendingSourceInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSendingSourceInput) Or(d SendingSourceInput) SendingSourceInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSendingSourceInputFromPtr returns new OptSendingSourceInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptSendingSourceInputFromPtr(v *SendingSourceInput) OptSendingSourceInput {
-	if v == nil {
-		return OptSendingSourceInput{}
-	}
-	return NewOptSendingSourceInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSendingSourceInput) Ptr() *SendingSourceInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSendingSourceKind returns new OptSendingSourceKind with value set to v.
 func NewOptSendingSourceKind(v SendingSourceKind) OptSendingSourceKind {
 	return OptSendingSourceKind{
@@ -28938,71 +29047,6 @@ func NewOptSiteBroadcastsOrderFromPtr(v *SiteBroadcastsOrder) OptSiteBroadcastsO
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteContactsFilterInput returns new OptSiteContactsFilterInput with value set to v.
-func NewOptSiteContactsFilterInput(v SiteContactsFilterInput) OptSiteContactsFilterInput {
-	return OptSiteContactsFilterInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteContactsFilterInput is optional SiteContactsFilterInput.
-type OptSiteContactsFilterInput struct {
-	Value SiteContactsFilterInput
-	Set   bool
-}
-
-// IsSet returns true if OptSiteContactsFilterInput was set.
-func (o OptSiteContactsFilterInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteContactsFilterInput) Reset() {
-	var v SiteContactsFilterInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteContactsFilterInput) SetTo(v SiteContactsFilterInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteContactsFilterInput) Get() (v SiteContactsFilterInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteContactsFilterInput) Or(d SiteContactsFilterInput) SiteContactsFilterInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteContactsFilterInputFromPtr returns new OptSiteContactsFilterInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteContactsFilterInputFromPtr(v *SiteContactsFilterInput) OptSiteContactsFilterInput {
-	if v == nil {
-		return OptSiteContactsFilterInput{}
-	}
-	return NewOptSiteContactsFilterInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteContactsFilterInput) Ptr() *SiteContactsFilterInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -42114,15 +42158,13 @@ func (s *SiteConnectionResource) SetCreatedAt(val Timestamp) {
 // SiteConnectionsDeleteNoContent is response for SiteConnectionsDelete operation.
 type SiteConnectionsDeleteNoContent struct{}
 
-// What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list,
-// with the columns chosen.
+// What to export: a segment's contacts, or all of them, with the columns chosen; the request's query
+// narrows them as the Contacts list's does.
 // Ref: #/components/schemas/SiteContactCsvExportInput
 type SiteContactCsvExportInput struct {
 	// The segment whose contacts are exported, evaluated as the file is read; every contact of the
 	// workspace when absent.
 	SegmentId OptEntityId `json:"segmentId"`
-	// Narrows the contacts as the Contacts list's filter does, the segment's when one is named.
-	Filter OptSiteContactsFilterInput `json:"filter"`
 	// The columns, in the order the file has them; a column named twice comes once. At least one.
 	Columns []ContactCsvColumn `json:"columns"`
 }
@@ -42130,11 +42172,6 @@ type SiteContactCsvExportInput struct {
 // GetSegmentId returns the value of SegmentId.
 func (s *SiteContactCsvExportInput) GetSegmentId() OptEntityId {
 	return s.SegmentId
-}
-
-// GetFilter returns the value of Filter.
-func (s *SiteContactCsvExportInput) GetFilter() OptSiteContactsFilterInput {
-	return s.Filter
 }
 
 // GetColumns returns the value of Columns.
@@ -42145,11 +42182,6 @@ func (s *SiteContactCsvExportInput) GetColumns() []ContactCsvColumn {
 // SetSegmentId sets the value of SegmentId.
 func (s *SiteContactCsvExportInput) SetSegmentId(val OptEntityId) {
 	s.SegmentId = val
-}
-
-// SetFilter sets the value of Filter.
-func (s *SiteContactCsvExportInput) SetFilter(val OptSiteContactsFilterInput) {
-	s.Filter = val
 }
 
 // SetColumns sets the value of Columns.
@@ -42680,6 +42712,9 @@ func (s SiteContactImportsUploadReq) Read(p []byte) (n int, err error) {
 	return s.Data.Read(p)
 }
 
+// SiteContactOptOutsCreateNoContent is response for SiteContactOptOutsCreate operation.
+type SiteContactOptOutsCreateNoContent struct{}
+
 // Contact resource used by the site UI.
 // Ref: #/components/schemas/SiteContactResource
 type SiteContactResource struct {
@@ -43004,95 +43039,6 @@ func (s *SiteContactsExportOKApplicationOctetStreamHeaders) SetResponse(val Site
 }
 
 func (*SiteContactsExportOKApplicationOctetStreamHeaders) siteContactsExportRes() {}
-
-// The Contacts list's filter, as a CSV export of the filtered list carries it.
-// Ref: #/components/schemas/SiteContactsFilterInput
-type SiteContactsFilterInput struct {
-	// As the list's `email`.
-	Email OptString `json:"email"`
-	// As the list's `tag`.
-	Tag OptString `json:"tag"`
-	// As the list's `country`.
-	Country OptCountryCode `json:"country"`
-	// As the list's `emailState`.
-	EmailState []ChannelState `json:"emailState"`
-	// As the list's `smsState`.
-	SmsState []ChannelState `json:"smsState"`
-	// As the list's `telegramState`.
-	TelegramState []ChannelState `json:"telegramState"`
-	// As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`.
-	EmailOptedOutOf OptSendingSourceInput `json:"emailOptedOutOf"`
-}
-
-// GetEmail returns the value of Email.
-func (s *SiteContactsFilterInput) GetEmail() OptString {
-	return s.Email
-}
-
-// GetTag returns the value of Tag.
-func (s *SiteContactsFilterInput) GetTag() OptString {
-	return s.Tag
-}
-
-// GetCountry returns the value of Country.
-func (s *SiteContactsFilterInput) GetCountry() OptCountryCode {
-	return s.Country
-}
-
-// GetEmailState returns the value of EmailState.
-func (s *SiteContactsFilterInput) GetEmailState() []ChannelState {
-	return s.EmailState
-}
-
-// GetSmsState returns the value of SmsState.
-func (s *SiteContactsFilterInput) GetSmsState() []ChannelState {
-	return s.SmsState
-}
-
-// GetTelegramState returns the value of TelegramState.
-func (s *SiteContactsFilterInput) GetTelegramState() []ChannelState {
-	return s.TelegramState
-}
-
-// GetEmailOptedOutOf returns the value of EmailOptedOutOf.
-func (s *SiteContactsFilterInput) GetEmailOptedOutOf() OptSendingSourceInput {
-	return s.EmailOptedOutOf
-}
-
-// SetEmail sets the value of Email.
-func (s *SiteContactsFilterInput) SetEmail(val OptString) {
-	s.Email = val
-}
-
-// SetTag sets the value of Tag.
-func (s *SiteContactsFilterInput) SetTag(val OptString) {
-	s.Tag = val
-}
-
-// SetCountry sets the value of Country.
-func (s *SiteContactsFilterInput) SetCountry(val OptCountryCode) {
-	s.Country = val
-}
-
-// SetEmailState sets the value of EmailState.
-func (s *SiteContactsFilterInput) SetEmailState(val []ChannelState) {
-	s.EmailState = val
-}
-
-// SetSmsState sets the value of SmsState.
-func (s *SiteContactsFilterInput) SetSmsState(val []ChannelState) {
-	s.SmsState = val
-}
-
-// SetTelegramState sets the value of TelegramState.
-func (s *SiteContactsFilterInput) SetTelegramState(val []ChannelState) {
-	s.TelegramState = val
-}
-
-// SetEmailOptedOutOf sets the value of EmailOptedOutOf.
-func (s *SiteContactsFilterInput) SetEmailOptedOutOf(val OptSendingSourceInput) {
-	s.EmailOptedOutOf = val
-}
 
 // Paginated response.
 type SiteContactsListOK struct {

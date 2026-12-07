@@ -97,7 +97,8 @@ namespace SiteContactOptOuts {
    * of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the
    * Telegram user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact
    * has no Destination on the Channel, for a source the Channel does not take, and for an Automation
-   * that is archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+   * that is archived, sends no email or is not the Workspace's. Answers no body: the contact's
+   * consent is read after it.
    */
   @post
   @requiresPermissions(#[])
@@ -105,7 +106,7 @@ namespace SiteContactOptOuts {
     @path workspaceId: EntityId,
     @path contactId: EntityId,
     @body body: ContactOptOutInput,
-  ): ContactConsent | Problem;
+  ): NoContentResponse | Problem;
 }
 
 @route("/workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests")

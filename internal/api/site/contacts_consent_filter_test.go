@@ -165,15 +165,25 @@ func TestTheContactsListRefusesAnIncompleteSendingSource(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }
 
-// exportRowsIn asks for a CSV export of the Workspace's Contacts, follows its link and reads the
-// file. The client holds one session token (SiteWithToken), which alone follows the link.
-func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, in siteapi.SiteContactCsvExportInput) [][]string {
+// exportRowsIn asks for a CSV export of the Workspace's Contacts the list's filter keeps, follows
+// its link and reads the file. The client holds one session token (SiteWithToken), which alone
+// follows the link.
+func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.SiteContactsListParams, in siteapi.SiteContactCsvExportInput) [][]string {
 	t.Helper()
-	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: siteapi.EntityId(ws)})
+	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, exportFilter(ws, filter))
 	require.NoError(t, err)
 	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: siteapi.EntityId(ws), Token: path.Base(link.URL)})
 	require.NoError(t, err)
 	return csvExportRows(t, res)
+}
+
+// exportFilter is the export's query of the Workspace's Contacts list filter: the same parameters.
+func exportFilter(ws int64, list siteapi.SiteContactsListParams) siteapi.SiteContactCsvExportsCreateParams {
+	return siteapi.SiteContactCsvExportsCreateParams{
+		WorkspaceId: siteapi.EntityId(ws), Email: list.Email, Tag: list.Tag, Country: list.Country,
+		EmailState: list.EmailState, SmsState: list.SmsState, TelegramState: list.TelegramState,
+		EmailOptedOutOf: list.EmailOptedOutOf, EmailOptedOutOfAutomationId: list.EmailOptedOutOfAutomationId,
+	}
 }
 
 // exportedEmails is the email column of an export's rows, sorted.
@@ -226,7 +236,7 @@ func TestEverySurfaceReadsTheSameChannelState(t *testing.T) {
 			previewed[ch][st] = int(countVantage(t, c, `{"kind":"channelState","channel":"`+string(ch)+`","operator":"is","states":["`+string(st)+`"]}`))
 		}
 	}
-	rows := exportRowsIn(t, c, fixtures.VantageID, siteapi.SiteContactCsvExportInput{Columns: append([]siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}, lo.Values(columns)...)})
+	rows := exportRowsIn(t, c, fixtures.VantageID, siteapi.SiteContactsListParams{}, siteapi.SiteContactCsvExportInput{Columns: append([]siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}, lo.Values(columns)...)})
 	exported := map[string]map[siteapi.ChannelStateChannel]siteapi.ChannelState{}
 	for email := range contacts {
 		row := byEmail(t, rows, email)
@@ -259,19 +269,12 @@ func TestTheFilteredListExportsTheContactsItShows(t *testing.T) {
 
 	blocked := stateFilter(siteapi.ChannelStateChannelEmail, siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed)
 	blockedList := vantageListed(t, vera, blocked)
-	blockedFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, siteapi.SiteContactCsvExportInput{Columns: columns, Filter: siteapi.NewOptSiteContactsFilterInput(siteapi.SiteContactsFilterInput{
-		EmailState: blocked.EmailState,
-	})}))
+	blockedFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, blocked, siteapi.SiteContactCsvExportInput{Columns: columns}))
 	leavers := optedOutOf(siteapi.SendingSourceKindAutomation, fixtures.AutomationVantageWelcomeID)
 	leaversList := vantageListed(t, vera, leavers)
-	leaversFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, siteapi.SiteContactCsvExportInput{Columns: columns, Filter: siteapi.NewOptSiteContactsFilterInput(siteapi.SiteContactsFilterInput{
-		EmailOptedOutOf: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{
-			Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(fixtures.AutomationVantageWelcomeID),
-		}),
-	})}))
-	vipsFile := exportedEmails(exportRowsIn(t, dan, fixtures.DuffID, siteapi.SiteContactCsvExportInput{Columns: columns, Filter: siteapi.NewOptSiteContactsFilterInput(siteapi.SiteContactsFilterInput{
-		Email: siteapi.NewOptString("@filter.test"), Tag: siteapi.NewOptString("filter-vip"), Country: siteapi.NewOptCountryCode("GB"),
-	})}))
+	leaversFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, leavers, siteapi.SiteContactCsvExportInput{Columns: columns}))
+	vips := siteapi.SiteContactsListParams{Email: siteapi.NewOptString("@filter.test"), Tag: siteapi.NewOptString("filter-vip"), Country: siteapi.NewOptCountryCode("GB")}
+	vipsFile := exportedEmails(exportRowsIn(t, dan, fixtures.DuffID, vips, siteapi.SiteContactCsvExportInput{Columns: columns}))
 
 	assert.Equal(t, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}, blockedList)
 	assert.Equal(t, blockedList, blockedFile)
@@ -285,12 +288,8 @@ func TestAnExportRefusesAnIncompleteSendingSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
 
-	_, err := vera.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{
-		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
-		Filter: siteapi.NewOptSiteContactsFilterInput(siteapi.SiteContactsFilterInput{
-			EmailOptedOutOf: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindAutomation}),
-		}),
-	}, siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: fixtures.VantageID})
+	_, err := vera.SiteContactCsvExportsCreate(t.Context(), &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}},
+		exportFilter(fixtures.VantageID, optedOutOf(siteapi.SendingSourceKindAutomation, 0)))
 
 	testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity)
 }

@@ -9981,6 +9981,7 @@
           "confirmation",
           "suppression",
           "optOuts",
+          "optedOutBy",
           "engagementTracking",
           "history"
         ],
@@ -10032,6 +10033,16 @@
               "$ref": "#/components/schemas/StandingOptOut"
             },
             "description": "Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive`"
+          },
+          "optedOutBy": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StandingOptOut"
+              }
+            ],
+            "nullable": true,
+            "description": "The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state"
           },
           "engagementTracking": {
             "type": "array",
@@ -10252,6 +10263,52 @@
           }
         },
         "description": "A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one"
+      },
+      "ConsentAutomation": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "An Automation the consent read names, archived or not"
+      },
+      "ConsentBroadcast": {
+        "type": "object",
+        "required": ["id", "name", "channel"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Broadcast"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel it sends on"
+          }
+        },
+        "description": "A Broadcast the consent read names, archived or not"
       },
       "ConsentChannel": {
         "type": "string",
@@ -10476,7 +10533,7 @@
       },
       "ContactConsent": {
         "type": "object",
-        "required": ["channels"],
+        "required": ["channels", "automations", "broadcasts"],
         "properties": {
           "channels": {
             "type": "array",
@@ -10484,6 +10541,20 @@
               "$ref": "#/components/schemas/ChannelConsent"
             },
             "description": "One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history"
+          },
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentAutomation"
+            },
+            "description": "Every Automation a Sending source or a message of the read names, by id, so a reader names them without reading each"
+          },
+          "broadcasts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentBroadcast"
+            },
+            "description": "Every Broadcast a message of the read names, by id"
           }
         },
         "description": "A Contact's consent on every Channel it has, or had, a Destination on"

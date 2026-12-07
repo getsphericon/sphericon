@@ -29,7 +29,6 @@ import {
 import type {
   ChannelState,
   ChannelStateChannel,
-  SendingSource,
   SendingSourceKind,
 } from '../../generated/site/types.gen.ts'
 import {
@@ -45,7 +44,8 @@ import { maxPageSize } from '../../utils/bounds.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
-import { contactsExportFilter, contactsListQuery } from '../../utils/listQueries.ts'
+import type { ContactsSearch } from '../../utils/listQueries.ts'
+import { contactsFilterQuery, contactsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
@@ -147,71 +147,62 @@ function ChannelStateFilter({
   )
 }
 
-// The picker's value of a source: `everything` or `broadcasts`, or an Automation's id alone, so the
-// kind and the id stay apart and no text form of the contract is built here.
-const optedOutOfValue = (source: SendingSource | undefined) =>
-  source && (source.kind === 'automation' ? source.automationId : source.kind)
-
-// The source of a picked value: an option that is no fixed kind is an Automation's id.
-const optedOutOfSource = (value: string | null): SendingSource | undefined => {
-  if (value === null) {
-    return undefined
+// The URL's fields of the source a picker value names: `everything` or `broadcasts`, or else an
+// Automation's id; no value is no filter.
+const optedOutOfPatch = (
+  value: string | null,
+): Pick<ContactsSearch, 'emailOptedOutOf' | 'emailOptedOutOfAutomationId'> => {
+  if (value === 'everything' || value === 'broadcasts') {
+    return { emailOptedOutOf: value, emailOptedOutOfAutomationId: undefined }
   }
-  return value === 'everything' || value === 'broadcasts'
-    ? { kind: value }
-    : { kind: 'automation', automationId: value }
+  return value === null
+    ? { emailOptedOutOf: undefined, emailOptedOutOfAutomationId: undefined }
+    : { emailOptedOutOf: 'automation', emailOptedOutOfAutomationId: value }
 }
 
 // The "Opted out of" picker: everything, all Broadcasts, or an Automation by name, archived ones
-// included, matched exactly. The Automations are fetched once the dropdown first opens, or at once
-// when the URL names one, so its name shows.
+// included, matched exactly. Its value is the URL's own, an Automation's id or else the kind, so
+// no text form of the contract is built here. The Automations are fetched once the dropdown first
+// opens; the Automation of the URL, until they list it, is read by its id, so its name shows
+// without them.
 function OptedOutOfFilter({
   workspaceId,
-  value,
+  kind,
+  automationId,
   onChange,
 }: {
   workspaceId: string
-  value: SendingSource | undefined
-  onChange: (next: SendingSource | undefined) => void
+  kind: SendingSourceKind | undefined
+  automationId: string | undefined
+  onChange: (patch: ReturnType<typeof optedOutOfPatch>) => void
 }) {
   const { t } = useTranslation()
   const [opened, setOpened] = useState(false)
-  const enabled = opened || value?.kind === 'automation'
   const pageSize = maxPageSize(zSiteAutomationsListQuery)
   const live = useQuery({
     ...siteAutomationsListOptions({ path: { workspaceId }, query: { pageSize } }),
-    enabled,
+    enabled: opened,
   })
   const archived = useQuery({
     ...siteAutomationsListOptions({ path: { workspaceId }, query: { pageSize, archived: true } }),
-    enabled,
+    enabled: opened,
   })
-  const automations = [
-    ...(live.data?.items ?? []).map((row) => ({ value: row.id, label: row.name })),
-    ...(archived.data?.items ?? []).map((row) => ({
-      value: row.id,
-      label: t(($) => $.contacts.archivedAutomation, { name: row.name }),
-    })),
-  ]
-  // The Automation of the URL is always an option, as the Tag of the URL is: one past the first
-  // page of either list still shows its name.
-  const picked = value?.kind === 'automation' ? value.automationId : undefined
-  const pickedListed = automations.some((option) => option.value === picked)
-  const pickedRead = useQuery({
-    ...siteAutomationsGetOptions({ path: { workspaceId, id: picked ?? '' } }),
-    enabled: picked !== undefined && live.isSuccess && archived.isSuccess && !pickedListed,
+  const rows = [...(live.data?.items ?? []), ...(archived.data?.items ?? [])]
+  const listed = rows.some((row) => row.id === automationId)
+  const picked = useQuery({
+    ...siteAutomationsGetOptions({ path: { workspaceId, id: automationId ?? '' } }),
+    enabled: automationId !== undefined && !listed,
   })
-  if (picked !== undefined && !pickedListed && pickedRead.data) {
-    const { name, archivedAt } = pickedRead.data
-    automations.push({
-      value: picked,
-      label: archivedAt ? t(($) => $.contacts.archivedAutomation, { name }) : name,
-    })
+  if (picked.data && !listed) {
+    rows.push(picked.data)
   }
   const data = [
     { value: 'everything', label: t(($) => $.contacts.sendingSourceEverything) },
     { value: 'broadcasts', label: t(($) => $.contacts.sendingSourceBroadcasts) },
-    ...automations,
+    ...rows.map(({ id, name, archivedAt }) => ({
+      value: id,
+      label: archivedAt ? t(($) => $.contacts.archivedAutomation, { name }) : name,
+    })),
   ]
   return (
     <FilterSelect
@@ -219,8 +210,8 @@ function OptedOutOfFilter({
       searchable
       clearable
       data={data}
-      value={optedOutOfValue(value) ?? null}
-      onChange={(next) => onChange(optedOutOfSource(next))}
+      value={automationId ?? kind ?? null}
+      onChange={(next) => onChange(optedOutOfPatch(next))}
       onDropdownOpen={() => setOpened(true)}
       placeholder={t(($) => $.contacts.optedOutOfFilter)}
     />
@@ -254,16 +245,8 @@ export function ContactsListPage() {
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
   // A filter changes only its own key of the search and starts again from the first page.
-  const setFilter = (patch: {
-    email?: string | undefined
-    tag?: string | undefined
-    country?: string | undefined
-    emailState?: ChannelState[] | undefined
-    smsState?: ChannelState[] | undefined
-    telegramState?: ChannelState[] | undefined
-    emailOptedOutOf?: SendingSourceKind | undefined
-    emailOptedOutOfAutomationId?: string | undefined
-  }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
+  const setFilter = (patch: ContactsSearch) =>
+    void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   const searchPlaceholder = t(($) => $.contacts.searchPlaceholder)
   const textFilter = useTableSearch(email, searchPlaceholder, (value) =>
     setFilter({ email: value }),
@@ -300,7 +283,7 @@ export function ContactsListPage() {
       <ContactCreateModal opened={createOpened} onClose={closeCreate} />
       <ContactCsvExportModal
         workspaceId={workspaceId}
-        filter={contactsExportFilter(search)}
+        filter={contactsFilterQuery(search)}
         opened={exportOpened}
         onClose={closeExport}
       />
@@ -368,20 +351,9 @@ export function ContactsListPage() {
               />
               <OptedOutOfFilter
                 workspaceId={workspaceId}
-                value={
-                  emailOptedOutOf && {
-                    kind: emailOptedOutOf,
-                    ...(emailOptedOutOfAutomationId !== undefined && {
-                      automationId: emailOptedOutOfAutomationId,
-                    }),
-                  }
-                }
-                onChange={(next) =>
-                  setFilter({
-                    emailOptedOutOf: next?.kind,
-                    emailOptedOutOfAutomationId: next?.automationId,
-                  })
-                }
+                kind={emailOptedOutOf}
+                automationId={emailOptedOutOfAutomationId}
+                onChange={setFilter}
               />
             </Group>
           ),

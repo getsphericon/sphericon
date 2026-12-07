@@ -53,12 +53,15 @@ type Consent struct {
 // Destination it has or had there. On a Channel the Contact has no Destination on now, Destination is
 // nil, State StateNone, and only History is read.
 type Channel struct {
-	Channel            channels.Channel
-	Destination        *string
-	State              eligibility.State
-	Confirmation       *eligibility.ConfirmationFact
-	Suppression        *eligibility.SuppressionFact
-	OptOuts            []OptOut
+	Channel      channels.Channel
+	Destination  *string
+	State        eligibility.State
+	Confirmation *eligibility.ConfirmationFact
+	Suppression  *eligibility.SuppressionFact
+	OptOuts      []OptOut
+	// OptedOutBy is the one of OptOuts that puts the Destination in StateOptedOut, nil in every other
+	// State (eligibility.ChannelState.OptedOutBy).
+	OptedOutBy         *OptOut
 	EngagementTracking []engagementtracking.Consent
 	History            []DestinationHistory
 }
@@ -197,6 +200,11 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 			opt.Message = messageOf(ch, e)
 		}
 		out.OptOuts = append(out.OptOuts, opt)
+	}
+	if st.OptedOutBy != nil {
+		if o, ok := lo.Find(out.OptOuts, func(o OptOut) bool { return o.Source == st.OptedOutBy.Scope }); ok {
+			out.OptedOutBy = &o
+		}
 	}
 	for _, t := range tracking.Destinations {
 		if t.Channel == ch {

@@ -1869,6 +1869,10 @@ export type ChannelConsent = {
    */
   optOuts: Array<StandingOptOut>;
   /**
+   * The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state
+   */
+  optedOutBy: StandingOptOut | null;
+  /**
    * The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats
    */
   engagementTracking: Array<EngagementTrackingConsent>;
@@ -2036,6 +2040,38 @@ export const ConfirmationRequestStatus = { ACCEPTED: 'accepted', CONFIRMED: 'con
 export type ConfirmationRequestStatus = typeof ConfirmationRequestStatus[keyof typeof ConfirmationRequestStatus];
 
 /**
+ * An Automation the consent read names, archived or not
+ */
+export type ConsentAutomation = {
+  /**
+   * The Automation
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+};
+
+/**
+ * A Broadcast the consent read names, archived or not
+ */
+export type ConsentBroadcast = {
+  /**
+   * The Broadcast
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+  /**
+   * The Channel it sends on
+   */
+  channel: BroadcastChannel;
+};
+
+/**
  * The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable `sms.confirmed` Event to answer a proof request
  */
 export type ConsentEvidence = {
@@ -2153,6 +2189,14 @@ export type ContactConsent = {
    * One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history
    */
   channels: Array<ChannelConsent>;
+  /**
+   * Every Automation a Sending source or a message of the read names, by id, so a reader names them without reading each
+   */
+  automations: Array<ConsentAutomation>;
+  /**
+   * Every Broadcast a message of the read names, by id
+   */
+  broadcasts: Array<ConsentBroadcast>;
 };
 
 /**
@@ -9514,17 +9558,13 @@ export type SiteConnectionResource = {
 };
 
 /**
- * What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen
+ * What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
  */
 export type SiteContactCsvExportInput = {
   /**
    * The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent
    */
   segmentId?: EntityId;
-  /**
-   * Narrows the contacts as the Contacts list's filter does, the segment's when one is named
-   */
-  filter?: SiteContactsFilterInput;
   /**
    * The columns, in the order the file has them; a column named twice comes once. At least one.
    */
@@ -9877,40 +9917,6 @@ export type SiteContactTimelinePoint = {
   day: string;
   action: string;
   count: number;
-};
-
-/**
- * The Contacts list's filter, as a CSV export of the filtered list carries it
- */
-export type SiteContactsFilterInput = {
-  /**
-   * As the list's `email`
-   */
-  email?: string;
-  /**
-   * As the list's `tag`
-   */
-  tag?: string;
-  /**
-   * As the list's `country`
-   */
-  country?: CountryCode;
-  /**
-   * As the list's `emailState`
-   */
-  emailState?: Array<ChannelState>;
-  /**
-   * As the list's `smsState`
-   */
-  smsState?: Array<ChannelState>;
-  /**
-   * As the list's `telegramState`
-   */
-  telegramState?: Array<ChannelState>;
-  /**
-   * As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`
-   */
-  emailOptedOutOf?: SendingSourceInput;
 };
 
 /**
@@ -23004,7 +23010,42 @@ export type SiteContactCsvExportsCreateData = {
   path: {
     workspaceId: EntityId;
   };
-  query?: never;
+  query?: {
+    /**
+     * Keeps the contacts whose email address contains this text, ignoring case
+     */
+    email?: string;
+    /**
+     * Keeps the contacts that carry the Tag of this exact name
+     */
+    tag?: string;
+    /**
+     * Keeps the contacts in this country
+     */
+    country?: CountryCode;
+    /**
+     * Keeps the contacts whose `ChannelState` on email is one of these; every state when absent
+     */
+    emailState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent
+     */
+    smsState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent
+     */
+    telegramState?: Array<ChannelState>;
+    /**
+     * Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending
+     * source: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived
+     * ones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.
+     */
+    emailOptedOutOf?: SendingSourceKind;
+    /**
+     * The Automation of an `automation` `emailOptedOutOf`; absent with every other kind
+     */
+    emailOptedOutOfAutomationId?: EntityId;
+  };
   url: '/workspaces/{workspaceId}/contact-exports';
 };
 
@@ -23760,9 +23801,9 @@ export type SiteContactOptOutsCreateError = SiteContactOptOutsCreateErrors[keyof
 
 export type SiteContactOptOutsCreateResponses = {
   /**
-   * The request has succeeded.
+   * There is no content to send for this request, but the headers may be useful.
    */
-  200: ContactConsent;
+  204: void;
 };
 
 export type SiteContactOptOutsCreateResponse = SiteContactOptOutsCreateResponses[keyof SiteContactOptOutsCreateResponses];

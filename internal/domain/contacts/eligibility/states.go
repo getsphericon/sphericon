@@ -70,7 +70,10 @@ type ChannelState struct {
 	Destination string
 	State       State
 	// OptOuts are the scopes the Destination opted out of, ordered by scope.
-	OptOuts      []OptOut
+	OptOuts []OptOut
+	// OptedOutBy is the opt-out that puts the Destination in StateOptedOut: of everything, which the
+	// layers test first, else of every Broadcast; nil in every other State.
+	OptedOutBy   *OptOut
 	Suppression  *SuppressionFact
 	Confirmation *ConfirmationFact
 }
@@ -295,5 +298,13 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 		}
 	}
 	slices.SortFunc(out.OptOuts, func(a, b OptOut) int { return cmp.Compare(a.Scope.String(), b.Scope.String()) })
+	if out.State == StateOptedOut {
+		for _, scope := range []sendingsource.Source{sendingsource.Everything(), broadcastMode.Source()} {
+			if o, ok := lo.Find(out.OptOuts, func(o OptOut) bool { return o.Scope == scope }); ok {
+				out.OptedOutBy = &o
+				break
+			}
+		}
+	}
 	return out
 }

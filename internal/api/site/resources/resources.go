@@ -102,6 +102,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -127,6 +128,7 @@ import (
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
+// goverter:extend nilStandingOptOut
 // goverter:extend nilConfirmationProvenance
 // goverter:extend nilSuppressionReason
 // goverter:extend nilSourceToResource
@@ -804,7 +806,10 @@ type Converter interface {
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
 	// goverter:useEmptyOnNil:slice
-	ContactConsentToResource(source contactconsent.Consent) siteapi.ContactConsent
+	// goverter:map Consent.Channels Channels
+	ContactConsentToResource(source consentview.View) siteapi.ContactConsent
+	ConsentAutomationToResource(source *ent.Automation) siteapi.ConsentAutomation
+	ConsentBroadcastToResource(source *ent.Broadcast) siteapi.ConsentBroadcast
 	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) siteapi.ChannelConsent
 	// goverter:map At ConfirmedAt
@@ -2373,6 +2378,10 @@ func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) site
 }
 
 // nilOptOutMessage is null exactly when the opt-out's Event names no message.
+func nilStandingOptOut(c Converter, v *contactconsent.OptOut) siteapi.NilStandingOptOut {
+	return convert.NilVia[siteapi.NilStandingOptOut](v, c.StandingOptOutToResource)
+}
+
 func nilOptOutMessage(c Converter, v *contactconsent.Message) siteapi.NilOptOutMessage {
 	return convert.NilVia[siteapi.NilOptOutMessage](v, c.OptOutMessageToResource)
 }

@@ -100,6 +100,25 @@ func TestThePageReadsASuppressionAndEachOptOutWithItsMessage(t *testing.T) {
 	}}, broadcasts.OptOuts)
 }
 
+// The consent read names the Automation an opt-out names, so the page shows it without reading it,
+// and says which standing opt-out stops the Channel's Broadcasts: none while one of an Automation
+// alone stands.
+func TestTheConsentReadNamesItsAutomationsAndTheOptOutThatStopsTheChannel(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+
+	automation, err := c.SiteContactConsentsGet(t.Context(), vantageConsentParams(fixtures.VantageOptedOutAutomationID))
+	require.NoError(t, err)
+	broadcasts := siteChannelOf(t, c, vantageConsentParams(fixtures.VantageOptedOutBroadcastsID), siteapi.ChannelStateChannelEmail)
+	automationEmail, ok := lo.Find(automation.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == siteapi.ChannelStateChannelEmail })
+	require.True(t, ok)
+
+	assert.Equal(t, []siteapi.ConsentAutomation{{ID: fixtures.AutomationVantageWelcomeID, Name: fixtures.AutomationVantageWelcomeName}}, automation.Automations)
+	assert.Empty(t, automation.Broadcasts)
+	assert.True(t, automationEmail.OptedOutBy.Null, "an Automation's opt-out leaves the Channel open")
+	assert.Equal(t, siteapi.NewNilStandingOptOut(broadcasts.OptOuts[0]), broadcasts.OptedOutBy)
+}
+
 // The consent read replaces the page's SMS consent read and Engagement tracking read: neither
 // answers any more. The Engagement tracking path still takes the POST that records a consent, so a
 // GET of it is refused as a method the path does not take.

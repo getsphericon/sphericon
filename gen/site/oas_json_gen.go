@@ -13094,6 +13094,10 @@ func (s *ChannelConsent) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
+		e.FieldStart("optedOutBy")
+		s.OptedOutBy.Encode(e)
+	}
+	{
 		e.FieldStart("engagementTracking")
 		e.ArrStart()
 		for _, elem := range s.EngagementTracking {
@@ -13111,15 +13115,16 @@ func (s *ChannelConsent) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfChannelConsent = [8]string{
+var jsonFieldsNameOfChannelConsent = [9]string{
 	0: "channel",
 	1: "destination",
 	2: "state",
 	3: "confirmation",
 	4: "suppression",
 	5: "optOuts",
-	6: "engagementTracking",
-	7: "history",
+	6: "optedOutBy",
+	7: "engagementTracking",
+	8: "history",
 }
 
 // Decode decodes ChannelConsent from json.
@@ -13127,7 +13132,7 @@ func (s *ChannelConsent) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ChannelConsent to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -13199,8 +13204,18 @@ func (s *ChannelConsent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"optOuts\"")
 			}
-		case "engagementTracking":
+		case "optedOutBy":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.OptedOutBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"optedOutBy\"")
+			}
+		case "engagementTracking":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.EngagementTracking = make([]EngagementTrackingConsent, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -13218,7 +13233,7 @@ func (s *ChannelConsent) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"engagementTracking\"")
 			}
 		case "history":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.History = make([]DestinationConsentHistory, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -13244,8 +13259,9 @@ func (s *ChannelConsent) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -14182,6 +14198,243 @@ func (s *ConfirmationRequestStatus) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *ConsentAutomation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConsentAutomation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+}
+
+var jsonFieldsNameOfConsentAutomation = [2]string{
+	0: "id",
+	1: "name",
+}
+
+// Decode decodes ConsentAutomation from json.
+func (s *ConsentAutomation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConsentAutomation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConsentAutomation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConsentAutomation) {
+					name = jsonFieldsNameOfConsentAutomation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConsentAutomation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConsentAutomation) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ConsentBroadcast) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConsentBroadcast) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
+		e.FieldStart("name")
+		e.Str(s.Name)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfConsentBroadcast = [3]string{
+	0: "id",
+	1: "name",
+	2: "channel",
+}
+
+// Decode decodes ConsentBroadcast from json.
+func (s *ConsentBroadcast) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConsentBroadcast to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "id":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "name":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Name = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"name\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConsentBroadcast")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConsentBroadcast) {
+					name = jsonFieldsNameOfConsentBroadcast[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConsentBroadcast) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConsentBroadcast) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *ConsentEvidence) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -14694,10 +14947,28 @@ func (s *ContactConsent) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("automations")
+		e.ArrStart()
+		for _, elem := range s.Automations {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("broadcasts")
+		e.ArrStart()
+		for _, elem := range s.Broadcasts {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfContactConsent = [1]string{
+var jsonFieldsNameOfContactConsent = [3]string{
 	0: "channels",
+	1: "automations",
+	2: "broadcasts",
 }
 
 // Decode decodes ContactConsent from json.
@@ -14727,6 +14998,42 @@ func (s *ContactConsent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"channels\"")
 			}
+		case "automations":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Automations = make([]ConsentAutomation, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ConsentAutomation
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Automations = append(s.Automations, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"automations\"")
+			}
+		case "broadcasts":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.Broadcasts = make([]ConsentBroadcast, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ConsentBroadcast
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Broadcasts = append(s.Broadcasts, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"broadcasts\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -14737,7 +15044,7 @@ func (s *ContactConsent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -39307,6 +39614,50 @@ func (s *NilSmsOptOut) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes StandingOptOut as json.
+func (o NilStandingOptOut) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes StandingOptOut from json.
+func (o *NilStandingOptOut) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilStandingOptOut to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v StandingOptOut
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilStandingOptOut) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilStandingOptOut) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes StepId as json.
 func (o NilStepId) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -42663,46 +43014,6 @@ func (s *OptSegmentConditionInput) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SendingSourceInput as json.
-func (o OptSendingSourceInput) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes SendingSourceInput from json.
-func (o *OptSendingSourceInput) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptSendingSourceInput to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptSendingSourceInput) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSendingSourceInput) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptSendingSourceInput{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes SendingSourceKind as json.
 func (o OptSendingSourceKind) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -42737,46 +43048,6 @@ func (s OptSendingSourceKind) MarshalJSON() ([]byte, error) {
 func (s *OptSendingSourceKind) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptSendingSourceKind{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SiteContactsFilterInput as json.
-func (o OptSiteContactsFilterInput) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes SiteContactsFilterInput from json.
-func (o *OptSiteContactsFilterInput) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptSiteContactsFilterInput to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptSiteContactsFilterInput) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSiteContactsFilterInput) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptSiteContactsFilterInput{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -65981,12 +66252,6 @@ func (s *SiteContactCsvExportInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.Filter.Set {
-			e.FieldStart("filter")
-			s.Filter.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("columns")
 		e.ArrStart()
 		for _, elem := range s.Columns {
@@ -65996,10 +66261,9 @@ func (s *SiteContactCsvExportInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteContactCsvExportInput = [3]string{
+var jsonFieldsNameOfSiteContactCsvExportInput = [2]string{
 	0: "segmentId",
-	1: "filter",
-	2: "columns",
+	1: "columns",
 }
 
 // Decode decodes SiteContactCsvExportInput from json.
@@ -66021,18 +66285,8 @@ func (s *SiteContactCsvExportInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"segmentId\"")
 			}
-		case "filter":
-			if err := func() error {
-				s.Filter.Reset()
-				if err := s.Filter.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"filter\"")
-			}
 		case "columns":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				s.Columns = make([]ContactCsvColumn, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -66059,7 +66313,7 @@ func (s *SiteContactCsvExportInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000100,
+		0b00000010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -67639,204 +67893,6 @@ func (s *SiteContactTimelinePoint) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteContactTimelinePoint) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SiteContactsFilterInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SiteContactsFilterInput) encodeFields(e *jx.Encoder) {
-	{
-		if s.Email.Set {
-			e.FieldStart("email")
-			s.Email.Encode(e)
-		}
-	}
-	{
-		if s.Tag.Set {
-			e.FieldStart("tag")
-			s.Tag.Encode(e)
-		}
-	}
-	{
-		if s.Country.Set {
-			e.FieldStart("country")
-			s.Country.Encode(e)
-		}
-	}
-	{
-		if s.EmailState != nil {
-			e.FieldStart("emailState")
-			e.ArrStart()
-			for _, elem := range s.EmailState {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.SmsState != nil {
-			e.FieldStart("smsState")
-			e.ArrStart()
-			for _, elem := range s.SmsState {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.TelegramState != nil {
-			e.FieldStart("telegramState")
-			e.ArrStart()
-			for _, elem := range s.TelegramState {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.EmailOptedOutOf.Set {
-			e.FieldStart("emailOptedOutOf")
-			s.EmailOptedOutOf.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfSiteContactsFilterInput = [7]string{
-	0: "email",
-	1: "tag",
-	2: "country",
-	3: "emailState",
-	4: "smsState",
-	5: "telegramState",
-	6: "emailOptedOutOf",
-}
-
-// Decode decodes SiteContactsFilterInput from json.
-func (s *SiteContactsFilterInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SiteContactsFilterInput to nil")
-	}
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "email":
-			if err := func() error {
-				s.Email.Reset()
-				if err := s.Email.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"email\"")
-			}
-		case "tag":
-			if err := func() error {
-				s.Tag.Reset()
-				if err := s.Tag.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"tag\"")
-			}
-		case "country":
-			if err := func() error {
-				s.Country.Reset()
-				if err := s.Country.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"country\"")
-			}
-		case "emailState":
-			if err := func() error {
-				s.EmailState = make([]ChannelState, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ChannelState
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.EmailState = append(s.EmailState, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"emailState\"")
-			}
-		case "smsState":
-			if err := func() error {
-				s.SmsState = make([]ChannelState, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ChannelState
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.SmsState = append(s.SmsState, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"smsState\"")
-			}
-		case "telegramState":
-			if err := func() error {
-				s.TelegramState = make([]ChannelState, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem ChannelState
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.TelegramState = append(s.TelegramState, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"telegramState\"")
-			}
-		case "emailOptedOutOf":
-			if err := func() error {
-				s.EmailOptedOutOf.Reset()
-				if err := s.EmailOptedOutOf.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"emailOptedOutOf\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SiteContactsFilterInput")
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SiteContactsFilterInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SiteContactsFilterInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

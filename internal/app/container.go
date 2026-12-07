@@ -139,6 +139,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/confirmationemailsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
@@ -1206,6 +1207,9 @@ var usecasePackage = do.Package(
 			do.MustInvoke[*identitytokens.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*bindings.Owners](i),
 			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*consentview.UseCase, error) {
+		return consentview.New(do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
 		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
 			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1411,7 +1415,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Confirmations:        do.MustInvoke[*confirmations.Module](i),
 		ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
 		Tracking:             do.MustInvoke[*engagementtracking.Module](i),
-		Consent:              do.MustInvoke[*contactconsent.Module](i),
+		Consent:              do.MustInvoke[*consentview.UseCase](i),
 		Templates:            do.MustInvoke[*emailtemplates.Module](i),
 		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),

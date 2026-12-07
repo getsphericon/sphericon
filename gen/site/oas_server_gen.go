@@ -544,7 +544,8 @@ type Handler interface {
 	//
 	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
 	// answer is a one-time link the browser follows to download the file, which is written as it is read:
-	// no file is kept. An unknown segment is a 404, no column a 422. Owners and admins only.
+	// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
+	// segment's when one is named. An unknown segment is a 404, no column a 422. Owners and admins only.
 	//
 	// POST /workspaces/{workspaceId}/contact-exports
 	SiteContactCsvExportsCreate(ctx context.Context, req *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error)
@@ -627,10 +628,11 @@ type Handler interface {
 	// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
 	// user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
 	// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
-	// archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+	// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
+	// after it.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
-	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) (*ContactConsent, error)
+	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
 	// SiteContactsCreate implements SiteContacts_create operation.
 	//
 	// Create a resource from the site UI.
