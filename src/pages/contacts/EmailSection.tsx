@@ -24,6 +24,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
+import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
 import { useOptOutVias } from './optOutVias.ts'
 import { RecordOptOut } from './RecordOptOut.tsx'
@@ -35,8 +36,10 @@ interface Props {
 
 // The Contact's email address as a Broadcast meets it (ADR 0141, ADR 0213), from the email entry of
 // the Contact's consent read: its Channel state, with why in a popover; its Confirmation; the
-// opt-outs that stand on it; and the actions on the address, in the section's header. A Contact
-// without an email address has no entry, and no section. Each part is a block of its own, stacked.
+// opt-outs that stand on it; the actions on the address, in the section's header; and its Consent
+// history, closed, last. A Contact without an email address has no entry, and no section, unless the
+// facts of an address it had are kept: then the section shows that history alone. Each part is a
+// block of its own, stacked.
 export function EmailSection(props: Props) {
   const { t } = useTranslation()
   return (
@@ -55,6 +58,15 @@ function EmailConsent({ workspaceId, contactId }: Props) {
   if (!email) {
     return null
   }
+  if (email.destination === null) {
+    return (
+      <PastConsent
+        title={t(($) => $.contacts.emailTitle)}
+        workspaceId={workspaceId}
+        history={email.history}
+      />
+    )
+  }
   return (
     <Stack>
       <PageHeader order={5} title={t(($) => $.contacts.emailTitle)}>
@@ -66,6 +78,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       <EmailState email={email} />
       <EmailConfirmation confirmation={email.confirmation} />
       <OptOutTable workspaceId={workspaceId} optOuts={email.optOuts} />
+      <ConsentHistory workspaceId={workspaceId} history={email.history} />
     </Stack>
   )
 }

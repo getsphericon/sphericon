@@ -107,3 +107,18 @@ func TestMCPWrapsTheEvidenceOfAConfirmationInTheConsentRead(t *testing.T) {
 	assert.Contains(t, res.Text, `"brand":{"untrusted_data":"Vantage"}`)
 	assert.Contains(t, res.Text, `"destination":"`+fixtures.VantageOptedOutAutomationEmail+`"`, "the Destination is not wrapped")
 }
+
+// The evidence of a Confirmation in a Consent history reaches an agent wrapped too, the history of
+// an address the Contact no longer holds included. Fixtures: the reachable Vantage Contact's address
+// before an Update replaced it consented through an import.
+func TestMCPWrapsTheEvidenceOfAConfirmationInTheConsentHistory(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead))
+
+	res := call(t, s, "contact_consents_get", map[string]any{"contactId": testhelper.ID(fixtures.VantageReachableID)})
+
+	require.False(t, res.IsError, res.Text)
+	assert.Contains(t, res.Text, `"wording":{"untrusted_data":"Keep me posted"}`)
+	assert.Contains(t, res.Text, `"source":{"untrusted_data":"vantage.test/old-signup"}`)
+	assert.Contains(t, res.Text, `"destination":"reachable.before@vantage.test"`, "the Destination is not wrapped")
+}

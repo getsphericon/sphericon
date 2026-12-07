@@ -1162,7 +1162,7 @@ func (c *ConverterImpl) CapturedMessagesToSummaries(source []*ent.CapturedMessag
 func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) site.ChannelConsent {
 	var siteapiChannelConsent site.ChannelConsent
 	siteapiChannelConsent.Channel = c.ChannelStateChannelToResource(source.Channel)
-	siteapiChannelConsent.Destination = source.Destination
+	siteapiChannelConsent.Destination = site.NewNilStringFromPtr(source.Destination)
 	siteapiChannelConsent.State = c.ChannelStateToResource(source.State)
 	siteapiChannelConsent.Confirmation = nilDestinationConfirmation(c, source.Confirmation)
 	siteapiChannelConsent.Suppression = nilDestinationSuppression(c, source.Suppression)
@@ -1173,6 +1173,10 @@ func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) 
 	siteapiChannelConsent.EngagementTracking = make([]site.EngagementTrackingConsent, len(source.EngagementTracking))
 	for j := 0; j < len(source.EngagementTracking); j++ {
 		siteapiChannelConsent.EngagementTracking[j] = c.EngagementTrackingConsentToResource(source.EngagementTracking[j])
+	}
+	siteapiChannelConsent.History = make([]site.DestinationConsentHistory, len(source.History))
+	for k := 0; k < len(source.History); k++ {
+		siteapiChannelConsent.History[k] = c.DestinationConsentHistoryToResource(source.History[k])
 	}
 	return siteapiChannelConsent
 }
@@ -1326,6 +1330,44 @@ func (c *ConverterImpl) ConnectionsToResources(source []*ent.ApiToken) []site.Si
 		siteapiSiteConnectionResourceList[i] = c.ConnectionToResource(source[i])
 	}
 	return siteapiSiteConnectionResourceList
+}
+func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) site.ConsentHistoryEntry {
+	var siteapiConsentHistoryEntry site.ConsentHistoryEntry
+	siteapiConsentHistoryEntry.Kind = c.ConsentHistoryKindToResource(source.Kind)
+	siteapiConsentHistoryEntry.OccurredAt = timestamp(source.OccurredAt)
+	siteapiConsentHistoryEntry.ChangedNothing = source.ChangedNothing
+	siteapiConsentHistoryEntry.Provenance = nilConfirmationProvenance(c, source.Provenance)
+	siteapiConsentHistoryEntry.Wording = site.NewNilStringFromPtr(source.Wording)
+	siteapiConsentHistoryEntry.Source = site.NewNilStringFromPtr(source.Source)
+	siteapiConsentHistoryEntry.Brand = site.NewNilStringFromPtr(source.Brand)
+	siteapiConsentHistoryEntry.SendingSource = nilSourceToResource(c, source.SendingSource)
+	siteapiConsentHistoryEntry.Via = nilOptOutVia(c, source.Via)
+	siteapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
+	siteapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
+	siteapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
+	return siteapiConsentHistoryEntry
+}
+func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.HistoryKind) site.ConsentHistoryKind {
+	var siteapiConsentHistoryKind site.ConsentHistoryKind
+	switch source {
+	case contactconsent.HistoryConfirmed:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindConfirmed
+	case contactconsent.HistoryOptedOut:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindOptedOut
+	case contactconsent.HistoryReturned:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindReturned
+	case contactconsent.HistorySuppressed:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindSuppressed
+	case contactconsent.HistorySuppressionLifted:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindSuppressionLifted
+	case contactconsent.HistoryTrackingDenied:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindTrackingDenied
+	case contactconsent.HistoryTrackingGranted:
+		siteapiConsentHistoryKind = site.ConsentHistoryKindTrackingGranted
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConsentHistoryKind
 }
 func (c *ConverterImpl) ContactConsentToResource(source contactconsent.Consent) site.ContactConsent {
 	var siteapiContactConsent site.ContactConsent
@@ -1897,6 +1939,16 @@ func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.Con
 	siteapiDestinationConfirmation.Brand = site.NewNilStringFromPtr(source.Brand)
 	siteapiDestinationConfirmation.ConfirmedAt = timestamp(source.At)
 	return siteapiDestinationConfirmation
+}
+func (c *ConverterImpl) DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) site.DestinationConsentHistory {
+	var siteapiDestinationConsentHistory site.DestinationConsentHistory
+	siteapiDestinationConsentHistory.Destination = site.NewNilStringFromPtr(source.Destination)
+	siteapiDestinationConsentHistory.Current = source.Current
+	siteapiDestinationConsentHistory.Entries = make([]site.ConsentHistoryEntry, len(source.Entries))
+	for i := 0; i < len(source.Entries); i++ {
+		siteapiDestinationConsentHistory.Entries[i] = c.ConsentHistoryEntryToResource(source.Entries[i])
+	}
+	return siteapiDestinationConsentHistory
 }
 func (c *ConverterImpl) DestinationSuppressionToResource(source eligibility.SuppressionFact) site.DestinationSuppression {
 	var siteapiDestinationSuppression site.DestinationSuppression

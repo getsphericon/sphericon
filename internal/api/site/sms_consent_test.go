@@ -41,7 +41,7 @@ func TestAMemberRecordsSMSConsentAndAnOptOutForAContactsPhone(t *testing.T) {
 	answered, ok := lo.Find(stopped.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelSMS })
 	require.True(t, ok, "the answer is the consent after the opt-out")
 
-	assert.Equal(t, fixtures.ContactTexterPhone, before.Destination)
+	assert.Equal(t, siteapi.NewNilString(fixtures.ContactTexterPhone), before.Destination)
 	assert.True(t, before.Confirmation.Null, "no consent yet")
 	assert.Empty(t, before.OptOuts, "no opt-out yet")
 

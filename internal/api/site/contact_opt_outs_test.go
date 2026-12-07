@@ -172,7 +172,7 @@ func TestAMemberRecordsAnSMSAndATelegramOptOutFromTheContactsPage(t *testing.T) 
 	sms := acmeChannelOf(t, member, fixtures.ContactTexterID, siteapi.ChannelStateChannelSMS)
 	telegram := acmeChannelOf(t, member, fixtures.ContactLiamID, siteapi.ChannelStateChannelTelegram)
 	texted := nextSend(t, env, channels.SMS, fixtures.ContactTexterPhone, sendingsource.Broadcasts())
-	messaged := nextSend(t, env, channels.Telegram, telegram.Destination, sendingsource.Broadcasts())
+	messaged := nextSend(t, env, channels.Telegram, telegram.Destination.Value, sendingsource.Broadcasts())
 
 	assert.Equal(t, siteapi.ChannelStateOptedOut, sms.State)
 	assert.True(t, lo.ContainsBy(sms.OptOuts, manualOptOut(sendingsource.Everything())), "%+v", sms.OptOuts)

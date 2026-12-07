@@ -333,3 +333,14 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Vantage: the reachable Contact's address before an Update replaced it opted out of Broadcasts
+# through an import, which its email.unsubscribed records (fixtures/events.yml).
+- id: 22328
+  channel: email
+  destination: reachable.before@vantage.test
+  sending_source: broadcasts
+  via: imported
+  contact_id: 22321
+  workspace_id: 2232
+  created_at: '2025-07-01 00:00:00'
+  updated_at: '2025-07-01 00:00:00'

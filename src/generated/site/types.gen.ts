@@ -1847,7 +1847,7 @@ export const CapturedMessageSurface = {
 export type CapturedMessageSurface = typeof CapturedMessageSurface[keyof typeof CapturedMessageSurface];
 
 /**
- * A Contact's consent on one Channel it has a Destination on
+ * A Contact's consent on one Channel it has, or had, a Destination on
  */
 export type ChannelConsent = {
   /**
@@ -1855,11 +1855,11 @@ export type ChannelConsent = {
    */
   channel: ChannelStateChannel;
   /**
-   * The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best
+   * The Destination: the lower-cased email address on `email`, the number in E.164 on `sms`, on `telegram` the Telegram user id of the chat that fares best; null when the Contact has none on the Channel now and only its history is read
    */
-  destination: string;
+  destination: string | null;
   /**
-   * The Destination's standing as a Broadcast meets it
+   * The Destination's standing as a Broadcast meets it; `none` on an entry of history only
    */
   state: ChannelState;
   /**
@@ -1878,6 +1878,10 @@ export type ChannelConsent = {
    * The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats
    */
   engagementTracking: Array<EngagementTrackingConsent>;
+  /**
+   * The Consent history of each Destination whose consent rows or consent Events name it, the current one first, then past ones by their latest fact
+   */
+  history: Array<DestinationConsentHistory>;
 };
 
 /**
@@ -2056,6 +2060,78 @@ export type ConsentEvidence = {
 };
 
 /**
+ * One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest
+ */
+export type ConsentHistoryEntry = {
+  /**
+   * What the fact is
+   */
+  kind: ConsentHistoryKind;
+  /**
+   * When it occurred
+   */
+  occurredAt: Timestamp;
+  /**
+   * An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
+   */
+  changedNothing: boolean;
+  /**
+   * How a Confirmation was obtained; null on every other kind
+   */
+  provenance: ConfirmationProvenance | null;
+  /**
+   * The consent wording a Confirmation's evidence carries, as an import or the API brought it; null without one
+   */
+  wording: string | null;
+  /**
+   * Where a Confirmation's consent was collected, as an import or the API brought it; null without one
+   */
+  source: string | null;
+  /**
+   * The brand a Confirmation's evidence names, as an import or the API brought it; null without one
+   */
+  brand: string | null;
+  /**
+   * The Sending source of an opt-out or a return; null on every other kind, and on an email observation that changed nothing, which does not say which
+   */
+  sendingSource: SendingSource | null;
+  /**
+   * How the person stopped, on an opt-out; null on every other kind and on an opt-out that does not say
+   */
+  via: OptOutVia | null;
+  /**
+   * The message whose link or button an opt-out used; null when it names none
+   */
+  message: OptOutMessage | null;
+  /**
+   * Why a Destination was suppressed, on a Suppression made or lifted; null on every other kind
+   */
+  suppressionReason: SuppressionReason | null;
+  /**
+   * Who recorded an Engagement tracking consent; null on every other kind
+   */
+  trackingProvenance: EngagementTrackingProvenance | null;
+};
+
+/**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export const ConsentHistoryKind = {
+  CONFIRMED: 'confirmed',
+  OPTED_OUT: 'opted_out',
+  RETURNED: 'returned',
+  SUPPRESSED: 'suppressed',
+  SUPPRESSION_LIFTED: 'suppression_lifted',
+  TRACKING_GRANTED: 'tracking_granted',
+  TRACKING_DENIED: 'tracking_denied'
+} as const;
+
+/**
+ * What a fact of a Destination's Consent history is (ADR 0141): a Confirmation given, an opt-out of a Sending source, a return to one, a Suppression made or lifted, and an Engagement tracking consent granted or denied
+ */
+export type ConsentHistoryKind = typeof ConsentHistoryKind[keyof typeof ConsentHistoryKind];
+
+/**
  * A text attribute of a Contact
  */
 export const ContactAttribute = {
@@ -2076,11 +2152,11 @@ export const ContactAttribute = {
 export type ContactAttribute = typeof ContactAttribute[keyof typeof ContactAttribute];
 
 /**
- * A Contact's consent on every Channel it has a Destination on
+ * A Contact's consent on every Channel it has, or had, a Destination on
  */
 export type ContactConsent = {
   /**
-   * One entry per Channel the Contact has a Destination on, in the order email, sms, telegram; empty when it has none
+   * One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history
    */
   channels: Array<ChannelConsent>;
 };
@@ -3984,6 +4060,24 @@ export type DestinationConfirmation = {
    * When the person consented
    */
   confirmedAt: Timestamp;
+};
+
+/**
+ * The Consent history of one Destination of the Contact's on a Channel, current or past
+ */
+export type DestinationConsentHistory = {
+  /**
+   * The Destination: an email address, a number in E.164, a Telegram user id; null on `telegram` for facts of a Telegram user the Contact has no chat with and no row names
+   */
+  destination: string | null;
+  /**
+   * Whether the Contact holds the Destination now: false for an address an Update replaced or a key a Merge dropped
+   */
+  current: boolean;
+  /**
+   * The Destination's facts in the order they occurred
+   */
+  entries: Array<ConsentHistoryEntry>;
 };
 
 /**

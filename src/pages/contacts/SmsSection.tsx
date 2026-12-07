@@ -21,6 +21,7 @@ import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
+import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
 interface Props {
@@ -34,8 +35,9 @@ const blankEvidence: ConsentEvidence = { wording: '', source: '', brand: '' }
 // Confirmation and no SMS opt-out. The card shows both, keyed by the number, with how the person
 // opted out (a STOP, the link in a text, a send Twilio refused, by hand), and records what
 // reached the Workspace by another route: consent collected elsewhere, with its evidence, and an
-// opt-out. A contact without a phone has nothing to show. The phone's state comes from the
-// contact's consent read, its SMS entry.
+// opt-out. A contact without a phone has nothing to show but the Consent history of a number it
+// had, when one is kept. The phone's state and its history come from the contact's consent read,
+// its SMS entry.
 export function SmsSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
@@ -65,6 +67,15 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const sms = consent.data?.channels.find((entry) => entry.channel === 'sms')
   if (!sms) {
     return null
+  }
+  if (sms.destination === null) {
+    return (
+      <PastConsent
+        title={t(($) => $.contacts.smsTitle)}
+        workspaceId={workspaceId}
+        history={sms.history}
+      />
+    )
   }
   const confirmation = sms.confirmation
   // An SMS opt-out is of every SMS of the Workspace: the one opt-out the phone has.
@@ -118,6 +129,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           {t(($) => $.contacts.smsNoConsent)}
         </Text>
       )}
+      <ConsentHistory workspaceId={workspaceId} history={sms.history} />
       <Modal
         opened={consentOpened}
         onClose={closeConsent}

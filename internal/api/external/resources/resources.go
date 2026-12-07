@@ -328,6 +328,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
+// goverter:extend nilConfirmationProvenance
+// goverter:extend nilSuppressionReason
+// goverter:extend nilSourceToResource
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilHoldReason
 // goverter:extend nilEmailAddress
@@ -891,6 +894,12 @@ type Converter interface {
 	// goverter:map At OptedOutAt
 	StandingOptOutToResource(source contactconsent.OptOut) externalapi.StandingOptOut
 	OptOutMessageToResource(source contactconsent.Message) externalapi.OptOutMessage
+	// A Destination's Consent history (ADR 0141), past Destinations included.
+	// goverter:useEmptyOnNil:slice
+	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) externalapi.DestinationConsentHistory
+	ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) externalapi.ConsentHistoryEntry
+	// goverter:enum:transform value
+	ConsentHistoryKindToResource(source contactconsent.HistoryKind) externalapi.ConsentHistoryKind
 	// goverter:enum:transform value
 	EngagementTrackingChannelToResource(source channels.Channel) externalapi.EngagementTrackingChannel
 	// goverter:enum:transform value
@@ -1796,4 +1805,20 @@ func sourceToResource(c Converter, src sendingsource.Source) externalapi.Sending
 		return sendingSource(c, src.Kind(), nil)
 	}
 	return sendingSource(c, src.Kind(), &automationID)
+}
+
+func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) externalapi.NilConfirmationProvenance {
+	return convert.NilVia[externalapi.NilConfirmationProvenance](v, c.ConfirmationProvenanceToResource)
+}
+
+func nilSuppressionReason(c Converter, v *suppression.Reason) externalapi.NilSuppressionReason {
+	return convert.NilVia[externalapi.NilSuppressionReason](v, c.SuppressionReasonToResource)
+}
+
+// nilSourceToResource is a Sending source as the contract shows it, null where none is named.
+func nilSourceToResource(c Converter, v *sendingsource.Source) externalapi.NilSendingSource {
+	if v == nil {
+		return externalapi.NilSendingSource{Null: true}
+	}
+	return externalapi.NewNilSendingSource(sourceToResource(c, *v))
 }
