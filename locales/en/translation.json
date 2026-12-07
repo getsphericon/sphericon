@@ -2600,8 +2600,6 @@
     "eventFilterTests_one": "Filter (1 test)",
     "eventFilterTests_other": "Filter ({{count, number}} tests)",
     "eventFilterTitle": "Which events count",
-    "eventsKept_one": "Events of the last day are kept",
-    "eventsKept_other": "Events of the last {{count, number}} days are kept",
     "eventTimesLabel": "Times",
     "eventTimesUnit_one": "time",
     "eventTimesUnit_other": "times",

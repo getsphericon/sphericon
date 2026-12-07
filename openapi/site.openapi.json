@@ -19556,7 +19556,7 @@
             "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
           }
         },
-        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. A window longer than Event retention is capped by it:\nexpired Events are no longer counted."
+        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. All time is every Event the Contact ever recorded\n(ADR 0215)."
       },
       "EventLeafInput": {
         "type": "object",
@@ -19599,7 +19599,7 @@
             "description": "Count only the Events whose properties pass these tests, as an Event matcher's filter does;\nabsent, every Event of the action counts. On a message's sent, delivery and engagement Events\nit may name the Broadcast or Automation that sent the message (`sentBy`). The `tag` of\ncontact.tagged and contact.untagged and the `key` of contact.field_changed, tested by eq or neq,\nname a Tag or Custom field, which is then kept from removal while the Condition names it."
           }
         },
-        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. A window longer than Event retention is capped by it:\nexpired Events are no longer counted.",
+        "description": "A count of how many times a Contact performed an Event action, over all time or within the\nlast `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,\nnot performed is atMost 0; \"exactly\" is a group of both. Engagement Events made by software\n(machine opens and clicks) are not counted. All time is every Event the Contact ever recorded\n(ADR 0215).",
         "additionalProperties": false
       },
       "EventMatcher": {
@@ -28031,7 +28031,7 @@
       },
       "SiteEventActionsResult": {
         "type": "object",
-        "required": ["actions", "eventsKeptDays", "messageActions", "keptActions"],
+        "required": ["actions", "messageActions"],
         "properties": {
           "actions": {
             "type": "array",
@@ -28039,24 +28039,12 @@
               "type": "string"
             }
           },
-          "eventsKeptDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How many days of analytical Events the Instance keeps (ADR 0019), so an event test with no\nwindow, or one longer than that, counts only the Events kept; 0 means every Event is kept"
-          },
           "messageActions": {
             "type": "array",
             "items": {
               "type": "string"
             },
             "description": "The actions of a message's sent, delivery and engagement System events, on every Channel:\nthe Events an Event filter may test by what sent the message (`sentBy`)"
-          },
-          "keptActions": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The evidentiary System events retention never deletes by age (ADR 0019), which an event\ntest counts back to their first"
           }
         },
         "description": "Distinct event actions seen in a workspace (for segment/filter pickers)"
@@ -29723,11 +29711,6 @@
             "type": "integer",
             "format": "int32",
             "description": "Number of matching contacts a Broadcast on the asked Channel would take: on email those with a\nmailable address, on Telegram those with an eligible Binding on the routed Integration. Absent\nunless a channel was given."
-          },
-          "eventsKeptDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How many days of analytical Events the Instance keeps (ADR 0019): present when an event test\ncounts with no window, or with one longer than that, since it counts only the Events kept.\nAbsent when every Event is kept, or no event test reaches past them."
           }
         },
         "description": "Result of a segment preview: how many deliverable contacts match"

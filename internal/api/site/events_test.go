@@ -99,6 +99,19 @@ func TestSiteEventsActions(t *testing.T) {
 	assert.Contains(t, res.Actions, "purchase", "known seeded action is present")
 }
 
+// The event actions carry the actions and the message actions alone: every Event is kept (ADR
+// 0215), so no kept days and no actions kept apart.
+func TestSiteEventsActionsNameNoRetention(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	res, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: fixtures.AcmeID})
+	require.NoError(t, err)
+
+	keys := jsonKeys(t, res)
+	assert.Equal(t, []string{"actions", "messageActions"}, keys)
+}
+
 func TestSiteEventsActionsUnknownWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

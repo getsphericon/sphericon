@@ -17679,8 +17679,7 @@ func (s *EventInput) SetClientEventId(val OptNilString) {
 // A count of how many times a Contact performed an Event action, over all time or within the last
 // `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1, not
 // performed is atMost 0; "exactly" is a group of both. Engagement Events made by software (machine
-// opens and clicks) are not counted. A window longer than Event retention is capped by it: expired
-// Events are no longer counted.
+// opens and clicks) are not counted. All time is every Event the Contact ever recorded (ADR 0215).
 // Ref: #/components/schemas/EventLeaf
 type EventLeaf struct {
 	Kind EventLeafKind `json:"kind"`
@@ -17763,8 +17762,7 @@ func (s *EventLeaf) SetFilter(val OptEventFilter) {
 // A count of how many times a Contact performed an Event action, over all time or within the last
 // `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1, not
 // performed is atMost 0; "exactly" is a group of both. Engagement Events made by software (machine
-// opens and clicks) are not counted. A window longer than Event retention is capped by it: expired
-// Events are no longer counted.
+// opens and clicks) are not counted. All time is every Event the Contact ever recorded (ADR 0215).
 // Ref: #/components/schemas/EventLeafInput
 type EventLeafInput struct {
 	Kind EventLeafInputKind `json:"kind"`
@@ -30299,10 +30297,6 @@ type PreviewSegmentResult struct {
 	// Destination on it that is neither suppressed nor unsubscribed (on Telegram, an eligible Binding on
 	// the routed Integration). The figure Schedule answers too. Absent unless a channel was given.
 	Recipients OptInt32 `json:"recipients"`
-	// How many days of analytical Events the Instance keeps (ADR 0019): present when an event test counts
-	// with no window, or with one longer than that, since it counts only the Events kept. Absent when
-	// every Event is kept, or no event test reaches past them.
-	EventsKeptDays OptInt32 `json:"eventsKeptDays"`
 }
 
 // GetCount returns the value of Count.
@@ -30320,11 +30314,6 @@ func (s *PreviewSegmentResult) GetRecipients() OptInt32 {
 	return s.Recipients
 }
 
-// GetEventsKeptDays returns the value of EventsKeptDays.
-func (s *PreviewSegmentResult) GetEventsKeptDays() OptInt32 {
-	return s.EventsKeptDays
-}
-
 // SetCount sets the value of Count.
 func (s *PreviewSegmentResult) SetCount(val int32) {
 	s.Count = val
@@ -30338,11 +30327,6 @@ func (s *PreviewSegmentResult) SetUnknownEngagement(val int32) {
 // SetRecipients sets the value of Recipients.
 func (s *PreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
-}
-
-// SetEventsKeptDays sets the value of EventsKeptDays.
-func (s *PreviewSegmentResult) SetEventsKeptDays(val OptInt32) {
-	s.EventsKeptDays = val
 }
 
 // A machine-readable reason a client branches on, beyond the HTTP status.

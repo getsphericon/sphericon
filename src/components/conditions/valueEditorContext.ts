@@ -21,10 +21,8 @@ export interface ValueEditorContext {
   propertyValues?: PropertyValues
   // The keys seen on recent Events of the action a filter is about: a suggestion, not a limit.
   propertyKeys?: readonly string[]
-  // The Workspace, the Event filter editor and how far back analytical Events are kept, which an
-  // event test's value editor reads; absent in a builder that tests no Contact.
+  // The Workspace and the Event filter editor, which an event test's value editor reads; absent in
+  // a builder that tests no Contact.
   workspaceId?: string
   eventFilterEditor?: ComponentType<EventFilterEditorProps>
-  eventsKeptDays?: number
-  keptActions?: readonly string[]
 }

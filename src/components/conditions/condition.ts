@@ -253,21 +253,6 @@ export function eventCountOf(
   }
 }
 
-// reachesPastKept tells an event test that counts Events older than the analytical Events the
-// Instance keeps (ADR 0019, ADR 0153): one with no window, or a longer one, of an action whose
-// Events expire, so it counts only the Events kept. keptDays 0 keeps every Event.
-export function reachesPastKept(count: {
-  action: string
-  withinDays: number | undefined
-  keptDays: number
-  keptActions: readonly string[]
-}): boolean {
-  if (count.keptDays <= 0 || count.keptActions.includes(count.action)) {
-    return false
-  }
-  return count.withinDays === undefined || count.withinDays > count.keptDays
-}
-
 // testsNothing tells a filter that holds no test, which is no filter: an empty group that is not
 // negated holds for every Event.
 export function testsNothing(filter: AnyCondition | ConditionDraft): boolean {

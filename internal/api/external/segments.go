@@ -112,6 +112,5 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	}
 	res := &externalapi.PreviewSegmentResult{Count: narrow.Int32(preview.Count), UnknownEngagement: narrow.Int32(preview.UnknownEngagement)}
 	res.Recipients = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(preview.Recipients))
-	res.EventsKeptDays = externalapi.NewOptInt32FromPtr(convert.Int32Ptr(preview.EventsKeptDays))
 	return res, nil
 }

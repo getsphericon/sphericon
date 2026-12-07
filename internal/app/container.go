@@ -804,7 +804,7 @@ var contactsPackage = do.Package(
 	do.Lazy(func(do.Injector) (*orders.Revenues, error) { return orders.NewRevenues(), nil }),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
 		// An Event retention of 0 keeps every Event (ADR 0215).
-		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), 0), nil
+		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contactsexport.Module, error) {
 		return contactsexport.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*segments.Module](i), eligibility.New(),

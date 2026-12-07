@@ -4872,8 +4872,8 @@ export type EventInput = {
  * A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted.
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
  */
 export type EventLeaf = {
   kind: 'event';
@@ -4907,8 +4907,8 @@ export type EventLeaf = {
  * A count of how many times a Contact performed an Event action, over all time or within the
  * last `withinDays` days, of the Events that pass its `filter` (ADR 0153). Performed is atLeast 1,
  * not performed is atMost 0; "exactly" is a group of both. Engagement Events made by software
- * (machine opens and clicks) are not counted. A window longer than Event retention is capped by it:
- * expired Events are no longer counted.
+ * (machine opens and clicks) are not counted. All time is every Event the Contact ever recorded
+ * (ADR 0215).
  */
 export type EventLeafInput = {
   kind: 'event';
@@ -6622,12 +6622,6 @@ export type PreviewSegmentResult = {
    * on the routed Integration). The figure Schedule answers too. Absent unless a channel was given.
    */
   recipients?: number;
-  /**
-   * How many days of analytical Events the Instance keeps (ADR 0019): present when an event test
-   * counts with no window, or with one longer than that, since it counts only the Events kept.
-   * Absent when every Event is kept, or no event test reaches past them.
-   */
-  eventsKeptDays?: number;
 };
 
 /**

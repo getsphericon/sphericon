@@ -46714,19 +46714,12 @@ func (s *PreviewSegmentResult) encodeFields(e *jx.Encoder) {
 			s.Recipients.Encode(e)
 		}
 	}
-	{
-		if s.EventsKeptDays.Set {
-			e.FieldStart("eventsKeptDays")
-			s.EventsKeptDays.Encode(e)
-		}
-	}
 }
 
-var jsonFieldsNameOfPreviewSegmentResult = [4]string{
+var jsonFieldsNameOfPreviewSegmentResult = [3]string{
 	0: "count",
 	1: "unknownEngagement",
 	2: "recipients",
-	3: "eventsKeptDays",
 }
 
 // Decode decodes PreviewSegmentResult from json.
@@ -46771,16 +46764,6 @@ func (s *PreviewSegmentResult) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"recipients\"")
-			}
-		case "eventsKeptDays":
-			if err := func() error {
-				s.EventsKeptDays.Reset()
-				if err := s.EventsKeptDays.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"eventsKeptDays\"")
 			}
 		default:
 			return d.Skip()

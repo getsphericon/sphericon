@@ -2551,7 +2551,6 @@ export default interface Resources {
       "eventWindowEver": "∞",
       "eventWindowLabel": "In the last (days)",
       "eventWindowLead": "in the last",
-      "eventsKept": "Events of the last day are kept" | "Events of the last {{count, number}} days are kept",
       "loadMoreContacts": "Load more contacts",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",
