@@ -4461,7 +4461,7 @@ export type EmailSchemaResult = {
    */
   editorVersion: string;
   /**
-   * Node types by name. A document is `{"type":"doc","content":[...nodes]}`
+   * Node types by name. A document is `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}`
    */
   nodes: {
     [key: string]: EmailSchemaType;

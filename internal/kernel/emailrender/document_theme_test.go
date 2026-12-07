@@ -15,14 +15,14 @@ import (
 // globalContent node when a message is first authored. The server's render reads it back from the
 // document, so the brand reaches the stored body without anything resolving it at send time.
 func TestFromDocumentRendersTheThemeTheEditorWroteIntoTheDocument(t *testing.T) {
-	doc := `{"type":"doc","content":[
+	doc := `{"type":"doc","content":[{"type":"container","content":[
 	  {"type":"globalContent","attrs":{"data":{"theme":"basic","styles":[
 	    {"id":"body","title":"Body","inputs":[
 	      {"label":"Background","type":"color","prop":"backgroundColor","classReference":"body","value":"#abcdef"}]},
 	    {"id":"button","title":"Button","inputs":[
 	      {"label":"Background","type":"color","prop":"backgroundColor","classReference":"button","value":"#ff5500"}]}
 	  ]}}},
-	  {"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}`
+	  {"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}]}`
 
 	got, err := emailrender.FromDocument(t.Context(), renderer, nil, []byte(doc))
 	require.NoError(t, err)

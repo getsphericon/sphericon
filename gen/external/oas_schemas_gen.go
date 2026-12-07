@@ -15748,7 +15748,8 @@ func (s *EmailSchemaAttribute) SetRule(val string) {
 type EmailSchemaResult struct {
 	// Version of the editor whose export code renders a document.
 	EditorVersion string `json:"editorVersion"`
-	// Node types by name. A document is `{"type":"doc","content":[...nodes]}`.
+	// Node types by name. A document is
+	// `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}`.
 	Nodes EmailSchemaResultNodes `json:"nodes"`
 	// Mark types by name (bold, link ...), put in a text node's `marks`.
 	Marks EmailSchemaResultMarks `json:"marks"`
@@ -15820,7 +15821,8 @@ func (s *EmailSchemaResultMarks) init() EmailSchemaResultMarks {
 	return m
 }
 
-// Node types by name. A document is `{"type":"doc","content":[...nodes]}`.
+// Node types by name. A document is
+// `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}`.
 type EmailSchemaResultNodes map[string]EmailSchemaType
 
 func (s *EmailSchemaResultNodes) init() EmailSchemaResultNodes {

@@ -158,9 +158,9 @@ func TestLintLeavesEmojiAndTheJoinersOfScriptsAlone(t *testing.T) {
 
 // codeDoc is the golden code.json without its merge tags, which a code block breaks: Liquid
 // cannot read a tag whose spaces the code block wrote as U+00A0 U+200D U+200B.
-const codeDoc = `{"type":"doc","content":[
+const codeDoc = `{"type":"doc","content":[{"type":"container","content":[
 	{"type":"codeBlock","attrs":{"language":"bash","theme":"dracula"},"content":[{"type":"text","text":"pip install sphericon"}]},
-	{"type":"codeBlock","content":[{"type":"text","text":"const sent = await client.send({ to: 'a@example.com' }) // 202"}]}]}`
+	{"type":"codeBlock","content":[{"type":"text","text":"const sent = await client.send({ to: 'a@example.com' }) // 202"}]}]}]}`
 
 // ADR 0188: a check that fires on what the editor itself exports is wrong. Each document of the
 // editor's golden exports is linted as it is saved: its body as FromDocument stores it.

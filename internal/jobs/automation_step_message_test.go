@@ -33,8 +33,8 @@ func messageOf(step automationstep.ID, asked string) map[string]any {
 // paragraphDoc is an email document of one paragraph holding text, as a Step stores it: a Step is
 // its document, which the save renders to the body (ADR 0216).
 func paragraphDoc(text string) json.RawMessage {
-	return json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":` +
-		strconv.Quote(text) + `}]}]}`)
+	return json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":` +
+		strconv.Quote(text) + `}]}]}]}`)
 }
 
 // welcomeEmail is an email Step that sends a welcome.

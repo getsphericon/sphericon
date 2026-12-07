@@ -31,7 +31,12 @@ const SENT: UpdateAutomationInput = {
         doc: {
           type: 'doc',
           content: [
-            { type: 'heading', attrs: { level: 9 }, content: [{ type: 'text', text: 'Hi' }] },
+            {
+              type: 'container',
+              content: [
+                { type: 'heading', attrs: { level: 9 }, content: [{ type: 'text', text: 'Hi' }] },
+              ],
+            },
           ],
         },
       },

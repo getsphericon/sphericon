@@ -34,7 +34,7 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 
 	row := env.DB.Broadcast.GetX(ctx, int64(res.ID))
 	assert.Equal(t, res.Content.Body, *row.Body)
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(row.Doc))
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}]}`, string(row.Doc))
 	require.NotNil(t, row.EditorVersion)
 
 	// Saving another document rebuilds the body.
@@ -64,7 +64,7 @@ func TestSiteBroadcastsSaveADocumentWithItsBody(t *testing.T) {
 	assert.Contains(t, kept.Content.Body, "Second")
 	assert.NotContains(t, kept.Content.Body, "Stale")
 	row = env.DB.Broadcast.GetX(ctx, int64(res.ID))
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Second"}]}]}`, string(row.Doc))
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Second"}]}]}]}`, string(row.Doc))
 	require.NotNil(t, row.EditorVersion)
 }
 
@@ -77,7 +77,7 @@ func TestSiteBroadcastsRefuseADocumentThatCannotBeRendered(t *testing.T) {
 
 	badLevel := map[string]jx.Raw{
 		"type":    jx.Raw(`"doc"`),
-		"content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`),
+		"content": jx.Raw(`[{"type":"container","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}]`),
 	}
 	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Bad",

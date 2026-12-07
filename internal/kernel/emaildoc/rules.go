@@ -35,6 +35,7 @@ var (
 // (editorSchema refuses a schema without one).
 const (
 	nodeDoc         = "doc"
+	nodeContainer   = "container"
 	nodeText        = "text"
 	nodeHeading     = "heading"
 	nodeButton      = "button"
@@ -57,7 +58,19 @@ func checkRules(root any) error {
 	if !ok || len(content) == 0 {
 		return invalidf("The document has no content: \"content\" must be a non-empty array of nodes.")
 	}
+	// The editor holds a message's blocks in a container and wraps a document that has none when it
+	// opens it, which moves the selection to the end of the message: a link there opens its menu
+	// before anyone clicks. A document is written as the editor holds it, as the editor checks it
+	// (some top-level node is the container), ADR 0217.
+	if !slices.ContainsFunc(content, isContainer) {
+		return invalidf("The document's blocks go inside a container, as the editor holds them: {\"type\":\"doc\",\"content\":[{\"type\":\"container\",\"content\":[...]}]}.")
+	}
 	return checkChildren(object, nodeDoc)
+}
+
+func isContainer(node any) bool {
+	object, ok := node.(map[string]any)
+	return ok && object["type"] == nodeContainer
 }
 
 func checkChildren(parent map[string]any, path string) error {

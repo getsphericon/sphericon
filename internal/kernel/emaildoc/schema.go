@@ -52,7 +52,7 @@ var editorSchema = sync.OnceValue(func() Schema {
 	}
 	// The rules name these types; an editor update that renames one must fail here, not let
 	// a rule match nothing.
-	for _, node := range []string{nodeDoc, nodeText, nodeHeading, nodeButton, nodeImage, nodeOrderedList, nodeCodeBlock} {
+	for _, node := range []string{nodeDoc, nodeContainer, nodeText, nodeHeading, nodeButton, nodeImage, nodeOrderedList, nodeCodeBlock} {
 		if _, ok := loaded.Nodes[node]; !ok {
 			panic(fmt.Sprintf("emaildoc: the editor's schema has no %q node the rules name", node))
 		}

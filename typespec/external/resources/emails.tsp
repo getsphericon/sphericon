@@ -121,7 +121,7 @@ model EmailSchemaResult {
   /** Version of the editor whose export code renders a document */
   editorVersion: string;
 
-  /** Node types by name. A document is `{"type":"doc","content":[...nodes]}` */
+  /** Node types by name. A document is `{"type":"doc","content":[{"type":"container","content":[...nodes]}]}` */
   nodes: Record<EmailSchemaType>;
 
   /** Mark types by name (bold, link ...), put in a text node's `marks` */

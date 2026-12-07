@@ -194,10 +194,10 @@ func TestLintFindsNoImagesOnlyOrInsecureOrShortenedLinkInTheEditorsExports(t *te
 
 // imageAndFooterDoc is a document of an image and the Brand kit's footer under a rule, as the
 // starter Templates print it.
-const imageAndFooterDoc = `{"type":"doc","content":[{"type":"section","attrs":{"style":"background-color:#ffffff"},"content":[
+const imageAndFooterDoc = `{"type":"doc","content":[{"type":"container","content":[{"type":"section","attrs":{"style":"background-color:#ffffff"},"content":[
 	{"type":"image","attrs":{"src":"https://cdn.acme.co/sale.png","alt":"Sale","alignment":"left","width":"120","height":"auto"}},
 	{"type":"horizontalRule"},
-	{"type":"paragraph","attrs":{"style":"color:#111827;font-family:Arial;font-size:12px"},"content":[{"type":"text","text":"Acme Inc, 1 Main St"}]}]}]}`
+	{"type":"paragraph","attrs":{"style":"color:#111827;font-family:Arial;font-size:12px"},"content":[{"type":"text","text":"Acme Inc, 1 Main St"}]}]}]}]}`
 
 func TestLintLeavesTheBrandKitsFooterOutOfAnExportedImagesOnlyMessage(t *testing.T) {
 	content, err := emailrender.FromDocument(t.Context(), renderer, nil, []byte(imageAndFooterDoc))

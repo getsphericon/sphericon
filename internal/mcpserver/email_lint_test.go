@@ -35,9 +35,9 @@ func lint(t *testing.T, env *testhelper.TestEnv, args map[string]any, scopes ...
 
 // paragraphDoc is an email document of one paragraph holding text, as an agent writes it.
 func paragraphDoc(text string) map[string]any {
-	return map[string]any{"type": "doc", "content": []any{map[string]any{
+	return map[string]any{"type": "doc", "content": []any{map[string]any{"type": "container", "content": []any{map[string]any{
 		"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": text}},
-	}}}
+	}}}}}
 }
 
 // finding is the first finding of the code, and whether there is one.
@@ -73,9 +73,9 @@ func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 
 func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
-	badHeading := map[string]any{"type": "doc", "content": []any{map[string]any{
+	badHeading := map[string]any{"type": "doc", "content": []any{map[string]any{"type": "container", "content": []any{map[string]any{
 		"type": "heading", "attrs": map[string]any{"level": 9}, "content": []any{map[string]any{"type": "text", "text": "x"}},
-	}}}
+	}}}}}
 
 	got := lint(t, env, map[string]any{"doc": badHeading}, "templates:read")
 	findingCodes := fieldValues(got.Errors, "code")

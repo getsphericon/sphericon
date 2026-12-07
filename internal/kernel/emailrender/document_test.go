@@ -34,7 +34,7 @@ func TestFromDocumentBuildsAStorableBody(t *testing.T) {
 func TestFromDocumentRefusesWhatCannotBeRendered(t *testing.T) {
 	for name, doc := range map[string]string{
 		"not a document":     `{"type":"nope"}`,
-		"heading of level 9": `{"type":"doc","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}`,
+		"heading of level 9": `{"type":"doc","content":[{"type":"container","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}]}`,
 		"not JSON":           `[`,
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -47,7 +47,7 @@ func TestFromDocumentRefusesWhatCannotBeRendered(t *testing.T) {
 func TestFromDocumentChecksTheSubjectToo(t *testing.T) {
 	subject := "{% if %}"
 	_, err := emailrender.FromDocument(t.Context(), renderer, &subject,
-		[]byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x"}]}]}`))
+		[]byte(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"x"}]}]}]}`))
 	require.ErrorIs(t, err, emailrender.ErrInvalidContent)
 }
 
@@ -58,7 +58,7 @@ func TestFromDocumentSaysARenderThatCouldNotRunIsNotTheDocumentsFault(t *testing
 	cancel()
 
 	_, err := emailrender.FromDocument(ctx, renderer, nil,
-		[]byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x"}]}]}`))
+		[]byte(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"x"}]}]}]}`))
 
 	require.ErrorIs(t, err, emailrender.ErrRenderUnavailable)
 	require.ErrorIs(t, err, context.Canceled)
@@ -66,7 +66,7 @@ func TestFromDocumentSaysARenderThatCouldNotRunIsNotTheDocumentsFault(t *testing
 }
 
 func TestResolveContent(t *testing.T) {
-	doc := []byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}`)
+	doc := []byte(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello"}]}]}]}`)
 
 	t.Run("a document is rendered to the body", func(t *testing.T) {
 		got, err := emailrender.ResolveContent(t.Context(), renderer, nil, doc)

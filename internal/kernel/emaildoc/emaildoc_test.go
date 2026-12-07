@@ -29,8 +29,9 @@ func paragraph(s string) node {
 	return node{"type": "paragraph", "content": []any{text(s)}}
 }
 
+// doc is an editor document holding the blocks in its container.
 func doc(content ...any) []byte {
-	out, err := json.Marshal(node{"type": "doc", "content": content})
+	out, err := json.Marshal(node{"type": "doc", "content": []any{node{"type": "container", "content": content}}})
 	if err != nil {
 		panic(err)
 	}
@@ -244,6 +245,11 @@ func TestValidationGivesReasons(t *testing.T) {
 			"not JSON",
 			[]byte(`{"type":"doc"`),
 			[]string{"not valid JSON"},
+		},
+		{
+			"blocks outside a container",
+			[]byte(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"x"}]}]}`),
+			[]string{"inside a container", `"type":"container"`},
 		},
 		{
 			"root is not a doc",

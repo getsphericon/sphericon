@@ -297,8 +297,8 @@ func emailVia(id *int64) automationstep.Email {
 // paragraph is an email document of one paragraph holding text: what a step is written as
 // (ADR 0216), its body rendered by the save.
 func paragraph(text string) json.RawMessage {
-	return json.RawMessage(`{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":` +
-		strconv.Quote(text) + `}]}]}`)
+	return json.RawMessage(`{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":` +
+		strconv.Quote(text) + `}]}]}]}`)
 }
 
 func TestEachEmailStepSavesTheIntegrationItSendsThrough(t *testing.T) {

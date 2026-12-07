@@ -32,7 +32,7 @@ func TestSiteTemplatesSaveADocumentWithItsBody(t *testing.T) {
 
 	row := env.DB.EmailTemplate.GetX(ctx, int64(res.ID))
 	assert.Equal(t, res.Body, row.Body)
-	assert.JSONEq(t, `{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}`, string(row.Doc))
+	assert.JSONEq(t, `{"type":"doc","content":[{"type":"container","content":[{"type":"paragraph","content":[{"type":"text","text":"Hello {{ first_name }}"}]}]}]}`, string(row.Doc))
 	require.NotNil(t, row.EditorVersion)
 	assert.Equal(t, emaildoc.EditorVersion(), *row.EditorVersion)
 
@@ -61,7 +61,7 @@ func TestSiteTemplatesRefuseADocumentThatCannotBeRendered(t *testing.T) {
 
 	badLevel := map[string]jx.Raw{
 		"type":    jx.Raw(`"doc"`),
-		"content": jx.Raw(`[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]`),
+		"content": jx.Raw(`[{"type":"container","content":[{"type":"heading","attrs":{"level":9},"content":[{"type":"text","text":"x"}]}]}]`),
 	}
 	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Name: "Bad", Doc: siteapi.NewOptNilEditorDocument(badLevel),

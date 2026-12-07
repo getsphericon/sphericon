@@ -56,7 +56,12 @@ const DRAFT = {
 
 const DOC = {
   type: 'doc',
-  content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+  content: [
+    {
+      type: 'container',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello there' }] }],
+    },
+  ],
 }
 
 const template = (n: number, subject: string, doc: object | null = null) => ({
@@ -167,9 +172,17 @@ test('picking a template copies its subject and document, and saves them as they
 const WITH_IMAGE = {
   type: 'doc',
   content: [
-    { type: 'paragraph', content: [{ type: 'text', text: 'Before the picture' }] },
-    { type: 'image', attrs: { src: 'https://cdn.example.com/hero.png', alt: 'Our new product' } },
-    { type: 'paragraph', content: [{ type: 'text', text: 'After the picture' }] },
+    {
+      type: 'container',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Before the picture' }] },
+        {
+          type: 'image',
+          attrs: { src: 'https://cdn.example.com/hero.png', alt: 'Our new product' },
+        },
+        { type: 'paragraph', content: [{ type: 'text', text: 'After the picture' }] },
+      ],
+    },
   ],
 }
 
@@ -277,8 +290,13 @@ test('a failed upload shows its reason and leaves no picture', async () => {
 const TWO_PARAGRAPHS = {
   type: 'doc',
   content: [
-    { type: 'paragraph', content: [{ type: 'text', text: 'Opening line' }] },
-    { type: 'paragraph', content: [{ type: 'text', text: 'Closing line' }] },
+    {
+      type: 'container',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Opening line' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Closing line' }] },
+      ],
+    },
   ],
 }
 
