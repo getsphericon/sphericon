@@ -3082,11 +3082,6 @@ export default interface Resources {
         "addressLabel": "Email address or phone number",
         "capturedMessages": "Captured messages: {{n, number}}",
         "channelColumn": "Channel",
-        "channels": {
-          "email": "Email",
-          "sms": "SMS",
-          "telegram": "Telegram"
-        },
         "contactHeld": "Contact: held",
         "contactNotHeld": "Contact: none",
         "deliveryRecords": "Delivery records: {{n, number}}",

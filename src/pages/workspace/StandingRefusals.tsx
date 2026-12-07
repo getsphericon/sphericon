@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import type {
-  ChannelStateChannel,
   SendingSourceKind,
   SiteContactHoldings,
   SiteHeldOptOut,
 } from '../../generated/site/types.gen.ts'
+import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useOptOutVias, useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import type { FieldColumn } from '../../utils/tableColumns.ts'
@@ -30,11 +30,7 @@ export function StandingRefusals({ held }: { held: SiteContactHoldings }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
 
-  const channels: Record<ChannelStateChannel, string> = {
-    email: t(($) => $.settings.privacy.channels.email),
-    sms: t(($) => $.settings.privacy.channels.sms),
-    telegram: t(($) => $.settings.privacy.channels.telegram),
-  }
+  const channels = useAnalyticsChannelNames()
   const vias = useOptOutVias()
   const provenances = useTrackingProvenances()
   // What an opt-out is of, by the Workspace's name for its Sending source.
