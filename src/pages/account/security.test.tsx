@@ -37,8 +37,6 @@ const enrollment: SiteSecondFactorEnrollment = {
   secret: 'JBSWY3DPEHPK3PXP',
   otpauthUri:
     'otpauth://totp/sphericon:info@getsphericon.com?secret=JBSWY3DPEHPK3PXP&issuer=sphericon',
-  qrCode:
-    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
 }
 const codes = ['aaaaa-bbbbb', 'ccccc-ddddd'] as const
 

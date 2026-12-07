@@ -30,7 +30,7 @@ export function ScopePicker<Scope extends string>({
 
   return (
     <Input.Wrapper label={label} error={error}>
-      <ScrollArea.Autosize mah={320} mt="xs" type="auto">
+      <ScrollArea.Autosize mah={320} mt="xs" type="auto" scrollFade="y">
         <Stack gap="xs">
           {groups.map(([resource, scopes = []]) => {
             const count = scopes.filter((scope) => selected.has(scope)).length

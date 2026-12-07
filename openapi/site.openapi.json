@@ -30888,7 +30888,7 @@
       },
       "SiteSecondFactorEnrollment": {
         "type": "object",
-        "required": ["enrollmentId", "secret", "otpauthUri", "qrCode"],
+        "required": ["enrollmentId", "secret", "otpauthUri"],
         "properties": {
           "enrollmentId": {
             "allOf": [
@@ -30905,10 +30905,6 @@
           "otpauthUri": {
             "type": "string",
             "description": "The otpauth:// URI the QR code encodes"
-          },
-          "qrCode": {
-            "type": "string",
-            "description": "The QR code of the otpauth URI, as a PNG data URI"
           }
         },
         "description": "A pending enrollment: the TOTP secret to add to an authenticator app"

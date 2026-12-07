@@ -251,3 +251,50 @@ test('a NumberField hands the form a number as typed, and null while it is blank
   await expect.element(screen.getByLabelText('Seconds')).toHaveValue('-5')
   await expect.poll(() => values).toEqual([null, null, -5])
 })
+
+// A form of one phone, which records each value the field hands it.
+function PhoneProbe({
+  stored,
+  defaultCountry,
+  values,
+}: {
+  stored: string
+  defaultCountry?: string
+  values: unknown[]
+}) {
+  const form = useAppForm({
+    defaultValues: { phone: stored },
+    listeners: {
+      onChange: ({ formApi }) => {
+        values.push(formApi.state.values.phone)
+      },
+    },
+  })
+  return (
+    <form.AppField name="phone">
+      {(field) => (
+        <field.PhoneField label="Phone" {...(defaultCountry ? { defaultCountry } : {})} />
+      )}
+    </form.AppField>
+  )
+}
+
+test('a PhoneField shows a stored number and leaves it as stored until it is typed in', async () => {
+  const values: unknown[] = []
+  const screen = await renderWithProviders(
+    <PhoneProbe stored="+442071234567" defaultCountry="us" values={values} />,
+  )
+
+  await expect.element(screen.getByLabelText('Phone')).toHaveValue('+44 2071 234567')
+  expect(values).toEqual([])
+})
+
+test('a PhoneField reads digits without a dial code in its default country', async () => {
+  const values: unknown[] = []
+  const screen = await renderWithProviders(
+    <PhoneProbe stored="" defaultCountry="us" values={values} />,
+  )
+  await screen.getByLabelText('Phone').fill('4155550100')
+
+  await expect.poll(() => values.at(-1)).toBe('+14155550100')
+})

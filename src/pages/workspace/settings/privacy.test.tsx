@@ -1,5 +1,5 @@
 import { HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import {
   handleSiteContactsErase,
@@ -13,6 +13,7 @@ import type {
 } from '../../../generated/site/types.gen.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { answerOf } from '../../../test/answers.ts'
+import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
@@ -21,14 +22,6 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { PrivacyPage } from './privacy.tsx'
-
-const saved = vi.hoisted((): (string | undefined)[] => [])
-
-vi.mock('file-saver', () => ({
-  saveAs: (_data: Blob | string, filename?: string) => {
-    saved.push(filename)
-  },
-}))
 
 const PRIVACY_ROUTE = routeMount(privacyRoute, { workspaceId: '101' })
 
@@ -122,6 +115,7 @@ test('a failed lookup other than a rejected address shows the generic error', as
 })
 
 test('a found Contact can be exported by the looked-up address', async () => {
+  const saved = recordDownloads()
   const asked: (string | null)[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),

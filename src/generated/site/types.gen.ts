@@ -12356,10 +12356,6 @@ export type SiteSecondFactorEnrollment = {
    * The otpauth:// URI the QR code encodes
    */
   otpauthUri: string;
-  /**
-   * The QR code of the otpauth URI, as a PNG data URI
-   */
-  qrCode: string;
 };
 
 /**

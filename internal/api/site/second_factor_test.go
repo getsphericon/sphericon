@@ -68,7 +68,6 @@ type enrollmentRes struct {
 	EnrollmentID string `json:"enrollmentId"`
 	Secret       string `json:"secret"`
 	OtpauthURI   string `json:"otpauthUri"`
-	QRCode       string `json:"qrCode"`
 }
 
 func (s *secondFactorEnv) start(t *testing.T, session string) enrollmentRes {
@@ -117,7 +116,6 @@ func TestEnrollmentIsPendingUntilConfirmedWithAValidCode(t *testing.T) {
 	assert.NotEmpty(t, e.Secret)
 	assert.Contains(t, e.OtpauthURI, "otpauth://totp/")
 	assert.Contains(t, e.OtpauthURI, "secret="+e.Secret)
-	assert.Contains(t, e.QRCode, "data:image/png;base64,")
 	pending := s.status(t, acting)
 	assert.Equal(t, factorStatus{Pending: true}, pending, "an unconfirmed secret is not a Second factor")
 

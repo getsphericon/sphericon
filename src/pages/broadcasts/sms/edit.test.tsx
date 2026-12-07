@@ -178,7 +178,7 @@ test('an SMS broadcast is test-sent to the typed number, then scheduled', async 
   await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect.element(screen.getByText('Test text sent')).toBeInTheDocument()
-  expect(tests).toEqual([{ phone: '+1 415 555 0100' }])
+  expect(tests).toEqual([{ phone: '+14155550100' }])
   const sendATestToControl = screen.getByLabelText('Send a test to').elements()
   expect(sendATestToControl).toEqual([])
 

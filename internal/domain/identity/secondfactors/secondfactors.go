@@ -168,7 +168,6 @@ type Enrollment struct {
 	ID     int64  // identity of the pending enrollment
 	Secret string // base32 key
 	URI    string // otpauth:// URI
-	QRCode string // PNG data URI of the URI
 }
 
 // StartEnrollment creates a pending secret for the User u once they prove their identity
@@ -198,7 +197,7 @@ func (m *Module) StartEnrollment(ctx context.Context, u *ent.User, proof users.I
 		if err != nil {
 			return err
 		}
-		enrollment = &Enrollment{ID: moved.Factor.Generation, Secret: key.Secret, URI: key.URI, QRCode: key.QRCode}
+		enrollment = &Enrollment{ID: moved.Factor.Generation, Secret: key.Secret, URI: key.URI}
 		return nil
 	})
 	return enrollment, err

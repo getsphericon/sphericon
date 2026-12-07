@@ -2115,16 +2115,11 @@ func (s *StaffEnrolment) encodeFields(e *jx.Encoder) {
 		e.FieldStart("uri")
 		e.Str(s.URI)
 	}
-	{
-		e.FieldStart("qrCode")
-		e.Str(s.QrCode)
-	}
 }
 
-var jsonFieldsNameOfStaffEnrolment = [3]string{
+var jsonFieldsNameOfStaffEnrolment = [2]string{
 	0: "secret",
 	1: "uri",
-	2: "qrCode",
 }
 
 // Decode decodes StaffEnrolment from json.
@@ -2160,18 +2155,6 @@ func (s *StaffEnrolment) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"uri\"")
 			}
-		case "qrCode":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.QrCode = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"qrCode\"")
-			}
 		default:
 			return d.Skip()
 		}
@@ -2182,7 +2165,7 @@ func (s *StaffEnrolment) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -3843,8 +3843,7 @@ export const zSiteSecondFactorDisableInput = z.strictObject({
 export const zSiteSecondFactorEnrollment = z.object({
   enrollmentId: zEntityId,
   secret: z.string(),
-  otpauthUri: z.string(),
-  qrCode: z.string()
+  otpauthUri: z.string()
 });
 
 /**

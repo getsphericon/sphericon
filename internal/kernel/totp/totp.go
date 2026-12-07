@@ -1,16 +1,13 @@
 // Package totp is the TOTP arithmetic shared by every second step (a User's Second
-// factor, ADR 0020, and a Staff member's TOTP, ADR 0026): new keys with their QR code, and
+// factor, ADR 0020, and a Staff member's TOTP, ADR 0026): new keys with their otpauth:// URI, and
 // matching a submitted code against a secret at a clock. It holds no state: each caller
 // stores the last accepted time step itself and makes the conditional write that makes
 // a code single-use.
 package totp
 
 import (
-	"bytes"
 	"crypto/subtle"
 	"encoding/base32"
-	"encoding/base64"
-	"image/png"
 	"strings"
 	"time"
 
@@ -21,8 +18,7 @@ import (
 const (
 	period = 30 // seconds per TOTP time step
 	// skew is how many steps either side of now a code is accepted for (clock drift).
-	skew   = 1
-	qrSize = 200
+	skew = 1
 )
 
 var validateOpts = totp.ValidateOpts{Period: period, Digits: otp.DigitsSix, Algorithm: otp.AlgorithmSHA1}
@@ -30,8 +26,7 @@ var validateOpts = totp.ValidateOpts{Period: period, Digits: otp.DigitsSix, Algo
 // Key is a freshly generated TOTP secret, shown so it can be added to an app.
 type Key struct {
 	Secret string // base32 key
-	URI    string // otpauth:// URI
-	QRCode string // PNG data URI of the URI
+	URI    string // otpauth:// URI, which the page draws as a QR code
 }
 
 // New generates a key for account under issuer.
@@ -58,19 +53,7 @@ func generate(issuer, account string, secret []byte) (*Key, error) {
 	if err != nil {
 		return nil, err
 	}
-	img, err := key.Image(qrSize, qrSize)
-	if err != nil {
-		return nil, err
-	}
-	var buf bytes.Buffer
-	if err := png.Encode(&buf, img); err != nil {
-		return nil, err
-	}
-	return &Key{
-		Secret: key.Secret(),
-		URI:    key.URL(),
-		QRCode: "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes()),
-	}, nil
+	return &Key{Secret: key.Secret(), URI: key.URL()}, nil
 }
 
 // Match reports the time step code is the secret's code for, among the steps within the

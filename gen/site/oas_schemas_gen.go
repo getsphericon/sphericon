@@ -50112,8 +50112,6 @@ type SiteSecondFactorEnrollment struct {
 	Secret string `json:"secret"`
 	// The otpauth:// URI the QR code encodes.
 	OtpauthUri string `json:"otpauthUri"`
-	// The QR code of the otpauth URI, as a PNG data URI.
-	QrCode string `json:"qrCode"`
 }
 
 // GetEnrollmentId returns the value of EnrollmentId.
@@ -50131,11 +50129,6 @@ func (s *SiteSecondFactorEnrollment) GetOtpauthUri() string {
 	return s.OtpauthUri
 }
 
-// GetQrCode returns the value of QrCode.
-func (s *SiteSecondFactorEnrollment) GetQrCode() string {
-	return s.QrCode
-}
-
 // SetEnrollmentId sets the value of EnrollmentId.
 func (s *SiteSecondFactorEnrollment) SetEnrollmentId(val EntityId) {
 	s.EnrollmentId = val
@@ -50149,11 +50142,6 @@ func (s *SiteSecondFactorEnrollment) SetSecret(val string) {
 // SetOtpauthUri sets the value of OtpauthUri.
 func (s *SiteSecondFactorEnrollment) SetOtpauthUri(val string) {
 	s.OtpauthUri = val
-}
-
-// SetQrCode sets the value of QrCode.
-func (s *SiteSecondFactorEnrollment) SetQrCode(val string) {
-	s.QrCode = val
 }
 
 // Proof of the User's password (or a fresh provider login or Passkey check), for starting an

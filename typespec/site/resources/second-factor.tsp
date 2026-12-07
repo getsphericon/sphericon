@@ -36,9 +36,6 @@ model SiteSecondFactorEnrollment {
 
   /** The otpauth:// URI the QR code encodes */
   otpauthUri: string;
-
-  /** The QR code of the otpauth URI, as a PNG data URI */
-  qrCode: string;
 }
 
 // The proof of identity an operation on how the User signs in asks for (ADR 0048), spread into

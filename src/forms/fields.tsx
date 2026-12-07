@@ -5,6 +5,7 @@ import {
   MultiSelect,
   NativeSelect,
   NumberInput,
+  PhoneInput,
   Radio,
   SegmentedControl,
   Select,
@@ -20,6 +21,7 @@ import type {
   NativeSelectProps,
   NumberInputProps,
   PasswordInputProps,
+  PhoneInputProps,
   RadioGroupProps,
   SegmentedControlProps,
   SelectProps,
@@ -55,6 +57,22 @@ export function TextField(props: Bound<TextInputProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(event) => field.handleChange(event.currentTarget.value)}
+      onBlur={field.handleBlur}
+      error={error}
+    />
+  )
+}
+
+// A phone number as E.164 ("+12025551234"), with its country picked from a list or read from the
+// dial code; '' while the input is blank. The server refuses a number it cannot read at its field.
+export function PhoneField(props: Bound<PhoneInputProps>) {
+  const { field, error } = useBoundField<string>()
+  return (
+    <PhoneInput
+      {...props}
+      name={field.name}
+      value={field.state.value}
+      onChange={(value) => field.handleChange(value)}
       onBlur={field.handleBlur}
       error={error}
     />
