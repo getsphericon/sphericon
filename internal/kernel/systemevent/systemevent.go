@@ -5,7 +5,11 @@
 // action is never one of them.
 package systemevent
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
+)
 
 // BounceKindProperty is the property of an email.bounced Event that says which kind of bounce it
 // was, one of the two below. The Suppressions module interprets hard bounces and runs of recipient-side soft bounces.
@@ -53,6 +57,11 @@ var EmailDeliveryActions = []string{
 // (ADR 0083): what a link report counts and what Attribution credits. A click of an Automation's
 // message names the version and the Step that sent it (ADR 0191).
 var ClickActions = []string{EmailClicked, TelegramClicked, SmsClicked}
+
+// UnsubscribedActions is the Event of an opt-out on each Channel: `<channel>.unsubscribed`.
+var UnsubscribedActions = map[channels.Channel]string{
+	channels.Email: EmailUnsubscribed, channels.SMS: SmsUnsubscribed, channels.Telegram: TelegramUnsubscribed,
+}
 
 // ConsentFactActions are the actions of the evidentiary consent Events a Destination's Consent
 // history is read from (ADR 0141): its Confirmations, opt-outs, returns, Engagement tracking
