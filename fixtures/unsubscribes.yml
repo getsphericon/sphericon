@@ -114,7 +114,7 @@
   channel: email
   destination: unsub-automation@tyrell.test
   sending_source: automation
-  automation_id: 7
+  automation_id: 5551
   contact_id: 5514
   workspace_id: 56
   created_at: '2026-01-01 00:00:00'
@@ -139,7 +139,7 @@
   channel: email
   destination: unsub-automation@lumon.test
   sending_source: automation
-  automation_id: 7
+  automation_id: 5550
   contact_id: 5524
   workspace_id: 55
   created_at: '2026-01-01 00:00:00'

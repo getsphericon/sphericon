@@ -1076,3 +1076,20 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The eligibility matrix (Lumon 55, Tyrell 56): the Automation its opt-out of one Automation names.
+- id: 5550 # fixture: AutomationLumonMatrix
+  revision: 1
+  name: Matrix welcome
+  status: inactive
+  draft_version_id: 5550
+  workspace_id: 55
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5551 # fixture: AutomationTyrellMatrix
+  revision: 1
+  name: Matrix welcome
+  status: inactive
+  draft_version_id: 5551
+  workspace_id: 56
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

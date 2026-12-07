@@ -1090,3 +1090,19 @@
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 5550
+  automation_id: 5550
+  trigger_action: signed_up
+  version: 1
+  steps: '{"id":"55500000-0000-4000-8000-000000000000","steps":[{"id":"55500000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 55
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5551
+  automation_id: 5551
+  trigger_action: signed_up
+  version: 1
+  steps: '{"id":"55510000-0000-4000-8000-000000000000","steps":[{"id":"55510000-0000-4000-8000-000000000001","type":"wait","seconds":3600}]}'
+  workspace_id: 56
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

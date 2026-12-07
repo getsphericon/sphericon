@@ -84,7 +84,7 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 	}, states[fixtures.TyrellMatrixUnsubBroadcastsID].Email)
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixUnsubAutomationEmail, State: eligibility.StateMayReceive,
-		OptOuts: []eligibility.OptOut{{Scope: sendingsource.Automation(7), At: matrixDay}},
+		OptOuts: []eligibility.OptOut{{Scope: sendingsource.Automation(fixtures.AutomationTyrellMatrixID), At: matrixDay}},
 	}, states[fixtures.TyrellMatrixUnsubAutomationID].Email, "an opt-out of one Automation leaves Broadcasts")
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixConfirmedSuppressedEmail, State: eligibility.StateSuppressed,
