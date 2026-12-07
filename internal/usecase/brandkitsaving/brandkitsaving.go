@@ -87,8 +87,8 @@ func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) (
 func (u *UseCase) createStarters(ctx context.Context, ts *ent.Scoped, kit brandkits.Kit) ([]*ent.EmailTemplate, error) {
 	starters := brandkits.Starters(kit)
 	made := make([]*ent.EmailTemplate, 0, len(starters))
-	for _, starter := range starters {
-		tpl, err := u.templates.CreateStarter(ctx, ts, starter)
+	for i := range starters {
+		tpl, err := u.templates.CreateStarter(ctx, ts, starters[i])
 		if err != nil {
 			return nil, err
 		}

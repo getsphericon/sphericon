@@ -33,6 +33,7 @@ func hiddenDoc() siteapi.EditorDocument { return testhelper.ParagraphDoc(hiddenT
 
 // hiddenBlocks is a Template's document of one paragraph holding hiddenText.
 func hiddenBlocks(t *testing.T) siteapi.OptNilEmailDocument {
+	t.Helper()
 	return testhelper.SiteBlocks(t, testhelper.ParagraphBlocks(hiddenText))
 }
 

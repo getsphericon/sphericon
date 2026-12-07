@@ -1206,17 +1206,9 @@ func buttonsSet(c Inputs, list []siteapi.TelegramButtonInput) patch.Field[[]tele
 	return patch.Set(lo.FromPtr(buttonsPtrIn(c, list)))
 }
 
-// nilDocumentIn and nilDocumentPatch are a message's document: null, as absent, writes none, and
-// an update keeps the stored one.
+// nilDocumentIn is a message's document: null, as absent, writes none.
 func nilDocumentIn(o siteapi.OptNilEditorDocument) json.RawMessage {
 	return convert.DocJSON(o.Value, o.Set && !o.Null)
-}
-
-func nilDocumentPatch(o siteapi.OptNilEditorDocument) patch.Field[json.RawMessage] {
-	if !o.Set || o.Null {
-		return patch.Keep[json.RawMessage]()
-	}
-	return patch.Set(convert.DocJSON(o.Value, true))
 }
 
 // blocksIn and blocksPatch are a message's document of Email blocks (ADR 0218): null, as absent,

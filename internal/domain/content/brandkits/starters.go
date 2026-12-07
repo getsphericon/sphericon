@@ -22,6 +22,9 @@ type Starter struct {
 // node is one block or inline content of a document.
 type node = map[string]any
 
+// typeKey is the key of a block's or an inline's type.
+const typeKey = "type"
+
 // Starters builds the four starter Templates (a welcome, a receipt, a digest and a one-button
 // message) in the Brand kit's brand: each takes the kit's style, its logo and its footer, so the
 // stored Template is the brand as it was when it was made (ADR 0218): the kit is not read again, and
@@ -95,24 +98,24 @@ func inlines(s string) []node {
 	for i, part := range strings.Split(s, variableMark) {
 		switch {
 		case i%2 == 1:
-			out = append(out, node{"type": "variable", "props": node{"name": part}})
+			out = append(out, node{typeKey: "variable", "props": node{"name": part}})
 		case part != "":
-			out = append(out, node{"type": "text", "text": part, "styles": node{}})
+			out = append(out, node{typeKey: "text", "text": part, "styles": node{}})
 		}
 	}
 	return out
 }
 
 func heading(level int, s string) node {
-	return node{"type": "heading", "props": node{"level": level}, "content": inlines(s)}
+	return node{typeKey: "heading", "props": node{"level": level}, "content": inlines(s)}
 }
 
 func paragraph(s string) node {
-	return node{"type": "paragraph", "content": inlines(s)}
+	return node{typeKey: "paragraph", "content": inlines(s)}
 }
 
 func divider() node {
-	return node{"type": "divider"}
+	return node{typeKey: "divider"}
 }
 
 // placeholderLink is where a button links when the Brand kit has no website: a name reserved for
@@ -129,7 +132,7 @@ func (k Kit) link() string {
 }
 
 func (k Kit) button(label string) node {
-	return node{"type": "button", "props": node{"text": label, "url": k.link(), "alignment": "left"}}
+	return node{typeKey: "button", "props": node{"text": label, "url": k.link(), "alignment": "left"}}
 }
 
 // logoWidth is the width of the logo in the starters, in pixels.
@@ -140,7 +143,7 @@ func (k Kit) logo() node {
 	if k.LogoURL == "" {
 		return nil
 	}
-	return node{"type": "image", "props": node{
+	return node{typeKey: "image", "props": node{
 		"url": k.LogoURL, "name": i18n.T(i18n.BrandkitLogoAlt, nil), "textAlignment": "left", "previewWidth": logoWidth,
 	}}
 }

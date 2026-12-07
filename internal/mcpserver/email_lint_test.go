@@ -193,7 +193,7 @@ func lintAsInitech(t *testing.T, env *testhelper.TestEnv, doc []any) lintResult 
 // Brand kit's style.
 func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
 	env := testhelper.Setup(t)
-	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Fr​ee gift","styles":{}}]},` +
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]},` +
 		`{"type":"button","props":{"text":"Claim it","url":"https://example.com/claim"}}]`
 	var agentDoc []any
 	require.NoError(t, json.Unmarshal([]byte(doc), &agentDoc))
