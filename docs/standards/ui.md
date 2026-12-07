@@ -36,8 +36,8 @@ error toast available until dismissed. A success toast closes after the usual de
 Every control has a name and every input a label, through Mantine props and markup, never custom
 CSS. The colors are Mantine's defaults, untuned: its secondary text (dimmed, an input's description
 and placeholder) falls under WCAG AA's 4.5:1 on white, and the check leaves contrast out. A link is
-underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, a
-table a `DataTable` (`src/components`), and each takes the focus. The test of a page or a modal
+underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, which
+takes the focus, and a table's rows take it in the data grid. The test of a page or a modal
 calls `expectAccessible()` once it shows its data: axe-core checks it against the WCAG 2.x A and AA
 rules it automates in the light scheme, but color contrast, and its link rule again in the dark one (rule 17,
 `page-test-checks-accessibility` in `CODING_STANDARDS.md`).
@@ -233,24 +233,21 @@ the confirmation.
 [Table view](https://cloudscape.design/patterns/resource-management/view/table-view/) and
 [global actions](https://cloudscape.design/patterns/general/actions/global-actions/).
 
-- A list of resources is a `PagedTable` (`mantine-datatable`) on a route with a `page` search
-  param. Columns run left to right by importance; a header does not change when a filter applies.
+- A list of resources is a `PagedTable` (Mantine's `@mantine/data-grid`) on a route with a `page`
+  search param. Columns run left to right by importance; a header does not change when a filter applies.
 - A list that is the whole page is its page header (`pageHeader`): the collection's name is the
   title, with the add control at its right ("Page header"). The row under it, the table's toolbar,
-  holds view controls, search and filters at the left and the table's actions at the right. The
-  grid pagination shows the range and total.
+  holds view controls, search and filters at the left and the table's actions at the right: it is
+  the grid's own toolbar. The grid's footer shows the range and total, and its pagination.
 - Every row of a list opens something, by a click anywhere on it but on a control. The table
   declares what (`rowClick` of `DataTable` and `PagedTable`, which they require): `link` for a row
   with a page of its own (a resource, its report, a Contact it is about), whose name is a `RowLink`
-  to the same target, so the row is reachable by keyboard and opens in a new tab, as a Cmd- or
-  Ctrl-click on the row does; `open` for a row shown in a modal (its edit form, a Sending domain's
+  to the same target, so the row is reachable by keyboard and opens in a new tab; `open` for a row shown in a modal (its edit form, a Sending domain's
   DNS records), never a destructive action, whose name is a `RowButton` that opens the same;
-  `expand` for a row whose details open under it, with a chevron at its end when they must open by
-  keyboard (the Audit log). A click on a control in a row (a link, a filter, a menu) does its own
+  `expand` for a row whose details open under it, by a click on the row or the grid's chevron. A click on a control in a row (a link, a filter, a menu) does its own
   thing and never opens the row. A name looks like the row's text (its color, weight 500, no
   underline): the whole row is the target, the name is not singled out. A row whose target is gone
-  (a Suppression without a Contact) or that has no details keeps the default cursor and opens
-  nothing. A row with nothing to open (a member, a token, a line of a deliverability report)
+  (a Suppression without a Contact) or that has no details opens nothing. A row with nothing to open (a member, a token, a line of a deliverability report)
   declares `'none'`, and a table that is not a list (key-value pairs, figures, an import preview)
   is a Mantine `Table`, which no click opens. A departure from Cloudscape, whose table opens a
   resource only by the link in its name. Numbers are right-aligned. Rows are striped.
@@ -271,7 +268,7 @@ the confirmation.
 - Filters search the whole collection, not the loaded page. A text filter for a known value; a
   single-value filter per property for a few properties; a property filter (a query builder) when
   there are many.
-- Place the view selector first at the left edge of the toolbar, followed by search and active filters. Use `FilterTextInput` and `FilterSelect` for list searches and filters in toolbars and column headers. They use the compact Mantine `xs` size and show a placeholder inside the field. The placeholder supplies the accessible name unless a more specific name is provided. Date filters follow the same convention. View and reporting-period selectors also use `xs`. A single-property filter opens from its column header using the grid's filter control. Each filter lives in the route's search and changes start on page one. A filter that matches nothing is zero results, not an empty list ("Empty states").
+- Place the view selector first at the left edge of the toolbar, followed by search and active filters. Use `FilterTextInput` for a list's search: it uses the compact Mantine `xs` size and shows a placeholder inside the field, which supplies the accessible name unless a more specific name is provided. Date filters follow the same convention. View and reporting-period selectors also use `xs`. A single-property filter is a `DataGrid.SelectFilter` chip in the toolbar, its column's `filterFn` the grid's `selectFilterFn`, bound to the route's search by `PagedTable`'s `filters`. Each filter lives in the route's search and changes start on page one. A filter that matches nothing is zero results, not an empty list ("Empty states").
 - A sortable column sorts the whole collection on the server. A column picked anew starts in its
   own direction (a name A to Z, a date the newest first); a second click turns it round. The
   default order is the absent search param, so the plain URL is the list as it first shows.
@@ -280,7 +277,7 @@ the confirmation.
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- Show active column filters as removable pills in a Mantine `Scroller` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
+- A column filter's chip shows its value and clears it. A filter no chip shows (one a link sets) is a removable pill of `ActiveTableFilters` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
@@ -337,13 +334,11 @@ unpublished changes above a live version are a detail of that status, not a seco
   ("Add automation"); for zero results, "Clear filter".
 - In Mantine: `EmptyState` (`@mantine/core`) with its `title` and `description`, and the action as
   a `Button variant="default"` inside `EmptyState.Actions`.
-- A list with nothing in it (its total is 0, from either state) shows the empty state in place of
-  the table, centered in the page's free height, under the toolbar. A departure from Cloudscape,
-  which keeps it inside the table, so that an empty page does not read as a table with a strip at
-  the top. A later page that comes back empty while the total is not keeps its table and
-  pagination. An analytics report that is empty as a whole does the same; an empty chart beside
-  other figures keeps the chart's height, its empty state in the middle.
-- In code: `CenteredEmptyState` (`src/components/`). `DashboardShell` stretches the main area to
+- A list with nothing in it (its total is 0, from either state) shows the empty state inside the
+  table, under its header, as Cloudscape does: the grid's `emptyState`, with the toolbar above it.
+  An analytics report that is empty as a whole shows it centered in the page's free height; an
+  empty chart beside other figures keeps the chart's height, its empty state in the middle.
+- In code, for a report: `CenteredEmptyState` (`src/components/`). `DashboardShell` stretches the main area to
   the viewport as a column; the page's root `Stack` takes `flex={1}`, and so does every wrapper
   between it and the empty state, or the state stays at the top.
 - An error is not an empty state: Cloudscape's empty-states page says to use an alert or a toast.
@@ -353,8 +348,8 @@ unpublished changes above a live version are a detail of that status, not a seco
 - An empty value in a cell or a key-value row is a hyphen, not a blank and not `0`.
 
 `PagedTable` takes the anatomy as `collection` (the title of the collection) and `empty`
-(`title`, an optional `description`, and the `action` button), and centers it when the list is
-empty. A list that is not a `PagedTable` renders the same by hand (`suppressions/list.tsx`).
+(`title`, an optional `description`, and the `action` button), and hands it to the grid as its
+`emptyState`. A table that is not a `PagedTable` hands its `DataTable` the same.
 
 ## Loading
 

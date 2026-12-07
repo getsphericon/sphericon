@@ -1,4 +1,4 @@
-import { MantineProvider } from '@mantine/core'
+import { createTheme, MantineProvider, mergeThemeOverrides, Portal } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -13,9 +13,10 @@ import { trackQueryClient } from './queryClients.ts'
 // Mirrors the provider stack from src/main.tsx so components render the same way
 // they do in the app. A fresh QueryClient per render keeps tests isolated;
 // retries are off so failed requests surface immediately instead of after delays.
-// Mantine's `env="test"` turns its transitions and portals off: without it every menu, modal
-// and toast animates, each Playwright action waits for the element to stop moving, and the
-// suite takes about 40% longer and times out under load.
+// Transitions are off: the browser prefers reduced motion (vite.config.ts) and the theme respects
+// it, so no Playwright action waits for a menu, a modal or a toast to stop moving. Portals stay on,
+// as in the app: a menu in a table's cell, which the data grid clips, opens over the page. They
+// render into the test's own container, which the screen's locators search.
 //
 // Components that depend on the router (useNavigate/useParams) need the router
 // wrapper from renderWithRouter.tsx instead; the whole app (renderApp there) passes the client its
@@ -24,13 +25,23 @@ export function makeQueryClient() {
   return createQueryClient({ queries: { retry: false }, mutations: { retry: false } })
 }
 
+const PORTALS = 'data-test-portals'
+
+const testTheme = mergeThemeOverrides(
+  theme,
+  createTheme({
+    components: { Portal: Portal.extend({ defaultProps: { target: `[${PORTALS}]` } }) },
+  }),
+)
+
 export async function renderWithProviders(ui: ReactNode, queryClient = makeQueryClient()) {
   trackQueryClient(queryClient)
 
   function Wrapper({ children }: { children: ReactNode }) {
     return (
       <QueryClientProvider client={queryClient}>
-        <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} env="test">
+        <MantineProvider theme={testTheme} cssVariablesResolver={cssVariablesResolver}>
+          <div {...{ [PORTALS]: true }} />
           <RegionalNumberInputs>
             <ModalsProvider>
               <NotificationsProvider>{children}</NotificationsProvider>

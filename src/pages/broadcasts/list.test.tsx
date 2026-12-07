@@ -198,7 +198,7 @@ test('choosing a page of the broadcasts puts it in the URL', async () => {
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await screen.getByRole('button', { name: '2', exact: true }).click()
+  await screen.getByRole('button', { name: 'Next page' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
 })
@@ -284,8 +284,7 @@ test('each broadcast shows its Channel, and the list filters by Channel through 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByRole('cell', { name: 'Email' })).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Channel', exact: true }).click()
-  await screen.getByRole('combobox', { name: 'Channel' }).click()
-  await screen.getByRole('option', { name: 'Email' }).click()
+  await screen.getByRole('radio', { name: 'Email' }).click()
 
   // The Channel replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ channel: 'email' })
@@ -349,9 +348,8 @@ test('the list filters by status through the URL', async () => {
     withSearch(LIST_ROUTE, { status: 'sending' }),
   )
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Status', exact: true }).click()
-  await screen.getByRole('combobox', { name: 'Status' }).click()
-  await screen.getByRole('option', { name: 'Cancelled' }).click()
+  await screen.getByRole('button', { name: /^Status/ }).click()
+  await screen.getByRole('radio', { name: 'Cancelled' }).click()
 
   // The status replaces the entry it was picked on, and the list is asked for it anew.
   await expect.poll(() => router.state.location.search).toEqual({ status: 'cancelled' })
@@ -397,7 +395,7 @@ test('one chip clears its column and the reset restores the current list with a 
     }),
   )
   const pathname = router.state.location.pathname
-  await screen.getByRole('button', { name: 'Remove Status: Draft' }).click()
+  await screen.getByRole('button', { name: 'Clear Status filter' }).click()
   await expect
     .poll(() => router.state.location.search)
     .toEqual({ channel: 'email', archived: true, extra: 'retained' })

@@ -358,11 +358,12 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   dark one, and fails the test with each violation's scheme, rule, impact and element. A violation is fixed in the component through Mantine props or markup; color
   contrast is left out, as the colors are Mantine's defaults; a rule the check leaves out is listed in the helper with its reason, and a test has no
   opt-out of its own.
-- **Rule 17, `code-block-is-focusable` (ast-grep) and the `DataTable` import (oxlint).** A region
-  that scrolls takes keyboard focus once, in its component: a block of code is `CodeBlock` and a
-  table is `DataTable`, both in `src/components`. A bare Mantine `Code block` is an ast-grep finding,
-  and importing `DataTable` from `mantine-datatable` anywhere but its wrapper is refused by oxlint's
-  `no-restricted-imports`. Mantine's own `Table.ScrollContainer` takes the focus from the theme.
+- **Rule 17, `code-block-is-focusable` (ast-grep) and the `useDataGrid` import (oxlint).** A region
+  that scrolls takes keyboard focus once, in its component: a block of code is `CodeBlock`, a
+  table's rows take the focus in Mantine's data grid, and Mantine's own `Table.ScrollContainer` takes
+  it from the theme. A bare Mantine `Code block` is an ast-grep finding. A table is `DataTable`
+  (`src/components`), which declares what a click on its rows does: importing `useDataGrid` from
+  `@mantine/data-grid` anywhere but its wrapper is refused by oxlint's `no-restricted-imports`.
 - **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message

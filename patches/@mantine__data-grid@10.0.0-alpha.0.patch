@@ -1,0 +1,52 @@
+diff --git a/lib/index.d.mts b/lib/index.d.mts
+index 376ea50566f7761306d7d6d3c1af2cf02fcdc302..d9e895fb3f098297a15e0fbe29e4e54f9340169f 100644
+--- a/lib/index.d.mts
++++ b/lib/index.d.mts
+@@ -1,24 +1,24 @@
+-export { DataGrid } from './DataGrid';
+-export type { DataGridProps, DataGridFactory, DataGridStylesNames, DataGridCssVariables, } from './DataGrid';
+-export { createDataGridColumnHelper } from './DataGrid.types';
+-export type { DataGridColumnDef, DataGridColumnMeta, DataGridTable, DataGridRow, DataGridCell, DataGridColumn, DataGridFilterFn, DataGridSortFn, DataGridEmptyStatePayload, } from './DataGrid.types';
+-export * from './DataGridFooter/index';
+-export * from './DataGridSelectionBar/index';
+-export * from './DataGridToolbar/index';
+-export * from './DataGridColumnMenu/index';
+-export * from './DataGridFilters/index';
+-export * from './filters/index';
+-export * from './labels';
+-export * from './export/index';
+-export * from './column-autosize/index';
+-export * from './hooks/index';
+-export type { DataGridControlSize } from './data-grid-sizes';
+-export { getColumnLabel } from './get-column-label';
+-export { UTILITY_COLUMN_IDS } from './utility-columns';
+-export type { DataGridUtilityColumn } from './utility-columns';
+-export { dataGridFeatures } from './table-features';
+-export type { DataGridFeatures } from './table-features';
++export { DataGrid } from './DataGrid.js';
++export type { DataGridProps, DataGridFactory, DataGridStylesNames, DataGridCssVariables, } from './DataGrid.js';
++export { createDataGridColumnHelper } from './DataGrid.types.js';
++export type { DataGridColumnDef, DataGridColumnMeta, DataGridTable, DataGridRow, DataGridCell, DataGridColumn, DataGridFilterFn, DataGridSortFn, DataGridEmptyStatePayload, } from './DataGrid.types.js';
++export * from './DataGridFooter/index.js';
++export * from './DataGridSelectionBar/index.js';
++export * from './DataGridToolbar/index.js';
++export * from './DataGridColumnMenu/index.js';
++export * from './DataGridFilters/index.js';
++export * from './filters/index.js';
++export * from './labels.js';
++export * from './export/index.js';
++export * from './column-autosize/index.js';
++export * from './hooks/index.js';
++export type { DataGridControlSize } from './data-grid-sizes.js';
++export { getColumnLabel } from './get-column-label.js';
++export { UTILITY_COLUMN_IDS } from './utility-columns.js';
++export type { DataGridUtilityColumn } from './utility-columns.js';
++export { dataGridFeatures } from './table-features.js';
++export type { DataGridFeatures } from './table-features.js';
+ export { flexRender } from '@tanstack/react-table';
+-export { editingFeature } from './editing-feature';
+-export type { DataGridEditingMode, DataGridEditingState, DataGridEditingStatus, DataGridCellStatus, DataGridEditStartPayload, DataGridEditSavePayload, DataGridEditSaveErrorPayload, DataGridEditCancelPayload, DataGridCellStatusPayload, } from './editing-feature';
+-export type { DataGridEditComponentProps } from './DataGrid.types';
++export { editingFeature } from './editing-feature.js';
++export type { DataGridEditingMode, DataGridEditingState, DataGridEditingStatus, DataGridCellStatus, DataGridEditStartPayload, DataGridEditSavePayload, DataGridEditSaveErrorPayload, DataGridEditCancelPayload, DataGridCellStatusPayload, } from './editing-feature.js';
++export type { DataGridEditComponentProps } from './DataGrid.types.js';

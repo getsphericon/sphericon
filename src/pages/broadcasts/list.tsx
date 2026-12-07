@@ -1,4 +1,5 @@
 import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
@@ -7,13 +8,11 @@ import { useTranslation } from 'react-i18next'
 
 import { ArchiveViewControl } from '../../components/ArchiveViewControl.tsx'
 import { BroadcastStatusBadge } from '../../components/BroadcastStatusBadge.tsx'
-import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
   siteBroadcastsArchiveMutation,
@@ -25,6 +24,7 @@ import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { broadcastsListQuery } from '../../utils/listQueries.ts'
 import { BroadcastHoldBadge } from './BroadcastHold.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
@@ -65,28 +65,6 @@ export function BroadcastsListPage() {
     t(($) => $.broadcasts.searchPlaceholder),
     (value) => changeFilter({ name: value }),
   )
-  const activeFilters = []
-  if (channel) {
-    activeFilters.push({
-      key: 'channel',
-      label: t(($) => $.table.activeFilter, {
-        label: t(($) => $.broadcasts.channelLabel),
-        value: t(($) => $.broadcasts.channels[channel]),
-      }),
-      onRemove: () => changeFilter({ channel: undefined }),
-    })
-  }
-  if (status) {
-    activeFilters.push({
-      key: 'status',
-      label: t(($) => $.table.activeFilter, {
-        label: t(($) => $.broadcasts.statusLabel),
-        value: t(($) => $.broadcasts.status[status]),
-      }),
-      onRemove: () => changeFilter({ status: undefined }),
-    })
-  }
-
   let empty: { title: string; action?: ReactNode } = {
     title: t(($) => $.broadcasts.noRecords),
     action: (
@@ -133,74 +111,59 @@ export function BroadcastsListPage() {
               onChange={(next) => changeFilter({ archived: next })}
             />
           ),
-          toolbar: <ActiveTableFilters filters={activeFilters} />,
-          ...textFilter.header,
-        }}
-        empty={empty}
-        rowClick={{ link: broadcastReport }}
-        columns={[
-          {
-            accessor: 'name',
-            title: t(($) => $.broadcasts.nameLabel),
-            render: (record) => <RowLink link={broadcastReport(record)}>{record.name}</RowLink>,
-          },
-          {
-            accessor: 'channel',
-            title: t(($) => $.broadcasts.channelLabel),
-            filter: (
-              <FilterSelect
-                comboboxProps={{ withinPortal: false }}
-                w={200}
-                clearable
-                aria-label={t(($) => $.broadcasts.channelFilter)}
-                placeholder={t(($) => $.broadcasts.channelAll)}
+          toolbar: (
+            <>
+              <DataGrid.SelectFilter
+                column="channel"
+                multiple={false}
                 data={zBroadcastChannel.options.map((value) => ({
                   value,
                   label: t(($) => $.broadcasts.channels[value]),
                 }))}
-                value={channel ?? null}
-                onChange={(next) =>
-                  changeFilter({
-                    channel: zBroadcastChannel
-                      .optional()
-                      .catch(undefined)
-                      .parse(next ?? undefined),
-                  })
-                }
               />
-            ),
-            filtering: Boolean(channel),
-            filterButtonLabel: t(($) => $.broadcasts.channelFilter),
-            render: (record) => t(($) => $.broadcasts.channels[record.channel]),
-          },
-          {
-            accessor: 'status',
-            title: t(($) => $.broadcasts.statusLabel),
-            filter: (
-              <FilterSelect
-                comboboxProps={{ withinPortal: false }}
-                w={200}
-                clearable
-                aria-label={t(($) => $.broadcasts.statusFilter)}
-                placeholder={t(($) => $.broadcasts.statusAll)}
+              <DataGrid.SelectFilter
+                column="status"
+                multiple={false}
                 data={zBroadcastStatus.options.map((value) => ({
                   value,
                   label: t(($) => $.broadcasts.status[value]),
                 }))}
-                value={status ?? null}
-                onChange={(next) =>
-                  changeFilter({
-                    status: zBroadcastStatus
-                      .optional()
-                      .catch(undefined)
-                      .parse(next ?? undefined),
-                  })
-                }
               />
+            </>
+          ),
+          ...textFilter.header,
+        }}
+        empty={empty}
+        rowClick={{ link: broadcastReport }}
+        filters={{
+          value: columnFilters({ channel, status }),
+          onChange: (next) => {
+            const { channel: nextChannel, status: nextStatus } = filterValues(next)
+            changeFilter({
+              channel: zBroadcastChannel.optional().catch(undefined).parse(nextChannel),
+              status: zBroadcastStatus.optional().catch(undefined).parse(nextStatus),
+            })
+          },
+        }}
+        columns={[
+          {
+            accessorKey: 'name',
+            header: t(($) => $.broadcasts.nameLabel),
+            cell: ({ row }) => (
+              <RowLink link={broadcastReport(row.original)}>{row.original.name}</RowLink>
             ),
-            filtering: Boolean(status),
-            filterButtonLabel: t(($) => $.broadcasts.statusFilter),
-            render: (record) => (
+          },
+          {
+            accessorKey: 'channel',
+            header: t(($) => $.broadcasts.channelLabel),
+            filterFn: selectFilterFn,
+            cell: ({ row }) => t(($) => $.broadcasts.channels[row.original.channel]),
+          },
+          {
+            accessorKey: 'status',
+            header: t(($) => $.broadcasts.statusLabel),
+            filterFn: selectFilterFn,
+            cell: ({ row: { original: record } }) => (
               <Group gap="xs">
                 <BroadcastStatusBadge status={record.status} />
                 {record.holdReason && <BroadcastHoldBadge />}
@@ -213,63 +176,63 @@ export function BroadcastsListPage() {
             ),
           },
           {
-            accessor: 'recipients',
-            title: t(($) => $.broadcasts.recipientsLabel),
-            render: (record) => record.stats.recipientsTotal,
+            id: 'recipients',
+            header: t(($) => $.broadcasts.recipientsLabel),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => record.stats.recipientsTotal,
           },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <MenuItemLink
-                    leftSection={<IconChartBar size={16} />}
-                    to={broadcastRoutes[record.channel].report}
-                    params={{ workspaceId, broadcastId: record.id }}
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>
+                <MenuItemLink
+                  leftSection={<IconChartBar size={16} />}
+                  to={broadcastRoutes[record.channel].report}
+                  params={{ workspaceId, broadcastId: record.id }}
+                >
+                  {t(($) => $.actions.report)}
+                </MenuItemLink>
+                <MenuItemLink
+                  leftSection={<IconPencil size={16} />}
+                  disabled={record.status !== 'draft' || Boolean(record.archivedAt)}
+                  to={broadcastRoutes[record.channel].edit}
+                  params={{ workspaceId, broadcastId: record.id }}
+                >
+                  {t(($) => $.actions.edit)}
+                </MenuItemLink>
+                {record.status === 'sending' && (
+                  <Menu.Item
+                    leftSection={<IconX size={16} />}
+                    color="red"
+                    onClick={() => cancelBroadcast(record)}
                   >
-                    {t(($) => $.actions.report)}
-                  </MenuItemLink>
-                  <MenuItemLink
-                    leftSection={<IconPencil size={16} />}
-                    disabled={record.status !== 'draft' || Boolean(record.archivedAt)}
-                    to={broadcastRoutes[record.channel].edit}
-                    params={{ workspaceId, broadcastId: record.id }}
-                  >
-                    {t(($) => $.actions.edit)}
-                  </MenuItemLink>
-                  {record.status === 'sending' && (
+                    {t(($) => $.broadcasts.cancel.action)}
+                  </Menu.Item>
+                )}
+                {record.status !== 'scheduled' &&
+                  record.status !== 'sending' &&
+                  (record.archivedAt ? (
                     <Menu.Item
-                      leftSection={<IconX size={16} />}
-                      color="red"
-                      onClick={() => cancelBroadcast(record)}
+                      leftSection={<IconArchiveOff size={16} />}
+                      onClick={() =>
+                        restoreBroadcast.mutate({ path: { workspaceId, id: record.id } })
+                      }
                     >
-                      {t(($) => $.broadcasts.cancel.action)}
+                      {t(($) => $.actions.unarchive)}
                     </Menu.Item>
-                  )}
-                  {record.status !== 'scheduled' &&
-                    record.status !== 'sending' &&
-                    (record.archivedAt ? (
-                      <Menu.Item
-                        leftSection={<IconArchiveOff size={16} />}
-                        onClick={() =>
-                          restoreBroadcast.mutate({ path: { workspaceId, id: record.id } })
-                        }
-                      >
-                        {t(($) => $.actions.unarchive)}
-                      </Menu.Item>
-                    ) : (
-                      <Menu.Item
-                        leftSection={<IconArchive size={16} />}
-                        onClick={() =>
-                          archiveBroadcast.mutate({ path: { workspaceId, id: record.id } })
-                        }
-                      >
-                        {t(($) => $.actions.archive)}
-                      </Menu.Item>
-                    ))}
-                </RowActionsMenu>
-              </Group>
+                  ) : (
+                    <Menu.Item
+                      leftSection={<IconArchive size={16} />}
+                      onClick={() =>
+                        archiveBroadcast.mutate({ path: { workspaceId, id: record.id } })
+                      }
+                    >
+                      {t(($) => $.actions.archive)}
+                    </Menu.Item>
+                  ))}
+              </RowActionsMenu>
             ),
           },
         ]}

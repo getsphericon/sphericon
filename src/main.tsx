@@ -20,7 +20,7 @@ import '@mantine/code-highlight/styles.css'
 import '@mantine/charts/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
-import 'mantine-datatable/styles.css'
+import '@mantine/data-grid/styles.css'
 import '@react-email/editor/themes/default.css'
 // The Condition builder's own stylesheet: its layout, a group's frame and the branch lines that tie
 // a group's rules together. The Mantine compat package draws the controls; the `--rqb-*` variables

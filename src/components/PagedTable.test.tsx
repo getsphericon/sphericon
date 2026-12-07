@@ -15,7 +15,6 @@ import { z } from 'zod'
 import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { preload } from '../utils/preload.ts'
-import type { FieldColumn } from '../utils/tableColumns.ts'
 import { PagedTable } from './PagedTable.tsx'
 import { AddButton } from './PageHeader.tsx'
 
@@ -80,7 +79,7 @@ async function renderTable(
       rowClick="none"
       onPageChange={() => undefined}
       options={list.options}
-      columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
+      columns={[{ accessorKey: 'id', header: 'Id' }]}
       loadErrorTitle="Failed to load"
       collection="Rows"
       empty={empty}
@@ -153,8 +152,8 @@ test('an empty list shows its heading, the description and the one action', asyn
   expect(calls).toEqual([[]])
 })
 
-// mantine-datatable renders its empty state under the rows too, only faded out: an action in it
-// would stay in the page, unseen but reached by Tab and read by a screen reader.
+// An empty state left in the page under the rows would be unseen but reached by Tab and read by a
+// screen reader.
 test('a list with rows holds no hidden empty state', async () => {
   const label = ['Add', 'row'].join(' ')
   const screen = await renderTable(source(), {
@@ -170,7 +169,7 @@ test('a list with rows holds no hidden empty state', async () => {
 test('the count follows the total of the collection', async () => {
   const screen = await renderTable(source())
 
-  await expect.element(screen.getByText('1-1/1')).toBeInTheDocument()
+  await expect.element(screen.getByText('1 row')).toBeInTheDocument()
 })
 
 test('a full-page list is its page header: the title, the add control, the toolbar and pagination', async () => {
@@ -182,7 +181,7 @@ test('a full-page list is its page header: the title, the add control, the toolb
       rowClick="none"
       onPageChange={() => undefined}
       options={list.options}
-      columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
+      columns={[{ accessorKey: 'id', header: 'Id' }]}
       loadErrorTitle="Failed to load"
       collection="Rows"
       empty={{ title: 'No rows' }}
@@ -194,21 +193,17 @@ test('a full-page list is its page header: the title, the add control, the toolb
   )
 
   await expect.element(screen.getByRole('heading', { name: 'Rows' })).toBeInTheDocument()
-  await expect.element(screen.getByText('1-1/3')).toBeInTheDocument()
+  await expect.element(screen.getByText('3 rows')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Add row' })).toBeInTheDocument()
   await expect.element(screen.getByText('Toolbar')).toBeInTheDocument()
   // The table does not repeat the title above itself.
   await expect.element(screen.getByText('Rows (3)')).not.toBeInTheDocument()
 })
 
-// Whether a text is on screen: mantine-datatable keeps its own in the DOM and marks it
-// data-active only while it shows.
+// Whether a text is on screen.
 function shown(text: string) {
   return [...document.body.querySelectorAll('*')].some(
-    (element) =>
-      element.childElementCount === 0 &&
-      element.textContent === text &&
-      element.closest('.mantine-datatable-empty-state:not([data-active])') === null,
+    (element) => element.childElementCount === 0 && element.textContent === text,
   )
 }
 
@@ -260,7 +255,7 @@ async function renderArchivableList(live: Promise<RowsPage>) {
             rowClick="none"
             onPageChange={() => undefined}
             options={listQuery(archived)}
-            columns={[{ accessor: 'id', title: 'Id' } satisfies FieldColumn<Row>]}
+            columns={[{ accessorKey: 'id', header: 'Id' }]}
             loadErrorTitle="Failed to load"
             collection="Rows"
             empty={
