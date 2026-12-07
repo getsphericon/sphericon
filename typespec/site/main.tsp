@@ -25,6 +25,7 @@ import "../common/holds.tsp";
 import "../common/outcomes.tsp";
 import "../common/consent.tsp";
 import "../common/engagement-tracking.tsp";
+import "../common/channel-state.tsp";
 import "../common/contacts.tsp";
 import "../common/limits.tsp";
 import "../common/integrations.tsp";

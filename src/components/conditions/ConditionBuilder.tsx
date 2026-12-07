@@ -23,11 +23,13 @@ import {
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
+  ChannelState,
+  ChannelStateChannel,
+  ChannelStateOperator,
   ContactAttribute,
   EngagementTrackingChannel,
   EngagementTrackingState,
   EventCountOperator,
-  HasOperator,
   MessageSender,
   SystemEventAction,
 } from '../../generated/site/types.gen.ts'
@@ -40,6 +42,7 @@ import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useTimeZone } from '../../hooks/useFormat.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import {
+  channelStateFieldId,
   customFieldId,
   eventFieldId,
   eventPresets,
@@ -58,7 +61,7 @@ import { ConditionValueEditor } from './ConditionValueEditor.tsx'
 import {
   attributeOperators,
   birthdayOperators,
-  haveOperators,
+  channelStateOperators,
   inputTypeOf,
   inputTypeOfField,
   operatorsOf,
@@ -84,8 +87,8 @@ function eventOperators(t: TFunction): Operator[] {
   ]
 }
 
-// The Contact's leaves: its text attributes, its birthday, its Tags, whether it can be reached on
-// Telegram or by SMS, and its Engagement tracking consent on each Channel.
+// The Contact's leaves: its text attributes, its birthday, its Tags, its Channel state and its
+// Engagement tracking consent on each Channel.
 function contactFields(t: TFunction): Field[] {
   return [
     ...Object.values(ContactAttribute).map((attribute) => ({
@@ -104,21 +107,19 @@ function contactFields(t: TFunction): Field[] {
       label: t(($) => $.conditions.fields.tag),
       operators: tagOperators(t),
     },
-    // Whether a Telegram chat is bound to the Contact or its Visitors: no value to type.
-    {
-      name: subjectFields.telegram,
-      label: t(($) => $.conditions.fields.telegram),
-      operators: haveOperators(t),
-      defaultOperator: HasOperator.HAS,
-    },
-    // Whether the Contact's phone can be texted (it has an SMS Confirmation and no SMS opt-out): no
-    // value to type.
-    {
-      name: subjectFields.sms,
-      label: t(($) => $.conditions.fields.sms),
-      operators: haveOperators(t),
-      defaultOperator: HasOperator.HAS,
-    },
+    // The Contact's state on the Channel as a Broadcast meets it (ADR 0213): one of the states
+    // picked from the list, or none of them.
+    ...Object.values(ChannelStateChannel).map((channel) => ({
+      name: channelStateFieldId(channel),
+      label: t(($) => $.conditions.channelStateFields[channel]),
+      operators: channelStateOperators(t),
+      defaultOperator: ChannelStateOperator.IS,
+      valueEditorType: 'multiselect' as const,
+      values: Object.values(ChannelState).map((state) => ({
+        name: state,
+        label: t(($) => $.channelStates[state]),
+      })),
+    })),
     // The consent recorded for the Channel's Destination (granted or denied), picked from a list,
     // or whether one is recorded at all.
     ...Object.values(EngagementTrackingChannel).map((channel) => ({

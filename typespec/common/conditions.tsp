@@ -247,7 +247,7 @@ model BirthdayLeafOf<Test> {
   test: Test;
 }
 
-/** Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted */
+/** Whether a Contact has a Tag */
 enum HasOperator {
   has,
   doesNotHave,
@@ -264,21 +264,29 @@ model TagLeaf {
   operator: HasOperator;
 }
 
-/** A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor */
-model TelegramLeaf {
-  kind: "telegram";
-
-  /** Has one or does not */
-  operator: HasOperator;
+/** Whether a Contact's Channel state is one of the states named, or none of them */
+enum ChannelStateOperator {
+  `is`,
+  isNot,
 }
 
-/** A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression */
-model SmsLeaf {
-  kind: "sms";
+/** A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`. */
+model ChannelStateLeaf {
+  kind: "channelState";
 
-  /** Has one or does not */
-  operator: HasOperator;
+  /** The Channel whose state is tested */
+  channel: ChannelStateChannel;
+
+  /** Whether the state is one of the states, or none of them */
+  operator: ChannelStateOperator;
+
+  /** The states compared with */
+  @minItems(1)
+  states: ChannelState[];
 }
 
 /** A test of the Contact's Engagement tracking consent on one Channel (ADR 0120), read live as
@@ -503,8 +511,7 @@ model AttributeLeafInput is AttributeLeafOf<AttributeTestInput>;
 model BirthdayLeaf is BirthdayLeafOf<BirthdayTest>;
 model BirthdayLeafInput is BirthdayLeafOf<BirthdayTestInput>;
 model TagLeafInput is TagLeaf;
-model TelegramLeafInput is TelegramLeaf;
-model SmsLeafInput is SmsLeaf;
+model ChannelStateLeafInput is ChannelStateLeaf;
 model EngagementTrackingLeaf
   is EngagementTrackingLeafOf<EngagementTrackingTest>;
 model EngagementTrackingLeafInput
@@ -562,8 +569,7 @@ union SegmentConditionNode {
   attribute: AttributeLeaf,
   birthday: BirthdayLeaf,
   tag: TagLeaf,
-  telegram: TelegramLeaf,
-  sms: SmsLeaf,
+  channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
@@ -577,8 +583,7 @@ union SegmentConditionNodeInput {
   attribute: AttributeLeafInput,
   birthday: BirthdayLeafInput,
   tag: TagLeafInput,
-  telegram: TelegramLeafInput,
-  sms: SmsLeafInput,
+  channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
@@ -598,8 +603,7 @@ union RuleConditionNode {
   attribute: AttributeLeaf,
   birthday: BirthdayLeaf,
   tag: TagLeaf,
-  telegram: TelegramLeaf,
-  sms: SmsLeaf,
+  channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
@@ -614,8 +618,7 @@ union RuleConditionNodeInput {
   attribute: AttributeLeafInput,
   birthday: BirthdayLeafInput,
   tag: TagLeafInput,
-  telegram: TelegramLeafInput,
-  sms: SmsLeafInput,
+  channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
@@ -636,8 +639,7 @@ union BranchConditionNode {
   attribute: AttributeLeaf,
   birthday: BirthdayLeaf,
   tag: TagLeaf,
-  telegram: TelegramLeaf,
-  sms: SmsLeaf,
+  channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
@@ -653,8 +655,7 @@ union BranchConditionNodeInput {
   attribute: AttributeLeafInput,
   birthday: BirthdayLeafInput,
   tag: TagLeafInput,
-  telegram: TelegramLeafInput,
-  sms: SmsLeafInput,
+  channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
@@ -681,8 +682,7 @@ union WaitForEventConditionNode {
   attribute: AttributeLeaf,
   birthday: BirthdayLeaf,
   tag: TagLeaf,
-  telegram: TelegramLeaf,
-  sms: SmsLeaf,
+  channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
@@ -698,8 +698,7 @@ union WaitForEventConditionNodeInput {
   attribute: AttributeLeafInput,
   birthday: BirthdayLeafInput,
   tag: TagLeafInput,
-  telegram: TelegramLeafInput,
-  sms: SmsLeafInput,
+  channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,

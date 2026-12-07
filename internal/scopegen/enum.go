@@ -254,7 +254,8 @@ var ConditionOperators = Table{
 		operatorEnum("MomentOperator", "Moment", "which side of its moment a moment test asks for"),
 		operatorEnum("PresenceOperator", "Presence", "whether a presence test asks for a value set or not"),
 		operatorEnum("StateOperator", "State", "how a test of a Contact's Engagement tracking consent compares it with a state"),
-		operatorEnum("HasOperator", "", "whether a Tag, Telegram or SMS leaf asks the Contact to have it"),
+		operatorEnum("HasOperator", "", "whether a Tag leaf asks the Contact to have the Tag"),
+		operatorEnum("ChannelStateOperator", "", "whether a channelState leaf asks the Contact's Channel state to be one of its states or none of them"),
 		operatorEnum("EventCountOperator", "", "how an event leaf bounds the count of the Contact's Events"),
 		Enum{
 			Schema:  "MessageSender",
@@ -271,6 +272,22 @@ var ConditionOperators = Table{
 			Prefix:  "Tracking",
 			List:    "TrackingChannels",
 			ListDoc: []string{"TrackingChannels is every TrackingChannel, in the contract's order."},
+		},
+		Enum{
+			Schema:  "ChannelStateChannel",
+			Doc:     []string{"StateChannel is the Channel whose Channel state a channelState leaf tests."},
+			Type:    "StateChannel",
+			Prefix:  "State",
+			List:    "StateChannels",
+			ListDoc: []string{"StateChannels is every StateChannel, in the contract's order."},
+		},
+		Enum{
+			Schema:  "ChannelState",
+			Doc:     []string{"ChannelState is a Destination's standing on its Channel as a Broadcast meets it, which a channelState leaf compares with."},
+			Type:    "ChannelState",
+			Prefix:  "ChannelState",
+			List:    "ChannelStates",
+			ListDoc: []string{"ChannelStates is every ChannelState, in the contract's order."},
 		},
 		Enum{
 			Schema:  "MessageEngagement",

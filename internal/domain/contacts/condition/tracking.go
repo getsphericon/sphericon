@@ -25,7 +25,7 @@ type engagementTrackingLeaf struct {
 // compares the consent with granted or denied by one of the contract's StateOperators, or a
 // presence test.
 func decodeEngagementTracking(e entry) (node, error) {
-	channel, err := trackingChannelOf(e.Channel)
+	channel, err := trackingChannelOf(conditiontree.TrackingChannel(e.Channel))
 	if err != nil {
 		return nil, err
 	}

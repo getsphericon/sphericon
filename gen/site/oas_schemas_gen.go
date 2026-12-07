@@ -5720,8 +5720,7 @@ type BranchConditionNodeInputSum struct {
 	AttributeLeafInput          AttributeLeafInput
 	BirthdayLeafInput           BirthdayLeafInput
 	TagLeafInput                TagLeafInput
-	TelegramLeafInput           TelegramLeafInput
-	SmsLeafInput                SmsLeafInput
+	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
@@ -5738,8 +5737,7 @@ const (
 	AttributeLeafInputBranchConditionNodeInputSum          BranchConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputBranchConditionNodeInputSum           BranchConditionNodeInputSumType = "birthday"
 	TagLeafInputBranchConditionNodeInputSum                BranchConditionNodeInputSumType = "tag"
-	TelegramLeafInputBranchConditionNodeInputSum           BranchConditionNodeInputSumType = "telegram"
-	SmsLeafInputBranchConditionNodeInputSum                BranchConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputBranchConditionNodeInputSum       BranchConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputBranchConditionNodeInputSum BranchConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputBranchConditionNodeInputSum        BranchConditionNodeInputSumType = "customField"
 	EventLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "event"
@@ -5767,14 +5765,9 @@ func (s BranchConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputBranchConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether BranchConditionNodeInputSum is TelegramLeafInput.
-func (s BranchConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputBranchConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether BranchConditionNodeInputSum is SmsLeafInput.
-func (s BranchConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputBranchConditionNodeInputSum
+// IsChannelStateLeafInput reports whether BranchConditionNodeInputSum is ChannelStateLeafInput.
+func (s BranchConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputBranchConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether BranchConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -5886,45 +5879,24 @@ func NewTagLeafInputBranchConditionNodeInputSum(v TagLeafInput) BranchConditionN
 	return s
 }
 
-// SetTelegramLeafInput sets BranchConditionNodeInputSum to TelegramLeafInput.
-func (s *BranchConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputBranchConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets BranchConditionNodeInputSum to ChannelStateLeafInput.
+func (s *BranchConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputBranchConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if BranchConditionNodeInputSum is TelegramLeafInput.
-func (s BranchConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if BranchConditionNodeInputSum is ChannelStateLeafInput.
+func (s BranchConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputBranchConditionNodeInputSum(v TelegramLeafInput) BranchConditionNodeInputSum {
+// NewChannelStateLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputBranchConditionNodeInputSum(v ChannelStateLeafInput) BranchConditionNodeInputSum {
 	var s BranchConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets BranchConditionNodeInputSum to SmsLeafInput.
-func (s *BranchConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputBranchConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if BranchConditionNodeInputSum is SmsLeafInput.
-func (s BranchConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputBranchConditionNodeInputSum(v SmsLeafInput) BranchConditionNodeInputSum {
-	var s BranchConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -6041,8 +6013,7 @@ type BranchConditionNodeSum struct {
 	AttributeLeaf          AttributeLeaf
 	BirthdayLeaf           BirthdayLeaf
 	TagLeaf                TagLeaf
-	TelegramLeaf           TelegramLeaf
-	SmsLeaf                SmsLeaf
+	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
@@ -6059,8 +6030,7 @@ const (
 	AttributeLeafBranchConditionNodeSum          BranchConditionNodeSumType = "attribute"
 	BirthdayLeafBranchConditionNodeSum           BranchConditionNodeSumType = "birthday"
 	TagLeafBranchConditionNodeSum                BranchConditionNodeSumType = "tag"
-	TelegramLeafBranchConditionNodeSum           BranchConditionNodeSumType = "telegram"
-	SmsLeafBranchConditionNodeSum                BranchConditionNodeSumType = "sms"
+	ChannelStateLeafBranchConditionNodeSum       BranchConditionNodeSumType = "channelState"
 	EngagementTrackingLeafBranchConditionNodeSum BranchConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafBranchConditionNodeSum        BranchConditionNodeSumType = "customField"
 	EventLeafBranchConditionNodeSum              BranchConditionNodeSumType = "event"
@@ -6086,13 +6056,10 @@ func (s BranchConditionNodeSum) IsBirthdayLeaf() bool {
 // IsTagLeaf reports whether BranchConditionNodeSum is TagLeaf.
 func (s BranchConditionNodeSum) IsTagLeaf() bool { return s.Type == TagLeafBranchConditionNodeSum }
 
-// IsTelegramLeaf reports whether BranchConditionNodeSum is TelegramLeaf.
-func (s BranchConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafBranchConditionNodeSum
+// IsChannelStateLeaf reports whether BranchConditionNodeSum is ChannelStateLeaf.
+func (s BranchConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafBranchConditionNodeSum
 }
-
-// IsSmsLeaf reports whether BranchConditionNodeSum is SmsLeaf.
-func (s BranchConditionNodeSum) IsSmsLeaf() bool { return s.Type == SmsLeafBranchConditionNodeSum }
 
 // IsEngagementTrackingLeaf reports whether BranchConditionNodeSum is EngagementTrackingLeaf.
 func (s BranchConditionNodeSum) IsEngagementTrackingLeaf() bool {
@@ -6201,45 +6168,24 @@ func NewTagLeafBranchConditionNodeSum(v TagLeaf) BranchConditionNodeSum {
 	return s
 }
 
-// SetTelegramLeaf sets BranchConditionNodeSum to TelegramLeaf.
-func (s *BranchConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafBranchConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets BranchConditionNodeSum to ChannelStateLeaf.
+func (s *BranchConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafBranchConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if BranchConditionNodeSum is TelegramLeaf.
-func (s BranchConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if BranchConditionNodeSum is ChannelStateLeaf.
+func (s BranchConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafBranchConditionNodeSum returns new BranchConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafBranchConditionNodeSum(v TelegramLeaf) BranchConditionNodeSum {
+// NewChannelStateLeafBranchConditionNodeSum returns new BranchConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafBranchConditionNodeSum(v ChannelStateLeaf) BranchConditionNodeSum {
 	var s BranchConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets BranchConditionNodeSum to SmsLeaf.
-func (s *BranchConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafBranchConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if BranchConditionNodeSum is SmsLeaf.
-func (s BranchConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafBranchConditionNodeSum returns new BranchConditionNodeSum from SmsLeaf.
-func NewSmsLeafBranchConditionNodeSum(v SmsLeaf) BranchConditionNodeSum {
-	var s BranchConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 
@@ -7663,6 +7609,347 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+// Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+// the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or of
+// Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+// `may_receive`. On Telegram a Contact reads as the chat that fares best.
+// Ref: #/components/schemas/ChannelState
+type ChannelState string
+
+const (
+	ChannelStateNone              ChannelState = "none"
+	ChannelStateMayReceive        ChannelState = "may_receive"
+	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateOptedOut          ChannelState = "opted_out"
+	ChannelStateSuppressed        ChannelState = "suppressed"
+)
+
+// AllValues returns all ChannelState values.
+func (ChannelState) AllValues() []ChannelState {
+	return []ChannelState{
+		ChannelStateNone,
+		ChannelStateMayReceive,
+		ChannelStateNeedsConfirmation,
+		ChannelStateOptedOut,
+		ChannelStateSuppressed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelState) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateNone:
+		return []byte(s), nil
+	case ChannelStateMayReceive:
+		return []byte(s), nil
+	case ChannelStateNeedsConfirmation:
+		return []byte(s), nil
+	case ChannelStateOptedOut:
+		return []byte(s), nil
+	case ChannelStateSuppressed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelState) UnmarshalText(data []byte) error {
+	switch ChannelState(data) {
+	case ChannelStateNone:
+		*s = ChannelStateNone
+		return nil
+	case ChannelStateMayReceive:
+		*s = ChannelStateMayReceive
+		return nil
+	case ChannelStateNeedsConfirmation:
+		*s = ChannelStateNeedsConfirmation
+		return nil
+	case ChannelStateOptedOut:
+		*s = ChannelStateOptedOut
+		return nil
+	case ChannelStateSuppressed:
+		*s = ChannelStateSuppressed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Channel a Contact has a Channel state on.
+// Ref: #/components/schemas/ChannelStateChannel
+type ChannelStateChannel string
+
+const (
+	ChannelStateChannelEmail    ChannelStateChannel = "email"
+	ChannelStateChannelSMS      ChannelStateChannel = "sms"
+	ChannelStateChannelTelegram ChannelStateChannel = "telegram"
+)
+
+// AllValues returns all ChannelStateChannel values.
+func (ChannelStateChannel) AllValues() []ChannelStateChannel {
+	return []ChannelStateChannel{
+		ChannelStateChannelEmail,
+		ChannelStateChannelSMS,
+		ChannelStateChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateChannelEmail:
+		return []byte(s), nil
+	case ChannelStateChannelSMS:
+		return []byte(s), nil
+	case ChannelStateChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateChannel) UnmarshalText(data []byte) error {
+	switch ChannelStateChannel(data) {
+	case ChannelStateChannelEmail:
+		*s = ChannelStateChannelEmail
+		return nil
+	case ChannelStateChannelSMS:
+		*s = ChannelStateChannelSMS
+		return nil
+	case ChannelStateChannelTelegram:
+		*s = ChannelStateChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets it:
+// is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+// negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+// a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+// Telegram chat bound `telegram isNot none`.
+// Ref: #/components/schemas/ChannelStateLeaf
+type ChannelStateLeaf struct {
+	Kind ChannelStateLeafKind `json:"kind"`
+	// The Channel whose state is tested.
+	Channel ChannelStateChannel `json:"channel"`
+	// Whether the state is one of the states, or none of them.
+	Operator ChannelStateOperator `json:"operator"`
+	// The states compared with.
+	States []ChannelState `json:"states"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ChannelStateLeaf) GetKind() ChannelStateLeafKind {
+	return s.Kind
+}
+
+// GetChannel returns the value of Channel.
+func (s *ChannelStateLeaf) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetOperator returns the value of Operator.
+func (s *ChannelStateLeaf) GetOperator() ChannelStateOperator {
+	return s.Operator
+}
+
+// GetStates returns the value of States.
+func (s *ChannelStateLeaf) GetStates() []ChannelState {
+	return s.States
+}
+
+// SetKind sets the value of Kind.
+func (s *ChannelStateLeaf) SetKind(val ChannelStateLeafKind) {
+	s.Kind = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ChannelStateLeaf) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *ChannelStateLeaf) SetOperator(val ChannelStateOperator) {
+	s.Operator = val
+}
+
+// SetStates sets the value of States.
+func (s *ChannelStateLeaf) SetStates(val []ChannelState) {
+	s.States = val
+}
+
+// A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets it:
+// is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+// negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+// a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+// Telegram chat bound `telegram isNot none`.
+// Ref: #/components/schemas/ChannelStateLeafInput
+type ChannelStateLeafInput struct {
+	Kind ChannelStateLeafInputKind `json:"kind"`
+	// The Channel whose state is tested.
+	Channel ChannelStateChannel `json:"channel"`
+	// Whether the state is one of the states, or none of them.
+	Operator ChannelStateOperator `json:"operator"`
+	// The states compared with.
+	States []ChannelState `json:"states"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ChannelStateLeafInput) GetKind() ChannelStateLeafInputKind {
+	return s.Kind
+}
+
+// GetChannel returns the value of Channel.
+func (s *ChannelStateLeafInput) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetOperator returns the value of Operator.
+func (s *ChannelStateLeafInput) GetOperator() ChannelStateOperator {
+	return s.Operator
+}
+
+// GetStates returns the value of States.
+func (s *ChannelStateLeafInput) GetStates() []ChannelState {
+	return s.States
+}
+
+// SetKind sets the value of Kind.
+func (s *ChannelStateLeafInput) SetKind(val ChannelStateLeafInputKind) {
+	s.Kind = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ChannelStateLeafInput) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *ChannelStateLeafInput) SetOperator(val ChannelStateOperator) {
+	s.Operator = val
+}
+
+// SetStates sets the value of States.
+func (s *ChannelStateLeafInput) SetStates(val []ChannelState) {
+	s.States = val
+}
+
+type ChannelStateLeafInputKind string
+
+const (
+	ChannelStateLeafInputKindChannelState ChannelStateLeafInputKind = "channelState"
+)
+
+// AllValues returns all ChannelStateLeafInputKind values.
+func (ChannelStateLeafInputKind) AllValues() []ChannelStateLeafInputKind {
+	return []ChannelStateLeafInputKind{
+		ChannelStateLeafInputKindChannelState,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateLeafInputKindChannelState:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateLeafInputKind) UnmarshalText(data []byte) error {
+	switch ChannelStateLeafInputKind(data) {
+	case ChannelStateLeafInputKindChannelState:
+		*s = ChannelStateLeafInputKindChannelState
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ChannelStateLeafKind string
+
+const (
+	ChannelStateLeafKindChannelState ChannelStateLeafKind = "channelState"
+)
+
+// AllValues returns all ChannelStateLeafKind values.
+func (ChannelStateLeafKind) AllValues() []ChannelStateLeafKind {
+	return []ChannelStateLeafKind{
+		ChannelStateLeafKindChannelState,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateLeafKindChannelState:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateLeafKind) UnmarshalText(data []byte) error {
+	switch ChannelStateLeafKind(data) {
+	case ChannelStateLeafKindChannelState:
+		*s = ChannelStateLeafKindChannelState
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether a Contact's Channel state is one of the states named, or none of them.
+// Ref: #/components/schemas/ChannelStateOperator
+type ChannelStateOperator string
+
+const (
+	ChannelStateOperatorIs    ChannelStateOperator = "is"
+	ChannelStateOperatorIsNot ChannelStateOperator = "isNot"
+)
+
+// AllValues returns all ChannelStateOperator values.
+func (ChannelStateOperator) AllValues() []ChannelStateOperator {
+	return []ChannelStateOperator{
+		ChannelStateOperatorIs,
+		ChannelStateOperatorIsNot,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ChannelStateOperator) MarshalText() ([]byte, error) {
+	switch s {
+	case ChannelStateOperatorIs:
+		return []byte(s), nil
+	case ChannelStateOperatorIsNot:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ChannelStateOperator) UnmarshalText(data []byte) error {
+	switch ChannelStateOperator(data) {
+	case ChannelStateOperatorIs:
+		*s = ChannelStateOperatorIs
+		return nil
+	case ChannelStateOperatorIsNot:
+		*s = ChannelStateOperatorIsNot
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The CNAME record to publish: `host` must point at `target`.
 // Ref: #/components/schemas/CnameRecord
 type CnameRecord struct {
@@ -8041,12 +8328,11 @@ func (s *ContactAttribute) UnmarshalText(data []byte) error {
 // its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`, in
 // the order of the keys. `tags` is one column holding the contact's tag names as one CSV record. A
 // channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
-// `<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no
-// destination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of: `everything`,
-// `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
-// `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
-// `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an export
-// maps onto an import by itself.
+// `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes`
+// (one CSV record of the scopes opted out of: `everything`, `broadcasts`, `automation:<id>`),
+// `<channel>.optedOutAt` (the latest of them), `<channel>.suppressionReason`, `<channel>.confirmation`
+// (its provenance) and `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the
+// import's own, so an export maps onto an import by itself.
 // Ref: #/components/schemas/ContactCsvColumn
 type ContactCsvColumn string
 
@@ -18229,7 +18515,7 @@ func (s *GrantableScope) UnmarshalText(data []byte) error {
 	}
 }
 
-// Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted.
+// Whether a Contact has a Tag.
 // Ref: #/components/schemas/HasOperator
 type HasOperator string
 
@@ -32421,8 +32707,7 @@ type RuleConditionNodeInputSum struct {
 	AttributeLeafInput          AttributeLeafInput
 	BirthdayLeafInput           BirthdayLeafInput
 	TagLeafInput                TagLeafInput
-	TelegramLeafInput           TelegramLeafInput
-	SmsLeafInput                SmsLeafInput
+	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
@@ -32438,8 +32723,7 @@ const (
 	AttributeLeafInputRuleConditionNodeInputSum          RuleConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputRuleConditionNodeInputSum           RuleConditionNodeInputSumType = "birthday"
 	TagLeafInputRuleConditionNodeInputSum                RuleConditionNodeInputSumType = "tag"
-	TelegramLeafInputRuleConditionNodeInputSum           RuleConditionNodeInputSumType = "telegram"
-	SmsLeafInputRuleConditionNodeInputSum                RuleConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputRuleConditionNodeInputSum RuleConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputRuleConditionNodeInputSum        RuleConditionNodeInputSumType = "customField"
 	EventLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "event"
@@ -32466,14 +32750,9 @@ func (s RuleConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputRuleConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether RuleConditionNodeInputSum is TelegramLeafInput.
-func (s RuleConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputRuleConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether RuleConditionNodeInputSum is SmsLeafInput.
-func (s RuleConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputRuleConditionNodeInputSum
+// IsChannelStateLeafInput reports whether RuleConditionNodeInputSum is ChannelStateLeafInput.
+func (s RuleConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputRuleConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether RuleConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -32580,45 +32859,24 @@ func NewTagLeafInputRuleConditionNodeInputSum(v TagLeafInput) RuleConditionNodeI
 	return s
 }
 
-// SetTelegramLeafInput sets RuleConditionNodeInputSum to TelegramLeafInput.
-func (s *RuleConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputRuleConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets RuleConditionNodeInputSum to ChannelStateLeafInput.
+func (s *RuleConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputRuleConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if RuleConditionNodeInputSum is TelegramLeafInput.
-func (s RuleConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if RuleConditionNodeInputSum is ChannelStateLeafInput.
+func (s RuleConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputRuleConditionNodeInputSum(v TelegramLeafInput) RuleConditionNodeInputSum {
+// NewChannelStateLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputRuleConditionNodeInputSum(v ChannelStateLeafInput) RuleConditionNodeInputSum {
 	var s RuleConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets RuleConditionNodeInputSum to SmsLeafInput.
-func (s *RuleConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputRuleConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if RuleConditionNodeInputSum is SmsLeafInput.
-func (s RuleConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputRuleConditionNodeInputSum(v SmsLeafInput) RuleConditionNodeInputSum {
-	var s RuleConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -32714,8 +32972,7 @@ type RuleConditionNodeSum struct {
 	AttributeLeaf          AttributeLeaf
 	BirthdayLeaf           BirthdayLeaf
 	TagLeaf                TagLeaf
-	TelegramLeaf           TelegramLeaf
-	SmsLeaf                SmsLeaf
+	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
@@ -32731,8 +32988,7 @@ const (
 	AttributeLeafRuleConditionNodeSum          RuleConditionNodeSumType = "attribute"
 	BirthdayLeafRuleConditionNodeSum           RuleConditionNodeSumType = "birthday"
 	TagLeafRuleConditionNodeSum                RuleConditionNodeSumType = "tag"
-	TelegramLeafRuleConditionNodeSum           RuleConditionNodeSumType = "telegram"
-	SmsLeafRuleConditionNodeSum                RuleConditionNodeSumType = "sms"
+	ChannelStateLeafRuleConditionNodeSum       RuleConditionNodeSumType = "channelState"
 	EngagementTrackingLeafRuleConditionNodeSum RuleConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafRuleConditionNodeSum        RuleConditionNodeSumType = "customField"
 	EventLeafRuleConditionNodeSum              RuleConditionNodeSumType = "event"
@@ -32757,13 +33013,10 @@ func (s RuleConditionNodeSum) IsBirthdayLeaf() bool {
 // IsTagLeaf reports whether RuleConditionNodeSum is TagLeaf.
 func (s RuleConditionNodeSum) IsTagLeaf() bool { return s.Type == TagLeafRuleConditionNodeSum }
 
-// IsTelegramLeaf reports whether RuleConditionNodeSum is TelegramLeaf.
-func (s RuleConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafRuleConditionNodeSum
+// IsChannelStateLeaf reports whether RuleConditionNodeSum is ChannelStateLeaf.
+func (s RuleConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafRuleConditionNodeSum
 }
-
-// IsSmsLeaf reports whether RuleConditionNodeSum is SmsLeaf.
-func (s RuleConditionNodeSum) IsSmsLeaf() bool { return s.Type == SmsLeafRuleConditionNodeSum }
 
 // IsEngagementTrackingLeaf reports whether RuleConditionNodeSum is EngagementTrackingLeaf.
 func (s RuleConditionNodeSum) IsEngagementTrackingLeaf() bool {
@@ -32867,45 +33120,24 @@ func NewTagLeafRuleConditionNodeSum(v TagLeaf) RuleConditionNodeSum {
 	return s
 }
 
-// SetTelegramLeaf sets RuleConditionNodeSum to TelegramLeaf.
-func (s *RuleConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafRuleConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets RuleConditionNodeSum to ChannelStateLeaf.
+func (s *RuleConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafRuleConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if RuleConditionNodeSum is TelegramLeaf.
-func (s RuleConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if RuleConditionNodeSum is ChannelStateLeaf.
+func (s RuleConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafRuleConditionNodeSum returns new RuleConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafRuleConditionNodeSum(v TelegramLeaf) RuleConditionNodeSum {
+// NewChannelStateLeafRuleConditionNodeSum returns new RuleConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafRuleConditionNodeSum(v ChannelStateLeaf) RuleConditionNodeSum {
 	var s RuleConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets RuleConditionNodeSum to SmsLeaf.
-func (s *RuleConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafRuleConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if RuleConditionNodeSum is SmsLeaf.
-func (s RuleConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafRuleConditionNodeSum returns new RuleConditionNodeSum from SmsLeaf.
-func NewSmsLeafRuleConditionNodeSum(v SmsLeaf) RuleConditionNodeSum {
-	var s RuleConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 
@@ -33812,8 +34044,7 @@ type SegmentConditionNodeInputSum struct {
 	AttributeLeafInput          AttributeLeafInput
 	BirthdayLeafInput           BirthdayLeafInput
 	TagLeafInput                TagLeafInput
-	TelegramLeafInput           TelegramLeafInput
-	SmsLeafInput                SmsLeafInput
+	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
@@ -33828,8 +34059,7 @@ const (
 	AttributeLeafInputSegmentConditionNodeInputSum          SegmentConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputSegmentConditionNodeInputSum           SegmentConditionNodeInputSumType = "birthday"
 	TagLeafInputSegmentConditionNodeInputSum                SegmentConditionNodeInputSumType = "tag"
-	TelegramLeafInputSegmentConditionNodeInputSum           SegmentConditionNodeInputSumType = "telegram"
-	SmsLeafInputSegmentConditionNodeInputSum                SegmentConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputSegmentConditionNodeInputSum       SegmentConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputSegmentConditionNodeInputSum SegmentConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputSegmentConditionNodeInputSum        SegmentConditionNodeInputSumType = "customField"
 	EventLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "event"
@@ -33855,14 +34085,9 @@ func (s SegmentConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputSegmentConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether SegmentConditionNodeInputSum is TelegramLeafInput.
-func (s SegmentConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputSegmentConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether SegmentConditionNodeInputSum is SmsLeafInput.
-func (s SegmentConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputSegmentConditionNodeInputSum
+// IsChannelStateLeafInput reports whether SegmentConditionNodeInputSum is ChannelStateLeafInput.
+func (s SegmentConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputSegmentConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether SegmentConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -33964,45 +34189,24 @@ func NewTagLeafInputSegmentConditionNodeInputSum(v TagLeafInput) SegmentConditio
 	return s
 }
 
-// SetTelegramLeafInput sets SegmentConditionNodeInputSum to TelegramLeafInput.
-func (s *SegmentConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputSegmentConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets SegmentConditionNodeInputSum to ChannelStateLeafInput.
+func (s *SegmentConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputSegmentConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if SegmentConditionNodeInputSum is TelegramLeafInput.
-func (s SegmentConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if SegmentConditionNodeInputSum is ChannelStateLeafInput.
+func (s SegmentConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputSegmentConditionNodeInputSum(v TelegramLeafInput) SegmentConditionNodeInputSum {
+// NewChannelStateLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputSegmentConditionNodeInputSum(v ChannelStateLeafInput) SegmentConditionNodeInputSum {
 	var s SegmentConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets SegmentConditionNodeInputSum to SmsLeafInput.
-func (s *SegmentConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputSegmentConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if SegmentConditionNodeInputSum is SmsLeafInput.
-func (s SegmentConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputSegmentConditionNodeInputSum(v SmsLeafInput) SegmentConditionNodeInputSum {
-	var s SegmentConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -34077,8 +34281,7 @@ type SegmentConditionNodeSum struct {
 	AttributeLeaf          AttributeLeaf
 	BirthdayLeaf           BirthdayLeaf
 	TagLeaf                TagLeaf
-	TelegramLeaf           TelegramLeaf
-	SmsLeaf                SmsLeaf
+	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
@@ -34093,8 +34296,7 @@ const (
 	AttributeLeafSegmentConditionNodeSum          SegmentConditionNodeSumType = "attribute"
 	BirthdayLeafSegmentConditionNodeSum           SegmentConditionNodeSumType = "birthday"
 	TagLeafSegmentConditionNodeSum                SegmentConditionNodeSumType = "tag"
-	TelegramLeafSegmentConditionNodeSum           SegmentConditionNodeSumType = "telegram"
-	SmsLeafSegmentConditionNodeSum                SegmentConditionNodeSumType = "sms"
+	ChannelStateLeafSegmentConditionNodeSum       SegmentConditionNodeSumType = "channelState"
 	EngagementTrackingLeafSegmentConditionNodeSum SegmentConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafSegmentConditionNodeSum        SegmentConditionNodeSumType = "customField"
 	EventLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "event"
@@ -34118,13 +34320,10 @@ func (s SegmentConditionNodeSum) IsBirthdayLeaf() bool {
 // IsTagLeaf reports whether SegmentConditionNodeSum is TagLeaf.
 func (s SegmentConditionNodeSum) IsTagLeaf() bool { return s.Type == TagLeafSegmentConditionNodeSum }
 
-// IsTelegramLeaf reports whether SegmentConditionNodeSum is TelegramLeaf.
-func (s SegmentConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafSegmentConditionNodeSum
+// IsChannelStateLeaf reports whether SegmentConditionNodeSum is ChannelStateLeaf.
+func (s SegmentConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafSegmentConditionNodeSum
 }
-
-// IsSmsLeaf reports whether SegmentConditionNodeSum is SmsLeaf.
-func (s SegmentConditionNodeSum) IsSmsLeaf() bool { return s.Type == SmsLeafSegmentConditionNodeSum }
 
 // IsEngagementTrackingLeaf reports whether SegmentConditionNodeSum is EngagementTrackingLeaf.
 func (s SegmentConditionNodeSum) IsEngagementTrackingLeaf() bool {
@@ -34225,45 +34424,24 @@ func NewTagLeafSegmentConditionNodeSum(v TagLeaf) SegmentConditionNodeSum {
 	return s
 }
 
-// SetTelegramLeaf sets SegmentConditionNodeSum to TelegramLeaf.
-func (s *SegmentConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafSegmentConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets SegmentConditionNodeSum to ChannelStateLeaf.
+func (s *SegmentConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafSegmentConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if SegmentConditionNodeSum is TelegramLeaf.
-func (s SegmentConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if SegmentConditionNodeSum is ChannelStateLeaf.
+func (s SegmentConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafSegmentConditionNodeSum(v TelegramLeaf) SegmentConditionNodeSum {
+// NewChannelStateLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafSegmentConditionNodeSum(v ChannelStateLeaf) SegmentConditionNodeSum {
 	var s SegmentConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets SegmentConditionNodeSum to SmsLeaf.
-func (s *SegmentConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafSegmentConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if SegmentConditionNodeSum is SmsLeaf.
-func (s SegmentConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from SmsLeaf.
-func NewSmsLeafSegmentConditionNodeSum(v SmsLeaf) SegmentConditionNodeSum {
-	var s SegmentConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 
@@ -60396,132 +60574,6 @@ func (s *SmsFromKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no SMS
-// opt-out or Suppression.
-// Ref: #/components/schemas/SmsLeaf
-type SmsLeaf struct {
-	Kind SmsLeafKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmsLeaf) GetKind() SmsLeafKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *SmsLeaf) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *SmsLeaf) SetKind(val SmsLeafKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *SmsLeaf) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-// A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no SMS
-// opt-out or Suppression.
-// Ref: #/components/schemas/SmsLeafInput
-type SmsLeafInput struct {
-	Kind SmsLeafInputKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SmsLeafInput) GetKind() SmsLeafInputKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *SmsLeafInput) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *SmsLeafInput) SetKind(val SmsLeafInputKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *SmsLeafInput) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-type SmsLeafInputKind string
-
-const (
-	SmsLeafInputKindSMS SmsLeafInputKind = "sms"
-)
-
-// AllValues returns all SmsLeafInputKind values.
-func (SmsLeafInputKind) AllValues() []SmsLeafInputKind {
-	return []SmsLeafInputKind{
-		SmsLeafInputKindSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsLeafInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsLeafInputKindSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsLeafInputKind) UnmarshalText(data []byte) error {
-	switch SmsLeafInputKind(data) {
-	case SmsLeafInputKindSMS:
-		*s = SmsLeafInputKindSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsLeafKind string
-
-const (
-	SmsLeafKindSMS SmsLeafKind = "sms"
-)
-
-// AllValues returns all SmsLeafKind values.
-func (SmsLeafKind) AllValues() []SmsLeafKind {
-	return []SmsLeafKind{
-		SmsLeafKindSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsLeafKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsLeafKindSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsLeafKind) UnmarshalText(data []byte) error {
-	switch SmsLeafKind(data) {
-	case SmsLeafKindSMS:
-		*s = SmsLeafKindSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped.
 // Ref: #/components/schemas/SmsOptOut
 type SmsOptOut struct {
@@ -62412,130 +62464,6 @@ func (s *TelegramButtonInput) SetURL(val string) {
 	s.URL = val
 }
 
-// A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor.
-// Ref: #/components/schemas/TelegramLeaf
-type TelegramLeaf struct {
-	Kind TelegramLeafKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *TelegramLeaf) GetKind() TelegramLeafKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *TelegramLeaf) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *TelegramLeaf) SetKind(val TelegramLeafKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *TelegramLeaf) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-// A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor.
-// Ref: #/components/schemas/TelegramLeafInput
-type TelegramLeafInput struct {
-	Kind TelegramLeafInputKind `json:"kind"`
-	// Has one or does not.
-	Operator HasOperator `json:"operator"`
-}
-
-// GetKind returns the value of Kind.
-func (s *TelegramLeafInput) GetKind() TelegramLeafInputKind {
-	return s.Kind
-}
-
-// GetOperator returns the value of Operator.
-func (s *TelegramLeafInput) GetOperator() HasOperator {
-	return s.Operator
-}
-
-// SetKind sets the value of Kind.
-func (s *TelegramLeafInput) SetKind(val TelegramLeafInputKind) {
-	s.Kind = val
-}
-
-// SetOperator sets the value of Operator.
-func (s *TelegramLeafInput) SetOperator(val HasOperator) {
-	s.Operator = val
-}
-
-type TelegramLeafInputKind string
-
-const (
-	TelegramLeafInputKindTelegram TelegramLeafInputKind = "telegram"
-)
-
-// AllValues returns all TelegramLeafInputKind values.
-func (TelegramLeafInputKind) AllValues() []TelegramLeafInputKind {
-	return []TelegramLeafInputKind{
-		TelegramLeafInputKindTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramLeafInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramLeafInputKindTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramLeafInputKind) UnmarshalText(data []byte) error {
-	switch TelegramLeafInputKind(data) {
-	case TelegramLeafInputKindTelegram:
-		*s = TelegramLeafInputKindTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type TelegramLeafKind string
-
-const (
-	TelegramLeafKindTelegram TelegramLeafKind = "telegram"
-)
-
-// AllValues returns all TelegramLeafKind values.
-func (TelegramLeafKind) AllValues() []TelegramLeafKind {
-	return []TelegramLeafKind{
-		TelegramLeafKindTelegram,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s TelegramLeafKind) MarshalText() ([]byte, error) {
-	switch s {
-	case TelegramLeafKindTelegram:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *TelegramLeafKind) UnmarshalText(data []byte) error {
-	switch TelegramLeafKind(data) {
-	case TelegramLeafKindTelegram:
-		*s = TelegramLeafKindTelegram
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it
 // was issued for. The link works once.
 // Ref: #/components/schemas/TelegramStartLinkResource
@@ -64050,8 +63978,7 @@ type WaitForEventConditionNodeInputSum struct {
 	AttributeLeafInput            AttributeLeafInput
 	BirthdayLeafInput             BirthdayLeafInput
 	TagLeafInput                  TagLeafInput
-	TelegramLeafInput             TelegramLeafInput
-	SmsLeafInput                  SmsLeafInput
+	ChannelStateLeafInput         ChannelStateLeafInput
 	EngagementTrackingLeafInput   EngagementTrackingLeafInput
 	CustomFieldLeafInput          CustomFieldLeafInput
 	EventLeafInput                EventLeafInput
@@ -64067,8 +63994,7 @@ const (
 	AttributeLeafInputWaitForEventConditionNodeInputSum            WaitForEventConditionNodeInputSumType = "attribute"
 	BirthdayLeafInputWaitForEventConditionNodeInputSum             WaitForEventConditionNodeInputSumType = "birthday"
 	TagLeafInputWaitForEventConditionNodeInputSum                  WaitForEventConditionNodeInputSumType = "tag"
-	TelegramLeafInputWaitForEventConditionNodeInputSum             WaitForEventConditionNodeInputSumType = "telegram"
-	SmsLeafInputWaitForEventConditionNodeInputSum                  WaitForEventConditionNodeInputSumType = "sms"
+	ChannelStateLeafInputWaitForEventConditionNodeInputSum         WaitForEventConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputWaitForEventConditionNodeInputSum   WaitForEventConditionNodeInputSumType = "engagementTracking"
 	CustomFieldLeafInputWaitForEventConditionNodeInputSum          WaitForEventConditionNodeInputSumType = "customField"
 	EventLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "event"
@@ -64095,14 +64021,9 @@ func (s WaitForEventConditionNodeInputSum) IsTagLeafInput() bool {
 	return s.Type == TagLeafInputWaitForEventConditionNodeInputSum
 }
 
-// IsTelegramLeafInput reports whether WaitForEventConditionNodeInputSum is TelegramLeafInput.
-func (s WaitForEventConditionNodeInputSum) IsTelegramLeafInput() bool {
-	return s.Type == TelegramLeafInputWaitForEventConditionNodeInputSum
-}
-
-// IsSmsLeafInput reports whether WaitForEventConditionNodeInputSum is SmsLeafInput.
-func (s WaitForEventConditionNodeInputSum) IsSmsLeafInput() bool {
-	return s.Type == SmsLeafInputWaitForEventConditionNodeInputSum
+// IsChannelStateLeafInput reports whether WaitForEventConditionNodeInputSum is ChannelStateLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsChannelStateLeafInput() bool {
+	return s.Type == ChannelStateLeafInputWaitForEventConditionNodeInputSum
 }
 
 // IsEngagementTrackingLeafInput reports whether WaitForEventConditionNodeInputSum is EngagementTrackingLeafInput.
@@ -64209,45 +64130,24 @@ func NewTagLeafInputWaitForEventConditionNodeInputSum(v TagLeafInput) WaitForEve
 	return s
 }
 
-// SetTelegramLeafInput sets WaitForEventConditionNodeInputSum to TelegramLeafInput.
-func (s *WaitForEventConditionNodeInputSum) SetTelegramLeafInput(v TelegramLeafInput) {
-	s.Type = TelegramLeafInputWaitForEventConditionNodeInputSum
-	s.TelegramLeafInput = v
+// SetChannelStateLeafInput sets WaitForEventConditionNodeInputSum to ChannelStateLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetChannelStateLeafInput(v ChannelStateLeafInput) {
+	s.Type = ChannelStateLeafInputWaitForEventConditionNodeInputSum
+	s.ChannelStateLeafInput = v
 }
 
-// GetTelegramLeafInput returns TelegramLeafInput and true boolean if WaitForEventConditionNodeInputSum is TelegramLeafInput.
-func (s WaitForEventConditionNodeInputSum) GetTelegramLeafInput() (v TelegramLeafInput, ok bool) {
-	if !s.IsTelegramLeafInput() {
+// GetChannelStateLeafInput returns ChannelStateLeafInput and true boolean if WaitForEventConditionNodeInputSum is ChannelStateLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetChannelStateLeafInput() (v ChannelStateLeafInput, ok bool) {
+	if !s.IsChannelStateLeafInput() {
 		return v, false
 	}
-	return s.TelegramLeafInput, true
+	return s.ChannelStateLeafInput, true
 }
 
-// NewTelegramLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from TelegramLeafInput.
-func NewTelegramLeafInputWaitForEventConditionNodeInputSum(v TelegramLeafInput) WaitForEventConditionNodeInputSum {
+// NewChannelStateLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from ChannelStateLeafInput.
+func NewChannelStateLeafInputWaitForEventConditionNodeInputSum(v ChannelStateLeafInput) WaitForEventConditionNodeInputSum {
 	var s WaitForEventConditionNodeInputSum
-	s.SetTelegramLeafInput(v)
-	return s
-}
-
-// SetSmsLeafInput sets WaitForEventConditionNodeInputSum to SmsLeafInput.
-func (s *WaitForEventConditionNodeInputSum) SetSmsLeafInput(v SmsLeafInput) {
-	s.Type = SmsLeafInputWaitForEventConditionNodeInputSum
-	s.SmsLeafInput = v
-}
-
-// GetSmsLeafInput returns SmsLeafInput and true boolean if WaitForEventConditionNodeInputSum is SmsLeafInput.
-func (s WaitForEventConditionNodeInputSum) GetSmsLeafInput() (v SmsLeafInput, ok bool) {
-	if !s.IsSmsLeafInput() {
-		return v, false
-	}
-	return s.SmsLeafInput, true
-}
-
-// NewSmsLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from SmsLeafInput.
-func NewSmsLeafInputWaitForEventConditionNodeInputSum(v SmsLeafInput) WaitForEventConditionNodeInputSum {
-	var s WaitForEventConditionNodeInputSum
-	s.SetSmsLeafInput(v)
+	s.SetChannelStateLeafInput(v)
 	return s
 }
 
@@ -64343,8 +64243,7 @@ type WaitForEventConditionNodeSum struct {
 	AttributeLeaf            AttributeLeaf
 	BirthdayLeaf             BirthdayLeaf
 	TagLeaf                  TagLeaf
-	TelegramLeaf             TelegramLeaf
-	SmsLeaf                  SmsLeaf
+	ChannelStateLeaf         ChannelStateLeaf
 	EngagementTrackingLeaf   EngagementTrackingLeaf
 	CustomFieldLeaf          CustomFieldLeaf
 	EventLeaf                EventLeaf
@@ -64360,8 +64259,7 @@ const (
 	AttributeLeafWaitForEventConditionNodeSum            WaitForEventConditionNodeSumType = "attribute"
 	BirthdayLeafWaitForEventConditionNodeSum             WaitForEventConditionNodeSumType = "birthday"
 	TagLeafWaitForEventConditionNodeSum                  WaitForEventConditionNodeSumType = "tag"
-	TelegramLeafWaitForEventConditionNodeSum             WaitForEventConditionNodeSumType = "telegram"
-	SmsLeafWaitForEventConditionNodeSum                  WaitForEventConditionNodeSumType = "sms"
+	ChannelStateLeafWaitForEventConditionNodeSum         WaitForEventConditionNodeSumType = "channelState"
 	EngagementTrackingLeafWaitForEventConditionNodeSum   WaitForEventConditionNodeSumType = "engagementTracking"
 	CustomFieldLeafWaitForEventConditionNodeSum          WaitForEventConditionNodeSumType = "customField"
 	EventLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "event"
@@ -64388,14 +64286,9 @@ func (s WaitForEventConditionNodeSum) IsTagLeaf() bool {
 	return s.Type == TagLeafWaitForEventConditionNodeSum
 }
 
-// IsTelegramLeaf reports whether WaitForEventConditionNodeSum is TelegramLeaf.
-func (s WaitForEventConditionNodeSum) IsTelegramLeaf() bool {
-	return s.Type == TelegramLeafWaitForEventConditionNodeSum
-}
-
-// IsSmsLeaf reports whether WaitForEventConditionNodeSum is SmsLeaf.
-func (s WaitForEventConditionNodeSum) IsSmsLeaf() bool {
-	return s.Type == SmsLeafWaitForEventConditionNodeSum
+// IsChannelStateLeaf reports whether WaitForEventConditionNodeSum is ChannelStateLeaf.
+func (s WaitForEventConditionNodeSum) IsChannelStateLeaf() bool {
+	return s.Type == ChannelStateLeafWaitForEventConditionNodeSum
 }
 
 // IsEngagementTrackingLeaf reports whether WaitForEventConditionNodeSum is EngagementTrackingLeaf.
@@ -64502,45 +64395,24 @@ func NewTagLeafWaitForEventConditionNodeSum(v TagLeaf) WaitForEventConditionNode
 	return s
 }
 
-// SetTelegramLeaf sets WaitForEventConditionNodeSum to TelegramLeaf.
-func (s *WaitForEventConditionNodeSum) SetTelegramLeaf(v TelegramLeaf) {
-	s.Type = TelegramLeafWaitForEventConditionNodeSum
-	s.TelegramLeaf = v
+// SetChannelStateLeaf sets WaitForEventConditionNodeSum to ChannelStateLeaf.
+func (s *WaitForEventConditionNodeSum) SetChannelStateLeaf(v ChannelStateLeaf) {
+	s.Type = ChannelStateLeafWaitForEventConditionNodeSum
+	s.ChannelStateLeaf = v
 }
 
-// GetTelegramLeaf returns TelegramLeaf and true boolean if WaitForEventConditionNodeSum is TelegramLeaf.
-func (s WaitForEventConditionNodeSum) GetTelegramLeaf() (v TelegramLeaf, ok bool) {
-	if !s.IsTelegramLeaf() {
+// GetChannelStateLeaf returns ChannelStateLeaf and true boolean if WaitForEventConditionNodeSum is ChannelStateLeaf.
+func (s WaitForEventConditionNodeSum) GetChannelStateLeaf() (v ChannelStateLeaf, ok bool) {
+	if !s.IsChannelStateLeaf() {
 		return v, false
 	}
-	return s.TelegramLeaf, true
+	return s.ChannelStateLeaf, true
 }
 
-// NewTelegramLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from TelegramLeaf.
-func NewTelegramLeafWaitForEventConditionNodeSum(v TelegramLeaf) WaitForEventConditionNodeSum {
+// NewChannelStateLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from ChannelStateLeaf.
+func NewChannelStateLeafWaitForEventConditionNodeSum(v ChannelStateLeaf) WaitForEventConditionNodeSum {
 	var s WaitForEventConditionNodeSum
-	s.SetTelegramLeaf(v)
-	return s
-}
-
-// SetSmsLeaf sets WaitForEventConditionNodeSum to SmsLeaf.
-func (s *WaitForEventConditionNodeSum) SetSmsLeaf(v SmsLeaf) {
-	s.Type = SmsLeafWaitForEventConditionNodeSum
-	s.SmsLeaf = v
-}
-
-// GetSmsLeaf returns SmsLeaf and true boolean if WaitForEventConditionNodeSum is SmsLeaf.
-func (s WaitForEventConditionNodeSum) GetSmsLeaf() (v SmsLeaf, ok bool) {
-	if !s.IsSmsLeaf() {
-		return v, false
-	}
-	return s.SmsLeaf, true
-}
-
-// NewSmsLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from SmsLeaf.
-func NewSmsLeafWaitForEventConditionNodeSum(v SmsLeaf) WaitForEventConditionNodeSum {
-	var s WaitForEventConditionNodeSum
-	s.SetSmsLeaf(v)
+	s.SetChannelStateLeaf(v)
 	return s
 }
 

@@ -8677,10 +8677,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -8704,8 +8701,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -8732,10 +8728,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -8759,8 +8752,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
@@ -10016,6 +10008,92 @@
         "type": "string",
         "enum": ["broadcast", "automation", "transactional", "confirmation", "test"],
         "description": "The surface that asked for the send a Captured message belongs to"
+      },
+      "ChannelState": {
+        "type": "string",
+        "enum": ["none", "may_receive", "needs_confirmation", "opted_out", "suppressed"],
+        "description": "A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best."
+      },
+      "ChannelStateChannel": {
+        "type": "string",
+        "enum": ["email", "sms", "telegram"],
+        "description": "A Channel a Contact has a Channel state on"
+      },
+      "ChannelStateLeaf": {
+        "type": "object",
+        "required": ["kind", "channel", "operator", "states"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["channelState"]
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel whose state is tested"
+          },
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateOperator"
+              }
+            ],
+            "description": "Whether the state is one of the states, or none of them"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "minItems": 1,
+            "description": "The states compared with"
+          }
+        },
+        "description": "A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets\nit: is holds where the state is one of `states`, isNot where it is none of them, so a test and its\nnegation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram\na Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a\nTelegram chat bound `telegram isNot none`."
+      },
+      "ChannelStateLeafInput": {
+        "type": "object",
+        "required": ["kind", "channel", "operator", "states"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["channelState"]
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateChannel"
+              }
+            ],
+            "description": "The Channel whose state is tested"
+          },
+          "operator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChannelStateOperator"
+              }
+            ],
+            "description": "Whether the state is one of the states, or none of them"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "minItems": 1,
+            "description": "The states compared with"
+          }
+        },
+        "description": "A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets\nit: is holds where the state is one of `states`, isNot where it is none of them, so a test and its\nnegation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram\na Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a\nTelegram chat bound `telegram isNot none`.",
+        "additionalProperties": false
+      },
+      "ChannelStateOperator": {
+        "type": "string",
+        "enum": ["is", "isNot"],
+        "description": "Whether a Contact's Channel state is one of the states named, or none of them"
       },
       "CnameRecord": {
         "type": "object",
@@ -14931,7 +15009,7 @@
       "HasOperator": {
         "type": "string",
         "enum": ["has", "doesNotHave"],
-        "description": "Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted"
+        "description": "Whether a Contact has a Tag"
       },
       "HoldReason": {
         "type": "string",
@@ -16968,10 +17046,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -16992,8 +17067,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -17019,10 +17093,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -17043,8 +17114,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
@@ -17539,10 +17609,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -17560,8 +17627,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -17586,10 +17652,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -17607,8 +17670,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",
@@ -18785,45 +18847,6 @@
         "enum": ["number", "alphanumeric", "messagingService"],
         "description": "What an SMS integration's messages go out from"
       },
-      "SmsLeaf": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no\nSMS opt-out or Suppression"
-      },
-      "SmsLeafInput": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["sms"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no\nSMS opt-out or Suppression",
-        "additionalProperties": false
-      },
       "SmsOptOut": {
         "type": "object",
         "required": ["via", "optedOutAt"],
@@ -19749,45 +19772,6 @@
           }
         },
         "description": "A Telegram bot of the Workspace's own, on the `telegram` channel. Saving it checks the token with Telegram and points the bot's webhook at the integration's hook, replacing any webhook the bot had: use a bot dedicated to sphericon",
-        "additionalProperties": false
-      },
-      "TelegramLeaf": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor"
-      },
-      "TelegramLeafInput": {
-        "type": "object",
-        "required": ["kind", "operator"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["telegram"]
-          },
-          "operator": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/HasOperator"
-              }
-            ],
-            "description": "Has one or does not"
-          }
-        },
-        "description": "A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor",
         "additionalProperties": false
       },
       "TelegramStartLinkResource": {
@@ -21326,10 +21310,7 @@
             "$ref": "#/components/schemas/TagLeaf"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeaf"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeaf"
+            "$ref": "#/components/schemas/ChannelStateLeaf"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeaf"
@@ -21350,8 +21331,7 @@
             "attribute": "#/components/schemas/AttributeLeaf",
             "birthday": "#/components/schemas/BirthdayLeaf",
             "tag": "#/components/schemas/TagLeaf",
-            "telegram": "#/components/schemas/TelegramLeaf",
-            "sms": "#/components/schemas/SmsLeaf",
+            "channelState": "#/components/schemas/ChannelStateLeaf",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeaf",
             "customField": "#/components/schemas/CustomFieldLeaf",
             "event": "#/components/schemas/EventLeaf",
@@ -21377,10 +21357,7 @@
             "$ref": "#/components/schemas/TagLeafInput"
           },
           {
-            "$ref": "#/components/schemas/TelegramLeafInput"
-          },
-          {
-            "$ref": "#/components/schemas/SmsLeafInput"
+            "$ref": "#/components/schemas/ChannelStateLeafInput"
           },
           {
             "$ref": "#/components/schemas/EngagementTrackingLeafInput"
@@ -21401,8 +21378,7 @@
             "attribute": "#/components/schemas/AttributeLeafInput",
             "birthday": "#/components/schemas/BirthdayLeafInput",
             "tag": "#/components/schemas/TagLeafInput",
-            "telegram": "#/components/schemas/TelegramLeafInput",
-            "sms": "#/components/schemas/SmsLeafInput",
+            "channelState": "#/components/schemas/ChannelStateLeafInput",
             "engagementTracking": "#/components/schemas/EngagementTrackingLeafInput",
             "customField": "#/components/schemas/CustomFieldLeafInput",
             "event": "#/components/schemas/EventLeafInput",

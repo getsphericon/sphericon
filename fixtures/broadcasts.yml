@@ -1222,7 +1222,7 @@
   integration_id: 22001
   segment_id: 22001
   status: sent
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"has"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}'
   sending_started_at: '{{hoursAgo 48}}'
   sent_at: '{{hoursAgo 48}}'
   workspace_id: 20
@@ -1238,7 +1238,7 @@
   integration_id: 22002
   segment_id: 22002
   status: sent
-  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"has"}]}'
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}'
   sending_started_at: '{{hoursAgo 24}}'
   sent_at: '{{hoursAgo 24}}'
   workspace_id: 20

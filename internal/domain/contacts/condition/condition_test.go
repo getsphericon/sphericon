@@ -156,15 +156,16 @@ func TestValidate(t *testing.T) {
 }
 
 // Fixtures: Liam (100) has a Binding of his own, Emma (101) only one of her phone Visitor's, Alice (1)
-// none; Globex's Contact has one in its own Workspace. "has" is true for a Binding of the Contact,
-// never a Visitor's (ADR 0171), and "doesNotHave" is the complement, live.
+// none; Globex's Contact has one in its own Workspace. A chat bound, `telegram isNot none`, is a
+// Binding of the Contact, never a Visitor's (ADR 0171), and `telegram is none` is the complement, live.
 func TestTelegramConditions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	const liam, emma, alice = fixtures.ContactLiamID, 101, fixtures.ContactAliceID
 
-	matching := func(op string) []int64 {
-		g := segmentOf(telegram(op))
+	bound, unbound := channelState("telegram", "isNot", "none"), channelState("telegram", "is", "none")
+	matching := func(l leaf) []int64 {
+		g := segmentOf(l)
 		p, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(fixtures.AcmeID), g)
 		require.NoError(t, err)
 		ids, err := env.DB.Contact.Query().
@@ -174,19 +175,19 @@ func TestTelegramConditions(t *testing.T) {
 		return ids
 	}
 
-	assert.ElementsMatch(t, []int64{liam}, matching("has"), "a chat of Emma's Visitor is not Emma's")
-	assert.ElementsMatch(t, []int64{emma, alice}, matching("doesNotHave"))
+	assert.ElementsMatch(t, []int64{liam}, matching(bound), "a chat of Emma's Visitor is not Emma's")
+	assert.ElementsMatch(t, []int64{emma, alice}, matching(unbound))
 
 	// Live: unbinding Liam moves him to the complement.
 	env.DB.Binding.DeleteOneID(fixtures.BindingLiamID).ExecX(ctx)
-	assert.Empty(t, matching("has"))
-	assert.ElementsMatch(t, []int64{liam, emma, alice}, matching("doesNotHave"))
+	assert.Empty(t, matching(bound))
+	assert.ElementsMatch(t, []int64{liam, emma, alice}, matching(unbound))
 
-	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"telegram","operator":"has"}]}`)
+	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}`)
 	require.NoError(t, validateErr)
 }
 
-// The sms field selects the Contacts that can be texted: a phone with an SMS Confirmation, no SMS
+// `sms is may_receive` selects the Contacts that can be texted: a phone with an SMS Confirmation, no SMS
 // opt-out and no Suppression, Send-eligibility on sms read live. Fixtures (the eligibility matrix of
 // Tyrell, confirmed opt-in off, and Lumon, on): "clean" has a phone and no Confirmation,
 // "unsubscribed from everything" a phone with a Confirmation and an SMS opt-out, "confirmed" a phone
@@ -195,9 +196,10 @@ func TestSMSConditions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	matching := func(ws int64, op string) []int64 {
+	textable, untextable := channelState("sms", "is", "may_receive"), channelState("sms", "isNot", "may_receive")
+	matching := func(ws int64, l leaf) []int64 {
 		t.Helper()
-		g := segmentOf(sms(op))
+		g := segmentOf(l)
 		s := env.DB.Scoped(ws)
 		p, err := condition.New(time.Now).Compile(ctx, s, g)
 		require.NoError(t, err)
@@ -222,7 +224,7 @@ func TestSMSConditions(t *testing.T) {
 		{fixtures.LumonID, fixtures.LumonMatrixCleanID, fixtures.LumonMatrixUnsubEverythingID, fixtures.LumonMatrixConfirmedID,
 			[]int64{fixtures.LumonMatrixSuppressedID, fixtures.LumonMatrixUnsubBroadcastsID, fixtures.LumonMatrixConfirmedSuppressedID}},
 	} {
-		has, hasNot := matching(ws.id, "has"), matching(ws.id, "doesNotHave")
+		has, hasNot := matching(ws.id, textable), matching(ws.id, untextable)
 		assert.Equal(t, []int64{ws.confirmed}, has, "workspace %d", ws.id)
 		assert.Subset(t, hasNot, append([]int64{ws.clean, ws.unsubEverything}, ws.phoneless...), "workspace %d", ws.id)
 		assert.ElementsMatch(t, everyone(ws.id), append(has, hasNot...), "the complement, workspace %d", ws.id)
@@ -235,9 +237,9 @@ func TestSMSConditions(t *testing.T) {
 	require.NoError(t, err)
 	_, err = testhelper.Module[*channelstop.Module](env).OptOutContactSMS(ctx, tyrell, fixtures.TyrellMatrixConfirmedID)
 	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.TyrellMatrixCleanID}, matching(fixtures.TyrellID, "has"))
-	assert.Contains(t, matching(fixtures.TyrellID, "doesNotHave"), int64(fixtures.TyrellMatrixConfirmedID))
+	assert.Equal(t, []int64{fixtures.TyrellMatrixCleanID}, matching(fixtures.TyrellID, textable))
+	assert.Contains(t, matching(fixtures.TyrellID, untextable), int64(fixtures.TyrellMatrixConfirmedID))
 
-	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"sms","operator":"doesNotHave"}]}`)
+	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive"]}]}`)
 	require.NoError(t, validateErr)
 }

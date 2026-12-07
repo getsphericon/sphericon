@@ -809,6 +809,10 @@ const (
 	AutomationTagOnEngagementName = "Tag on engagement"
 	// AutomationTagOnEngagementVersionID is from fixtures/automation_versions.
 	AutomationTagOnEngagementVersionID = 104
+	// AutomationVantageWelcomeID is from fixtures/automations.
+	AutomationVantageWelcomeID = 2232
+	// AutomationVantageWelcomeName is from fixtures/automations.
+	AutomationVantageWelcomeName = "Welcome"
 	// AutomationWelcomeSeriesDraftVersionID is from fixtures/automation_versions.
 	AutomationWelcomeSeriesDraftVersionID = 1001
 	// AutomationWelcomeSeriesID is from fixtures/automations.
@@ -3073,6 +3077,14 @@ const (
 	IntegrationUmbrellaInboxName = "Test inbox"
 	// IntegrationUmbrellaInboxProvider is from fixtures/integrations.
 	IntegrationUmbrellaInboxProvider = "inbox"
+	// IntegrationVantageTelegramID is from fixtures/integrations.
+	IntegrationVantageTelegramID = 2232
+	// IntegrationVantageTelegramIngestKey is from fixtures/integrations.
+	IntegrationVantageTelegramIngestKey = "omik_test_integrationvantagetelegram"
+	// IntegrationVantageTelegramName is from fixtures/integrations.
+	IntegrationVantageTelegramName = "Vantage bot"
+	// IntegrationVantageTelegramProvider is from fixtures/integrations.
+	IntegrationVantageTelegramProvider = "telegram"
 	// InvitationAcmeAliceMemberEmail is from fixtures/invitations.
 	InvitationAcmeAliceMemberEmail = "alice@acme.test"
 	// InvitationAcmeAliceMemberID is from fixtures/invitations.
@@ -5049,6 +5061,54 @@ const (
 	VandelayOwnerCosmoName = "Cosmo"
 	// VandelayOwnerCosmoPassword is from fixtures/users.
 	VandelayOwnerCosmoPassword = "password"
+	// VantageCollectKey is from fixtures/workspaces.
+	VantageCollectKey = "omck_test_vantage_collect_key"
+	// VantageID is from fixtures/workspaces.
+	VantageID = 2232
+	// VantageName is from fixtures/workspaces.
+	VantageName = "Vantage"
+	// VantageOptedOutAutomationEmail is from fixtures/contacts.
+	VantageOptedOutAutomationEmail = "automation@vantage.test"
+	// VantageOptedOutAutomationID is from fixtures/contacts.
+	VantageOptedOutAutomationID = 22325
+	// VantageOptedOutBroadcastsEmail is from fixtures/contacts.
+	VantageOptedOutBroadcastsEmail = "broadcasts@vantage.test"
+	// VantageOptedOutBroadcastsID is from fixtures/contacts.
+	VantageOptedOutBroadcastsID = 22324
+	// VantageOptedOutEverythingEmail is from fixtures/contacts.
+	VantageOptedOutEverythingEmail = "everything@vantage.test"
+	// VantageOptedOutEverythingID is from fixtures/contacts.
+	VantageOptedOutEverythingID = 22323
+	// VantageOptedOutEverythingPhone is from fixtures/contacts.
+	VantageOptedOutEverythingPhone = "+14155552323"
+	// VantageOwnerVeraEmail is from fixtures/users.
+	VantageOwnerVeraEmail = "vera@vantage.test"
+	// VantageOwnerVeraID is from fixtures/users.
+	VantageOwnerVeraID = 2232
+	// VantageOwnerVeraName is from fixtures/users.
+	VantageOwnerVeraName = "Vera"
+	// VantageOwnerVeraPassword is from fixtures/users.
+	VantageOwnerVeraPassword = "password"
+	// VantageReachableEmail is from fixtures/contacts.
+	VantageReachableEmail = "reachable@vantage.test"
+	// VantageReachableID is from fixtures/contacts.
+	VantageReachableID = 22321
+	// VantageReachablePhone is from fixtures/contacts.
+	VantageReachablePhone = "+14155552321"
+	// VantageSuppressedEmail is from fixtures/contacts.
+	VantageSuppressedEmail = "suppressed@vantage.test"
+	// VantageSuppressedID is from fixtures/contacts.
+	VantageSuppressedID = 22322
+	// VantageSuppressedPhone is from fixtures/contacts.
+	VantageSuppressedPhone = "+14155552322"
+	// VantageUnconfirmedEmail is from fixtures/contacts.
+	VantageUnconfirmedEmail = "unconfirmed@vantage.test"
+	// VantageUnconfirmedID is from fixtures/contacts.
+	VantageUnconfirmedID = 22326
+	// VantageUnconfirmedPhone is from fixtures/contacts.
+	VantageUnconfirmedPhone = "+14155552326"
+	// VantageVeraMembershipID is from fixtures/memberships.
+	VantageVeraMembershipID = 2232
 	// VehementAdminAdaEmail is from fixtures/users.
 	VehementAdminAdaEmail = "ada@vehement.test"
 	// VehementAdminAdaID is from fixtures/users.

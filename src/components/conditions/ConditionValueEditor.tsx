@@ -24,13 +24,12 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
       break
     case 'attribute':
     case 'birthday':
+    case 'channelState':
     case 'customField':
     case 'engagementTracking':
     case 'sentBy':
-    case 'sms':
     case 'stepMessage':
     case 'tag':
-    case 'telegram':
     case undefined:
       editor = <MantineValueEditor {...props} />
       break

@@ -25,8 +25,9 @@ import (
 type State string
 
 const (
-	// StateNone is a Contact with no Destination on the Channel.
-	StateNone State = ""
+	// StateNone is a Contact with no Destination on the Channel. The CSV export writes it as an empty
+	// cell.
+	StateNone State = "none"
 	// StateMayReceive is a Destination a Broadcast reaches.
 	StateMayReceive State = "may_receive"
 	// StateNeedsConfirmation is a Destination the Channel asks a Confirmation of, and that has none.
@@ -94,55 +95,50 @@ func (cs ContactStates) On(ch channels.Channel) ChannelState {
 var broadcastMode = Marketing(SourceBroadcasts)
 
 // ChannelStates reads the standing of each of contacts on email, sms and Telegram, keyed by
-// Contact id: one entry per Contact given. The State is Send eligibility's for a Broadcast,
-// selected from the same layers a Check and an Audience read, so the three never disagree; the
-// opt-outs, Suppression and Confirmation beside it are the rows those layers match (on sms by the
-// number or its hash). The read is set-based: its queries are as many for a page of thousands as
-// for one Contact. On Telegram a Contact is reached at each of its Bindings, and its state is
-// that of the Binding that fares best (the first that may receive, in the order they were made),
-// as an Audience keeps a Contact with one eligible Binding however many it has.
+// Contact id: one entry per Contact given, StateNone on a Channel it has no Destination on. The
+// State is Send eligibility's for a Broadcast, the one expression StateIn tests (stateOf), selected
+// from the same layers a Check and an Audience read, so none of them disagree; the opt-outs,
+// Suppression and Confirmation beside it are the rows those layers match (on sms by the number or its
+// hash). The read is set-based: its queries are as many for a page of thousands as for one Contact.
+// On Telegram a Contact is reached at each of its Bindings, and its Destination and state are those
+// of the Binding that fares best.
 func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]ContactStates, error) {
 	out := make(map[int64]ContactStates, len(contacts))
 	if len(contacts) == 0 {
 		return out, nil
 	}
 	ids := lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })
-	email, err := contactStates(ctx, s, ids, contact.FieldEmail, channels.Email)
-	if err != nil {
-		return nil, err
-	}
-	sms, err := contactStates(ctx, s, ids, contact.FieldPhone, channels.SMS)
-	if err != nil {
-		return nil, err
-	}
-	telegram, err := bindingStates(ctx, s, ids)
+	rows, err := contactStates(ctx, s, ids)
 	if err != nil {
 		return nil, err
 	}
 	dests := map[channels.Channel][]string{}
-	for ch, rows := range map[channels.Channel][]stateRow{channels.Email: email, channels.SMS: sms, channels.Telegram: telegram} {
-		dests[ch] = lo.FlatMap(rows, func(r stateRow, _ int) []string { return destkey.Keys(ch, r.Destination) })
+	for _, r := range rows {
+		for ch, sr := range r.byChannel() {
+			dests[ch] = append(dests[ch], destkey.Keys(ch, sr.Destination)...)
+		}
 	}
 	f, err := readFacts(ctx, s, dests)
 	if err != nil {
 		return nil, err
 	}
+	none := ChannelState{State: StateNone}
 	for _, c := range contacts {
-		out[c.ID] = ContactStates{}
+		out[c.ID] = ContactStates{Email: none, SMS: none, Telegram: none}
 	}
-	for _, r := range email {
+	for _, r := range rows {
 		cs := out[r.ContactID]
-		cs.Email = f.state(channels.Email, r)
-		out[r.ContactID] = cs
-	}
-	for _, r := range sms {
-		cs := out[r.ContactID]
-		cs.SMS = f.state(channels.SMS, r)
-		out[r.ContactID] = cs
-	}
-	for _, r := range telegram {
-		cs := out[r.ContactID]
-		cs.Telegram = better(cs.Telegram, f.state(channels.Telegram, r))
+		for ch, sr := range r.byChannel() {
+			st := f.state(ch, sr)
+			switch ch {
+			case channels.Email:
+				cs.Email = st
+			case channels.SMS:
+				cs.SMS = st
+			case channels.Telegram:
+				cs.Telegram = st
+			}
+		}
 		out[r.ContactID] = cs
 	}
 	return out, nil
@@ -150,87 +146,67 @@ func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*e
 
 // stateRow is one Destination of a Contact with the State the layers select for it.
 type stateRow struct {
-	ContactID   int64  `sql:"contact_id"`
-	Destination string `sql:"destination"`
-	State       string `sql:"state"`
+	ContactID   int64
+	Destination string
+	State       string
 }
 
-// stateExpr selects the State the layers give the Destination r names, on channel, for a Broadcast.
-func stateExpr(r ref, channel channels.Channel) sql.Querier {
-	// raw sql: one CASE over the layers' correlated EXISTS subqueries, selected as a column; ent has
-	// no conditional expression.
-	return sql.ExprFunc(func(b *sql.Builder) {
-		firstBlocking(b, layers(r, channel, broadcastMode), func(l layer) string { return string(l.state) }, string(StateMayReceive))
-	})
+// contactRow is a Contact's Destination and State on each Channel, as stateOf selects them: a nil
+// Destination is none on its Channel.
+type contactRow struct {
+	ContactID     int64   `sql:"contact_id"`
+	Email         *string `sql:"email"`
+	EmailState    string  `sql:"email_state"`
+	Phone         *string `sql:"phone"`
+	SMSState      string  `sql:"sms_state"`
+	Telegram      *string `sql:"telegram"`
+	TelegramState string  `sql:"telegram_state"`
 }
 
-// contactStates reads the State of the Contacts' own Destination in column (email or phone), for
-// those that have one.
-func contactStates(ctx context.Context, s *ent.Scoped, ids []int64, column string, channel channels.Channel) ([]stateRow, error) {
-	var rows []stateRow
+// byChannel is the row's Destination and State on each Channel it has a Destination on.
+func (r contactRow) byChannel() map[channels.Channel]stateRow {
+	out := map[channels.Channel]stateRow{}
+	for ch, d := range map[channels.Channel]struct {
+		dest  *string
+		state string
+	}{
+		channels.Email:    {r.Email, r.EmailState},
+		channels.SMS:      {r.Phone, r.SMSState},
+		channels.Telegram: {r.Telegram, r.TelegramState},
+	} {
+		if d.dest != nil {
+			out[ch] = stateRow{ContactID: r.ContactID, Destination: *d.dest, State: d.state}
+		}
+	}
+	return out
+}
+
+// contactStates reads each Contact's Destination and State on email, sms and Telegram, in one query.
+func contactStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]contactRow, error) {
+	var rows []contactRow
 	err := s.Contact().Query().
-		Where(contact.IDIn(ids...), func(sel *sql.Selector) { sel.Where(sql.NotNull(sel.C(column))) }).
+		Where(contact.IDIn(ids...)).
 		Modify(func(sel *sql.Selector) {
-			r := ref{
-				workspace:   func(b *sql.Builder) { b.WriteString(sel.C(contact.FieldWorkspaceID)) },
-				destination: func(b *sql.Builder) { b.WriteString(sel.C(column)) },
-			}
-			sel.Select(sql.As(sel.C(contact.FieldID), "contact_id"), sql.As(sel.C(column), "destination"))
-			sel.AppendSelectExprAs(stateExpr(r, channel), "state")
+			sel.Select(
+				sql.As(sel.C(contact.FieldID), "contact_id"),
+				sql.As(sel.C(contact.FieldEmail), "email"),
+				sql.As(sel.C(contact.FieldPhone), "phone"),
+			)
+			// raw sql: the State is the CASE StateIn tests (stateOf), selected as a column; ent has no
+			// conditional expression.
+			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Email)), "email_state")
+			// raw sql: as above, on sms.
+			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.SMS)), "sms_state")
+			// raw sql: the chat of the best-ranked Binding is a scalar subquery ordered by a CASE.
+			sel.AppendSelectExprAs(sql.ExprFunc(bestBinding(sel, entbinding.FieldDestination)), "telegram")
+			// raw sql: as the email State, on Telegram.
+			sel.AppendSelectExprAs(sql.ExprFunc(stateOf(sel, channels.Telegram)), "telegram_state")
 		}).
 		Scan(ctx, &rows)
 	if err != nil {
-		return nil, fmt.Errorf("channel states on %s: %w", channel, err)
+		return nil, fmt.Errorf("channel states: %w", err)
 	}
 	return rows, nil
-}
-
-// bindingStates reads the State of each Telegram Binding of the Contacts, in the order they were
-// made.
-func bindingStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]stateRow, error) {
-	var rows []stateRow
-	err := s.Binding().Query().
-		Where(entbinding.ContactIDIn(ids...), entbinding.ChannelEQ(entbinding.ChannelTelegram)).
-		Order(ent.Asc(entbinding.FieldID)).
-		Modify(func(sel *sql.Selector) {
-			r := ref{
-				workspace:   func(b *sql.Builder) { b.WriteString(sel.C(entbinding.FieldWorkspaceID)) },
-				destination: func(b *sql.Builder) { b.WriteString(sel.C(entbinding.FieldDestination)) },
-			}
-			sel.Select(sel.C(entbinding.FieldContactID), sel.C(entbinding.FieldDestination))
-			sel.AppendSelectExprAs(stateExpr(r, channels.Telegram), "state")
-		}).
-		Scan(ctx, &rows)
-	if err != nil {
-		return nil, fmt.Errorf("channel states on telegram: %w", err)
-	}
-	return rows, nil
-}
-
-// rank orders States from the best for a Contact to the worst: the Binding a Contact's Telegram
-// state reads is the first of the best rank.
-func rank(st State) int {
-	switch st {
-	case StateMayReceive:
-		return 0
-	case StateNeedsConfirmation:
-		return 1
-	case StateOptedOut:
-		return 2
-	case StateSuppressed:
-		return 3
-	case StateNone:
-	}
-	return 4
-}
-
-// better is the state of the two that fares better, the first of an equal rank: the one of the
-// Binding made earlier.
-func better(first, next ChannelState) ChannelState {
-	if rank(next.State) < rank(first.State) {
-		return next
-	}
-	return first
 }
 
 // destKey names a Destination on a Channel.

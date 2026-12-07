@@ -406,6 +406,63 @@ export const zCapturedMessageSurface = z.enum([
 ]);
 
 /**
+ * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
+ * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
+ * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
+ * `may_receive`. On Telegram a Contact reads as the chat that fares best.
+ */
+export const zChannelState = z.enum([
+  'none',
+  'may_receive',
+  'needs_confirmation',
+  'opted_out',
+  'suppressed'
+]);
+
+/**
+ * A Channel a Contact has a Channel state on
+ */
+export const zChannelStateChannel = z.enum([
+  'email',
+  'sms',
+  'telegram'
+]);
+
+/**
+ * Whether a Contact's Channel state is one of the states named, or none of them
+ */
+export const zChannelStateOperator = z.enum(['is', 'isNot']);
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export const zChannelStateLeaf = z.object({
+  kind: z.enum(['channelState']),
+  channel: zChannelStateChannel,
+  operator: zChannelStateOperator,
+  states: z.array(zChannelState).min(1)
+});
+
+/**
+ * A test of the Contact's Channel state on one Channel (ADR 0213), read live as a Broadcast meets
+ * it: is holds where the state is one of `states`, isNot where it is none of them, so a test and its
+ * negation split every Contact. A Contact without a Destination on the Channel is `none`; on Telegram
+ * a Contact reads as its chat that fares best. A phone that can be texted is `sms is may_receive`, a
+ * Telegram chat bound `telegram isNot none`.
+ */
+export const zChannelStateLeafInput = z.strictObject({
+  kind: z.enum(['channelState']),
+  channel: zChannelStateChannel,
+  operator: zChannelStateOperator,
+  states: z.array(zChannelState).min(1)
+});
+
+/**
  * The CNAME record to publish: `host` must point at `target`
  */
 export const zCnameRecord = z.object({
@@ -470,8 +527,7 @@ export const zContactAttribute = z.enum([
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
- * `<channel>.state` (`may_receive`, `needs_confirmation`, `opted_out`, `suppressed`, empty for no
- * destination), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
+ * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
  * `<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and
  * `<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an
@@ -1278,7 +1334,7 @@ export const zGrantableScope = z.enum([
 ]);
 
 /**
- * Whether a Contact has something: a Tag, a Telegram chat, a phone that can be texted
+ * Whether a Contact has a Tag
  */
 export const zHasOperator = z.enum(['has', 'doesNotHave']);
 
@@ -4662,24 +4718,6 @@ export const zSmsFromKind = z.enum([
 ]);
 
 /**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export const zSmsLeaf = z.object({
-  kind: z.enum(['sms']),
-  operator: zHasOperator
-});
-
-/**
- * A test of whether a Contact has a phone that can be texted: one with an SMS Confirmation and no
- * SMS opt-out or Suppression
- */
-export const zSmsLeafInput = z.strictObject({
-  kind: z.enum(['sms']),
-  operator: zHasOperator
-});
-
-/**
  * SMTP config without the password
  */
 export const zSmtpConfig = z.object({
@@ -5278,22 +5316,6 @@ export const zTelegramConfig = z.object({
 export const zTelegramConfigInput = z.object({
   kind: z.enum(['telegram']),
   token: z.string()
-});
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export const zTelegramLeaf = z.object({
-  kind: z.enum(['telegram']),
-  operator: zHasOperator
-});
-
-/**
- * A test of whether a Contact has a Telegram chat bound, on its own or through a Visitor
- */
-export const zTelegramLeafInput = z.strictObject({
-  kind: z.enum(['telegram']),
-  operator: zHasOperator
 });
 
 /**
@@ -8087,11 +8109,8 @@ export const zBranchConditionNode = z.union([
     kind: z.literal('tag')
   }).and(zTagLeaf),
   z.object({
-    kind: z.literal('telegram')
-  }).and(zTelegramLeaf),
-  z.object({
-    kind: z.literal('sms')
-  }).and(zSmsLeaf),
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeaf),
   z.object({
     kind: z.literal('engagementTracking')
   }).and(zEngagementTrackingLeaf),
@@ -8127,11 +8146,8 @@ export const zBranchConditionNodeInput = z.union([
     kind: z.literal('tag')
   }).and(zTagLeafInput),
   z.object({
-    kind: z.literal('telegram')
-  }).and(zTelegramLeafInput),
-  z.object({
-    kind: z.literal('sms')
-  }).and(zSmsLeafInput),
+    kind: z.literal('channelState')
+  }).and(zChannelStateLeafInput),
   z.object({
     kind: z.literal('engagementTracking')
   }).and(zEngagementTrackingLeafInput),
@@ -8465,8 +8481,7 @@ export const zRuleConditionNode = z.discriminatedUnion('kind', [
   zAttributeLeaf.extend({ kind: z.literal('attribute') }),
   zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
   zTagLeaf.extend({ kind: z.literal('tag') }),
-  zTelegramLeaf.extend({ kind: z.literal('telegram') }),
-  zSmsLeaf.extend({ kind: z.literal('sms') }),
+  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
@@ -8482,8 +8497,7 @@ export const zRuleConditionNodeInput = z.discriminatedUnion('kind', [
   zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
   zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
   zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zTelegramLeafInput.extend({ kind: z.literal('telegram') }),
-  zSmsLeafInput.extend({ kind: z.literal('sms') }),
+  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),
@@ -8529,8 +8543,7 @@ export const zSegmentConditionNode = z.discriminatedUnion('kind', [
   zAttributeLeaf.extend({ kind: z.literal('attribute') }),
   zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
   zTagLeaf.extend({ kind: z.literal('tag') }),
-  zTelegramLeaf.extend({ kind: z.literal('telegram') }),
-  zSmsLeaf.extend({ kind: z.literal('sms') }),
+  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') })
@@ -8545,8 +8558,7 @@ export const zSegmentConditionNodeInput = z.discriminatedUnion('kind', [
   zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
   zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
   zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zTelegramLeafInput.extend({ kind: z.literal('telegram') }),
-  zSmsLeafInput.extend({ kind: z.literal('sms') }),
+  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') })
@@ -8924,8 +8936,7 @@ export const zWaitForEventConditionNode = z.discriminatedUnion('kind', [
   zAttributeLeaf.extend({ kind: z.literal('attribute') }),
   zBirthdayLeaf.extend({ kind: z.literal('birthday') }),
   zTagLeaf.extend({ kind: z.literal('tag') }),
-  zTelegramLeaf.extend({ kind: z.literal('telegram') }),
-  zSmsLeaf.extend({ kind: z.literal('sms') }),
+  zChannelStateLeaf.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeaf.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeaf.extend({ kind: z.literal('customField') }),
   zEventLeaf.extend({ kind: z.literal('event') }),
@@ -8942,8 +8953,7 @@ export const zWaitForEventConditionNodeInput = z.discriminatedUnion('kind', [
   zAttributeLeafInput.extend({ kind: z.literal('attribute') }),
   zBirthdayLeafInput.extend({ kind: z.literal('birthday') }),
   zTagLeafInput.extend({ kind: z.literal('tag') }),
-  zTelegramLeafInput.extend({ kind: z.literal('telegram') }),
-  zSmsLeafInput.extend({ kind: z.literal('sms') }),
+  zChannelStateLeafInput.extend({ kind: z.literal('channelState') }),
   zEngagementTrackingLeafInput.extend({ kind: z.literal('engagementTracking') }),
   zCustomFieldLeafInput.extend({ kind: z.literal('customField') }),
   zEventLeafInput.extend({ kind: z.literal('event') }),

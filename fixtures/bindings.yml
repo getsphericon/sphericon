@@ -166,3 +166,54 @@
   workspace_id: 20
   created_at: '{{hoursAgo 144}}'
   updated_at: '{{hoursAgo 144}}'
+# Vantage: a chat of each of its Contacts but the unconfirmed one.
+- id: 22321
+  integration_id: 2232
+  channel: telegram
+  destination: '22321'
+  chat_id: '22321'
+  contact_id: 22321
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22322
+  integration_id: 2232
+  channel: telegram
+  destination: '22322'
+  chat_id: '22322'
+  contact_id: 22322
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22323
+  integration_id: 2232
+  channel: telegram
+  destination: '22323'
+  chat_id: '22323'
+  contact_id: 22323
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22324
+  integration_id: 2232
+  channel: telegram
+  destination: '22324'
+  chat_id: '22324'
+  contact_id: 22324
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22325
+  integration_id: 2232
+  channel: telegram
+  destination: '22325'
+  chat_id: '22325'
+  contact_id: 22325
+  bound_at: '2026-01-01 00:00:00'
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

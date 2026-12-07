@@ -85,7 +85,7 @@ var StateOperators = []StateOperator{
 	StateNeq,
 }
 
-// HasOperator is whether a Tag, Telegram or SMS leaf asks the Contact to have it.
+// HasOperator is whether a Tag leaf asks the Contact to have the Tag.
 type HasOperator string
 
 // The values of the contract's HasOperator enum, in its order.
@@ -98,6 +98,21 @@ const (
 var HasOperators = []HasOperator{
 	Has,
 	DoesNotHave,
+}
+
+// ChannelStateOperator is whether a channelState leaf asks the Contact's Channel state to be one of its states or none of them.
+type ChannelStateOperator string
+
+// The values of the contract's ChannelStateOperator enum, in its order.
+const (
+	Is    ChannelStateOperator = "is"
+	IsNot ChannelStateOperator = "isNot"
+)
+
+// ChannelStateOperators is every ChannelStateOperator, in the contract's order.
+var ChannelStateOperators = []ChannelStateOperator{
+	Is,
+	IsNot,
 }
 
 // EventCountOperator is how an event leaf bounds the count of the Contact's Events.
@@ -145,6 +160,44 @@ var TrackingChannels = []TrackingChannel{
 	TrackingEmail,
 	TrackingSms,
 	TrackingTelegram,
+}
+
+// StateChannel is the Channel whose Channel state a channelState leaf tests.
+type StateChannel string
+
+// The values of the contract's ChannelStateChannel enum, in its order.
+const (
+	StateEmail    StateChannel = "email"
+	StateSms      StateChannel = "sms"
+	StateTelegram StateChannel = "telegram"
+)
+
+// StateChannels is every StateChannel, in the contract's order.
+var StateChannels = []StateChannel{
+	StateEmail,
+	StateSms,
+	StateTelegram,
+}
+
+// ChannelState is a Destination's standing on its Channel as a Broadcast meets it, which a channelState leaf compares with.
+type ChannelState string
+
+// The values of the contract's ChannelState enum, in its order.
+const (
+	ChannelStateNone              ChannelState = "none"
+	ChannelStateMayReceive        ChannelState = "may_receive"
+	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateOptedOut          ChannelState = "opted_out"
+	ChannelStateSuppressed        ChannelState = "suppressed"
+)
+
+// ChannelStates is every ChannelState, in the contract's order.
+var ChannelStates = []ChannelState{
+	ChannelStateNone,
+	ChannelStateMayReceive,
+	ChannelStateNeedsConfirmation,
+	ChannelStateOptedOut,
+	ChannelStateSuppressed,
 }
 
 // Engagement is what a stepMessage leaf asks of the message a send Step sent to the Enrollment: opened or clicked.

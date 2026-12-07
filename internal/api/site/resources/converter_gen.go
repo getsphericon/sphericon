@@ -35,6 +35,7 @@ import (
 	contactimports "github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	contacts "github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	contactsexport "github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
+	eligibility "github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	engagementtracking "github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -1154,6 +1155,24 @@ func (c *ConverterImpl) CapturedMessagesToSummaries(source []*ent.CapturedMessag
 		siteapiSiteCapturedMessageSummaryList[i] = c.CapturedMessageToSummary(source[i])
 	}
 	return siteapiSiteCapturedMessageSummaryList
+}
+func (c *ConverterImpl) ChannelStateToResource(source eligibility.State) site.ChannelState {
+	var siteapiChannelState site.ChannelState
+	switch source {
+	case eligibility.StateMayReceive:
+		siteapiChannelState = site.ChannelStateMayReceive
+	case eligibility.StateNeedsConfirmation:
+		siteapiChannelState = site.ChannelStateNeedsConfirmation
+	case eligibility.StateNone:
+		siteapiChannelState = site.ChannelStateNone
+	case eligibility.StateOptedOut:
+		siteapiChannelState = site.ChannelStateOptedOut
+	case eligibility.StateSuppressed:
+		siteapiChannelState = site.ChannelStateSuppressed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiChannelState
 }
 func (c *ConverterImpl) CnameRecordToResource(source trackingdomains.Record) site.CnameRecord {
 	var siteapiCnameRecord site.CnameRecord

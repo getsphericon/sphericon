@@ -184,3 +184,28 @@
   workspace_id: 96
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-02 00:00:00'
+# Vantage: its suppressed Contact on every Channel.
+- id: 22321
+  channel: email
+  destination: suppressed@vantage.test
+  reason: manual
+  contact_id: 22322
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22322
+  channel: sms
+  destination: '+14155552322'
+  reason: manual
+  contact_id: 22322
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 22323
+  channel: telegram
+  destination: '22322'
+  reason: manual
+  contact_id: 22322
+  workspace_id: 2232
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
