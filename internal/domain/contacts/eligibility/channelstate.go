@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // StateIn narrows a Contact query to the Contacts whose State on channel is one of states (ADR
@@ -30,6 +31,21 @@ func StateIn(channel channels.Channel, states ...State) predicate.Contact {
 			stateOf(s, channel)(b)
 			b.WriteString(" IN (").Args(lo.ToAnySlice(states)...).WriteString(")")
 		}))
+	}
+}
+
+// EmailOptedOutOf narrows a Contact query to the Contacts whose email address has a standing
+// opt-out of exactly the Sending source src: its kind, and its Automation on `automation`. It is the
+// test of the consent stores the State reads, so an opt-out of `everything` is not one of
+// `broadcasts` or of an Automation; the State finds that one. An archived Automation's opt-outs
+// stand, and are found by its id. A Contact without an address is never kept.
+func EmailOptedOutOf(src sendingsource.Source) predicate.Contact {
+	return func(s *sql.Selector) {
+		r := ref{
+			workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
+			destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldEmail)) },
+		}
+		s.Where(sql.Exists(match(r, unsubscribes, channels.Email, fromSource(src))))
 	}
 }
 

@@ -6718,6 +6718,21 @@
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.smsState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailOptedOutOf"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailOptedOutOfAutomationId"
           }
         ],
         "responses": {
@@ -12855,6 +12870,50 @@
         },
         "explode": false
       },
+      "SiteContactsListFilter.emailOptedOutOf": {
+        "name": "emailOptedOutOf",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose email address has a standing opt-out of exactly this kind of Sending\nsource: `automation` with `emailOptedOutOfAutomationId`, which names the Automation (archived\nones included). An opt-out of `everything` is not one of `broadcasts` or of an Automation.",
+        "schema": {
+          "$ref": "#/components/schemas/SendingSourceKind"
+        },
+        "explode": false
+      },
+      "SiteContactsListFilter.emailOptedOutOfAutomationId": {
+        "name": "emailOptedOutOfAutomationId",
+        "in": "query",
+        "required": false,
+        "description": "The Automation of an `automation` `emailOptedOutOf`; absent with every other kind",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        },
+        "explode": false
+      },
+      "SiteContactsListFilter.emailState": {
+        "name": "emailState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on email is one of these; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
+      },
+      "SiteContactsListFilter.smsState": {
+        "name": "smsState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on sms is one of these; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
+      },
       "SiteContactsListFilter.tag": {
         "name": "tag",
         "in": "query",
@@ -12864,6 +12923,18 @@
           "type": "string"
         },
         "explode": false
+      },
+      "SiteContactsListFilter.telegramState": {
+        "name": "telegramState",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the contacts whose `ChannelState` on Telegram is one of these; every state when absent",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ChannelState"
+          }
+        }
       },
       "SiteCustomFieldResourceKey.id": {
         "name": "id",
@@ -23005,7 +23076,8 @@
             "description": "The Automation of an `automation` source; absent on every other kind"
           }
         },
-        "description": "A Sending source a request names (ADR 0148)"
+        "description": "A Sending source a request names (ADR 0148)",
+        "additionalProperties": false
       },
       "SendingSourceKind": {
         "type": "string",
@@ -26392,6 +26464,14 @@
             ],
             "description": "The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent"
           },
+          "filter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteContactsFilterInput"
+              }
+            ],
+            "description": "Narrows the contacts as the Contacts list's filter does, the segment's when one is named"
+          },
           "columns": {
             "type": "array",
             "items": {
@@ -26400,7 +26480,7 @@
             "description": "The columns, in the order the file has them; a column named twice comes once. At least one."
           }
         },
-        "description": "What to export: a segment's contacts, or all of them, with the columns chosen",
+        "description": "What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen",
         "additionalProperties": false
       },
       "SiteContactCsvExportLink": {
@@ -27037,6 +27117,58 @@
             "format": "int32"
           }
         }
+      },
+      "SiteContactsFilterInput": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "As the list's `email`"
+          },
+          "tag": {
+            "type": "string",
+            "description": "As the list's `tag`"
+          },
+          "country": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              }
+            ],
+            "description": "As the list's `country`"
+          },
+          "emailState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "description": "As the list's `emailState`"
+          },
+          "smsState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "description": "As the list's `smsState`"
+          },
+          "telegramState": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelState"
+            },
+            "description": "As the list's `telegramState`"
+          },
+          "emailOptedOutOf": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SendingSourceInput"
+              }
+            ],
+            "description": "As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`"
+          }
+        },
+        "description": "The Contacts list's filter, as a CSV export of the filtered list carries it",
+        "additionalProperties": false
       },
       "SiteControlGroupResource": {
         "type": "object",

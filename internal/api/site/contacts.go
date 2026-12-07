@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
@@ -14,11 +13,11 @@ import (
 func (h *Handlers) SiteContactsList(ctx context.Context, params siteapi.SiteContactsListParams) (*siteapi.SiteContactsListOK, error) {
 	scoped := workspaceScope(ctx)
 
-	page, err := h.contacts.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), contacts.Filter{
-		EmailContains: params.Email.Or(""),
-		Tag:           params.Tag.Or(""),
-		Country:       string(params.Country.Or("")),
-	})
+	filter, err := inputs.ContactsListFilter(params)
+	if err != nil {
+		return nil, err
+	}
+	page, err := h.contacts.List(ctx, scoped, pagination.ParamsOf(params.Page, params.PageSize), filter)
 	if err != nil {
 		return nil, err
 	}
