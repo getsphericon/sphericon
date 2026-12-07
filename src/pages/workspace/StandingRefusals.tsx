@@ -74,6 +74,7 @@ export function StandingRefusals({ held }: { held: SiteContactHoldings }) {
 
   return (
     <DataTable
+      rowClick="none"
       minHeight={rows.length > 0 ? 0 : 150}
       withTableBorder
       striped

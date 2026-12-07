@@ -90,6 +90,6 @@ func TestAnOptOutOfAnAutomationIsSeenOnTheContactAndInTheListAndSkipsOnlyItsSend
 	w.Inbox.RequireNone(Match{To: leaver, Subject: "Order B-2 confirmed"})
 
 	news := "News " + uniq()
-	w.SendBroadcast(Broadcast{Subject: news, Body: HTML("Still on the list")})
+	w.SendBroadcast(Broadcast{Subject: news, Doc: Paragraph("Still on the list")})
 	w.Inbox.Wait(Match{To: leaver, Subject: news})
 }

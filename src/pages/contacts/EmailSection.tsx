@@ -219,6 +219,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
   return (
     <Stack gap="xs">
       <DataTable
+        rowClick="none"
         withTableBorder
         records={records}
         columns={[
