@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
-import { EventActionName } from '../../../components/EventActionName.tsx'
+import { EventActionCell } from '../../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../../components/FilterInputs.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -68,7 +68,7 @@ function RecentActivity() {
             {
               accessor: 'action',
               title: t(($) => $.activity.action),
-              render: (r) => <EventActionName action={r.action} />,
+              render: (r) => <EventActionCell action={r.action} />,
             },
             {
               accessor: 'occurredAt',

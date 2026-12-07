@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
-import { EventActionName } from '../../../components/EventActionName.tsx'
+import { EventActionCell, EventActionTitle } from '../../../components/EventActionName.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import {
@@ -52,13 +52,15 @@ function EventsReport() {
           accessor: 'action',
           title: t(($) => $.analytics.events.action),
           render: (record) => (
-            <AnchorLink
-              to={activityRoute.to}
-              params={{ workspaceId }}
-              search={{ action: record.action }}
-            >
-              <EventActionName action={record.action} />
-            </AnchorLink>
+            <EventActionCell action={record.action}>
+              <AnchorLink
+                to={activityRoute.to}
+                params={{ workspaceId }}
+                search={{ action: record.action }}
+              >
+                <EventActionTitle action={record.action} />
+              </AnchorLink>
+            </EventActionCell>
           ),
         },
         {
