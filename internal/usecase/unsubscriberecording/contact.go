@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -37,52 +37,68 @@ type ContactOptOutInput struct {
 // Contact's Enrollment in it; on sms its phone; on telegram the Telegram user of each of its own
 // chats, so that no chat of the Contact is left reachable. On email an Automation must be kept and
 // send email (automations.KeptEmailSender); sms and telegram take `everything` alone, which their
-// Channel stops hold to before they write. Idempotent. It answers the Contact's consent after it.
-func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOutInput) (contactconsent.Consent, error) {
+// Channel stops hold to before they write. Idempotent.
+func (u *UseCase) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOutInput) error {
 	destinations, err := u.consent.Destinations(ctx, s, in.ContactID, in.Channel)
 	if err != nil {
-		return contactconsent.Consent{}, err
+		return err
 	}
 	if len(destinations) == 0 {
-		return contactconsent.Consent{}, ErrNoDestination
+		return ErrNoDestination
 	}
 	if err := u.checkOffered(ctx, s, in.Channel, in.Source); err != nil {
-		return contactconsent.Consent{}, err
+		return err
 	}
-	// Each opt-out is its own transaction (OptOut opens it) and idempotent, so a retry after a
-	// failure part way through a Contact's Telegram users records the rest.
+	// Each opt-out is its own transaction and idempotent, so a retry after a failure part way
+	// through a Contact's Telegram users records the rest.
 	for _, d := range destinations {
-		if _, err := u.OptOut(ctx, s, OptOutInput{Channel: in.Channel, Destination: d, Source: in.Source}); err != nil {
-			return contactconsent.Consent{}, err
+		if err := u.optOutOffered(ctx, s, OptOutInput{Channel: in.Channel, Destination: d, Source: in.Source}); err != nil {
+			return err
 		}
 	}
-	return u.consent.Read(ctx, s, in.ContactID)
+	return nil
 }
 
-// checkOffered holds an email source to what the Contact's page offers: an Automation must be one
-// of the Workspace's, kept and sending email. On sms and telegram the Channel stops refuse any
-// source but `everything` before they write (channelstop.AcceptsHand).
+// optOutOffered records OptOut's opt-out of a source checkOffered let through: an email one is
+// not checked again, nor read back.
+func (u *UseCase) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInput) error {
+	switch in.Channel {
+	case channels.SMS, channels.Telegram:
+		_, err := u.OptOut(ctx, s, in)
+		return err
+	case channels.Email:
+	}
+	dest, err := unsubscribes.Destination(channels.Email, in.Destination)
+	if err != nil {
+		return err
+	}
+	return u.unsubscribeChecked(ctx, s, dest, in.Source)
+}
+
+// checkOffered holds a source to what the Contact's page offers: never the zero Source, and on email
+// an Automation of the Workspace, kept and sending email, looked up once. On sms and telegram the
+// Channel stops refuse any source but `everything` before they write (channelstop.AcceptsHand).
 func (u *UseCase) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Channel, source sendingsource.Source) error {
 	if err := sendingsource.Required(source); err != nil {
 		return err
 	}
+	automationID, isAutomation := source.AutomationID()
 	switch ch {
 	case channels.SMS, channels.Telegram:
+		return nil
 	case channels.Email:
-		automationID, isAutomation := source.AutomationID()
-		if !isAutomation {
-			return nil
-		}
-		if err := u.checkSource(ctx, s, source); err != nil {
-			return err
-		}
-		sends, err := u.automations.KeptEmailSender(ctx, s, automationID)
-		if err != nil {
-			return err
-		}
-		if !sends {
-			return ErrAutomationSendsNoEmail
-		}
 	}
-	return nil
+	if !isAutomation {
+		return nil
+	}
+	sends, err := u.automations.KeptEmailSender(ctx, s, automationID)
+	if err != nil || sends {
+		return err
+	}
+	// Refused: an Automation the Workspace does not have says so, an archived one or one that sends
+	// no email the page's own words.
+	if err := u.checkSource(ctx, s, source); err != nil {
+		return err
+	}
+	return ErrAutomationSendsNoEmail
 }

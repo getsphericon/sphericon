@@ -32,6 +32,7 @@ import { recordDownloads } from '../../test/downloads.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   channelConsent,
+  contactConsent,
   NO_CONSENT,
   page,
   testId,
@@ -586,9 +587,9 @@ test("records an opt-out of the contact's Telegram from its section, after confi
       ],
     }),
     handleSiteContactConsentsGet({
-      body: { channels: [channelConsent({ channel: 'telegram', destination: '70001' })] },
+      body: contactConsent([channelConsent({ channel: 'telegram', destination: '70001' })]),
     }),
-    handleSiteContactOptOutsCreate(recording(optOuts, { channels: [] })),
+    handleSiteContactOptOutsCreate(recording(optOuts)),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -608,9 +609,9 @@ const TEXTER: SiteContactResource = { ...ADA, phone: '+14155550810' }
 // The consent read of the texter: its phone's SMS entry, with the fields given.
 function texterConsent(fields: Partial<ChannelConsent>) {
   return handleSiteContactConsentsGet({
-    body: {
-      channels: [channelConsent({ channel: 'sms', destination: '+14155550810', ...fields })],
-    },
+    body: contactConsent([
+      channelConsent({ channel: 'sms', destination: '+14155550810', ...fields }),
+    ]),
   })
 }
 
@@ -677,7 +678,7 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
     NO_EVENTS,
     texterConsent({ state: 'needs_confirmation' }),
     handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
-    handleSiteContactOptOutsCreate(recording(optOuts, { channels: [] })),
+    handleSiteContactOptOutsCreate(recording(optOuts)),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -738,7 +739,9 @@ const ADA_TRACKING: EngagementTrackingConsent = {
 
 function tracking(consent: Partial<EngagementTrackingConsent>) {
   return handleSiteContactConsentsGet({
-    body: { channels: [channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...consent }] })] },
+    body: contactConsent([
+      channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...consent }] }),
+    ]),
   })
 }
 
@@ -832,9 +835,11 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
     handleSiteContactsGet({ body: ADA }),
     NO_EVENTS,
     handleSiteContactConsentsGet(() =>
-      HttpResponse.json({
-        channels: [channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...standing }] })],
-      }),
+      HttpResponse.json(
+        contactConsent([
+          channelConsent({ engagementTracking: [{ ...ADA_TRACKING, ...standing }] }),
+        ]),
+      ),
     ),
     handleSiteEngagementTrackingCreate(() => {
       standing = { state: 'denied', provenance: 'imported', effective: 'dont_track' }

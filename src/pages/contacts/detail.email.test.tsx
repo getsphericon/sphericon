@@ -2,9 +2,7 @@ import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import {
-  handleSiteAutomationsGet,
   handleSiteAutomationsList,
-  handleSiteBroadcastsGet,
   handleSiteConfirmationRequestsCreate,
   handleSiteContactConsentsGet,
   handleSiteContactOptOutsCreate,
@@ -21,19 +19,19 @@ import type {
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
-  broadcastSummary,
   channelConsent,
+  contactConsent,
   NO_CONTACT_FIELDS,
   page,
   stepId,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
-import { requestTarget } from '../../test/recording.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import type { ConsentNames } from './consentNames.tsx'
 import { ContactChannelsPage } from './detail.tsx'
 
 // The email section of a Contact's Channels tab (ADR 0141, ADR 0213): the address's Channel state
@@ -41,6 +39,14 @@ import { ContactChannelsPage } from './detail.tsx'
 
 const CHANNELS_ROUTE = routeMount(channelsRoute, { workspaceId: '101', contactId: testId(9) })
 const NOW = '2026-01-01T00:00:00Z'
+const AUTOMATION_ID = testId(6)
+const BROADCAST_ID = testId(5)
+
+// The names the consent read gives the Workspace's Automation and Broadcast an opt-out names.
+const SENDERS: ConsentNames = {
+  automations: [{ id: AUTOMATION_ID, name: 'Welcome series' }],
+  broadcasts: [{ id: BROADCAST_ID, name: 'Spring sale', channel: 'email' }],
+}
 
 const ADA: SiteContactResource = {
   ...NO_CONTACT_FIELDS,
@@ -63,9 +69,10 @@ beforeEach(() => {
   )
 })
 
-// The consent read of Ada: her address's email entry, with the fields given.
-function emailConsent(fields: Partial<ChannelConsent> = {}) {
-  return handleSiteContactConsentsGet({ body: { channels: [channelConsent(fields)] } })
+// The consent read of Ada: her address's email entry, with the fields given, and the names of the
+// Workspace's senders.
+function emailConsent(fields: Partial<ChannelConsent> = {}, names: ConsentNames = SENDERS) {
+  return handleSiteContactConsentsGet({ body: contactConsent([channelConsent(fields)], names) })
 }
 
 async function renderChannels() {
@@ -94,18 +101,19 @@ test('an address waiting for its Confirmation says so', async () => {
     .toBeInTheDocument()
 })
 
+const BROADCASTS_OPT_OUT: StandingOptOut = {
+  sendingSource: { kind: 'broadcasts' },
+  optedOutAt: '2026-03-04T10:00:00Z',
+  via: 'link',
+  message: null,
+}
+
 test('an opted-out address says in its details what it opted out of and since when', async () => {
   worker.use(
     emailConsent({
       state: 'opted_out',
-      optOuts: [
-        {
-          sendingSource: { kind: 'broadcasts' },
-          optedOutAt: '2026-03-04T10:00:00Z',
-          via: 'link',
-          message: null,
-        },
-      ],
+      optOuts: [BROADCASTS_OPT_OUT],
+      optedOutBy: BROADCASTS_OPT_OUT,
     }),
   )
 
@@ -117,14 +125,18 @@ test('an opted-out address says in its details what it opted out of and since wh
   await expect.element(details.getByText(/^Since .*2026/)).toBeInTheDocument()
 })
 
-test('an opt-out of everything wins over one of Broadcasts in the details', async () => {
+test('the details name the opt-out the read says keeps mail away', async () => {
+  const everything: StandingOptOut = {
+    sendingSource: { kind: 'everything' },
+    optedOutAt: NOW,
+    via: 'manual',
+    message: null,
+  }
   worker.use(
     emailConsent({
       state: 'opted_out',
-      optOuts: [
-        { sendingSource: { kind: 'broadcasts' }, optedOutAt: NOW, via: 'link', message: null },
-        { sendingSource: { kind: 'everything' }, optedOutAt: NOW, via: 'manual', message: null },
-      ],
+      optOuts: [BROADCASTS_OPT_OUT, everything],
+      optedOutBy: everything,
     }),
   )
 
@@ -206,10 +218,7 @@ test('an address with no Confirmation says so', async () => {
   await expect.element(screen.getByText('No confirmation recorded')).toBeVisible()
 })
 
-const AUTOMATION_ID = testId(6)
-const BROADCAST_ID = testId(5)
-
-// The Workspace's Automation an opt-out names.
+// The Workspace's Automation that sends email, which Record opt-out offers.
 const WELCOME_SERIES: SiteAutomationResource = {
   archivedAt: null,
   id: AUTOMATION_ID,
@@ -233,18 +242,9 @@ const WELCOME_SERIES: SiteAutomationResource = {
   ...TIMESTAMPS,
 }
 
-// The Workspace's Automation and Broadcast an opt-out names, read by their ids.
-function serveSenders() {
-  worker.use(
-    handleSiteBroadcastsGet({ body: broadcastSummary({ id: BROADCAST_ID, name: 'Spring sale' }) }),
-    handleSiteAutomationsGet({ body: WELCOME_SERIES }),
-  )
-}
-
 const ONLY_THE_PERSON = 'Only the person can undo an opt-out'
 
 test('an address that left only an Automation can receive, with the opt-out listed under it', async () => {
-  serveSenders()
   worker.use(
     emailConsent({
       state: 'may_receive',
@@ -277,7 +277,6 @@ test('an address that left only an Automation can receive, with the opt-out list
 })
 
 test('each opt-out row names its source, how, and its message, a dash where there is none', async () => {
-  serveSenders()
   worker.use(
     emailConsent({
       state: 'opted_out',
@@ -374,7 +373,7 @@ test('a Contact without an email address has no email section', async () => {
   worker.use(
     handleSiteContactsGet({ body: { ...ADA, email: '' } }),
     handleSiteContactConsentsGet({
-      body: { channels: [channelConsent({ channel: 'sms', destination: '+14155550810' })] },
+      body: contactConsent([channelConsent({ channel: 'sms', destination: '+14155550810' })]),
     }),
   )
 
@@ -385,20 +384,22 @@ test('a Contact without an email address has no email section', async () => {
   expect(screen.getByRole('button', { name: 'Send confirmation request' }).query()).toBeNull()
 })
 
-test('a name that fails to load shows a dash and leaves the rest of the section', async () => {
+test('an Automation the read does not name (gone since) shows a dash', async () => {
   worker.use(
-    handleSiteAutomationsGet(() => problem(404, { title: 'Not found' })),
-    emailConsent({
-      state: 'may_receive',
-      optOuts: [
-        {
-          sendingSource: { kind: 'automation', automationId: AUTOMATION_ID },
-          optedOutAt: NOW,
-          via: 'link',
-          message: null,
-        },
-      ],
-    }),
+    emailConsent(
+      {
+        state: 'may_receive',
+        optOuts: [
+          {
+            sendingSource: { kind: 'automation', automationId: AUTOMATION_ID },
+            optedOutAt: NOW,
+            via: 'link',
+            message: null,
+          },
+        ],
+      },
+      { automations: [], broadcasts: [] },
+    ),
   )
 
   const { screen } = await renderChannels()
@@ -414,14 +415,11 @@ function recordingOptOut(recorded: StandingOptOut) {
   const targets: string[] = []
   worker.use(
     handleSiteContactConsentsGet(() =>
-      HttpResponse.json({
-        channels: [channelConsent({ optOuts: bodies.length > 0 ? [recorded] : [] })],
-      }),
+      HttpResponse.json(
+        contactConsent([channelConsent({ optOuts: bodies.length > 0 ? [recorded] : [] })], SENDERS),
+      ),
     ),
-    handleSiteContactOptOutsCreate(async ({ request }) => {
-      bodies.push(await request.json())
-      return HttpResponse.json({ channels: [channelConsent({ optOuts: [recorded] })] })
-    }),
+    handleSiteContactOptOutsCreate(recording(bodies)),
     handleSiteAutomationsList(({ request }) => {
       targets.push(requestTarget(request))
       return HttpResponse.json(page([WELCOME_SERIES]))
@@ -431,7 +429,6 @@ function recordingOptOut(recorded: StandingOptOut) {
 }
 
 test('Record opt-out offers each scope, asks first, and the new row appears in the section', async () => {
-  serveSenders()
   const { bodies, targets } = recordingOptOut({
     sendingSource: { kind: 'automation', automationId: AUTOMATION_ID },
     optedOutAt: NOW,
@@ -487,7 +484,6 @@ test('an opt-out of all broadcasts is recorded as one, after its confirmation', 
 })
 
 test('a scope the address already left is not offered again', async () => {
-  serveSenders()
   worker.use(
     handleSiteAutomationsList({ body: page([WELCOME_SERIES]) }),
     emailConsent({
@@ -513,14 +509,13 @@ test('a scope the address already left is not offered again', async () => {
 })
 
 test('an address that opted out of everything offers no Record opt-out', async () => {
-  worker.use(
-    emailConsent({
-      state: 'opted_out',
-      optOuts: [
-        { sendingSource: { kind: 'everything' }, optedOutAt: NOW, via: 'link', message: null },
-      ],
-    }),
-  )
+  const everything: StandingOptOut = {
+    sendingSource: { kind: 'everything' },
+    optedOutAt: NOW,
+    via: 'link',
+    message: null,
+  }
+  worker.use(emailConsent({ state: 'opted_out', optOuts: [everything], optedOutBy: everything }))
 
   const { screen } = await renderChannels()
 

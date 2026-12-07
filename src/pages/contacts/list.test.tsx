@@ -627,13 +627,13 @@ test('a Channel state filter takes any of several states, the URL holding them a
 })
 
 test('the consent filters of the URL fill the filters and the export holds the filtered list', async () => {
-  const sent: SiteContactCsvExportInput[] = []
-  serveAutomations()
+  const sent: { query: URLSearchParams; body: SiteContactCsvExportInput }[] = []
   worker.use(
     handleSiteContactsList({ body: page([ALICE]) }),
     handleSiteTagsList({ body: page([], 0) }),
+    handleSiteAutomationsGet({ body: automationNamed(testId(5), 'Welcome', null) }),
     handleSiteContactCsvExportsCreate(async ({ request }) => {
-      sent.push(await request.json())
+      sent.push({ query: new URL(request.url).searchParams, body: await request.json() })
       // Refused, so the page does not follow a link: the request is what the test reads.
       return problem(403, { code: 'permission_required', detail: 'not this time' })
     }),
@@ -666,19 +666,25 @@ test('the consent filters of the URL fill the filters and the export holds the f
     .toBeVisible()
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
 
+  // The list's own query: the file holds the Contacts the list shows.
   await expect
-    .poll(() => sent[0]?.filter)
+    .poll(() => sent[0] && Object.fromEntries(sent[0].query))
     .toEqual({
       tag: 'vip',
-      telegramState: ['suppressed'],
-      emailOptedOutOf: { kind: 'automation', automationId: testId(5) },
+      telegramState: 'suppressed',
+      emailOptedOutOf: 'automation',
+      emailOptedOutOfAutomationId: testId(5),
     })
-  expect(sent[0]?.segmentId).toBeUndefined()
+  expect(sent[0]?.body.segmentId).toBeUndefined()
 })
 
-test('an Automation of the URL past the listed ones still shows its name', async () => {
-  serveAutomations()
+test('an Automation of the URL is read by its id, the lists waiting for the dropdown', async () => {
+  const listed: string[] = []
   worker.use(
+    handleSiteAutomationsList(({ request }) => {
+      listed.push(request.url)
+      return HttpResponse.json(page([]))
+    }),
     handleSiteContactsList({ body: page([ALICE]) }),
     handleSiteAutomationsGet({
       body: automationNamed(testId(9), 'Far flow', TIMESTAMPS.createdAt),
@@ -695,4 +701,5 @@ test('an Automation of the URL past the listed ones still shows its name', async
   await expect
     .element(screen.getByRole('combobox', { name: 'Opted out of' }))
     .toHaveValue('Far flow (archived)')
+  expect(listed).toEqual([])
 })

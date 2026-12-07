@@ -16,6 +16,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   channelConsent,
   consentHistoryEntry,
+  contactConsent,
   NO_CONTACT_FIELDS,
   testId,
 } from '../../test/payloads.ts'
@@ -88,7 +89,7 @@ beforeEach(() => {
 })
 
 function consentOf(...channels: ChannelConsent[]) {
-  return handleSiteContactConsentsGet({ body: { channels } })
+  return handleSiteContactConsentsGet({ body: contactConsent(channels) })
 }
 
 async function renderChannels() {

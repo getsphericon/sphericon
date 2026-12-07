@@ -357,7 +357,7 @@ type store struct {
 
 var (
 	suppressionStore = store{entsuppression.Table, entsuppression.FieldID, entsuppression.FieldWorkspaceID, entsuppression.FieldDestination, entsuppression.FieldChannel, []string{entsuppression.FieldLiftedAt}}
-	unsubscribes     = store{unsubscribe.Table, unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldDestination, unsubscribe.FieldChannel, nil}
+	unsubscribeStore = store{unsubscribe.Table, unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldDestination, unsubscribe.FieldChannel, nil}
 	confirmations    = store{confirmation.Table, confirmation.FieldID, confirmation.FieldWorkspaceID, confirmation.FieldDestination, confirmation.FieldChannel, nil}
 )
 
@@ -373,7 +373,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 	everything := layer{
 		reason: skipreason.UnsubscribedEverything,
 		state:  StateOptedOut,
-		blocks: sql.Exists(match(r, unsubscribes, channel, fromSource(sendingsource.Everything()))),
+		blocks: sql.Exists(match(r, unsubscribeStore, channel, fromSource(sendingsource.Everything()))),
 	}
 	switch mode.Kind() {
 	case ModeTransactional, ModeConfirmationByPerson:
@@ -387,7 +387,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		layer{
 			reason: skipreason.UnsubscribedSource,
 			state:  StateOptedOut,
-			blocks: sql.Exists(match(r, unsubscribes, channel, fromSource(mode.Source()))),
+			blocks: sql.Exists(match(r, unsubscribeStore, channel, fromSource(mode.Source()))),
 		})
 	if r.contact != nil {
 		// Before the Channel's Confirmation, and before a Channel of Bindings returns: no marketing

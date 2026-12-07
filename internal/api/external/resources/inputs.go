@@ -332,11 +332,7 @@ func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsour
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
-	var automationID *int64
-	if id, ok := v.AutomationId.Get(); ok {
-		automationID = new(int64(id))
-	}
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), automationID)
+	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it

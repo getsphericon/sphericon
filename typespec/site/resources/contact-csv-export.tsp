@@ -39,13 +39,10 @@ enum ContactCsvColumn {
   telegramChannel,
 }
 
-/** What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen */
+/** What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does */
 model SiteContactCsvExportInput {
   /** The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent */
   segmentId?: EntityId;
-
-  /** Narrows the contacts as the Contacts list's filter does, the segment's when one is named */
-  filter?: SiteContactsFilterInput;
 
   /** The columns, in the order the file has them; a column named twice comes once. At least one. */
   columns: ContactCsvColumn[];
@@ -73,12 +70,15 @@ namespace SiteContactCsvExports {
   /**
    * Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.
    * The answer is a one-time link the browser follows to download the file, which is written as it
-   * is read: no file is kept. An unknown segment is a 404, no column a 422. Owners and admins only.
+   * is read: no file is kept. The query takes the Contacts list's filter, which narrows the
+   * contacts, the segment's when one is named. An unknown segment is a 404, no column a 422. Owners
+   * and admins only.
    */
   @post
   @requiresPermissions(#[Permission.contactsExport])
   op create(
     @path workspaceId: EntityId,
+    ...SiteContactsListFilter,
     @body body: SiteContactCsvExportInput,
   ):
     | {

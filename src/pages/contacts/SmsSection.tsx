@@ -12,12 +12,13 @@ import {
   siteContactConsentsGetOptions,
   siteSmsConsentsConfirmMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConsentEvidence, OptOutVia } from '../../generated/site/types.gen.ts'
+import type { ConsentEvidence } from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
-import { useConfirmationProvenances } from '../../hooks/useConsentLabels.ts'
+import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
+import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
@@ -42,22 +43,11 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const path = { workspaceId, contactId }
   const consent = useQuery(siteContactConsentsGetOptions({ path }))
 
-  const optOutVias: Record<OptOutVia, string> = {
-    keyword: t(($) => $.contacts.smsOptOutViaKeyword),
-    button: t(($) => $.contacts.smsOptOutViaButton),
-    block: t(($) => $.contacts.smsOptOutViaBlock),
-    link: t(($) => $.contacts.smsOptOutViaLink),
-    // An email-only way; the type covers every Channel, so the SMS section names it too.
-    one_click: t(($) => $.contacts.smsOptOutViaOneClick),
-    refused_send: t(($) => $.contacts.smsOptOutViaRefusedSend),
-    manual: t(($) => $.contacts.smsOptOutViaManual),
-    imported: t(($) => $.contacts.smsOptOutViaImported),
-  }
-
+  const optOutVias = useOptOutVias()
   const provenances = useConfirmationProvenances()
 
-  const sms = consent.data?.channels.find((entry) => entry.channel === 'sms')
-  if (!sms) {
+  const sms = channelConsent(consent.data, 'sms')
+  if (!sms || !consent.data) {
     return null
   }
   if (sms.destination === null) {
@@ -65,6 +55,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
       <PastConsent
         title={t(($) => $.contacts.smsTitle)}
         workspaceId={workspaceId}
+        names={consent.data}
         history={sms.history}
       />
     )
@@ -121,7 +112,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
           {t(($) => $.contacts.smsNoConsent)}
         </Text>
       )}
-      <ConsentHistory workspaceId={workspaceId} history={sms.history} />
+      <ConsentHistory workspaceId={workspaceId} names={consent.data} history={sms.history} />
       <Modal
         opened={consentOpened}
         onClose={closeConsent}

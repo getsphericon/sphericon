@@ -191,11 +191,6 @@ func NamesMessageIn(ids []int64) predicate.Event {
 // messageIDOf is the stored id of the Outbound message an Event names, a JSON number however it
 // was decoded.
 func messageIDOf(e *ent.Event) (int64, bool) {
-	switch id := e.Properties[outboundMessageIDProperty].(type) {
-	case float64:
-		return int64(id), id > 0
-	case int64:
-		return id, id > 0
-	}
-	return 0, false
+	id := integerOf(e, outboundMessageIDProperty)
+	return id, id > 0
 }

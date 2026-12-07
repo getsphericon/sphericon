@@ -324,29 +324,26 @@ type Inputs interface {
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn
 	SegmentContactsPage(source siteapi.SiteSegmentContactsListParams) segments.PageInput
-	// The Contacts a CSV export takes, narrowed by the Contacts list's filter, and its columns (ADR
-	// 0138). The session is the request's, which the handler assigns.
+	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
+	// the Contacts list's own (ContactsExportFilter), and the session the request's, which the
+	// handler assigns.
 	// goverter:map SegmentId SegmentID
-	// goverter:map Filter | contactsFilterIn
-	// goverter:ignore Session
-	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) (contactsexport.LinkInput, error)
+	// goverter:ignore Filter Session
+	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
 	// The Contacts list's filter: the Channel states member by member (ChannelStateIn), and the
 	// Sending source opted out of with its Automation, refused when the two disagree.
 	// goverter:map Email EmailContains
 	// goverter:map Country | countryIn
-	// goverter:map EmailState EmailStates
-	// goverter:map SmsState SMSStates
-	// goverter:map TelegramState TelegramStates
+	// goverter:map . States | listStatesIn
 	// goverter:map . EmailOptedOutOf | listOptedOutIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) (contacts.Filter, error)
-	// The Contacts list's filter as a CSV export carries it, as ContactsListFilter.
+	// The Contacts list's filter a CSV export's query carries: the list's own parameters, read as
+	// ContactsListFilter reads them.
 	// goverter:map Email EmailContains
 	// goverter:map Country | countryIn
-	// goverter:map EmailState EmailStates
-	// goverter:map SmsState SMSStates
-	// goverter:map TelegramState TelegramStates
-	// goverter:map EmailOptedOutOf | sendingSourceIn
-	ContactsFilter(source siteapi.SiteContactsFilterInput) (contacts.Filter, error)
+	// goverter:map . States | exportStatesIn
+	// goverter:map . EmailOptedOutOf | exportOptedOutIn
+	ContactsExportFilter(source siteapi.SiteContactCsvExportsCreateParams) (contacts.Filter, error)
 	// goverter:enum:transform value
 	SendingSourceKindIn(source siteapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
@@ -605,21 +602,44 @@ func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string              { return (
 func nilCountryIn(o siteapi.NilCountryCode) *string                   { return (*string)(o.Ptr()) }
 func countryIn(o siteapi.OptCountryCode) string                       { return string(o.Or("")) }
 
-// contactsFilterIn is the Contacts list's filter an export carries, none when it carries none.
-func contactsFilterIn(c Inputs, o siteapi.OptSiteContactsFilterInput) (contacts.Filter, error) {
-	v, ok := o.Get()
-	if !ok {
-		return contacts.Filter{}, nil
+// listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
+func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
+	return statesIn(c, p.EmailState, p.SmsState, p.TelegramState)
+}
+
+// exportStatesIn is listStatesIn of a CSV export's query.
+func exportStatesIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) map[channels.Channel][]eligibility.State {
+	return statesIn(c, p.EmailState, p.SmsState, p.TelegramState)
+}
+
+// statesIn is the Channel states of each Channel that names some, member by member.
+func statesIn(c Inputs, email, sms, telegram []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
+	out := map[channels.Channel][]eligibility.State{}
+	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: telegram} {
+		if len(states) > 0 {
+			out[ch] = lo.Map(states, func(st siteapi.ChannelState, _ int) eligibility.State { return c.ChannelStateIn(st) })
+		}
 	}
-	return c.ContactsFilter(v)
+	return out
 }
 
 // listOptedOutIn is the Sending source the Contacts list's `emailOptedOutOf` names with its
-// Automation, the zero Source when it names none, or sendingsource.ErrInvalid for an `automation`
-// source without its Automation, another kind with one, or an Automation without a kind.
+// Automation (optedOutIn).
 func listOptedOutIn(c Inputs, p siteapi.SiteContactsListParams) (sendingsource.Source, error) {
-	automationID := entityIDPtrIn(p.EmailOptedOutOfAutomationId)
-	kind, ok := p.EmailOptedOutOf.Get()
+	return optedOutIn(c, p.EmailOptedOutOf, p.EmailOptedOutOfAutomationId)
+}
+
+// exportOptedOutIn is listOptedOutIn of a CSV export's query.
+func exportOptedOutIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) (sendingsource.Source, error) {
+	return optedOutIn(c, p.EmailOptedOutOf, p.EmailOptedOutOfAutomationId)
+}
+
+// optedOutIn is the Sending source an `emailOptedOutOf` names with its Automation, the zero Source
+// when it names none, or sendingsource.ErrInvalid for an `automation` source without its
+// Automation, another kind with one, or an Automation without a kind.
+func optedOutIn(c Inputs, kind siteapi.OptSendingSourceKind, automation siteapi.OptEntityId) (sendingsource.Source, error) {
+	automationID := entityIDPtrIn(automation)
+	k, ok := kind.Get()
 	if !ok {
 		if automationID == nil {
 			return sendingsource.Source{}, nil
@@ -627,19 +647,9 @@ func listOptedOutIn(c Inputs, p siteapi.SiteContactsListParams) (sendingsource.S
 		// An Automation without a kind: Of refuses a kind that is none of the three.
 		return sendingsource.Of("", automationID)
 	}
-	return sendingsource.Of(c.SendingSourceKindIn(kind), automationID)
+	return sendingsource.Of(c.SendingSourceKindIn(k), automationID)
 }
 
-// sendingSourceIn is the Sending source a request names, the zero Source when it names none, or
-// sendingsource.ErrInvalid for an `automation` source without its Automation or another kind with
-// one.
-func sendingSourceIn(c Inputs, o siteapi.OptSendingSourceInput) (sendingsource.Source, error) {
-	v, ok := o.Get()
-	if !ok {
-		return sendingsource.Source{}, nil
-	}
-	return sendingsource.Of(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId))
-}
 func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 	return intPtr(o)
 }

@@ -87,6 +87,7 @@ import (
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -1168,6 +1169,7 @@ func (c *ConverterImpl) ChannelConsentToResource(source contactconsent.Channel) 
 	for i := 0; i < len(source.OptOuts); i++ {
 		siteapiChannelConsent.OptOuts[i] = c.StandingOptOutToResource(source.OptOuts[i])
 	}
+	siteapiChannelConsent.OptedOutBy = nilStandingOptOut(c, source.OptedOutBy)
 	siteapiChannelConsent.EngagementTracking = make([]site.EngagementTrackingConsent, len(source.EngagementTracking))
 	for j := 0; j < len(source.EngagementTracking); j++ {
 		siteapiChannelConsent.EngagementTracking[j] = c.EngagementTrackingConsentToResource(source.EngagementTracking[j])
@@ -1329,6 +1331,23 @@ func (c *ConverterImpl) ConnectionsToResources(source []*ent.ApiToken) []site.Si
 	}
 	return siteapiSiteConnectionResourceList
 }
+func (c *ConverterImpl) ConsentAutomationToResource(source *ent.Automation) site.ConsentAutomation {
+	var siteapiConsentAutomation site.ConsentAutomation
+	if source != nil {
+		siteapiConsentAutomation.ID = site.EntityId((*source).ID)
+		siteapiConsentAutomation.Name = (*source).Name
+	}
+	return siteapiConsentAutomation
+}
+func (c *ConverterImpl) ConsentBroadcastToResource(source *ent.Broadcast) site.ConsentBroadcast {
+	var siteapiConsentBroadcast site.ConsentBroadcast
+	if source != nil {
+		siteapiConsentBroadcast.ID = site.EntityId((*source).ID)
+		siteapiConsentBroadcast.Name = (*source).Name
+		siteapiConsentBroadcast.Channel = c.BroadcastChannelToResource((*source).Channel)
+	}
+	return siteapiConsentBroadcast
+}
 func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.HistoryEntry) site.ConsentHistoryEntry {
 	var siteapiConsentHistoryEntry site.ConsentHistoryEntry
 	siteapiConsentHistoryEntry.Kind = c.ConsentHistoryKindToResource(source.Kind)
@@ -1367,11 +1386,19 @@ func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.Histo
 	}
 	return siteapiConsentHistoryKind
 }
-func (c *ConverterImpl) ContactConsentToResource(source contactconsent.Consent) site.ContactConsent {
+func (c *ConverterImpl) ContactConsentToResource(source consentview.View) site.ContactConsent {
 	var siteapiContactConsent site.ContactConsent
-	siteapiContactConsent.Channels = make([]site.ChannelConsent, len(source.Channels))
-	for i := 0; i < len(source.Channels); i++ {
-		siteapiContactConsent.Channels[i] = c.ChannelConsentToResource(source.Channels[i])
+	siteapiContactConsent.Channels = make([]site.ChannelConsent, len(source.Consent.Channels))
+	for i := 0; i < len(source.Consent.Channels); i++ {
+		siteapiContactConsent.Channels[i] = c.ChannelConsentToResource(source.Consent.Channels[i])
+	}
+	siteapiContactConsent.Automations = make([]site.ConsentAutomation, len(source.Automations))
+	for j := 0; j < len(source.Automations); j++ {
+		siteapiContactConsent.Automations[j] = c.ConsentAutomationToResource(source.Automations[j])
+	}
+	siteapiContactConsent.Broadcasts = make([]site.ConsentBroadcast, len(source.Broadcasts))
+	for k := 0; k < len(source.Broadcasts); k++ {
+		siteapiContactConsent.Broadcasts[k] = c.ConsentBroadcastToResource(source.Broadcasts[k])
 	}
 	return siteapiContactConsent
 }

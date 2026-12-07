@@ -565,7 +565,8 @@ type Invoker interface {
 	//
 	// Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
 	// answer is a one-time link the browser follows to download the file, which is written as it is read:
-	// no file is kept. An unknown segment is a 404, no column a 422. Owners and admins only.
+	// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
+	// segment's when one is named. An unknown segment is a 404, no column a 422. Owners and admins only.
 	//
 	// POST /workspaces/{workspaceId}/contact-exports
 	SiteContactCsvExportsCreate(ctx context.Context, request *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error)
@@ -648,10 +649,11 @@ type Invoker interface {
 	// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
 	// user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
 	// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
-	// archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+	// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
+	// after it.
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
-	SiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) (*ContactConsent, error)
+	SiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) error
 	// SiteContactsCreate invokes SiteContacts_create operation.
 	//
 	// Create a resource from the site UI.
@@ -12248,7 +12250,8 @@ func (c *Client) sendSiteContactConsentsGet(ctx context.Context, params SiteCont
 //
 // Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen. The
 // answer is a one-time link the browser follows to download the file, which is written as it is read:
-// no file is kept. An unknown segment is a 404, no column a 422. Owners and admins only.
+// no file is kept. The query takes the Contacts list's filter, which narrows the contacts, the
+// segment's when one is named. An unknown segment is a 404, no column a 422. Owners and admins only.
 //
 // POST /workspaces/{workspaceId}/contact-exports
 func (c *Client) SiteContactCsvExportsCreate(ctx context.Context, request *SiteContactCsvExportInput, params SiteContactCsvExportsCreateParams) (*SiteContactCsvExportLink, error) {
@@ -12318,6 +12321,179 @@ func (c *Client) sendSiteContactCsvExportsCreate(ctx context.Context, request *S
 	}
 	pathParts[2] = "/contact-exports"
 	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "email" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "email",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Email.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "tag" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "tag",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Tag.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "country" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "country",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Country.Get(); ok {
+				if unwrapped := string(val); true {
+					return e.EncodeValue(conv.StringToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "emailState" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "emailState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.EmailState != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.EmailState {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "smsState" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "smsState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.SmsState != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.SmsState {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "telegramState" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "telegramState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.TelegramState != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.TelegramState {
+						if err := func() error {
+							return e.EncodeValue(conv.StringToString(string(item)))
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "emailOptedOutOf" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "emailOptedOutOf",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.EmailOptedOutOf.Get(); ok {
+				return e.EncodeValue(conv.StringToString(string(val)))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "emailOptedOutOfAutomationId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "emailOptedOutOfAutomationId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.EmailOptedOutOfAutomationId.Get(); ok {
+				if unwrapped := int64(val); true {
+					return e.EncodeValue(conv.StringInt64ToString(unwrapped))
+				}
+				return nil
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "POST", u)
@@ -13819,15 +13995,16 @@ func (c *Client) sendSiteContactImportsUpload(ctx context.Context, request SiteC
 // of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
 // user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
 // Destination on the Channel, for a source the Channel does not take, and for an Automation that is
-// archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+// archived, sends no email or is not the Workspace's. Answers no body: the contact's consent is read
+// after it.
 //
 // POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
-func (c *Client) SiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) (*ContactConsent, error) {
-	res, err := c.sendSiteContactOptOutsCreate(ctx, request, params)
-	return res, err
+func (c *Client) SiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) error {
+	_, err := c.sendSiteContactOptOutsCreate(ctx, request, params)
+	return err
 }
 
-func (c *Client) sendSiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) (res *ContactConsent, err error) {
+func (c *Client) sendSiteContactOptOutsCreate(ctx context.Context, request *ContactOptOutInput, params SiteContactOptOutsCreateParams) (res *SiteContactOptOutsCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteContactOptOuts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

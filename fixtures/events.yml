@@ -7147,3 +7147,13 @@
   workspace_id: 96
   occurred_at: '2026-02-02 00:00:00'
   created_at: '2026-02-02 00:00:00'
+# Bo's stop: the Broadcast's button, with no bot named. The history places it with Bo's one user;
+# the standing opt-out names no message from it.
+- id: 7762
+  contact_id: 7757
+  action: telegram.unsubscribed
+  broadcast_id: 7910
+  properties: '{"via":"button","broadcastId":7910}'
+  workspace_id: 96
+  occurred_at: '2026-02-03 00:00:00'
+  created_at: '2026-02-03 00:00:00'

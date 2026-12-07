@@ -98,13 +98,13 @@ func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Chan
 func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed string) {
 	switch ch {
 	case channels.Email:
-		return []string{systemevent.MarketingConfirmed}, systemevent.EmailUnsubscribed
+		subscribed = []string{systemevent.MarketingConfirmed}
 	case channels.SMS:
-		return []string{systemevent.SmsConfirmed}, systemevent.SmsUnsubscribed
+		subscribed = []string{systemevent.SmsConfirmed}
 	case channels.Telegram:
-		return []string{systemevent.TelegramBound, systemevent.TelegramResubscribed}, systemevent.TelegramUnsubscribed
+		subscribed = []string{systemevent.TelegramBound, systemevent.TelegramResubscribed}
 	}
-	return nil, ""
+	return subscribed, systemevent.UnsubscribedActions[ch]
 }
 
 // subscriptionSeries buckets a Channel's subscription Events by the Report day they happened on

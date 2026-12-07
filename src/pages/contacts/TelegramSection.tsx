@@ -15,6 +15,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
@@ -38,7 +39,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const bots = (integrations.data ?? []).filter((i) => i.channel === 'telegram' && i.enabled)
   const chats = bindings.data ?? []
   const consent = useQuery(siteContactConsentsGetOptions({ path: { workspaceId, contactId } }))
-  const telegram = consent.data?.channels.find((entry) => entry.channel === 'telegram')
+  const telegram = channelConsent(consent.data, 'telegram')
   const history = telegram?.history ?? []
 
   const issue = useResourceMutation({
@@ -122,7 +123,9 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           </Table.Tbody>
         </Table>
       )}
-      <ConsentHistory workspaceId={workspaceId} history={history} />
+      {consent.data && (
+        <ConsentHistory workspaceId={workspaceId} names={consent.data} history={history} />
+      )}
     </Stack>
   )
 }

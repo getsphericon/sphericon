@@ -77,21 +77,9 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 	everything := sendingsource.Everything()
 	f := ConsentFact{Via: text("via"), Provenance: text("provenance"), IntegrationID: integerOf(e, "integrationId")}
 	switch e.Action {
-	case systemevent.MarketingConfirmed:
-		f.Channel, f.Kind = channels.Email, ConsentConfirmed
+	case systemevent.MarketingConfirmed, systemevent.SmsConfirmed:
+		f.Channel, f.Kind = confirmedChannels[e.Action], ConsentConfirmed
 		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
-	case systemevent.SmsConfirmed:
-		f.Channel, f.Kind = channels.SMS, ConsentConfirmed
-		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
-	case systemevent.EmailUnsubscribed:
-		f.Channel, f.Kind = channels.Email, ConsentOptedOut
-		if src, ok := UnsubscribedSource(e); ok {
-			f.SendingSource = &src
-		}
-	case systemevent.SmsUnsubscribed:
-		f.Channel, f.Kind, f.SendingSource = channels.SMS, ConsentOptedOut, &everything
-	case systemevent.TelegramUnsubscribed:
-		f.Channel, f.Kind, f.SendingSource = channels.Telegram, ConsentOptedOut, &everything
 	case systemevent.EmailResubscribed:
 		// The return's way is a vocabulary of its own (ResubscribedViaConfirmation), not an opt-out's.
 		f.Channel, f.Kind, f.Via = channels.Email, ConsentReturned, ""
@@ -110,11 +98,14 @@ func ConsentFactOf(e *ent.Event) (ConsentFact, bool) {
 			return ConsentFact{}, false
 		}
 	default:
-		ch, kind, ok := trackingFact(e.Action)
+		ch, kind, ok := actionFact(e.Action)
 		if !ok {
 			return ConsentFact{}, false
 		}
 		f.Channel, f.Kind = ch, kind
+		if kind == ConsentOptedOut {
+			f.SendingSource = optedOutSource(ch, e)
+		}
 	}
 	switch f.Channel {
 	case channels.Email:
@@ -159,19 +150,39 @@ func (f *ConsentFact) superseded(channel, observation string) bool {
 	return true
 }
 
-// trackingFact is the Channel and the kind of an Engagement tracking Event's action.
-func trackingFact(action string) (channels.Channel, ConsentFactKind, bool) {
-	for ch, a := range grantedActions {
-		if a == action {
-			return ch, ConsentTrackingGranted, true
-		}
-	}
-	for ch, a := range deniedActions {
-		if a == action {
-			return ch, ConsentTrackingDenied, true
+// confirmedChannels is the Channel of each Confirmation Event's action.
+var confirmedChannels = map[string]channels.Channel{
+	systemevent.MarketingConfirmed: channels.Email, systemevent.SmsConfirmed: channels.SMS,
+}
+
+// actionFact is the Channel and the kind of an opt-out's or an Engagement tracking decision's
+// action, each kept by Channel.
+func actionFact(action string) (channels.Channel, ConsentFactKind, bool) {
+	for kind, actions := range map[ConsentFactKind]map[channels.Channel]string{
+		ConsentOptedOut:        systemevent.UnsubscribedActions,
+		ConsentTrackingGranted: grantedActions,
+		ConsentTrackingDenied:  deniedActions,
+	} {
+		for ch, a := range actions {
+			if a == action {
+				return ch, kind, true
+			}
 		}
 	}
 	return "", "", false
+}
+
+// optedOutSource is the Sending source an opt-out Event of ch left: on email the one it names, nil
+// when it names none; on sms and Telegram everything.
+func optedOutSource(ch channels.Channel, e *ent.Event) *sendingsource.Source {
+	switch ch {
+	case channels.Email:
+		src, ok := UnsubscribedSource(e)
+		return lo.Ternary(ok, &src, nil)
+	case channels.SMS, channels.Telegram:
+	}
+	everything := sendingsource.Everything()
+	return &everything
 }
 
 // integerOf is the Event's property key as an integer, a JSON number however it was decoded; 0

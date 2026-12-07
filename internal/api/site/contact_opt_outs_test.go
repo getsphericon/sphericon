@@ -76,15 +76,12 @@ func TestAMemberRecordsAnEmailOptOutOfEachScopeFromTheContactsPage(t *testing.T)
 			env := testhelper.Setup(t)
 			member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-			answer, err := member.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, tc.left), optOutParams(fixtures.AcmeID, fixtures.ContactAliceID))
+			err := member.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, tc.left), optOutParams(fixtures.AcmeID, fixtures.ContactAliceID))
 			require.NoError(t, err)
 			email := acmeChannelOf(t, member, fixtures.ContactAliceID, siteapi.ChannelStateChannelEmail)
 			left := nextSend(t, env, channels.Email, fixtures.ContactAliceEmail, tc.left)
 			other := nextSend(t, env, channels.Email, fixtures.ContactAliceEmail, tc.other)
 
-			answered, ok := lo.Find(answer.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
-			require.True(t, ok)
-			assert.Equal(t, email, answered, "the answer is the consent after the opt-out")
 			assert.True(t, lo.ContainsBy(email.OptOuts, manualOptOut(tc.left)), "the row is recorded by hand: %+v", email.OptOuts)
 			assert.False(t, left.Eligible)
 			assert.Equal(t, tc.skipped, left.Reason)
@@ -106,7 +103,7 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T
 	before, err := member.SiteEnrollmentsGet(ctx, enrollment)
 	require.NoError(t, err)
 
-	_, err = member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)),
+	err = member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)),
 		optOutParams(fixtures.AcmeID, fixtures.ContactTelegramErasableID))
 	require.NoError(t, err)
 	after, err := member.SiteEnrollmentsGet(ctx, enrollment)
@@ -144,10 +141,10 @@ func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOf
 		"no chat of the contact":        {siteapi.ChannelStateChannelTelegram, fixtures.ContactAliceID, sendingsource.Everything()},
 		"an automation of no workspace": {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(999999)},
 	} {
-		_, err := owner.SiteContactOptOutsCreate(ctx, optOutOf(tc.ch, tc.src), optOutParams(fixtures.AcmeID, tc.contactID))
+		err := owner.SiteContactOptOutsCreate(ctx, optOutOf(tc.ch, tc.src), optOutParams(fixtures.AcmeID, tc.contactID))
 		testhelper.SiteRefusal(t, err, http.StatusUnprocessableEntity, name)
 	}
-	_, foreign := owner.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Broadcasts()), optOutParams(fixtures.AcmeID, fixtures.TyrellMatrixConfirmedID))
+	foreign := owner.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Broadcasts()), optOutParams(fixtures.AcmeID, fixtures.TyrellMatrixConfirmedID))
 	email := acmeChannelOf(t, owner, fixtures.ContactAliceID, siteapi.ChannelStateChannelEmail)
 	sms := acmeChannelOf(t, owner, fixtures.ContactTexterID, siteapi.ChannelStateChannelSMS)
 	telegram := acmeChannelOf(t, owner, fixtures.ContactLiamID, siteapi.ChannelStateChannelTelegram)
@@ -165,9 +162,9 @@ func TestAMemberRecordsAnSMSAndATelegramOptOutFromTheContactsPage(t *testing.T) 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 
-	_, err := member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelSMS, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactTexterID))
+	err := member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelSMS, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactTexterID))
 	require.NoError(t, err)
-	_, err = member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelTelegram, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactLiamID))
+	err = member.SiteContactOptOutsCreate(ctx, optOutOf(siteapi.ChannelStateChannelTelegram, sendingsource.Everything()), optOutParams(fixtures.AcmeID, fixtures.ContactLiamID))
 	require.NoError(t, err)
 	sms := acmeChannelOf(t, member, fixtures.ContactTexterID, siteapi.ChannelStateChannelSMS)
 	telegram := acmeChannelOf(t, member, fixtures.ContactLiamID, siteapi.ChannelStateChannelTelegram)

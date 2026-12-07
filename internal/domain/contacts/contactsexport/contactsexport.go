@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -83,21 +84,19 @@ type payload struct {
 // filterPayload is the Contacts list's filter as a link carries it: the Sending source as its
 // stored kind and Automation, read back through sendingsource.Of.
 type filterPayload struct {
-	EmailContains          string              `json:"emailContains,omitempty"`
-	Tag                    string              `json:"tag,omitempty"`
-	Country                string              `json:"country,omitempty"`
-	EmailStates            []eligibility.State `json:"emailStates,omitempty"`
-	SMSStates              []eligibility.State `json:"smsStates,omitempty"`
-	TelegramStates         []eligibility.State `json:"telegramStates,omitempty"`
-	OptedOutOfKind         sendingsource.Kind  `json:"optedOutOfKind,omitempty"`
-	OptedOutOfAutomationID *int64              `json:"optedOutOfAutomationId,omitempty"`
+	EmailContains          string                                   `json:"emailContains,omitempty"`
+	Tag                    string                                   `json:"tag,omitempty"`
+	Country                string                                   `json:"country,omitempty"`
+	States                 map[channels.Channel][]eligibility.State `json:"states,omitempty"`
+	OptedOutOfKind         sendingsource.Kind                       `json:"optedOutOfKind,omitempty"`
+	OptedOutOfAutomationID *int64                                   `json:"optedOutOfAutomationId,omitempty"`
 }
 
 // filterPayloadOf is the payload of the filter f.
 func filterPayloadOf(f contacts.Filter) filterPayload {
 	return filterPayload{
 		EmailContains: f.EmailContains, Tag: f.Tag, Country: f.Country,
-		EmailStates: f.EmailStates, SMSStates: f.SMSStates, TelegramStates: f.TelegramStates,
+		States:         f.States,
 		OptedOutOfKind: f.EmailOptedOutOf.Kind(), OptedOutOfAutomationID: f.EmailOptedOutOf.AutomationRef(),
 	}
 }
@@ -107,7 +106,7 @@ func filterPayloadOf(f contacts.Filter) filterPayload {
 func (p filterPayload) filter() (contacts.Filter, error) {
 	f := contacts.Filter{
 		EmailContains: p.EmailContains, Tag: p.Tag, Country: p.Country,
-		EmailStates: p.EmailStates, SMSStates: p.SMSStates, TelegramStates: p.TelegramStates,
+		States: p.States,
 	}
 	if p.OptedOutOfKind == "" {
 		return f, nil

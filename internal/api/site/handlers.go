@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
@@ -66,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
+	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
@@ -171,7 +171,7 @@ type Handlers struct {
 	// confirmationRequests asks for a Contact's confirmation email and reads the confirmation page.
 	confirmationRequests *confirmationrequests.Module
 	tracking             *engagementtracking.Module
-	consent              *contactconsent.Module
+	consent              *consentview.UseCase
 	exports              *dataexport.Exporter
 	// contactImports is the CSV import of Contacts (ADR 0138).
 	contactImports *contactimports.Module

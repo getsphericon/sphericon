@@ -2426,6 +2426,10 @@ export type ChannelConsent = {
    */
   optOuts: Array<StandingOptOut>;
   /**
+   * The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state
+   */
+  optedOutBy: StandingOptOut | null;
+  /**
    * The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats
    */
   engagementTracking: Array<EngagementTrackingConsent>;
@@ -2631,6 +2635,38 @@ export type ConfirmationResource = {
 };
 
 /**
+ * An Automation the consent read names, archived or not
+ */
+export type ConsentAutomation = {
+  /**
+   * The Automation
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+};
+
+/**
+ * A Broadcast the consent read names, archived or not
+ */
+export type ConsentBroadcast = {
+  /**
+   * The Broadcast
+   */
+  id: EntityId;
+  /**
+   * Its name
+   */
+  name: string;
+  /**
+   * The Channel it sends on
+   */
+  channel: BroadcastChannel;
+};
+
+/**
  * A Channel a destination can opt out on or confirm on
  */
 export const ConsentChannel = {
@@ -2820,6 +2856,14 @@ export type ContactConsent = {
    * One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history
    */
   channels: Array<ChannelConsent>;
+  /**
+   * Every Automation a Sending source or a message of the read names, by id, so a reader names them without reading each
+   */
+  automations: Array<ConsentAutomation>;
+  /**
+   * Every Broadcast a message of the read names, by id
+   */
+  broadcasts: Array<ConsentBroadcast>;
 };
 
 /**

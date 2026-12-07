@@ -33,7 +33,7 @@ func selected(t *testing.T, env *testhelper.TestEnv, ws int64, p func(*ent.Conta
 
 // readAs is the ids of the Contacts the batch read gives the state on the Channel, in order.
 func readAs(states map[int64]eligibility.ContactStates, ch channels.Channel, st eligibility.State) []int64 {
-	ids := lo.Filter(slices.Sorted(maps.Keys(states)), func(id int64, _ int) bool { return states[id].On(ch).State == st })
+	ids := lo.Filter(slices.Sorted(maps.Keys(states)), func(id int64, _ int) bool { return states[id][ch].State == st })
 	return ids
 }
 

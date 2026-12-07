@@ -9476,6 +9476,9 @@ type ChannelConsent struct {
 	// Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out
 	// of one Automation is listed though the state reads `may_receive`.
 	OptOuts []StandingOptOut `json:"optOuts"`
+	// The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in
+	// every other state.
+	OptedOutBy NilStandingOptOut `json:"optedOutBy"`
 	// The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram`
 	// the Telegram user of each of its chats.
 	EngagementTracking []EngagementTrackingConsent `json:"engagementTracking"`
@@ -9512,6 +9515,11 @@ func (s *ChannelConsent) GetSuppression() NilDestinationSuppression {
 // GetOptOuts returns the value of OptOuts.
 func (s *ChannelConsent) GetOptOuts() []StandingOptOut {
 	return s.OptOuts
+}
+
+// GetOptedOutBy returns the value of OptedOutBy.
+func (s *ChannelConsent) GetOptedOutBy() NilStandingOptOut {
+	return s.OptedOutBy
 }
 
 // GetEngagementTracking returns the value of EngagementTracking.
@@ -9552,6 +9560,11 @@ func (s *ChannelConsent) SetSuppression(val NilDestinationSuppression) {
 // SetOptOuts sets the value of OptOuts.
 func (s *ChannelConsent) SetOptOuts(val []StandingOptOut) {
 	s.OptOuts = val
+}
+
+// SetOptedOutBy sets the value of OptedOutBy.
+func (s *ChannelConsent) SetOptedOutBy(val NilStandingOptOut) {
+	s.OptedOutBy = val
 }
 
 // SetEngagementTracking sets the value of EngagementTracking.
@@ -10255,6 +10268,76 @@ func (s *ConfirmationResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// An Automation the consent read names, archived or not.
+// Ref: #/components/schemas/ConsentAutomation
+type ConsentAutomation struct {
+	// The Automation.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentAutomation) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentAutomation) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *ConsentAutomation) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentAutomation) SetName(val string) {
+	s.Name = val
+}
+
+// A Broadcast the consent read names, archived or not.
+// Ref: #/components/schemas/ConsentBroadcast
+type ConsentBroadcast struct {
+	// The Broadcast.
+	ID EntityId `json:"id"`
+	// Its name.
+	Name string `json:"name"`
+	// The Channel it sends on.
+	Channel BroadcastChannel `json:"channel"`
+}
+
+// GetID returns the value of ID.
+func (s *ConsentBroadcast) GetID() EntityId {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *ConsentBroadcast) GetName() string {
+	return s.Name
+}
+
+// GetChannel returns the value of Channel.
+func (s *ConsentBroadcast) GetChannel() BroadcastChannel {
+	return s.Channel
+}
+
+// SetID sets the value of ID.
+func (s *ConsentBroadcast) SetID(val EntityId) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *ConsentBroadcast) SetName(val string) {
+	s.Name = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ConsentBroadcast) SetChannel(val BroadcastChannel) {
+	s.Channel = val
+}
+
 // A Channel a destination can opt out on or confirm on.
 // Ref: #/components/schemas/ConsentChannel
 type ConsentChannel string
@@ -10804,6 +10887,11 @@ type ContactConsent struct {
 	// the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no
 	// Destination on now reads `none` with only its history.
 	Channels []ChannelConsent `json:"channels"`
+	// Every Automation a Sending source or a message of the read names, by id, so a reader names them
+	// without reading each.
+	Automations []ConsentAutomation `json:"automations"`
+	// Every Broadcast a message of the read names, by id.
+	Broadcasts []ConsentBroadcast `json:"broadcasts"`
 }
 
 // GetChannels returns the value of Channels.
@@ -10811,9 +10899,29 @@ func (s *ContactConsent) GetChannels() []ChannelConsent {
 	return s.Channels
 }
 
+// GetAutomations returns the value of Automations.
+func (s *ContactConsent) GetAutomations() []ConsentAutomation {
+	return s.Automations
+}
+
+// GetBroadcasts returns the value of Broadcasts.
+func (s *ContactConsent) GetBroadcasts() []ConsentBroadcast {
+	return s.Broadcasts
+}
+
 // SetChannels sets the value of Channels.
 func (s *ContactConsent) SetChannels(val []ChannelConsent) {
 	s.Channels = val
+}
+
+// SetAutomations sets the value of Automations.
+func (s *ContactConsent) SetAutomations(val []ConsentAutomation) {
+	s.Automations = val
+}
+
+// SetBroadcasts sets the value of Broadcasts.
+func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
+	s.Broadcasts = val
 }
 
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
@@ -24641,6 +24749,72 @@ func NewNilSkippedReasonFromPtr(v *SkippedReason) NilSkippedReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSkippedReason) Ptr() *SkippedReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilStandingOptOut returns new NilStandingOptOut with value set to v.
+func NewNilStandingOptOut(v StandingOptOut) NilStandingOptOut {
+	return NilStandingOptOut{
+		Value: v,
+	}
+}
+
+// NilStandingOptOut is nullable StandingOptOut.
+type NilStandingOptOut struct {
+	Value StandingOptOut
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilStandingOptOut) SetTo(v StandingOptOut) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilStandingOptOut) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilStandingOptOut) SetToNull() {
+	o.Null = true
+	var v StandingOptOut
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilStandingOptOut) Get() (v StandingOptOut, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilStandingOptOut) Or(d StandingOptOut) StandingOptOut {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilStandingOptOutFromPtr returns new NilStandingOptOut with value set to *v.
+//
+// A nil v is null.
+func NewNilStandingOptOutFromPtr(v *StandingOptOut) NilStandingOptOut {
+	if v == nil {
+		return NilStandingOptOut{
+			Null: true,
+		}
+	}
+	return NewNilStandingOptOut(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilStandingOptOut) Ptr() *StandingOptOut {
 	v, ok := o.Get()
 	if !ok {
 		return nil

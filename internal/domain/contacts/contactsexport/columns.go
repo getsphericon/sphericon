@@ -178,7 +178,7 @@ func (l layout) row(c *ent.Contact, states eligibility.ContactStates) []string {
 func channelCells(ch channels.Channel) []cell {
 	part := func(name string, value func(st eligibility.ChannelState) string) cell {
 		return cell{header: ChannelHeader(ch, name), value: func(_ *ent.Contact, states eligibility.ContactStates) string {
-			return value(states.On(ch))
+			return value(states[ch])
 		}}
 	}
 	return []cell{

@@ -41,20 +41,12 @@ func StateIn(channel channels.Channel, states ...State) predicate.Contact {
 // stand, and are found by its id. A Contact without an address is never kept.
 func EmailOptedOutOf(src sendingsource.Source) predicate.Contact {
 	return func(s *sql.Selector) {
-		r := ref{
-			workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
-			destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldEmail)) },
-		}
-		s.Where(sql.Exists(match(r, unsubscribes, channels.Email, fromSource(src))))
+		s.Where(sql.Exists(match(contactRef(s), unsubscribeStore, channels.Email, fromSource(src))))
 	}
 }
 
 // stateLabel names the State a layer blocks with, in the CASE of the State.
 func stateLabel(l layer) string { return string(l.state) }
-
-// rankLabel names the rank of the State a layer blocks with, in the CASE that orders a Contact's
-// Bindings: a single digit, so the labels order as their ranks.
-func rankLabel(l layer) string { return strconv.Itoa(rank(l.state)) }
 
 // stateOf writes the State of the Contact the row of s is, on channel, for a Broadcast: never
 // NULL, StateNone without a Destination. The Control group, a layer of the Contact, names no State,
@@ -68,7 +60,7 @@ func stateOf(s *sql.Selector, channel channels.Channel) func(*sql.Builder) {
 	case channels.Telegram:
 		return func(b *sql.Builder) {
 			b.WriteString("COALESCE(")
-			bestBinding(s, "state")(b)
+			bestBinding(s)(b)
 			b.WriteString(", ").Arg(string(StateNone)).WriteString(")")
 		}
 	}
@@ -89,36 +81,57 @@ func destinationState(s *sql.Selector, column string, channel channels.Channel) 
 	}
 }
 
-// bestBinding writes a scalar subquery of column ("state", or the Binding's destination) of the
-// Telegram Binding of the Contact the row of s is that fares best: the first of the best rank, in
-// the order the Bindings were made, as an Audience keeps a Contact with one eligible Binding
-// however many it has. It is NULL for a Contact without a Binding.
-func bestBinding(s *sql.Selector, column string) func(*sql.Builder) {
+// bestBinding writes a scalar subquery of the State of the Telegram Binding of the Contact the row
+// of s is that fares best: the first of the best rank, in the order the Bindings were made, as an
+// Audience keeps a Contact with one eligible Binding however many it has. It is NULL for a Contact
+// without a Binding.
+func bestBinding(s *sql.Selector) func(*sql.Builder) {
 	return func(b *sql.Builder) {
-		t := sql.Table(entbinding.Table)
-		r := ref{
-			workspace:   func(b *sql.Builder) { b.WriteString(t.C(entbinding.FieldWorkspaceID)) },
-			destination: func(b *sql.Builder) { b.WriteString(t.C(entbinding.FieldDestination)) },
-		}
-		ls := layers(r, channels.Telegram, broadcastMode)
-		bindings := sql.Dialect(s.Dialect()).Select(t.C(entbinding.FieldID), t.C(entbinding.FieldDestination)).From(t)
-		// raw sql: the State and its rank are CASEs over the layers' correlated EXISTS subqueries,
-		// selected as columns; ent has no conditional expression.
-		bindings.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
-			firstBlocking(b, ls, stateLabel, string(StateMayReceive))
-		}), "state")
-		// raw sql: the rank, as the State above.
-		bindings.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
-			firstBlocking(b, ls, rankLabel, strconv.Itoa(rank(StateMayReceive)))
-		}), "rank")
-		bindings.Where(sql.And(
-			sql.ColumnsEQ(t.C(entbinding.FieldContactID), s.C(contact.FieldID)),
-			sql.EQ(t.C(entbinding.FieldChannel), entbinding.ChannelTelegram.String()),
-		))
-		best := bindings.As("best")
-		pick := sql.Dialect(s.Dialect()).Select(best.C(column)).From(best).
-			OrderBy(best.C("rank"), best.C(entbinding.FieldID)).Limit(1)
+		best := bindingStates(s.Dialect(), func(t *sql.SelectTable) *sql.Predicate {
+			return sql.ColumnsEQ(t.C(entbinding.FieldContactID), s.C(contact.FieldID))
+		}).As("best")
+		pick := sql.Dialect(s.Dialect()).Select(best.C(bindingStateColumn)).From(best).
+			OrderExprFunc(byRank(best.C(bindingStateColumn))).OrderBy(best.C(entbinding.FieldID)).Limit(1)
 		b.Wrap(func(b *sql.Builder) { b.Join(pick) })
+	}
+}
+
+// bindingStateColumn is the column bindingStates selects each Binding's State as.
+const bindingStateColumn = "state"
+
+// bindingStates selects the Telegram Bindings where narrows to, each with its id, Contact, Telegram
+// user and State (bindingStateColumn): the layers' CASE, evaluated once a Binding.
+func bindingStates(dialect string, where func(t *sql.SelectTable) *sql.Predicate) *sql.Selector {
+	t := sql.Table(entbinding.Table)
+	r := ref{
+		workspace:   func(b *sql.Builder) { b.WriteString(t.C(entbinding.FieldWorkspaceID)) },
+		destination: func(b *sql.Builder) { b.WriteString(t.C(entbinding.FieldDestination)) },
+	}
+	ls := layers(r, channels.Telegram, broadcastMode)
+	sel := sql.Dialect(dialect).
+		Select(t.C(entbinding.FieldID), t.C(entbinding.FieldContactID), t.C(entbinding.FieldDestination)).From(t)
+	// raw sql: the State is a CASE over the layers' correlated EXISTS subqueries, selected as a
+	// column; ent has no conditional expression.
+	sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+		firstBlocking(b, ls, stateLabel, string(StateMayReceive))
+	}), bindingStateColumn)
+	return sel.Where(sql.And(
+		sql.EQ(t.C(entbinding.FieldChannel), entbinding.ChannelTelegram.String()),
+		where(t),
+	))
+}
+
+// byRank writes the rank of the State in column, the order a Contact's Bindings fare in: a CASE over
+// the State's label, so the layers are not evaluated again. The labels and ranks are the package's
+// own constants, written as literals ([a-z_] and digits alone).
+func byRank(column string) func(*sql.Builder) {
+	return func(b *sql.Builder) {
+		// raw sql: a CASE over the label; ent has no conditional expression.
+		b.WriteString("CASE ").WriteString(column)
+		for _, st := range []State{StateMayReceive, StateNeedsConfirmation, StateOptedOut, StateSuppressed} {
+			b.WriteString(" WHEN '" + string(st) + "' THEN " + strconv.Itoa(rank(st)))
+		}
+		b.WriteString(" ELSE " + strconv.Itoa(rank(StateNone)) + " END")
 	}
 }
 

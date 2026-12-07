@@ -1227,6 +1227,23 @@ export const zAuthorUser = z.object({
 });
 
 /**
+ * An Automation the consent read names, archived or not
+ */
+export const zConsentAutomation = z.object({
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
+ * A Broadcast the consent read names, archived or not
+ */
+export const zConsentBroadcast = z.object({
+  id: zEntityId,
+  name: z.string(),
+  channel: zBroadcastChannel
+});
+
+/**
  * Request body for rendering an HTTP step's body for a Contact
  */
 export const zDryRunHttpStepInput = z.strictObject({
@@ -3082,6 +3099,14 @@ export const zSiteConfirmationEmailResource = z.object({
 });
 
 /**
+ * What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does
+ */
+export const zSiteContactCsvExportInput = z.strictObject({
+  segmentId: zEntityId.exactOptional(),
+  columns: z.array(zContactCsvColumn)
+});
+
+/**
  * What an import would do with its saved mapping (ADR 0138): its first rows, and counts over the whole file
  */
 export const zSiteContactImportPreview = z.object({
@@ -3107,28 +3132,6 @@ export const zSiteContactTimelinePoint = z.object({
 export const zSiteContactTimeline = z.object({
   days: z.array(z.string()),
   points: z.array(zSiteContactTimelinePoint)
-});
-
-/**
- * The Contacts list's filter, as a CSV export of the filtered list carries it
- */
-export const zSiteContactsFilterInput = z.strictObject({
-  email: z.string().exactOptional(),
-  tag: z.string().exactOptional(),
-  country: zCountryCode.exactOptional(),
-  emailState: z.array(zChannelState).exactOptional(),
-  smsState: z.array(zChannelState).exactOptional(),
-  telegramState: z.array(zChannelState).exactOptional(),
-  emailOptedOutOf: zSendingSourceInput.exactOptional()
-});
-
-/**
- * What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen
- */
-export const zSiteContactCsvExportInput = z.strictObject({
-  segmentId: zEntityId.exactOptional(),
-  filter: zSiteContactsFilterInput.exactOptional(),
-  columns: z.array(zContactCsvColumn)
 });
 
 /**
@@ -7187,6 +7190,7 @@ export const zChannelConsent = z.object({
   confirmation: zDestinationConfirmation.nullable(),
   suppression: zDestinationSuppression.nullable(),
   optOuts: z.array(zStandingOptOut),
+  optedOutBy: zStandingOptOut.nullable(),
   engagementTracking: z.array(zEngagementTrackingConsent),
   history: z.array(zDestinationConsentHistory)
 });
@@ -7195,7 +7199,9 @@ export const zChannelConsent = z.object({
  * A Contact's consent on every Channel it has, or had, a Destination on
  */
 export const zContactConsent = z.object({
-  channels: z.array(zChannelConsent)
+  channels: z.array(zChannelConsent),
+  automations: z.array(zConsentAutomation),
+  broadcasts: z.array(zConsentBroadcast)
 });
 
 /**
@@ -10766,6 +10772,17 @@ export const zSiteContactCsvExportsCreatePath = z.object({
   workspaceId: zEntityId
 });
 
+export const zSiteContactCsvExportsCreateQuery = z.object({
+  email: z.string().exactOptional(),
+  tag: z.string().exactOptional(),
+  country: zCountryCode.exactOptional(),
+  emailState: z.array(zChannelState).exactOptional(),
+  smsState: z.array(zChannelState).exactOptional(),
+  telegramState: z.array(zChannelState).exactOptional(),
+  emailOptedOutOf: zSendingSourceKind.exactOptional(),
+  emailOptedOutOfAutomationId: zEntityId.exactOptional()
+});
+
 /**
  * The request has succeeded and a new resource has been created as a result.
  */
@@ -10994,9 +11011,9 @@ export const zSiteContactOptOutsCreatePath = z.object({
 });
 
 /**
- * The request has succeeded.
+ * There is no content to send for this request, but the headers may be useful.
  */
-export const zSiteContactOptOutsCreateResponse = zContactConsent;
+export const zSiteContactOptOutsCreateResponse = z.void();
 
 export const zSiteSmsConsentsConfirmBody = zConsentEvidence;
 

@@ -6180,7 +6180,7 @@
     "/workspaces/{workspaceId}/contact-exports": {
       "post": {
         "operationId": "SiteContactCsvExports_create",
-        "description": "Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.\nThe answer is a one-time link the browser follows to download the file, which is written as it\nis read: no file is kept. An unknown segment is a 404, no column a 422. Owners and admins only.",
+        "description": "Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.\nThe answer is a one-time link the browser follows to download the file, which is written as it\nis read: no file is kept. The query takes the Contacts list's filter, which narrows the\ncontacts, the segment's when one is named. An unknown segment is a 404, no column a 422. Owners\nand admins only.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -6189,6 +6189,30 @@
             "schema": {
               "$ref": "#/components/schemas/EntityId"
             }
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.email"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.tag"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.country"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.smsState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.telegramState"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailOptedOutOf"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactsListFilter.emailOptedOutOfAutomationId"
           }
         ],
         "responses": {
@@ -7210,7 +7234,7 @@
     "/workspaces/{workspaceId}/contacts/{contactId}/opt-outs": {
       "post": {
         "operationId": "SiteContactOptOuts_create",
-        "description": "Record an opt-out the contact made by another route (a call, a reply) of its Destination on a\nChannel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out\nof an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the\nTelegram user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact\nhas no Destination on the Channel, for a source the Channel does not take, and for an Automation\nthat is archived, sends no email or is not the Workspace's. Answers the contact's consent after it.",
+        "description": "Record an opt-out the contact made by another route (a call, a reply) of its Destination on a\nChannel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out\nof an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the\nTelegram user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact\nhas no Destination on the Channel, for a source the Channel does not take, and for an Automation\nthat is archived, sends no email or is not the Workspace's. Answers no body: the contact's\nconsent is read after it.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -7230,15 +7254,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ContactConsent"
-                }
-              }
-            }
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's\n`retryAfter` is the wait for a client that reads only the body. Every operation declares it,\nas the `default` response (ADR 0103).",
@@ -15832,6 +15849,7 @@
           "confirmation",
           "suppression",
           "optOuts",
+          "optedOutBy",
           "engagementTracking",
           "history"
         ],
@@ -15883,6 +15901,16 @@
               "$ref": "#/components/schemas/StandingOptOut"
             },
             "description": "Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive`"
+          },
+          "optedOutBy": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StandingOptOut"
+              }
+            ],
+            "nullable": true,
+            "description": "The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state"
           },
           "engagementTracking": {
             "type": "array",
@@ -16036,6 +16064,52 @@
         "type": "string",
         "enum": ["accepted", "confirmed"],
         "description": "What became of a Confirmation request (ADR 0013): its email is on its way (`accepted`), or the address already holds a Confirmation and gets none (`confirmed`)"
+      },
+      "ConsentAutomation": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Automation"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          }
+        },
+        "description": "An Automation the consent read names, archived or not"
+      },
+      "ConsentBroadcast": {
+        "type": "object",
+        "required": ["id", "name", "channel"],
+        "properties": {
+          "id": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            ],
+            "description": "The Broadcast"
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BroadcastChannel"
+              }
+            ],
+            "description": "The Channel it sends on"
+          }
+        },
+        "description": "A Broadcast the consent read names, archived or not"
       },
       "ConsentEvidence": {
         "type": "object",
@@ -16207,7 +16281,7 @@
       },
       "ContactConsent": {
         "type": "object",
-        "required": ["channels"],
+        "required": ["channels", "automations", "broadcasts"],
         "properties": {
           "channels": {
             "type": "array",
@@ -16215,6 +16289,20 @@
               "$ref": "#/components/schemas/ChannelConsent"
             },
             "description": "One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history"
+          },
+          "automations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentAutomation"
+            },
+            "description": "Every Automation a Sending source or a message of the read names, by id, so a reader names them without reading each"
+          },
+          "broadcasts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentBroadcast"
+            },
+            "description": "Every Broadcast a message of the read names, by id"
           }
         },
         "description": "A Contact's consent on every Channel it has, or had, a Destination on"
@@ -26640,14 +26728,6 @@
             ],
             "description": "The segment whose contacts are exported, evaluated as the file is read; every contact of the workspace when absent"
           },
-          "filter": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SiteContactsFilterInput"
-              }
-            ],
-            "description": "Narrows the contacts as the Contacts list's filter does, the segment's when one is named"
-          },
           "columns": {
             "type": "array",
             "items": {
@@ -26656,7 +26736,7 @@
             "description": "The columns, in the order the file has them; a column named twice comes once. At least one."
           }
         },
-        "description": "What to export: a segment's contacts, or all of them, narrowed by a filter of the Contacts list, with the columns chosen",
+        "description": "What to export: a segment's contacts, or all of them, with the columns chosen; the request's query narrows them as the Contacts list's does",
         "additionalProperties": false
       },
       "SiteContactCsvExportLink": {
@@ -27293,58 +27373,6 @@
             "format": "int32"
           }
         }
-      },
-      "SiteContactsFilterInput": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "description": "As the list's `email`"
-          },
-          "tag": {
-            "type": "string",
-            "description": "As the list's `tag`"
-          },
-          "country": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CountryCode"
-              }
-            ],
-            "description": "As the list's `country`"
-          },
-          "emailState": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChannelState"
-            },
-            "description": "As the list's `emailState`"
-          },
-          "smsState": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChannelState"
-            },
-            "description": "As the list's `smsState`"
-          },
-          "telegramState": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ChannelState"
-            },
-            "description": "As the list's `telegramState`"
-          },
-          "emailOptedOutOf": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SendingSourceInput"
-              }
-            ],
-            "description": "As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId`"
-          }
-        },
-        "description": "The Contacts list's filter, as a CSV export of the filtered list carries it",
-        "additionalProperties": false
       },
       "SiteControlGroupResource": {
         "type": "object",

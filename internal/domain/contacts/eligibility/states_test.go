@@ -54,46 +54,48 @@ func TestChannelStatesOfTheMatrix(t *testing.T) {
 	states := statesOf(t, env, fixtures.TyrellID)
 
 	assert.Equal(t, eligibility.ContactStates{
-		Email:    eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanEmail, State: eligibility.StateMayReceive},
-		SMS:      eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanPhone, State: eligibility.StateNeedsConfirmation},
-		Telegram: none,
+		channels.Email:    eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanEmail, State: eligibility.StateMayReceive},
+		channels.SMS:      eligibility.ChannelState{Destination: fixtures.TyrellMatrixCleanPhone, State: eligibility.StateNeedsConfirmation},
+		channels.Telegram: none,
 	}, states[fixtures.TyrellMatrixCleanID])
 	assert.Equal(t, eligibility.ContactStates{
-		Email: eligibility.ChannelState{
+		channels.Email: eligibility.ChannelState{
 			Destination: fixtures.TyrellMatrixSuppressedEmail, State: eligibility.StateSuppressed,
 			Suppression: &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
 		},
-		SMS:      none,
-		Telegram: none,
+		channels.SMS:      none,
+		channels.Telegram: none,
 	}, states[fixtures.TyrellMatrixSuppressedID])
+	everything := eligibility.OptOut{Scope: sendingsource.Everything(), At: matrixDay}
 	assert.Equal(t, eligibility.ContactStates{
-		Email: eligibility.ChannelState{
+		channels.Email: eligibility.ChannelState{
 			Destination: fixtures.TyrellMatrixUnsubEverythingEmail, State: eligibility.StateOptedOut,
-			OptOuts: []eligibility.OptOut{{Scope: sendingsource.Everything(), At: matrixDay}},
+			OptOuts: []eligibility.OptOut{everything}, OptedOutBy: &everything,
 		},
-		SMS: eligibility.ChannelState{
+		channels.SMS: eligibility.ChannelState{
 			Destination: fixtures.TyrellMatrixUnsubEverythingPhone, State: eligibility.StateOptedOut,
-			OptOuts: []eligibility.OptOut{{Scope: sendingsource.Everything(), At: matrixDay}},
+			OptOuts: []eligibility.OptOut{everything}, OptedOutBy: &everything,
 			Confirmation: &eligibility.ConfirmationFact{
 				Provenance: confirmation.ProvenanceImported, At: matrixDay,
 				Wording: new(tyrellWording), Source: new("checkout form"), Brand: new("Tyrell"),
 			},
 		},
-		Telegram: none,
+		channels.Telegram: none,
 	}, states[fixtures.TyrellMatrixUnsubEverythingID])
+	broadcasts := eligibility.OptOut{Scope: sendingsource.Broadcasts(), At: matrixDay}
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixUnsubBroadcastsEmail, State: eligibility.StateOptedOut,
-		OptOuts: []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: matrixDay}},
-	}, states[fixtures.TyrellMatrixUnsubBroadcastsID].Email)
+		OptOuts: []eligibility.OptOut{broadcasts}, OptedOutBy: &broadcasts,
+	}, states[fixtures.TyrellMatrixUnsubBroadcastsID][channels.Email], "the opt-out of Broadcasts is what stops them")
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixUnsubAutomationEmail, State: eligibility.StateMayReceive,
 		OptOuts: []eligibility.OptOut{{Scope: sendingsource.Automation(fixtures.AutomationTyrellMatrixID), At: matrixDay}},
-	}, states[fixtures.TyrellMatrixUnsubAutomationID].Email, "an opt-out of one Automation leaves Broadcasts")
+	}, states[fixtures.TyrellMatrixUnsubAutomationID][channels.Email], "an opt-out of one Automation leaves Broadcasts")
 	assert.Equal(t, eligibility.ChannelState{
 		Destination: fixtures.TyrellMatrixConfirmedSuppressedEmail, State: eligibility.StateSuppressed,
 		Suppression:  &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
 		Confirmation: &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: matrixDay},
-	}, states[fixtures.TyrellMatrixConfirmedSuppressedID].Email)
+	}, states[fixtures.TyrellMatrixConfirmedSuppressedID][channels.Email])
 }
 
 // tyrellWording is the consent wording the evidence of Tyrell's imported SMS Confirmations carries
@@ -118,7 +120,7 @@ func TestChannelStateOfADestinationOptedOutAndSuppressed(t *testing.T) {
 		Destination: fixtures.TyrellMatrixSuppressedEmail, State: eligibility.StateSuppressed,
 		OptOuts:     []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: matrixDay}},
 		Suppression: &eligibility.SuppressionFact{Reason: entsuppression.ReasonBounce, At: matrixDay},
-	}, states[fixtures.TyrellMatrixSuppressedID].Email)
+	}, states[fixtures.TyrellMatrixSuppressedID][channels.Email])
 }
 
 // The time of an opt-out is when the person stopped (ADR 0154), which its consent stamp keeps,
@@ -136,7 +138,7 @@ func TestChannelStateTellsWhenTheOptOutOccurred(t *testing.T) {
 	states := statesOf(t, env, fixtures.TyrellID)
 
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: stopped, Via: lo.ToPtr(unsubscribe.ViaLink)}},
-		states[fixtures.TyrellMatrixCleanID].Email.OptOuts)
+		states[fixtures.TyrellMatrixCleanID][channels.Email].OptOuts)
 }
 
 // The time of a Confirmation is when the consent was given (ADR 0154), which its consent stamp
@@ -155,11 +157,11 @@ func TestChannelStateTellsWhenTheConfirmationWasGiven(t *testing.T) {
 
 	confirmed := statesOf(t, env, fixtures.TyrellID)[fixtures.TyrellMatrixConfirmedID]
 
-	assert.Equal(t, &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: given}, confirmed.Email.Confirmation)
+	assert.Equal(t, &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceDoubleOptIn, At: given}, confirmed[channels.Email].Confirmation)
 	assert.Equal(t, &eligibility.ConfirmationFact{
 		Provenance: confirmation.ProvenanceImported, At: given,
 		Wording: new(tyrellWording), Source: new("checkout form"), Brand: new("Tyrell"),
-	}, confirmed.SMS.Confirmation)
+	}, confirmed[channels.SMS].Confirmation)
 }
 
 // A Contact whose first Binding stopped Broadcasts and whose second may receive reads as the
@@ -173,7 +175,7 @@ func TestChannelStateOnTelegramIsTheBindingThatFaresBest(t *testing.T) {
 	states := statesOf(t, env, fixtures.LacunaID)
 
 	assert.Equal(t, eligibility.ChannelState{Destination: "77402", State: eligibility.StateMayReceive},
-		states[fixtures.ContactLacunaTwoChatsID].Telegram)
+		states[fixtures.ContactLacunaTwoChatsID][channels.Telegram])
 }
 
 // On Telegram a Contact is reached at its Bindings: one with two chats that may both receive reads
@@ -185,14 +187,14 @@ func TestChannelStatesOnTelegram(t *testing.T) {
 	states := statesOf(t, env, fixtures.LacunaID)
 
 	assert.Equal(t, eligibility.ChannelState{Destination: "77401", State: eligibility.StateMayReceive},
-		states[fixtures.ContactLacunaTwoChatsID].Telegram)
+		states[fixtures.ContactLacunaTwoChatsID][channels.Telegram])
+	stopped := eligibility.OptOut{
+		Scope: sendingsource.Broadcasts(), At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC), Via: lo.ToPtr(unsubscribe.ViaManual),
+	}
 	assert.Equal(t, eligibility.ChannelState{
-		Destination: "77407", State: eligibility.StateOptedOut,
-		OptOuts: []eligibility.OptOut{{
-			Scope: sendingsource.Broadcasts(), At: time.Date(2026, 2, 2, 0, 0, 0, 0, time.UTC), Via: lo.ToPtr(unsubscribe.ViaManual),
-		}},
-	}, states[fixtures.ContactLacunaStoppedID].Telegram)
-	assert.Equal(t, none, states[fixtures.ContactLacunaAdaID].Telegram)
+		Destination: "77407", State: eligibility.StateOptedOut, OptOuts: []eligibility.OptOut{stopped}, OptedOutBy: &stopped,
+	}, states[fixtures.ContactLacunaStoppedID][channels.Telegram])
+	assert.Equal(t, none, states[fixtures.ContactLacunaAdaID][channels.Telegram])
 }
 
 // stateOfReason is the Channel state each reason Send eligibility gives a Broadcast means, "" for
@@ -211,9 +213,7 @@ func checkedStates(t *testing.T, env *testhelper.TestEnv, ws int64) (read, check
 	t.Helper()
 	states := statesOf(t, env, ws)
 	for id := range states {
-		for channel, st := range map[channels.Channel]eligibility.ChannelState{
-			channels.Email: states[id].Email, channels.SMS: states[id].SMS, channels.Telegram: states[id].Telegram,
-		} {
+		for channel, st := range states[id] {
 			if st.Destination == "" {
 				continue
 			}
@@ -250,10 +250,10 @@ func TestChannelStatesAgreeWithSendEligibility(t *testing.T) {
 		assert.ElementsMatch(t, checked, read, name)
 	}
 	tyrell := statesOf(t, env, fixtures.TyrellID)
-	assert.Equal(t, eligibility.StateOptedOut, tyrell[fixtures.TyrellMatrixUnsubEverythingID].SMS.State,
+	assert.Equal(t, eligibility.StateOptedOut, tyrell[fixtures.TyrellMatrixUnsubEverythingID][channels.SMS].State,
 		"an opt-out kept under the number's hash still holds")
 	acme := statesOf(t, env, fixtures.AcmeID)
-	assert.Equal(t, eligibility.StateMayReceive, acme[fixtures.ContactLiftedID].Email.State,
+	assert.Equal(t, eligibility.StateMayReceive, acme[fixtures.ContactLiftedID][channels.Email].State,
 		"a lifted Suppression no longer holds")
 }
 
@@ -280,7 +280,7 @@ func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 		fixtures.ContactLacunaAdaID, fixtures.ContactLacunaBeaID, fixtures.ContactLacunaCydID, fixtures.ContactLacunaDotID,
 		fixtures.ContactLacunaUnconfirmedID, fixtures.ContactLacunaSuppressedID, fixtures.ContactLacunaTwoChatsID,
 		fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID, fixtures.ContactLacunaOtherBotID,
-		fixtures.ContactLacunaStoppedID, fixtures.ContactLacunaTwoBotsID,
+		fixtures.ContactLacunaStoppedID, fixtures.ContactLacunaTwoBotsID, fixtures.ContactLacunaBotlessStopID,
 	}, contactIDs, "a page of many Contacts")
 	n := countQueries(env)
 

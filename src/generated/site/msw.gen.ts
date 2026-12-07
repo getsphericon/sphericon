@@ -4601,8 +4601,8 @@ export function handleSiteEngagementTrackingCreate(response?: HandleSiteEngageme
 }
 
 export type HandleSiteContactOptOutsCreateResponse = {
-  body: SiteContactOptOutsCreateResponses[200];
-  status?: 200;
+  body: SiteContactOptOutsCreateResponses[204];
+  status?: 204;
 };
 
 /**
@@ -4621,7 +4621,7 @@ export function handleSiteContactOptOutsCreate(response?: HandleSiteContactOptOu
     }
     const body = response?.body;
     if (body !== undefined) {
-      return HttpResponse.json(body, { status: response?.status ?? 200 });
+      return new HttpResponse(body, { status: response?.status ?? 204 });
     }
     if (options?.responseFallback === 'passthrough') {
       return;

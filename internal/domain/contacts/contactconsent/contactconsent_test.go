@@ -29,3 +29,20 @@ func TestATelegramOptOutNamesNoMessageOfAnotherChat(t *testing.T) {
 	messages := lo.Map(telegram.OptOuts, func(o contactconsent.OptOut, _ int) *contactconsent.Message { return o.Message })
 	assert.Equal(t, []*contactconsent.Message{nil}, messages, "the Broadcast is the message 77410's stop answered")
 }
+
+// A telegram.unsubscribed that names no bot is no one chat's opt-out: Bo's standing opt-out names
+// no message from it, while the history shows it with Bo's one Telegram user, not apart as a user
+// no one knows (fixtures/events.yml).
+func TestATelegramEventWithoutABotNamesNoOptOutMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaBotlessStopID)
+
+	require.NoError(t, err)
+	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
+	require.True(t, ok)
+	messages := lo.Map(telegram.OptOuts, func(o contactconsent.OptOut, _ int) *contactconsent.Message { return o.Message })
+	assert.Equal(t, []*contactconsent.Message{nil}, messages, "the Event names no bot")
+	destinations := lo.Map(telegram.History, func(h contactconsent.DestinationHistory, _ int) *string { return h.Destination })
+	assert.Equal(t, []*string{new("77411")}, destinations)
+}

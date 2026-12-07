@@ -230,30 +230,6 @@ model SiteContactsListFilter {
   @query emailOptedOutOfAutomationId?: EntityId;
 }
 
-/** The Contacts list's filter, as a CSV export of the filtered list carries it */
-model SiteContactsFilterInput {
-  /** As the list's `email` */
-  email?: string;
-
-  /** As the list's `tag` */
-  tag?: string;
-
-  /** As the list's `country` */
-  country?: CountryCode;
-
-  /** As the list's `emailState` */
-  emailState?: ChannelState[];
-
-  /** As the list's `smsState` */
-  smsState?: ChannelState[];
-
-  /** As the list's `telegramState` */
-  telegramState?: ChannelState[];
-
-  /** As the list's `emailOptedOutOf` with its `emailOptedOutOfAutomationId` */
-  emailOptedOutOf?: SendingSourceInput;
-}
-
 @tag("Site Contacts")
 interface SiteContacts
   extends WorkspaceCrud<

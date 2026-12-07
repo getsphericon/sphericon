@@ -28,8 +28,16 @@ import type {
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
+// A Contact's consent read of the Channels given, naming the Automations and Broadcasts given.
+export function contactConsent(
+  channels: ChannelConsent[],
+  names: Partial<Pick<ContactConsent, 'automations' | 'broadcasts'>> = {},
+): ContactConsent {
+  return { channels, automations: [], broadcasts: [], ...names }
+}
+
 // A Contact's consent read with no Channel: a Contact without any Destination.
-export const NO_CONSENT: ContactConsent = { channels: [] }
+export const NO_CONSENT = contactConsent([])
 
 // One Channel of a Contact's consent read: a reachable email address with nothing recorded and no
 // Consent history, unless the fields given say otherwise.
@@ -41,6 +49,7 @@ export function channelConsent(fields: Partial<ChannelConsent>): ChannelConsent 
     confirmation: null,
     suppression: null,
     optOuts: [],
+    optedOutBy: null,
     engagementTracking: [],
     history: [],
     ...fields,

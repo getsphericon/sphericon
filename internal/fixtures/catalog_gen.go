@@ -1587,6 +1587,8 @@ const (
 	ContactLacunaBeaPhone = "+16175557741"
 	// ContactLacunaBenID is from fixtures/contacts.
 	ContactLacunaBenID = 7751
+	// ContactLacunaBotlessStopID is from fixtures/contacts.
+	ContactLacunaBotlessStopID = 7757
 	// ContactLacunaCydID is from fixtures/contacts.
 	ContactLacunaCydID = 7742
 	// ContactLacunaCydPhone is from fixtures/contacts.

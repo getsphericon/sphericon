@@ -142,6 +142,9 @@ model ChannelConsent {
   /** Every opt-out that stands on the Destination, one per Sending source, whatever the state: an opt-out of one Automation is listed though the state reads `may_receive` */
   optOuts: StandingOptOut[];
 
+  /** The opt-out that puts the Destination in `opted_out`: of `everything`, else of `broadcasts`; null in every other state */
+  optedOutBy: StandingOptOut | null;
+
   /** The Engagement tracking consent of each of the Contact's Destinations on the Channel: on `telegram` the Telegram user of each of its chats */
   engagementTracking: EngagementTrackingConsent[];
 
@@ -149,8 +152,35 @@ model ChannelConsent {
   history: DestinationConsentHistory[];
 }
 
+/** An Automation the consent read names, archived or not */
+model ConsentAutomation {
+  /** The Automation */
+  id: EntityId;
+
+  /** Its name */
+  name: string;
+}
+
+/** A Broadcast the consent read names, archived or not */
+model ConsentBroadcast {
+  /** The Broadcast */
+  id: EntityId;
+
+  /** Its name */
+  name: string;
+
+  /** The Channel it sends on */
+  channel: BroadcastChannel;
+}
+
 /** A Contact's consent on every Channel it has, or had, a Destination on */
 model ContactConsent {
   /** One entry per Channel the Contact has a Destination on, or had one whose consent facts are kept, in the order email, sms, telegram; empty when it has none. An entry of a Channel the Contact has no Destination on now reads `none` with only its history */
   channels: ChannelConsent[];
+
+  /** Every Automation a Sending source or a message of the read names, by id, so a reader names them without reading each */
+  automations: ConsentAutomation[];
+
+  /** Every Broadcast a message of the read names, by id */
+  broadcasts: ConsentBroadcast[];
 }

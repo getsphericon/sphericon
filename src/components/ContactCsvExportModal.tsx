@@ -3,7 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { siteContactCsvExportsCreateMutation } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { ContactCsvColumn, SiteContactsFilterInput } from '../generated/site/types.gen.ts'
+import type {
+  ContactCsvColumn,
+  SiteContactCsvExportsCreateData,
+} from '../generated/site/types.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
 
@@ -21,8 +24,8 @@ export function ContactCsvExportModal({
   workspaceId: string
   // The Segment whose Contacts are exported; every Contact of the Workspace without one.
   segmentId?: string
-  // The Contacts list's filter: the file holds the Contacts the list shows.
-  filter?: SiteContactsFilterInput
+  // The Contacts list's filter, the list's own query: the file holds the Contacts the list shows.
+  filter?: SiteContactCsvExportsCreateData['query']
   opened: boolean
   onClose: () => void
 }) {
@@ -95,11 +98,8 @@ export function ContactCsvExportModal({
             onClick={() =>
               exportMutation.mutate({
                 path: { workspaceId },
-                body: {
-                  columns,
-                  ...(segmentId ? { segmentId } : {}),
-                  ...(filtered && filter ? { filter } : {}),
-                },
+                ...(filtered && filter && { query: filter }),
+                body: { columns, ...(segmentId ? { segmentId } : {}) },
               })
             }
           >

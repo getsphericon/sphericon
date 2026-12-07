@@ -102,6 +102,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -127,6 +128,7 @@ import (
 // goverter:extend nilDestinationConfirmation
 // goverter:extend nilDestinationSuppression
 // goverter:extend nilOptOutMessage
+// goverter:extend nilStandingOptOut
 // goverter:extend nilConfirmationProvenance
 // goverter:extend nilSuppressionReason
 // goverter:extend nilSourceToResource
@@ -804,7 +806,10 @@ type Converter interface {
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
 	// goverter:useEmptyOnNil:slice
-	ContactConsentToResource(source contactconsent.Consent) siteapi.ContactConsent
+	// goverter:map Consent.Channels Channels
+	ContactConsentToResource(source consentview.View) siteapi.ContactConsent
+	ConsentAutomationToResource(source *ent.Automation) siteapi.ConsentAutomation
+	ConsentBroadcastToResource(source *ent.Broadcast) siteapi.ConsentBroadcast
 	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) siteapi.ChannelConsent
 	// goverter:map At ConfirmedAt
@@ -2351,13 +2356,9 @@ func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) siteapi.SendingSo
 	return sendingSource(c, u.SendingSource, u.AutomationID)
 }
 
-// outboundMessageSendingSource is the Sending source of a message: an Automation's names the
-// message's own Automation.
+// outboundMessageSendingSource is the Sending source of a message, null for one that carries none.
 func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) siteapi.NilSendingSource {
-	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindAutomation {
-		return nilSendingSource(c, m.SendingSource, nil)
-	}
-	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+	return nilSendingSource(c, m.SendingSource, outboundmessages.SourceAutomationID(m))
 }
 
 // capturedMessageSendingSource is the Sending source of a captured message, null for one of a
@@ -2377,17 +2378,17 @@ func nilDestinationSuppression(c Converter, v *eligibility.SuppressionFact) site
 }
 
 // nilOptOutMessage is null exactly when the opt-out's Event names no message.
+func nilStandingOptOut(c Converter, v *contactconsent.OptOut) siteapi.NilStandingOptOut {
+	return convert.NilVia[siteapi.NilStandingOptOut](v, c.StandingOptOutToResource)
+}
+
 func nilOptOutMessage(c Converter, v *contactconsent.Message) siteapi.NilOptOutMessage {
 	return convert.NilVia[siteapi.NilOptOutMessage](v, c.OptOutMessageToResource)
 }
 
 // sourceToResource is a Sending source as the contract shows it.
 func sourceToResource(c Converter, src sendingsource.Source) siteapi.SendingSource {
-	automationID, isAutomation := src.AutomationID()
-	if !isAutomation {
-		return sendingSource(c, src.Kind(), nil)
-	}
-	return sendingSource(c, src.Kind(), &automationID)
+	return sendingSource(c, src.Kind(), src.AutomationRef())
 }
 
 func nilConfirmationProvenance(c Converter, v *confirmation.Provenance) siteapi.NilConfirmationProvenance {

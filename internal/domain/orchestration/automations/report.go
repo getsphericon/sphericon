@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/closedset"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -108,19 +109,20 @@ func unsubscribedThrough(ctx context.Context, s *ent.Scoped, id int64) (Unsubscr
 		Count  int    `json:"count"`
 	}
 	err := s.Event().Query().
-		Where(event.AutomationID(id), event.ActionIn(systemevent.EmailUnsubscribed, systemevent.SmsUnsubscribed, systemevent.TelegramUnsubscribed)).
+		Where(event.AutomationID(id), event.ActionIn(lo.Values(systemevent.UnsubscribedActions)...)).
 		GroupBy(event.FieldAction).Aggregate(ent.Count()).Scan(ctx, &rows)
 	if err != nil {
 		return Unsubscribed{}, err
 	}
 	var out Unsubscribed
+	channelOf := lo.Invert(systemevent.UnsubscribedActions)
 	for _, row := range rows {
-		switch row.Action {
-		case systemevent.EmailUnsubscribed:
+		switch channelOf[row.Action] {
+		case channels.Email:
 			out.Email = row.Count
-		case systemevent.SmsUnsubscribed:
+		case channels.SMS:
 			out.SMS = row.Count
-		case systemevent.TelegramUnsubscribed:
+		case channels.Telegram:
 			out.Telegram = row.Count
 		}
 	}

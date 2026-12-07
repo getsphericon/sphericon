@@ -24,7 +24,9 @@ import { useConfirmationProvenances, useOptOutVias } from '../../hooks/useConsen
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { AttributeTable } from './AttributeTable.tsx'
+import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
+import type { ConsentNames } from './consentNames.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
@@ -50,10 +52,10 @@ export function EmailSection(props: Props) {
 
 function EmailConsent({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
-  const { channels } = useSuspenseQuery(
+  const consent = useSuspenseQuery(
     siteContactConsentsGetOptions({ path: { workspaceId, contactId } }),
   ).data
-  const email = channels.find((entry) => entry.channel === 'email')
+  const email = channelConsent(consent, 'email')
   if (!email) {
     return null
   }
@@ -62,6 +64,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       <PastConsent
         title={t(($) => $.contacts.emailTitle)}
         workspaceId={workspaceId}
+        names={consent}
         history={email.history}
       />
     )
@@ -76,8 +79,8 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       </PageHeader>
       <EmailState email={email} />
       <EmailConfirmation confirmation={email.confirmation} />
-      <OptOutTable workspaceId={workspaceId} optOuts={email.optOuts} />
-      <ConsentHistory workspaceId={workspaceId} history={email.history} />
+      <OptOutTable workspaceId={workspaceId} names={consent} optOuts={email.optOuts} />
+      <ConsentHistory workspaceId={workspaceId} names={consent} history={email.history} />
     </Stack>
   )
 }
@@ -130,12 +133,8 @@ function EmailState({ email }: { email: ChannelConsent }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const since = (at: string) => t(($) => $.contacts.emailStateSince, { at: formatDateTime(at) })
-  // An opted-out address left everything or every Broadcast; with both standing, everything is what
-  // keeps mail away.
-  const optOut =
-    email.optOuts.find((entry) => entry.sendingSource.kind === 'everything') ??
-    email.optOuts.find((entry) => entry.sendingSource.kind === 'broadcasts')
-  const { suppression } = email
+  // The opt-out that keeps mail away, as the consent read names it.
+  const { optedOutBy: optOut, suppression } = email
   const details: Record<ChannelState, string[]> = {
     none: [t(($) => $.contacts.emailStateNoneDetails)],
     may_receive: [t(($) => $.contacts.emailStateMayReceiveDetails)],
@@ -205,7 +204,14 @@ function EmailConfirmation({ confirmation }: { confirmation: DestinationConfirma
 // person left, when, how and the message they answered. An opt-out of one Automation is listed
 // though the address can still receive. While one stands, a line says that only the person can
 // undo it (ADR 0121): there is no way to lift it here.
-function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: StandingOptOut[] }) {
+function OptOutTable({
+  optOuts,
+  ...named
+}: {
+  workspaceId: string
+  names: ConsentNames
+  optOuts: StandingOptOut[]
+}) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const vias = useOptOutVias()
@@ -226,9 +232,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
           {
             accessor: 'sendingSource',
             title: t(($) => $.contacts.emailOptOutSource),
-            render: (record) => (
-              <SendingSourceName workspaceId={workspaceId} source={record.sendingSource} />
-            ),
+            render: (record) => <SendingSourceName {...named} source={record.sendingSource} />,
           },
           {
             accessor: 'optedOutAt',
@@ -244,11 +248,7 @@ function OptOutTable({ workspaceId, optOuts }: { workspaceId: string; optOuts: S
             accessor: 'message',
             title: t(($) => $.contacts.emailOptOutMessage),
             render: (record) =>
-              record.message ? (
-                <OptOutMessageLink workspaceId={workspaceId} message={record.message} />
-              ) : (
-                '-'
-              ),
+              record.message ? <OptOutMessageLink {...named} message={record.message} /> : '-',
           },
         ]}
       />
