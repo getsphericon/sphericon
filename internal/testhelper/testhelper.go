@@ -767,7 +767,7 @@ var testPresets = sync.OnceValues(func() (*preset.Registry, error) {
 // refresh, the release of a deleted Telegram bot's webhook, the Sending domain check, the
 // prune of the tracking attempts, the CSV import's run with its hourly sweep and the check of a run's job it queues (ADR 0138), the daily
 // prunes of the receipts of external facts (ADR 0215) and of the Frequency cap's count rows (ADR
-// 0178), and the Mailbox providers' sweep and lookup (ADR 0185).
+// 0178), and the Mailbox providers' lookup (ADR 0185).
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
 	tb.Helper()
 	ws := do.MustInvoke[*workspaces.Module](injector)

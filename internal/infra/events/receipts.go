@@ -2,13 +2,11 @@ package events
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
 // ReceiptLifetime is how long a receipt of an external fact (ADR 0114) is kept (ADR 0215). A
@@ -27,14 +25,4 @@ func PruneReceipts(ctx context.Context, client *ent.Client, batchSize int, now t
 	return pruneBatches(ctx, "receipts", batchSize, func(ctx context.Context) (int, error) {
 		return client.EventReceipt.Delete().Where(batch).Exec(ctx)
 	})
-}
-
-// pruneBatches runs deleteBatch, which deletes at most batchSize rows, until a batch comes back short,
-// and returns how many it removed. what names the rows in its errors.
-func pruneBatches(ctx context.Context, what string, batchSize int, deleteBatch func(context.Context) (int, error)) (int64, error) {
-	removed, err := drain.Batches(batchSize, func() (int, error) { return deleteBatch(ctx) })
-	if err != nil {
-		return int64(removed), fmt.Errorf("delete expired %s batch: %w", what, err)
-	}
-	return int64(removed), nil
 }

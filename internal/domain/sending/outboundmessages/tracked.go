@@ -27,18 +27,18 @@ func SentTracked() predicate.OutboundMessage {
 	return outboundmessage.And(outboundmessage.StatusEQ(outboundmessage.StatusSent), TrackedMessages())
 }
 
-// CreditedToSentTracked selects the Orders credited to a click of a live sent tracked message
+// CreditedToSentTracked selects the Orders credited to a click of a sent tracked message
 // (SentTracked) that where selects: a send cohort's numerator (ADR 0191), over the very messages its
 // denominator counts.
 func CreditedToSentTracked(where ...predicate.OutboundMessage) predicate.Order {
 	return func(sel *sql.Selector) {
 		m := sql.Table(outboundmessage.Table).As("credited_message")
-		live := sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
+		credited := sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
 			sql.ColumnsEQ(m.C(outboundmessage.FieldWorkspaceID), sel.C(order.FieldWorkspaceID)),
 			sql.ColumnsEQ(m.C(outboundmessage.FieldID), sel.C(order.FieldCreditedMessageID)),
 		))
-		outboundmessage.And(append([]predicate.OutboundMessage{SentTracked()}, where...)...)(live)
-		sel.Where(sql.Exists(live))
+		outboundmessage.And(append([]predicate.OutboundMessage{SentTracked()}, where...)...)(credited)
+		sel.Where(sql.Exists(credited))
 	}
 }
 

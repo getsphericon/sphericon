@@ -7,7 +7,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
-// PruneTrackingAttemptsArgs expires diagnostic payloads on their own window.
+// PruneTrackingAttemptsArgs deletes the tracking attempts past their own window: diagnostic
+// payloads, which record no fact.
 type PruneTrackingAttemptsArgs struct{}
 
 func (PruneTrackingAttemptsArgs) Kind() string { return "tracking_attempts_prune" }
