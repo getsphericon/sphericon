@@ -221,6 +221,24 @@ test('a list with rows never shows its empty state while the first page loads', 
   expect(flashed).toBe(false)
 })
 
+test('the first load shows the grid with its toolbar and skeleton rows', async () => {
+  const { promise: answered, resolve: answer } = Promise.withResolvers<RowsPage>()
+  // The server of the list, which answers when the test lets it.
+  const load = async () => answered
+  const screen = await renderTable({
+    answers: [],
+    fail: () => undefined,
+    options: { queryKey: ['paged-table-first-load'], queryFn: load },
+  })
+
+  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
+  expect(document.querySelector('[data-skeleton-row]')).toBeInTheDocument()
+  expect(shown('No rows')).toBe(false)
+  answer(rowsPage([{ id: 'row-1' }]))
+  await expect.element(screen.getByText('row-1')).toBeInTheDocument()
+  expect(document.querySelector('[data-skeleton-row]')).not.toBeInTheDocument()
+})
+
 // A list route on a real router, as the app's are: the loader loads the list of the search and the
 // page reads the same query. The archived view is empty; the live list answers when the test lets
 // it.

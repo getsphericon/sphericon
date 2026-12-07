@@ -1,6 +1,6 @@
 import { EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import type { DataGridColumnDef } from '@mantine/data-grid'
+import type { DataGridColumnDef, UseDataGridOptions } from '@mantine/data-grid'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { functionalUpdate } from '@tanstack/react-table'
@@ -133,13 +133,7 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
     // alert.
     throwOnError: (_error, query) => query.state.data === undefined,
   })
-  const { items, page, pageSize, totalItems } = list.data ?? {
-    items: [],
-    page: 1,
-    pageSize: 0,
-    totalItems: 0,
-  }
-  const pagination: PaginationState = { pageIndex: page - 1, pageSize }
+  const items = list.data?.items ?? []
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
 
   return (
@@ -165,11 +159,9 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
         loading={list.isFetching}
         loadingVariant="bar"
         options={{
-          manualPagination: true,
-          pagination,
-          rowCount: totalItems,
-          onPaginationChange: (update) =>
-            onPageChange(functionalUpdate(update, pagination).pageIndex + 1),
+          // The grid pages once the list has come: on the first load it shows its default count
+          // of skeleton rows, where a page's would be none.
+          ...(list.data && serverPage(list.data, onPageChange)),
           ...(sort && {
             manualSorting: true,
             sorting,
@@ -209,6 +201,25 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   )
 }
 
+// serverPage is the grid's pagination over the server's page of the list: the page shown, the
+// total, and the move to another page.
+function serverPage(
+  { page, pageSize, totalItems }: Page,
+  onPageChange: (page: number) => void,
+): Pick<
+  UseDataGridOptions<object>,
+  'manualPagination' | 'pagination' | 'rowCount' | 'onPaginationChange'
+> {
+  const pagination: PaginationState = { pageIndex: page - 1, pageSize }
+  return {
+    manualPagination: true,
+    pagination,
+    rowCount: totalItems,
+    onPaginationChange: (update) =>
+      onPageChange(functionalUpdate(update, pagination).pageIndex + 1),
+  }
+}
+
 // The toolbar above the rows, its items the grid toolbar's own, which wraps them on a narrow
 // screen. A full-page list puts its page header above the grid, the collection's name as the title
 // and the add control at its right, then this toolbar: view, search and filters at the left, the
@@ -228,6 +239,7 @@ function PagedTableToolbar({
       {pageHeader?.view}
       {pageHeader?.search}
       {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
+      {/* The grid toolbar's own spacer, which its default toolbar puts before its actions. */}
       <div data-toolbar-spacer />
       <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
       {pageHeader?.tableActions}

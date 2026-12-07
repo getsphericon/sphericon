@@ -277,7 +277,7 @@ the confirmation.
   applies to those rows. A bulk delete confirms with the number of resources (rule above).
 - Errors of an action are a toast (`useNotify`); an error loading the list is the `ApiErrorAlert`
   `PagedTable` shows above the table.
-- A column filter's chip shows its value and clears it. A filter no chip shows (one a link sets) is a removable pill of `ActiveTableFilters` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions and outside the scroller. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. Compact search inputs move above the toolbar on narrow screens.
+- A column filter's chip shows its value and clears it. A filter no chip shows (one a link sets) is a removable pill of `ActiveTableFilters` in the toolbar. Search inputs and view selectors already show their values. Keep the clear-all icon at the right of the toolbar, first of the table's actions. It restores the current route without query parameters and clears pending input. On a clean list it stays visible, faded rather than filled as disabled, with an explanatory tooltip. On a narrow screen the grid's toolbar wraps its items onto more rows; none is cut off.
 - An analytics report has no filter reset: its window is its one filter and shows its own value.
   Only a report that is a table (Events, Deliverability, Clicks by link) has Refresh; a chart is
   read, not managed (`ReportBoundary`).
