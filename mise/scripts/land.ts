@@ -1,6 +1,7 @@
 // Opens the pull request for the work of this worktree, the way AGENTS.md describes it: rebase onto a
-// freshly fetched origin/main, the pull request body and title checks, then push the branch and open
-// (or reuse) the pull request. The full check and test suites are CI's job: the checks and tests that
+// freshly fetched origin/main, the checks CI runs on the title, the body and the rebased branch (ADR
+// numbers, i18n drift, a breaking change's `Upgrade:` line), then push the branch and open (or reuse)
+// the pull request. The full check and test suites are CI's job: the checks and tests that
 // cover the change are run before this, by hand. Nothing reaches main from here: it is merged
 // on GitHub once CI is green.
 //
@@ -12,6 +13,9 @@
 // subject of the branch's only commit; with several commits pass --title, because the repository
 // squashes with it and release-please reads it. --door and --blast fill the template's "Merge Danger".
 import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 type Ai = 'none' | 'helped' | 'wrote'
 
@@ -101,9 +105,19 @@ const body = [
   '',
 ].join('\n')
 
-// What CI runs on the title and the body, before the branch leaves the machine.
+// What CI runs on the title, the body and the rebased branch, before the branch leaves the machine:
+// each of these fails fast here and costs a whole CI run there. A rebase can bring in a second ADR of
+// the same number or locale keys whose generated types are stale.
+const bodyFile = join(mkdtempSync(join(tmpdir(), 'land-')), 'body.md')
+writeFileSync(bodyFile, body)
 run('mise', ['run', 'check:pr-title'], { SPHERICON_PR_TITLE: title })
 run('mise', ['run', 'check:pr-body'], { SPHERICON_PR_BODY: body })
+run('mise', ['run', 'check:upgrade'], {
+  SPHERICON_PR_TITLE: title,
+  SPHERICON_PR_BODY_FILE: bodyFile,
+})
+run('mise', ['run', 'check:adr'])
+run('mise', ['run', 'check:i18n'])
 
 run('git', ['push', '-u', 'origin', 'HEAD', '--force-with-lease'])
 
