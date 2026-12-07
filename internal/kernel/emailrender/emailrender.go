@@ -63,28 +63,16 @@ func RenderEmail(subject, body string, bindings map[string]any) (Email, error) {
 	return Email{Subject: renderedSubject, HTML: renderedBody}, nil
 }
 
-// HTMLToText derives a plain-text representation of an HTML body for the
-// text/plain MIME part.
-func HTMLToText(markup string) string {
-	return toText(markup, false)
-}
-
-// FinalHTMLToText derives the text/plain part of a send from its final per-recipient HTML
-// (ADR 0056): tracking and the unsubscribe footer are already in it, so a link reads as its
-// text followed by the URL it carries and the footer's unsubscribe link and postal address
-// appear as they do in the HTML. The style, script and head content is left out, and so is any
-// element whose inline style hides it (the open pixel, a preheader; see hidingDeclarations).
+// FinalHTMLToText derives the text/plain part of every send from its final per-recipient HTML
+// (ADR 0056): tracking and the unsubscribe footer are already in it when the send adds them, so a
+// link reads as its text followed by the URL it carries and the footer's unsubscribe link and
+// postal address appear as they do in the HTML. The style, script and head content is left out,
+// and so is any element whose inline style hides it (the open pixel, a preheader; see
+// hidingDeclarations). html2text separates words only where the markup has whitespace or a
+// paragraph, heading, list or line break, so the blocks of a body are first set apart in the parsed
+// tree (separateBlocks). The spaces that leaves at the ends of a line are trimmed.
 func FinalHTMLToText(finalHTML string) string {
-	return toText(finalHTML, true)
-}
-
-// toText is the derivation both text parts share; final drops the hidden elements and writes a
-// link as its text and URL. html2text separates words only where the markup has whitespace or a
-// paragraph, heading, list or line break, so the blocks of a body are first set apart in the
-// parsed tree (separateBlocks): the editor's export has no whitespace between them. The spaces
-// that leaves at the ends of a line are trimmed.
-func toText(markup string, final bool) string {
-	lines := strings.Split(rawText(markup, final), "\r\n")
+	lines := strings.Split(rawText(finalHTML), "\r\n")
 	for i, line := range lines {
 		lines[i] = strings.Trim(line, " ")
 	}
@@ -93,18 +81,13 @@ func toText(markup string, final bool) string {
 
 // rawText is html2text's reading of the markup once its tree is prepared; markup that does not
 // parse is read as it is.
-func rawText(markup string, final bool) string {
-	var opts []html2text.Option
-	if final {
-		opts = append(opts, html2text.WithLinksInnerText())
-	}
+func rawText(markup string) string {
+	opts := []html2text.Option{html2text.WithLinksInnerText()}
 	doc, err := html.Parse(strings.NewReader(markup))
 	if err != nil {
 		return html2text.HTML2TextWithOptions(markup, opts...)
 	}
-	if final {
-		dropHidden(doc)
-	}
+	dropHidden(doc)
 	separateBlocks(doc)
 	var sb strings.Builder
 	if err := html.Render(&sb, doc); err != nil {

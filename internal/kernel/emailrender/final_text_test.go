@@ -142,22 +142,11 @@ func TestTextPartSeparatesBlocksWithoutWhitespaceInTheMarkup(t *testing.T) {
 <hr>
 <p>tail</p>`
 
-	for _, tc := range []struct {
-		name   string
-		derive func(string) string
-		links  []string
-	}{
-		{"HTMLToText", emailrender.HTMLToText, []string{"https://a.example", "https://b.example"}},
-		{"FinalHTMLToText", emailrender.FinalHTMLToText, []string{"<https://a.example>", "<https://b.example>"}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got := strings.Fields(tc.derive(compact))
+	got := strings.Fields(emailrender.FinalHTMLToText(compact))
 
-			assert.Equal(t, strings.Fields(tc.derive(indented)), got)
-			for _, word := range append(tc.links, "Left", "Right", "Above", "Below", "tail") {
-				assert.Contains(t, got, word)
-			}
-		})
+	assert.Equal(t, strings.Fields(emailrender.FinalHTMLToText(indented)), got)
+	for _, word := range []string{"<https://a.example>", "<https://b.example>", "Left", "Right", "Above", "Below", "tail"} {
+		assert.Contains(t, got, word)
 	}
 }
 

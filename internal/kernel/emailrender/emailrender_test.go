@@ -39,7 +39,7 @@ func TestRenderEmailHTML(t *testing.T) {
 	assert.Contains(t, out.HTML, "Hello Alex, welcome!")
 	assert.NotContains(t, out.HTML, "{{")
 	assert.Contains(t, out.HTML, "https://example.com/sale")
-	text := emailrender.HTMLToText(out.HTML)
+	text := emailrender.FinalHTMLToText(out.HTML)
 	assert.Contains(t, text, "Hello Alex, welcome!")
 }
 

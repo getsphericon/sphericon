@@ -173,8 +173,9 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, req Request, me
 	}
 	out := messaging.EmailMessage{Subject: email.Subject, HTML: email.HTML}
 	if req.source().IsZero() && !tracked {
-		// Transactional, untracked: no unsubscribe, no tracking; the text part is the rendered HTML's.
-		out.Text = emailrender.HTMLToText(out.HTML)
+		// Transactional, untracked: no unsubscribe, no tracking, so the rendered HTML is the final
+		// one, and its text part is derived as every send's is (its preheader left out).
+		out.Text = emailrender.FinalHTMLToText(out.HTML)
 		return out, nil
 	}
 	out, err = m.layerTracking(ctx, s, req, messageID, dest, ws, out, tracked)
