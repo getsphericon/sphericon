@@ -65,6 +65,7 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -818,7 +819,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 		externalapiCapturedMessageResource.IntegrationId = external.EntityId((*source).IntegrationID)
 		externalapiCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		externalapiCapturedMessageResource.SendingSource = external.NewNilStringFromPtr((*source).SendingSource)
+		externalapiCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageResource.Recipient = (*source).Recipient
 		externalapiCapturedMessageResource.From = (*source).FromEmail
 		externalapiCapturedMessageResource.FromName = external.NewNilStringFromPtr((*source).FromName)
@@ -849,7 +850,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) ex
 		externalapiCapturedMessageSummary.IntegrationId = external.EntityId((*source).IntegrationID)
 		externalapiCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		externalapiCapturedMessageSummary.SendingSource = external.NewNilStringFromPtr((*source).SendingSource)
+		externalapiCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageSummary.Recipient = (*source).Recipient
 		externalapiCapturedMessageSummary.From = (*source).FromEmail
 		externalapiCapturedMessageSummary.FromName = external.NewNilStringFromPtr((*source).FromName)
@@ -1895,7 +1896,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 				externalapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
 			}
 		}
-		externalapiContactExportOutboundMessage.SendingSource = external.NewNilStringFromPtr((*source).SendingSource)
+		externalapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		externalapiContactExportOutboundMessage.SendingDomain = external.NewNilStringFromPtr((*source).SendingDomain)
 		externalapiContactExportOutboundMessage.ProviderMessageId = external.NewNilStringFromPtr((*source).ProviderMessageID)
 		externalapiContactExportOutboundMessage.Status = string((*source).Status)
@@ -2440,6 +2441,20 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) e
 		externalapiSendingRules.SendingWindows[j] = c.SendingWindowToResource(source.SendingWindows[j])
 	}
 	return externalapiSendingRules
+}
+func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) external.SendingSourceKind {
+	var externalapiSendingSourceKind external.SendingSourceKind
+	switch source {
+	case sendingsource.KindAutomation:
+		externalapiSendingSourceKind = external.SendingSourceKindAutomation
+	case sendingsource.KindBroadcasts:
+		externalapiSendingSourceKind = external.SendingSourceKindBroadcasts
+	case sendingsource.KindEverything:
+		externalapiSendingSourceKind = external.SendingSourceKindEverything
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSendingSourceKind
 }
 func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) external.SendingWindowChannel {
 	var externalapiSendingWindowChannel external.SendingWindowChannel
@@ -3015,7 +3030,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.Co
 		externalapiContactExportUnsubscribe.ID = external.EntityId((*source).ID)
 		externalapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		externalapiContactExportUnsubscribe.Destination = (*source).Destination
-		externalapiContactExportUnsubscribe.SendingSource = (*source).SendingSource
+		externalapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
 		externalapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		externalapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -3027,7 +3042,7 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 		externalapiUnsubscribeResource.ID = external.EntityId((*source).ID)
 		externalapiUnsubscribeResource.Channel = c.ConsentChannelToResource((*source).Channel)
 		externalapiUnsubscribeResource.Destination = (*source).Destination
-		externalapiUnsubscribeResource.SendingSource = (*source).SendingSource
+		externalapiUnsubscribeResource.SendingSource = unsubscribeSendingSource(c, source)
 		externalapiUnsubscribeResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiUnsubscribeResource

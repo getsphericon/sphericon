@@ -11,9 +11,9 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -240,7 +240,7 @@ func TestARefusalAfterErasureIsNotSupersededByTheErasedGrant(t *testing.T) {
 	_, err = c.EngagementTrackingCreate(t.Context(), trackingOf(address, externalapi.EngagementTrackingStateGranted, trackingAt))
 	require.NoError(t, err)
 	_, err = c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-		Destination: address, SendingSource: externalapi.NewOptString(eligibility.SourceEverything),
+		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	})
 	require.NoError(t, err)
 	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ID: first.ID}))

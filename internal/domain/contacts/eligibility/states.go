@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // State is a Destination's standing on its Channel, as Send eligibility decides a Broadcast to it
@@ -41,7 +42,7 @@ const (
 // OptOut is one scope a Destination opted out of (a Sending source, or everything) and when the
 // person stopped (ADR 0154).
 type OptOut struct {
-	Scope string
+	Scope sendingsource.Source
 	At    time.Time
 }
 
@@ -92,7 +93,7 @@ func (cs ContactStates) On(ch channels.Channel) ChannelState {
 }
 
 // broadcastMode is the mode a Channel state is decided in: a Broadcast's.
-var broadcastMode = Marketing(SourceBroadcasts)
+var broadcastMode = Marketing(sendingsource.Broadcasts())
 
 // ChannelStates reads the standing of each of contacts on email, sms and Telegram, keyed by
 // Contact id: one entry per Contact given, StateNone on a Channel it has no Destination on. The
@@ -217,12 +218,18 @@ type destKey struct {
 
 // facts are the rows behind the Destinations' states, by the Destination each is keyed by.
 type facts struct {
-	optOuts       map[destKey][]*ent.Unsubscribe
+	optOuts       map[destKey][]optOutRow
 	suppressions  map[destKey][]*ent.Suppression
 	confirmations map[destKey][]*ent.Confirmation
 	// stamps are the consent stamps of the opt-outs and the Confirmations, by their stored key and
 	// Sending source.
-	stamps map[destKey]map[string]*ent.ConsentStamp
+	stamps map[destKey]map[sendingsource.Source]*ent.ConsentStamp
+}
+
+// optOutRow is an opt-out with its Sending source read back.
+type optOutRow struct {
+	source sendingsource.Source
+	at     time.Time
 }
 
 // readFacts reads, in one query a store, the opt-outs, the standing Suppressions, the
@@ -240,12 +247,19 @@ func readFacts(ctx context.Context, s *ent.Scoped, dests map[channels.Channel][]
 		}
 		sel.Where(sql.Or(ps...))
 	}
-	f := facts{stamps: map[destKey]map[string]*ent.ConsentStamp{}}
+	f := facts{optOuts: map[destKey][]optOutRow{}, stamps: map[destKey]map[sendingsource.Source]*ent.ConsentStamp{}}
 	optOuts, err := s.Unsubscribe().Query().Where(of).Order(ent.Asc(unsubscribe.FieldID)).All(ctx)
 	if err != nil {
 		return facts{}, fmt.Errorf("channel states' opt-outs: %w", err)
 	}
-	f.optOuts = lo.GroupBy(optOuts, func(u *ent.Unsubscribe) destKey { return destKey{u.Channel, u.Destination} })
+	for _, u := range optOuts {
+		src, err := sendingsource.Of(u.SendingSource, u.AutomationID)
+		if err != nil {
+			return facts{}, fmt.Errorf("channel states' opt-out %d: %w", u.ID, err)
+		}
+		k := destKey{u.Channel, u.Destination}
+		f.optOuts[k] = append(f.optOuts[k], optOutRow{source: src, at: u.CreatedAt})
+	}
 	suppressions, err := s.Suppression().Query().
 		Where(of, entsuppression.LiftedAtIsNil()).Order(ent.Asc(entsuppression.FieldID)).All(ctx)
 	if err != nil {
@@ -263,10 +277,14 @@ func readFacts(ctx context.Context, s *ent.Scoped, dests map[channels.Channel][]
 	}
 	for _, st := range stamped {
 		k := destKey{st.Channel, st.Destination}
-		if f.stamps[k] == nil {
-			f.stamps[k] = map[string]*ent.ConsentStamp{}
+		src, err := sendingsource.Of(st.SendingSource, st.AutomationID)
+		if err != nil {
+			return facts{}, fmt.Errorf("channel states' consent stamp %d: %w", st.ID, err)
 		}
-		f.stamps[k][st.SendingSource] = st
+		if f.stamps[k] == nil {
+			f.stamps[k] = map[sendingsource.Source]*ent.ConsentStamp{}
+		}
+		f.stamps[k][src] = st
 	}
 	return f, nil
 }
@@ -283,18 +301,18 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 	// A stamp is kept by the number's hash on sms (consentstamps.Stored), whichever key its
 	// opt-out is kept by.
 	stamps := f.stamps[ks[len(ks)-1]]
-	seen := map[string]bool{}
+	seen := map[sendingsource.Source]bool{}
 	for _, k := range ks {
 		for _, u := range f.optOuts[k] {
-			if seen[u.SendingSource] {
+			if seen[u.source] {
 				continue
 			}
-			seen[u.SendingSource] = true
-			at := u.CreatedAt
-			if st := stamps[u.SendingSource]; st != nil && st.OptOutOccurredAt != nil {
+			seen[u.source] = true
+			at := u.at
+			if st := stamps[u.source]; st != nil && st.OptOutOccurredAt != nil {
 				at = *st.OptOutOccurredAt
 			}
-			out.OptOuts = append(out.OptOuts, OptOut{Scope: u.SendingSource, At: at.UTC()})
+			out.OptOuts = append(out.OptOuts, OptOut{Scope: u.source, At: at.UTC()})
 		}
 		if sup := lo.FirstOr(f.suppressions[k], nil); sup != nil && out.Suppression == nil {
 			out.Suppression = &SuppressionFact{Reason: sup.Reason, At: sup.CreatedAt.UTC()}
@@ -302,12 +320,12 @@ func (f facts) state(channel channels.Channel, r stateRow) ChannelState {
 		if c := lo.FirstOr(f.confirmations[k], nil); c != nil && out.Confirmation == nil {
 			at := c.CreatedAt
 			// A Confirmation's stamp is kept on the `everything` source (consentstamps.Confirmation).
-			if st := stamps[SourceEverything]; st != nil && st.ConfirmationOccurredAt != nil {
+			if st := stamps[sendingsource.Everything()]; st != nil && st.ConfirmationOccurredAt != nil {
 				at = *st.ConfirmationOccurredAt
 			}
 			out.Confirmation = &ConfirmationFact{Provenance: c.Provenance, At: at.UTC()}
 		}
 	}
-	slices.SortFunc(out.OptOuts, func(a, b OptOut) int { return cmp.Compare(a.Scope, b.Scope) })
+	slices.SortFunc(out.OptOuts, func(a, b OptOut) int { return cmp.Compare(a.Scope.String(), b.Scope.String()) })
 	return out
 }

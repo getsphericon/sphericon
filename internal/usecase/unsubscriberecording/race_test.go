@@ -13,12 +13,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -38,7 +38,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 		testhelper.Writer{Name: "second click", Run: func() error {
 			return testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, scope, linktarget.Unsubscribe{
 				WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Channel: channels.Email,
-				Destination: dest, Source: eligibility.SourceEverything,
+				Destination: dest, Source: sendingsource.Everything(),
 			})
 		}})
 
@@ -46,7 +46,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 	client := env.DB
 	optOut, err := client.Unsubscribe.Query().Where(
 		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(dest),
-		unsubscribe.SendingSourceEQ(eligibility.SourceEverything),
+		unsubscribes.FromSource(sendingsource.Everything()),
 	).Only(ctx)
 	require.NoError(t, err, "one opt-out")
 	assert.Equal(t, channels.Email, optOut.Channel)
@@ -62,7 +62,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped, _ events.Publisher) error {
 	return func(ts *ent.Scoped, _ events.Publisher) error {
 		added, err := unsubscribes.New().Add(ctx, ts, unsubscribes.OptOut{
-			Channel: channels.Email, Destination: dest, Source: eligibility.SourceEverything,
+			Channel: channels.Email, Destination: dest, Source: sendingsource.Everything(),
 			At: consentstamps.At(time.Now()),
 		})
 		if err == nil && added.ID == 0 {

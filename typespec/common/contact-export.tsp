@@ -152,7 +152,7 @@ model ContactExportUnsubscribe {
   destination: string;
 
   /** The sending source (kind of mail) opted out of */
-  sendingSource: string;
+  sendingSource: SendingSource;
 
   /** How the person stopped; null on email */
   via: OptOutVia | null;
@@ -227,8 +227,8 @@ model ContactExportOutboundMessage {
    * contact's chats), `destination` among them; null for a message to one */
   destinations: string[] | null;
 
-  /** Sending source */
-  sendingSource: string | null;
+  /** The unsubscribe Sending source; null for a transactional or confirmation message */
+  sendingSource: SendingSource | null;
 
   /** Sending domain */
   sendingDomain: string | null;

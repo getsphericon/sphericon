@@ -7,6 +7,8 @@ import (
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // CapturedHeader is one header line of a Captured message, in the order it was built.
@@ -50,8 +52,16 @@ func (CapturedMessage) Fields() []ent.Field {
 		field.Enum("surface").
 			Values("broadcast", "automation", "transactional", "confirmation", "test").
 			Immutable(),
-		// The Sending source of a marketing send; nil for transactional (it carries none).
-		field.String("sending_source").
+		// The kind of the Sending source of a marketing send; nil for transactional (it carries
+		// none). An `automation` source names its Automation in automation_id, and no other kind
+		// does (sendingsource.Of).
+		field.Enum("sending_source").
+			GoType(sendingsource.Kind("")).
+			Optional().
+			Nillable().
+			Immutable(),
+		// The Automation of an `automation` Sending source; nil on every other.
+		field.Int64("automation_id").
 			Optional().
 			Nillable().
 			Immutable(),
@@ -100,6 +110,11 @@ func (CapturedMessage) Edges() []ent.Edge {
 			Field("outbound_message_id").
 			Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		edge.To("automation", Automation.Type).
+			Field("automation_id").
+			Unique().
+			Immutable().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
 	}
 }
 
@@ -114,5 +129,7 @@ func (CapturedMessage) Indexes() []ent.Index {
 			StorageKey("captured_messages_workspace_id_integration_id"),
 		index.Fields("workspace_id", "outbound_message_id").
 			StorageKey("captured_messages_workspace_id_outbound_message_id"),
+		index.Fields("workspace_id", "automation_id").
+			StorageKey("captured_messages_workspace_id_automation_id"),
 	}
 }

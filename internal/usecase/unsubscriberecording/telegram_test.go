@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -29,7 +29,7 @@ func TestATelegramLinkStopRecordsTheUnsubscribeOfEveryContactTheUserIsBoundTo(t 
 	env.BindTelegram(t, env.AcmeTelegram(t), fixtures.ContactAliceID, user, 900)
 	env.BindTelegram(t, env.AcmeSecondTelegram(t), fixtures.ContactBobID, user, 901)
 	link := linktarget.Unsubscribe{
-		Channel: channels.Telegram, Source: eligibility.SourceEverything, Destination: strconv.Itoa(user),
+		Channel: channels.Telegram, Source: sendingsource.Everything(), Destination: strconv.Itoa(user),
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, BroadcastID: fixtures.BroadcastArchivedID,
 	}
 

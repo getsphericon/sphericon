@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -163,17 +164,17 @@ func (e *TelegramReceived) Project() Projection {
 // from is named when there is one. Each Channel's send is its own Event on these facts: SmsSent,
 // TelegramSent.
 type messageSent struct {
-	WorkspaceID       int64  `json:"workspaceId"`
-	ContactID         int64  `json:"contactId"`
-	Email             string `json:"email,omitempty"`
-	IntegrationID     int64  `json:"integrationId,omitempty"`
-	Destination       string `json:"destination"`
-	BroadcastID       int64  `json:"broadcastId,omitempty"`
-	AutomationID      int64  `json:"automationId,omitempty"`
-	OutboundMessageID int64  `json:"outboundMessageId"`
-	Surface           string `json:"surface,omitempty"`
-	SendingSource     string `json:"sendingSource,omitempty"`
-	DedupID           string `json:"dedupId,omitempty"`
+	WorkspaceID       int64              `json:"workspaceId"`
+	ContactID         int64              `json:"contactId"`
+	Email             string             `json:"email,omitempty"`
+	IntegrationID     int64              `json:"integrationId,omitempty"`
+	Destination       string             `json:"destination"`
+	BroadcastID       int64              `json:"broadcastId,omitempty"`
+	AutomationID      int64              `json:"automationId,omitempty"`
+	OutboundMessageID int64              `json:"outboundMessageId"`
+	Surface           string             `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
+	DedupID           string             `json:"dedupId,omitempty"`
 }
 
 // project is the send's Event row, as the action names it.
@@ -219,19 +220,19 @@ func (e *SmsSent) Project() Projection { return (*messageSent)(e).project(system
 // an undelivered text (Twilio's ErrorCode), "" when it gave none. The Broadcast or Automation the
 // text came from is named when there is one.
 type SmsDelivery struct {
-	Action            string `json:"action"` // sms.delivered|sms.undelivered
-	WorkspaceID       int64  `json:"workspaceId"`
-	ContactID         int64  `json:"contactId"`
-	Email             string `json:"email,omitempty"`
-	IntegrationID     int64  `json:"integrationId,omitempty"`
-	Destination       string `json:"destination"`
-	ErrorCode         string `json:"errorCode,omitempty"`
-	BroadcastID       int64  `json:"broadcastId,omitempty"`
-	AutomationID      int64  `json:"automationId,omitempty"`
-	OutboundMessageID int64  `json:"outboundMessageId"`
-	Surface           string `json:"surface,omitempty"`
-	SendingSource     string `json:"sendingSource,omitempty"`
-	DedupID           string `json:"dedupId,omitempty"`
+	Action            string             `json:"action"` // sms.delivered|sms.undelivered
+	WorkspaceID       int64              `json:"workspaceId"`
+	ContactID         int64              `json:"contactId"`
+	Email             string             `json:"email,omitempty"`
+	IntegrationID     int64              `json:"integrationId,omitempty"`
+	Destination       string             `json:"destination"`
+	ErrorCode         string             `json:"errorCode,omitempty"`
+	BroadcastID       int64              `json:"broadcastId,omitempty"`
+	AutomationID      int64              `json:"automationId,omitempty"`
+	OutboundMessageID int64              `json:"outboundMessageId"`
+	Surface           string             `json:"surface,omitempty"`
+	SendingSource     sendingsource.Kind `json:"sendingSource,omitempty"`
+	DedupID           string             `json:"dedupId,omitempty"`
 }
 
 func (e *SmsDelivery) EventName() string { return e.Action }

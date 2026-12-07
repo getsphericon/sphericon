@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -35,9 +36,9 @@ func TestAMarketingMessageToAContactInTheControlGroupIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
 
-	member := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(eligibility.SourceBroadcasts))
-	automation := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(eligibility.AutomationSource(7)))
-	outside := checkContact(t, env, fixtures.ContactCarolID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	member := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(sendingsource.Broadcasts()))
+	automation := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(sendingsource.Automation(7)))
+	outside := checkContact(t, env, fixtures.ContactCarolID, eligibility.Marketing(sendingsource.Broadcasts()))
 
 	assert.Equal(t, eligibility.Decision{Reason: skipreason.ControlGroup}, member)
 	assert.Equal(t, eligibility.Decision{Reason: skipreason.ControlGroup}, automation)
@@ -68,9 +69,9 @@ func TestTheControlGroupNeedsAContactAndAnOpenPeriod(t *testing.T) {
 	env := testhelper.Setup(t)
 	alice := env.DB.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 
-	off := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(eligibility.SourceBroadcasts))
+	off := checkContact(t, env, fixtures.ContactAliceID, eligibility.Marketing(sendingsource.Broadcasts()))
 	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
-	noContact := decide(t, env, fixtures.AcmeID, *alice.Email, eligibility.Marketing(eligibility.SourceBroadcasts))
+	noContact := decide(t, env, fixtures.AcmeID, *alice.Email, eligibility.Marketing(sendingsource.Broadcasts()))
 
 	assert.True(t, off.Eligible)
 	assert.True(t, noContact.Eligible)
@@ -79,7 +80,7 @@ func TestTheControlGroupNeedsAContactAndAnOpenPeriod(t *testing.T) {
 // An audience leaves the group out on every Channel, as the check of each message does, and the
 // audience of a Broadcast, which its count before it is armed reads (ADR 0149), with it.
 func TestAnAudienceLeavesTheControlGroupOut(t *testing.T) {
-	mode := eligibility.Marketing(eligibility.AutomationSource(7))
+	mode := eligibility.Marketing(sendingsource.Automation(7))
 	for name, tc := range map[string]struct {
 		dest   eligibility.Destination
 		member int64
@@ -131,7 +132,7 @@ func TestReachableKeepsTheControlGroup(t *testing.T) {
 	env.OpenControlGroup(t.Context(), fixtures.AcmeID, testhelper.HoldoutSalt, testhelper.HoldoutShare)
 
 	textable, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().
-		Where(contact.ID(fixtures.ContactTexterConfirmedID), eligibility.Reachable(eligibility.PhoneDestination(), eligibility.Marketing(eligibility.AutomationSource(7)))).
+		Where(contact.ID(fixtures.ContactTexterConfirmedID), eligibility.Reachable(eligibility.PhoneDestination(), eligibility.Marketing(sendingsource.Automation(7)))).
 		Exist(t.Context())
 	require.NoError(t, err)
 

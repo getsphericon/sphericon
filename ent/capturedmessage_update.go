@@ -167,7 +167,7 @@ func (_u *CapturedMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 		_spec.SetField(capturedmessage.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.SendingSourceCleared() {
-		_spec.ClearField(capturedmessage.FieldSendingSource, field.TypeString)
+		_spec.ClearField(capturedmessage.FieldSendingSource, field.TypeEnum)
 	}
 	if _u.mutation.FromNameCleared() {
 		_spec.ClearField(capturedmessage.FieldFromName, field.TypeString)
@@ -418,7 +418,7 @@ func (_u *CapturedMessageUpdateOne) sqlSave(ctx context.Context) (_node *Capture
 		_spec.SetField(capturedmessage.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if _u.mutation.SendingSourceCleared() {
-		_spec.ClearField(capturedmessage.FieldSendingSource, field.TypeString)
+		_spec.ClearField(capturedmessage.FieldSendingSource, field.TypeEnum)
 	}
 	if _u.mutation.FromNameCleared() {
 		_spec.ClearField(capturedmessage.FieldFromName, field.TypeString)

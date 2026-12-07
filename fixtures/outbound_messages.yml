@@ -5126,7 +5126,7 @@
   channel: 'email'
   destination: 'arjun.mehta@fabrikam.example'
   contact_id: 20034
-  sending_source: 'automations'
+  sending_source: automation
   status: 'sent'
   tracked: true
   sending_domain: 'mail.brightpath.localhost'
@@ -5149,7 +5149,7 @@
   channel: 'email'
   destination: 'lena.hoffmann@litware.example'
   contact_id: 20037
-  sending_source: 'automations'
+  sending_source: automation
   status: 'sent'
   tracked: true
   sending_domain: 'mail.brightpath.localhost'
@@ -5171,7 +5171,7 @@
   channel: 'email'
   destination: 'jonas.becker@wingtip.example'
   contact_id: 20040
-  sending_source: 'automations'
+  sending_source: automation
   status: 'sent'
   tracked: true
   sending_domain: 'mail.brightpath.localhost'
@@ -5194,7 +5194,7 @@
   channel: 'email'
   destination: 'sara.lindqvist@contoso.example'
   contact_id: 20043
-  sending_source: 'automations'
+  sending_source: automation
   status: 'sent'
   tracked: true
   sending_domain: 'mail.brightpath.localhost'
@@ -5216,7 +5216,7 @@
   channel: 'email'
   destination: 'sofia.marino@northwind.example'
   contact_id: 20001
-  sending_source: 'automations'
+  sending_source: automation
   status: 'skipped'
   skipped_reason: 'unsubscribed_source'
   claimed_at: '{{hoursAgo 108}}'
@@ -5235,7 +5235,7 @@
   channel: 'email'
   destination: 'lucas.ferreira@tailspin.example'
   contact_id: 20004
-  sending_source: 'automations'
+  sending_source: automation
   status: 'failed'
   failure: 'smtp 451: mailbox temporarily unavailable'
   claimed_at: '{{hoursAgo 125}}'
@@ -5254,7 +5254,7 @@
   channel: 'email'
   destination: 'amara.diallo@proseware.example'
   contact_id: 20007
-  sending_source: 'automations'
+  sending_source: automation
   status: 'sent'
   tracked: true
   sending_domain: 'mail.brightpath.localhost'
@@ -5278,7 +5278,7 @@
   channel: 'email'
   destination: 'tomasz.wrobel@fabrikam.example'
   contact_id: 20010
-  sending_source: 'automations'
+  sending_source: automation
   status: 'sent'
   tracked: true
   sending_domain: 'mail.brightpath.localhost'
@@ -5523,7 +5523,7 @@
   channel: email
   destination: 'automation@emporium.test'
   contact_id: 7211
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5543,7 +5543,7 @@
   channel: email
   destination: 'later@emporium.test'
   contact_id: 7212
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5562,7 +5562,7 @@
   channel: email
   destination: 'sametime@emporium.test'
   contact_id: 7213
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5580,7 +5580,7 @@
   channel: email
   destination: 'software@emporium.test'
   contact_id: 7214
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5598,7 +5598,7 @@
   channel: telegram
   destination: '9007219'
   contact_id: 7219
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5617,7 +5617,7 @@
   channel: telegram
   destination: '9007220'
   contact_id: 7220
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5635,7 +5635,7 @@
   channel: telegram
   destination: '9007221'
   contact_id: 7221
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5656,7 +5656,7 @@
   channel: telegram
   destination: '9007222'
   contact_id: 7222
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: false
   sent_at: '{{daysAgo 4}}'
@@ -5687,7 +5687,7 @@
   channel: telegram
   destination: '9007219'
   contact_id: 7219
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 10}}'
@@ -5705,7 +5705,7 @@
   channel: sms
   destination: '+14155557222'
   contact_id: 7222
-  sending_source: automations
+  sending_source: automation
   status: sent
   window_zones: one_zone
   tracked: true
@@ -5726,7 +5726,7 @@
   channel: sms
   destination: '+14155557223'
   contact_id: 7223
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5746,7 +5746,7 @@
   channel: sms
   destination: '+14155557224'
   contact_id: 7224
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5770,7 +5770,7 @@
   channel: sms
   destination: '+14155557222'
   contact_id: 7222
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: false
   sent_at: '{{daysAgo 4}}'
@@ -5790,7 +5790,7 @@
   channel: sms
   destination: '+14155557223'
   contact_id: 7223
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 3}}'
@@ -5823,7 +5823,7 @@
   channel: sms
   destination: '+14155557222'
   contact_id: 7222
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 10}}'
@@ -5885,7 +5885,7 @@
   kind: automation
   idempotency_key: 'automation:revenue:7271'
   channel: email
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '{{daysAgo 5}}'
@@ -5992,7 +5992,7 @@
   idempotency_key: 'automation:revenue:6100'
   channel: email
   contact_id: 20049
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '2026-02-20 15:00:00+00'
@@ -6009,7 +6009,7 @@
   idempotency_key: 'automation:revenue:6101'
   channel: email
   contact_id: 20054
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '2026-02-20 15:00:00+00'
@@ -6026,7 +6026,7 @@
   idempotency_key: 'automation:revenue:6102'
   channel: email
   contact_id: 20050
-  sending_source: automations
+  sending_source: automation
   status: sent
   tracked: true
   sent_at: '2026-02-20 15:00:00+00'

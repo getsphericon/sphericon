@@ -12,12 +12,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -136,7 +136,7 @@ func TestOneClickUnsubscribeIsNeverRateLimited(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
 	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  eligibility.SourceBroadcasts, Destination: fixtures.ContactAliceEmail,
+		Source:  sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 	})
 	for i := range 10 {

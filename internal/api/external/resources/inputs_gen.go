@@ -30,6 +30,7 @@ import (
 	httpspec "github.com/getsphericon/sphericon/internal/kernel/httpspec"
 	localcalendar "github.com/getsphericon/sphericon/internal/kernel/localcalendar"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -533,14 +534,18 @@ func (c *InputsImpl) MessageEngagementIn(source external.MessageEngagement) cond
 	}
 	return conditiontreeEngagement
 }
-func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) unsubscriberecording.OptOutInput {
+func (c *InputsImpl) OptOut(source *external.CreateUnsubscribeInput) (unsubscriberecording.OptOutInput, error) {
 	var unsubscriberecordingOptOutInput unsubscriberecording.OptOutInput
 	if source != nil {
 		// unsubscriberecordingOptOutInput.Channel: ignore
 		unsubscriberecordingOptOutInput.Destination = (*source).Destination
-		unsubscriberecordingOptOutInput.Source = stringIn((*source).SendingSource)
+		sendingsourceSource, err := sendingSourceIn(c, (*source).SendingSource)
+		if err != nil {
+			return unsubscriberecordingOptOutInput, err
+		}
+		unsubscriberecordingOptOutInput.Source = sendingsourceSource
 	}
-	return unsubscriberecordingOptOutInput
+	return unsubscriberecordingOptOutInput, nil
 }
 func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external.AutomationStepInputSum {
 	var externalapiAutomationStepInputSum external.AutomationStepInputSum
@@ -725,6 +730,20 @@ func (c *InputsImpl) SendingDomainUpdate(source *external.UpdateSendingDomainInp
 		sendingdomainsUpdateInput.Selector = stringPatch((*source).DkimSelector)
 	}
 	return sendingdomainsUpdateInput
+}
+func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) sendingsource.Kind {
+	var sendingsourceKind sendingsource.Kind
+	switch source {
+	case external.SendingSourceKindAutomation:
+		sendingsourceKind = sendingsource.KindAutomation
+	case external.SendingSourceKindBroadcasts:
+		sendingsourceKind = sendingsource.KindBroadcasts
+	case external.SendingSourceKindEverything:
+		sendingsourceKind = sendingsource.KindEverything
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return sendingsourceKind
 }
 func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter

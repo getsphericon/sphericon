@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // recipient is the Contact the tests' Link identity tokens name.
@@ -38,7 +39,7 @@ func TestALinkIdentityTokenNamesItsContactForSevenDaysFromTheSend(t *testing.T) 
 func TestNoOtherLinkTokenOfTheContactIsALinkIdentityToken(t *testing.T) {
 	tr := newTracker()
 	unsub, err := tr.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel: channels.Email, Source: "broadcasts", Destination: "a@b.com",
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.com",
 		WorkspaceID: recipient.WorkspaceID, ContactID: recipient.ContactID,
 	})
 	require.NoError(t, err)

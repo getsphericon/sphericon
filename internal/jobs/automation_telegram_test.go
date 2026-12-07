@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"regexp"
 	"strconv"
 	"strings"
@@ -15,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -223,7 +224,9 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	require.NoError(t, err)
 	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ("555061")).OnlyX(ctx)
 	assert.Equal(t, channels.Telegram, optOut.Channel)
-	assert.Equal(t, eligibility.AutomationSource(automationID), optOut.SendingSource)
+	optedOutOf, err := unsubscribes.SourceOf(optOut)
+	require.NoError(t, err)
+	assert.Equal(t, sendingsource.Automation(automationID), optedOutOf)
 	emailAfter := emailOptOuts()
 	assert.Equal(t, emailBefore, emailAfter, "email to the same Contact keeps sending")
 	recorded := env.QueuedMessages(t, systemevent.TelegramUnsubscribed)

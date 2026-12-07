@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -316,6 +317,16 @@ func ChannelValidator(c channels.Channel) error {
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for channel field: %q", c)
+	}
+}
+
+// SendingSourceValidator is a validator for the "sending_source" field enum values. It is called by the builders before save.
+func SendingSourceValidator(ss sendingsource.Kind) error {
+	switch ss {
+	case "everything", "broadcasts", "automation":
+		return nil
+	default:
+		return fmt.Errorf("outboundmessage: invalid enum value for sending_source field: %q", ss)
 	}
 }
 

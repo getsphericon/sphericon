@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -47,7 +48,7 @@ func TestCollectIdentifyAfterErasureCreatesAFreshContactStillRefusedByTheSurvivi
 	assert.Equal(t, skipreason.Suppressed, transactional.Reason)
 
 	require.NoError(t, env.DB.Suppression.DeleteOneID(fixtures.SuppressionErasableID).Exec(ctx))
-	broadcasts, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: "email", Destination: fixtures.ContactErasableEmail, Mode: eligibility.Marketing("broadcasts")})
+	broadcasts, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: "email", Destination: fixtures.ContactErasableEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, broadcasts.Eligible, "the surviving Unsubscribe refuses the new Contact")
 	assert.Equal(t, skipreason.UnsubscribedSource, broadcasts.Reason)

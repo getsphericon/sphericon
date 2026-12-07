@@ -34,7 +34,6 @@ import (
 	"net/url"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/engagement"
@@ -44,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
 
@@ -150,7 +150,7 @@ func New(d Deps) http.Handler {
 		// (List-Unsubscribe=One-Click body) and the confirm page's button. No page is
 		// returned; the SPA transitions its UI client-side on 204.
 		if err := d.Unsubscribe.RecordLink(r.Context(), d.Workspaces.LinkScope(target.WorkspaceID), target); err != nil {
-			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", target.WorkspaceID, "contact_id", target.ContactID, "source", target.Source, "err", err)
+			slog.ErrorContext(r.Context(), "tracking: unsubscribe failed", "workspace_id", target.WorkspaceID, "contact_id", target.ContactID, "source", target.Source.String(), "err", err)
 			// Not a 204: a mailbox provider must see the failure and retry, and a
 			// person must not be told they are unsubscribed when nothing was recorded.
 			http.Error(w, "unsubscribe failed", http.StatusInternalServerError)
@@ -209,12 +209,12 @@ func onHost(r *http.Request, workspaceID int64) bool {
 // from the same destination) so the page can offer it after confirming.
 func confirmRedirect(tracker *messagetoken.Tracker, app origin.Origin, tokenStr string, target linktarget.Unsubscribe) string {
 	page := pagelinks.Unsubscribe().With(url.Values{"token": {tokenStr}, "channel": {string(target.Channel)}})
-	if target.Source == eligibility.SourceEverything {
+	if target.Source == sendingsource.Everything() {
 		return page.On(app)
 	}
 	allURL, err := tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel:     target.Channel,
-		Source:      eligibility.SourceEverything,
+		Source:      sendingsource.Everything(),
 		Destination: target.Destination,
 		WorkspaceID: target.WorkspaceID,
 		ContactID:   target.ContactID,

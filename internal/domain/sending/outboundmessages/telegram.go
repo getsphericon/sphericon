@@ -16,12 +16,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -182,7 +182,7 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 		return nil
 	}
 	vars[unsubscribeURLTag] = ""
-	if req.source() == "" || m.tracker == nil {
+	if req.source().IsZero() || m.tracker == nil {
 		return nil
 	}
 	tr, err := m.trackerFor(ctx, s)
@@ -192,7 +192,7 @@ func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Requ
 	source, onChannel := req.source(), req.Channel()
 	switch onChannel {
 	case channels.SMS:
-		source = eligibility.SourceEverything
+		source = sendingsource.Everything()
 	case channels.Email, channels.Telegram: // Keep the sending source for the link.
 	}
 	url, err := tr.UnsubscribeURL(linktarget.Unsubscribe{
@@ -317,7 +317,7 @@ func (telegramAdapter) publishSent(ctx context.Context, pub events.Publisher, f 
 		AutomationID:      f.req.automationID(),
 		OutboundMessageID: f.messageID,
 		Surface:           string(f.req.Kind()),
-		SendingSource:     f.req.source(),
+		SendingSource:     f.req.source().Kind(),
 		DedupID:           fmt.Sprintf("%s:%d", systemevent.TelegramSent, f.messageID),
 	}
 	return pub.Publish(ctx, e)

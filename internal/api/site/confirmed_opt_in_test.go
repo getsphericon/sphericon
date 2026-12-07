@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -220,7 +221,7 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 	require.NoError(t, err)
 
 	decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		eligibility.CheckInput{Channel: channels.Email, Destination: "late.comer@example.org", Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+		eligibility.CheckInput{Channel: channels.Email, Destination: "late.comer@example.org", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	audience := acmeEmailAudience(t, env)
 	assert.Equal(t, skipreason.Unconfirmed, decision.Reason)

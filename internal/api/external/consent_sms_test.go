@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -23,7 +24,7 @@ import (
 // smsDecision is Send-eligibility of a number on sms for a Broadcast in Acme.
 func smsDecision(t *testing.T, env *testhelper.TestEnv, number string) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	return d
 }
@@ -128,7 +129,7 @@ func TestAnOffChannelSMSOptOutBlocksTheNumber(t *testing.T) {
 	created := res
 	assert.Equal(t, externalapi.ConsentChannelSMS, created.Channel)
 	assert.Equal(t, fixtures.ContactTexterPhone, created.Destination)
-	assert.Equal(t, eligibility.SourceEverything, created.SendingSource)
+	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.SendingSource)
 	decision := smsDecision(t, env, fixtures.ContactTexterPhone)
 	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
 	unsubscribed := env.QueuedOne(t, systemevent.SmsUnsubscribed, map[string]any{
@@ -162,7 +163,7 @@ func TestAnSMSOptOutIsForEverything(t *testing.T) {
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:       externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
 		Destination:   fixtures.ContactTexterPhone,
-		SendingSource: externalapi.NewOptString(eligibility.SourceBroadcasts),
+		SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts()),
 	})
 
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)

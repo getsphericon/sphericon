@@ -9,11 +9,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
@@ -23,7 +23,8 @@ import (
 // it is, if any, and nothing else. The Automation email.unsubscribed names is the source's.
 type EmailStop struct {
 	// Destination is the address in its Email case (emailcase.Of).
-	Destination, Source string
+	Destination string
+	Source      sendingsource.Source
 	// Via is how the person opted out: one of events.UnsubscribedBy*.
 	Via string
 	// At is when the person opted out (ADR 0154).
@@ -71,7 +72,7 @@ func (m *Module) StopEmail(ctx context.Context, s *ent.Scoped, st EmailStop) (Em
 	if change.ID == 0 {
 		return EmailStopped{}, nil
 	}
-	if st.Source == eligibility.SourceEverything {
+	if st.Source == sendingsource.Everything() {
 		withdrawal := confirmations.WithdrawInput{Channel: channels.Email, Destination: st.Destination, At: consentstamps.At(st.At)}
 		if err := m.confirmations.Withdraw(ctx, s, withdrawal); err != nil {
 			return EmailStopped{}, err
@@ -89,10 +90,10 @@ func (m *Module) PublishEmailStop(ctx context.Context, s *ent.Scoped, d EmailSto
 		return nil
 	}
 	st := d.stop
-	automationID, _ := eligibility.ParseAutomationSource(st.Source)
+	automationID, _ := st.Source.AutomationID()
 	return m.bus.PublishIn(ctx, s, &events.EmailEngagement{
 		Action: systemevent.EmailUnsubscribed, WorkspaceID: s.WorkspaceID(), ContactID: st.ContactID,
-		Email: st.Destination, BroadcastID: st.BroadcastID, AutomationID: automationID,
+		Email: st.Destination, BroadcastID: st.BroadcastID, SendingSource: st.Source.Kind(), AutomationID: automationID,
 		OutboundMessageID: st.OutboundMessageID, Via: st.Via, ObservedAt: st.At,
 	})
 }
@@ -128,7 +129,7 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 		return nil, err
 	}
 	if !AcceptsHand(channels.Email, in.Source, in.Via) {
-		return nil, fmt.Errorf("channelstop: an email opt-out by another route is of everything or broadcasts, not %q", in.Source)
+		return nil, fmt.Errorf("channelstop: an email opt-out by another route is of everything or broadcasts, not %q", in.Source.String())
 	}
 	err = m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {
 		erased, err := workspaces.NewErasures().Erased(ctx, ts)

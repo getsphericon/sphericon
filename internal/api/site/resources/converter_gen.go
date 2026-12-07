@@ -80,6 +80,7 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	providers "github.com/getsphericon/sphericon/internal/kernel/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	sendingsource "github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	skipreason "github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	smsrender "github.com/getsphericon/sphericon/internal/kernel/smsrender"
 	telegramrender "github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -1098,7 +1099,7 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 		siteapiSiteCapturedMessageResource.IntegrationId = site.EntityId((*source).IntegrationID)
 		siteapiSiteCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		siteapiSiteCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		siteapiSiteCapturedMessageResource.SendingSource = site.NewNilStringFromPtr((*source).SendingSource)
+		siteapiSiteCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageResource.Recipient = (*source).Recipient
 		siteapiSiteCapturedMessageResource.From = (*source).FromEmail
 		siteapiSiteCapturedMessageResource.FromName = site.NewNilStringFromPtr((*source).FromName)
@@ -1129,7 +1130,7 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) si
 		siteapiSiteCapturedMessageSummary.IntegrationId = site.EntityId((*source).IntegrationID)
 		siteapiSiteCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
 		siteapiSiteCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
-		siteapiSiteCapturedMessageSummary.SendingSource = site.NewNilStringFromPtr((*source).SendingSource)
+		siteapiSiteCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		siteapiSiteCapturedMessageSummary.Recipient = (*source).Recipient
 		siteapiSiteCapturedMessageSummary.From = (*source).FromEmail
 		siteapiSiteCapturedMessageSummary.FromName = site.NewNilStringFromPtr((*source).FromName)
@@ -2939,7 +2940,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 				siteapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
 			}
 		}
-		siteapiContactExportOutboundMessage.SendingSource = site.NewNilStringFromPtr((*source).SendingSource)
+		siteapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		siteapiContactExportOutboundMessage.SendingDomain = site.NewNilStringFromPtr((*source).SendingDomain)
 		siteapiContactExportOutboundMessage.ProviderMessageId = site.NewNilStringFromPtr((*source).ProviderMessageID)
 		siteapiContactExportOutboundMessage.Status = string((*source).Status)
@@ -3771,6 +3772,20 @@ func (c *ConverterImpl) SendingRulesToResource(source workspaces.SendingRules) s
 	siteapiSiteSendingRulesResource.Revision = revision(source.Revision)
 	return siteapiSiteSendingRulesResource
 }
+func (c *ConverterImpl) SendingSourceKindToResource(source sendingsource.Kind) site.SendingSourceKind {
+	var siteapiSendingSourceKind site.SendingSourceKind
+	switch source {
+	case sendingsource.KindAutomation:
+		siteapiSendingSourceKind = site.SendingSourceKindAutomation
+	case sendingsource.KindBroadcasts:
+		siteapiSendingSourceKind = site.SendingSourceKindBroadcasts
+	case sendingsource.KindEverything:
+		siteapiSendingSourceKind = site.SendingSourceKindEverything
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSendingSourceKind
+}
 func (c *ConverterImpl) SendingWindowChannelToResource(source channels.Channel) site.SendingWindowChannel {
 	var siteapiSendingWindowChannel site.SendingWindowChannel
 	switch source {
@@ -4568,7 +4583,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) site.Contac
 		siteapiContactExportUnsubscribe.ID = site.EntityId((*source).ID)
 		siteapiContactExportUnsubscribe.Channel = string((*source).Channel)
 		siteapiContactExportUnsubscribe.Destination = (*source).Destination
-		siteapiContactExportUnsubscribe.SendingSource = (*source).SendingSource
+		siteapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
 		siteapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		siteapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
 	}

@@ -9,9 +9,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -22,7 +22,7 @@ func TestExternalUnsubscribesCreateRejectsForeignAutomation(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination:   fixtures.ContactAliceEmail,
-		SendingSource: externalapi.NewOptString(eligibility.AutomationSource(fixtures.AutomationGlobexID)),
+		SendingSource: testhelper.SendingSourceIn(sendingsource.Automation(fixtures.AutomationGlobexID)),
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusUnprocessableEntity)
 

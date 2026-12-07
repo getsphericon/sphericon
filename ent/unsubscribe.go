@@ -9,10 +9,12 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // Unsubscribe is the model entity for the Unsubscribe schema.
@@ -31,7 +33,9 @@ type Unsubscribe struct {
 	// Destination holds the value of the "destination" field.
 	Destination string `json:"destination,omitempty"`
 	// SendingSource holds the value of the "sending_source" field.
-	SendingSource string `json:"sending_source,omitempty"`
+	SendingSource sendingsource.Kind `json:"sending_source,omitempty"`
+	// AutomationID holds the value of the "automation_id" field.
+	AutomationID *int64 `json:"automation_id,omitempty"`
 	// Via holds the value of the "via" field.
 	Via *unsubscribe.Via `json:"via,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
@@ -48,9 +52,11 @@ type UnsubscribeEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Contact holds the value of the contact edge.
 	Contact *Contact `json:"contact,omitempty"`
+	// Automation holds the value of the automation edge.
+	Automation *Automation `json:"automation,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -75,12 +81,23 @@ func (e UnsubscribeEdges) ContactOrErr() (*Contact, error) {
 	return nil, &NotLoadedError{edge: "contact"}
 }
 
+// AutomationOrErr returns the Automation value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e UnsubscribeEdges) AutomationOrErr() (*Automation, error) {
+	if e.Automation != nil {
+		return e.Automation, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: automation.Label}
+	}
+	return nil, &NotLoadedError{edge: "automation"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Unsubscribe) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldContactID:
+		case unsubscribe.FieldID, unsubscribe.FieldWorkspaceID, unsubscribe.FieldAutomationID, unsubscribe.FieldContactID:
 			values[i] = new(sql.NullInt64)
 		case unsubscribe.FieldChannel, unsubscribe.FieldDestination, unsubscribe.FieldSendingSource, unsubscribe.FieldVia:
 			values[i] = new(sql.NullString)
@@ -141,7 +158,14 @@ func (_m *Unsubscribe) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field sending_source", values[i])
 			} else if value.Valid {
-				_m.SendingSource = value.String
+				_m.SendingSource = sendingsource.Kind(value.String)
+			}
+		case unsubscribe.FieldAutomationID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field automation_id", values[i])
+			} else if value.Valid {
+				_m.AutomationID = new(int64)
+				*_m.AutomationID = value.Int64
 			}
 		case unsubscribe.FieldVia:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -178,6 +202,11 @@ func (_m *Unsubscribe) QueryWorkspace() *WorkspaceQuery {
 // QueryContact queries the "contact" edge of the Unsubscribe entity.
 func (_m *Unsubscribe) QueryContact() *ContactQuery {
 	return NewUnsubscribeClient(_m.config).QueryContact(_m)
+}
+
+// QueryAutomation queries the "automation" edge of the Unsubscribe entity.
+func (_m *Unsubscribe) QueryAutomation() *AutomationQuery {
+	return NewUnsubscribeClient(_m.config).QueryAutomation(_m)
 }
 
 // Update returns a builder for updating this Unsubscribe.
@@ -219,7 +248,12 @@ func (_m *Unsubscribe) String() string {
 	builder.WriteString(_m.Destination)
 	builder.WriteString(", ")
 	builder.WriteString("sending_source=")
-	builder.WriteString(_m.SendingSource)
+	builder.WriteString(fmt.Sprintf("%v", _m.SendingSource))
+	builder.WriteString(", ")
+	if v := _m.AutomationID; v != nil {
+		builder.WriteString("automation_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.Via; v != nil {
 		builder.WriteString("via=")

@@ -2,6 +2,7 @@ package jobs_test
 
 import (
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -28,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -201,10 +203,10 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	require.NoError(t, err)
 	// The number's opt-out of SMS Broadcasts (UnsubscribeTexterConfirmedBroadcasts) stays beside it.
 	optOut := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactTexterConfirmedPhone),
-		unsubscribe.SendingSource(eligibility.SourceEverything)).OnlyX(ctx)
+		unsubscribes.FromSource(sendingsource.Everything())).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, optOut.Channel)
 	assert.Equal(t, unsubscribe.ViaLink, lo.FromPtr(optOut.Via))
-	dec, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone, Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	dec, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.ContactTexterConfirmedPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason, "a Broadcast's text does not go either")
 	// The link of a received text attributes the opt-out to its Automation (ADR 0115), which the

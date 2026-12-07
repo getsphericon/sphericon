@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -193,7 +194,7 @@ func (t *Tracker) DecodeClick(token string) (Message, string, error) {
 func (t *Tracker) unsubToken(target linktarget.Unsubscribe) (string, error) {
 	return t.sign(&unsubClaims{
 		Channel:     string(target.Channel),
-		Source:      target.Source,
+		Source:      target.Source.String(),
 		Destination: target.Destination,
 		WorkspaceID: target.WorkspaceID,
 		ContactID:   target.ContactID,
@@ -214,8 +215,11 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 	if err := t.parse(token, &c); err != nil {
 		return linktarget.Unsubscribe{}, fmt.Errorf("%w: %w", ErrLinkInvalid, err)
 	}
-	if c.Source == "" {
-		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing src claim")
+	// The claim keeps the source's text form, so a link mailed before the source was typed still
+	// opts out of its source.
+	source, err := sendingsource.Parse(c.Source)
+	if err != nil {
+		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or invalid src claim")
 	}
 	if !channels.Channel(c.Channel).Valid() {
 		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing or unknown ch claim")
@@ -224,7 +228,7 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 		return linktarget.Unsubscribe{}, ErrLinkInvalid.With("missing ws claim")
 	}
 	return linktarget.Unsubscribe{
-		Channel: channels.Channel(c.Channel), Source: c.Source, Destination: c.Destination,
+		Channel: channels.Channel(c.Channel), Source: source, Destination: c.Destination,
 		WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, BroadcastID: c.BroadcastID,
 		OutboundMessageID: c.MessageID,
 	}, nil

@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -19,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -96,7 +96,7 @@ func checkedRefusal(in csvimport.Fact) (csvimport.Fact, error) {
 		}
 		switch v.Refusal {
 		case csvimport.RefusalBroadcasts:
-			if !channelstop.AcceptsHand(channel, eligibility.SourceBroadcasts, events.UnsubscribedByImported) {
+			if !channelstop.AcceptsHand(channel, sendingsource.Broadcasts(), events.UnsubscribedByImported) {
 				return in, ErrBroadcastsNotOnSMS.On(validation.Nested(at, fieldname.Refusal))
 			}
 		case csvimport.RefusalEverything, csvimport.RefusalSuppression:

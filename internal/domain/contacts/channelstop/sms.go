@@ -13,12 +13,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -80,7 +80,8 @@ func attributesSMSStop(stop *events.SmsStopObserved) bool {
 // Channel (an email, a call, another platform): recorded by hand through the app or the API
 // (events.UnsubscribedByManual), or brought by an import (events.UnsubscribedByImported, ADR 0138).
 type HandStop struct {
-	Destination, Source string
+	Destination string
+	Source      sendingsource.Source
 	// Via is how the opt-out was made: one of events.UnsubscribedByManual and
 	// events.UnsubscribedByImported.
 	Via string
@@ -92,11 +93,11 @@ type HandStop struct {
 // route, made the way via names (HandStop): of `everything` on every Channel; of `broadcasts` on email, and
 // on Telegram from an import, which keeps the scope a link recorded in the Workspace it came from
 // (ADR 0138); never narrower on sms, where a person stops every text.
-func AcceptsHand(channel channels.Channel, source, via string) bool {
+func AcceptsHand(channel channels.Channel, source sendingsource.Source, via string) bool {
 	switch source {
-	case eligibility.SourceEverything:
+	case sendingsource.Everything():
 		return true
-	case eligibility.SourceBroadcasts:
+	case sendingsource.Broadcasts():
 		switch channel {
 		case channels.Email:
 			return true
@@ -154,7 +155,7 @@ func (m *Module) OptOutContactSMS(ctx context.Context, s *ent.Scoped, contactID 
 	if err != nil {
 		return confirmations.ContactSMS{}, err
 	}
-	stop := HandStop{Destination: number, Source: eligibility.SourceEverything, Via: events.UnsubscribedByManual}
+	stop := HandStop{Destination: number, Source: sendingsource.Everything(), Via: events.UnsubscribedByManual}
 	if _, err := m.SMSUnsubscribe(ctx, s, stop); err != nil {
 		return confirmations.ContactSMS{}, err
 	}

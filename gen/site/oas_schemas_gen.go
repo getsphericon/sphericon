@@ -9157,8 +9157,8 @@ type ContactExportOutboundMessage struct {
 	// Every address a message rendered once for several went to (a Telegram message to the contact's
 	// chats), `destination` among them; null for a message to one.
 	Destinations []string `json:"destinations"`
-	// Sending source.
-	SendingSource NilString `json:"sendingSource"`
+	// The unsubscribe Sending source; null for a transactional or confirmation message.
+	SendingSource NilSendingSource `json:"sendingSource"`
 	// Sending domain.
 	SendingDomain NilString `json:"sendingDomain"`
 	// The provider's message id.
@@ -9238,7 +9238,7 @@ func (s *ContactExportOutboundMessage) GetDestinations() []string {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *ContactExportOutboundMessage) GetSendingSource() NilString {
+func (s *ContactExportOutboundMessage) GetSendingSource() NilSendingSource {
 	return s.SendingSource
 }
 
@@ -9383,7 +9383,7 @@ func (s *ContactExportOutboundMessage) SetDestinations(val []string) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *ContactExportOutboundMessage) SetSendingSource(val NilString) {
+func (s *ContactExportOutboundMessage) SetSendingSource(val NilSendingSource) {
 	s.SendingSource = val
 }
 
@@ -9687,7 +9687,7 @@ type ContactExportUnsubscribe struct {
 	// Address the opt-out applies to.
 	Destination string `json:"destination"`
 	// The sending source (kind of mail) opted out of.
-	SendingSource string `json:"sendingSource"`
+	SendingSource SendingSource `json:"sendingSource"`
 	// How the person stopped; null on email.
 	Via NilOptOutVia `json:"via"`
 	// Creation timestamp.
@@ -9710,7 +9710,7 @@ func (s *ContactExportUnsubscribe) GetDestination() string {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *ContactExportUnsubscribe) GetSendingSource() string {
+func (s *ContactExportUnsubscribe) GetSendingSource() SendingSource {
 	return s.SendingSource
 }
 
@@ -9740,7 +9740,7 @@ func (s *ContactExportUnsubscribe) SetDestination(val string) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *ContactExportUnsubscribe) SetSendingSource(val string) {
+func (s *ContactExportUnsubscribe) SetSendingSource(val SendingSource) {
 	s.SendingSource = val
 }
 
@@ -22340,6 +22340,72 @@ func NewNilSendingDomainMailFromFromPtr(v *SendingDomainMailFrom) NilSendingDoma
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSendingDomainMailFrom) Ptr() *SendingDomainMailFrom {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSendingSource returns new NilSendingSource with value set to v.
+func NewNilSendingSource(v SendingSource) NilSendingSource {
+	return NilSendingSource{
+		Value: v,
+	}
+}
+
+// NilSendingSource is nullable SendingSource.
+type NilSendingSource struct {
+	Value SendingSource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSendingSource) SetTo(v SendingSource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSendingSource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSendingSource) SetToNull() {
+	o.Null = true
+	var v SendingSource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSendingSource) Get() (v SendingSource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSendingSource) Or(d SendingSource) SendingSource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSendingSourceFromPtr returns new NilSendingSource with value set to *v.
+//
+// A nil v is null.
+func NewNilSendingSourceFromPtr(v *SendingSource) NilSendingSource {
+	if v == nil {
+		return NilSendingSource{
+			Null: true,
+		}
+	}
+	return NewNilSendingSource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSendingSource) Ptr() *SendingSource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -35003,6 +35069,87 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
+// id.
+// Ref: #/components/schemas/SendingSource
+type SendingSource struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` source; absent on every other kind.
+	AutomationId OptEntityId `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SendingSource) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SendingSource) GetAutomationId() OptEntityId {
+	return s.AutomationId
+}
+
+// SetKind sets the value of Kind.
+func (s *SendingSource) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SendingSource) SetAutomationId(val OptEntityId) {
+	s.AutomationId = val
+}
+
+// What a Sending source is: every message of the Workspace on the Channel, the scope of a person who
+// leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation
+// (automation).
+// Ref: #/components/schemas/SendingSourceKind
+type SendingSourceKind string
+
+const (
+	SendingSourceKindEverything SendingSourceKind = "everything"
+	SendingSourceKindBroadcasts SendingSourceKind = "broadcasts"
+	SendingSourceKindAutomation SendingSourceKind = "automation"
+)
+
+// AllValues returns all SendingSourceKind values.
+func (SendingSourceKind) AllValues() []SendingSourceKind {
+	return []SendingSourceKind{
+		SendingSourceKindEverything,
+		SendingSourceKindBroadcasts,
+		SendingSourceKindAutomation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SendingSourceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SendingSourceKindEverything:
+		return []byte(s), nil
+	case SendingSourceKindBroadcasts:
+		return []byte(s), nil
+	case SendingSourceKindAutomation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SendingSourceKind) UnmarshalText(data []byte) error {
+	switch SendingSourceKind(data) {
+	case SendingSourceKindEverything:
+		*s = SendingSourceKindEverything
+		return nil
+	case SendingSourceKindBroadcasts:
+		*s = SendingSourceKindBroadcasts
+		return nil
+	case SendingSourceKindAutomation:
+		*s = SendingSourceKindAutomation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Channel a Sending window holds (ADR 0134): only SMS, since email and Telegram go out at any hour.
 // Ref: #/components/schemas/SendingWindowChannel
 type SendingWindowChannel string
@@ -40340,7 +40487,7 @@ type SiteCapturedMessageResource struct {
 	// The surface that asked for the send.
 	Surface CapturedMessageSurface `json:"surface"`
 	// The Sending source of a Broadcast or Automation send; null for a Transactional or Test send.
-	SendingSource NilString `json:"sendingSource"`
+	SendingSource NilSendingSource `json:"sendingSource"`
 	// Normalized (lower-cased) recipient address.
 	Recipient string `json:"recipient"`
 	// The From address as it was, not rewritten.
@@ -40385,7 +40532,7 @@ func (s *SiteCapturedMessageResource) GetSurface() CapturedMessageSurface {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *SiteCapturedMessageResource) GetSendingSource() NilString {
+func (s *SiteCapturedMessageResource) GetSendingSource() NilSendingSource {
 	return s.SendingSource
 }
 
@@ -40460,7 +40607,7 @@ func (s *SiteCapturedMessageResource) SetSurface(val CapturedMessageSurface) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *SiteCapturedMessageResource) SetSendingSource(val NilString) {
+func (s *SiteCapturedMessageResource) SetSendingSource(val NilSendingSource) {
 	s.SendingSource = val
 }
 
@@ -40526,7 +40673,7 @@ type SiteCapturedMessageSummary struct {
 	// The surface that asked for the send.
 	Surface CapturedMessageSurface `json:"surface"`
 	// The Sending source of a Broadcast or Automation send; null for a Transactional or Test send.
-	SendingSource NilString `json:"sendingSource"`
+	SendingSource NilSendingSource `json:"sendingSource"`
 	// Normalized (lower-cased) recipient address.
 	Recipient string `json:"recipient"`
 	// The From address as it was, not rewritten.
@@ -40563,7 +40710,7 @@ func (s *SiteCapturedMessageSummary) GetSurface() CapturedMessageSurface {
 }
 
 // GetSendingSource returns the value of SendingSource.
-func (s *SiteCapturedMessageSummary) GetSendingSource() NilString {
+func (s *SiteCapturedMessageSummary) GetSendingSource() NilSendingSource {
 	return s.SendingSource
 }
 
@@ -40618,7 +40765,7 @@ func (s *SiteCapturedMessageSummary) SetSurface(val CapturedMessageSurface) {
 }
 
 // SetSendingSource sets the value of SendingSource.
-func (s *SiteCapturedMessageSummary) SetSendingSource(val NilString) {
+func (s *SiteCapturedMessageSummary) SetSendingSource(val NilSendingSource) {
 	s.SendingSource = val
 }
 

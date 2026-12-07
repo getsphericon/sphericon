@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // msg7 is the message the tests' links name.
@@ -45,7 +46,7 @@ func TestUnsubTokenRoundTrip(t *testing.T) {
 	tr := messagetoken.New("secret", "https://app.test", time.Now)
 	target := linktarget.Unsubscribe{
 		Channel:     channels.Email,
-		Source:      "automation:7",
+		Source:      sendingsource.Automation(7),
 		Destination: "person@example.com",
 		WorkspaceID: fixtures.AcmeID,
 		ContactID:   9007199254740993, // 2^53 + 1: not representable as float64
@@ -109,7 +110,7 @@ func TestRewriteWrapsLinksAndAddsPixelAndFooter(t *testing.T) {
 
 	out, err := tr.Rewrite(body, msg7, linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  "broadcasts", Destination: "x@y.test", WorkspaceID: fixtures.AcmeID, ContactID: 2, BroadcastID: 3,
+		Source:  sendingsource.Broadcasts(), Destination: "x@y.test", WorkspaceID: fixtures.AcmeID, ContactID: 2, BroadcastID: 3,
 	}, &postaladdress.Address{Country: "US", Line1: "123 Main St", Locality: "Springfield"})
 	require.NoError(t, err)
 
@@ -193,7 +194,7 @@ func TestDecodeClickRefusesTokensWithoutASignedDestination(t *testing.T) {
 
 func TestUnsubscribeFooterPostalAddress(t *testing.T) {
 	tr := messagetoken.New("secret", "https://app.test", time.Now)
-	target := linktarget.Unsubscribe{Channel: channels.Email, Source: "broadcasts", Destination: "x@y.test", WorkspaceID: fixtures.AcmeID}
+	target := linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "x@y.test", WorkspaceID: fixtures.AcmeID}
 
 	// Empty address: the footer renders the unsubscribe line only (non-gating).
 	bare, err := tr.UnsubscribeFooter(target, nil)
@@ -213,7 +214,7 @@ func TestDecodeAcceptsTheSecondarySecretButSignsWithThePrimary(t *testing.T) {
 	old := messagetoken.New("old-secret", "https://app.test", time.Now)
 	mailed, err := old.Token(messagetoken.Message{WorkspaceID: 2, ID: 5})
 	require.NoError(t, err)
-	unsub, err := old.UnsubscribeURL(linktarget.Unsubscribe{Channel: channels.Email, Source: "broadcasts", Destination: "a@b.test", WorkspaceID: 2})
+	unsub, err := old.UnsubscribeURL(linktarget.Unsubscribe{Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: "a@b.test", WorkspaceID: 2})
 	require.NoError(t, err)
 
 	rotated := messagetoken.New("new-secret", "https://app.test", time.Now, "old-secret")

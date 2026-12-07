@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // ID filters vertices based on their ID field.
@@ -76,9 +77,9 @@ func Destination(v string) predicate.ConsentStamp {
 	return predicate.ConsentStamp(sql.FieldEQ(FieldDestination, v))
 }
 
-// SendingSource applies equality check predicate on the "sending_source" field. It's identical to SendingSourceEQ.
-func SendingSource(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldEQ(FieldSendingSource, v))
+// AutomationID applies equality check predicate on the "automation_id" field. It's identical to AutomationIDEQ.
+func AutomationID(v int64) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldEQ(FieldAutomationID, v))
 }
 
 // OptOutOccurredAt applies equality check predicate on the "opt_out_occurred_at" field. It's identical to OptOutOccurredAtEQ.
@@ -302,68 +303,63 @@ func DestinationContainsFold(v string) predicate.ConsentStamp {
 }
 
 // SendingSourceEQ applies the EQ predicate on the "sending_source" field.
-func SendingSourceEQ(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldEQ(FieldSendingSource, v))
+func SendingSourceEQ(v sendingsource.Kind) predicate.ConsentStamp {
+	vc := v
+	return predicate.ConsentStamp(sql.FieldEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceNEQ applies the NEQ predicate on the "sending_source" field.
-func SendingSourceNEQ(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldNEQ(FieldSendingSource, v))
+func SendingSourceNEQ(v sendingsource.Kind) predicate.ConsentStamp {
+	vc := v
+	return predicate.ConsentStamp(sql.FieldNEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceIn applies the In predicate on the "sending_source" field.
-func SendingSourceIn(vs ...string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldIn(FieldSendingSource, vs...))
+func SendingSourceIn(vs ...sendingsource.Kind) predicate.ConsentStamp {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConsentStamp(sql.FieldIn(FieldSendingSource, v...))
 }
 
 // SendingSourceNotIn applies the NotIn predicate on the "sending_source" field.
-func SendingSourceNotIn(vs ...string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldNotIn(FieldSendingSource, vs...))
+func SendingSourceNotIn(vs ...sendingsource.Kind) predicate.ConsentStamp {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConsentStamp(sql.FieldNotIn(FieldSendingSource, v...))
 }
 
-// SendingSourceGT applies the GT predicate on the "sending_source" field.
-func SendingSourceGT(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldGT(FieldSendingSource, v))
+// AutomationIDEQ applies the EQ predicate on the "automation_id" field.
+func AutomationIDEQ(v int64) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldEQ(FieldAutomationID, v))
 }
 
-// SendingSourceGTE applies the GTE predicate on the "sending_source" field.
-func SendingSourceGTE(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldGTE(FieldSendingSource, v))
+// AutomationIDNEQ applies the NEQ predicate on the "automation_id" field.
+func AutomationIDNEQ(v int64) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNEQ(FieldAutomationID, v))
 }
 
-// SendingSourceLT applies the LT predicate on the "sending_source" field.
-func SendingSourceLT(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldLT(FieldSendingSource, v))
+// AutomationIDIn applies the In predicate on the "automation_id" field.
+func AutomationIDIn(vs ...int64) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldIn(FieldAutomationID, vs...))
 }
 
-// SendingSourceLTE applies the LTE predicate on the "sending_source" field.
-func SendingSourceLTE(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldLTE(FieldSendingSource, v))
+// AutomationIDNotIn applies the NotIn predicate on the "automation_id" field.
+func AutomationIDNotIn(vs ...int64) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNotIn(FieldAutomationID, vs...))
 }
 
-// SendingSourceContains applies the Contains predicate on the "sending_source" field.
-func SendingSourceContains(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldContains(FieldSendingSource, v))
+// AutomationIDIsNil applies the IsNil predicate on the "automation_id" field.
+func AutomationIDIsNil() predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldIsNull(FieldAutomationID))
 }
 
-// SendingSourceHasPrefix applies the HasPrefix predicate on the "sending_source" field.
-func SendingSourceHasPrefix(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldHasPrefix(FieldSendingSource, v))
-}
-
-// SendingSourceHasSuffix applies the HasSuffix predicate on the "sending_source" field.
-func SendingSourceHasSuffix(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldHasSuffix(FieldSendingSource, v))
-}
-
-// SendingSourceEqualFold applies the EqualFold predicate on the "sending_source" field.
-func SendingSourceEqualFold(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldEqualFold(FieldSendingSource, v))
-}
-
-// SendingSourceContainsFold applies the ContainsFold predicate on the "sending_source" field.
-func SendingSourceContainsFold(v string) predicate.ConsentStamp {
-	return predicate.ConsentStamp(sql.FieldContainsFold(FieldSendingSource, v))
+// AutomationIDNotNil applies the NotNil predicate on the "automation_id" field.
+func AutomationIDNotNil() predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNotNull(FieldAutomationID))
 }
 
 // OptOutOccurredAtEQ applies the EQ predicate on the "opt_out_occurred_at" field.
@@ -631,6 +627,29 @@ func HasWorkspace() predicate.ConsentStamp {
 func HasWorkspaceWith(preds ...predicate.Workspace) predicate.ConsentStamp {
 	return predicate.ConsentStamp(func(s *sql.Selector) {
 		step := newWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAutomation applies the HasEdge predicate on the "automation" edge.
+func HasAutomation() predicate.ConsentStamp {
+	return predicate.ConsentStamp(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAutomationWith applies the HasEdge predicate on the "automation" edge with a given conditions (other predicates).
+func HasAutomationWith(preds ...predicate.Automation) predicate.ConsentStamp {
+	return predicate.ConsentStamp(func(s *sql.Selector) {
+		step := newAutomationStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

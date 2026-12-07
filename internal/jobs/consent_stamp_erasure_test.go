@@ -8,10 +8,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -27,7 +27,7 @@ func TestErasingAContactKeepsOnlyTheTimeOfTheStopsThatStand(t *testing.T) {
 	require.NoError(t, testhelper.Module[*confirmations.Module](env).RecordConfirmation(ctx, s, linktarget.Confirmation{
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Destination: address,
 	}, ""))
-	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, address, eligibility.SourceBroadcasts)
+	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, address, sendingsource.Broadcasts())
 	require.NoError(t, err)
 
 	eraseContact(t, env, fixtures.ContactAliceID)
@@ -35,11 +35,11 @@ func TestErasingAContactKeepsOnlyTheTimeOfTheStopsThatStand(t *testing.T) {
 	stamps := s.ConsentStamp().Query().Where(
 		consentstamp.ChannelEQ(channels.Email), consentstamp.DestinationEQ(address),
 	).AllX(ctx)
-	sources := make(map[string]bool, len(stamps))
+	sources := make(map[sendingsource.Kind]bool, len(stamps))
 	for _, st := range stamps {
 		sources[st.SendingSource] = st.OptOutOccurredAt != nil
 		assert.Nil(t, st.ConfirmationOccurredAt, "the time of the erased Confirmation goes")
 	}
-	assert.Equal(t, map[string]bool{eligibility.SourceBroadcasts: true}, sources,
+	assert.Equal(t, map[sendingsource.Kind]bool{sendingsource.KindBroadcasts: true}, sources,
 		"only the time of the opt-out that stands stays, by the address it is kept by")
 }

@@ -93,6 +93,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/smsrender"
@@ -820,14 +821,14 @@ type Converter interface {
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToResource(source *ent.CapturedMessage) siteapi.SiteCapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
 	// goverter:map IntegrationID IntegrationId
 	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
-	// goverter:map SendingSource SendingSource | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
+	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) siteapi.SiteCapturedMessageSummary
 	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []siteapi.SiteCapturedMessageSummary
@@ -1047,9 +1048,11 @@ type Converter interface {
 	VisitorToExport(source *ent.Visitor) siteapi.ContactExportVisitor
 	// goverter:map . Properties | eventProperties
 	EventToExport(source *ent.Event) siteapi.ContactExportEvent
+	// goverter:map . SendingSource | unsubscribeSendingSource
 	UnsubscribeToExport(source *ent.Unsubscribe) siteapi.ContactExportUnsubscribe
 	SuppressionToExport(source *ent.Suppression) siteapi.ContactExportSuppression
 	ConfirmationToExport(source *ent.Confirmation) siteapi.ContactExportConfirmation
+	// goverter:map . SendingSource | outboundMessageSendingSource
 	OutboundMessageToExport(source *ent.OutboundMessage) siteapi.ContactExportOutboundMessage
 	BroadcastRecipientToExport(source *ent.BroadcastRecipient) siteapi.ContactExportBroadcastRecipient
 
@@ -1210,6 +1213,8 @@ type Converter interface {
 	TrackingReasonToResource(source trackingdomain.Reason) siteapi.TrackingReason
 	// goverter:enum:transform value
 	SkippedReasonToResource(source skipreason.Reason) siteapi.SkippedReason
+	// goverter:enum:transform value
+	SendingSourceKindToResource(source sendingsource.Kind) siteapi.SendingSourceKind
 	// goverter:enum:transform value
 	DeferralCauseToResource(source deferralcause.Cause) siteapi.DeferralCause
 	// goverter:map Member Reason
@@ -2280,4 +2285,38 @@ func templateAuthors(c Converter, rows []*ent.EmailTemplateAuthor) []siteapi.Aut
 
 func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddress {
 	return convert.NilVia[siteapi.NilSitePostalAddress](workspaces.PostalAddress(ws), c.AddressToResource)
+}
+
+// sendingSource is a Sending source as the contract shows it: its kind, and the Automation of an
+// `automation` source.
+func sendingSource(c Converter, kind sendingsource.Kind, automationID *int64) siteapi.SendingSource {
+	return siteapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID)}
+}
+
+// nilSendingSource is the Sending source of a message, null for one that carries none.
+func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID *int64) siteapi.NilSendingSource {
+	if kind == nil {
+		return siteapi.NilSendingSource{Null: true}
+	}
+	return siteapi.NewNilSendingSource(sendingSource(c, *kind, automationID))
+}
+
+// unsubscribeSendingSource is the Sending source an opt-out is of.
+func unsubscribeSendingSource(c Converter, u *ent.Unsubscribe) siteapi.SendingSource {
+	return sendingSource(c, u.SendingSource, u.AutomationID)
+}
+
+// outboundMessageSendingSource is the Sending source of a message: an Automation's names the
+// message's own Automation.
+func outboundMessageSendingSource(c Converter, m *ent.OutboundMessage) siteapi.NilSendingSource {
+	if m.SendingSource == nil || *m.SendingSource != sendingsource.KindAutomation {
+		return nilSendingSource(c, m.SendingSource, nil)
+	}
+	return nilSendingSource(c, m.SendingSource, m.AutomationID)
+}
+
+// capturedMessageSendingSource is the Sending source of a captured message, null for one of a
+// Transactional or Test send.
+func capturedMessageSendingSource(c Converter, m *ent.CapturedMessage) siteapi.NilSendingSource {
+	return nilSendingSource(c, m.SendingSource, m.AutomationID)
 }

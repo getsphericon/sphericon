@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -36,18 +37,18 @@ func TestAnImportedOptOutIsRecordedViaImportedAtItsTime(t *testing.T) {
 	left := time.Now().UTC().Add(-30 * 24 * time.Hour).Truncate(time.Second)
 
 	optOut, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ContactAliceEmail, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
 	_, err = stops.SMSUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactTexterPhone, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ContactTexterPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
 	sms, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(ctx, acme, fixtures.ContactTexterID)
 	require.NoError(t, err)
 
-	assert.Equal(t, eligibility.SourceEverything, optOut.SendingSource)
+	assert.Equal(t, sendingsource.KindEverything, optOut.SendingSource)
 	unsubscribedContacts := lo.Map(unsubscribed, func(e *events.EmailEngagement, _ int) int64 { return e.ContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, unsubscribedContacts)
 	assert.Equal(t, events.UnsubscribedByImported, unsubscribed[0].Via)
@@ -76,11 +77,11 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 		require.NoError(t, err)
 	}
 	_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceBroadcasts, Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
 	_, err = stops.SMSUnsubscribe(ctx, acme, channelstop.HandStop{
-		Destination: fixtures.ContactTexterConfirmedPhone, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: left,
+		Destination: fixtures.ContactTexterConfirmedPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: left,
 	})
 	require.NoError(t, err)
 	ids := []int64{fixtures.ContactAliceID, fixtures.ContactTexterID, fixtures.ContactTexterConfirmedID}
@@ -91,11 +92,11 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 	require.NoError(t, err)
 	imported := &eligibility.ConfirmationFact{Provenance: confirmation.ProvenanceImported, At: given}
 	alice := states[fixtures.ContactAliceID].Email
-	assert.Equal(t, []eligibility.OptOut{{Scope: eligibility.SourceBroadcasts, At: left}}, alice.OptOuts)
+	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left}}, alice.OptOuts)
 	assert.Equal(t, imported, alice.Confirmation)
 	assert.Equal(t, imported, states[fixtures.ContactTexterID].SMS.Confirmation)
 	stopped := states[fixtures.ContactTexterConfirmedID].SMS.OptOuts
-	assert.Contains(t, stopped, eligibility.OptOut{Scope: eligibility.SourceEverything, At: left})
+	assert.Contains(t, stopped, eligibility.OptOut{Scope: sendingsource.Everything(), At: left})
 }
 
 // An email opt-out older than the address's later return changes nothing (ADR 0154): no opt-out
@@ -108,7 +109,7 @@ func TestAnEmailOptOutOlderThanTheReturnChangesNothing(t *testing.T) {
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
 	stop := func(at time.Time) error {
 		_, err := stops.EmailUnsubscribe(ctx, acme, channelstop.HandStop{
-			Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceEverything, Via: events.UnsubscribedByImported, At: at,
+			Destination: fixtures.ContactAliceEmail, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
 		})
 		return err
 	}
@@ -133,7 +134,7 @@ func TestARepeatedEmailOptOutPublishesNoSecondUnsubscribe(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	stops := testhelper.Module[*channelstop.Module](env)
 	stop := channelstop.HandStop{
-		Destination: fixtures.ContactAliceEmail, Source: eligibility.SourceBroadcasts, Via: events.UnsubscribedByManual, At: env.FixturesNow(),
+		Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(), Via: events.UnsubscribedByManual, At: env.FixturesNow(),
 	}
 
 	_, err := stops.EmailUnsubscribe(ctx, acme, stop)

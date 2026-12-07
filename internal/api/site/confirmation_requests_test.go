@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -82,7 +83,7 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: token})
 	require.NoError(t, err)
 	d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
-		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Mode: eligibility.Marketing(eligibility.SourceBroadcasts),
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)
 	resubscribed := env.QueuedMessages(t, systemevent.EmailResubscribed)

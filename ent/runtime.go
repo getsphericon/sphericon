@@ -711,15 +711,15 @@ func init() {
 	// capturedmessage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	capturedmessage.UpdateDefaultUpdatedAt = capturedmessageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// capturedmessageDescRecipient is the schema descriptor for recipient field.
-	capturedmessageDescRecipient := capturedmessageFields[5].Descriptor()
+	capturedmessageDescRecipient := capturedmessageFields[6].Descriptor()
 	// capturedmessage.RecipientValidator is a validator for the "recipient" field. It is called by the builders before save.
 	capturedmessage.RecipientValidator = capturedmessageDescRecipient.Validators[0].(func(string) error)
 	// capturedmessageDescFromEmail is the schema descriptor for from_email field.
-	capturedmessageDescFromEmail := capturedmessageFields[6].Descriptor()
+	capturedmessageDescFromEmail := capturedmessageFields[7].Descriptor()
 	// capturedmessage.FromEmailValidator is a validator for the "from_email" field. It is called by the builders before save.
 	capturedmessage.FromEmailValidator = capturedmessageDescFromEmail.Validators[0].(func(string) error)
 	// capturedmessageDescFromUnverified is the schema descriptor for from_unverified field.
-	capturedmessageDescFromUnverified := capturedmessageFields[13].Descriptor()
+	capturedmessageDescFromUnverified := capturedmessageFields[14].Descriptor()
 	// capturedmessage.DefaultFromUnverified holds the default value on creation for the from_unverified field.
 	capturedmessage.DefaultFromUnverified = capturedmessageDescFromUnverified.Default.(bool)
 	confirmationMixin := schema.Confirmation{}.Mixin()
@@ -775,10 +775,6 @@ func init() {
 	consentstampDescDestination := consentstampFields[2].Descriptor()
 	// consentstamp.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	consentstamp.DestinationValidator = consentstampDescDestination.Validators[0].(func(string) error)
-	// consentstampDescSendingSource is the schema descriptor for sending_source field.
-	consentstampDescSendingSource := consentstampFields[3].Descriptor()
-	// consentstamp.SendingSourceValidator is a validator for the "sending_source" field. It is called by the builders before save.
-	consentstamp.SendingSourceValidator = consentstampDescSendingSource.Validators[0].(func(string) error)
 	contactMixin := schema.Contact{}.Mixin()
 	contactMixinFields0 := contactMixin[0].Fields()
 	_ = contactMixinFields0
@@ -2488,10 +2484,6 @@ func init() {
 	unsubscribeDescDestination := unsubscribeFields[2].Descriptor()
 	// unsubscribe.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	unsubscribe.DestinationValidator = unsubscribeDescDestination.Validators[0].(func(string) error)
-	// unsubscribeDescSendingSource is the schema descriptor for sending_source field.
-	unsubscribeDescSendingSource := unsubscribeFields[3].Descriptor()
-	// unsubscribe.SendingSourceValidator is a validator for the "sending_source" field. It is called by the builders before save.
-	unsubscribe.SendingSourceValidator = unsubscribeDescSendingSource.Validators[0].(func(string) error)
 	usageMixin := schema.Usage{}.Mixin()
 	usageMixinFields0 := usageMixin[0].Fields()
 	_ = usageMixinFields0

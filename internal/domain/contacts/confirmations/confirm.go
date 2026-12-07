@@ -9,12 +9,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // RecordConfirmation writes the derived Confirmation read-model row (provenance
@@ -76,6 +76,6 @@ func (m *Module) liftEverything(ctx context.Context, s *ent.Scoped, contactID in
 	}
 	return m.bus.PublishIn(ctx, s, &events.EmailResubscribed{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Email: address,
-		Source: eligibility.SourceEverything, Via: events.ResubscribedViaConfirmation, ObservedAt: at,
+		Source: sendingsource.KindEverything, Via: events.ResubscribedViaConfirmation, ObservedAt: at,
 	})
 }

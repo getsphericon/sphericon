@@ -5,6 +5,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // Ref is the surface record a message is sent for, and through it the message's kind and its mode
@@ -46,7 +47,7 @@ func (r BroadcastRef) owners() (broadcastID, automationID int64) { return r.Broa
 
 // mode: all Broadcasts share one Sending source.
 func (BroadcastRef) mode() eligibility.Mode {
-	return eligibility.Marketing(eligibility.SourceBroadcasts)
+	return eligibility.Marketing(sendingsource.Broadcasts())
 }
 
 // policy: marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the
@@ -77,7 +78,7 @@ func (r AutomationRef) owners() (broadcastID, automationID int64) { return 0, r.
 
 // mode: each Automation is its own Sending source.
 func (r AutomationRef) mode() eligibility.Mode {
-	return eligibility.Marketing(eligibility.AutomationSource(r.AutomationID))
+	return eligibility.Marketing(sendingsource.Automation(r.AutomationID))
 }
 
 // policy: marketing, so it counts and waits under the limits of its recipient (ADR 0178), and the

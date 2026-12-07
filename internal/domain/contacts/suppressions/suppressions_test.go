@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/emailcase"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -34,7 +35,7 @@ func TestAddNormalizesAndSuppressesInEligibility(t *testing.T) {
 	assert.Equal(t, "blocked@example.com", got.Destination)
 	assert.Equal(t, entsuppression.ReasonManual, got.Reason)
 
-	verdict, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: "BLOCKED@example.com", Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	verdict, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.Email, Destination: "BLOCKED@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.False(t, verdict.Eligible)
 	assert.Equal(t, skipreason.Suppressed, verdict.Reason)
@@ -167,7 +168,7 @@ func TestAManualSMSSuppressionStoresTheNumberInE164(t *testing.T) {
 	assert.Equal(t, "+14155550132", got.Destination)
 	assert.Equal(t, channels.SMS, got.Channel)
 
-	verdict, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: "+14155550132", Mode: eligibility.Marketing(eligibility.SourceBroadcasts)})
+	verdict, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: "+14155550132", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	assert.Equal(t, skipreason.Suppressed, verdict.Reason)
 

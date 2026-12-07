@@ -107,6 +107,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/holdreason"
 	"github.com/getsphericon/sphericon/internal/kernel/providers"
 	"github.com/getsphericon/sphericon/internal/kernel/ruleaction"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
 )
@@ -26978,6 +26979,7 @@ func (s *Scoped) checkCapturedMessage(ctx context.Context, ms ...*CapturedMessag
 	return s.verifyRefs(ctx,
 		scopedRef{name: "integration", entity: "Integration", table: "integrations", ids: refIDs(ms, (*CapturedMessageMutation).IntegrationIDs)},
 		scopedRef{name: "outbound_message", entity: "OutboundMessage", table: "outbound_messages", ids: refIDs(ms, (*CapturedMessageMutation).OutboundMessageIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*CapturedMessageMutation).AutomationIDs)},
 	)
 }
 
@@ -27154,7 +27156,7 @@ func (x *CapturedMessageScopedCreate) SetSurface(v capturedmessage.Surface) *Cap
 const RoleOf_CapturedMessageScopedCreate_SetSurface = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *CapturedMessageScopedCreate) SetSendingSource(v string) *CapturedMessageScopedCreate {
+func (x *CapturedMessageScopedCreate) SetSendingSource(v sendingsource.Kind) *CapturedMessageScopedCreate {
 	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetSendingSource(v) })
 	return x
 }
@@ -27162,7 +27164,7 @@ func (x *CapturedMessageScopedCreate) SetSendingSource(v string) *CapturedMessag
 const RoleOf_CapturedMessageScopedCreate_SetSendingSource = RoleStep
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (x *CapturedMessageScopedCreate) SetNillableSendingSource(v *string) *CapturedMessageScopedCreate {
+func (x *CapturedMessageScopedCreate) SetNillableSendingSource(v *sendingsource.Kind) *CapturedMessageScopedCreate {
 	if v != nil {
 		x.SetSendingSource(*v)
 	}
@@ -27170,6 +27172,24 @@ func (x *CapturedMessageScopedCreate) SetNillableSendingSource(v *string) *Captu
 }
 
 const RoleOf_CapturedMessageScopedCreate_SetNillableSendingSource = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *CapturedMessageScopedCreate) SetAutomationID(v int64) *CapturedMessageScopedCreate {
+	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *CapturedMessageScopedCreate) SetNillableAutomationID(v *int64) *CapturedMessageScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetNillableAutomationID = RoleStep
 
 // SetRecipient sets the "recipient" field.
 func (x *CapturedMessageScopedCreate) SetRecipient(v string) *CapturedMessageScopedCreate {
@@ -27278,6 +27298,14 @@ func (x *CapturedMessageScopedCreate) SetOutboundMessage(v *OutboundMessage) *Ca
 }
 
 const RoleOf_CapturedMessageScopedCreate_SetOutboundMessage = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *CapturedMessageScopedCreate) SetAutomation(v *Automation) *CapturedMessageScopedCreate {
+	x.set = append(x.set, func(b *CapturedMessageCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_CapturedMessageScopedCreate_SetAutomation = RoleStep
 
 const (
 	TypeOf_CapturedMessageScopedCreate                        = TypeScopedCreate
@@ -29120,7 +29148,9 @@ func (s *Scoped) writeConsentStamp(ctx context.Context, verb string, where []pre
 // checkConsentStamp verifies every reference the mutations set against the Workspace of s, in one
 // statement for all of them (verifyRefs).
 func (s *Scoped) checkConsentStamp(ctx context.Context, ms ...*ConsentStampMutation) error {
-	return nil
+	return s.verifyRefs(ctx,
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*ConsentStampMutation).AutomationIDs)},
+	)
 }
 
 // ConsentStampScopedDeleteOne deletes one ConsentStamp: it keeps the row's id and its fences, and builds the
@@ -29278,12 +29308,30 @@ func (x *ConsentStampScopedCreate) SetDestination(v string) *ConsentStampScopedC
 const RoleOf_ConsentStampScopedCreate_SetDestination = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *ConsentStampScopedCreate) SetSendingSource(v string) *ConsentStampScopedCreate {
+func (x *ConsentStampScopedCreate) SetSendingSource(v sendingsource.Kind) *ConsentStampScopedCreate {
 	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetSendingSource(v) })
 	return x
 }
 
 const RoleOf_ConsentStampScopedCreate_SetSendingSource = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *ConsentStampScopedCreate) SetAutomationID(v int64) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *ConsentStampScopedCreate) SetNillableAutomationID(v *int64) *ConsentStampScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetNillableAutomationID = RoleStep
 
 // SetOptOutOccurredAt sets the "opt_out_occurred_at" field.
 func (x *ConsentStampScopedCreate) SetOptOutOccurredAt(v time.Time) *ConsentStampScopedCreate {
@@ -29374,6 +29422,14 @@ func (x *ConsentStampScopedCreate) SetNillableEngagementTrackingOccurredAt(v *ti
 }
 
 const RoleOf_ConsentStampScopedCreate_SetNillableEngagementTrackingOccurredAt = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *ConsentStampScopedCreate) SetAutomation(v *Automation) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetAutomation = RoleStep
 
 const (
 	TypeOf_ConsentStampScopedCreate                        = TypeScopedCreate
@@ -65169,7 +65225,7 @@ func (x *OutboundMessageScopedCreate) SetNillableContactID(v *int64) *OutboundMe
 const RoleOf_OutboundMessageScopedCreate_SetNillableContactID = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *OutboundMessageScopedCreate) SetSendingSource(v string) *OutboundMessageScopedCreate {
+func (x *OutboundMessageScopedCreate) SetSendingSource(v sendingsource.Kind) *OutboundMessageScopedCreate {
 	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetSendingSource(v) })
 	return x
 }
@@ -65177,7 +65233,7 @@ func (x *OutboundMessageScopedCreate) SetSendingSource(v string) *OutboundMessag
 const RoleOf_OutboundMessageScopedCreate_SetSendingSource = RoleStep
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableSendingSource(v *string) *OutboundMessageScopedCreate {
+func (x *OutboundMessageScopedCreate) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageScopedCreate {
 	if v != nil {
 		x.SetSendingSource(*v)
 	}
@@ -66086,7 +66142,7 @@ func (u *OutboundMessageScopedUpsert) ClearContactID() *OutboundMessageScopedUps
 const RoleOf_OutboundMessageScopedUpsert_ClearContactID = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (u *OutboundMessageScopedUpsert) SetSendingSource(v string) *OutboundMessageScopedUpsert {
+func (u *OutboundMessageScopedUpsert) SetSendingSource(v sendingsource.Kind) *OutboundMessageScopedUpsert {
 	u.u.Set(outboundmessage.FieldSendingSource, v)
 	return u
 }
@@ -67064,7 +67120,7 @@ func (x *OutboundMessageScopedUpdateOne) ClearContactID() *OutboundMessageScoped
 const RoleOf_OutboundMessageScopedUpdateOne_ClearContactID = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *OutboundMessageScopedUpdateOne) SetSendingSource(v string) *OutboundMessageScopedUpdateOne {
+func (x *OutboundMessageScopedUpdateOne) SetSendingSource(v sendingsource.Kind) *OutboundMessageScopedUpdateOne {
 	x.set = append(x.set, func(b *OutboundMessageUpdateOne) { b.SetSendingSource(v) })
 	return x
 }
@@ -67072,7 +67128,7 @@ func (x *OutboundMessageScopedUpdateOne) SetSendingSource(v string) *OutboundMes
 const RoleOf_OutboundMessageScopedUpdateOne_SetSendingSource = RoleStep
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdateOne) SetNillableSendingSource(v *string) *OutboundMessageScopedUpdateOne {
+func (x *OutboundMessageScopedUpdateOne) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageScopedUpdateOne {
 	if v != nil {
 		x.SetSendingSource(*v)
 	}
@@ -68271,7 +68327,7 @@ func (x *OutboundMessageScopedUpdate) ClearContactID() *OutboundMessageScopedUpd
 const RoleOf_OutboundMessageScopedUpdate_ClearContactID = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *OutboundMessageScopedUpdate) SetSendingSource(v string) *OutboundMessageScopedUpdate {
+func (x *OutboundMessageScopedUpdate) SetSendingSource(v sendingsource.Kind) *OutboundMessageScopedUpdate {
 	x.set = append(x.set, func(b *OutboundMessageUpdate) { b.SetSendingSource(v) })
 	return x
 }
@@ -68279,7 +68335,7 @@ func (x *OutboundMessageScopedUpdate) SetSendingSource(v string) *OutboundMessag
 const RoleOf_OutboundMessageScopedUpdate_SetSendingSource = RoleStep
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (x *OutboundMessageScopedUpdate) SetNillableSendingSource(v *string) *OutboundMessageScopedUpdate {
+func (x *OutboundMessageScopedUpdate) SetNillableSendingSource(v *sendingsource.Kind) *OutboundMessageScopedUpdate {
 	if v != nil {
 		x.SetSendingSource(*v)
 	}
@@ -92642,6 +92698,7 @@ func (s *Scoped) writeUnsubscribe(ctx context.Context, verb string, where []pred
 func (s *Scoped) checkUnsubscribe(ctx context.Context, ms ...*UnsubscribeMutation) error {
 	return s.verifyRefs(ctx,
 		scopedRef{name: "contact", entity: "Contact", table: "contacts", ids: refIDs(ms, (*UnsubscribeMutation).ContactIDs)},
+		scopedRef{name: "automation", entity: "Automation", table: "automations", ids: refIDs(ms, (*UnsubscribeMutation).AutomationIDs)},
 	)
 }
 
@@ -92810,12 +92867,30 @@ func (x *UnsubscribeScopedCreate) SetDestination(v string) *UnsubscribeScopedCre
 const RoleOf_UnsubscribeScopedCreate_SetDestination = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *UnsubscribeScopedCreate) SetSendingSource(v string) *UnsubscribeScopedCreate {
+func (x *UnsubscribeScopedCreate) SetSendingSource(v sendingsource.Kind) *UnsubscribeScopedCreate {
 	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetSendingSource(v) })
 	return x
 }
 
 const RoleOf_UnsubscribeScopedCreate_SetSendingSource = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *UnsubscribeScopedCreate) SetAutomationID(v int64) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *UnsubscribeScopedCreate) SetNillableAutomationID(v *int64) *UnsubscribeScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetNillableAutomationID = RoleStep
 
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedCreate) SetVia(v unsubscribe.Via) *UnsubscribeScopedCreate {
@@ -92860,6 +92935,14 @@ func (x *UnsubscribeScopedCreate) SetContact(v *Contact) *UnsubscribeScopedCreat
 }
 
 const RoleOf_UnsubscribeScopedCreate_SetContact = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *UnsubscribeScopedCreate) SetAutomation(v *Automation) *UnsubscribeScopedCreate {
+	x.set = append(x.set, func(b *UnsubscribeCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedCreate_SetAutomation = RoleStep
 
 const (
 	TypeOf_UnsubscribeScopedCreate                        = TypeScopedCreate
@@ -93023,7 +93106,7 @@ func (u *UnsubscribeScopedUpsert) UpdateDestination() *UnsubscribeScopedUpsert {
 const RoleOf_UnsubscribeScopedUpsert_UpdateDestination = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (u *UnsubscribeScopedUpsert) SetSendingSource(v string) *UnsubscribeScopedUpsert {
+func (u *UnsubscribeScopedUpsert) SetSendingSource(v sendingsource.Kind) *UnsubscribeScopedUpsert {
 	u.u.Set(unsubscribe.FieldSendingSource, v)
 	return u
 }
@@ -93037,6 +93120,22 @@ func (u *UnsubscribeScopedUpsert) UpdateSendingSource() *UnsubscribeScopedUpsert
 }
 
 const RoleOf_UnsubscribeScopedUpsert_UpdateSendingSource = RoleStep
+
+// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
+func (u *UnsubscribeScopedUpsert) UpdateAutomationID() *UnsubscribeScopedUpsert {
+	u.u.SetExcluded(unsubscribe.FieldAutomationID)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_UpdateAutomationID = RoleStep
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (u *UnsubscribeScopedUpsert) ClearAutomationID() *UnsubscribeScopedUpsert {
+	u.u.SetNull(unsubscribe.FieldAutomationID)
+	return u
+}
+
+const RoleOf_UnsubscribeScopedUpsert_ClearAutomationID = RoleStep
 
 // SetVia sets the "via" field.
 func (u *UnsubscribeScopedUpsert) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpsert {
@@ -93305,7 +93404,7 @@ func (x *UnsubscribeScopedUpdateOne) SetNillableDestination(v *string) *Unsubscr
 const RoleOf_UnsubscribeScopedUpdateOne_SetNillableDestination = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *UnsubscribeScopedUpdateOne) SetSendingSource(v string) *UnsubscribeScopedUpdateOne {
+func (x *UnsubscribeScopedUpdateOne) SetSendingSource(v sendingsource.Kind) *UnsubscribeScopedUpdateOne {
 	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetSendingSource(v) })
 	return x
 }
@@ -93313,7 +93412,7 @@ func (x *UnsubscribeScopedUpdateOne) SetSendingSource(v string) *UnsubscribeScop
 const RoleOf_UnsubscribeScopedUpdateOne_SetSendingSource = RoleStep
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (x *UnsubscribeScopedUpdateOne) SetNillableSendingSource(v *string) *UnsubscribeScopedUpdateOne {
+func (x *UnsubscribeScopedUpdateOne) SetNillableSendingSource(v *sendingsource.Kind) *UnsubscribeScopedUpdateOne {
 	if v != nil {
 		x.SetSendingSource(*v)
 	}
@@ -93321,6 +93420,32 @@ func (x *UnsubscribeScopedUpdateOne) SetNillableSendingSource(v *string) *Unsubs
 }
 
 const RoleOf_UnsubscribeScopedUpdateOne_SetNillableSendingSource = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *UnsubscribeScopedUpdateOne) SetAutomationID(v int64) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdateOne) SetNillableAutomationID(v *int64) *UnsubscribeScopedUpdateOne {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetNillableAutomationID = RoleStep
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (x *UnsubscribeScopedUpdateOne) ClearAutomationID() *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.ClearAutomationID() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_ClearAutomationID = RoleStep
 
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedUpdateOne) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdateOne {
@@ -93389,6 +93514,22 @@ func (x *UnsubscribeScopedUpdateOne) ClearContact() *UnsubscribeScopedUpdateOne 
 }
 
 const RoleOf_UnsubscribeScopedUpdateOne_ClearContact = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *UnsubscribeScopedUpdateOne) SetAutomation(v *Automation) *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_SetAutomation = RoleStep
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (x *UnsubscribeScopedUpdateOne) ClearAutomation() *UnsubscribeScopedUpdateOne {
+	x.set = append(x.set, func(b *UnsubscribeUpdateOne) { b.ClearAutomation() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdateOne_ClearAutomation = RoleStep
 
 // Save verifies the references against the Workspace, then updates the Unsubscribe.
 func (x *UnsubscribeScopedUpdateOne) Save(ctx context.Context) (*Unsubscribe, error) {
@@ -93518,7 +93659,7 @@ func (x *UnsubscribeScopedUpdate) SetNillableDestination(v *string) *Unsubscribe
 const RoleOf_UnsubscribeScopedUpdate_SetNillableDestination = RoleStep
 
 // SetSendingSource sets the "sending_source" field.
-func (x *UnsubscribeScopedUpdate) SetSendingSource(v string) *UnsubscribeScopedUpdate {
+func (x *UnsubscribeScopedUpdate) SetSendingSource(v sendingsource.Kind) *UnsubscribeScopedUpdate {
 	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetSendingSource(v) })
 	return x
 }
@@ -93526,7 +93667,7 @@ func (x *UnsubscribeScopedUpdate) SetSendingSource(v string) *UnsubscribeScopedU
 const RoleOf_UnsubscribeScopedUpdate_SetSendingSource = RoleStep
 
 // SetNillableSendingSource sets the "sending_source" field if the given value is not nil.
-func (x *UnsubscribeScopedUpdate) SetNillableSendingSource(v *string) *UnsubscribeScopedUpdate {
+func (x *UnsubscribeScopedUpdate) SetNillableSendingSource(v *sendingsource.Kind) *UnsubscribeScopedUpdate {
 	if v != nil {
 		x.SetSendingSource(*v)
 	}
@@ -93534,6 +93675,32 @@ func (x *UnsubscribeScopedUpdate) SetNillableSendingSource(v *string) *Unsubscri
 }
 
 const RoleOf_UnsubscribeScopedUpdate_SetNillableSendingSource = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *UnsubscribeScopedUpdate) SetAutomationID(v int64) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *UnsubscribeScopedUpdate) SetNillableAutomationID(v *int64) *UnsubscribeScopedUpdate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetNillableAutomationID = RoleStep
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (x *UnsubscribeScopedUpdate) ClearAutomationID() *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.ClearAutomationID() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_ClearAutomationID = RoleStep
 
 // SetVia sets the "via" field.
 func (x *UnsubscribeScopedUpdate) SetVia(v unsubscribe.Via) *UnsubscribeScopedUpdate {
@@ -93602,6 +93769,22 @@ func (x *UnsubscribeScopedUpdate) ClearContact() *UnsubscribeScopedUpdate {
 }
 
 const RoleOf_UnsubscribeScopedUpdate_ClearContact = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *UnsubscribeScopedUpdate) SetAutomation(v *Automation) *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_SetAutomation = RoleStep
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (x *UnsubscribeScopedUpdate) ClearAutomation() *UnsubscribeScopedUpdate {
+	x.set = append(x.set, func(b *UnsubscribeUpdate) { b.ClearAutomation() })
+	return x
+}
+
+const RoleOf_UnsubscribeScopedUpdate_ClearAutomation = RoleStep
 
 // build makes the ent update on the client of s and verifies the references it sets.
 func (x *UnsubscribeScopedUpdate) build(ctx context.Context, s *Scoped) (*UnsubscribeUpdate, error) {

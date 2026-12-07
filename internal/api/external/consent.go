@@ -24,7 +24,10 @@ func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.Crea
 }
 
 func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput) (*externalapi.UnsubscribeResource, error) {
-	in := inputs.OptOut(req)
+	in, err := inputs.OptOut(req)
+	if err != nil {
+		return nil, err
+	}
 	in.Channel = inputs.ConsentChannel(req.Channel.Or(externalapi.ConsentChannelEmail))
 	u, err := h.unsubscribe.OptOut(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {

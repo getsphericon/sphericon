@@ -18,10 +18,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // ErrNoOccurrence refuses an observation applied without the time it occurred, a caller's bug.
@@ -61,19 +61,19 @@ const (
 type Key struct {
 	Channel     channels.Channel
 	Destination string
-	Source      string
+	Source      sendingsource.Source
 }
 
 // Everything is the Key of destination's `everything` source on channel: its Channel-wide opt-out,
 // and the Confirmation and Engagement tracking consent, which are stamped on it.
 func Everything(channel channels.Channel, destination string) Key {
-	return Key{Channel: channel, Destination: destination, Source: eligibility.SourceEverything}
+	return Key{Channel: channel, Destination: destination, Source: sendingsource.Everything()}
 }
 
 // The unique constraint of the stamp's table: one row per key, which Hold inserts ON CONFLICT DO
 // NOTHING before it locks it.
 var _ = db.Declare(
-	db.Fault("consent_stamps_ws_channel_dest_source", "Hold inserts ON CONFLICT (workspace_id, channel, destination, sending_source) DO NOTHING"),
+	db.Fault("consent_stamps_ws_channel_dest_source", "Hold inserts ON CONFLICT (workspace_id, channel, destination, sending_source, automation_id) DO NOTHING"),
 )
 
 // Module orders the Consent observations. It holds nothing: every call takes the scope whose
@@ -103,8 +103,9 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) 
 	err := s.ConsentStamp().Create().
 		SetChannel(k.Channel).
 		SetDestination(k.Destination).
-		SetSendingSource(k.Source).
-		OnConflictColumns(consentstamp.FieldWorkspaceID, consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource).
+		SetSendingSource(k.Source.Kind()).
+		SetNillableAutomationID(k.Source.AutomationRef()).
+		OnConflictColumns(consentstamp.FieldWorkspaceID, consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource, consentstamp.FieldAutomationID).
 		DoNothing().
 		Exec(ctx)
 	if _, err := db.Inserted(err); err != nil {
@@ -252,6 +253,16 @@ func of(k Key) []predicate.ConsentStamp {
 	return []predicate.ConsentStamp{
 		consentstamp.ChannelEQ(k.Channel),
 		consentstamp.DestinationEQ(k.Destination),
-		consentstamp.SendingSourceEQ(k.Source),
+		consentstamp.SendingSourceEQ(k.Source.Kind()),
+		automationOf(k.Source),
 	}
+}
+
+// automationOf matches the stamps of src's Automation: its id on an `automation` source, none on
+// any other.
+func automationOf(src sendingsource.Source) predicate.ConsentStamp {
+	if id, ok := src.AutomationID(); ok {
+		return consentstamp.AutomationID(id)
+	}
+	return consentstamp.AutomationIDIsNil()
 }

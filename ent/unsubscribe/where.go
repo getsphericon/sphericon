@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // ID filters vertices based on their ID field.
@@ -76,9 +77,9 @@ func Destination(v string) predicate.Unsubscribe {
 	return predicate.Unsubscribe(sql.FieldEQ(FieldDestination, v))
 }
 
-// SendingSource applies equality check predicate on the "sending_source" field. It's identical to SendingSourceEQ.
-func SendingSource(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldEQ(FieldSendingSource, v))
+// AutomationID applies equality check predicate on the "automation_id" field. It's identical to AutomationIDEQ.
+func AutomationID(v int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldEQ(FieldAutomationID, v))
 }
 
 // ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
@@ -282,68 +283,63 @@ func DestinationContainsFold(v string) predicate.Unsubscribe {
 }
 
 // SendingSourceEQ applies the EQ predicate on the "sending_source" field.
-func SendingSourceEQ(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldEQ(FieldSendingSource, v))
+func SendingSourceEQ(v sendingsource.Kind) predicate.Unsubscribe {
+	vc := v
+	return predicate.Unsubscribe(sql.FieldEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceNEQ applies the NEQ predicate on the "sending_source" field.
-func SendingSourceNEQ(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldNEQ(FieldSendingSource, v))
+func SendingSourceNEQ(v sendingsource.Kind) predicate.Unsubscribe {
+	vc := v
+	return predicate.Unsubscribe(sql.FieldNEQ(FieldSendingSource, vc))
 }
 
 // SendingSourceIn applies the In predicate on the "sending_source" field.
-func SendingSourceIn(vs ...string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldIn(FieldSendingSource, vs...))
+func SendingSourceIn(vs ...sendingsource.Kind) predicate.Unsubscribe {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Unsubscribe(sql.FieldIn(FieldSendingSource, v...))
 }
 
 // SendingSourceNotIn applies the NotIn predicate on the "sending_source" field.
-func SendingSourceNotIn(vs ...string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldNotIn(FieldSendingSource, vs...))
+func SendingSourceNotIn(vs ...sendingsource.Kind) predicate.Unsubscribe {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Unsubscribe(sql.FieldNotIn(FieldSendingSource, v...))
 }
 
-// SendingSourceGT applies the GT predicate on the "sending_source" field.
-func SendingSourceGT(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldGT(FieldSendingSource, v))
+// AutomationIDEQ applies the EQ predicate on the "automation_id" field.
+func AutomationIDEQ(v int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldEQ(FieldAutomationID, v))
 }
 
-// SendingSourceGTE applies the GTE predicate on the "sending_source" field.
-func SendingSourceGTE(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldGTE(FieldSendingSource, v))
+// AutomationIDNEQ applies the NEQ predicate on the "automation_id" field.
+func AutomationIDNEQ(v int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNEQ(FieldAutomationID, v))
 }
 
-// SendingSourceLT applies the LT predicate on the "sending_source" field.
-func SendingSourceLT(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldLT(FieldSendingSource, v))
+// AutomationIDIn applies the In predicate on the "automation_id" field.
+func AutomationIDIn(vs ...int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldIn(FieldAutomationID, vs...))
 }
 
-// SendingSourceLTE applies the LTE predicate on the "sending_source" field.
-func SendingSourceLTE(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldLTE(FieldSendingSource, v))
+// AutomationIDNotIn applies the NotIn predicate on the "automation_id" field.
+func AutomationIDNotIn(vs ...int64) predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNotIn(FieldAutomationID, vs...))
 }
 
-// SendingSourceContains applies the Contains predicate on the "sending_source" field.
-func SendingSourceContains(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldContains(FieldSendingSource, v))
+// AutomationIDIsNil applies the IsNil predicate on the "automation_id" field.
+func AutomationIDIsNil() predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldIsNull(FieldAutomationID))
 }
 
-// SendingSourceHasPrefix applies the HasPrefix predicate on the "sending_source" field.
-func SendingSourceHasPrefix(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldHasPrefix(FieldSendingSource, v))
-}
-
-// SendingSourceHasSuffix applies the HasSuffix predicate on the "sending_source" field.
-func SendingSourceHasSuffix(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldHasSuffix(FieldSendingSource, v))
-}
-
-// SendingSourceEqualFold applies the EqualFold predicate on the "sending_source" field.
-func SendingSourceEqualFold(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldEqualFold(FieldSendingSource, v))
-}
-
-// SendingSourceContainsFold applies the ContainsFold predicate on the "sending_source" field.
-func SendingSourceContainsFold(v string) predicate.Unsubscribe {
-	return predicate.Unsubscribe(sql.FieldContainsFold(FieldSendingSource, v))
+// AutomationIDNotNil applies the NotNil predicate on the "automation_id" field.
+func AutomationIDNotNil() predicate.Unsubscribe {
+	return predicate.Unsubscribe(sql.FieldNotNull(FieldAutomationID))
 }
 
 // ViaEQ applies the EQ predicate on the "via" field.
@@ -444,6 +440,29 @@ func HasContact() predicate.Unsubscribe {
 func HasContactWith(preds ...predicate.Contact) predicate.Unsubscribe {
 	return predicate.Unsubscribe(func(s *sql.Selector) {
 		step := newContactStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAutomation applies the HasEdge predicate on the "automation" edge.
+func HasAutomation() predicate.Unsubscribe {
+	return predicate.Unsubscribe(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAutomationWith applies the HasEdge predicate on the "automation" edge with a given conditions (other predicates).
+func HasAutomationWith(preds ...predicate.Automation) predicate.Unsubscribe {
+	return predicate.Unsubscribe(func(s *sql.Selector) {
+		step := newAutomationStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 const (
@@ -29,6 +30,8 @@ const (
 	FieldSurface = "surface"
 	// FieldSendingSource holds the string denoting the sending_source field in the database.
 	FieldSendingSource = "sending_source"
+	// FieldAutomationID holds the string denoting the automation_id field in the database.
+	FieldAutomationID = "automation_id"
 	// FieldRecipient holds the string denoting the recipient field in the database.
 	FieldRecipient = "recipient"
 	// FieldFromEmail holds the string denoting the from_email field in the database.
@@ -53,6 +56,8 @@ const (
 	EdgeIntegration = "integration"
 	// EdgeOutboundMessage holds the string denoting the outbound_message edge name in mutations.
 	EdgeOutboundMessage = "outbound_message"
+	// EdgeAutomation holds the string denoting the automation edge name in mutations.
+	EdgeAutomation = "automation"
 	// Table holds the table name of the capturedmessage in the database.
 	Table = "captured_messages"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -76,6 +81,13 @@ const (
 	OutboundMessageInverseTable = "outbound_messages"
 	// OutboundMessageColumn is the table column denoting the outbound_message relation/edge.
 	OutboundMessageColumn = "outbound_message_id"
+	// AutomationTable is the table that holds the automation relation/edge.
+	AutomationTable = "captured_messages"
+	// AutomationInverseTable is the table name for the Automation entity.
+	// It exists in this package in order to avoid circular dependency with the "automation" package.
+	AutomationInverseTable = "automations"
+	// AutomationColumn is the table column denoting the automation relation/edge.
+	AutomationColumn = "automation_id"
 )
 
 // Columns holds all SQL columns for capturedmessage fields.
@@ -88,6 +100,7 @@ var Columns = []string{
 	FieldOutboundMessageID,
 	FieldSurface,
 	FieldSendingSource,
+	FieldAutomationID,
 	FieldRecipient,
 	FieldFromEmail,
 	FieldFromName,
@@ -150,6 +163,16 @@ func SurfaceValidator(s Surface) error {
 	}
 }
 
+// SendingSourceValidator is a validator for the "sending_source" field enum values. It is called by the builders before save.
+func SendingSourceValidator(ss sendingsource.Kind) error {
+	switch ss {
+	case "everything", "broadcasts", "automation":
+		return nil
+	default:
+		return fmt.Errorf("capturedmessage: invalid enum value for sending_source field: %q", ss)
+	}
+}
+
 // OrderOption defines the ordering options for the CapturedMessage queries.
 type OrderOption func(*sql.Selector)
 
@@ -191,6 +214,11 @@ func BySurface(opts ...sql.OrderTermOption) OrderOption {
 // BySendingSource orders the results by the sending_source field.
 func BySendingSource(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSendingSource, opts...).ToFunc()
+}
+
+// ByAutomationID orders the results by the automation_id field.
+func ByAutomationID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAutomationID, opts...).ToFunc()
 }
 
 // ByRecipient orders the results by the recipient field.
@@ -248,6 +276,13 @@ func ByOutboundMessageField(field string, opts ...sql.OrderTermOption) OrderOpti
 		sqlgraph.OrderByNeighborTerms(s, newOutboundMessageStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAutomationField orders the results by automation field.
+func ByAutomationField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAutomationStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -269,6 +304,13 @@ func newOutboundMessageStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, OutboundMessageTable, OutboundMessageColumn),
 	)
 }
+func newAutomationStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AutomationInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, AutomationTable, AutomationColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -282,6 +324,9 @@ const (
 	ReadsOf_HasOutboundMessage     = ""
 	ReadsOf_HasOutboundMessageWith = "OutboundMessage"
 	ReadsOf_ByOutboundMessageField = "OutboundMessage"
+	ReadsOf_HasAutomation          = ""
+	ReadsOf_HasAutomationWith      = "Automation"
+	ReadsOf_ByAutomationField      = "Automation"
 )
 
 // Values is every value of the Surface enum, in the schema's order.

@@ -43,6 +43,11 @@ func (m *Module) EraseSMS(ctx context.Context, s *ent.Scoped, contactID int64, n
 			sql.ColumnsEQ(t.C(unsubscribe.FieldWorkspaceID), sel.C(unsubscribe.FieldWorkspaceID)),
 			sql.EQ(t.C(unsubscribe.FieldChannel), string(channels.SMS)),
 			sql.ColumnsEQ(t.C(unsubscribe.FieldSendingSource), sel.C(unsubscribe.FieldSendingSource)),
+			// raw sql: the same Automation or none on both, a null-safe comparison of two columns
+			// ent predicates cannot name.
+			sql.P(func(b *sql.Builder) {
+				b.WriteString(t.C(unsubscribe.FieldAutomationID)).WriteString(" IS NOT DISTINCT FROM ").WriteString(sel.C(unsubscribe.FieldAutomationID))
+			}),
 			phone.HashedIn(t.C(unsubscribe.FieldDestination), sel.C(unsubscribe.FieldDestination)),
 		))))
 	}

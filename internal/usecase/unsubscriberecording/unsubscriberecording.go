@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -75,7 +74,7 @@ type stop struct {
 // record is RecordLink for an opt-out made as st says.
 func (u *UseCase) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, st stop) error {
 	target.Destination = emailcase.Of(target.Destination)
-	if target.Destination == "" || target.WorkspaceID == 0 || target.Source == "" || target.Channel == "" {
+	if target.Destination == "" || target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
 		return nil
 	}
 	// The Workspace comes from the signed unsubscribe token (no membership or api
@@ -146,7 +145,7 @@ func (u *UseCase) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.P
 // Automation exits its active Enrollment (two effects from one action), and one by a link in a
 // message is attributed to it.
 func (u *UseCase) exitAndAttribute(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
-	if automationID, isAutomation := eligibility.ParseAutomationSource(target.Source); isAutomation && target.ContactID != 0 {
+	if automationID, isAutomation := target.Source.AutomationID(); isAutomation && target.ContactID != 0 {
 		if _, err := u.automations.Exit(ctx, sc, automationID, target.ContactID); err != nil {
 			return err
 		}

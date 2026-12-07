@@ -97,7 +97,7 @@ func (w *Workspace) RequireUnsubscribed(email string) {
 	eventually(w.t, func() (bool, error) {
 		doc, found, err := w.contactExport(email)
 		return found && lo.ContainsBy(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe) bool {
-			return strings.EqualFold(u.Destination, email) && u.SendingSource == "broadcasts"
+			return strings.EqualFold(u.Destination, email) && u.SendingSource.Kind == externalapi.SendingSourceKindBroadcasts
 		}), err
 	}, "%s never read as unsubscribed from broadcasts", email)
 }

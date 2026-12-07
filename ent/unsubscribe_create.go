@@ -11,10 +11,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 )
 
 // UnsubscribeCreate is the builder for creating a Unsubscribe entity.
@@ -80,8 +82,22 @@ func (_c *UnsubscribeCreate) SetDestination(v string) *UnsubscribeCreate {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (_c *UnsubscribeCreate) SetSendingSource(v string) *UnsubscribeCreate {
+func (_c *UnsubscribeCreate) SetSendingSource(v sendingsource.Kind) *UnsubscribeCreate {
 	_c.mutation.SetSendingSource(v)
+	return _c
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (_c *UnsubscribeCreate) SetAutomationID(v int64) *UnsubscribeCreate {
+	_c.mutation.SetAutomationID(v)
+	return _c
+}
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (_c *UnsubscribeCreate) SetNillableAutomationID(v *int64) *UnsubscribeCreate {
+	if v != nil {
+		_c.SetAutomationID(*v)
+	}
 	return _c
 }
 
@@ -127,6 +143,11 @@ func (_c *UnsubscribeCreate) SetWorkspace(v *Workspace) *UnsubscribeCreate {
 // SetContact sets the "contact" edge to the Contact entity.
 func (_c *UnsubscribeCreate) SetContact(v *Contact) *UnsubscribeCreate {
 	return _c.SetContactID(v.ID)
+}
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (_c *UnsubscribeCreate) SetAutomation(v *Automation) *UnsubscribeCreate {
+	return _c.SetAutomationID(v.ID)
 }
 
 // Mutation returns the UnsubscribeMutation object of the builder.
@@ -271,7 +292,7 @@ func (_c *UnsubscribeCreate) createSpec() (*Unsubscribe, *sqlgraph.CreateSpec) {
 		_node.Destination = value
 	}
 	if value, ok := _c.mutation.SendingSource(); ok {
-		_spec.SetField(unsubscribe.FieldSendingSource, field.TypeString, value)
+		_spec.SetField(unsubscribe.FieldSendingSource, field.TypeEnum, value)
 		_node.SendingSource = value
 	}
 	if value, ok := _c.mutation.Via(); ok {
@@ -310,6 +331,23 @@ func (_c *UnsubscribeCreate) createSpec() (*Unsubscribe, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ContactID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AutomationIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   unsubscribe.AutomationTable,
+			Columns: []string{unsubscribe.AutomationColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(automation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AutomationID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -413,7 +451,7 @@ func (u *UnsubscribeUpsert) UpdateDestination() *UnsubscribeUpsert {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (u *UnsubscribeUpsert) SetSendingSource(v string) *UnsubscribeUpsert {
+func (u *UnsubscribeUpsert) SetSendingSource(v sendingsource.Kind) *UnsubscribeUpsert {
 	u.Set(unsubscribe.FieldSendingSource, v)
 	return u
 }
@@ -421,6 +459,24 @@ func (u *UnsubscribeUpsert) SetSendingSource(v string) *UnsubscribeUpsert {
 // UpdateSendingSource sets the "sending_source" field to the value that was provided on create.
 func (u *UnsubscribeUpsert) UpdateSendingSource() *UnsubscribeUpsert {
 	u.SetExcluded(unsubscribe.FieldSendingSource)
+	return u
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (u *UnsubscribeUpsert) SetAutomationID(v int64) *UnsubscribeUpsert {
+	u.Set(unsubscribe.FieldAutomationID, v)
+	return u
+}
+
+// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
+func (u *UnsubscribeUpsert) UpdateAutomationID() *UnsubscribeUpsert {
+	u.SetExcluded(unsubscribe.FieldAutomationID)
+	return u
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (u *UnsubscribeUpsert) ClearAutomationID() *UnsubscribeUpsert {
+	u.SetNull(unsubscribe.FieldAutomationID)
 	return u
 }
 
@@ -568,7 +624,7 @@ func (u *UnsubscribeUpsertOne) UpdateDestination() *UnsubscribeUpsertOne {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (u *UnsubscribeUpsertOne) SetSendingSource(v string) *UnsubscribeUpsertOne {
+func (u *UnsubscribeUpsertOne) SetSendingSource(v sendingsource.Kind) *UnsubscribeUpsertOne {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.SetSendingSource(v)
 	})
@@ -578,6 +634,27 @@ func (u *UnsubscribeUpsertOne) SetSendingSource(v string) *UnsubscribeUpsertOne 
 func (u *UnsubscribeUpsertOne) UpdateSendingSource() *UnsubscribeUpsertOne {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.UpdateSendingSource()
+	})
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (u *UnsubscribeUpsertOne) SetAutomationID(v int64) *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.SetAutomationID(v)
+	})
+}
+
+// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
+func (u *UnsubscribeUpsertOne) UpdateAutomationID() *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.UpdateAutomationID()
+	})
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (u *UnsubscribeUpsertOne) ClearAutomationID() *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.ClearAutomationID()
 	})
 }
 
@@ -897,7 +974,7 @@ func (u *UnsubscribeUpsertBulk) UpdateDestination() *UnsubscribeUpsertBulk {
 }
 
 // SetSendingSource sets the "sending_source" field.
-func (u *UnsubscribeUpsertBulk) SetSendingSource(v string) *UnsubscribeUpsertBulk {
+func (u *UnsubscribeUpsertBulk) SetSendingSource(v sendingsource.Kind) *UnsubscribeUpsertBulk {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.SetSendingSource(v)
 	})
@@ -907,6 +984,27 @@ func (u *UnsubscribeUpsertBulk) SetSendingSource(v string) *UnsubscribeUpsertBul
 func (u *UnsubscribeUpsertBulk) UpdateSendingSource() *UnsubscribeUpsertBulk {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.UpdateSendingSource()
+	})
+}
+
+// SetAutomationID sets the "automation_id" field.
+func (u *UnsubscribeUpsertBulk) SetAutomationID(v int64) *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.SetAutomationID(v)
+	})
+}
+
+// UpdateAutomationID sets the "automation_id" field to the value that was provided on create.
+func (u *UnsubscribeUpsertBulk) UpdateAutomationID() *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.UpdateAutomationID()
+	})
+}
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (u *UnsubscribeUpsertBulk) ClearAutomationID() *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.ClearAutomationID()
 	})
 }
 

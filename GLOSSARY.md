@@ -1011,7 +1011,7 @@ terminal state:
 It ends at the moment it reaches that state, and the Automation report counts its outcome on that
 moment's Report day and its duration from when it began.
 An unsubscribe from the Automation has two
-effects from one action — it records the durable opt-out (scope `automation:<id>`) _and_ moves
+effects from one action — it records the durable opt-out (its Sending source the Automation) _and_ moves
 the active Enrollment to `exited`, whichever Channel it came from; an exit event likewise exits
 the Enrollment. An Enrollment that begins after the unsubscribe has its sends Skipped and runs its
 other Steps. Any other reason a send step's message is Skipped (no Destination on its Channel, an

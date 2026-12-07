@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/deferralcause"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
@@ -73,8 +74,11 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Int64("contact_id").
 			Optional().
 			Nillable(),
-		// The unsubscribe Sending source; nil for transactional (it carries none).
-		field.String("sending_source").
+		// The kind of the unsubscribe Sending source; nil for transactional and confirmation (they
+		// carry none). An `automation` source's Automation is the message's own automation_id
+		// (sendingsource.Of).
+		field.Enum("sending_source").
+			GoType(sendingsource.Kind("")).
 			Optional().
 			Nillable(),
 		// Domain of the effective From address, stamped on email.* Events so the

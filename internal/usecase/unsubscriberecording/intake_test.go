@@ -1,7 +1,6 @@
 package unsubscriberecording_test
 
 import (
-	"strconv"
 	"testing"
 	"time"
 
@@ -9,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -24,19 +23,20 @@ func TestUnsubscribeValidatesTheSourceAndIsIdempotent(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, "  ", eligibility.SourceBroadcasts)
+	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, "  ", sendingsource.Broadcasts())
 	require.ErrorIs(t, err, unsubscribes.ErrDestinationEmpty)
-	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, "newsletter")
-	require.ErrorIs(t, err, eligibility.ErrInvalidSource)
-	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, "automation:999999")
+	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Source{})
+	require.ErrorIs(t, err, sendingsource.ErrInvalid)
+	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Automation(999999))
 	require.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation)
 
-	first, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, "Alice@Example.com", eligibility.SourceBroadcasts)
+	first, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, "Alice@Example.com", sendingsource.Broadcasts())
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, first.Destination)
-	assert.Equal(t, eligibility.SourceBroadcasts, first.SendingSource)
+	assert.Equal(t, sendingsource.KindBroadcasts, first.SendingSource)
+	assert.Nil(t, first.AutomationID)
 
-	again, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, eligibility.SourceBroadcasts)
+	again, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Broadcasts())
 	require.NoError(t, err)
 	assert.Equal(t, first.ID, again.ID, "a repeat is a no-op")
 }
@@ -44,11 +44,13 @@ func TestUnsubscribeValidatesTheSourceAndIsIdempotent(t *testing.T) {
 func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	source := "automation:" + strconv.Itoa(fixtures.AutomationWelcomeSeriesID)
+	source := sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)
 
 	got, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceEmail, source)
 	require.NoError(t, err)
-	assert.Equal(t, source, got.SendingSource)
+	gotSource, err := unsubscribes.SourceOf(got)
+	require.NoError(t, err)
+	assert.Equal(t, source, gotSource)
 
 	_, err = testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceEmail, source)
 	assert.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation, "another Workspace's Automation is unknown")
@@ -78,7 +80,7 @@ func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := testhelper.Module[*unsubscriberecording.UseCase](env).Unsubscribe(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		fixtures.ContactAliceEmail, eligibility.AutomationSource(fixtures.AutomationWelcomeSeriesID))
+		fixtures.ContactAliceEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*events.EmailEngagement](t, env, systemevent.EmailUnsubscribed)
 

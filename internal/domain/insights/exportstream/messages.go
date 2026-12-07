@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
 )
 
@@ -20,34 +21,34 @@ const MessagesSchema = "ExportMessageRow"
 // delivery provenance and outcome, never a subject or a body. Every key is always present,
 // an absent value is null, ids are decimal strings like everywhere in /api.
 type MessageRow struct {
-	ID                int64              `json:"id,string"`
-	Kind              string             `json:"kind"`
-	Channel           string             `json:"channel"`
-	Destination       *string            `json:"destination"`
-	Status            string             `json:"status"`
-	SkippedReason     *skipreason.Reason `json:"skipped_reason"`
-	Failure           *string            `json:"failure"`
-	ContactID         *int64             `json:"contact_id,string"`
-	BroadcastID       *int64             `json:"broadcast_id,string"`
-	AutomationID      *int64             `json:"automation_id,string"`
-	AutomationRunID   *int64             `json:"automation_run_id,string"`
-	AutomationVersion *int               `json:"automation_version"`
-	AutomationStepID  *automationstep.ID `json:"automation_step_id"`
-	IntegrationID     *int64             `json:"integration_id,string"`
-	TemplateID        *int64             `json:"template_id,string"`
-	SendingSource     *string            `json:"sending_source"`
-	SendingDomain     *string            `json:"sending_domain"`
-	ProviderMessageID *string            `json:"provider_message_id"`
-	ClaimedAt         time.Time          `json:"claimed_at"`
-	SentAt            *time.Time         `json:"sent_at"`
-	DeliveredAt       *time.Time         `json:"delivered_at"`
-	BouncedAt         *time.Time         `json:"bounced_at"`
-	UndeliveredAt     *time.Time         `json:"undelivered_at"`
-	UndeliveredCode   *string            `json:"undelivered_code"`
-	ComplainedAt      *time.Time         `json:"complained_at"`
-	OpenedAt          *time.Time         `json:"opened_at"`
-	ClickedAt         *time.Time         `json:"clicked_at"`
-	Captured          bool               `json:"captured"`
+	ID                int64               `json:"id,string"`
+	Kind              string              `json:"kind"`
+	Channel           string              `json:"channel"`
+	Destination       *string             `json:"destination"`
+	Status            string              `json:"status"`
+	SkippedReason     *skipreason.Reason  `json:"skipped_reason"`
+	Failure           *string             `json:"failure"`
+	ContactID         *int64              `json:"contact_id,string"`
+	BroadcastID       *int64              `json:"broadcast_id,string"`
+	AutomationID      *int64              `json:"automation_id,string"`
+	AutomationRunID   *int64              `json:"automation_run_id,string"`
+	AutomationVersion *int                `json:"automation_version"`
+	AutomationStepID  *automationstep.ID  `json:"automation_step_id"`
+	IntegrationID     *int64              `json:"integration_id,string"`
+	TemplateID        *int64              `json:"template_id,string"`
+	SendingSource     *sendingsource.Kind `json:"sending_source"`
+	SendingDomain     *string             `json:"sending_domain"`
+	ProviderMessageID *string             `json:"provider_message_id"`
+	ClaimedAt         time.Time           `json:"claimed_at"`
+	SentAt            *time.Time          `json:"sent_at"`
+	DeliveredAt       *time.Time          `json:"delivered_at"`
+	BouncedAt         *time.Time          `json:"bounced_at"`
+	UndeliveredAt     *time.Time          `json:"undelivered_at"`
+	UndeliveredCode   *string             `json:"undelivered_code"`
+	ComplainedAt      *time.Time          `json:"complained_at"`
+	OpenedAt          *time.Time          `json:"opened_at"`
+	ClickedAt         *time.Time          `json:"clicked_at"`
+	Captured          bool                `json:"captured"`
 	// Tracked and TrackingWithdrawnAt are the two facts of the message's tracking (ADR 0120): it
 	// is tracked while the first holds and the second is absent. TrackingDecidedAt is when a render
 	// decided the first: absent for a message no render decided (Tracked false) and for one sent
