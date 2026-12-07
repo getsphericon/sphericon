@@ -1520,6 +1520,7 @@ export default interface Resources {
         "updatedAt": "Updated"
       },
       "errorTitle": "Could not export the contacts",
+      "filteredDescription": "The contacts the list shows now, one row each, with the columns you choose. The link to the file works once, for a minute.",
       "groups": {
         "attributes": "Attributes",
         "channels": "Channel states",
@@ -1672,6 +1673,12 @@ export default interface Resources {
     "contacts": {
       "actions": "Contact actions",
       "addContact": "Add contact",
+      "archivedAutomation": "{{name}} (archived)",
+      "channelStateFilters": {
+        "email": "Email state",
+        "sms": "SMS state",
+        "telegram": "Telegram state"
+      },
       "channelsTitle": "Channels",
       "clearEmailSearch": "Clear email search",
       "confirmationRequest": "Send confirmation request",
@@ -1691,6 +1698,9 @@ export default interface Resources {
       "moreWaysToAdd": "More ways to add contacts",
       "noMatches": "No contacts match",
       "noRecords": "No contacts yet",
+      "optedOutOfBroadcasts": "All broadcasts",
+      "optedOutOfEverything": "Everything",
+      "optedOutOfFilter": "Opted out of",
       "searchPlaceholder": "Search by email",
       "showMachineEvents": "Show machine events",
       "smsBrand": "Brand",

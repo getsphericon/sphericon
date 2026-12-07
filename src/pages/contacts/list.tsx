@@ -20,10 +20,22 @@ import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
+  siteAutomationsListOptions,
   siteContactsListQueryKey,
   siteTagsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteTagsListQuery } from '../../generated/site/zod.gen.ts'
+import type {
+  ChannelState,
+  ChannelStateChannel,
+  SendingSource,
+  SendingSourceKind,
+} from '../../generated/site/types.gen.ts'
+import {
+  zChannelState,
+  zSendingSourceKind,
+  zSiteAutomationsListQuery,
+  zSiteTagsListQuery,
+} from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
@@ -31,7 +43,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { countryOptions } from '../../utils/countries.ts'
-import { contactsListQuery } from '../../utils/listQueries.ts'
+import { contactsExportFilter, contactsListQuery } from '../../utils/listQueries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
@@ -101,13 +113,118 @@ function CountryFilter({
   )
 }
 
+// The Channel state picker of one Channel, beside the Tag: one of the states (ADR 0213).
+function ChannelStateFilter({
+  channel,
+  value,
+  onChange,
+}: {
+  channel: ChannelStateChannel
+  value: ChannelState | undefined
+  onChange: (next: ChannelState | undefined) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <FilterSelect
+      clearable
+      data={zChannelState.options.map((state) => ({
+        value: state,
+        label: t(($) => $.channelStates[state]),
+      }))}
+      value={value ?? null}
+      onChange={(next) =>
+        onChange(
+          zChannelState
+            .optional()
+            .catch(undefined)
+            .parse(next ?? undefined),
+        )
+      }
+      placeholder={t(($) => $.contacts.channelStateFilters[channel])}
+    />
+  )
+}
+
+// The picker's value of a source: the kind, or the Automation's id after its kind.
+const optedOutOfValue = (source: SendingSource | undefined) =>
+  source && (source.kind === 'automation' ? `automation:${source.automationId}` : source.kind)
+
+// The "Opted out of" picker: everything, all Broadcasts, or an Automation by name, archived ones
+// included, matched exactly. The Automations are fetched once the dropdown first opens, or at once
+// when the URL names one, so its name shows.
+function OptedOutOfFilter({
+  workspaceId,
+  value,
+  onChange,
+}: {
+  workspaceId: string
+  value: SendingSource | undefined
+  onChange: (next: SendingSource | undefined) => void
+}) {
+  const { t } = useTranslation()
+  const [opened, setOpened] = useState(false)
+  const enabled = opened || value?.kind === 'automation'
+  const pageSize = maxPageSize(zSiteAutomationsListQuery)
+  const live = useQuery({
+    ...siteAutomationsListOptions({ path: { workspaceId }, query: { pageSize } }),
+    enabled,
+  })
+  const archived = useQuery({
+    ...siteAutomationsListOptions({ path: { workspaceId }, query: { pageSize, archived: true } }),
+    enabled,
+  })
+  const automations = [
+    ...(live.data?.items ?? []).map((row) => ({ value: `automation:${row.id}`, label: row.name })),
+    ...(archived.data?.items ?? []).map((row) => ({
+      value: `automation:${row.id}`,
+      label: t(($) => $.contacts.archivedAutomation, { name: row.name }),
+    })),
+  ]
+  const data = [
+    { value: 'everything', label: t(($) => $.contacts.optedOutOfEverything) },
+    { value: 'broadcasts', label: t(($) => $.contacts.optedOutOfBroadcasts) },
+    ...automations,
+  ]
+  return (
+    <FilterSelect
+      w={200}
+      searchable
+      clearable
+      data={data}
+      value={optedOutOfValue(value) ?? null}
+      onChange={(next) => {
+        const [kind, automationId] = (next ?? '').split(':')
+        const parsed = zSendingSourceKind.safeParse(kind)
+        onChange(
+          parsed.success
+            ? { kind: parsed.data, ...(automationId !== undefined && { automationId }) }
+            : undefined,
+        )
+      }}
+      onDropdownOpen={() => setOpened(true)}
+      placeholder={t(($) => $.contacts.optedOutOfFilter)}
+    />
+  )
+}
+
 export function ContactsListPage() {
   const queryClient = useQueryClient()
   const pageNavigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
   const search = contactsRoute.useSearch()
-  const { email, tag, country, importId } = search
+  const {
+    email,
+    tag,
+    country,
+    emailState,
+    smsState,
+    telegramState,
+    emailOptedOutOf,
+    emailOptedOutOfAutomationId,
+    importId,
+  } = search
+  const consentFiltered = Boolean(emailState || smsState || telegramState || emailOptedOutOf)
   const navigate = useNavigate({ from: contactsRoute.fullPath })
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
@@ -119,6 +236,11 @@ export function ContactsListPage() {
     email?: string | undefined
     tag?: string | undefined
     country?: string | undefined
+    emailState?: ChannelState | undefined
+    smsState?: ChannelState | undefined
+    telegramState?: ChannelState | undefined
+    emailOptedOutOf?: SendingSourceKind | undefined
+    emailOptedOutOfAutomationId?: string | undefined
   }) => void navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   const searchPlaceholder = t(($) => $.contacts.searchPlaceholder)
   const textFilter = useTableSearch(email, searchPlaceholder, (value) =>
@@ -156,6 +278,7 @@ export function ContactsListPage() {
       <ContactCreateModal opened={createOpened} onClose={closeCreate} />
       <ContactCsvExportModal
         workspaceId={workspaceId}
+        filter={contactsExportFilter(search)}
         opened={exportOpened}
         onClose={closeExport}
       />
@@ -206,6 +329,38 @@ export function ContactsListPage() {
                 value={tag}
                 onChange={(next) => setFilter({ tag: next })}
               />
+              <ChannelStateFilter
+                channel="email"
+                value={emailState}
+                onChange={(next) => setFilter({ emailState: next })}
+              />
+              <ChannelStateFilter
+                channel="sms"
+                value={smsState}
+                onChange={(next) => setFilter({ smsState: next })}
+              />
+              <ChannelStateFilter
+                channel="telegram"
+                value={telegramState}
+                onChange={(next) => setFilter({ telegramState: next })}
+              />
+              <OptedOutOfFilter
+                workspaceId={workspaceId}
+                value={
+                  emailOptedOutOf && {
+                    kind: emailOptedOutOf,
+                    ...(emailOptedOutOfAutomationId !== undefined && {
+                      automationId: emailOptedOutOfAutomationId,
+                    }),
+                  }
+                }
+                onChange={(next) =>
+                  setFilter({
+                    emailOptedOutOf: next?.kind,
+                    emailOptedOutOfAutomationId: next?.automationId,
+                  })
+                }
+              />
             </Group>
           ),
           draft: textFilter.header.draft,
@@ -229,7 +384,7 @@ export function ContactsListPage() {
         // A search or filter that matches nothing is not an empty Workspace: it offers to clear the
         // filter, not to create the first contact.
         empty={
-          email || tag || country
+          email || tag || country || consentFiltered
             ? {
                 title: t(($) => $.contacts.noMatches),
                 action: (

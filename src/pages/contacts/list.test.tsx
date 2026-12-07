@@ -5,6 +5,8 @@ import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
 import {
+  handleSiteAutomationsList,
+  handleSiteContactCsvExportsCreate,
   handleSiteContactImportsGet,
   handleSiteContactImportsUpload,
   handleSiteContactsDelete,
@@ -12,6 +14,10 @@ import {
   handleSiteTagsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
+import type {
+  SiteAutomationResource,
+  SiteContactCsvExportInput,
+} from '../../generated/site/types.gen.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -22,6 +28,7 @@ import {
   workspace,
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
+import { problem } from '../../test/problem.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -526,4 +533,119 @@ test('the reset clears an email that is still being typed', async () => {
   await expect.element(reset).toHaveAttribute('aria-disabled', 'true')
   await delay(350)
   expect(router.state.location.searchStr).toBe('')
+})
+
+// An Automation as the "Opted out of" filter lists it: by name, archived or not.
+const automationNamed = (id: string, name: string, archivedAt: string | null) =>
+  ({
+    id,
+    name,
+    archivedAt,
+    status: 'inactive',
+    live: null,
+    draft: null,
+    revision: 1,
+    ...TIMESTAMPS,
+  }) satisfies SiteAutomationResource
+
+// The live Automations, and the archived ones when the list asks for them.
+const serveAutomations = () =>
+  worker.use(
+    handleSiteAutomationsList(({ request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.get('archived') === 'true'
+          ? page([automationNamed(testId(7), 'Old flow', TIMESTAMPS.createdAt)])
+          : page([automationNamed(testId(5), 'Welcome', null)]),
+      ),
+    ),
+  )
+
+test('a Channel state and the source opted out of filter the request from the URL', async () => {
+  const requested: Record<string, string[]>[] = []
+  serveAutomations()
+  worker.use(
+    handleSiteContactsList(({ request }) => {
+      const params = new URL(request.url).searchParams
+      requested.push(
+        Object.fromEntries(
+          ['emailState', 'telegramState', 'emailOptedOutOf', 'emailOptedOutOfAutomationId'].map(
+            (key) => [key, params.getAll(key)],
+          ),
+        ),
+      )
+      return HttpResponse.json(page([]))
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('combobox', { name: 'Email state' }).click()
+  await screen.getByRole('option', { name: 'opted out' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ emailState: 'opted_out' })
+  await screen.getByRole('combobox', { name: 'Opted out of' }).click()
+  await expect.element(screen.getByRole('option', { name: 'Welcome' })).toBeVisible()
+  await screen.getByRole('option', { name: 'Old flow (archived)' }).click()
+
+  await expect
+    .poll(() => router.state.location.search)
+    .toEqual({
+      emailState: 'opted_out',
+      emailOptedOutOf: 'automation',
+      emailOptedOutOfAutomationId: testId(7),
+    })
+  await expect
+    .poll(() => requested.at(-1))
+    .toEqual({
+      emailState: ['opted_out'],
+      telegramState: [],
+      emailOptedOutOf: ['automation'],
+      emailOptedOutOfAutomationId: [testId(7)],
+    })
+  // A consent filter that matches nothing offers to clear it, not to add a contact.
+  await expect.element(screen.getByText('No contacts match')).toBeVisible()
+  await expectAccessible()
+})
+
+test('the consent filters of the URL fill the filters and the export holds the filtered list', async () => {
+  const sent: SiteContactCsvExportInput[] = []
+  serveAutomations()
+  worker.use(
+    handleSiteContactsList({ body: page([ALICE]) }),
+    handleSiteTagsList({ body: page([], 0) }),
+    handleSiteContactCsvExportsCreate(async ({ request }) => {
+      sent.push(await request.json())
+      // Refused, so the page does not follow a link: the request is what the test reads.
+      return problem(403, { code: 'permission_required', detail: 'not this time' })
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <ContactsListPage />,
+    withSearch(LIST_ROUTE, {
+      tag: 'vip',
+      telegramState: 'suppressed',
+      emailOptedOutOf: 'automation',
+      emailOptedOutOfAutomationId: testId(5),
+    }),
+  )
+
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Telegram state' }))
+    .toHaveValue('suppressed')
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Opted out of' }))
+    .toHaveValue('Welcome')
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Export contacts as CSV' })
+  await expect
+    .element(dialog.getByText('The contacts the list shows now', { exact: false }))
+    .toBeVisible()
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+
+  await expect
+    .poll(() => sent[0]?.filter)
+    .toEqual({
+      tag: 'vip',
+      telegramState: ['suppressed'],
+      emailOptedOutOf: { kind: 'automation', automationId: testId(5) },
+    })
+  expect(sent[0]?.segmentId).toBeUndefined()
 })
