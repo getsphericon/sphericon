@@ -95,9 +95,9 @@ func (r *Recorder) Click(ctx context.Context, token string, hit Hit) (string, er
 }
 
 // ShortLink records a click on the short tracked link of a Telegram message or an SMS (ADR 0083)
-// and returns the URL stored with its token. A Test send's link has no message: it records nothing.
-// A link that is not there is ErrNotFound: its URL went with it, whether it never existed or
-// message retention deleted it with its message (ADR 0143).
+// and returns the URL stored with its token, whatever the message's age (ADR 0215). A Test send's
+// link has no message: it records nothing. A link that is not there (it never existed, or an
+// Erasure deleted it with its URL) is ErrNotFound.
 func (r *Recorder) ShortLink(ctx context.Context, token string, hit Hit) (string, error) {
 	link, err := r.client.TrackedLink.Query().Where(trackedlink.Token(token)).Only(ctx)
 	switch {
@@ -154,10 +154,9 @@ func (r *Recorder) withLinkIdentity(ctx context.Context, e engaged, dest string)
 // host is refused as ErrNotFound unless m is that host's Workspace's (ADR 0038), which the signed
 // token says without a read. Nothing is recorded, silently, for a message that is not tracked
 // (outboundmessages.IsTracked) or whose Destination's effective consent is no longer to track (ADR
-// 0120), and for one that is gone (message retention deleted it, ADR 0143), whose Contact is gone
-// (erased) or whose Destination was cleared; a read that fails for any other reason, or a failed
-// publish, records nothing and is logged, since a tracked link never refuses its recipient (ADR
-// 0025).
+// 0120), and for one that is not there, whose Contact is gone (erased) or whose Destination was
+// cleared; a read that fails for any other reason, or a failed publish, records nothing and is
+// logged, since a tracked link never refuses its recipient (ADR 0025).
 //
 // recorded says whether the Event was published; e is then what the check read.
 //

@@ -1984,10 +1984,6 @@ export default interface Resources {
       "title": "Clicked links",
       "url": "Link"
     },
-    "linkExpired": {
-      "body": "It leads nowhere now. The message it came in may be too old.",
-      "title": "This link is no longer available"
-    },
     "lintWarnings": {
       "title": "{{count, number}} content warning" | "{{count, number}} content warnings"
     },
