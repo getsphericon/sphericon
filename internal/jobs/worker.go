@@ -46,7 +46,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
-	"github.com/getsphericon/sphericon/internal/usecase/eventretention"
 	"github.com/getsphericon/sphericon/internal/usecase/messageretention"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -112,10 +111,7 @@ type Deps struct {
 	Workspaces *workspaces.Module
 	// MessageRetention deletes old Outbound messages, keeping their figures (ADR 0143).
 	MessageRetention *messageretention.UseCase
-	// EventRetention deletes the analytical Events, their receipts, the Rule Firings and the
-	// withdrawal tombstones past the window (ADR 0019).
-	EventRetention *eventretention.UseCase
-	Attention      *needsattentionreport.UseCase
+	Attention        *needsattentionreport.UseCase
 	// Endpoints delivers the queued webhook deliveries (the one module the test sends use too) and
 	// lists the Workspaces whose endpoints ask for a Needs attention transition.
 	Endpoints *webhookendpoints.Module
@@ -127,8 +123,7 @@ type Deps struct {
 	SendingDomains *sendingdomains.Module
 	// StepExecution executes the steps of the Enrollments (the run_step and http_step jobs).
 	StepExecution *automations.StepExecution
-	// Automations prunes the skipped entries into Automations past the Events' window (ADR 0127)
-	// and lists the Automations the date scheduler ticks (ADR 0126).
+	// Automations lists the Automations the date scheduler ticks (ADR 0126).
 	Automations *automations.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
@@ -249,10 +244,9 @@ const StopTimeout = SoftStopTimeout + 5*time.Second
 // a notification. A poll-only client (no listener) keeps river's default of a second.
 const listenerFallbackPoll = 5 * time.Second
 
-// River job retention, explicit rather than river's defaults: bounds the
-// river_job table (Event retention is separate, ADR 0019). A job that ran out of attempts, an
-// event consumer's included, stays discarded for discardedJobRetention: time to notice it, fix
-// the cause and retry it from River UI (ADR 0101).
+// River job retention, explicit rather than river's defaults: bounds the river_job table. A job
+// that ran out of attempts, an event consumer's included, stays discarded for
+// discardedJobRetention: time to notice it, fix the cause and retry it from River UI (ADR 0101).
 const (
 	completedJobRetention = 24 * time.Hour
 	cancelledJobRetention = 24 * time.Hour
@@ -387,11 +381,9 @@ func corePeriodic(deps Deps) []periodic {
 		// the delivery Events of the retention window or the retained messages name (ADR 0185).
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
 		scheduled[SweepRecipientDomainsArgs](every(recipientDomainsSweepInterval), NewSweepRecipientDomainsWorker(deps.MailboxProviders)),
-		// Delete expired analytical Events (ADR 0019).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneEventsArgs](deps)),
+		// Delete the receipts of external facts past their 30 days (ADR 0215).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
-		// Delete the skipped entries into Automations past the same window (ADR 0127).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneSkippedEntriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
 		// Delete expired Outbound messages, keeping their figures (ADR 0143).

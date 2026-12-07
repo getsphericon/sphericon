@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -77,7 +76,7 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	assert.Equal(t, "2026-03-01", report.Previous.From)
 	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.Date, p })
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
-	assert.Equal(t, int32(400), report.EventsRetentionDays, "the default SPHERICON_EVENTS_RETENTION, in days")
+	assert.Zero(t, report.EventsRetentionDays, "every Event is kept (ADR 0215)")
 }
 
 // Email metrics became the email report, and Opens by hour and Deliverability its pages: the old
@@ -137,31 +136,18 @@ func everyWeekHour() [][2]int32 {
 	return slots
 }
 
-// At 05:00 UTC on March 14, the current period started exactly six days ago
-// (March 8 midnight EST). A single nanosecond decides whether its count is complete.
-func TestTheEmailReportsMachineOpensUseEachPeriodsLocalMidnight(t *testing.T) {
+// Every Event is kept (ADR 0215), so the machine opens of the current period and of the previous
+// one are both known.
+func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
 	zero := siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow})
-	unknown := siteapi.NilOpenCount{Null: true}
-	for _, tc := range []struct {
-		name              string
-		retention         time.Duration
-		days              int32
-		current, previous siteapi.NilOpenCount
-	}{
-		{"at cutoff", 6 * 24 * time.Hour, 6, zero, unknown},
-		{"past cutoff", 6*24*time.Hour - time.Nanosecond, 6, unknown, unknown},
-		{"one hour", time.Hour, 1, unknown, unknown},
-		{"forever", 0, 0, zero, zero},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.WithConfig(func(c *config.Config) { c.EventsRetention = tc.retention }))
-			client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
-			report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GothamID})
-			require.NoError(t, err)
-			assert.Equal(t, tc.days, report.EventsRetentionDays)
-			assert.Equal(t, tc.current, report.Current.MachineOpened)
-			assert.Equal(t, tc.previous, report.Previous.MachineOpened)
-		})
-	}
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+
+	report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GothamID})
+
+	require.NoError(t, err)
+	assert.Zero(t, report.EventsRetentionDays)
+	assert.Equal(t, zero, report.Current.MachineOpened)
+	assert.Equal(t, zero, report.Previous.MachineOpened)
 }

@@ -2206,14 +2206,6 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[23], EventsColumns[2], EventsColumns[0]},
 			},
-			{
-				Name:    "events_created_at_analytical_idx",
-				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[1]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "action NOT IN ('marketing.confirmed', 'sms.confirmed', 'email.complained', 'email.unsubscribed', 'email.resubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'telegram.bound', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied') AND NOT (action = 'email.bounced' AND COALESCE(properties->>'bounceKind', '') = 'hard')",
-				},
-			},
 		},
 	}
 	// EventJournalEntriesColumns holds the columns for the "event_journal_entries" table.

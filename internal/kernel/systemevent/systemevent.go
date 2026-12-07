@@ -54,16 +54,3 @@ var EmailDeliveryActions = []string{
 // (ADR 0083): what a link report counts and what Attribution credits. A click of an Automation's
 // message names the version and the Step that sent it (ADR 0191).
 var ClickActions = []string{EmailClicked, TelegramClicked, SmsClicked}
-
-// KeptActions are the evidentiary System events Event retention never deletes by age (ADR 0019):
-// consent proof, Engagement tracking consent, complaints, unsubscribes and the returns that lift them,
-// on every Channel, with the Telegram Bindings: the flow of Subscribed people is read from them
-// (ADR 0211). A hard bounce is kept too, which its bounceKind says (BounceKindProperty), so
-// email.bounced as an action is not.
-var KeptActions = []string{
-	MarketingConfirmed, SmsConfirmed, EmailComplained, EmailUnsubscribed, EmailResubscribed,
-	SmsUnsubscribed, TelegramUnsubscribed, TelegramBound, TelegramResubscribed,
-	EmailEngagementTrackingGranted, EmailEngagementTrackingDenied,
-	SmsEngagementTrackingGranted, SmsEngagementTrackingDenied,
-	TelegramEngagementTrackingGranted, TelegramEngagementTrackingDenied,
-}

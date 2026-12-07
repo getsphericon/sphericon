@@ -195,14 +195,6 @@ type Environment struct {
 	// The per-policy rate limits (ADR 0025); `0` disables a limit.
 	RateLimits RateLimits
 
-	// The age past which analytical Events are deleted by a daily job, a Go duration such as
-	// `9600h` (400 days); `0` disables it (ADR 0019). Evidentiary Events (`marketing.confirmed`,
-	// `sms.confirmed`, the `*.engagement_tracking_granted` and `*.engagement_tracking_denied` Events,
-	// `email.complained`, `email.unsubscribed`, `email.resubscribed`, `sms.unsubscribed`,
-	// `telegram.unsubscribed`, `telegram.bound`, `telegram.resubscribed`, a permanent `email.bounced`)
-	// are never deleted by age. Rule Firings and the receipts that reject a redelivered external fact
-	// end with the same window.
-	EventsRetention time.Duration `env:"SPHERICON_EVENTS_RETENTION" envDefault:"9600h"`
 	// The age past which a daily job deletes Outbound messages, Broadcast recipients and tracked
 	// links, keeping the Broadcast and Automation figures they made (ADR 0143), a Go duration; `0`
 	// disables it. A finished Broadcast goes whole once it has been finished that long. The

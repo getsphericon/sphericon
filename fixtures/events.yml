@@ -346,9 +346,8 @@
   occurred_at: '{{daysAgo 3}}'
   created_at: '{{daysAgo 3}}'
 
-# --- Event retention (ADR 0019): rows far past the 400-day default window. The
-# analytical ones expire; the evidentiary ones (consent, complaint, unsubscribe,
-# hard bounce) are kept regardless of age. ---
+# --- Old Events: rows 500 days old of every kind of action (deliveries, opens, bounces,
+# consent, complaints, unsubscribes), kept whatever their age (ADR 0215). ---
 - id: 300 # fixture: EventOldAnalytical
   email: old300@example.com
   action: page_view
@@ -419,7 +418,7 @@
   workspace_id: 1
   occurred_at: '{{daysAgo 300}}'
   created_at: '{{daysAgo 300}}'
-# A phone's SMS consent proof, as old: evidentiary like marketing.confirmed (ADR 0019, 0077).
+# A phone's SMS consent proof, as old (ADR 0077).
 - id: 311 # fixture: EventOldSmsConfirmed
   phone: '+14155550311'
   action: sms.confirmed
@@ -428,7 +427,7 @@
   occurred_at: '{{daysAgo 500}}'
   created_at: '{{daysAgo 500}}'
 # The SMS and Telegram consent Events, as old: the evidence of who left and who came back that
-# Subscribed people's flow reads, kept like email.unsubscribed (ADR 0211).
+# Subscribed people's flow reads (ADR 0211).
 - id: 312 # fixture: EventOldSmsUnsubscribed
   phone: '+14155550312'
   action: sms.unsubscribed
@@ -6371,8 +6370,7 @@
 
 # Souk (workspace 78): its Contact's click on its Broadcast, four days ago, credits the first Order
 # a test sends. Emporium (workspace 76): the click histories of the attribution tests, one
-# Contact each (contacts.yml); of two clicks at one time the later id was stored later. The
-# 31-day-old click was stored then, so a prune with a 30-day retention takes it.
+# Contact each (contacts.yml); of two clicks at one time the later id was stored later.
 - id: 7200 # fixture: EventSoukClick
   contact_id: 7200
   email: buyer@souk.test
@@ -6792,8 +6790,8 @@
 
 # Wayne's mail at the recipient domains the Mailbox provider lookup reads (ADR 0185,
 # internal/domain/sending/mailboxproviders): a test's resolver says who hosts each domain. Wayne
-# reads no rate, so these move no other suite's figures. lapsed.test is named only before the Event
-# retention window; fresh.test and stale.test have records (recipient_domains.yml). An Erasure
+# reads no rate, so these move no other suite's figures. lapsed.test is named only by a delivery
+# long ago; fresh.test and stale.test have records (recipient_domains.yml). An Erasure
 # cleared the address of the last one, so it names no domain.
 - id: 60100 # fixture: EventWayneDeliveredGoogleHosted
   email: ann@hosted-by-google.test

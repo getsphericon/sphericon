@@ -1,7 +1,6 @@
 package schema
 
 import (
-	"strings"
 	"time"
 
 	"entgo.io/ent"
@@ -12,18 +11,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/kernel/automationstep"
-	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
-
-// ExpirableEventPredicate selects the Events that expire by age (ADR 0019): every
-// Event except the evidentiary ones (systemevent.KeptActions: consent proof, Engagement tracking
-// consent, complaints, unsubscribes and returns, Telegram Bindings) and hard bounces. A bounce with no bounceKind counts as soft.
-// It is the single source of truth for both the partial index below and the retention
-// delete (internal/infra/events.PruneEvents), so the delete can always use the index.
-var ExpirableEventPredicate = "action NOT IN ('" + strings.Join(systemevent.KeptActions, "', '") +
-	"') AND NOT (action = '" +
-	systemevent.EmailBounced + "' AND COALESCE(properties->>'" + systemevent.BounceKindProperty + "', '') = '" +
-	systemevent.BounceKindHard + "')"
 
 type Event struct {
 	ent.Schema
@@ -214,12 +202,5 @@ func (Event) Indexes() []ent.Index {
 		// Backs the Events Export stream (ADR 0045): the keyset page over
 		// (updated_at, id) inside one Workspace, so a deep back-fill never scans.
 		index.Fields("workspace_id", "updated_at", "id"),
-		// Backs the Event retention delete (ADR 0019): created_at is the age
-		// column (when the Event was stored, not when it happened). Partial: evidentiary Events are
-		// never deleted by age, so they stay out of the index. The predicate is shared
-		// with the retention delete (ExpirableEventPredicate).
-		index.Fields("created_at").
-			StorageKey("events_created_at_analytical_idx").
-			Annotations(entsql.IndexWhere(ExpirableEventPredicate)),
 	}
 }

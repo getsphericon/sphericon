@@ -230,5 +230,5 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMemberAndCarriesTheRetention(t *testi
 			Kind: siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation, ID: siteapi.EntityId(fixtures.AutomationWinBackID), Name: "Win-back lapsed learners", Clicks: 1,
 		})},
 	}, report.Links[0].Owners)
-	assert.Equal(t, int32(400), report.EventsRetentionDays, "the default SPHERICON_EVENTS_RETENTION, in days")
+	assert.Zero(t, report.EventsRetentionDays, "every Event is kept (ADR 0215)")
 }

@@ -23,9 +23,10 @@ func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEvents
 }
 
 // SiteEventsActions returns the distinct event actions in the workspace, sorted, with how many days
-// of analytical Events the Instance keeps, which an event test with no window counts back to, the
-// actions whose filter may name what sent a message and the actions kept whatever their age —
-// used to populate the segment builder's event-condition picker.
+// of Events the Instance keeps, which an event test with no window counts back to, and the actions
+// whose filter may name what sent a message — used to populate the segment builder's
+// event-condition picker. Every Event is kept whatever its age (ADR 0215), so no action is listed
+// as kept apart.
 func (h *Handlers) SiteEventsActions(ctx context.Context, _ siteapi.SiteEventsActionsParams) (*siteapi.SiteEventActionsResult, error) {
 	scoped := workspaceScope(ctx)
 
@@ -35,7 +36,7 @@ func (h *Handlers) SiteEventsActions(ctx context.Context, _ siteapi.SiteEventsAc
 	}
 	return &siteapi.SiteEventActionsResult{
 		Actions: actions, EventsKeptDays: narrow.Int32(h.segments.EventsKeptDays()),
-		MessageActions: slices.Clone(systemevent.MessageActions), KeptActions: slices.Clone(systemevent.KeptActions),
+		MessageActions: slices.Clone(systemevent.MessageActions), KeptActions: []string{},
 	}, nil
 }
 

@@ -29,8 +29,8 @@ func TestTheRunnerRegistersTheAbuseDetectorNextToTheOtherJobs(t *testing.T) {
 	ext := jobs.Extension(jobs.Deps{})
 
 	kinds := lo.Map(ext.Every, func(p jobextension.Every, _ int) string { return p.Args.Kind() })
-	assert.Equal(t, []string{"ee_retention_prune", "ee_usage_refresh", "ee_abuse_detector", "ee_export_prune"}, kinds,
-		"retention, usage, the abuse detector and the Erasures stream's prune")
+	assert.Equal(t, []string{"ee_retention_prune", "ee_usage_refresh", "ee_abuse_detector"}, kinds,
+		"retention, usage and the abuse detector; no Erasure is deleted by age (ADR 0215)")
 	assert.NotPanics(t, func() { ext.Workers(river.NewWorkers()) })
 }
 

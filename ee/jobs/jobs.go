@@ -9,7 +9,6 @@ package jobs
 
 import (
 	"context"
-	"time"
 
 	"github.com/riverqueue/river"
 
@@ -262,24 +261,6 @@ func (w *WorkspaceAbuseDetectionWorker) Work(ctx context.Context, job *river.Job
 	return err
 }
 
-// ExportPruneArgs prunes the Erasures stream past the instance's Event retention window (ADR 0019,
-// ADR 0045), every erasures.Interval.
-type ExportPruneArgs struct{}
-
-func (ExportPruneArgs) Kind() string { return "ee_export_prune" }
-
-type exportPruneWorker struct {
-	river.WorkerDefaults[ExportPruneArgs]
-
-	erasures  *erasures.Module
-	retention time.Duration
-}
-
-func (w *exportPruneWorker) Work(ctx context.Context, _ *river.Job[ExportPruneArgs]) error {
-	_, err := w.erasures.Prune(ctx, w.retention)
-	return err
-}
-
 // Deps are what the Enterprise jobs call, each built by the wiring for the rest of the instance.
 type Deps struct {
 	// Retention is the advanced-retention prune (ADR 0014).
@@ -288,21 +269,17 @@ type Deps struct {
 	Detector *abusedetector.Detector
 	// Audit is the Audit log, whose consumer stores an entry (ADR 0022).
 	Audit *auditentries.Log
-	// Erasures is the Erasures stream, whose consumer adds an Erasure and whose prune removes the
-	// old ones (ADR 0045).
+	// Erasures is the Erasures stream, whose consumer adds an Erasure (ADR 0045). No Erasure is
+	// deleted by age (ADR 0215).
 	Erasures *erasures.Module
 	// Usage is the Usage the refresh materializes (ADR 0009).
 	Usage *usages.Module
-	// EventsRetention is the instance's Event retention window (0 keeps every row), past which the
-	// Erasures stream is pruned (ADR 0045).
-	EventsRetention time.Duration
 }
 
 // Extension is the Enterprise jobs for the job client, each periodic one of every Workspace a tick
 // that fans out into one job per Workspace (ADR 0144): the advanced-retention prune (ADR 0014),
 // which removes nothing without the retention license, the usage job (ADR 0009) and the abuse
-// detector (ADR 0026), which do nothing without the staff license, the prune of the Erasures
-// stream (ADR 0045), which does nothing without the export license, and the workers of the
+// detector (ADR 0026), which do nothing without the staff license, and the workers of the
 // consumers (EventConsumers): the Audit log's, which stores nothing without the audit license,
 // and the Erasures stream's, which stores nothing without the export license.
 func Extension(deps Deps) jobextension.Extension {
@@ -314,7 +291,6 @@ func Extension(deps Deps) jobextension.Extension {
 			river.AddWorker(w, NewWorkspaceUsageRefreshWorker(deps.Usage))
 			river.AddWorker(w, NewAbuseDetectionWorker(deps.Detector))
 			river.AddWorker(w, NewWorkspaceAbuseDetectionWorker(deps.Detector))
-			river.AddWorker(w, &exportPruneWorker{erasures: deps.Erasures, retention: deps.EventsRetention})
 			river.AddWorker(w, NewEntryEventWorker(deps.Audit))
 			river.AddWorker(w, NewErasureEventWorker(deps.Erasures))
 		},
@@ -322,7 +298,6 @@ func Extension(deps Deps) jobextension.Extension {
 			{Interval: auditlogretention.Interval, Args: RetentionPruneArgs{}},
 			{Interval: usages.Interval, Args: UsageRefreshArgs{}},
 			{Interval: abusedetector.Interval, Args: AbuseDetectionArgs{}},
-			{Interval: erasures.Interval, Args: ExportPruneArgs{}},
 		},
 	}
 }

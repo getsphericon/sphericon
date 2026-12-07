@@ -11,9 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
-	"github.com/getsphericon/sphericon/ent/withdrawaltombstone"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
 // The deletes of message retention (ADR 0143), which the use case internal/usecase/messageretention
@@ -124,34 +122,4 @@ func (m *Module) ExpiredTestReceipts(ctx context.Context, s *ent.Scoped, cutoff 
 // DeleteTestReceipts removes a batch of Test send references past the retention window.
 func (m *Module) DeleteTestReceipts(ctx context.Context, s *ent.Scoped, ids []int64) (int, error) {
 	return s.TestSendReceipt().Delete().Where(testsendreceipt.IDIn(ids...)).Exec(ctx)
-}
-
-// TombstonePrune names the WithdrawalTombstones PruneTombstones deletes: those kept before Before,
-// Batch of them to a statement.
-type TombstonePrune struct {
-	Before time.Time
-	Batch  int
-}
-
-// PruneTombstones deletes the WithdrawalTombstones of every Workspace kept before in.Before and
-// returns how many. A tombstone ends with the Events that may name its message (ADR 0019): no click
-// of a message is recorded once it is gone, so each was stored before its tombstone. The Event
-// retention run (internal/usecase/eventretention) calls it with its own cutoff once its Events are
-// pruned, which this module cannot check. It spans every Workspace, so it takes the raw client.
-func (m *Module) PruneTombstones(ctx context.Context, client *ent.Client, in TombstonePrune) (int64, error) {
-	total, err := drain.Batches(in.Batch, func() (int, error) {
-		ids, err := client.WithdrawalTombstone.Query().
-			Where(withdrawaltombstone.CreatedAtLT(in.Before)).
-			Order(withdrawaltombstone.ByCreatedAt()).
-			Limit(in.Batch).
-			IDs(ctx)
-		if err != nil || len(ids) == 0 {
-			return 0, err
-		}
-		return client.WithdrawalTombstone.Delete().Where(withdrawaltombstone.IDIn(ids...)).Exec(ctx)
-	})
-	if err != nil {
-		return int64(total), fmt.Errorf("prune the withdrawal tombstones: %w", err)
-	}
-	return int64(total), nil
 }
