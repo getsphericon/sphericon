@@ -37,3 +37,10 @@ external API writes, and all the fixtures.
   the same way, so the bodies stored with the fixtures stay as they are.
 - An agent or a client that wrote the blocks straight into `content` gets the refusal, with the shape
   to write, and writes them again inside the container.
+- A document is rendered only when it is written, never on the send path, so a row stored before this
+  rule is sent as it is. Its next save from the editor writes the container; a client that sends such
+  a document back unchanged is refused like any other. A dev database gets the new fixtures by a
+  reseed (`mise run dev:reset`).
+- With the selection no longer moved to the end, the editor opens on its default selection, the first
+  block, selected whole when it is a picture. A merge tag or a picture inserted before the Member puts
+  the caret anywhere goes at the end of the message, inside the container, never over that block.

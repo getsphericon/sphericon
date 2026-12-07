@@ -197,28 +197,19 @@ export function VisualEditor({
 
   // Opening the menu or the dialog moves the editor's selection to the start of the message, so the
   // caret is remembered while the editor has focus and the tag or the picture goes there. Before the
-  // Member has put the caret anywhere, the editor's selection is its default, the message's first
-  // block (a starter Template's logo, selected whole), which an insert would replace: the tag or
-  // the picture then goes at the end of the message.
+  // Member has put the caret anywhere, it goes at the end of the message: not at the editor's
+  // selection, which is then its default, the first or last block selected whole when that is a
+  // picture (a starter Template's logo), and an insert would replace it.
   const caret = useRef<number | null>(null)
+  const insertAt = () => caret.current ?? (tiptap ? endOfMessage(tiptap) : 0)
 
   const insertVariable = (name: string) => {
-    const tag = mergeTag(name)
-    if (caret.current === null) {
-      tiptap?.chain().focus('end').insertContent(tag).run()
-    } else {
-      tiptap?.chain().insertContentAt(caret.current, tag).focus().run()
-    }
+    tiptap?.chain().insertContentAt(insertAt(), mergeTag(name)).focus().run()
   }
 
   // A picture is a block of its own: placed at the caret, it goes between the blocks around it.
   const insertImage = (src: string) => {
-    const picture = { type: 'image', attrs: { src } }
-    if (caret.current === null) {
-      tiptap?.chain().focus('end').insertContent(picture).run()
-    } else {
-      tiptap?.chain().insertContentAt(caret.current, picture).focus().run()
-    }
+    tiptap?.chain().insertContentAt(insertAt(), { type: 'image', attrs: { src } }).focus().run()
   }
 
   // A file chosen in "Insert image" goes in as a dropped one does: shown at the caret at once from a
@@ -352,6 +343,21 @@ export function VisualEditor({
       </Paper>
     </Stack>
   )
+}
+
+// endOfMessage is the position after the message's last block, inside the container that holds its
+// blocks (ADR 0217).
+function endOfMessage(editor: Editor): number {
+  const { doc } = editor.state
+  let after = 0
+  for (let i = 0; i < doc.childCount; i++) {
+    const node = doc.child(i)
+    after += node.nodeSize
+    if (node.type.name === 'container') {
+      return after - 1
+    }
+  }
+  return doc.content.size
 }
 
 // replacePicture gives the picture at the address from the address to, or takes it out for null.
