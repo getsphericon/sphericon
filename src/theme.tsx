@@ -5,6 +5,7 @@ import {
   EmptyState,
   InputClearButton,
   Modal,
+  NavLink,
   Notification,
   TableScrollContainer,
   Title,
@@ -48,6 +49,9 @@ export const theme = createTheme({
       defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } },
     }),
     Modal: Modal.extend({ defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } } }),
+    // Every NavLink is an entry of a sidebar: the current one is marked by Mantine's rail, and the
+    // pages of a group hang on its guideline, so a long navigation reads as its tree.
+    NavLink: NavLink.extend({ defaultProps: { variant: 'rail', withGuideline: true } }),
     Notification: Notification.extend({ defaultProps: { closeButtonProps: closeButtonName } }),
     // An input's clear button shows only an icon.
     InputClearButton: InputClearButton.extend({

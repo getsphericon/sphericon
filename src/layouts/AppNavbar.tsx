@@ -201,7 +201,7 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
   ]
 
   return (
-    <Stack gap="xs">
+    <Stack gap={0}>
       <WorkspaceNavLink
         workspaceId={workspaceId}
         page={{

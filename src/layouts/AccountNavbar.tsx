@@ -13,7 +13,7 @@ export function AccountNavbar() {
   const { t } = useTranslation()
 
   return (
-    <Stack gap="xs">
+    <Stack gap={0}>
       <NavLinkLink
         to={indexRoute.to}
         label={t(($) => $.account.backToDashboard)}
