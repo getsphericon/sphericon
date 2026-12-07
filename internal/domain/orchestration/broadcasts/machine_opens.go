@@ -15,29 +15,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 )
 
-// MachineOpens is a Broadcast's machine count beside the Event retention it is bounded by (ADR
-// 0189): the messages of its tracked cohort with at least one machine open, nil where the
-// Channel has no pixel or the Events of its send may be pruned already.
+// MachineOpens is a Broadcast's machine count (ADR 0189): the messages of its tracked cohort with
+// at least one machine open, nil only where the Channel has no pixel. Every Event is kept (ADR
+// 0215), so the count is known at any age.
 type MachineOpens struct {
-	MachineOpenedCount  *int
-	EventsRetentionDays int
+	MachineOpenedCount *int
 }
 
 func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (MachineOpens, error) {
-	out := MachineOpens{EventsRetentionDays: events.RetentionDays(m.eventsRetention)}
+	var out MachineOpens
 	switch b.Channel {
 	case channels.SMS, channels.Telegram:
 		return out, nil
 	case channels.Email:
 		// The email report has a pixel to count.
 	}
-	// A Broadcast that has not begun sending has no start and no open yet.
+	// A Broadcast that has not begun sending has no open yet.
 	if b.SendingStartedAt == nil {
 		out.MachineOpenedCount = new(0)
-		return out, nil
-	}
-	horizon := events.HorizonAt(m.eventsRetention, m.out.Now())
-	if !horizon.Covers(*b.SendingStartedAt) {
 		return out, nil
 	}
 	n, err := s.Event().Query().
@@ -45,10 +40,7 @@ func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 			event.BroadcastID(b.ID),
 			event.Action(systemevent.EmailOpened),
 			event.Machine(true),
-			event.Or(
-				event.PrunedMessageTrackingEQ(event.PrunedMessageTrackingTracked),
-				ofMessage(outboundmessages.TrackedMessages()),
-			),
+			ofMessage(outboundmessages.TrackedMessages()),
 		).
 		Modify(func(sel *sql.Selector) {
 			// raw sql: ent has no distinct count over a JSON expression.
@@ -64,8 +56,7 @@ func (m *Module) machineOpens(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	return out, nil
 }
 
-// ofMessage matches the Events whose Outbound message is still there and matches match. A pruned
-// message's Events answer by the tracking message retention copied onto them instead.
+// ofMessage matches the Events whose Outbound message matches match.
 func ofMessage(match predicate.OutboundMessage) predicate.Event {
 	return func(sel *sql.Selector) {
 		msg := sql.Table(outboundmessage.Table)

@@ -13859,15 +13859,8 @@ func (s *SiteAnalyticsEmailPeriod) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.MachineOpened.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.MachineOpened.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
@@ -17390,15 +17383,8 @@ func (s *SiteEmailBroadcastFigures) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.MachineOpenedCount.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
+		if err := s.MachineOpenedCount.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {

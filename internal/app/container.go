@@ -1093,7 +1093,7 @@ var orchestrationPackage = do.Package(
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
 		// An Event retention of 0 keeps every Event (ADR 0215).
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), 0), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*emaildoc.Renderer](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1234,11 +1234,10 @@ var usecasePackage = do.Package(
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*analyticsreport.UseCase, error) {
-		// An Event retention of 0 keeps every Event (ADR 0215).
 		return analyticsreport.New(analyticsreport.Modules{
 			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
-		}, do.MustInvoke[Clock](i), 0), nil
+		}, do.MustInvoke[Clock](i)), nil
 	}),
 )
 

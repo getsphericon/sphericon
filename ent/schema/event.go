@@ -89,14 +89,6 @@ func (Event) Fields() []ent.Field {
 			Annotations(Attribute(reasonFact)).
 			Default(false).
 			Immutable(),
-		// The tracking of a Broadcast's machine open's message (outboundmessages.IsTracked), copied
-		// in the transaction where message retention deletes the message (ADR 0143), so the machine
-		// count keeps its tracked cohort (ADR 0189). Unset while the message exists.
-		field.Enum("pruned_message_tracking").
-			Values("tracked", "untracked").
-			Annotations(Attribute("a copy of its deleted message's tracking, written once while unset; no move depends on it")).
-			Optional().
-			Nillable(),
 		// About a send through a sender that delivers nowhere outside (a Test inbox): captured,
 		// not delivered, so it moves no deliverability rate.
 		field.Bool("captured").

@@ -69,14 +69,15 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 		Surfaces:        siteapi.SiteAnalyticsSurfaces{Broadcast: 3},
 		Cohort:          siteapi.SiteAnalyticsClickCohort{Tracked: 3, Clicked: 1, ClickRate: float32(1) / 3},
 		Opened:          siteapi.OpenCount{Value: 1, Confidence: low},
-		MachineOpened:   siteapi.NewNilOpenCount(siteapi.OpenCount{Value: 0, Confidence: low}),
+		MachineOpened:   siteapi.OpenCount{Value: 0, Confidence: low},
 		OpenRate:        siteapi.OpenRate{Value: float32(1) / 3, Confidence: low},
 		ClickToOpenRate: siteapi.OpenRate{Value: 1, Confidence: low},
 	}, report.Current)
 	assert.Equal(t, "2026-03-01", report.Previous.From)
 	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.Date, p })
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
-	assert.Zero(t, report.EventsRetentionDays, "every Event is kept (ADR 0215)")
+	keys := jsonKeys(t, report)
+	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
 // Email metrics became the email report, and Opens by hour and Deliverability its pages: the old
@@ -140,14 +141,13 @@ func everyWeekHour() [][2]int32 {
 // one are both known.
 func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
-	zero := siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow})
+	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: fixtures.GothamID})
 
 	require.NoError(t, err)
-	assert.Zero(t, report.EventsRetentionDays)
 	assert.Equal(t, zero, report.Current.MachineOpened)
 	assert.Equal(t, zero, report.Previous.MachineOpened)
 }

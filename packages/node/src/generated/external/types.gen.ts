@@ -2027,13 +2027,9 @@ export type BroadcastReport = {
    */
   openedCount: OpenCount | null;
   /**
-   * Distinct tracked messages opened by a machine. Null when the Channel does not report opens, or when Events from the start of sending may have expired.
+   * Distinct tracked messages opened by a machine; null only on a Channel that does not report opens
    */
   machineOpenedCount: OpenCount | null;
-  /**
-   * How long Events are kept, in whole days. Zero means they are kept forever.
-   */
-  eventsRetentionDays: number;
   /**
    * Tracked messages that were clicked
    */

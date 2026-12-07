@@ -26,7 +26,7 @@ func newReport(env *testhelper.TestEnv, now func() time.Time) *analyticsreport.U
 	return analyticsreport.New(analyticsreport.Modules{
 		Clicks: linkclick.New(), Rates: testhelper.Module[*reputation.Module](env), Split: testhelper.Module[*mailboxproviders.Split](env),
 		Broadcasts: testhelper.Module[*broadcasts.Module](env), Automations: testhelper.Module[*automations.Module](env),
-	}, now, 0)
+	}, now)
 }
 
 // reportDays are the n Report days that end on last ("2006-01-02"), oldest first, counted in

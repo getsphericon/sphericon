@@ -35,7 +35,6 @@ const joined = [
   /^settings\.trackingDomain\.(removeRetires|removeDeletes|removePromotes)$/,
   /^overview\.revenue\.otherCurrency_/,
   /^settings\.integrations\.fields\.(tokenHint|authTokenHint|authTokenSendsHint|secretKeep)$/,
-  /^openFigure\.(unavailable|retainedDays_|retainedForever)/,
   /^attention\.kinds\.automationCannotSend\.detailWithReason$/,
 ]
 const sentenceEnd = /[.!?]["”)>]*\s/

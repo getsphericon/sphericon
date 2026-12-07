@@ -23595,14 +23595,12 @@
             "description": "Tracked emails sent in the period that were opened"
           },
           "machineOpened": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "nullable": true,
-            "description": "Tracked emails sent in the period with a machine open, or null when the period's first Report day predates Event retention. Machine opens enter no rate."
+            "description": "Tracked emails sent in the period with a machine open. Machine opens enter no rate."
           },
           "openRate": {
             "allOf": [
@@ -23664,7 +23662,7 @@
       },
       "SiteAnalyticsEmailReport": {
         "type": "object",
-        "required": ["current", "previous", "timeseries", "eventsRetentionDays"],
+        "required": ["current", "previous", "timeseries"],
         "properties": {
           "current": {
             "allOf": [
@@ -23688,11 +23686,6 @@
               "$ref": "#/components/schemas/SiteAnalyticsEmailPoint"
             },
             "description": "One point per Report day of the range, oldest first"
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Event retention in whole days, 0 when Events are kept forever"
           }
         },
         "description": "The email report: the range ending today, the period just before it, and the range by Report day"
@@ -27559,7 +27552,6 @@
           "revenuePerRecipient",
           "openedCount",
           "machineOpenedCount",
-          "eventsRetentionDays",
           "deliveredCount",
           "bouncedCount",
           "complainedCount",
@@ -27669,19 +27661,12 @@
             "description": "Tracked messages that were opened"
           },
           "machineOpenedCount": {
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/OpenCount"
               }
             ],
-            "nullable": true,
-            "description": "Distinct tracked messages opened by a machine. Null when Events from the start of sending may have expired."
-          },
-          "eventsRetentionDays": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How long Events are kept, in whole days. Zero means they are kept forever."
+            "description": "Distinct tracked messages opened by a machine"
           },
           "deliveredCount": {
             "type": "integer",

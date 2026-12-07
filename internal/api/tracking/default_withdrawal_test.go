@@ -51,7 +51,7 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	usagePixel := openPath(t, env, fixtures.OutboundMessageGlobexUsageID)
 	trackingGet(t, env, usagePixel)
 	hit(t, env, usagePixel, scannerUA, personAddr)
-	machineOpened := globexEmail(t, env).Current.MachineOpened.Value.Value
+	machineOpened := globexEmail(t, env).Current.MachineOpened.Value
 	require.EqualValues(t, 1, machineOpened)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
@@ -62,7 +62,7 @@ func TestADefaultTurnedToDontTrackWithdrawsTheMessagesOfDestinationsWithoutAGran
 	assert.Equal(t, int32(1), email.Cohort.Tracked, "the granted reader's message stays tracked")
 	assert.Equal(t, int32(1), email.Cohort.Untracked, "the usage message is withdrawn")
 	assert.Equal(t, int32(1), email.Opened.Value, "the rates count the tracked message's open")
-	assert.Equal(t, siteapi.NewNilOpenCount(siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}), email.MachineOpened, "a withdrawn message leaves the machine count too")
+	assert.Equal(t, siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}, email.MachineOpened, "a withdrawn message leaves the machine count too")
 	kept := globexOpensOf(t, env, fixtures.OutboundMessageGlobexUsageDestination)
 	keptFor := lo.Map(kept, func(e siteapi.SiteEventResource, _ int) string { return e.Email.Value })
 	assert.Equal(t, []string{fixtures.OutboundMessageGlobexUsageDestination}, keptFor, "the open recorded of the withdrawn message is kept")

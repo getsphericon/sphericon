@@ -42394,7 +42394,6 @@ type EventMutation struct {
 	occurred_at               *time.Time
 	email_run_at              *time.Time
 	machine                   *bool
-	pruned_message_tracking   *event.PrunedMessageTracking
 	captured                  *bool
 	automation_step_id        *automationstep.ID
 	url                       *string
@@ -43128,55 +43127,6 @@ func (m *EventMutation) ResetMachine() {
 	m.machine = nil
 }
 
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (m *EventMutation) SetPrunedMessageTracking(emt event.PrunedMessageTracking) {
-	m.pruned_message_tracking = &emt
-}
-
-// PrunedMessageTracking returns the value of the "pruned_message_tracking" field in the mutation.
-func (m *EventMutation) PrunedMessageTracking() (r event.PrunedMessageTracking, exists bool) {
-	v := m.pruned_message_tracking
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPrunedMessageTracking returns the old "pruned_message_tracking" field's value of the Event entity.
-// If the Event object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventMutation) OldPrunedMessageTracking(ctx context.Context) (v *event.PrunedMessageTracking, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPrunedMessageTracking is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPrunedMessageTracking requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPrunedMessageTracking: %w", err)
-	}
-	return oldValue.PrunedMessageTracking, nil
-}
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (m *EventMutation) ClearPrunedMessageTracking() {
-	m.pruned_message_tracking = nil
-	m.clearedFields[event.FieldPrunedMessageTracking] = struct{}{}
-}
-
-// PrunedMessageTrackingCleared returns if the "pruned_message_tracking" field was cleared in this mutation.
-func (m *EventMutation) PrunedMessageTrackingCleared() bool {
-	_, ok := m.clearedFields[event.FieldPrunedMessageTracking]
-	return ok
-}
-
-// ResetPrunedMessageTracking resets all changes to the "pruned_message_tracking" field.
-func (m *EventMutation) ResetPrunedMessageTracking() {
-	m.pruned_message_tracking = nil
-	delete(m.clearedFields, event.FieldPrunedMessageTracking)
-}
-
 // SetCaptured sets the "captured" field.
 func (m *EventMutation) SetCaptured(b bool) {
 	m.captured = &b
@@ -43699,7 +43649,7 @@ func (m *EventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EventMutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, event.FieldCreatedAt)
 	}
@@ -43741,9 +43691,6 @@ func (m *EventMutation) Fields() []string {
 	}
 	if m.machine != nil {
 		fields = append(fields, event.FieldMachine)
-	}
-	if m.pruned_message_tracking != nil {
-		fields = append(fields, event.FieldPrunedMessageTracking)
 	}
 	if m.captured != nil {
 		fields = append(fields, event.FieldCaptured)
@@ -43805,8 +43752,6 @@ func (m *EventMutation) Field(name string) (ent.Value, bool) {
 		return m.EmailRunAt()
 	case event.FieldMachine:
 		return m.Machine()
-	case event.FieldPrunedMessageTracking:
-		return m.PrunedMessageTracking()
 	case event.FieldCaptured:
 		return m.Captured()
 	case event.FieldBroadcastID:
@@ -43860,8 +43805,6 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldEmailRunAt(ctx)
 	case event.FieldMachine:
 		return m.OldMachine(ctx)
-	case event.FieldPrunedMessageTracking:
-		return m.OldPrunedMessageTracking(ctx)
 	case event.FieldCaptured:
 		return m.OldCaptured(ctx)
 	case event.FieldBroadcastID:
@@ -43985,13 +43928,6 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMachine(v)
 		return nil
-	case event.FieldPrunedMessageTracking:
-		v, ok := value.(event.PrunedMessageTracking)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPrunedMessageTracking(v)
-		return nil
 	case event.FieldCaptured:
 		v, ok := value.(bool)
 		if !ok {
@@ -44105,9 +44041,6 @@ func (m *EventMutation) ClearedFields() []string {
 	if m.FieldCleared(event.FieldEmailRunAt) {
 		fields = append(fields, event.FieldEmailRunAt)
 	}
-	if m.FieldCleared(event.FieldPrunedMessageTracking) {
-		fields = append(fields, event.FieldPrunedMessageTracking)
-	}
 	if m.FieldCleared(event.FieldBroadcastID) {
 		fields = append(fields, event.FieldBroadcastID)
 	}
@@ -44160,9 +44093,6 @@ func (m *EventMutation) ClearField(name string) error {
 		return nil
 	case event.FieldEmailRunAt:
 		m.ClearEmailRunAt()
-		return nil
-	case event.FieldPrunedMessageTracking:
-		m.ClearPrunedMessageTracking()
 		return nil
 	case event.FieldBroadcastID:
 		m.ClearBroadcastID()
@@ -44228,9 +44158,6 @@ func (m *EventMutation) ResetField(name string) error {
 		return nil
 	case event.FieldMachine:
 		m.ResetMachine()
-		return nil
-	case event.FieldPrunedMessageTracking:
-		m.ResetPrunedMessageTracking()
 		return nil
 	case event.FieldCaptured:
 		m.ResetCaptured()

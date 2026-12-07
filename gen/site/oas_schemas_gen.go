@@ -21474,72 +21474,6 @@ func (o NilMailboxProvider) Ptr() *MailboxProvider {
 	return &v
 }
 
-// NewNilOpenCount returns new NilOpenCount with value set to v.
-func NewNilOpenCount(v OpenCount) NilOpenCount {
-	return NilOpenCount{
-		Value: v,
-	}
-}
-
-// NilOpenCount is nullable OpenCount.
-type NilOpenCount struct {
-	Value OpenCount
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilOpenCount) SetTo(v OpenCount) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilOpenCount) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilOpenCount) SetToNull() {
-	o.Null = true
-	var v OpenCount
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilOpenCount) Get() (v OpenCount, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilOpenCount) Or(d OpenCount) OpenCount {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilOpenCountFromPtr returns new NilOpenCount with value set to *v.
-//
-// A nil v is null.
-func NewNilOpenCountFromPtr(v *OpenCount) NilOpenCount {
-	if v == nil {
-		return NilOpenCount{
-			Null: true,
-		}
-	}
-	return NewNilOpenCount(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilOpenCount) Ptr() *OpenCount {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilOptOutVia returns new NilOptOutVia with value set to v.
 func NewNilOptOutVia(v OptOutVia) NilOptOutVia {
 	return NilOptOutVia{
@@ -36393,9 +36327,8 @@ type SiteAnalyticsEmailPeriod struct {
 	Cohort SiteAnalyticsClickCohort `json:"cohort"`
 	// Tracked emails sent in the period that were opened.
 	Opened OpenCount `json:"opened"`
-	// Tracked emails sent in the period with a machine open, or null when the period's first Report day
-	// predates Event retention. Machine opens enter no rate.
-	MachineOpened NilOpenCount `json:"machineOpened"`
+	// Tracked emails sent in the period with a machine open. Machine opens enter no rate.
+	MachineOpened OpenCount `json:"machineOpened"`
 	// Opened ÷ tracked (0–1).
 	OpenRate OpenRate `json:"openRate"`
 	// Clicked ÷ opened (0–1).
@@ -36437,7 +36370,7 @@ func (s *SiteAnalyticsEmailPeriod) GetOpened() OpenCount {
 }
 
 // GetMachineOpened returns the value of MachineOpened.
-func (s *SiteAnalyticsEmailPeriod) GetMachineOpened() NilOpenCount {
+func (s *SiteAnalyticsEmailPeriod) GetMachineOpened() OpenCount {
 	return s.MachineOpened
 }
 
@@ -36492,7 +36425,7 @@ func (s *SiteAnalyticsEmailPeriod) SetOpened(val OpenCount) {
 }
 
 // SetMachineOpened sets the value of MachineOpened.
-func (s *SiteAnalyticsEmailPeriod) SetMachineOpened(val NilOpenCount) {
+func (s *SiteAnalyticsEmailPeriod) SetMachineOpened(val OpenCount) {
 	s.MachineOpened = val
 }
 
@@ -36578,8 +36511,6 @@ type SiteAnalyticsEmailReport struct {
 	Previous SiteAnalyticsEmailPeriod `json:"previous"`
 	// One point per Report day of the range, oldest first.
 	Timeseries []SiteAnalyticsEmailPoint `json:"timeseries"`
-	// Event retention in whole days, 0 when Events are kept forever.
-	EventsRetentionDays int32 `json:"eventsRetentionDays"`
 }
 
 // GetCurrent returns the value of Current.
@@ -36597,11 +36528,6 @@ func (s *SiteAnalyticsEmailReport) GetTimeseries() []SiteAnalyticsEmailPoint {
 	return s.Timeseries
 }
 
-// GetEventsRetentionDays returns the value of EventsRetentionDays.
-func (s *SiteAnalyticsEmailReport) GetEventsRetentionDays() int32 {
-	return s.EventsRetentionDays
-}
-
 // SetCurrent sets the value of Current.
 func (s *SiteAnalyticsEmailReport) SetCurrent(val SiteAnalyticsEmailPeriod) {
 	s.Current = val
@@ -36615,11 +36541,6 @@ func (s *SiteAnalyticsEmailReport) SetPrevious(val SiteAnalyticsEmailPeriod) {
 // SetTimeseries sets the value of Timeseries.
 func (s *SiteAnalyticsEmailReport) SetTimeseries(val []SiteAnalyticsEmailPoint) {
 	s.Timeseries = val
-}
-
-// SetEventsRetentionDays sets the value of EventsRetentionDays.
-func (s *SiteAnalyticsEmailReport) SetEventsRetentionDays(val int32) {
-	s.EventsRetentionDays = val
 }
 
 // One action of the Events report.
@@ -43110,11 +43031,8 @@ type SiteEmailBroadcastFigures struct {
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 	// Tracked messages that were opened.
 	OpenedCount OpenCount `json:"openedCount"`
-	// Distinct tracked messages opened by a machine. Null when Events from the start of sending may have
-	// expired.
-	MachineOpenedCount NilOpenCount `json:"machineOpenedCount"`
-	// How long Events are kept, in whole days. Zero means they are kept forever.
-	EventsRetentionDays int32 `json:"eventsRetentionDays"`
+	// Distinct tracked messages opened by a machine.
+	MachineOpenedCount OpenCount `json:"machineOpenedCount"`
 	// Messages the provider reported delivered, read from the delivery result stamped on each message.
 	DeliveredCount int32 `json:"deliveredCount"`
 	// Messages the provider reported bounced, read from the delivery result stamped on each message.
@@ -43222,13 +43140,8 @@ func (s *SiteEmailBroadcastFigures) GetOpenedCount() OpenCount {
 }
 
 // GetMachineOpenedCount returns the value of MachineOpenedCount.
-func (s *SiteEmailBroadcastFigures) GetMachineOpenedCount() NilOpenCount {
+func (s *SiteEmailBroadcastFigures) GetMachineOpenedCount() OpenCount {
 	return s.MachineOpenedCount
-}
-
-// GetEventsRetentionDays returns the value of EventsRetentionDays.
-func (s *SiteEmailBroadcastFigures) GetEventsRetentionDays() int32 {
-	return s.EventsRetentionDays
 }
 
 // GetDeliveredCount returns the value of DeliveredCount.
@@ -43357,13 +43270,8 @@ func (s *SiteEmailBroadcastFigures) SetOpenedCount(val OpenCount) {
 }
 
 // SetMachineOpenedCount sets the value of MachineOpenedCount.
-func (s *SiteEmailBroadcastFigures) SetMachineOpenedCount(val NilOpenCount) {
+func (s *SiteEmailBroadcastFigures) SetMachineOpenedCount(val OpenCount) {
 	s.MachineOpenedCount = val
-}
-
-// SetEventsRetentionDays sets the value of EventsRetentionDays.
-func (s *SiteEmailBroadcastFigures) SetEventsRetentionDays(val int32) {
-	s.EventsRetentionDays = val
 }
 
 // SetDeliveredCount sets the value of DeliveredCount.

@@ -708,7 +708,6 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.CancelledCount = count(source.Figures.Cancelled)
 	externalapiBroadcastReport.OpenedCount = nilOpenCount(source.Figures.Opened)
 	externalapiBroadcastReport.MachineOpenedCount = nilOpenCount(source.MachineOpens.MachineOpenedCount)
-	externalapiBroadcastReport.EventsRetentionDays = count(source.MachineOpens.EventsRetentionDays)
 	externalapiBroadcastReport.ClickedCount = count(source.Figures.Clicked)
 	externalapiBroadcastReport.UntrackedCount = count(source.Figures.Untracked)
 	externalapiBroadcastReport.UnsubscribedCount = count(source.Figures.Unsubscribed)

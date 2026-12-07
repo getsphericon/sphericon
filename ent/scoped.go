@@ -42252,24 +42252,6 @@ func (x *EventScopedCreate) SetNillableMachine(v *bool) *EventScopedCreate {
 
 const RoleOf_EventScopedCreate_SetNillableMachine = RoleStep
 
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (x *EventScopedCreate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedCreate {
-	x.set = append(x.set, func(b *EventCreate) { b.SetPrunedMessageTracking(v) })
-	return x
-}
-
-const RoleOf_EventScopedCreate_SetPrunedMessageTracking = RoleStep
-
-// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
-func (x *EventScopedCreate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventScopedCreate {
-	if v != nil {
-		x.SetPrunedMessageTracking(*v)
-	}
-	return x
-}
-
-const RoleOf_EventScopedCreate_SetNillablePrunedMessageTracking = RoleStep
-
 // SetCaptured sets the "captured" field.
 func (x *EventScopedCreate) SetCaptured(v bool) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetCaptured(v) })
@@ -42735,30 +42717,6 @@ func (u *EventScopedUpsert) ClearProperties() *EventScopedUpsert {
 
 const RoleOf_EventScopedUpsert_ClearProperties = RoleStep
 
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (u *EventScopedUpsert) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedUpsert {
-	u.u.Set(event.FieldPrunedMessageTracking, v)
-	return u
-}
-
-const RoleOf_EventScopedUpsert_SetPrunedMessageTracking = RoleStep
-
-// UpdatePrunedMessageTracking sets the "pruned_message_tracking" field to the value that was provided on create.
-func (u *EventScopedUpsert) UpdatePrunedMessageTracking() *EventScopedUpsert {
-	u.u.SetExcluded(event.FieldPrunedMessageTracking)
-	return u
-}
-
-const RoleOf_EventScopedUpsert_UpdatePrunedMessageTracking = RoleStep
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (u *EventScopedUpsert) ClearPrunedMessageTracking() *EventScopedUpsert {
-	u.u.SetNull(event.FieldPrunedMessageTracking)
-	return u
-}
-
-const RoleOf_EventScopedUpsert_ClearPrunedMessageTracking = RoleStep
-
 // UpdateBroadcastID sets the "broadcast_id" field to the value that was provided on create.
 func (u *EventScopedUpsert) UpdateBroadcastID() *EventScopedUpsert {
 	u.u.SetExcluded(event.FieldBroadcastID)
@@ -43217,32 +43175,6 @@ func (x *EventScopedUpdateOne) ClearProperties() *EventScopedUpdateOne {
 
 const RoleOf_EventScopedUpdateOne_ClearProperties = RoleStep
 
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (x *EventScopedUpdateOne) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedUpdateOne {
-	x.set = append(x.set, func(b *EventUpdateOne) { b.SetPrunedMessageTracking(v) })
-	return x
-}
-
-const RoleOf_EventScopedUpdateOne_SetPrunedMessageTracking = RoleStep
-
-// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
-func (x *EventScopedUpdateOne) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventScopedUpdateOne {
-	if v != nil {
-		x.SetPrunedMessageTracking(*v)
-	}
-	return x
-}
-
-const RoleOf_EventScopedUpdateOne_SetNillablePrunedMessageTracking = RoleStep
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (x *EventScopedUpdateOne) ClearPrunedMessageTracking() *EventScopedUpdateOne {
-	x.set = append(x.set, func(b *EventUpdateOne) { b.ClearPrunedMessageTracking() })
-	return x
-}
-
-const RoleOf_EventScopedUpdateOne_ClearPrunedMessageTracking = RoleStep
-
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *EventScopedUpdateOne) SetBroadcastID(v int64) *EventScopedUpdateOne {
 	x.set = append(x.set, func(b *EventUpdateOne) { b.SetBroadcastID(v) })
@@ -43699,32 +43631,6 @@ func (x *EventScopedUpdate) ClearProperties() *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_ClearProperties = RoleStep
-
-// SetPrunedMessageTracking sets the "pruned_message_tracking" field.
-func (x *EventScopedUpdate) SetPrunedMessageTracking(v event.PrunedMessageTracking) *EventScopedUpdate {
-	x.set = append(x.set, func(b *EventUpdate) { b.SetPrunedMessageTracking(v) })
-	return x
-}
-
-const RoleOf_EventScopedUpdate_SetPrunedMessageTracking = RoleStep
-
-// SetNillablePrunedMessageTracking sets the "pruned_message_tracking" field if the given value is not nil.
-func (x *EventScopedUpdate) SetNillablePrunedMessageTracking(v *event.PrunedMessageTracking) *EventScopedUpdate {
-	if v != nil {
-		x.SetPrunedMessageTracking(*v)
-	}
-	return x
-}
-
-const RoleOf_EventScopedUpdate_SetNillablePrunedMessageTracking = RoleStep
-
-// ClearPrunedMessageTracking clears the value of the "pruned_message_tracking" field.
-func (x *EventScopedUpdate) ClearPrunedMessageTracking() *EventScopedUpdate {
-	x.set = append(x.set, func(b *EventUpdate) { b.ClearPrunedMessageTracking() })
-	return x
-}
-
-const RoleOf_EventScopedUpdate_ClearPrunedMessageTracking = RoleStep
 
 // SetBroadcastID sets the "broadcast_id" field.
 func (x *EventScopedUpdate) SetBroadcastID(v int64) *EventScopedUpdate {
