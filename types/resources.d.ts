@@ -1711,6 +1711,7 @@ export default interface Resources {
       "smsOptOutViaKeyword": "Texted STOP",
       "smsOptOutViaLink": "Followed the unsubscribe link in a text",
       "smsOptOutViaManual": "Recorded by hand, after the opt-out reached you by another route",
+      "smsOptOutViaOneClick": "Used the mailbox provider's one-click unsubscribe",
       "smsOptOutViaRefusedSend": "Twilio refused a text, because the number had texted STOP to your Twilio sender",
       "smsOptedOut": "Opted out of SMS on {{at}}. Texts do not go to this number.",
       "smsProvenance": "How",

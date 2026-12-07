@@ -9688,7 +9688,7 @@ type ContactExportUnsubscribe struct {
 	Destination string `json:"destination"`
 	// The sending source (kind of mail) opted out of.
 	SendingSource SendingSource `json:"sendingSource"`
-	// How the person stopped; null on email.
+	// How the person stopped; null on an opt-out recorded before every opt-out said how.
 	Via NilOptOutVia `json:"via"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
@@ -27185,11 +27185,12 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 	return &v
 }
 
-// How a person stopped on a Channel other than email (ADR 0077): a STOP keyword or `/stop` (keyword),
-// a message's unsubscribe button (button) or link (link), a blocked bot (block), a send the provider
-// refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand
-// in the app or through the API, which reached the Workspace by another route (manual), or one brought
-// by an import from another platform (imported).
+// How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a
+// message's unsubscribe button (button) or link, on email the page that link leads to (link), a
+// mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked
+// bot (block), a send the provider refused because the person had stopped at the provider
+// (refused_send), an opt-out recorded by hand in the app or through the API, which reached the
+// Workspace by another route (manual), or one brought by an import from another platform (imported).
 // Ref: #/components/schemas/OptOutVia
 type OptOutVia string
 
@@ -27198,6 +27199,7 @@ const (
 	OptOutViaButton      OptOutVia = "button"
 	OptOutViaBlock       OptOutVia = "block"
 	OptOutViaLink        OptOutVia = "link"
+	OptOutViaOneClick    OptOutVia = "one_click"
 	OptOutViaRefusedSend OptOutVia = "refused_send"
 	OptOutViaManual      OptOutVia = "manual"
 	OptOutViaImported    OptOutVia = "imported"
@@ -27210,6 +27212,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaButton,
 		OptOutViaBlock,
 		OptOutViaLink,
+		OptOutViaOneClick,
 		OptOutViaRefusedSend,
 		OptOutViaManual,
 		OptOutViaImported,
@@ -27226,6 +27229,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaBlock:
 		return []byte(s), nil
 	case OptOutViaLink:
+		return []byte(s), nil
+	case OptOutViaOneClick:
 		return []byte(s), nil
 	case OptOutViaRefusedSend:
 		return []byte(s), nil
@@ -27252,6 +27257,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaLink:
 		*s = OptOutViaLink
+		return nil
+	case OptOutViaOneClick:
+		*s = OptOutViaOneClick
 		return nil
 	case OptOutViaRefusedSend:
 		*s = OptOutViaRefusedSend
@@ -35098,9 +35106,6 @@ func (s *SendingSource) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 
-// What a Sending source is: every message of the Workspace on the Channel, the scope of a person who
-// leaves entirely (everything); all Broadcasts, which share one scope (broadcasts); or one Automation
-// (automation).
 // Ref: #/components/schemas/SendingSourceKind
 type SendingSourceKind string
 

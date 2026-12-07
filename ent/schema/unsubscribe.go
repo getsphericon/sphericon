@@ -64,14 +64,16 @@ func (Unsubscribe) Fields() []ent.Field {
 		field.Int64("automation_id").
 			Optional().
 			Nillable(),
-		// How the person stopped, for an opt-out made in a Channel other than email or recorded
-		// by hand there: a STOP keyword (or `/stop`), a message's unsubscribe button or link, a
-		// blocked bot, a send the provider refused because the number had opted out at the
-		// provider, by hand through the app or the API (an off-channel opt-out), or by an import
-		// from another platform (ADR 0138). Null on email, where the email.unsubscribed Event says
-		// it. Display only: the opt-out means the same whatever way it was made.
+		// How the person stopped, on every Channel: a STOP keyword (or `/stop`), a message's
+		// unsubscribe button or link (on email the page a message's link leads to), a mailbox
+		// provider's one-click request (`List-Unsubscribe-Post`, email only), a blocked bot, a send
+		// the provider refused because the number had opted out at the provider, by hand through
+		// the app or the API (an off-channel opt-out), or by an import from another platform (ADR
+		// 0138). Every write sets it (unsubscribes.Add); it is not personal data, so it outlives an
+		// Erasure with the row (ADR 0213). Display only: the opt-out means the same whatever way it
+		// was made.
 		field.Enum("via").
-			Values("keyword", "button", "block", "link", "refused_send", "manual", "imported").
+			Values("keyword", "button", "block", "link", "one_click", "refused_send", "manual", "imported").
 			Optional().
 			Nillable(),
 		// The contact this destination belongs to, when known. Display only;

@@ -17,9 +17,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/skipreason"
+	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -115,6 +117,23 @@ func TestExternalUnsubscribesCreateEverythingAndIdempotent(t *testing.T) {
 	assert.Equal(t, []string{string(sendingsource.KindEverything)}, sources)
 	welcomeSeries := eligible(t, env, fixtures.ContactAliceEmail, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)))
 	assert.False(t, welcomeSeries.Eligible)
+}
+
+// An opt-out the API records is `manual`, on the row and on email.unsubscribed.
+func TestExternalUnsubscribesCreateIsRecordedAsManual(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+
+	_, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail})
+	require.NoError(t, err)
+
+	optOut := env.DB.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(fixtures.ContactAliceEmail),
+	).OnlyX(t.Context())
+	assert.Equal(t, unsubscribe.ViaManual, lo.FromPtr(optOut.Via))
+	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
+	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
+	assert.Equal(t, []any{events.UnsubscribedByManual}, vias)
 }
 
 func TestExternalUnsubscribesCreateAutomationSource(t *testing.T) {

@@ -154,7 +154,7 @@ model ContactExportUnsubscribe {
   /** The sending source (kind of mail) opted out of */
   sendingSource: SendingSource;
 
-  /** How the person stopped; null on email */
+  /** How the person stopped; null on an opt-out recorded before every opt-out said how */
   via: OptOutVia | null;
 
   /** Creation timestamp */

@@ -479,8 +479,8 @@ type EmailEngagement struct {
 	// Captured is set when the send went through a sender that delivers nowhere outside (a
 	// Test inbox): Activity says "captured, not delivered".
 	Captured bool `json:"captured,omitempty"`
-	// Via is how the person unsubscribed, on email.unsubscribed: one of UnsubscribedBy* (the row of
-	// an email opt-out says none).
+	// Via is how the person unsubscribed, on email.unsubscribed: one of UnsubscribedBy*, as the
+	// opt-out's row says.
 	Via string `json:"via,omitempty"`
 }
 

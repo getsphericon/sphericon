@@ -101,7 +101,7 @@ type OptOut struct {
 	Source      sendingsource.Source
 	// ContactID is the Contact the Destination belongs to, 0 when none does.
 	ContactID int64
-	// Via is how the person stopped, "" when the row does not say (on email the Event does).
+	// Via is how the person stopped, on every Channel (ADR 0213); Add refuses an opt-out without it.
 	Via unsubscribe.Via
 	// At is when the person stopped (ADR 0154).
 	At consentstamps.Occurrence
@@ -134,6 +134,9 @@ var _ = db.Declare(
 // the opt-out unlinked: it is keyed by its Destination, which is held to the Channel's rule
 // (Destination).
 func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, error) {
+	if err := unsubscribe.ViaValidator(o.Via); err != nil {
+		return Change{}, fmt.Errorf("unsubscribes: an opt-out says how the person stopped: %w", err)
+	}
 	dest, err := Destination(o.Channel, o.Destination)
 	if err != nil {
 		return Change{}, err
@@ -147,6 +150,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 	create := s.Unsubscribe().Create().
 		SetChannel(o.Channel).
 		SetDestination(o.Destination).
+		SetVia(o.Via).
 		SetSendingSource(o.Source.Kind()).
 		SetNillableAutomationID(o.Source.AutomationRef())
 	contactID, err := m.locks.Referenced(ctx, s, o.ContactID)
@@ -155,9 +159,6 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, o OptOut) (Change, erro
 	}
 	if contactID != 0 {
 		create.SetContactID(contactID)
-	}
-	if o.Via != "" {
-		create.SetVia(o.Via)
 	}
 	id, err := insert(ctx, create)
 	return Change{ID: id, ContactID: contactID}, err

@@ -284,6 +284,54 @@ func TestUnsubscribeEventNamesTheEmailTheLinkWasIn(t *testing.T) {
 	assert.Equal(t, []any{json.Number(strconv.Itoa(fixtures.OutboundMessageWelcomeID))}, aboutMessages)
 }
 
+// A mailbox provider's one-click request (RFC 8058) is the POST of the link: the opt-out and its
+// email.unsubscribed say the person stopped by `one_click`, not by the page's link.
+func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
+		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, OutboundMessageID: fixtures.OutboundMessageWelcomeID,
+	})
+
+	w := env.Serve(httptest.NewRequestWithContext(ctx, http.MethodPost, path, nil))
+	require.Equal(t, http.StatusNoContent, w.Code)
+
+	optOut := env.DB.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(*c.Email),
+		unsubscribes.FromSource(sendingsource.Broadcasts()),
+	).OnlyX(ctx)
+	assert.Equal(t, unsubscribe.ViaOneClick, lo.FromPtr(optOut.Via))
+	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
+	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
+	assert.Equal(t, []any{events.UnsubscribedByOneClick}, vias)
+}
+
+// A Webhook endpoint that selects email.unsubscribed learns how the person stopped: a one-click
+// request reaches it as `one_click` in the delivery's data.
+func TestAOneClickUnsubscribeReachesAWebhookWithHowThePersonStopped(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	env.DB.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).SetEventTypes([]string{systemevent.EmailUnsubscribed}).ExecX(ctx)
+	path := unsubPath(t, env.Tracker, linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
+		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
+	})
+	require.Equal(t, http.StatusNoContent, env.Serve(httptest.NewRequestWithContext(ctx, http.MethodPost, path, nil)).Code)
+
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+
+	d, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookCodebasicsID })
+	require.True(t, ok, "a delivery to the endpoint")
+	assert.Equal(t, systemevent.EmailUnsubscribed, d.EventName)
+	var body struct {
+		Data map[string]any `json:"data"`
+	}
+	require.NoError(t, json.Unmarshal(d.Body, &body))
+	assert.Equal(t, events.UnsubscribedByOneClick, body.Data["via"])
+}
+
 // Unsubscribing from an automation records the opt-out AND exits the in-flight
 // enrollment — two effects from one action (ADR 0001).
 func TestUnsubscribeAutomationExitsEnrollment(t *testing.T) {

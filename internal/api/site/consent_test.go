@@ -114,6 +114,31 @@ func TestSitePublicUnsubscribesPerform(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
+// An opt-out made on the unsubscribe page a message's link leads to is `link`, on the row and on
+// email.unsubscribed.
+func TestAnOptOutOnTheUnsubscribePageIsRecordedAsLink(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.DB.Contact.GetX(ctx, fixtures.ContactAliceID)
+	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
+		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: *c.Email,
+		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
+	})
+	require.NoError(t, err)
+
+	err = env.SiteAnonymous(t).SitePublicUnsubscribesPerform(ctx, siteapi.SitePublicUnsubscribesPerformParams{Token: tokenAfter(t, url, "/e/u/")})
+	require.NoError(t, err)
+
+	optOut := env.DB.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.AcmeID), unsubscribe.DestinationEQ(*c.Email),
+		unsubscribes.FromSource(sendingsource.Broadcasts()),
+	).OnlyX(ctx)
+	assert.Equal(t, unsubscribe.ViaLink, lo.FromPtr(optOut.Via))
+	unsubscribed := env.QueuedMessages(t, systemevent.EmailUnsubscribed)
+	vias := lo.Map(unsubscribed, func(m testhelper.QueuedMessage, _ int) any { return m.Data["via"] })
+	assert.Equal(t, []any{events.UnsubscribedByLink}, vias)
+}
+
 // ADR 0013: the confirmation event carries the confirming client's address as
 // proof. Through the site operation it reaches the handler via the request
 // context, so this goes over raw HTTP (an actor has no say over the proxy header).

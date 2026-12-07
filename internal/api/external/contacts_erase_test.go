@@ -13,8 +13,10 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -134,6 +136,26 @@ func TestExternalContactsEraseDoesNotBlockReappearance(t *testing.T) {
 	optOuts, err := env.DB.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactErasableEmail), unsubscribe.WorkspaceID(fixtures.InitechID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.UnsubscribeErasableID}, optOuts, "the opt-out outlives the gap")
+}
+
+// How the person stopped is not personal data: the opt-out the Erasure keeps still says it (ADR
+// 0213), with no Contact.
+func TestExternalContactsEraseKeepsHowTheOptOutWasMade(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	_, err := initechClient(t, env, "contacts:write").UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{
+		Destination: fixtures.ContactErasableEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
+	})
+	require.NoError(t, err)
+
+	eraseErasable(t, env)
+
+	optOut := env.DB.Unsubscribe.Query().Where(
+		unsubscribe.WorkspaceID(fixtures.InitechID), unsubscribe.DestinationEQ(fixtures.ContactErasableEmail),
+		unsubscribes.FromSource(sendingsource.Everything()),
+	).OnlyX(ctx)
+	assert.Nil(t, optOut.ContactID)
+	assert.Equal(t, unsubscribe.ViaManual, lo.FromPtr(optOut.Via))
 }
 
 // The contact.erased signal names the API token that asked for the Erasure.

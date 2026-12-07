@@ -63,7 +63,7 @@ func firstOptOut(ctx context.Context, dest string) func(ts *ent.Scoped, _ events
 	return func(ts *ent.Scoped, _ events.Publisher) error {
 		added, err := unsubscribes.New().Add(ctx, ts, unsubscribes.OptOut{
 			Channel: channels.Email, Destination: dest, Source: sendingsource.Everything(),
-			At: consentstamps.At(time.Now()),
+			Via: unsubscribe.ViaLink, At: consentstamps.At(time.Now()),
 		})
 		if err == nil && added.ID == 0 {
 			return errors.New("the first click found the opt-out already written")

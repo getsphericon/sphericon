@@ -122,7 +122,7 @@ func TestChannelStateTellsWhenTheOptOutOccurred(t *testing.T) {
 	stopped := time.Date(2025, 6, 1, 12, 0, 0, 0, time.UTC)
 	_, err := unsubscribes.New().Add(t.Context(), s, unsubscribes.OptOut{
 		Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail, Source: sendingsource.Broadcasts(),
-		ContactID: fixtures.TyrellMatrixCleanID, At: consentstamps.At(stopped),
+		ContactID: fixtures.TyrellMatrixCleanID, Via: unsubscribe.ViaLink, At: consentstamps.At(stopped),
 	})
 	require.NoError(t, err)
 
