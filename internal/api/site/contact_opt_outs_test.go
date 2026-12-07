@@ -68,8 +68,8 @@ func TestAMemberRecordsAnEmailOptOutOfEachScopeFromTheContactsPage(t *testing.T)
 		skipped     skipreason.Reason
 		otherSends  bool
 	}{
-		"of Broadcasts": {sendingsource.Broadcasts(), welcome, skipreason.UnsubscribedSource, true},
-		"of everything": {sendingsource.Everything(), welcome, skipreason.UnsubscribedEverything, false},
+		"of Broadcasts":     {sendingsource.Broadcasts(), welcome, skipreason.UnsubscribedSource, true},
+		"of everything":     {sendingsource.Everything(), welcome, skipreason.UnsubscribedEverything, false},
 		"of one Automation": {welcome, sendingsource.Broadcasts(), skipreason.UnsubscribedSource, true},
 	} {
 		t.Run(name, func(t *testing.T) {
