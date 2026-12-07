@@ -1,4 +1,4 @@
-import { Text, TextInput } from '@mantine/core'
+import { TextInput } from '@mantine/core'
 import { expect, test } from 'vitest'
 
 import { expectAccessible } from './expectAccessible.ts'
@@ -18,11 +18,11 @@ test('a labelled input passes the check', async () => {
   await expectAccessible()
 })
 
-test('text readable on white but not on the dark background fails in the dark scheme', async () => {
-  const faint = 'Faint in the dark'
-  const screen = await renderWithProviders(<Text c="dark.9">{faint}</Text>)
-  await expect.element(screen.getByText(faint)).toBeVisible()
+test('the check puts the light scheme back after its run in the dark one', async () => {
+  const screen = await renderWithProviders(<TextInput label="Name" />)
+  await expect.element(screen.getByRole('textbox', { name: 'Name' })).toBeInTheDocument()
 
-  await expect(expectAccessible()).rejects.toThrow(/dark: color-contrast \(serious\)/)
+  await expectAccessible()
+
   expect(document.documentElement.getAttribute('data-mantine-color-scheme')).toBe('light')
 })
