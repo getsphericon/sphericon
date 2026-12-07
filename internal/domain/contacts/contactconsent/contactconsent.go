@@ -106,7 +106,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	}
 	cs := states[c.ID]
 	// The Destinations the Contact holds now, the Telegram user that fares best first.
-	current := destinationsOn(c, chats, lo.Compact([]string{cs.Telegram.Destination}))
+	current := destinationsOn(c, chats, lo.Compact([]string{cs[channels.Telegram].Destination}))
 	r, err := m.readHistory(ctx, s, c, chats, current)
 	if err != nil {
 		return Consent{}, err
@@ -117,7 +117,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	}
 	out := Consent{Channels: []Channel{}}
 	for _, ch := range pageOrder.Members() {
-		st := cs.On(ch)
+		st := cs[ch]
 		if st.State == eligibility.StateNone {
 			// A Channel the Contact has no Destination on now shows the history of those it had.
 			if len(history[ch]) > 0 {

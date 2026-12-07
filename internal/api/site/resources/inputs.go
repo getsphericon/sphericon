@@ -334,17 +334,13 @@ type Inputs interface {
 	// Sending source opted out of with its Automation, refused when the two disagree.
 	// goverter:map Email EmailContains
 	// goverter:map Country | countryIn
-	// goverter:map EmailState EmailStates
-	// goverter:map SmsState SMSStates
-	// goverter:map TelegramState TelegramStates
+	// goverter:map . States | listStatesIn
 	// goverter:map . EmailOptedOutOf | listOptedOutIn
 	ContactsListFilter(source siteapi.SiteContactsListParams) (contacts.Filter, error)
 	// The Contacts list's filter as a CSV export carries it, as ContactsListFilter.
 	// goverter:map Email EmailContains
 	// goverter:map Country | countryIn
-	// goverter:map EmailState EmailStates
-	// goverter:map SmsState SMSStates
-	// goverter:map TelegramState TelegramStates
+	// goverter:map . States | filterStatesIn
 	// goverter:map EmailOptedOutOf | sendingSourceIn
 	ContactsFilter(source siteapi.SiteContactsFilterInput) (contacts.Filter, error)
 	// goverter:enum:transform value
@@ -612,6 +608,27 @@ func contactsFilterIn(c Inputs, o siteapi.OptSiteContactsFilterInput) (contacts.
 		return contacts.Filter{}, nil
 	}
 	return c.ContactsFilter(v)
+}
+
+// listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
+func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
+	return statesIn(c, p.EmailState, p.SmsState, p.TelegramState)
+}
+
+// filterStatesIn is listStatesIn of the filter a CSV export carries.
+func filterStatesIn(c Inputs, f siteapi.SiteContactsFilterInput) map[channels.Channel][]eligibility.State {
+	return statesIn(c, f.EmailState, f.SmsState, f.TelegramState)
+}
+
+// statesIn is the Channel states of each Channel that names some, member by member.
+func statesIn(c Inputs, email, sms, telegram []siteapi.ChannelState) map[channels.Channel][]eligibility.State {
+	out := map[channels.Channel][]eligibility.State{}
+	for ch, states := range map[channels.Channel][]siteapi.ChannelState{channels.Email: email, channels.SMS: sms, channels.Telegram: telegram} {
+		if len(states) > 0 {
+			out[ch] = lo.Map(states, func(st siteapi.ChannelState, _ int) eligibility.State { return c.ChannelStateIn(st) })
+		}
+	}
+	return out
 }
 
 // listOptedOutIn is the Sending source the Contacts list's `emailOptedOutOf` names with its

@@ -64,7 +64,7 @@ func emailStates(t *testing.T, env *testhelper.TestEnv, addresses ...string) map
 	states, err := eligibility.New().ChannelStates(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts)
 	require.NoError(t, err)
 	return lo.SliceToMap(contacts, func(c *ent.Contact) (string, eligibility.ChannelState) {
-		return lo.FromPtr(c.Email), states[c.ID].Email
+		return lo.FromPtr(c.Email), states[c.ID][channels.Email]
 	})
 }
 
@@ -204,11 +204,11 @@ func TestAnImportedTelegramRefusalIsRecordedAtTheContactsBindings(t *testing.T) 
 	assert.Equal(t, int32(1), done.Counts.OptedOut)
 	assert.Equal(t, int32(1), done.Counts.Suppressed)
 	assert.Equal(t, int32(1), done.ReportRows, "the row whose Contact has no Binding")
-	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, lo.Map(states[liam.ID].Telegram.OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }))
-	assert.NotNil(t, states[liam.ID].Telegram.Suppression, "the Suppression is of the Telegram user")
-	assert.Nil(t, states[liam.ID].Email.Suppression, "no other Channel is suppressed")
-	assert.Nil(t, states[liam.ID].SMS.Suppression, "no other Channel is suppressed")
-	assert.NotContains(t, lo.Map(states[liam.ID].Email.OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }), sendingsource.Broadcasts())
+	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, lo.Map(states[liam.ID][channels.Telegram].OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }))
+	assert.NotNil(t, states[liam.ID][channels.Telegram].Suppression, "the Suppression is of the Telegram user")
+	assert.Nil(t, states[liam.ID][channels.Email].Suppression, "no other Channel is suppressed")
+	assert.Nil(t, states[liam.ID][channels.SMS].Suppression, "no other Channel is suppressed")
+	assert.NotContains(t, lo.Map(states[liam.ID][channels.Email].OptOuts, func(o eligibility.OptOut, _ int) sendingsource.Source { return o.Scope }), sendingsource.Broadcasts())
 }
 
 // A mapping that records a Suppression needs suppressions:manage, at saving and at the run; one
@@ -393,5 +393,5 @@ func TestAnImportedSMSRefusalStopsTheNumber(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(1), done.Counts.OptedOut)
-	assert.Equal(t, eligibility.StateOptedOut, states[fixtures.ContactTexterID].SMS.State)
+	assert.Equal(t, eligibility.StateOptedOut, states[fixtures.ContactTexterID][channels.SMS].State)
 }

@@ -19,6 +19,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/csvimport"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
@@ -144,16 +145,16 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	assert.Equal(t, "+14155550800", lo.FromPtr(subject.Phone), "the export's phone reads back")
 	assert.Equal(t, "user:export-subject", lo.FromPtr(subject.SubjectID))
 	assert.Equal(t, "Europe/Berlin", lo.FromPtr(subject.TimeZone))
-	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["scarlett.sql@codebasics.dev"].Email))
-	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, scopes(states[fixtures.ContactBobEmail].Email))
-	assert.Empty(t, scopes(states["leo.devops@codebasics.dev"].Email), "an opt-out of one Automation means nothing in another Workspace")
-	assert.Equal(t, eligibility.StateSuppressed, states[fixtures.ContactBouncedEmail].Email.State)
-	require.NotNil(t, states[fixtures.ContactBouncedEmail].Email.Suppression)
-	assert.Equal(t, entsuppression.ReasonManual, states[fixtures.ContactBouncedEmail].Email.Suppression.Reason)
-	require.NotNil(t, states["liam.python@codebasics.dev"].Email.Confirmation)
-	assert.Equal(t, confirmation.ProvenanceImported, states["liam.python@codebasics.dev"].Email.Confirmation.Provenance)
-	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557505"].SMS))
-	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557504"].SMS), "on SMS an opt-out of broadcasts comes back as one of everything")
+	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["scarlett.sql@codebasics.dev"][channels.Email]))
+	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, scopes(states[fixtures.ContactBobEmail][channels.Email]))
+	assert.Empty(t, scopes(states["leo.devops@codebasics.dev"][channels.Email]), "an opt-out of one Automation means nothing in another Workspace")
+	assert.Equal(t, eligibility.StateSuppressed, states[fixtures.ContactBouncedEmail][channels.Email].State)
+	require.NotNil(t, states[fixtures.ContactBouncedEmail][channels.Email].Suppression)
+	assert.Equal(t, entsuppression.ReasonManual, states[fixtures.ContactBouncedEmail][channels.Email].Suppression.Reason)
+	require.NotNil(t, states["liam.python@codebasics.dev"][channels.Email].Confirmation)
+	assert.Equal(t, confirmation.ProvenanceImported, states["liam.python@codebasics.dev"][channels.Email].Confirmation.Provenance)
+	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557505"][channels.SMS]))
+	assert.Equal(t, []sendingsource.Source{sendingsource.Everything()}, scopes(states["+13125557504"][channels.SMS]), "on SMS an opt-out of broadcasts comes back as one of everything")
 }
 
 // proposedKinds are the kinds of the columns an upload's proposal maps, by the file's header.

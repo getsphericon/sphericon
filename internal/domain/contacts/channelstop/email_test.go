@@ -95,11 +95,11 @@ func TestChannelStatesReadImportedConsentAndOptOutsAtTheirStatedTimes(t *testing
 		Wording: new("Send me offers"), Source: new("old platform"), Brand: new("Acme"),
 	}
 	byImport := new(unsubscribe.ViaImported)
-	alice := states[fixtures.ContactAliceID].Email
+	alice := states[fixtures.ContactAliceID][channels.Email]
 	assert.Equal(t, []eligibility.OptOut{{Scope: sendingsource.Broadcasts(), At: left, Via: byImport}}, alice.OptOuts)
 	assert.Equal(t, imported, alice.Confirmation)
-	assert.Equal(t, imported, states[fixtures.ContactTexterID].SMS.Confirmation)
-	stopped := states[fixtures.ContactTexterConfirmedID].SMS.OptOuts
+	assert.Equal(t, imported, states[fixtures.ContactTexterID][channels.SMS].Confirmation)
+	stopped := states[fixtures.ContactTexterConfirmedID][channels.SMS].OptOuts
 	assert.Contains(t, stopped, eligibility.OptOut{Scope: sendingsource.Everything(), At: left, Via: byImport})
 }
 

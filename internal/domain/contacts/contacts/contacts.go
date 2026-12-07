@@ -856,9 +856,9 @@ type Filter struct {
 	Tag string
 	// Country keeps the Contacts in this ISO 3166-1 alpha-2 country.
 	Country string
-	// EmailStates, SMSStates and TelegramStates keep the Contacts whose Channel state on the
-	// Channel is one of them (ADR 0213), every state when empty.
-	EmailStates, SMSStates, TelegramStates []eligibility.State
+	// States keeps the Contacts whose Channel state on each Channel it keys is one of its states (ADR
+	// 0213); a Channel it does not key, or keys with no state, keeps every state.
+	States map[channels.Channel][]eligibility.State
 	// EmailOptedOutOf keeps the Contacts whose email address has a standing opt-out of exactly this
 	// Sending source; the zero Source keeps every one.
 	EmailOptedOutOf sendingsource.Source
@@ -879,13 +879,10 @@ func (f Filter) Where() []predicate.Contact {
 	if f.Country != "" {
 		out = append(out, contact.Country(f.Country))
 	}
-	for _, st := range []struct {
-		channel channels.Channel
-		states  []eligibility.State
-	}{{channels.Email, f.EmailStates}, {channels.SMS, f.SMSStates}, {channels.Telegram, f.TelegramStates}} {
+	for _, ch := range channels.All() {
 		// No states is no narrowing: StateIn of none keeps nobody.
-		if len(st.states) > 0 {
-			out = append(out, eligibility.StateIn(st.channel, st.states...))
+		if states := f.States[ch]; len(states) > 0 {
+			out = append(out, eligibility.StateIn(ch, states...))
 		}
 	}
 	if !f.EmailOptedOutOf.IsZero() {

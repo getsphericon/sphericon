@@ -634,24 +634,7 @@ func (c *InputsImpl) ContactsFilter(source site.SiteContactsFilterInput) (contac
 	contactsFilter.EmailContains = stringIn(source.Email)
 	contactsFilter.Tag = stringIn(source.Tag)
 	contactsFilter.Country = countryIn(source.Country)
-	if source.EmailState != nil {
-		contactsFilter.EmailStates = make([]eligibility.State, len(source.EmailState))
-		for i := 0; i < len(source.EmailState); i++ {
-			contactsFilter.EmailStates[i] = c.ChannelStateIn(source.EmailState[i])
-		}
-	}
-	if source.SmsState != nil {
-		contactsFilter.SMSStates = make([]eligibility.State, len(source.SmsState))
-		for j := 0; j < len(source.SmsState); j++ {
-			contactsFilter.SMSStates[j] = c.ChannelStateIn(source.SmsState[j])
-		}
-	}
-	if source.TelegramState != nil {
-		contactsFilter.TelegramStates = make([]eligibility.State, len(source.TelegramState))
-		for k := 0; k < len(source.TelegramState); k++ {
-			contactsFilter.TelegramStates[k] = c.ChannelStateIn(source.TelegramState[k])
-		}
-	}
+	contactsFilter.States = filterStatesIn(c, source)
 	sendingsourceSource, err := sendingSourceIn(c, source.EmailOptedOutOf)
 	if err != nil {
 		return contactsFilter, err
@@ -664,24 +647,7 @@ func (c *InputsImpl) ContactsListFilter(source site.SiteContactsListParams) (con
 	contactsFilter.EmailContains = stringIn(source.Email)
 	contactsFilter.Tag = stringIn(source.Tag)
 	contactsFilter.Country = countryIn(source.Country)
-	if source.EmailState != nil {
-		contactsFilter.EmailStates = make([]eligibility.State, len(source.EmailState))
-		for i := 0; i < len(source.EmailState); i++ {
-			contactsFilter.EmailStates[i] = c.ChannelStateIn(source.EmailState[i])
-		}
-	}
-	if source.SmsState != nil {
-		contactsFilter.SMSStates = make([]eligibility.State, len(source.SmsState))
-		for j := 0; j < len(source.SmsState); j++ {
-			contactsFilter.SMSStates[j] = c.ChannelStateIn(source.SmsState[j])
-		}
-	}
-	if source.TelegramState != nil {
-		contactsFilter.TelegramStates = make([]eligibility.State, len(source.TelegramState))
-		for k := 0; k < len(source.TelegramState); k++ {
-			contactsFilter.TelegramStates[k] = c.ChannelStateIn(source.TelegramState[k])
-		}
-	}
+	contactsFilter.States = listStatesIn(c, source)
 	sendingsourceSource, err := listOptedOutIn(c, source)
 	if err != nil {
 		return contactsFilter, err

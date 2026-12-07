@@ -76,25 +76,9 @@ type ChannelState struct {
 }
 
 // ContactStates is a Contact's standing on each Channel of consent: email at its address, sms at
-// its phone, Telegram at its Bindings.
-type ContactStates struct {
-	Email    ChannelState
-	SMS      ChannelState
-	Telegram ChannelState
-}
-
-// On is the Contact's standing on ch.
-func (cs ContactStates) On(ch channels.Channel) ChannelState {
-	switch ch {
-	case channels.Email:
-		return cs.Email
-	case channels.SMS:
-		return cs.SMS
-	case channels.Telegram:
-		return cs.Telegram
-	}
-	return ChannelState{}
-}
+// its phone, Telegram at its Bindings. ChannelStates keys every Channel, StateNone on one the Contact
+// has no Destination on.
+type ContactStates map[channels.Channel]ChannelState
 
 // broadcastMode is the mode a Channel state is decided in: a Broadcast's.
 var broadcastMode = Marketing(sendingsource.Broadcasts())
@@ -131,24 +115,16 @@ func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*e
 	if err != nil {
 		return nil, err
 	}
-	none := ChannelState{State: StateNone}
 	for _, c := range contacts {
-		out[c.ID] = ContactStates{Email: none, SMS: none, Telegram: none}
+		out[c.ID] = ContactStates{}
+		for _, ch := range channels.All() {
+			out[c.ID][ch] = ChannelState{State: StateNone}
+		}
 	}
 	for _, r := range contactRows {
-		cs := out[r.ContactID]
 		for ch, sr := range r.byChannel() {
-			st := f.state(ch, sr)
-			switch ch {
-			case channels.Email:
-				cs.Email = st
-			case channels.SMS:
-				cs.SMS = st
-			case channels.Telegram:
-				cs.Telegram = st
-			}
+			out[r.ContactID][ch] = f.state(ch, sr)
 		}
-		out[r.ContactID] = cs
 	}
 	return out, nil
 }
