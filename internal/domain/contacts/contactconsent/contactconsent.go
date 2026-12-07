@@ -115,9 +115,9 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 		return Consent{}, fmt.Errorf("read the contact's opt-out events: %w", err)
 	}
 	cs := states[c.ID]
-	chats, err := s.Binding().Query().Where(binding.ContactID(c.ID)).Order(ent.Asc(binding.FieldID)).All(ctx)
+	chats, err := chatsOf(ctx, s, c.ID)
 	if err != nil {
-		return Consent{}, fmt.Errorf("read the contact's chats: %w", err)
+		return Consent{}, err
 	}
 	history, err := historyOf(ctx, s, c, chats, currentDestinations(c, cs, chats))
 	if err != nil {
@@ -143,10 +143,47 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	return out, nil
 }
 
-// currentDestinations is each Channel's Destinations the Contact holds now: its address, its number,
-// and the Telegram user of each of its chats, the one that fares best first.
+// Destinations is the Destinations the Contact holds now on ch: its address, its number, or the
+// Telegram user of each of its own chats, in the order the chats were made; ErrContactNotFound for a
+// Contact the Workspace does not have.
+func (m *Module) Destinations(ctx context.Context, s *ent.Scoped, contactID int64, ch channels.Channel) ([]string, error) {
+	c, err := s.Contact().Get(ctx, contactID)
+	if ent.IsNotFound(err) {
+		return nil, ErrContactNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read contact: %w", err)
+	}
+	chats, err := chatsOf(ctx, s, contactID)
+	if err != nil {
+		return nil, err
+	}
+	held := destinationsOn(c, chats, nil)
+	return held[ch], nil
+}
+
+// chatsOf is the Contact's own Telegram chats, in the order they were made.
+func chatsOf(ctx context.Context, s *ent.Scoped, contactID int64) ([]*ent.Binding, error) {
+	chats, err := s.Binding().Query().
+		Where(binding.ChannelEQ(binding.ChannelTelegram), binding.ContactID(contactID)).
+		Order(ent.Asc(binding.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("read the contact's chats: %w", err)
+	}
+	return chats, nil
+}
+
+// currentDestinations is each Channel's Destinations the Contact holds now, the Telegram user that
+// fares best first.
 func currentDestinations(c *ent.Contact, cs eligibility.ContactStates, chats []*ent.Binding) map[channels.Channel][]string {
-	telegram := lo.Compact([]string{cs.Telegram.Destination})
+	return destinationsOn(c, chats, lo.Compact([]string{cs.Telegram.Destination}))
+}
+
+// destinationsOn is each Channel's Destinations the Contact holds now: its address, its number, and
+// the Telegram user of each of its chats, once each, after the Telegram users first lists.
+func destinationsOn(c *ent.Contact, chats []*ent.Binding, first []string) map[channels.Channel][]string {
+	telegram := first
 	for _, b := range chats {
 		if !slices.Contains(telegram, b.Destination) {
 			telegram = append(telegram, b.Destination)
