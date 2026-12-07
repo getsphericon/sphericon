@@ -516,7 +516,7 @@
     "endingActionLabel": "Event",
     "endingRemove": "Remove",
     "endNodeDescription": "Finish the path and complete the contact's enrollment",
-    "engagementHint": "Every open and click counts here, so a person who opens twice shows twice",
+    "engagementHint": "Every open and click counts here, so a person who opens twice shows twice. Delivered, bounced and complained count each message once.",
     "enrolledAt": "Enrolled at",
     "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
     "enrollmentKeyLabel": "Enrollment key",
