@@ -47,6 +47,8 @@ export default interface Resources {
     },
     "activity": {
       "action": "Action",
+      "automation": "Automation",
+      "broadcast": "Broadcast",
       "captured": "Captured, not delivered",
       "createdAt": "Recorded at",
       "details": "Event details",
@@ -701,6 +703,8 @@ export default interface Resources {
       "triggerKindLabel": "Enroll on",
       "triggerLabel": "Trigger event",
       "triggerOnDate": "On a date the contact holds",
+      "unsubscribed": "Unsubscribed",
+      "unsubscribedOn": "{{channel}}: {{n}}",
       "waitForEvent": {
         "conditionHint": "Optional. An awaited event counts only while the contact matches it; leave it empty to count every one.",
         "conditionIncomplete": "Finish every test of the condition: each needs a value",

@@ -11,7 +11,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { SMS_BROADCAST_FIGURES, smsBroadcast, testId } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { SmsBroadcastReportPage } from './report.tsx'
 
@@ -66,6 +66,26 @@ test('an SMS broadcast shows its delivered and undelivered figures and its deliv
     expect(absentMessage).toEqual([])
   }
   await expectAccessible()
+})
+
+test('links its unsubscribe count to its SMS unsubscribes on the Activity page', async () => {
+  serve(
+    smsBroadcast({
+      ...NO_AUDIENCE,
+      id: testId(7),
+      status: 'sent',
+      stats: { ...SMS_BROADCAST_FIGURES, sentCount: 190, unsubscribedCount: 4 },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
+
+  const link = screen.getByRole('row', { name: /^Unsubscribed/ }).getByRole('link', { name: '4' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({
+    path: '/workspaces/101/activity',
+    search: { action: 'sms.unsubscribed', broadcastId: testId(7) },
+  })
 })
 
 test('an archived draft previews its SMS text instead of offering Edit', async () => {

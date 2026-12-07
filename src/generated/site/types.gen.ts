@@ -774,6 +774,12 @@ export type AutomationReport = {
    */
   captured: number;
   /**
+   * The unsubscribes recorded through the automation on each Channel, over its whole history: its
+   * `<channel>.unsubscribed` Events. An Erasure clears the automation from an erased Contact's
+   * Events, so their unsubscribes no longer count here
+   */
+  unsubscribed: AutomationUnsubscribed;
+  /**
    * Orders credited to the automation and their net revenue, over its whole history (ADR 0064)
    */
   revenue: MessageRevenue;
@@ -1096,6 +1102,24 @@ export type AutomationTriggerInput = ({
 } & EventTriggerInput) | ({
   kind: 'date';
 } & DateTriggerInput);
+
+/**
+ * An automation's unsubscribes on each Channel it sends on
+ */
+export type AutomationUnsubscribed = {
+  /**
+   * `email.unsubscribed` Events that name the automation
+   */
+  email: number;
+  /**
+   * `sms.unsubscribed` Events that name the automation
+   */
+  sms: number;
+  /**
+   * `telegram.unsubscribed` Events that name the automation
+   */
+  telegram: number;
+};
 
 /**
  * One version of an automation's definition: what publishing makes it do (ADR 0065)
@@ -24076,6 +24100,15 @@ export type SiteEventsListData = {
      * Filter by the email associated with the event
      */
     email?: string;
+    /**
+     * Filter by the Broadcast whose message the event is about
+     */
+    broadcastId?: EntityId;
+    /**
+     * Filter by the Automation the event is about (an Enrollment's, or the one whose message it
+     * is about)
+     */
+    automationId?: EntityId;
     /**
      * List the opens and clicks made by software (machine engagement) too; omitted, they are left out
      */
