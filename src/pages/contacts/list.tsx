@@ -33,7 +33,6 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import {
   zChannelState,
-  zSendingSourceKind,
   zSiteAutomationsListQuery,
   zSiteTagsListQuery,
 } from '../../generated/site/zod.gen.ts'
@@ -146,9 +145,20 @@ function ChannelStateFilter({
   )
 }
 
-// The picker's value of a source: the kind, or the Automation's id after its kind.
+// The picker's value of a source: `everything` or `broadcasts`, or an Automation's id alone, so the
+// kind and the id stay apart and no text form of the contract is built here.
 const optedOutOfValue = (source: SendingSource | undefined) =>
-  source && (source.kind === 'automation' ? `automation:${source.automationId}` : source.kind)
+  source && (source.kind === 'automation' ? source.automationId : source.kind)
+
+// The source of a picked value: an option that is no fixed kind is an Automation's id.
+const optedOutOfSource = (value: string | null): SendingSource | undefined => {
+  if (value === null) {
+    return undefined
+  }
+  return value === 'everything' || value === 'broadcasts'
+    ? { kind: value }
+    : { kind: 'automation', automationId: value }
+}
 
 // The "Opted out of" picker: everything, all Broadcasts, or an Automation by name, archived ones
 // included, matched exactly. The Automations are fetched once the dropdown first opens, or at once
@@ -175,16 +185,16 @@ function OptedOutOfFilter({
     enabled,
   })
   const automations = [
-    ...(live.data?.items ?? []).map((row) => ({ value: `automation:${row.id}`, label: row.name })),
+    ...(live.data?.items ?? []).map((row) => ({ value: row.id, label: row.name })),
     ...(archived.data?.items ?? []).map((row) => ({
-      value: `automation:${row.id}`,
+      value: row.id,
       label: t(($) => $.contacts.archivedAutomation, { name: row.name }),
     })),
   ]
   // The Automation of the URL is always an option, as the Tag of the URL is: one past the first
   // page of either list still shows its name.
   const picked = value?.kind === 'automation' ? value.automationId : undefined
-  const pickedListed = automations.some((option) => option.value === `automation:${picked}`)
+  const pickedListed = automations.some((option) => option.value === picked)
   const pickedRead = useQuery({
     ...siteAutomationsGetOptions({ path: { workspaceId, id: picked ?? '' } }),
     enabled: picked !== undefined && live.isSuccess && archived.isSuccess && !pickedListed,
@@ -192,7 +202,7 @@ function OptedOutOfFilter({
   if (picked !== undefined && !pickedListed && pickedRead.data) {
     const { name, archivedAt } = pickedRead.data
     automations.push({
-      value: `automation:${picked}`,
+      value: picked,
       label: archivedAt ? t(($) => $.contacts.archivedAutomation, { name }) : name,
     })
   }
@@ -208,15 +218,7 @@ function OptedOutOfFilter({
       clearable
       data={data}
       value={optedOutOfValue(value) ?? null}
-      onChange={(next) => {
-        const [kind, automationId] = (next ?? '').split(':')
-        const parsed = zSendingSourceKind.safeParse(kind)
-        onChange(
-          parsed.success
-            ? { kind: parsed.data, ...(automationId !== undefined && { automationId }) }
-            : undefined,
-        )
-      }}
+      onChange={(next) => onChange(optedOutOfSource(next))}
       onDropdownOpen={() => setOpened(true)}
       placeholder={t(($) => $.contacts.optedOutOfFilter)}
     />
