@@ -19191,7 +19191,7 @@ type LegalDocumentMarkdown string
 type LinkClicks struct {
 	// The link's destination URL.
 	URL string `json:"url"`
-	// Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention.
+	// Clicks recorded on it, every click counted (not unique per contact).
 	Clicks int32 `json:"clicks"`
 }
 
@@ -59702,7 +59702,7 @@ func (s *SkippedEntryReason) UnmarshalText(data []byte) error {
 }
 
 // An entry of a contact into an automation that its entry checks refused. Erased with the contact, and
-// kept for the Event retention window.
+// never deleted for its age.
 // Ref: #/components/schemas/SkippedEntryResource
 type SkippedEntryResource struct {
 	// Unique identifier.

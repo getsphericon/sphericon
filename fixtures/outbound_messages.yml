@@ -6129,7 +6129,7 @@
 # of the Workspace sends, for the reports. The first was delivered and
 # marked as spam, the second bounced: the email report counts them in its bounced and complained
 # alone. They sit in Lumon, the Workspace with the confirmation gate on and this Contact's
-# Confirmation, whose reports and retention no other suite reads.
+# Confirmation, whose reports no other suite reads.
 - id: 5530 # fixture: OutboundMessageLumonConfirmation
   kind: confirmation
   idempotency_key: 'confirmation:fixture-lumon-5530'

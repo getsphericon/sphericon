@@ -321,7 +321,7 @@ func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 	assert.Equal(t, automationrun.StatusGoalReached, afterItsGoal)
 }
 
-// The Event a Rule fired on is no longer stored (Retention, an Erasure): the Enrollment begins
+// The Event a Rule fired on is no longer stored (an Erasure removed it): the Enrollment begins
 // now, so the Contact's older history does not end it.
 func TestARuleEnrollmentWithoutItsStoredEventBeginsNow(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -2705,8 +2705,8 @@ export const siteBroadcastLinksListQueryKey = (options: Options<SiteBroadcastLin
 /**
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
- * `sms.clicked`), so they cover the Event retention window; the unique
- * click figure in the broadcast's stats does not.
+ * `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
+ * broadcast's stats counts each clicked message once.
  */
 export const siteBroadcastLinksListOptions = (options: Options<SiteBroadcastLinksListData>) => queryOptions<SiteBroadcastLinksListResponse, SiteBroadcastLinksListError, SiteBroadcastLinksListResponse, ReturnType<typeof siteBroadcastLinksListQueryKey>>({
   queryFn: async ({ queryKey, signal }) => {

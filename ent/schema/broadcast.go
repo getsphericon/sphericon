@@ -139,8 +139,8 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planned send time, written with its status by its machine")).
 			Optional().
 			Nillable(),
-		// When the Broadcast began sending, set in the write that moves it to sending: the start of
-		// its Event horizon (ADR 0189), which no machine open of it can predate.
+		// When the Broadcast began sending, set in the write that moves it to sending: one without it
+		// has no machine open yet (ADR 0189).
 		field.Time("sending_started_at").
 			Annotations(Attribute(reasonWithStatus)).
 			Optional().

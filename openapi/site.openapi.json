@@ -5466,7 +5466,7 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/links": {
       "get": {
         "operationId": "SiteBroadcastLinks_list",
-        "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or\n`sms.clicked`), so they cover the Event retention window; the unique\nclick figure in the broadcast's stats does not.",
+        "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or\n`sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the\nbroadcast's stats counts each clicked message once.",
         "parameters": [
           {
             "name": "workspaceId",
@@ -20384,7 +20384,7 @@
           "clicks": {
             "type": "integer",
             "format": "int32",
-            "description": "Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention"
+            "description": "Clicks recorded on it, every click counted (not unique per contact)"
           }
         },
         "description": "How often one link of a broadcast's or an automation's emails was clicked"
@@ -34882,7 +34882,7 @@
             "description": "When the entry was skipped"
           }
         },
-        "description": "An entry of a contact into an automation that its entry checks refused. Erased with the contact,\nand kept for the Event retention window."
+        "description": "An entry of a contact into an automation that its entry checks refused. Erased with the contact,\nand never deleted for its age."
       },
       "SkippedReason": {
         "type": "string",

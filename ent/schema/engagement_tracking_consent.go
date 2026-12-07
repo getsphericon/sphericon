@@ -13,7 +13,7 @@ import (
 // EngagementTrackingConsent is the derived row of a Destination's Engagement tracking consent
 // (ADR 0120): whether the opens and clicks of the messages to one (Workspace, Channel,
 // Destination) may be tracked, `granted` or `denied`, and who recorded it. Its truth is the
-// evidentiary `<channel>.engagement_tracking_granted` / `_denied` Event published in the same
+// `<channel>.engagement_tracking_granted` / `_denied` Event published in the same
 // transaction; the row is what the send path and the recorder read. Absence means nothing is
 // recorded and the Workspace's default decides. It is keyed by Destination, never by Contact, so
 // a `denied` survives the Contact's Erasure and a re-import (ADR 0021); Erasure deletes a

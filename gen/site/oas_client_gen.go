@@ -424,8 +424,8 @@ type Invoker interface {
 	//
 	// The links of a broadcast that were clicked, with a count each, most clicked first. The counts come
 	// from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
-	// `sms.clicked`), so they cover the Event retention window; the unique click figure in the broadcast's
-	// stats does not.
+	// `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
+	// broadcast's stats counts each clicked message once.
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 	SiteBroadcastLinksList(ctx context.Context, params SiteBroadcastLinksListParams) (*SiteBroadcastLinkClicksList, error)
@@ -9290,8 +9290,8 @@ func (c *Client) sendSiteBrandKitSave(ctx context.Context, request *SiteSaveBran
 //
 // The links of a broadcast that were clicked, with a count each, most clicked first. The counts come
 // from the click Events of the broadcast's Channel (`email.clicked`, `telegram.clicked` or
-// `sms.clicked`), so they cover the Event retention window; the unique click figure in the broadcast's
-// stats does not.
+// `sms.clicked`), so a contact's repeat clicks count each time; the unique click figure in the
+// broadcast's stats counts each clicked message once.
 //
 // GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 func (c *Client) SiteBroadcastLinksList(ctx context.Context, params SiteBroadcastLinksListParams) (*SiteBroadcastLinkClicksList, error) {

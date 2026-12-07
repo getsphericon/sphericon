@@ -6950,7 +6950,7 @@ export const zSiteWorkspaceUpdateResult = z.object({
 
 /**
  * An entry of a contact into an automation that its entry checks refused. Erased with the contact,
- * and kept for the Event retention window.
+ * and never deleted for its age.
  */
 export const zSkippedEntryResource = z.object({
   id: zEntityId,

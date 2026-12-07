@@ -5984,7 +5984,7 @@ export type LinkClicks = {
    */
   url: string;
   /**
-   * Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention
+   * Clicks recorded on it, every click counted (not unique per contact)
    */
   clicks: number;
 };
@@ -8120,7 +8120,7 @@ export type SkippedEntryReason = typeof SkippedEntryReason[keyof typeof SkippedE
 
 /**
  * An entry of a contact into an automation that its entry checks refused. Erased with the contact,
- * and kept for the Event retention window.
+ * and never deleted for its age.
  */
 export type SkippedEntryResource = {
   /**

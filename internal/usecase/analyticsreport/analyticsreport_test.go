@@ -20,8 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
-// newReport is the use case over the Instance's modules on the clock now, with Events kept
-// forever.
+// newReport is the use case over the Instance's modules on the clock now.
 func newReport(env *testhelper.TestEnv, now func() time.Time) *analyticsreport.UseCase {
 	return analyticsreport.New(analyticsreport.Modules{
 		Clicks: linkclick.New(), Rates: testhelper.Module[*reputation.Module](env), Split: testhelper.Module[*mailboxproviders.Split](env),

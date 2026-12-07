@@ -94,10 +94,10 @@ func (Order) Fields() []ent.Field {
 		// When the Workspace's default turned to `dont_track` withdrew the tracking of the clicked
 		// message (ADR 0120): the credit stays, so the attributed revenue keeps the Order, but a
 		// Revenue per recipient counts it no more, as its message counts in no rate (ADR 0191).
-		// Recorded once in the transaction that withdraws the message, and never cleared, so it
-		// outlives the message's retention; a refusal that clears the credit afterwards leaves it on an
-		// Order that is credited no more, where nothing reads it. Read only through the Orders
-		// module's predicate of the credits a per-recipient amount counts.
+		// Recorded once in the transaction that withdraws the message, and never cleared: a refusal
+		// that clears the credit afterwards leaves it on an Order that is credited no more, where
+		// nothing reads it. Read only through the Orders module's predicate of the credits a
+		// per-recipient amount counts.
 		field.Time("credited_tracking_withdrawn_at").
 			Optional().
 			Nillable().

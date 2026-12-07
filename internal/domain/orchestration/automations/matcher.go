@@ -30,7 +30,7 @@ func matching(m eventmatcher.Matcher) (predicate.Event, error) {
 // entry-time filter check of a Trigger, the check of an exit or goal the Event a trigger job hands on
 // may end an Enrollment by (row by its source id), and the check of the row an ending query found
 // (row by its id). An Event of another action matches none. A matcher with no filter matches every
-// Event of its action without reading the row, which may be gone (Retention, an Erasure); one with a
+// Event of its action without reading the row, which may be gone (an Erasure); one with a
 // filter runs it on the stored row's properties, and an Event no longer stored matches none.
 func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action string, row predicate.Event) (bool, error) {
 	if m.Action != action {

@@ -38,7 +38,7 @@ const NameCollected = "event.collected"
 // reservedPrefixes are the namespaces of the actions only the system records: delivery
 // (`email.*`), consent (`marketing.*`), the Contact's lifecycle, Tags and Custom fields
 // (`contact.*`), its Enrollments (`automation.*`), its Telegram Bindings (`telegram.*`) and its SMS
-// (`sms.*`), and the Needs attention changes sent to Webhook endpoints (`needs_attention.*`). Some are evidence (ADR 0013, ADR 0019), and
+// (`sms.*`), and the Needs attention changes sent to Webhook endpoints (`needs_attention.*`). Some are evidence (ADR 0013), and
 // an Automation, a Rule or a Segment that names one must be sure the system recorded it, so a
 // customer's own Event never carries one.
 var reservedPrefixes = []string{"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.", "needs_attention."}
@@ -614,8 +614,8 @@ func (e *MarketingConfirmed) Project() Projection {
 // SmsConfirmed is emitted when a phone number's SMS Confirmation is recorded (ADR 0077): consent
 // the Workspace collected outside sphericon, relayed with its evidence (imported), or a START the
 // person texted (keyword). As marketing.confirmed is on email, it is the immutable proof the
-// Confirmation row is derived from, never deleted by age (ADR 0019): when, how (provenance), and
-// for an imported one the wording the person was shown, its source and the brand.
+// Confirmation row is derived from: when, how (provenance), and for an imported one the wording
+// the person was shown, its source and the brand.
 type SmsConfirmed struct {
 	WorkspaceID int64 `json:"workspaceId"`
 	// ContactID is the Contact whose phone the number is, 0 when no Contact has it.

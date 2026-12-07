@@ -439,7 +439,7 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 	}
 	if l.withinDays != nil {
 		// A window reaching back past the first year starts there (since), which counts all time:
-		// no Event is older. A window longer than Event retention is capped by it (ADR 0019).
+		// no Event is older.
 		preds = append(preds, event.OccurredAtGTE(c.since(*l.withinDays)))
 	}
 	if l.path != nil {

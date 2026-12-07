@@ -11,8 +11,8 @@ import (
 // Erasure is one row of a Workspace's Erasures Export stream (ADR 0045, GLOSSARY: Export
 // stream): the keys an Erasure matched on, so a warehouse consumer deletes the same rows.
 // It is an Enterprise table: only the ee/export bus subscriber writes it (one row per
-// `contact.erased` message, deduplicated by the envelope id) and only the ee/export prune job
-// removes it, at the instance's Event retention window. The addresses are never stored, only
+// `contact.erased` message, deduplicated by the envelope id). It is never deleted for its age (ADR
+// 0215): only the erase of its Workspace removes it. The addresses are never stored, only
 // their SHA-256, and the contact id is a plain number with no edge: the Contact is gone.
 type Erasure struct {
 	ent.Schema
@@ -63,7 +63,7 @@ func (Erasure) Fields() []ent.Field {
 		field.String("phone_hash_encrypted").
 			Optional().
 			Nillable(),
-		// When the Erasure happened; the age the prune job reads.
+		// When the Erasure happened.
 		field.Time("erased_at").
 			Annotations(Attribute(reasonHistory)).
 			Immutable(),

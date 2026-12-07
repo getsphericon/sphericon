@@ -139,8 +139,7 @@ func (OutboundMessage) Fields() []ent.Field {
 			Optional().
 			Nillable(),
 		// The delivery result (ADR 0053): each kind keeps the earliest Delivery notice that names
-		// this message (ADR 0113), and a stamp is never cleared, so a report of an old send does
-		// not shrink when its analytical Events expire (ADR 0019). An SMS final report sets
+		// this message (ADR 0113), and a stamp is never cleared. An SMS final report sets
 		// delivered_at once, through the latch of undelivered_at below.
 		field.Time("delivered_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		field.Time("bounced_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),

@@ -9,9 +9,9 @@ import (
 )
 
 // LinkClicksOf counts a Broadcast's click Events (`email.clicked`, `telegram.clicked`, `sms.clicked`) by link, most clicked first. Every
-// click is an Event (ADR 0053), so these are repeat counts, and they cover the Event
-// retention window. Machine clicks are left out. The unique click figure (Stats.Clicked) comes
-// from the rollup and does not expire.
+// click is an Event (ADR 0053), so these are repeat counts over the Broadcast's whole history.
+// Machine clicks are left out. The unique click figure (Stats.Clicked) counts each clicked message
+// once, from the click stamped on it.
 func (m *Module) LinkClicksOf(ctx context.Context, s *ent.Scoped, id int64) ([]linkclick.Clicks, error) {
 	if _, err := m.Get(ctx, s, id); err != nil {
 		return nil, err

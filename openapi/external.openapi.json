@@ -3554,7 +3554,7 @@
     "/export/erasures": {
       "get": {
         "operationId": "Export_erasures",
-        "description": "Read the Workspace's Erasures, oldest first (Enterprise; needs the `export:read` scope).\nEach line of the body is an `ExportErasureRow`; every key is always present. Rows live for\nthe instance's Event retention window and are kept for good when retention is off: a\nconsumer absent for longer re-seeds from an empty cursor.",
+        "description": "Read the Workspace's Erasures, oldest first (Enterprise; needs the `export:read` scope).\nEach line of the body is an `ExportErasureRow`; every key is always present. A row is never\ndeleted for its age, so a consumer resumes from its cursor however long it was away.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ExportPageQuery.cursor"
@@ -15431,7 +15431,7 @@
           "clicks": {
             "type": "integer",
             "format": "int32",
-            "description": "Clicks recorded on it, every click counted (not unique per contact); bounded by Event retention"
+            "description": "Clicks recorded on it, every click counted (not unique per contact)"
           }
         },
         "description": "How often one link of a broadcast's or an automation's emails was clicked"
@@ -18461,7 +18461,7 @@
             "description": "When the entry was skipped"
           }
         },
-        "description": "An entry of a contact into an automation that its entry checks refused. Erased with the contact,\nand kept for the Event retention window."
+        "description": "An entry of a contact into an automation that its entry checks refused. Erased with the contact,\nand never deleted for its age."
       },
       "SkippedReason": {
         "type": "string",

@@ -64,7 +64,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// The triggering Event the steps bind as `event` (#752): its action and its properties,
 		// copied at Enroll from the Event that began the Enrollment (the Event a Rule fired on,
 		// when a Rule's Action enrolled) and never changed. A snapshot, not a reference to the
-		// Event: Retention (ADR 0019) may remove the Event during a long wait, and the copy stays.
+		// Event: an Erasure may remove the Event during a long wait, and the copy stays.
 		// The properties are bounded as a Rule sees them (events.BoundedProperties): none when the
 		// Event weighed more. Both are empty for an Enrollment no Event began. Personal data: they
 		// go with the row on Erasure (ADR 0021).
@@ -77,14 +77,14 @@ func (AutomationRun) Fields() []ent.Field {
 			Immutable(),
 		// The source id of the Event whose Trigger began the Enrollment (events.Envelope.SourceID,
 		// ADR 0127): one Event enrolls a Contact in an Automation once. A snapshot, without a key:
-		// Retention (ADR 0019) and an Erasure remove the Event, and the Enrollment keeps its id.
+		// an Erasure removes the Event, and the Enrollment keeps its id.
 		// Null for an Enrollment a Rule made.
 		field.String("trigger_source_id").
 			Optional().
 			Nillable().
 			Immutable(),
 		// The Rule Firing whose Enroll Action made the Enrollment (ADR 0127): one Firing enrolls a
-		// Contact in an Automation once. Cleared when retention prunes the Firing (SET NULL), and
+		// Contact in an Automation once. Cleared when the Firing is deleted (SET NULL), and
 		// null for an Enrollment a Trigger began.
 		field.Int64("firing_id").
 			Optional().

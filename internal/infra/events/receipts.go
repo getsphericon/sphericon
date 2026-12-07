@@ -6,46 +6,10 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
-
-// RetentionDays describes the configured Event retention for reports. A partial day rounds
-// up so zero always means that Events are kept forever.
-func RetentionDays(retention time.Duration) int {
-	if retention <= 0 {
-		return 0
-	}
-	return 1 + int((retention-1)/(24*time.Hour))
-}
-
-// Horizon is the Event retention seen at one moment: an Event created before its start may be
-// pruned already, so a figure counted from Events is complete only for what began at or after it
-// (ADR 0189). Its zero value keeps Events forever.
-type Horizon struct {
-	since time.Time // zero: Events are kept forever
-}
-
-// HorizonAt is the Horizon of retention (0 or less keeps Events forever) at now.
-func HorizonAt(retention time.Duration, now time.Time) Horizon {
-	if retention <= 0 {
-		return Horizon{}
-	}
-	return Horizon{since: now.Add(-retention)}
-}
-
-// Covers says whether every Event created at or after start is still kept.
-func (h Horizon) Covers(start time.Time) bool {
-	return !start.Before(h.since)
-}
-
-// Kept narrows a query to the Events inside the Horizon, those a prune may not have reached.
-func (h Horizon) Kept() predicate.Event {
-	return event.CreatedAtGTE(h.since)
-}
 
 // ReceiptLifetime is how long a receipt of an external fact (ADR 0114) is kept (ADR 0215). A
 // receipt matters only for a fact with no Event: one that has an Event is refused by its source_id

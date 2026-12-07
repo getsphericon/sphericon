@@ -14,8 +14,8 @@ import (
 // AutomationSkippedEntry is an entry into an Automation that its entry checks refused (ADR 0127):
 // the Contact, the triggering Event's source id or the Rule Firing whose Enroll Action tried, why
 // it was refused and when the entry would have begun. It is unique per Automation and Event (or
-// Firing), so a redelivery records nothing new. It is analytical history: retention prunes it with
-// the analytical Events (ADR 0019), and it goes with its Contact on Erasure.
+// Firing), so a redelivery records nothing new. It is never deleted for its age (ADR 0215), and it
+// goes with its Contact on Erasure.
 type AutomationSkippedEntry struct {
 	ent.Schema
 }
@@ -37,13 +37,13 @@ func (AutomationSkippedEntry) Fields() []ent.Field {
 		field.Int64("contact_id").
 			Immutable(),
 		// The source id of the triggering Event (events.Envelope.SourceID). A snapshot, without a
-		// key: Retention (ADR 0019) and an Erasure remove the Event. Null for a Rule's entry.
+		// key: an Erasure removes the Event. Null for a Rule's entry.
 		field.String("source_id").
 			Optional().
 			Nillable().
 			Immutable(),
 		// The Rule Firing whose Enroll Action was refused; null for a Trigger's entry. The skipped
-		// entry goes with it (CASCADE): both are kept for the analytical window.
+		// entry goes with it (CASCADE).
 		field.Int64("firing_id").
 			Optional().
 			Nillable().

@@ -25,7 +25,7 @@ func channelTracking(channel externalapi.EngagementTrackingChannel, destination 
 }
 
 // A refusal of a Contact's phone through /api is the consent of its SMS Destination, and its
-// evidentiary Event is in the Contact's history; its email keeps its own.
+// Event is in the Contact's history; its email keeps its own.
 func TestARefusalOfTrackingOfAPhoneIsTheContactsSMSConsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)

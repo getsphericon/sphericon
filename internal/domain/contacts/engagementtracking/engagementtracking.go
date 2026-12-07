@@ -1,6 +1,6 @@
 // Package engagementtracking is the one place Engagement tracking consent is written (ADR 0120,
 // ADR 0102): whether the opens and clicks of a Destination's messages may be tracked, `granted` or
-// `denied`, per (Workspace, Channel, Destination). Its truth is the evidentiary
+// `denied`, per (Workspace, Channel, Destination). Its truth is the
 // `<channel>.engagement_tracking_granted` / `_denied` Event, published in the transaction of the
 // derived row the send path and the recorder read. Observations are ordered as every consent
 // fact's (ADR 0154), on the Destination's `everything` consent stamp: provenance first (a `denied`

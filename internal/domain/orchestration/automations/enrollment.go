@@ -91,8 +91,8 @@ type origin struct {
 
 // originOf is the origin of an Event: its action and occurred_at, and the properties of the row
 // stored with its source id, bounded as a Rule sees them (events.BoundedProperties). The row is
-// stored before the trigger job is queued (#751); an Event no longer stored (Retention or an Erasure
-// removed it) gives no properties.
+// stored before the trigger job is queued (#751); an Event no longer stored (an Erasure removed it)
+// gives no properties.
 func originOf(ctx context.Context, s *ent.Scoped, ev Event) (origin, error) {
 	o := origin{Action: ev.Action, OccurredAt: ev.OccurredAt, Cause: eventCause(ev.SourceID), Chain: ev.Chain}
 	stored, err := storedEvent(ctx, s, ev.SourceID)
@@ -126,7 +126,7 @@ type entered struct {
 // enrollOnRule enrolls the Contact (enroll) for the Firing of a Rule that fired on the Event stored
 // with in.SourceID (the Firing's source_id): the Enrollment began when that Event occurred and keeps its
 // action and properties, as the Rule's own http Action binds them (#752). When no such Event is
-// stored any more (Retention or an Erasure removed it), it begins now and its `event` is empty.
+// stored any more (an Erasure removed it), it begins now and its `event` is empty.
 // The Rule job reads the Automation before it enrolls, so a Deactivate or an Archive may have
 // landed since: under the lock it enrolls nobody and returns ErrInactive unless the Automation is
 // still kept and active (ADR 0099).

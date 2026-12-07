@@ -25,9 +25,8 @@ test('a count in a string is always written with the number format', () => {
 // so they keep theirs: a hold reason before broadcasts.hold.description (BroadcastHold), the
 // suspension's sentences (WorkspaceLayout), a tracking domain's removal and its promotion
 // (TrackingDomainSection), the revenue of another currency before its link (RevenueBlock), and an
-// integration's secret hint before secretKeep (integrationFields), the machine opens' figure
-// and retention (MachineOpensLine), and an Automation's sentence after the hold reason it starts with
-// (the Needs attention page).
+// integration's secret hint before secretKeep (integrationFields), and an Automation's sentence
+// after the hold reason it starts with (the Needs attention page).
 const joined = [
   /^holdReasons\./,
   /^broadcasts\.hold\.description$/,

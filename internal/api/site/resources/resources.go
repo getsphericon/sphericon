@@ -328,8 +328,7 @@ type Converter interface {
 	RevenuePeriodToResource(source orders.RevenuePeriod) siteapi.SiteAnalyticsRevenuePeriod
 
 	// The analytics reports map whole from the module's report, so a field the response gains
-	// with no source fails generation. A figure the module does not hold (the Event retention) is
-	// attached by the handler.
+	// with no source fails generation.
 	// goverter:useEmptyOnNil:slice
 	AnalyticsOverviewToResource(source *analyticsreport.Overview) *siteapi.SiteAnalyticsOverview
 	// goverter:useEmptyOnNil:slice

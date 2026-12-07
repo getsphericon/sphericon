@@ -31,7 +31,7 @@ func trackingOfEmail(address string, state siteapi.EngagementTrackingState) *sit
 
 // A member reads on the Contact card that its email address follows the default, then records the
 // refusal the person made by phone: the address reads denied, recorded by a member, and the
-// evidentiary Event is recorded (ADR 0120).
+// Event is recorded (ADR 0120).
 func TestAMemberRecordsARefusalOfTrackingOnTheContactCard(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
