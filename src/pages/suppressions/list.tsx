@@ -1,13 +1,15 @@
 import { EmptyState, Badge, Button, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconLockOpen } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { functionalUpdate } from '@tanstack/react-table'
+import type { PaginationState } from '@tanstack/react-table'
 import type { TFunction } from 'i18next'
 import { useDeferredValue } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
@@ -31,7 +33,6 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zSiteCreateSuppressionInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
@@ -124,18 +125,28 @@ function SuppressionsTable({
 }) {
   const { t } = useTranslation()
   const navigate = suppressionsRoute.useNavigate()
-  const paginationText = usePaginationText()
   const { items: records, totalItems } = useSuspenseQuery(
     listOptions(workspaceId, { page, lifted, search }),
   ).data
+  const pagination: PaginationState = { pageIndex: page - 1, pageSize: PAGE_SIZE }
 
   return (
-    // It grows into the page's free height, so an empty list's state sits in the page's middle.
-    <Stack gap="xs" flex={1}>
-      {/* No suppression at all (the total, not the page) shows its empty state in place of the
-          table, centered in the page. */}
-      {totalItems === 0 ? (
-        <CenteredEmptyState
+    <DataTable
+      striped
+      rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
+      withTableBorder
+      data={records}
+      loading={fetching}
+      loadingVariant="bar"
+      options={{
+        manualPagination: true,
+        pagination,
+        rowCount: totalItems,
+        onPaginationChange: (update) =>
+          onPageChange(functionalUpdate(update, pagination).pageIndex + 1),
+      }}
+      emptyState={
+        <EmptyState
           title={search ? t(($) => $.table.noSearchResults) : t(($) => $.suppressions.empty)}
         >
           {search ? (
@@ -159,81 +170,68 @@ function SuppressionsTable({
               </Button>
             </EmptyState.Actions>
           ) : null}
-        </CenteredEmptyState>
-      ) : (
-        <DataTable
-          striped
-          rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
-          withTableBorder
-          records={records}
-          idAccessor="id"
-          fetching={fetching}
-          columns={[
-            {
-              accessor: 'destination',
-              title: t(($) => $.suppressions.destinationColumn),
-              render: (record) =>
-                record.channel === 'sms' && isErasedNumber(record.destination) ? (
-                  <Text size="sm" c="dimmed" fs="italic">
-                    {t(($) => $.suppressions.erasedNumber)}
-                  </Text>
-                ) : (
-                  <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
-                    {record.destination}
-                  </ContactProfileLink>
-                ),
-            },
-            {
-              accessor: 'channel',
-              title: t(($) => $.suppressions.channelLabel),
-              render: (record) => channelLabel[record.channel](t),
-            },
-            {
-              accessor: 'reason',
-              title: t(($) => $.suppressions.reasonColumn),
-              render: (record) => (
-                <Badge variant="light" color={REASON_COLORS[record.reason]}>
-                  {t(($) => $.suppressions.reasons[record.reason])}
+        </EmptyState>
+      }
+      columns={[
+        {
+          accessorKey: 'destination',
+          header: t(($) => $.suppressions.destinationColumn),
+          cell: ({ row: { original: record } }) =>
+            record.channel === 'sms' && isErasedNumber(record.destination) ? (
+              <Text size="sm" c="dimmed" fs="italic">
+                {t(($) => $.suppressions.erasedNumber)}
+              </Text>
+            ) : (
+              <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
+                {record.destination}
+              </ContactProfileLink>
+            ),
+        },
+        {
+          accessorKey: 'channel',
+          header: t(($) => $.suppressions.channelLabel),
+          cell: ({ row: { original: record } }) => channelLabel[record.channel](t),
+        },
+        {
+          accessorKey: 'reason',
+          header: t(($) => $.suppressions.reasonColumn),
+          cell: ({ row: { original: record } }) => (
+            <Badge variant="light" color={REASON_COLORS[record.reason]}>
+              {t(($) => $.suppressions.reasons[record.reason])}
+            </Badge>
+          ),
+        },
+        {
+          id: 'actions',
+          header: '',
+          meta: { type: 'actions' },
+          cell: ({ row: { original: record } }) => {
+            if (record.liftedAt) {
+              return (
+                <Badge variant="light" color="gray">
+                  {t(($) => $.suppressions.liftedBadge)}
                 </Badge>
-              ),
-            },
-            {
-              accessor: 'actions',
-              title: '',
-              render: (record) => {
-                if (record.liftedAt) {
-                  return (
-                    <Badge variant="light" color="gray">
-                      {t(($) => $.suppressions.liftedBadge)}
-                    </Badge>
-                  )
-                }
-                if (!canManage) {
-                  return null
-                }
-                return (
-                  <Group justify="flex-end">
-                    <RowActionsMenu>
-                      <Menu.Item
-                        leftSection={<IconLockOpen size={16} />}
-                        onClick={() => onLift(record.id)}
-                      >
-                        {t(($) => $.suppressions.lift)}
-                      </Menu.Item>
-                    </RowActionsMenu>
-                  </Group>
-                )
-              },
-            },
-          ]}
-          totalRecords={totalItems}
-          paginationText={paginationText}
-          recordsPerPage={PAGE_SIZE}
-          page={page}
-          onPageChange={onPageChange}
-        />
-      )}
-    </Stack>
+              )
+            }
+            if (!canManage) {
+              return null
+            }
+            return (
+              <RowActionsMenu>
+                <Menu.Item
+                  leftSection={<IconLockOpen size={16} />}
+                  onClick={() => onLift(record.id)}
+                >
+                  {t(($) => $.suppressions.lift)}
+                </Menu.Item>
+              </RowActionsMenu>
+            )
+          },
+        },
+      ]}
+    >
+      <DataGrid.Footer withPageSize={false} />
+    </DataTable>
   )
 }
 

@@ -1,4 +1,5 @@
 import { Button, CloseButton, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload, IconEye, IconPencil, IconSearch, IconUpload } from '@tabler/icons-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -17,7 +18,6 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
-import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import {
@@ -41,6 +41,7 @@ import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspace
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
+import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { contactFullName, contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
@@ -86,31 +87,6 @@ function TagFilter({
       onChange={(next) => onChange(next ?? undefined)}
       onDropdownOpen={() => setOpened(true)}
       placeholder={t(($) => $.table.filterByTag)}
-    />
-  )
-}
-
-// The country picker in the Country column header.
-function CountryFilter({
-  value,
-  onChange,
-}: {
-  value: string | undefined
-  onChange: (next: string | undefined) => void
-}) {
-  const { t } = useTranslation()
-  return (
-    <FilterSelect
-      w={240}
-      searchable
-      clearable
-      data={countryOptions}
-      value={value ?? null}
-      onChange={(next) => onChange(next ?? undefined)}
-      placeholder={t(($) => $.contacts.countryFilter)}
-      leftSection={value ? <CountryFlag code={value} /> : null}
-      // Inside the filter popover: a portalled dropdown would count as a click outside.
-      comboboxProps={{ withinPortal: false }}
     />
   )
 }
@@ -314,7 +290,7 @@ export function ContactsListPage() {
             />
           ),
           search: (
-            <Group gap="xs" wrap="nowrap">
+            <>
               <FilterTextInput
                 {...textFilter.field}
                 placeholder={searchPlaceholder}
@@ -355,23 +331,16 @@ export function ContactsListPage() {
                 automationId={emailOptedOutOfAutomationId}
                 onChange={setFilter}
               />
-            </Group>
+            </>
           ),
           draft: textFilter.header.draft,
           onClearDraft: textFilter.header.onClearDraft,
-          toolbar: country && (
-            <ActiveTableFilters
-              filters={[
-                {
-                  key: 'country',
-                  label: t(($) => $.table.activeFilter, {
-                    label: t(($) => $.contacts.countryFilter),
-                    value:
-                      countryOptions.find((option) => option.value === country)?.label ?? country,
-                  }),
-                  onRemove: () => setFilter({ country: undefined }),
-                },
-              ]}
+          toolbar: (
+            <DataGrid.SelectFilter
+              column="country"
+              multiple={false}
+              searchable
+              data={countryOptions}
             />
           ),
         }}
@@ -396,14 +365,21 @@ export function ContactsListPage() {
                 ),
               }
         }
+        filters={{
+          value: columnFilters({ country }),
+          onChange: (next) => {
+            const { country: nextCountry } = filterValues(next)
+            setFilter({ country: typeof nextCountry === 'string' ? nextCountry : undefined })
+          },
+        }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
         columns={[
           {
             // Who the Contact is in one cell: the name, with the email under it; a Contact
             // without a name shows its first identifier alone.
-            accessor: 'email',
-            title: t(($) => $.table.contact),
-            render: (record) => {
+            accessorKey: 'email',
+            header: t(($) => $.table.contact),
+            cell: ({ row: { original: record } }) => {
               const fullName = contactFullName(record)
               const identifier = contactIdentifier(record)
               return (
@@ -426,48 +402,44 @@ export function ContactsListPage() {
             },
           },
           {
-            accessor: 'country',
-            title: t(($) => $.table.country),
-            filter: (
-              <CountryFilter value={country} onChange={(next) => setFilter({ country: next })} />
-            ),
-            filterButtonLabel: t(($) => $.table.filterByCountry),
-            filtering: Boolean(country),
-            render: (record) => (record.country ? <CountryFlag code={record.country} /> : '-'),
+            accessorKey: 'country',
+            header: t(($) => $.table.country),
+            filterFn: selectFilterFn,
+            cell: ({ row: { original: record } }) =>
+              record.country ? <CountryFlag code={record.country} /> : '-',
           },
           {
-            accessor: 'createdAt',
-            title: t(($) => $.table.added),
-            render: (record) => <RelativeTime value={record.createdAt} />,
+            accessorKey: 'createdAt',
+            header: t(($) => $.table.added),
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
           },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <MenuItemLink
-                    leftSection={<IconEye size={16} />}
-                    to={contactsDetailRoute.to}
-                    params={{ workspaceId, contactId: record.id }}
-                  >
-                    {t(($) => $.actions.view)}
-                  </MenuItemLink>
-                  <MenuItemLink
-                    leftSection={<IconPencil size={16} />}
-                    to={contactsEditRoute.to}
-                    params={{ workspaceId, contactId: record.id }}
-                  >
-                    {t(($) => $.actions.edit)}
-                  </MenuItemLink>
-                  <ContactActionItems
-                    actions={contactActions}
-                    contactId={record.id}
-                    name={contactIdentifier(record) ?? record.id}
-                    afterOthers
-                  />
-                </RowActionsMenu>
-              </Group>
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>
+                <MenuItemLink
+                  leftSection={<IconEye size={16} />}
+                  to={contactsDetailRoute.to}
+                  params={{ workspaceId, contactId: record.id }}
+                >
+                  {t(($) => $.actions.view)}
+                </MenuItemLink>
+                <MenuItemLink
+                  leftSection={<IconPencil size={16} />}
+                  to={contactsEditRoute.to}
+                  params={{ workspaceId, contactId: record.id }}
+                >
+                  {t(($) => $.actions.edit)}
+                </MenuItemLink>
+                <ContactActionItems
+                  actions={contactActions}
+                  contactId={record.id}
+                  name={contactIdentifier(record) ?? record.id}
+                  afterOthers
+                />
+              </RowActionsMenu>
             ),
           },
         ]}

@@ -192,29 +192,31 @@ function AutomationReportContent() {
       empty={{ title: t(($) => $.automations.noEnrollments) }}
       columns={[
         {
-          accessor: 'contactId',
-          title: t(($) => $.automations.failedEnrollmentContact),
-          render: (record) => (
+          accessorKey: 'contactId',
+          header: t(($) => $.automations.failedEnrollmentContact),
+          cell: ({ row: { original: record } }) => (
             <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
               {record.contactId}
             </ContactProfileLink>
           ),
         },
         {
-          accessor: 'status',
-          title: t(($) => $.automations.statusLabel),
-          render: (record) => t(($) => $.automations.enrollmentStatus[record.status]),
+          accessorKey: 'status',
+          header: t(($) => $.automations.statusLabel),
+          cell: ({ row: { original: record } }) =>
+            t(($) => $.automations.enrollmentStatus[record.status]),
         },
         {
-          accessor: 'createdAt',
-          title: t(($) => $.automations.enrolledAt),
-          render: (record) => formatDateTime(record.createdAt),
+          accessorKey: 'createdAt',
+          header: t(($) => $.automations.enrolledAt),
+          cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
         },
         {
           // The due moment of the wait the Enrollment stands on (ADR 0124); empty elsewhere.
-          accessor: 'resumeAt',
-          title: t(($) => $.automations.waitingUntil),
-          render: (record) => (record.resumeAt ? formatDateTime(record.resumeAt) : null),
+          accessorKey: 'resumeAt',
+          header: t(($) => $.automations.waitingUntil),
+          cell: ({ row: { original: record } }) =>
+            record.resumeAt ? formatDateTime(record.resumeAt) : null,
         },
       ]}
       rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}

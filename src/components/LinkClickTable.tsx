@@ -33,23 +33,23 @@ export function LinkClickTable({
       <DataTable
         rowClick="none"
         withTableBorder
-        records={links}
-        idAccessor="url"
+        data={links}
+        getRowId={(record) => record.url}
         columns={[
           {
-            accessor: 'url',
-            title: t(($) => $.linkClicks.url),
-            render: (link) => (
+            id: 'url',
+            header: t(($) => $.linkClicks.url),
+            cell: ({ row: { original: link } }) => (
               <Text size="sm" lineClamp={1}>
                 {link.url}
               </Text>
             ),
           },
           {
-            accessor: 'clicks',
-            title: t(($) => $.linkClicks.clicks),
-            textAlign: 'right',
-            render: (link) => formatNumber(link.clicks),
+            id: 'clicks',
+            header: t(($) => $.linkClicks.clicks),
+            meta: { align: 'end' },
+            cell: ({ row: { original: link } }) => formatNumber(link.clicks),
           },
         ]}
       />

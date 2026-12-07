@@ -1,8 +1,8 @@
-import { EmptyState, Group, Stack, Text, VisuallyHidden } from '@mantine/core'
+import { EmptyState, Stack, Text, VisuallyHidden } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import type { DataGridColumnDef } from '@mantine/data-grid'
-import { useSuspenseQuery } from '@tanstack/react-query'
-import type { QueryKey, UseSuspenseQueryOptions } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import type { QueryKey, UseQueryOptions } from '@tanstack/react-query'
 import { functionalUpdate } from '@tanstack/react-table'
 import type { ColumnFiltersState, PaginationState, SortingState } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
@@ -16,7 +16,6 @@ import type { RowClick } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
-import { TableSkeleton } from './Skeletons.tsx'
 import { RouteFilterReset } from './TableFilters.tsx'
 import { TableRefresh } from './TableRefresh.tsx'
 
@@ -30,7 +29,7 @@ interface Page {
 interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey> {
   // The list query of the route's search (src/utils/listQueries.ts), which the route's loader
   // loads first, and the move to another page (a navigation with withPage).
-  options: UseSuspenseQueryOptions<TPage, TError, TPage, TKey>
+  options: UseQueryOptions<TPage, TError, TPage, TKey>
   onPageChange: (page: number) => void
   columns: DataGridColumnDef<TPage['items'][number]>[]
   loadErrorTitle: string
@@ -84,7 +83,10 @@ interface PageHeaderSlots {
 }
 
 // A server-paged DataGrid over a generated list query: owns the page, the load states and the
-// error alert, so a list page only describes its columns. The page, the order and the filters live
+// error alert, so a list page only describes its columns. The grid stays on screen while its list
+// loads, so its toolbar (the search, the filters) takes input from the start: it shows its skeleton
+// rows on the first load, and the rows it has under its loading bar while another page, order or
+// filter loads (TanStack Query's keepPreviousData). Only a failed first load is the boundary's. The page, the order and the filters live
 // in the route's search, so they are linkable and Back returns to them; the grid holds none of its
 // own. A link that changes the list (a filter, the archived view) sets the first page, which the
 // route leaves out of the URL.
@@ -97,7 +99,8 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
   return (
     <Stack flex={1}>
       {pageHeader ? <PageHeader title={collection}>{pageHeader.add}</PageHeader> : null}
-      <QueryBoundary fallback={<TableSkeleton />} errorTitle={loadErrorTitle}>
+      {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
+      <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
         <PagedTableBody
           {...table}
           collection={collection}
@@ -123,8 +126,19 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
   pageHeader,
 }: PagedTableProps<TPage, TError, TKey>) {
   const { t } = useTranslation()
-  const list = useSuspenseQuery(options)
-  const { items, page, pageSize, totalItems } = list.data
+  const list = useQuery({
+    ...options,
+    placeholderData: keepPreviousData,
+    // A failed first load goes to the QueryBoundary; a failed refresh keeps the rows under its
+    // alert.
+    throwOnError: (_error, query) => query.state.data === undefined,
+  })
+  const { items, page, pageSize, totalItems } = list.data ?? {
+    items: [],
+    page: 1,
+    pageSize: 0,
+    totalItems: 0,
+  }
   const pagination: PaginationState = { pageIndex: page - 1, pageSize }
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
 
@@ -133,8 +147,12 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
       {/* The time of the last successful fetch (a failed refresh leaves it), announced politely
           each time it changes, so a screen reader hears that the refresh landed. */}
       <VisuallyHidden component="output" aria-live="polite">
-        {t(($) => $.table.updated)}{' '}
-        <RelativeTime value={new Date(list.dataUpdatedAt).toISOString()} />
+        {list.data ? (
+          <>
+            {t(($) => $.table.updated)}{' '}
+            <RelativeTime value={new Date(list.dataUpdatedAt).toISOString()} />
+          </>
+        ) : null}
       </VisuallyHidden>
       {/* A failed refresh keeps the rows under the alert; a failed first load is the boundary's. */}
       {list.isError ? <ApiErrorAlert error={list.error} title={loadErrorTitle} /> : null}
@@ -185,16 +203,17 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
             queryKey={options.queryKey}
           />
         </DataGrid.Toolbar>
-        <DataGrid.Footer withPageSize={false} />
+        {list.data ? <DataGrid.Footer withPageSize={false} /> : null}
       </DataTable>
     </>
   )
 }
 
-// The toolbar above the rows. A full-page list puts its page header above the grid, the
-// collection's name as the title and the add control at its right, then this toolbar: view, search
-// and filters at the left, the table's actions as icons at the right (filter reset, `tableActions`,
-// Refresh). Embedded lists name the collection where the toolbar goes.
+// The toolbar above the rows, its items the grid toolbar's own, which wraps them on a narrow
+// screen. A full-page list puts its page header above the grid, the collection's name as the title
+// and the add control at its right, then this toolbar: view, search and filters at the left, the
+// table's actions as icons at the right (filter reset, `tableActions`, Refresh), past the toolbar's
+// spacer. Embedded lists name the collection where the filters go.
 function PagedTableToolbar({
   collection,
   pageHeader,
@@ -205,21 +224,14 @@ function PagedTableToolbar({
   queryKey: QueryKey
 }) {
   return (
-    <Group justify="space-between" gap="xs" wrap={pageHeader?.search ? 'wrap' : 'nowrap'} w="100%">
-      {(pageHeader?.view || pageHeader?.search) && (
-        <Group gap="xs" w={{ base: pageHeader.search ? '100%' : 'auto', sm: 'auto' }}>
-          {pageHeader.view}
-          {pageHeader.search}
-        </Group>
-      )}
-      <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
-        {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
-      </Group>
-      <Group gap="xs">
-        <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
-        {pageHeader?.tableActions}
-        <TableRefresh queryKey={queryKey} />
-      </Group>
-    </Group>
+    <>
+      {pageHeader?.view}
+      {pageHeader?.search}
+      {pageHeader ? pageHeader.toolbar : <Text fw={600}>{collection}</Text>}
+      <div data-toolbar-spacer />
+      <RouteFilterReset draft={pageHeader?.draft} onClearDraft={pageHeader?.onClearDraft} />
+      {pageHeader?.tableActions}
+      <TableRefresh queryKey={queryKey} />
+    </>
   )
 }

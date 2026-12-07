@@ -12,7 +12,6 @@ import {
 import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
-import type { FieldColumn } from '../../../../utils/tableColumns.ts'
 import { ReportBoundary } from '../ReportBoundary.tsx'
 
 // DeliverabilityPage is the Deliverability page of the email report: each Sending domain's
@@ -56,60 +55,59 @@ function DeliverabilityReport() {
       <DataTable
         rowClick="none"
         withTableBorder
-        // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
-        records={domains}
-        idAccessor="sendingDomainId"
+        data={domains}
+        getRowId={(record) => record.sendingDomainId}
         columns={[
           {
-            accessor: 'domain',
-            title: t(($) => $.analytics.deliverability.domain),
-          } satisfies FieldColumn<(typeof domains)[number]>,
-          {
-            accessor: 'sent',
-            title: t(($) => $.analytics.deliverability.sent),
-            textAlign: 'right',
-            render: (record) => record.bounceRate.denominator,
+            accessorKey: 'domain',
+            header: t(($) => $.analytics.deliverability.domain),
           },
           {
-            accessor: 'delivered',
-            title: t(($) => $.analytics.deliverability.delivered),
-            textAlign: 'right',
-            render: (record) => record.complaintCoverage.denominator,
+            id: 'sent',
+            header: t(($) => $.analytics.deliverability.sent),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => record.bounceRate.denominator,
           },
           {
-            accessor: 'hardBounces',
-            title: t(($) => $.analytics.deliverability.hardBounces),
-            textAlign: 'right',
-            render: (record) => record.bounceRate.numerator,
+            id: 'delivered',
+            header: t(($) => $.analytics.deliverability.delivered),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => record.complaintCoverage.denominator,
           },
           {
-            accessor: 'complaints',
-            title: t(($) => $.analytics.deliverability.complaints),
-            textAlign: 'right',
-            render: (record) => record.complaintRate.numerator,
+            id: 'hardBounces',
+            header: t(($) => $.analytics.deliverability.hardBounces),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => record.bounceRate.numerator,
           },
           {
-            accessor: 'complaintRate',
-            title: t(($) => $.analytics.deliverability.complaintRate),
-            textAlign: 'right',
+            id: 'complaints',
+            header: t(($) => $.analytics.deliverability.complaints),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => record.complaintRate.numerator,
+          },
+          {
+            id: 'complaintRate',
+            header: t(($) => $.analytics.deliverability.complaintRate),
+            meta: { align: 'end' },
             // Undefined over some delivered mail is under the volume floor of counted deliveries,
             // none counted included: too little to judge.
-            render: (record) =>
+            cell: ({ row: { original: record } }) =>
               record.complaintRate.rate === null && record.complaintCoverage.denominator > 0
                 ? t(($) => $.analytics.deliverability.tooFew)
                 : formatRate(record.complaintRate.rate),
           },
           {
-            accessor: 'complaintCoverage',
-            title: t(($) => $.analytics.deliverability.complaintCoverage),
-            textAlign: 'right',
-            render: (record) => formatRate(record.complaintCoverage.rate),
+            id: 'complaintCoverage',
+            header: t(($) => $.analytics.deliverability.complaintCoverage),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => formatRate(record.complaintCoverage.rate),
           },
           {
-            accessor: 'bounceRate',
-            title: t(($) => $.analytics.deliverability.bounceRate),
-            textAlign: 'right',
-            render: (record) => formatRate(record.bounceRate.rate),
+            id: 'bounceRate',
+            header: t(($) => $.analytics.deliverability.bounceRate),
+            meta: { align: 'end' },
+            cell: ({ row: { original: record } }) => formatRate(record.bounceRate.rate),
           },
         ]}
       />

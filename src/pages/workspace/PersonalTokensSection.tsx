@@ -26,7 +26,6 @@ import { zSiteCreatePersonalTokenInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -48,43 +47,41 @@ function PersonalTokensTable({
   return (
     <DataTable
       rowClick="none"
-      minHeight={records.length === 0 ? 160 : 0}
-      withTableBorder
-      records={records}
-      idAccessor="id"
+      data={records}
       columns={[
         {
-          accessor: 'name',
-          title: t(($) => $.settings.personalTokens.nameLabel),
-        } satisfies FieldColumn<(typeof records)[number]>,
-        {
-          accessor: 'userName',
-          title: t(($) => $.settings.personalTokens.user),
-          render: (record) => `${record.userName} (${record.userEmail})`,
+          accessorKey: 'name',
+          header: t(($) => $.settings.personalTokens.nameLabel),
         },
         {
-          accessor: 'scopes',
-          title: t(($) => $.settings.personalTokens.scopes),
-          render: (record) => <ScopesBadge scopes={record.scopes} />,
+          accessorKey: 'userName',
+          header: t(($) => $.settings.personalTokens.user),
+          cell: ({ row: { original: record } }) => `${record.userName} (${record.userEmail})`,
         },
         {
-          accessor: 'createdAt',
-          title: t(($) => $.settings.personalTokens.created),
-          render: (record) => formatDate(record.createdAt),
+          accessorKey: 'scopes',
+          header: t(($) => $.settings.personalTokens.scopes),
+          cell: ({ row: { original: record } }) => <ScopesBadge scopes={record.scopes} />,
         },
         {
-          accessor: 'expiresAt',
-          title: t(($) => $.settings.personalTokens.expires),
-          render: (record) =>
+          accessorKey: 'createdAt',
+          header: t(($) => $.settings.personalTokens.created),
+          cell: ({ row: { original: record } }) => formatDate(record.createdAt),
+        },
+        {
+          accessorKey: 'expiresAt',
+          header: t(($) => $.settings.personalTokens.expires),
+          cell: ({ row: { original: record } }) =>
             record.expiresAt
               ? formatDate(record.expiresAt)
               : t(($) => $.settings.personalTokens.never),
         },
         {
-          accessor: 'actions',
-          title: '',
-          textAlign: 'right',
-          render: (record) => (
+          id: 'actions',
+          header: '',
+          // A text button, wider than the grid's 80px actions column.
+          meta: { align: 'end' },
+          cell: ({ row: { original: record } }) => (
             <Button
               size="xs"
               variant="subtle"

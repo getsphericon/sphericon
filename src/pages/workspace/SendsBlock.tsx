@@ -84,47 +84,50 @@ function SendsTable({ workspaceId }: { workspaceId: string }) {
     <Stack gap="sm">
       {records.length > 0 && (
         <DataTable<SiteBroadcastSummary>
-          withTableBorder
           // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
           striped
           rowClick={{ link: broadcastReport }}
-          records={records}
-          idAccessor="id"
+          data={records}
           columns={[
             {
-              accessor: 'name',
-              title: t(($) => $.overview.sends.broadcast),
-              render: (b) => <RowLink link={broadcastReport(b)}>{b.name}</RowLink>,
+              accessorKey: 'name',
+              header: t(($) => $.overview.sends.broadcast),
+              cell: ({ row: { original: b } }) => (
+                <RowLink link={broadcastReport(b)}>{b.name}</RowLink>
+              ),
             },
             {
-              accessor: 'channel',
-              title: t(($) => $.overview.sends.channel),
-              render: (b) => <ChannelIcon channel={b.channel} />,
+              accessorKey: 'channel',
+              header: t(($) => $.overview.sends.channel),
+              cell: ({ row: { original: b } }) => <ChannelIcon channel={b.channel} />,
             },
             {
-              accessor: 'status',
-              title: t(($) => $.overview.sends.status),
-              render: (b) => <BroadcastStatusBadge status={b.status} size="sm" />,
+              accessorKey: 'status',
+              header: t(($) => $.overview.sends.status),
+              cell: ({ row: { original: b } }) => (
+                <BroadcastStatusBadge status={b.status} size="sm" />
+              ),
             },
             {
-              accessor: 'when',
-              title: t(($) => $.overview.sends.when),
-              render: (b) => {
+              id: 'when',
+              header: t(($) => $.overview.sends.when),
+              cell: ({ row: { original: b } }) => {
                 const at = when(b)
                 return at ? <RelativeTime value={at} /> : '-'
               },
             },
             {
-              accessor: 'recipients',
-              title: t(($) => $.overview.sends.recipients),
-              textAlign: 'right',
-              render: recipients,
+              id: 'recipients',
+              header: t(($) => $.overview.sends.recipients),
+              meta: { align: 'end' },
+              cell: ({ row: { original: b } }) => recipients(b),
             },
             {
-              accessor: 'clickRate',
-              title: t(($) => $.overview.sends.clickRate),
-              textAlign: 'right',
-              render: (b) => (b.status === 'sent' ? formatPercent(b.stats.clickRate) : '-'),
+              id: 'clickRate',
+              header: t(($) => $.overview.sends.clickRate),
+              meta: { align: 'end' },
+              cell: ({ row: { original: b } }) =>
+                b.status === 'sent' ? formatPercent(b.stats.clickRate) : '-',
             },
           ]}
         />

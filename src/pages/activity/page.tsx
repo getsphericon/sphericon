@@ -1,17 +1,17 @@
 import { Button, EmptyState, Badge, Group, Stack, Switch, Tooltip } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconUser } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
+import { functionalUpdate } from '@tanstack/react-table'
+import type { PaginationState } from '@tanstack/react-table'
 import { pickBy } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
-import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { EventActionOption } from '../../components/EventActionName.tsx'
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
-import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
@@ -25,22 +25,21 @@ import {
   siteEventsListOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteEventResource } from '../../generated/site/types.gen.ts'
-import { useEventActionFilter, useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
-import { usePaginationText } from '../../hooks/usePaginationText.ts'
+import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 
 const PAGE_SIZE = 25
 const LIVE_REFETCH_MS = 5000
 
 // The feed's filters, the URL's: an action, a Broadcast and an Automation, any of them together.
-// Each set one is an active filter its pill removes, a send's named by the send, read by its id;
-// the id stands in while it loads or when the Workspace no longer has it.
+// The action is the grid's filter chip; a send's is an active filter its pill removes, named by
+// the send, read by its id; the id stands in while it loads or when the Workspace no longer has it.
 function useFeedFilters() {
   const { t } = useTranslation()
-  const labelOf = useEventActionLabel()
   const { workspaceId } = workspaceRoute.useParams()
   const { action = '', broadcastId = '', automationId = '' } = activityRoute.useSearch()
   const navigate = activityRoute.useNavigate()
@@ -54,7 +53,6 @@ function useFeedFilters() {
   }).data?.name
   const values = { action, broadcastId, automationId }
   const named = [
-    { key: 'action', label: t(($) => $.activity.action), value: labelOf(action) },
     {
       key: 'broadcastId',
       label: t(($) => $.activity.broadcast),
@@ -85,8 +83,6 @@ function useFeedFilters() {
 // manual reload — the primary way to verify that tracking works.
 export function ActivityPage() {
   const { t } = useTranslation()
-  const paginationText = usePaginationText()
-  const actionFilter = useEventActionFilter()
   const { workspaceId } = workspaceRoute.useParams()
   const [live, setLive] = useState(true)
   const labelOf = useEventActionLabel()
@@ -127,62 +123,52 @@ export function ActivityPage() {
 
   const { items: records, totalItems } = eventsQuery.data ?? { items: [], totalItems: 0 }
 
+  const pagination: PaginationState = { pageIndex: page - 1, pageSize: PAGE_SIZE }
+  const actionFilters = columnFilters({ action: action || undefined })
+
   return (
     <Stack flex={1}>
       <PageHeader title={t(($) => $.activity.title)} />
-      <Group gap="xs" wrap="nowrap">
-        <Switch
-          label={t(($) => $.activity.live)}
-          checked={live}
-          onChange={(event) => setLive(event.currentTarget.checked)}
-        />
-        <ActiveTableFilters filters={filters} />
-        <Group ml="auto">
-          <RouteFilterReset />
-          <TableRefresh queryKey={listOptions.queryKey} />
-        </Group>
-      </Group>
 
       {eventsQuery.isError ? (
         <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
       ) : null}
 
-      {eventsQuery.isLoading ? <TableSkeleton /> : null}
-
-      {/* No event at all shows its empty state in place of the table, centered in the page. */}
-      {eventsQuery.data?.totalItems === 0 && !filtered ? (
-        <CenteredEmptyState title={t(($) => $.activity.noRecords)} />
+      {eventsQuery.isLoading ? (
+        <TableSkeleton />
       ) : (
-        <DataTable
-          minHeight={records.length === 0 ? 200 : 0}
-          withTableBorder
-          records={records}
-          idAccessor="id"
+        <DataTable<SiteEventResource>
+          striped
+          // An Event's summary is a sentence with its links: it wraps rather than being cut off.
+          textOverflow="wrap"
+          data={records}
+          getRowId={(record) => record.id}
+          loading={eventsQuery.isFetching}
+          loadingVariant="bar"
+          options={{
+            manualPagination: true,
+            pagination,
+            rowCount: totalItems,
+            onPaginationChange: (update) =>
+              setPage(functionalUpdate(update, pagination).pageIndex + 1),
+            manualFiltering: true,
+            columnFilters: actionFilters,
+            onColumnFiltersChange: (update) => {
+              const next = filterValues(functionalUpdate(update, actionFilters)).action
+              applyAction(typeof next === 'string' && next !== '' ? next : null)
+            },
+          }}
           columns={[
             {
-              accessor: 'createdAt',
-              title: t(($) => $.activity.time),
-              render: (record) => <RelativeTime value={record.createdAt} />,
+              accessorKey: 'createdAt',
+              header: t(($) => $.activity.time),
+              cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
             },
             {
-              accessor: 'action',
-              title: t(($) => $.activity.action),
-              filter: (
-                <FilterSelect
-                  comboboxProps={{ withinPortal: false }}
-                  placeholder={t(($) => $.activity.filterActionPlaceholder)}
-                  searchable
-                  clearable
-                  data={actionOptions}
-                  renderOption={({ option }) => <EventActionOption action={option.value} />}
-                  filter={actionFilter}
-                  value={action || null}
-                  onChange={applyAction}
-                />
-              ),
-              filtering: Boolean(action),
-              filterButtonLabel: t(($) => $.activity.filterActionPlaceholder),
-              render: (record) => (
+              accessorKey: 'action',
+              header: t(($) => $.activity.action),
+              filterFn: selectFilterFn,
+              cell: ({ row: { original: record } }) => (
                 <Group gap="xs">
                   <EventSummary workspaceId={workspaceId} event={record} />
                   {record.properties?.captured === true ? (
@@ -194,16 +180,16 @@ export function ActivityPage() {
               ),
             },
             {
-              accessor: 'subject',
-              title: t(($) => $.activity.subject),
-              render: (record) => record.email ?? record.subjectId,
+              id: 'subject',
+              header: t(($) => $.activity.subject),
+              cell: ({ row: { original: record } }) => record.email ?? record.subjectId,
             },
             {
-              accessor: 'contactId',
-              title: '',
-              width: 48,
-              textAlign: 'right',
-              render: (record) =>
+              id: 'contact',
+              header: '',
+              size: 48,
+              meta: { align: 'end' },
+              cell: ({ row: { original: record } }) =>
                 record.contactId ? (
                   <Tooltip label={t(($) => $.activity.openContact)}>
                     <AnchorLink
@@ -211,7 +197,6 @@ export function ActivityPage() {
                       params={{ workspaceId, contactId: record.contactId }}
                       display="inline-flex"
                       p={4}
-                      onClick={(event) => event.stopPropagation()}
                       aria-label={t(($) => $.activity.openContact)}
                     >
                       <IconUser size={18} />
@@ -220,13 +205,9 @@ export function ActivityPage() {
                 ) : null,
             },
           ]}
-          rowClick={{ expand: { content: renderEventDetails } }}
-          totalRecords={totalItems}
-          paginationText={paginationText}
-          recordsPerPage={PAGE_SIZE}
-          page={page}
-          onPageChange={setPage}
-          fetching={eventsQuery.isFetching}
+          rowClick={{
+            expand: { content: (record) => <EventRowDetails record={record} detailed /> },
+          }}
           emptyState={
             filtered ? (
               <EmptyState title={t(($) => $.activity.noMatches)}>
@@ -243,13 +224,31 @@ export function ActivityPage() {
               <EmptyState title={t(($) => $.activity.noRecords)} />
             )
           }
-        />
+        >
+          {/* The grid places its toolbar by the element's type, so it is a child of its own. */}
+          <DataGrid.Toolbar>
+            <Group gap="xs" wrap="nowrap" w="100%">
+              <Switch
+                label={t(($) => $.activity.live)}
+                checked={live}
+                onChange={(event) => setLive(event.currentTarget.checked)}
+              />
+              <DataGrid.SelectFilter
+                column="action"
+                multiple={false}
+                searchable
+                data={actionOptions}
+              />
+              <ActiveTableFilters filters={filters} />
+              <Group ml="auto" gap="xs" wrap="nowrap">
+                <RouteFilterReset />
+                <TableRefresh queryKey={listOptions.queryKey} />
+              </Group>
+            </Group>
+          </DataGrid.Toolbar>
+          <DataGrid.Footer withPageSize={false} />
+        </DataTable>
       )}
     </Stack>
   )
-}
-
-// The expanded row of an Event: DataTable calls it as a function, so it mounts the component.
-function renderEventDetails({ record }: { record: SiteEventResource }) {
-  return <EventRowDetails record={record} detailed />
 }

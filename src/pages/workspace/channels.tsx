@@ -81,26 +81,24 @@ function ChannelSettings({ workspaceId }: { workspaceId: string }) {
           />
           <DataTable
             striped
-            withTableBorder
-            verticalSpacing="sm"
-            noHeader
             aria-label={t(($) => $.nav.channels)}
-            idAccessor="key"
-            records={rows}
+            data={rows}
             rowClick={{ link: (row) => row.link }}
             columns={[
               {
-                accessor: 'label',
-                render: ({ label, icon: Icon, link }) => (
+                accessorKey: 'label',
+                header: t(($) => $.channelDirectory.channelColumn),
+                cell: ({ row: { original: channel } }) => (
                   <Group gap="xs" wrap="nowrap">
-                    <Icon size={18} aria-hidden />
-                    <RowLink link={link}>{label}</RowLink>
+                    <channel.icon size={18} aria-hidden />
+                    <RowLink link={channel.link}>{channel.label}</RowLink>
                   </Group>
                 ),
               },
               {
-                accessor: 'status',
-                render: ({ status }) => <ChannelStatus status={status} />,
+                accessorKey: 'status',
+                header: t(($) => $.channelDirectory.statusColumn),
+                cell: ({ row: { original: channel } }) => <ChannelStatus status={channel.status} />,
               },
             ]}
           />

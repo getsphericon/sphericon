@@ -64,9 +64,8 @@ test('picking a System event by its name puts its action in the URL, on the firs
     withSearch(mount, { range: '30d', page: '2' }),
   )
 
-  await screen.getByRole('button', { name: 'Filter by action' }).click()
-  await screen.getByPlaceholder('Filter by action').click()
-  await screen.getByRole('option', { name: /Opened an email/ }).click()
+  await screen.getByRole('button', { name: 'Action', exact: true }).click()
+  await screen.getByRole('radio', { name: 'Opened an email' }).click()
 
   await expect
     .poll(() => router.state.location.search)
@@ -92,8 +91,8 @@ test('the action search param is the starting filter', async () => {
     withSearch(mount, { action: 'purchase' }),
   )
 
-  await screen.getByRole('button', { name: 'Filter by action' }).click()
-  await expect.element(screen.getByPlaceholder('Filter by action')).toHaveValue('purchase')
+  await screen.getByRole('button', { name: /^Action/ }).click()
+  await expect.element(screen.getByRole('radio', { name: 'purchase' })).toBeChecked()
   await expect.poll(() => queries.at(-1)).toEqual({ page: '1', action: 'purchase' })
 })
 
@@ -105,8 +104,8 @@ test('an action in the URL the Workspace has not recorded stays the filter', asy
     withSearch(mount, { action: 'signup' }),
   )
 
-  await screen.getByRole('button', { name: 'Filter by action' }).click()
-  await expect.element(screen.getByPlaceholder('Filter by action')).toHaveValue('signup')
+  await screen.getByRole('button', { name: /^Action/ }).click()
+  await expect.element(screen.getByRole('radio', { name: 'signup' })).toBeChecked()
   await expect.poll(() => queries.at(-1)).toEqual({ page: '1', action: 'signup' })
 })
 

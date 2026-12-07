@@ -1,4 +1,4 @@
-import { Group, Menu, Stack } from '@mantine/core'
+import { Menu, Stack } from '@mantine/core'
 import { IconEye, IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -64,38 +64,39 @@ export function TagsListPage() {
         rowClick={{ link: taggedContacts }}
         columns={[
           {
-            accessor: 'name',
-            title: t(($) => $.tags.nameLabel),
-            render: (record) => <RowLink link={taggedContacts(record)}>{record.name}</RowLink>,
+            accessorKey: 'name',
+            header: t(($) => $.tags.nameLabel),
+            cell: ({ row: { original: record } }) => (
+              <RowLink link={taggedContacts(record)}>{record.name}</RowLink>
+            ),
           },
           {
-            accessor: 'createdAt',
-            title: t(($) => $.tags.createdAtLabel),
-            render: (record) => formatDateTime(record.createdAt),
+            accessorKey: 'createdAt',
+            header: t(($) => $.tags.createdAtLabel),
+            cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
           },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <MenuItemLink
-                    leftSection={<IconEye size={16} />}
-                    to={contactsRoute.to}
-                    params={{ workspaceId }}
-                    search={{ tag: record.name }}
-                  >
-                    {t(($) => $.tags.viewContacts)}
-                  </MenuItemLink>
-                  <Menu.Item
-                    leftSection={<IconTrash size={16} />}
-                    color="red"
-                    onClick={() => deleteTag(record.id)}
-                  >
-                    {t(($) => $.actions.delete)}
-                  </Menu.Item>
-                </RowActionsMenu>
-              </Group>
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>
+                <MenuItemLink
+                  leftSection={<IconEye size={16} />}
+                  to={contactsRoute.to}
+                  params={{ workspaceId }}
+                  search={{ tag: record.name }}
+                >
+                  {t(($) => $.tags.viewContacts)}
+                </MenuItemLink>
+                <Menu.Item
+                  leftSection={<IconTrash size={16} />}
+                  color="red"
+                  onClick={() => deleteTag(record.id)}
+                >
+                  {t(($) => $.actions.delete)}
+                </Menu.Item>
+              </RowActionsMenu>
             ),
           },
         ]}

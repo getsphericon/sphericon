@@ -292,7 +292,7 @@ test('the next page keeps the rows on screen until its list is in', async () => 
   const first = browserPage.getByRole('row', { name: /Tag signups/ })
   await expect.element(first).toBeVisible()
 
-  await browserPage.getByRole('button', { name: '2', exact: true }).click()
+  await browserPage.getByRole('button', { name: 'Next page' }).click()
   await gate.received
   try {
     await expect.element(first).toBeVisible()

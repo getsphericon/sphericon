@@ -10,6 +10,7 @@ import {
   Title,
 } from '@mantine/core'
 import type { CSSVariablesResolver } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { IconInbox } from '@tabler/icons-react'
 
 import { editorVariables } from './editorCssVariables.ts'
@@ -57,6 +58,10 @@ export const theme = createTheme({
     Title: Title.extend({ styles: { root: { overflowWrap: 'anywhere' } } }),
     // A table wider than the page scrolls sideways; a keyboard reaches the scroll through its focus.
     TableScrollContainer: TableScrollContainer.extend({
+      defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
+    }),
+    // So does a data grid; its rows take focus, but an empty one has nothing else to focus.
+    DataGrid: DataGrid.extend({
       defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
     }),
     // An empty list or report shows an icon in a neutral circle above its title, so it reads as a

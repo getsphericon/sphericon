@@ -122,7 +122,7 @@ skills:
 # The data grid's ESM type entry (`lib/index.d.mts`) re-exports its modules without an extension,
 # which ESM resolution does not find, so `useDataGrid` and the rest of its `export *` modules are
 # missing from its types; Mantine's other packages write `.js`. The patch adds it. Drop it once the
-# package ships its entry with the extensions.
+# package ships its entry with the extensions: https://github.com/mantinedev/mantine/issues/9590
 patchedDependencies:
   '@hey-api/shared@0.0.0-next-20260930190945': patches/@hey-api__shared@0.0.0-next-20260930190945.patch
   '@mantine/data-grid@10.0.0-alpha.0': patches/@mantine__data-grid@10.0.0-alpha.0.patch

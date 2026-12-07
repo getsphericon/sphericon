@@ -1,5 +1,6 @@
 import { CompositeChart } from '@mantine/charts'
 import { Stack, Text } from '@mantine/core'
+import type { DataGridColumnDef } from '@mantine/data-grid'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -73,14 +74,17 @@ export function ChannelTable({
       search: { range },
     })
 
-  const countColumn = (count: Count, title: string) => ({
-    accessor: count,
-    title,
-    textAlign: 'right' as const,
-    render: (row: SiteAnalyticsOverviewChannel) => (
+  const countColumn = (
+    count: Count,
+    header: string,
+  ): DataGridColumnDef<SiteAnalyticsOverviewChannel> => ({
+    id: count,
+    header,
+    meta: { align: 'end' },
+    cell: ({ row: { original: row } }) => (
       <PeriodFigure current={row.current[count]} previous={row.previous[count]} range={range} />
     ),
-    footer: (
+    footer: () => (
       <PeriodFigure
         current={totals.current[count]}
         previous={totals.previous[count]}
@@ -99,16 +103,14 @@ export function ChannelTable({
   return (
     <Stack gap="md">
       <DataTable
-        withTableBorder
         striped
-        records={overview.channels}
+        data={overview.channels}
         rowClick={{ link: channelReport }}
-        idAccessor="channel"
         columns={[
           {
-            accessor: 'channel',
-            title: t(($) => $.overview.channels.channel),
-            render: (row) => (
+            accessorKey: 'channel',
+            header: t(($) => $.overview.channels.channel),
+            cell: ({ row: { original: row } }) => (
               <RowLink link={channelReport(row)}>{channelNames[row.channel]}</RowLink>
             ),
             footer: t(($) => $.overview.channels.total),
@@ -126,10 +128,10 @@ export function ChannelTable({
             t(($) => $.analytics.report.clicked),
           ),
           {
-            accessor: 'clickRate',
-            title: t(($) => $.analytics.report.clickRate),
-            textAlign: 'right',
-            render: (row) => (
+            id: 'clickRate',
+            header: t(($) => $.analytics.report.clickRate),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => (
               <PeriodFigure {...clickRateChange(row.current, row.previous)} range={range} />
             ),
           },

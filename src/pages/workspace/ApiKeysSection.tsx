@@ -1,4 +1,4 @@
-import { Box, EmptyState, Badge, Button, Group, Menu, Modal, Stack } from '@mantine/core'
+import { Box, EmptyState, Badge, Button, Menu, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -29,7 +29,6 @@ import {
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -55,32 +54,31 @@ function ApiKeysTable({
   return (
     <DataTable
       rowClick="none"
-      minHeight={records.length === 0 ? 200 : 0}
-      withTableBorder
-      records={records}
-      idAccessor="id"
+      data={records}
       columns={[
-        { accessor: 'name' } satisfies FieldColumn<(typeof records)[number]>,
+        { accessorKey: 'name', header: t(($) => $.settings.tokens.nameLabel) },
         {
-          accessor: 'scopes',
-          title: t(($) => $.settings.tokens.scopesLabel),
-          render: (record) => <ScopesBadge scopes={record.scopes} />,
+          accessorKey: 'scopes',
+          header: t(($) => $.settings.tokens.scopesLabel),
+          cell: ({ row: { original: record } }) => <ScopesBadge scopes={record.scopes} />,
         },
         {
-          accessor: 'createdAt',
-          title: t(($) => $.settings.tokens.created),
-          render: (record) => formatDate(record.createdAt),
+          accessorKey: 'createdAt',
+          header: t(($) => $.settings.tokens.created),
+          cell: ({ row: { original: record } }) => formatDate(record.createdAt),
         },
         {
-          accessor: 'expiresAt',
-          title: t(($) => $.settings.tokens.expires),
-          render: (record) =>
+          accessorKey: 'expiresAt',
+          header: t(($) => $.settings.tokens.expires),
+          cell: ({ row: { original: record } }) =>
             record.expiresAt ? formatDate(record.expiresAt) : t(($) => $.settings.tokens.never),
         },
         {
-          accessor: 'actions',
-          title: '',
-          render: (record) => {
+          id: 'actions',
+          header: '',
+          // A revoked key shows its badge here, wider than the grid's 80px actions column.
+          meta: { align: 'end' },
+          cell: ({ row: { original: record } }) => {
             if (record.revokedAt) {
               return (
                 <Badge color="red" variant="light">
@@ -92,23 +90,18 @@ function ApiKeysTable({
               return null
             }
             return (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <Menu.Item
-                    leftSection={<IconPencil size={16} />}
-                    onClick={() => onRename(record)}
-                  >
-                    {t(($) => $.settings.tokens.rename)}
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<IconBan size={16} />}
-                    color="red"
-                    onClick={() => onRevoke(record)}
-                  >
-                    {t(($) => $.settings.tokens.revoke)}
-                  </Menu.Item>
-                </RowActionsMenu>
-              </Group>
+              <RowActionsMenu>
+                <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => onRename(record)}>
+                  {t(($) => $.settings.tokens.rename)}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<IconBan size={16} />}
+                  color="red"
+                  onClick={() => onRevoke(record)}
+                >
+                  {t(($) => $.settings.tokens.revoke)}
+                </Menu.Item>
+              </RowActionsMenu>
             )
           },
         },

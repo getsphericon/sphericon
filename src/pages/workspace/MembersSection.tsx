@@ -1,4 +1,4 @@
-import { EmptyState, Group, Menu, Select, Stack } from '@mantine/core'
+import { EmptyState, Menu, Select, Stack } from '@mantine/core'
 import { IconShieldOff, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +21,6 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 
 const MEMBER_ROLES = zSiteMembershipRole.options
 export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource }) {
@@ -113,23 +112,20 @@ function MembersTable({
   return (
     <DataTable
       rowClick="none"
-      minHeight={members.length > 0 ? 0 : 200}
-      withTableBorder
-      records={members}
-      idAccessor="id"
+      data={members}
       columns={[
         {
-          accessor: 'name',
-          title: t(($) => $.settings.members.nameHeader),
-        } satisfies FieldColumn<(typeof members)[number]>,
+          accessorKey: 'name',
+          header: t(($) => $.settings.members.nameHeader),
+        },
         {
-          accessor: 'email',
-          title: t(($) => $.settings.members.emailLabel),
-        } satisfies FieldColumn<(typeof members)[number]>,
+          accessorKey: 'email',
+          header: t(($) => $.settings.members.emailLabel),
+        },
         {
-          accessor: 'role',
-          title: t(($) => $.settings.members.roleLabel),
-          render: (record) => {
+          accessorKey: 'role',
+          header: t(($) => $.settings.members.roleLabel),
+          cell: ({ row: { original: record } }) => {
             if (!canManage) {
               return record.role
             }
@@ -155,38 +151,38 @@ function MembersTable({
           },
         },
         {
-          accessor: 'source',
-          title: t(($) => $.settings.members.sourceLabel),
-          render: ({ source }) => t(($) => $.settings.members.source[source]),
+          accessorKey: 'source',
+          header: t(($) => $.settings.members.sourceLabel),
+          cell: ({ row: { original: record } }) =>
+            t(($) => $.settings.members.source[record.source]),
         },
         {
-          accessor: 'actions',
-          title: '',
-          render: (record) => {
+          id: 'actions',
+          header: '',
+          meta: { type: 'actions' },
+          cell: ({ row: { original: record } }) => {
             const canReset = canResetSecondFactor && record.userId !== me.id
             return canManage || canReset ? (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  {canReset ? (
-                    <Menu.Item
-                      leftSection={<IconShieldOff size={16} />}
-                      color="orange"
-                      onClick={() => onResetSecondFactor(record.id)}
-                    >
-                      {t(($) => $.settings.members.resetSecondFactor)}
-                    </Menu.Item>
-                  ) : null}
-                  {canManage ? (
-                    <Menu.Item
-                      leftSection={<IconUserMinus size={16} />}
-                      color="red"
-                      onClick={() => onRemove(record.id)}
-                    >
-                      {t(($) => $.settings.members.remove)}
-                    </Menu.Item>
-                  ) : null}
-                </RowActionsMenu>
-              </Group>
+              <RowActionsMenu>
+                {canReset ? (
+                  <Menu.Item
+                    leftSection={<IconShieldOff size={16} />}
+                    color="orange"
+                    onClick={() => onResetSecondFactor(record.id)}
+                  >
+                    {t(($) => $.settings.members.resetSecondFactor)}
+                  </Menu.Item>
+                ) : null}
+                {canManage ? (
+                  <Menu.Item
+                    leftSection={<IconUserMinus size={16} />}
+                    color="red"
+                    onClick={() => onRemove(record.id)}
+                  >
+                    {t(($) => $.settings.members.remove)}
+                  </Menu.Item>
+                ) : null}
+              </RowActionsMenu>
             ) : null
           },
         },

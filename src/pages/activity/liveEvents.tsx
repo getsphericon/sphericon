@@ -1,20 +1,22 @@
-import { Button, Group, Stack, Switch, Text } from '@mantine/core'
+import { Button, EmptyState, Group, Stack, Switch, Text } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useQuery } from '@tanstack/react-query'
+import { functionalUpdate } from '@tanstack/react-table'
+import type { PaginationState } from '@tanstack/react-table'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
-import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { FilterTextInput, FilterSelect } from '../../components/FilterInputs.tsx'
+import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { siteLiveEventsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
 import { zSiteTrackingSource, zSiteTrackingOutcome } from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
+import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 
 export function LiveEventsPage() {
   const { t } = useTranslation()
@@ -29,93 +31,110 @@ export function LiveEventsPage() {
     refetchInterval: live ? 5000 : false,
     refetchOnWindowFocus: live,
   })
-  const { items = [], totalItems, pageSize = 1 } = result.data ?? {}
+  const { items = [], totalItems = 0, pageSize = 1 } = result.data ?? {}
   const filtered = Boolean(
     filters.source || filters.outcome || filters.action || filters.identifier,
   )
+  const pagination: PaginationState = { pageIndex: filters.page - 1, pageSize }
+  const selected = columnFilters({ source: filters.source, outcome: filters.outcome })
   return (
     <Stack flex={1}>
       <PageHeader title={t(($) => $.liveEvents.title)} />
-      <Group gap="xs">
-        <FilterSelect
-          placeholder={t(($) => $.liveEvents.source)}
-          clearable
-          data={zSiteTrackingSource.options}
-          value={filters.source ?? null}
-          onChange={(v) => update({ source: zSiteTrackingSource.safeParse(v).data })}
-        />
-        <FilterSelect
-          placeholder={t(($) => $.liveEvents.outcome)}
-          clearable
-          data={zSiteTrackingOutcome.options}
-          value={filters.outcome ?? null}
-          onChange={(v) => update({ outcome: zSiteTrackingOutcome.safeParse(v).data })}
-        />
-        <FilterTextInput
-          placeholder={t(($) => $.activity.action)}
-          value={filters.action ?? ''}
-          onChange={(e) => update({ action: e.currentTarget.value || undefined })}
-        />
-        <FilterTextInput
-          w={200}
-          placeholder={t(($) => $.liveEvents.identifier)}
-          value={filters.identifier ?? ''}
-          onChange={(e) => update({ identifier: e.currentTarget.value || undefined })}
-        />
-        <Switch
-          label={t(($) => $.activity.live)}
-          checked={live}
-          onChange={(e) => setLive(e.currentTarget.checked)}
-        />
-      </Group>
       {result.isError && (
         <ApiErrorAlert title={t(($) => $.liveEvents.error)} error={result.error} />
       )}
-      {totalItems === 0 ? (
-        <CenteredEmptyState
-          title={filtered ? t(($) => $.activity.noMatches) : t(($) => $.liveEvents.empty)}
-        >
-          {filtered && (
-            <Button variant="default" onClick={() => void navigate({ search: {}, replace: true })}>
-              {t(($) => $.table.clearFilter)}
-            </Button>
-          )}
-        </CenteredEmptyState>
-      ) : (
-        <DataTable
-          records={items}
-          fetching={result.isFetching}
-          page={filters.page}
-          totalRecords={totalItems ?? 0}
-          recordsPerPage={pageSize}
-          onPageChange={(page) => update({ page })}
-          noRecordsText={t(($) => $.liveEvents.empty)}
-          columns={[
-            {
-              accessor: 'receivedAt',
-              title: t(($) => $.activity.time),
-              render: (r) => <RelativeTime value={r.receivedAt} />,
-            },
-            {
-              accessor: 'source',
-              title: t(($) => $.liveEvents.source),
-            } satisfies FieldColumn<SiteTrackingAttempt>,
-            {
-              accessor: 'action',
-              title: t(($) => $.activity.action),
-            } satisfies FieldColumn<SiteTrackingAttempt>,
-            {
-              accessor: 'outcome',
-              title: t(($) => $.liveEvents.outcome),
-            } satisfies FieldColumn<SiteTrackingAttempt>,
-            {
-              accessor: 'reason',
-              title: t(($) => $.liveEvents.reason),
-            } satisfies FieldColumn<SiteTrackingAttempt>,
-          ]}
-          rowClick={{ expand: { content: renderTrackingDetails } }}
-        />
-      )}
+      <DataTable<SiteTrackingAttempt>
+        striped
+        data={items}
+        getRowId={(record) => record.id}
+        loading={result.isFetching}
+        loadingVariant="bar"
+        options={{
+          manualPagination: true,
+          pagination,
+          rowCount: totalItems,
+          onPaginationChange: (next) =>
+            update({ page: functionalUpdate(next, pagination).pageIndex + 1 }),
+          manualFiltering: true,
+          columnFilters: selected,
+          onColumnFiltersChange: (next) => {
+            const { source, outcome } = filterValues(functionalUpdate(next, selected))
+            update({
+              source: zSiteTrackingSource.optional().catch(undefined).parse(source),
+              outcome: zSiteTrackingOutcome.optional().catch(undefined).parse(outcome),
+            })
+          },
+        }}
+        columns={[
+          {
+            accessorKey: 'receivedAt',
+            header: t(($) => $.activity.time),
+            cell: ({ row: { original: record } }) => <RelativeTime value={record.receivedAt} />,
+          },
+          {
+            accessorKey: 'source',
+            header: t(($) => $.liveEvents.source),
+            filterFn: selectFilterFn,
+          },
+          { accessorKey: 'action', header: t(($) => $.activity.action) },
+          {
+            accessorKey: 'outcome',
+            header: t(($) => $.liveEvents.outcome),
+            filterFn: selectFilterFn,
+          },
+          { accessorKey: 'reason', header: t(($) => $.liveEvents.reason) },
+        ]}
+        rowClick={{ expand: { content: (record) => <TrackingDetails record={record} /> } }}
+        emptyState={
+          <EmptyState
+            title={filtered ? t(($) => $.activity.noMatches) : t(($) => $.liveEvents.empty)}
+          >
+            {filtered && (
+              <EmptyState.Actions>
+                <Button
+                  variant="default"
+                  onClick={() => void navigate({ search: {}, replace: true })}
+                >
+                  {t(($) => $.table.clearFilter)}
+                </Button>
+              </EmptyState.Actions>
+            )}
+          </EmptyState>
+        }
+      >
+        {/* The grid places its toolbar by the element's type, so it is a child of its own. */}
+        <DataGrid.Toolbar>
+          <Group gap="xs" w="100%">
+            <DataGrid.SelectFilter
+              column="source"
+              multiple={false}
+              data={zSiteTrackingSource.options}
+            />
+            <DataGrid.SelectFilter
+              column="outcome"
+              multiple={false}
+              data={zSiteTrackingOutcome.options}
+            />
+            <FilterTextInput
+              placeholder={t(($) => $.activity.action)}
+              value={filters.action ?? ''}
+              onChange={(e) => update({ action: e.currentTarget.value || undefined })}
+            />
+            <FilterTextInput
+              w={200}
+              placeholder={t(($) => $.liveEvents.identifier)}
+              value={filters.identifier ?? ''}
+              onChange={(e) => update({ identifier: e.currentTarget.value || undefined })}
+            />
+            <Switch
+              label={t(($) => $.activity.live)}
+              checked={live}
+              onChange={(e) => setLive(e.currentTarget.checked)}
+            />
+          </Group>
+        </DataGrid.Toolbar>
+        <DataGrid.Footer withPageSize={false} />
+      </DataTable>
     </Stack>
   )
 }
@@ -156,8 +175,4 @@ function listOptions(workspaceId: string, filters: ReturnType<typeof Route.useSe
       ...(filters.outcome && { outcome: filters.outcome }),
     },
   })
-}
-
-function renderTrackingDetails({ record }: { record: SiteTrackingAttempt }) {
-  return <TrackingDetails record={record} />
 }

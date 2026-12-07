@@ -1,15 +1,4 @@
-import {
-  EmptyState,
-  Alert,
-  Badge,
-  Button,
-  Group,
-  Menu,
-  Modal,
-  Select,
-  Stack,
-  Text,
-} from '@mantine/core'
+import { EmptyState, Alert, Badge, Button, Menu, Modal, Select, Stack, Text } from '@mantine/core'
 import { IconKey, IconPower, IconSend, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
@@ -245,21 +234,20 @@ function WebhooksTable({
 
   return (
     <DataTable
-      minHeight={records.length === 0 ? 200 : 0}
-      withTableBorder
       rowClick={{ link: webhookDetail }}
-      records={records}
-      idAccessor="id"
+      data={records}
       columns={[
         {
-          accessor: 'url',
-          title: t(($) => $.settings.webhooks.urlColumn),
-          render: (record) => <RowLink link={webhookDetail(record)}>{record.url}</RowLink>,
+          accessorKey: 'url',
+          header: t(($) => $.settings.webhooks.urlColumn),
+          cell: ({ row: { original: record } }) => (
+            <RowLink link={webhookDetail(record)}>{record.url}</RowLink>
+          ),
         },
         {
-          accessor: 'eventTypes',
-          title: t(($) => $.settings.webhooks.eventsLabel),
-          render: (record) =>
+          accessorKey: 'eventTypes',
+          header: t(($) => $.settings.webhooks.eventsLabel),
+          cell: ({ row: { original: record } }) =>
             record.eventTypes.length === 0 ? (
               t(($) => $.settings.webhooks.allEvents)
             ) : (
@@ -267,14 +255,14 @@ function WebhooksTable({
             ),
         },
         {
-          accessor: 'enabled',
-          title: t(($) => $.settings.webhooks.statusColumn),
-          render: (record) => <WebhookStatus record={record} />,
+          accessorKey: 'enabled',
+          header: t(($) => $.settings.webhooks.statusColumn),
+          cell: ({ row: { original: record } }) => <WebhookStatus record={record} />,
         },
         {
-          accessor: 'secret',
-          title: t(($) => $.settings.webhooks.secret),
-          render: (record) => (
+          accessorKey: 'secret',
+          header: t(($) => $.settings.webhooks.secret),
+          cell: ({ row: { original: record } }) => (
             <CopyTextButton
               value={record.secret}
               size="compact-xs"
@@ -283,41 +271,40 @@ function WebhooksTable({
           ),
         },
         {
-          accessor: 'actions',
-          title: '',
-          render: (record) => (
-            <Group justify="flex-end">
-              <RowActionsMenu>
-                {historyOffered ? (
-                  <HistoryMenuItem
-                    workspaceId={workspaceId}
-                    targetType={AUDIT_TARGET_WEBHOOK_ENDPOINT}
-                    targetId={record.id}
-                  />
-                ) : null}
-                <Menu.Item leftSection={<IconSend size={16} />} onClick={() => onTest(record.id)}>
-                  {t(($) => $.settings.webhooks.sendTest)}
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconKey size={16} />}
-                  onClick={() => onRegenerate(record.id)}
-                >
-                  {t(($) => $.settings.webhooks.regenerate)}
-                </Menu.Item>
-                <Menu.Item leftSection={<IconPower size={16} />} onClick={() => onToggle(record)}>
-                  {record.enabled
-                    ? t(($) => $.settings.webhooks.disable)
-                    : t(($) => $.settings.webhooks.enable)}
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconTrash size={16} />}
-                  color="red"
-                  onClick={() => onDelete(record)}
-                >
-                  {t(($) => $.settings.webhooks.delete)}
-                </Menu.Item>
-              </RowActionsMenu>
-            </Group>
+          id: 'actions',
+          header: '',
+          meta: { type: 'actions' },
+          cell: ({ row: { original: record } }) => (
+            <RowActionsMenu>
+              {historyOffered ? (
+                <HistoryMenuItem
+                  workspaceId={workspaceId}
+                  targetType={AUDIT_TARGET_WEBHOOK_ENDPOINT}
+                  targetId={record.id}
+                />
+              ) : null}
+              <Menu.Item leftSection={<IconSend size={16} />} onClick={() => onTest(record.id)}>
+                {t(($) => $.settings.webhooks.sendTest)}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconKey size={16} />}
+                onClick={() => onRegenerate(record.id)}
+              >
+                {t(($) => $.settings.webhooks.regenerate)}
+              </Menu.Item>
+              <Menu.Item leftSection={<IconPower size={16} />} onClick={() => onToggle(record)}>
+                {record.enabled
+                  ? t(($) => $.settings.webhooks.disable)
+                  : t(($) => $.settings.webhooks.enable)}
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<IconTrash size={16} />}
+                color="red"
+                onClick={() => onDelete(record)}
+              >
+                {t(($) => $.settings.webhooks.delete)}
+              </Menu.Item>
+            </RowActionsMenu>
           ),
         },
       ]}

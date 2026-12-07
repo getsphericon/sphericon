@@ -51,7 +51,6 @@ export default interface Resources {
       "captured": "Captured, not delivered",
       "createdAt": "Recorded at",
       "details": "Event details",
-      "filterActionPlaceholder": "Filter by action",
       "live": "Live",
       "loadErrorTitle": "Failed to load activity",
       "noMatches": "No events match",
@@ -696,8 +695,6 @@ export default interface Resources {
         "draft": "Draft",
         "inactive": "Inactive"
       },
-      "stateAll": "All statuses",
-      "stateFilter": "Status",
       "statusLabel": "Status",
       "stepApplyTag": "Apply tag",
       "stepBranch": "Branch",
@@ -889,13 +886,11 @@ export default interface Resources {
         "title": "Cancel “{{name}}”?",
         "unsent": "{{count, number}} not sent" | "{{count, number}} not sent"
       },
-      "channelAll": "Every channel",
       "channelDescriptions": {
         "email": "A designed message with a subject, from your sending domain",
         "sms": "A short text message to a phone number",
         "telegram": "A message from your bot, with an image and link buttons"
       },
-      "channelFilter": "Channel",
       "channelLabel": "Channel",
       "channelNoneLink": "Set up channels",
       "channels": {
@@ -1014,8 +1009,6 @@ export default interface Resources {
         "sending": "Sending",
         "sent": "Sent"
       },
-      "statusAll": "All statuses",
-      "statusFilter": "Status",
       "statusLabel": "Status",
       "subjectLabel": "Subject",
       "templateReplace": {
@@ -1071,11 +1064,13 @@ export default interface Resources {
       "title": "Captured messages"
     },
     "channelDirectory": {
+      "channelColumn": "Channel",
       "disabled": "Disabled",
       "empty": "Not connected",
       "enabled": "Connected",
       "mobilePush": "Mobile Push",
       "planned": "In development",
+      "statusColumn": "Status",
       "webPush": "Web Push",
       "whatsApp": "WhatsApp"
     },
@@ -1542,7 +1537,6 @@ export default interface Resources {
         "loadError": "Could not load workspaces",
         "name": "Name",
         "review": {
-          "all": "All Workspaces",
           "deleted": "Deleted",
           "label": "Review",
           "systemFrozen": "Frozen by the detector",
@@ -1748,7 +1742,6 @@ export default interface Resources {
       "confirmationRequestConfirmed": "The address is already confirmed; nothing was sent",
       "confirmationRequestError": "Could not send the confirmation request",
       "confirmationRequestSent": "The confirmation email is on its way",
-      "countryFilter": "Country",
       "detailsTitle": "Details",
       "emailBrand": "Brand",
       "emailConfirmedAt": "Confirmed",
@@ -2653,10 +2646,8 @@ export default interface Resources {
         "chipIp": "IP {{value}}",
         "chipRequest": "Request {{value}}",
         "chipTarget": "Target #{{value}}",
-        "collapse": "Hide details",
         "empty": "No audited changes yet",
         "emptyValue": "empty",
-        "expand": "Show details",
         "exportCsv": "Export CSV",
         "exportError": "Failed to export the audit log",
         "ip": "IP address",
@@ -3340,7 +3331,6 @@ export default interface Resources {
         "sendTestHint": "Sends a sample event, signed like a real delivery. It does not change the endpoint's failure state.",
         "sendTestSubmit": "Send",
         "sendTestTitle": "Send a test event",
-        "showAttempts": "Show {{count, number}} attempt" | "Show {{count, number}} attempts",
         "statusColumn": "Status",
         "testDelivered": "Delivered: the receiver answered HTTP {{status}}",
         "testError": "Failed to send the test event",
@@ -3553,7 +3543,6 @@ export default interface Resources {
       "contact": "Contact",
       "country": "Country",
       "email": "Email",
-      "filterByCountry": "Filter by country",
       "filterByTag": "Filter by tag",
       "firstName": "First name",
       "lastName": "Last name",

@@ -1,17 +1,17 @@
 import { Badge, Button, Group, Stack } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
-import { FilterSelect } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { ActiveTableFilters } from '../../components/TableFilters.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
 import type { SiteTransactionalEmailStatus } from '../../generated/site/types.gen.ts'
 import { zSiteTransactionalEmailStatus } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { columnFilters, filterValues } from '../../utils/columnFilters.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
 
@@ -59,22 +59,28 @@ export function TransactionalEmailsListPage() {
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
         options={transactionalEmailsListQuery(workspaceId, search)}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
+        filters={{
+          value: columnFilters({ status }),
+          onChange: (next) =>
+            changeFilter({
+              status: zSiteTransactionalEmailStatus
+                .optional()
+                .catch(undefined)
+                .parse(filterValues(next).status),
+            }),
+        }}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}
         pageHeader={{
           ...textFilter.header,
-          toolbar: status && (
-            <ActiveTableFilters
-              filters={[
-                {
-                  key: 'status',
-                  label: t(($) => $.table.activeFilter, {
-                    label: t(($) => $.transactionalEmails.statusLabel),
-                    value: t(($) => $.transactionalEmails.status[status]),
-                  }),
-                  onRemove: () => changeFilter({ status: undefined }),
-                },
-              ]}
+          toolbar: (
+            <DataGrid.SelectFilter
+              column="status"
+              multiple={false}
+              data={zSiteTransactionalEmailStatus.options.map((value) => ({
+                value,
+                label: t(($) => $.transactionalEmails.status[value]),
+              }))}
             />
           ),
         }}
@@ -92,37 +98,19 @@ export function TransactionalEmailsListPage() {
         }
         columns={[
           {
-            accessor: 'destination',
-            title: t(($) => $.transactionalEmails.destinationLabel),
-            render: (record) => (
+            accessorKey: 'destination',
+            header: t(($) => $.transactionalEmails.destinationLabel),
+            cell: ({ row: { original: record } }) => (
               <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
                 {record.destination}
               </ContactProfileLink>
             ),
           },
           {
-            accessor: 'status',
-            filterButtonLabel: t(($) => $.transactionalEmails.statusLabel),
-            filtering: Boolean(status),
-            filter: (
-              <FilterSelect
-                comboboxProps={{ withinPortal: false }}
-                clearable
-                placeholder={t(($) => $.transactionalEmails.statusLabel)}
-                value={status ?? null}
-                data={zSiteTransactionalEmailStatus.options.map((value) => ({
-                  value,
-                  label: t(($) => $.transactionalEmails.status[value]),
-                }))}
-                onChange={(value) =>
-                  changeFilter({
-                    status: zSiteTransactionalEmailStatus.optional().catch(undefined).parse(value),
-                  })
-                }
-              />
-            ),
-            title: t(($) => $.transactionalEmails.statusLabel),
-            render: (record) => (
+            accessorKey: 'status',
+            header: t(($) => $.transactionalEmails.statusLabel),
+            filterFn: selectFilterFn,
+            cell: ({ row: { original: record } }) => (
               <Group gap="xs">
                 <StatusBadge t={t} status={record.status} />
                 {record.captured ? (
@@ -134,14 +122,14 @@ export function TransactionalEmailsListPage() {
             ),
           },
           {
-            accessor: 'error',
-            title: t(($) => $.transactionalEmails.errorLabel),
-            render: (record) => record.error ?? '',
+            accessorKey: 'error',
+            header: t(($) => $.transactionalEmails.errorLabel),
+            cell: ({ row: { original: record } }) => record.error ?? '',
           },
           {
-            accessor: 'createdAt',
-            title: t(($) => $.transactionalEmails.sentAtLabel),
-            render: (record) => formatDateTime(record.createdAt),
+            accessorKey: 'createdAt',
+            header: t(($) => $.transactionalEmails.sentAtLabel),
+            cell: ({ row: { original: record } }) => formatDateTime(record.createdAt),
           },
         ]}
       />

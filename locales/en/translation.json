@@ -49,7 +49,6 @@
     "captured": "Captured, not delivered",
     "createdAt": "Recorded at",
     "details": "Event details",
-    "filterActionPlaceholder": "Filter by action",
     "live": "Live",
     "loadErrorTitle": "Failed to load activity",
     "noMatches": "No events match",
@@ -724,8 +723,6 @@
       "draft": "Draft",
       "inactive": "Inactive"
     },
-    "stateAll": "All statuses",
-    "stateFilter": "Status",
     "statusLabel": "Status",
     "stepApplyTag": "Apply tag",
     "stepBranch": "Branch",
@@ -924,13 +921,11 @@
       "unsent_one": "{{count, number}} not sent",
       "unsent_other": "{{count, number}} not sent"
     },
-    "channelAll": "Every channel",
     "channelDescriptions": {
       "email": "A designed message with a subject, from your sending domain",
       "sms": "A short text message to a phone number",
       "telegram": "A message from your bot, with an image and link buttons"
     },
-    "channelFilter": "Channel",
     "channelLabel": "Channel",
     "channelNoneLink": "Set up channels",
     "channels": {
@@ -1055,8 +1050,6 @@
       "sending": "Sending",
       "sent": "Sent"
     },
-    "statusAll": "All statuses",
-    "statusFilter": "Status",
     "statusLabel": "Status",
     "subjectLabel": "Subject",
     "templateReplace": {
@@ -1112,11 +1105,13 @@
     "title": "Captured messages"
   },
   "channelDirectory": {
+    "channelColumn": "Channel",
     "disabled": "Disabled",
     "empty": "Not connected",
     "enabled": "Connected",
     "mobilePush": "Mobile Push",
     "planned": "In development",
+    "statusColumn": "Status",
     "webPush": "Web Push",
     "whatsApp": "WhatsApp"
   },
@@ -1583,7 +1578,6 @@
       "loadError": "Could not load workspaces",
       "name": "Name",
       "review": {
-        "all": "All Workspaces",
         "deleted": "Deleted",
         "label": "Review",
         "systemFrozen": "Frozen by the detector",
@@ -1791,7 +1785,6 @@
     "confirmationRequestConfirmTitle": "Send a confirmation email?",
     "confirmationRequestError": "Could not send the confirmation request",
     "confirmationRequestSent": "The confirmation email is on its way",
-    "countryFilter": "Country",
     "detailsTitle": "Details",
     "emailBrand": "Brand",
     "emailConfirmedAt": "Confirmed",
@@ -2711,10 +2704,8 @@
       "chipIp": "IP {{value}}",
       "chipRequest": "Request {{value}}",
       "chipTarget": "Target #{{value}}",
-      "collapse": "Hide details",
       "empty": "No audited changes yet",
       "emptyValue": "empty",
-      "expand": "Show details",
       "exportCsv": "Export CSV",
       "exportError": "Failed to export the audit log",
       "ip": "IP address",
@@ -3412,8 +3403,6 @@
       "sendTestHint": "Sends a sample event, signed like a real delivery. It does not change the endpoint's failure state.",
       "sendTestSubmit": "Send",
       "sendTestTitle": "Send a test event",
-      "showAttempts_one": "Show {{count, number}} attempt",
-      "showAttempts_other": "Show {{count, number}} attempts",
       "statusColumn": "Status",
       "testDelivered": "Delivered: the receiver answered HTTP {{status}}",
       "testError": "Failed to send the test event",
@@ -3628,7 +3617,6 @@
     "contact": "Contact",
     "country": "Country",
     "email": "Email",
-    "filterByCountry": "Filter by country",
     "filterByTag": "Filter by tag",
     "firstName": "First name",
     "lastName": "Last name",

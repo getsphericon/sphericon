@@ -25,7 +25,6 @@ import type { StaffSignupItemInput, StaffSignupItemResource } from '../generated
 import { zSignupItemKind, zStaffSignupItemInput } from '../generated/staff/zod.gen.ts'
 import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/signup-items.$itemId.tsx'
-import type { FieldColumn } from '../utils/tableColumns.ts'
 
 const KINDS = zSignupItemKind.options
 
@@ -192,42 +191,38 @@ function SignupItemsTable() {
 
   return (
     <DataTable
-      minHeight={items.length > 0 ? 0 : 160}
       withTableBorder
-      fetching={itemsQuery.isFetching}
-      records={items}
-      idAccessor="id"
+      loading={itemsQuery.isFetching}
+      loadingVariant="bar"
+      data={items}
+      getRowId={(record) => record.id}
       columns={[
         {
-          accessor: 'position',
-          title: t(($) => $.console.signupItems.columns.order),
-          render: (_, index) => (
+          id: 'position',
+          header: t(($) => $.console.signupItems.columns.order),
+          cell: ({ row }) => (
             <MoveButtons
               items={items}
-              index={index}
+              index={row.index}
               pending={reorder.isPending}
               onMove={(ids) => reorder.mutate({ body: { ids } })}
             />
           ),
         },
         {
-          accessor: 'title',
-          title: t(($) => $.console.signupItems.columns.title),
-          render: (record) => (
+          accessorKey: 'title',
+          header: t(($) => $.console.signupItems.columns.title),
+          cell: ({ row: { original: record } }) => (
             <Text size="sm">
               <RowLink link={signupItem(record)}>{record.title}</RowLink>
             </Text>
           ),
         },
+        { accessorKey: 'key', header: t(($) => $.console.signupItems.columns.key) },
         {
-          accessor: 'key',
-          title: t(($) => $.console.signupItems.columns.key),
-          visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
-        } satisfies FieldColumn<(typeof items)[number]>,
-        {
-          accessor: 'kind',
-          title: t(($) => $.console.signupItems.columns.kind),
-          render: (record) => (
+          accessorKey: 'kind',
+          header: t(($) => $.console.signupItems.columns.kind),
+          cell: ({ row: { original: record } }) => (
             <Group gap="xs">
               <Text size="sm">{t(($) => $.console.signupItems.kind[record.kind])}</Text>
               {record.mailingsConsent ? (
@@ -239,9 +234,9 @@ function SignupItemsTable() {
           ),
         },
         {
-          accessor: 'currentVersion',
-          title: t(($) => $.console.signupItems.columns.version),
-          render: (record) =>
+          id: 'currentVersion',
+          header: t(($) => $.console.signupItems.columns.version),
+          cell: ({ row: { original: record } }) =>
             record.currentVersion ? (
               <Text size="sm">{record.currentVersion.label}</Text>
             ) : (

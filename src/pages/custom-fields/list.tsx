@@ -5,7 +5,6 @@ import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -19,7 +18,6 @@ import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/reac
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { can } from '../../utils/permissions.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { CustomFieldEditModal } from './CustomFieldEditModal.tsx'
 
@@ -86,71 +84,62 @@ function CustomFieldsTable({
     .items
   const [editing, setEditing] = useState<SiteCustomFieldResource | null>(null)
 
-  // No field at all shows its empty state in place of the table, centered in the page.
-  if (records.length === 0) {
-    return (
-      <CenteredEmptyState
-        title={t(($) => $.customFields.noRecords)}
-        description={t(($) => $.customFields.emptyState)}
-      />
-    )
-  }
-
   const term = search?.toLowerCase() ?? ''
   const matches = records.filter(
     (field) => field.name.toLowerCase().includes(term) || field.key.toLowerCase().includes(term),
   )
-  if (matches.length === 0) {
-    return (
-      <CenteredEmptyState title={t(($) => $.table.noSearchResults)}>
-        <EmptyState.Actions>{clearSearch}</EmptyState.Actions>
-      </CenteredEmptyState>
-    )
-  }
   return (
     <>
       <DataTable
         withTableBorder
-        records={matches}
+        data={matches}
+        emptyState={
+          records.length === 0 ? (
+            <EmptyState
+              title={t(($) => $.customFields.noRecords)}
+              description={t(($) => $.customFields.emptyState)}
+            />
+          ) : (
+            <EmptyState title={t(($) => $.table.noSearchResults)}>
+              <EmptyState.Actions>{clearSearch}</EmptyState.Actions>
+            </EmptyState>
+          )
+        }
         // A Custom field is edited in its modal; a member who cannot manage it has nothing to open.
-        rowClick={canManage ? { open: ({ record }) => setEditing(record) } : 'none'}
+        rowClick={canManage ? { open: (record) => setEditing(record) } : 'none'}
         columns={[
           {
-            accessor: 'name',
-            title: t(($) => $.customFields.nameLabel),
-            render: (record) =>
+            accessorKey: 'name',
+            header: t(($) => $.customFields.nameLabel),
+            cell: ({ row: { original: record } }) =>
               canManage ? (
                 <RowButton onClick={() => setEditing(record)}>{record.name}</RowButton>
               ) : (
                 record.name
               ),
           },
-          { accessor: 'key', title: t(($) => $.customFields.keyLabel) } satisfies FieldColumn<
-            (typeof records)[number]
-          >,
+          { accessorKey: 'key', header: t(($) => $.customFields.keyLabel) },
           {
-            accessor: 'type',
-            title: t(($) => $.customFields.typeLabel),
-            render: (record) => (
+            accessorKey: 'type',
+            header: t(($) => $.customFields.typeLabel),
+            cell: ({ row: { original: record } }) => (
               <Badge variant="light">{t(($) => $.customFields.types[record.type])}</Badge>
             ),
           },
           {
-            accessor: 'actions',
-            title: '',
-            textAlign: 'right',
-            render: (record) =>
+            id: 'actions',
+            header: '',
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) =>
               canManage ? (
-                <Group justify="flex-end">
-                  <RowActionsMenu>
-                    <Menu.Item
-                      leftSection={<IconPencil size={16} />}
-                      onClick={() => setEditing(record)}
-                    >
-                      {t(($) => $.actions.edit)}
-                    </Menu.Item>
-                  </RowActionsMenu>
-                </Group>
+                <RowActionsMenu>
+                  <Menu.Item
+                    leftSection={<IconPencil size={16} />}
+                    onClick={() => setEditing(record)}
+                  >
+                    {t(($) => $.actions.edit)}
+                  </Menu.Item>
+                </RowActionsMenu>
               ) : null,
           },
         ]}

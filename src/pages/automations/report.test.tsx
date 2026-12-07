@@ -561,6 +561,7 @@ test('a send step through a deleted Integration names it as deleted', async () =
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await screen.getByRole('tab', { name: 'Live version' }).click()
 
   await expect
     .element(screen.getByText('Send email: Second look · Mailgun relay (deleted)'))

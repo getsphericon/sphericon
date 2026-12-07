@@ -101,8 +101,8 @@ test('choosing a review state sends it to the API', async () => {
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacesPage />, HOME)
 
-  await screen.getByRole('combobox', { name: 'Review' }).click()
-  await screen.getByRole('option', { name: 'Frozen by the detector' }).click()
+  await screen.getByRole('button', { name: 'Review', exact: true }).click()
+  await screen.getByRole('radio', { name: 'Frozen by the detector' }).click()
 
   await expect.poll(() => reviews).toContain('systemFrozen')
 })

@@ -146,7 +146,7 @@ test('expands an entry to its before/after diff', async () => {
   )
 
   await expect.element(screen.getByText('admin', { exact: true })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Show details' }).click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('role', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('member', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('admin', { exact: true })).toBeInTheDocument()
@@ -166,7 +166,7 @@ test('shows a sensitive field as changed only', async () => {
     />,
   )
 
-  await screen.getByRole('button', { name: 'Show details' }).click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('secret', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('changed', { exact: true })).toBeInTheDocument()
 })
@@ -381,7 +381,7 @@ test('a value of an entry narrows the log to the entries sharing it', async () =
     targetId: testId(3),
   })
 
-  await screen.getByRole('button', { name: 'Show details' }).click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await screen.getByRole('button', { name: 'req-1' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({
     action: 'membership.update',
@@ -604,7 +604,7 @@ test('a change shows an empty side as empty and a number as written', async () =
     />,
   )
 
-  await screen.getByRole('button', { name: 'Show details' }).click()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('empty', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('42', { exact: true })).toBeInTheDocument()
   await expect

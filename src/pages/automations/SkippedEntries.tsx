@@ -58,23 +58,24 @@ export function SkippedEntriesPage() {
         rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         columns={[
           {
-            accessor: 'contactId',
-            title: t(($) => $.automations.skippedEntryContact),
-            render: (record) => (
+            accessorKey: 'contactId',
+            header: t(($) => $.automations.skippedEntryContact),
+            cell: ({ row: { original: record } }) => (
               <ContactProfileLink workspaceId={workspaceId} contactId={record.contactId}>
                 {record.contactId}
               </ContactProfileLink>
             ),
           },
           {
-            accessor: 'reason',
-            title: t(($) => $.automations.skippedEntryReason),
-            render: (record) => t(($) => $.automations.skippedReason[record.reason]),
+            accessorKey: 'reason',
+            header: t(($) => $.automations.skippedEntryReason),
+            cell: ({ row: { original: record } }) =>
+              t(($) => $.automations.skippedReason[record.reason]),
           },
           {
-            accessor: 'occurredAt',
-            title: t(($) => $.automations.skippedEntryOccurredAt),
-            render: (record) => formatDateTime(record.occurredAt),
+            accessorKey: 'occurredAt',
+            header: t(($) => $.automations.skippedEntryOccurredAt),
+            cell: ({ row: { original: record } }) => formatDateTime(record.occurredAt),
           },
         ]}
       />

@@ -1,6 +1,9 @@
 import { EmptyState, Button, Badge, Group, Stack, Switch, Tabs, Title } from '@mantine/core'
+import { DataGrid } from '@mantine/data-grid'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { functionalUpdate } from '@tanstack/react-table'
+import type { PaginationState } from '@tanstack/react-table'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,7 +28,6 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteContactResource, SiteEventResource } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { usePaginationText } from '../../hooks/usePaginationText.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
@@ -75,7 +77,6 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
 
 function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contactId: string }) {
   const { t } = useTranslation()
-  const paginationText = usePaginationText()
   const { page, machine: showMachine } = eventsRoute.useSearch()
   const navigate = eventsRoute.useNavigate()
   const setPage = (next: number) =>
@@ -96,6 +97,7 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
   // `includeMachine` asks for it.
   const eventRecords = eventsQuery.data?.items ?? []
   const eventsTotal = eventsQuery.data?.totalItems ?? 0
+  const pagination: PaginationState = { pageIndex: page - 1, pageSize: EVENTS_PAGE_SIZE }
 
   return (
     <Stack gap="xl">
@@ -128,32 +130,40 @@ function ContactEvents({ workspaceId, contactId }: { workspaceId: string; contac
           <ApiErrorAlert error={eventsQuery.error} title={t(($) => $.activity.loadErrorTitle)} />
         ) : null}
 
-        <DataTable
-          minHeight={eventRecords.length === 0 ? 200 : 0}
-          withTableBorder
-          records={eventRecords}
-          idAccessor="id"
+        <DataTable<SiteEventResource>
+          striped
+          // An Event's summary is a sentence with its links: it wraps rather than being cut off.
+          textOverflow="wrap"
+          data={eventRecords}
+          getRowId={(record) => record.id}
+          loading={eventsQuery.isFetching}
+          loadingVariant="bar"
+          options={{
+            manualPagination: true,
+            pagination,
+            rowCount: eventsTotal,
+            onPaginationChange: (update) =>
+              setPage(functionalUpdate(update, pagination).pageIndex + 1),
+          }}
           columns={[
             {
-              accessor: 'createdAt',
-              title: t(($) => $.activity.time),
-              render: (record) => <RelativeTime value={record.createdAt} />,
+              accessorKey: 'createdAt',
+              header: t(($) => $.activity.time),
+              cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
             },
             {
-              accessor: 'action',
-              title: t(($) => $.activity.action),
-              render: (record) => <EventSummary workspaceId={workspaceId} event={record} />,
+              accessorKey: 'action',
+              header: t(($) => $.activity.action),
+              cell: ({ row: { original: record } }) => (
+                <EventSummary workspaceId={workspaceId} event={record} />
+              ),
             },
           ]}
-          rowClick={{ expand: { content: renderEventDetails } }}
-          totalRecords={eventsTotal}
-          paginationText={paginationText}
-          recordsPerPage={EVENTS_PAGE_SIZE}
-          page={page}
-          onPageChange={setPage}
-          fetching={eventsQuery.isFetching}
+          rowClick={{ expand: { content: (record) => <EventRowDetails record={record} /> } }}
           emptyState={<EmptyState title={t(($) => $.activity.noRecords)} />}
-        />
+        >
+          <DataGrid.Footer withPageSize={false} />
+        </DataTable>
       </Stack>
     </Stack>
   )
@@ -336,9 +346,4 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
       </Tabs>
     </Stack>
   )
-}
-
-// The expanded row of an Event: DataTable calls it as a function, so it mounts the component.
-function renderEventDetails({ record }: { record: SiteEventResource }) {
-  return <EventRowDetails record={record} />
 }

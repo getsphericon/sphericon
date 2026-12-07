@@ -416,8 +416,9 @@ test('the list asks the API with the search, the state and the order in the URL'
   await expect
     .element(screen.getByRole('textbox', { name: 'Search by name' }))
     .toHaveValue('welcome')
-  await screen.getByRole('button', { name: 'Status', exact: true }).click()
-  await expect.element(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('Active')
+  await expect
+    .element(screen.getByRole('button', { name: /^Status/ }).getByText('Active', { exact: true }))
+    .toBeVisible()
   await expect
     .poll(() => requested[0])
     .toMatchObject({
@@ -441,8 +442,7 @@ test('typing a name and picking a state put them in the URL search and keep the 
   await expect.poll(() => router.state.location.search).toEqual({ sort: 'name', name: 'welcome' })
 
   await screen.getByRole('button', { name: 'Status', exact: true }).click()
-  await screen.getByRole('combobox', { name: 'Status' }).click()
-  await screen.getByRole('option', { name: 'Draft' }).click()
+  await screen.getByRole('radio', { name: 'Draft' }).click()
   await expect
     .poll(() => router.state.location.search)
     .toEqual({ sort: 'name', name: 'welcome', state: 'draft' })
@@ -466,13 +466,19 @@ test('a sortable header orders the list; the default order is the plain URL', as
   worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
 
   const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByTitle('Name').click()
+  await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
   await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
 
   // Back to the newest first, the default order, is the plain URL; turned round, the oldest first.
-  await screen.getByTitle('Created').click()
+  await screen
+    .getByRole('columnheader', { name: /^Created/ })
+    .getByRole('button')
+    .click()
   await expect.poll(() => router.state.location.search).toEqual({})
-  await screen.getByTitle('Created').click()
+  await screen
+    .getByRole('columnheader', { name: /^Created/ })
+    .getByRole('button')
+    .click()
   await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
 })
 

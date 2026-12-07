@@ -1,10 +1,9 @@
-import { Group, Stack, Text } from '@mantine/core'
+import { EmptyState, Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload } from '@tabler/icons-react'
 import { useQuery, useSuspenseInfiniteQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../components/CenteredEmptyState.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
@@ -27,7 +26,6 @@ import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { can } from '../../utils/permissions.ts'
 import { suspenseInfinite } from '../../utils/suspenseInfinite.ts'
-import type { FieldColumn } from '../../utils/tableColumns.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
 const PAGE_SIZE = 25
@@ -106,10 +104,6 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
   })
   const records = query.data.pages.flatMap((page) => page.items)
 
-  if (records.length === 0) {
-    return <CenteredEmptyState title={t(($) => $.segments.noMatchingContacts)} />
-  }
-
   return (
     <Stack>
       <DataTable<SiteContactResource>
@@ -117,12 +111,13 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
-        records={records}
+        data={records}
+        emptyState={<EmptyState title={t(($) => $.segments.noMatchingContacts)} />}
         columns={[
           {
-            accessor: 'email',
-            title: t(($) => $.table.email),
-            render: (record) => (
+            accessorKey: 'email',
+            header: t(($) => $.table.email),
+            cell: ({ row: { original: record } }) => (
               <Group gap="sm" wrap="nowrap">
                 <RemoteAvatar size="sm" name={contactName(record)} url={record.avatar} />
                 <Text size="sm">
@@ -134,13 +129,13 @@ function SegmentContacts({ workspaceId, segmentId }: { workspaceId: string; segm
             ),
           },
           {
-            accessor: 'firstName',
-            title: t(($) => $.table.firstName),
-          } satisfies FieldColumn<SiteContactResource>,
+            accessorKey: 'firstName',
+            header: t(($) => $.table.firstName),
+          },
           {
-            accessor: 'lastName',
-            title: t(($) => $.table.lastName),
-          } satisfies FieldColumn<SiteContactResource>,
+            accessorKey: 'lastName',
+            header: t(($) => $.table.lastName),
+          },
         ]}
       />
       <LoadMore

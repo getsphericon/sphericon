@@ -46,52 +46,56 @@ export function MailboxProviderTable({
       <DataTable
         rowClick="none"
         withTableBorder
-        records={rows}
-        idAccessor={(row) => row.provider ?? 'notLookedUp'}
+        data={rows}
+        getRowId={(row) => row.provider ?? 'notLookedUp'}
         columns={[
           {
-            accessor: 'provider',
-            title: t(($) => $.mailboxProviders.columns.provider),
-            render: ({ provider }) =>
+            id: 'provider',
+            header: t(($) => $.mailboxProviders.columns.provider),
+            cell: ({
+              row: {
+                original: { provider },
+              },
+            }) =>
               provider === null
                 ? t(($) => $.mailboxProviders.notLookedUp)
                 : t(($) => $.mailboxProviders.provider[provider]),
           },
           {
-            accessor: 'sent',
-            title: t(($) => $.mailboxProviders.columns.sent),
-            textAlign: 'right',
-            render: (row) => formatNumber(row.delivered.denominator),
+            id: 'sent',
+            header: t(($) => $.mailboxProviders.columns.sent),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => formatNumber(row.delivered.denominator),
           },
           {
-            accessor: 'delivered',
-            title: t(($) => $.mailboxProviders.columns.delivered),
-            textAlign: 'right',
-            render: (row) => <ProviderRate rate={row.delivered} />,
+            id: 'delivered',
+            header: t(($) => $.mailboxProviders.columns.delivered),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => <ProviderRate rate={row.delivered} />,
           },
           {
-            accessor: 'bounced',
-            title: t(($) => $.mailboxProviders.columns.bounced),
-            textAlign: 'right',
-            render: (row) => <ProviderRate rate={row.bounced} />,
+            id: 'bounced',
+            header: t(($) => $.mailboxProviders.columns.bounced),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => <ProviderRate rate={row.bounced} />,
           },
           {
-            accessor: 'clicked',
-            title: t(($) => $.mailboxProviders.columns.clicked),
-            textAlign: 'right',
-            render: (row) => <ProviderRate rate={row.clicked} />,
+            id: 'clicked',
+            header: t(($) => $.mailboxProviders.columns.clicked),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => <ProviderRate rate={row.clicked} />,
           },
           {
-            accessor: 'complainedCount',
-            title: t(($) => $.mailboxProviders.columns.complaints),
-            textAlign: 'right',
-            render: (row) => formatNumber(row.complainedCount),
+            id: 'complainedCount',
+            header: t(($) => $.mailboxProviders.columns.complaints),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) => formatNumber(row.complainedCount),
           },
           {
-            accessor: 'complaintRate',
-            title: t(($) => $.mailboxProviders.columns.complaintRate),
-            textAlign: 'right',
-            render: (row) =>
+            id: 'complaintRate',
+            header: t(($) => $.mailboxProviders.columns.complaintRate),
+            meta: { align: 'end' },
+            cell: ({ row: { original: row } }) =>
               row.complaintRate === null ? (
                 formatRate(null)
               ) : (

@@ -31,7 +31,8 @@
   `easement.yml` refuses elsewhere; feeds show `<RelativeTime>`).
 - Load states: a component reads its data with `useSuspenseQuery` under a `QueryBoundary`
   (`src/components/QueryBoundary.tsx`), which shows the skeleton, the error and a retry. A plain
-  `useQuery` is for a query behind `enabled` and a permission probe. A detail route loads its
+  `useQuery` is for a query behind `enabled`, a permission probe and `PagedTable`'s list, whose
+  grid keeps its toolbar on screen and shows its own skeleton while the list loads. A detail route loads its
   record with `preload` (`src/utils/preload.ts`).
 - Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) invalidates every
   query after each mutation, and every query that holds data after a refused one (`rereadShown`),

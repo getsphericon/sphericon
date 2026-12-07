@@ -256,7 +256,7 @@ test('requests the next page when paginating', async () => {
   const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
 
   await expect.element(screen.getByText('bounced@example.com')).toBeInTheDocument()
-  await screen.getByRole('button', { name: '2', exact: true }).click()
+  await screen.getByRole('button', { name: 'Next page' }).click()
 
   await expect.poll(() => pages).toContain('2')
 })

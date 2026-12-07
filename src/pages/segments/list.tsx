@@ -1,4 +1,4 @@
-import { Group, Menu, Stack } from '@mantine/core'
+import { Menu, Stack } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -95,53 +95,52 @@ export function SegmentsListPage() {
         rowClick={{ link: segmentDetail }}
         columns={[
           {
-            accessor: 'name',
-            title: t(($) => $.segments.nameLabel),
-            render: (record) => <RowLink link={segmentDetail(record)}>{record.name}</RowLink>,
+            accessorKey: 'name',
+            header: t(($) => $.segments.nameLabel),
+            cell: ({ row: { original: record } }) => (
+              <RowLink link={segmentDetail(record)}>{record.name}</RowLink>
+            ),
           },
           {
-            accessor: 'actions',
-            title: t(($) => $.table.actions),
-            render: (record) => (
-              <Group justify="flex-end">
-                <RowActionsMenu>
-                  <MenuItemLink
-                    leftSection={<IconEye size={16} />}
-                    to={segmentsDetailRoute.to}
-                    params={{ workspaceId, segmentId: record.id }}
+            id: 'actions',
+            header: t(($) => $.table.actions),
+            meta: { type: 'actions' },
+            cell: ({ row: { original: record } }) => (
+              <RowActionsMenu>
+                <MenuItemLink
+                  leftSection={<IconEye size={16} />}
+                  to={segmentsDetailRoute.to}
+                  params={{ workspaceId, segmentId: record.id }}
+                >
+                  {t(($) => $.actions.view)}
+                </MenuItemLink>
+                {record.archivedAt ? (
+                  <Menu.Item
+                    leftSection={<IconArchiveOff size={16} />}
+                    onClick={() => restoreSegment.mutate({ path: { workspaceId, id: record.id } })}
                   >
-                    {t(($) => $.actions.view)}
-                  </MenuItemLink>
-                  {record.archivedAt ? (
+                    {t(($) => $.actions.unarchive)}
+                  </Menu.Item>
+                ) : (
+                  <>
+                    <MenuItemLink
+                      leftSection={<IconPencil size={16} />}
+                      to={segmentsEditRoute.to}
+                      params={{ workspaceId, segmentId: record.id }}
+                    >
+                      {t(($) => $.actions.edit)}
+                    </MenuItemLink>
                     <Menu.Item
-                      leftSection={<IconArchiveOff size={16} />}
+                      leftSection={<IconArchive size={16} />}
                       onClick={() =>
-                        restoreSegment.mutate({ path: { workspaceId, id: record.id } })
+                        archiveSegment.mutate({ path: { workspaceId, id: record.id } })
                       }
                     >
-                      {t(($) => $.actions.unarchive)}
+                      {t(($) => $.actions.archive)}
                     </Menu.Item>
-                  ) : (
-                    <>
-                      <MenuItemLink
-                        leftSection={<IconPencil size={16} />}
-                        to={segmentsEditRoute.to}
-                        params={{ workspaceId, segmentId: record.id }}
-                      >
-                        {t(($) => $.actions.edit)}
-                      </MenuItemLink>
-                      <Menu.Item
-                        leftSection={<IconArchive size={16} />}
-                        onClick={() =>
-                          archiveSegment.mutate({ path: { workspaceId, id: record.id } })
-                        }
-                      >
-                        {t(($) => $.actions.archive)}
-                      </Menu.Item>
-                    </>
-                  )}
-                </RowActionsMenu>
-              </Group>
+                  </>
+                )}
+              </RowActionsMenu>
             ),
           },
         ]}

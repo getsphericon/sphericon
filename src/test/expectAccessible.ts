@@ -20,12 +20,19 @@ const DISABLED_RULES = {
   'color-contrast': 'the colors are Mantine’s defaults, which the app does not tune',
 }
 
-// The one rule narrowed rather than left out: a Mantine menu opens with its default focus
-// placeholder (a presentation div of tabindex -1), which aria-required-children takes for a child
-// of no role. The app keeps Mantine's default over a first item that shows as hovered the moment a
-// menu opens, so the rule skips Mantine's menu dropdowns and checks every other role.
+// The rules narrowed rather than left out:
+// - A Mantine menu opens with its default focus placeholder (a presentation div of tabindex -1),
+//   which aria-required-children takes for a child of no role. The app keeps Mantine's default over
+//   a first item that shows as hovered the moment a menu opens, so the rule skips Mantine's menu
+//   dropdowns and checks every other role.
+// - The clear button of a data grid's filter chip is 22px square against the chip, under
+//   target-size's 24px: the rule skips it until Mantine sizes it
+//   (https://github.com/mantinedev/mantine/issues/9591) and checks every other target.
 axe.configure({
-  rules: [{ id: 'aria-required-children', selector: '[role]:not([data-menu-dropdown])' }],
+  rules: [
+    { id: 'aria-required-children', selector: '[role]:not([data-menu-dropdown])' },
+    { id: 'target-size', selector: ':not(.mantine-DataGrid-filterChipClear)' },
+  ],
 })
 
 const RULES_LEFT_OUT = Object.fromEntries(

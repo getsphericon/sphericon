@@ -14,7 +14,6 @@ import {
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
-import type { FieldColumn } from '../../../utils/tableColumns.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 // EventsReportPage is the Events report: every action of the section's window with how often it
@@ -51,14 +50,14 @@ function EventsReport() {
   ) : (
     <DataTable
       withTableBorder
-      records={actions}
+      data={actions}
       rowClick={{ link: actionActivity }}
-      idAccessor="action"
+      getRowId={(record) => record.action}
       columns={[
         {
-          accessor: 'action',
-          title: t(($) => $.analytics.events.action),
-          render: (record) => (
+          accessorKey: 'action',
+          header: t(($) => $.analytics.events.action),
+          cell: ({ row: { original: record } }) => (
             <EventActionCell action={record.action}>
               <RowLink link={actionActivity(record)}>
                 <EventActionTitle action={record.action} />
@@ -67,19 +66,19 @@ function EventsReport() {
           ),
         },
         {
-          accessor: 'count',
-          title: t(($) => $.analytics.events.count),
-          textAlign: 'right',
-        } satisfies FieldColumn<(typeof actions)[number]>,
+          accessorKey: 'count',
+          header: t(($) => $.analytics.events.count),
+          meta: { align: 'end' },
+        },
         {
-          accessor: 'contacts',
-          title: t(($) => $.analytics.events.contacts),
-          textAlign: 'right',
-        } satisfies FieldColumn<(typeof actions)[number]>,
+          accessorKey: 'contacts',
+          header: t(($) => $.analytics.events.contacts),
+          meta: { align: 'end' },
+        },
         {
-          accessor: 'lastAt',
-          title: t(($) => $.analytics.events.lastAt),
-          render: (record) => <RelativeTime value={record.lastAt} />,
+          accessorKey: 'lastAt',
+          header: t(($) => $.analytics.events.lastAt),
+          cell: ({ row: { original: record } }) => <RelativeTime value={record.lastAt} />,
         },
       ]}
     />
