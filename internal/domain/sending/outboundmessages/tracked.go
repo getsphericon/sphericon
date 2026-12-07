@@ -54,10 +54,3 @@ func CreditedToSentTracked(where ...predicate.OutboundMessage) predicate.Order {
 func UntrackedMessages() predicate.OutboundMessage {
 	return outboundmessage.Not(TrackedMessages())
 }
-
-// TrackingWithdrawn is whether the tracking of an Outbound message was withdrawn since its send (ADR
-// 0120), by a refusal or by the Workspace's default: what message retention keeps of the message
-// once it deletes it (a WithdrawalTombstone), so that no click of it credits an Order then either.
-func TrackingWithdrawn(msg *ent.OutboundMessage) bool {
-	return msg.TrackingWithdrawnAt != nil
-}
