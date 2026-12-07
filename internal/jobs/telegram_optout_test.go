@@ -291,6 +291,35 @@ func TestRestartingABlockedBotRecordsOneReturn(t *testing.T) {
 	assert.Equal(t, []string{fmt.Sprintf("contact:%d bot:%d", fixtures.ContactBobID, bot.Integration.ID)}, returned)
 }
 
+// The telegram.resubscribed an unblock records is read back as a return (ADR 0141): the Consent
+// history of Bob's Telegram user shows the block's opt-out of everything and the unblock's return
+// to it.
+func TestAnUnblockThatLiftsTheOptOutIsAReturnInTheConsentHistory(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := boundBob(t, env)
+	env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
+
+	env.PostTelegramUpdate(t, bot, memberStatus(1002, optOutUser, "member"))
+
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactBobID)
+	require.NoError(t, err)
+	telegram, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
+	require.True(t, ok)
+	user, ok := lo.Find(telegram.History, func(h contactconsent.DestinationHistory) bool {
+		return lo.FromPtr(h.Destination) == strconv.Itoa(optOutUser)
+	})
+	require.True(t, ok)
+	facts := lo.Map(user.Entries, func(e contactconsent.HistoryEntry, _ int) string {
+		return fmt.Sprintf("%s source=%s changed nothing=%t", e.Kind, lo.FromPtr(e.SendingSource).Kind(), e.ChangedNothing)
+	})
+	// Not their order: telegram.unsubscribed occurs when it is recorded, telegram.resubscribed at
+	// the update's date.
+	assert.ElementsMatch(t, []string{
+		"opted_out source=everything changed nothing=false",
+		"returned source=everything changed nothing=false",
+	}, facts)
+}
+
 // A `/start <token>` that binds the chat of an opted-out user lifts the opt-out and records
 // telegram.bound only: the new Binding is the evidence of the return (ADR 0211).
 func TestAStartThatBindsAChatRecordsTelegramBoundAndNoResubscribed(t *testing.T) {
