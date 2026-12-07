@@ -9,7 +9,7 @@
 [install]
 description = "Install the agent skills, frontend and Go dependencies"
 depends = ["skills"]
-run = ["pnpm install", "go mod download"]
+run = ["pnpm install", "go mod download", "pnpm exec playwright install chromium"]
 
 ["skills"]
 # The skills are copied, not linked: mise prunes the links into its installs that it did not make.

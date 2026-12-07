@@ -36,7 +36,8 @@ func Create(ctx context.Context, dsn string) (string, error) {
 func Drop(ctx context.Context, dsn string) (string, error) {
 	return admin(dsn, func(adminDB *sql.DB, dbName, ident string) (string, error) {
 		// raw sql: DROP DATABASE is a server command with an identifier, not a table operation.
-		if _, err := adminDB.ExecContext(ctx, "DROP DATABASE IF EXISTS "+ident); err != nil {
+		// FORCE ends the sessions still on it: a backend that outlived `dev:down` would refuse the drop.
+		if _, err := adminDB.ExecContext(ctx, "DROP DATABASE IF EXISTS "+ident+" WITH (FORCE)"); err != nil {
 			return "", fmt.Errorf("drop database: %w", err)
 		}
 		return fmt.Sprintf("database %s dropped", strconv.Quote(dbName)), nil

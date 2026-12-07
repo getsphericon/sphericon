@@ -144,6 +144,9 @@ them (ADR 0033). Dev defaults (JWT secret, dev
 `SPHERICON_ENCRYPTION_KEY`, SMTP) live in the `[env]` table of `.mise.toml`, the app's only source
 besides the shell (it reads no `.env`); personal overrides go in the gitignored `.mise.local.toml`.
 
+**Signing in.** Every seeded user's password is `password`; the demo Workspace (`/workspaces/20`) is
+`maya@brightpath.example`'s. `mise run db:seed` reloads `fixtures/` into the running stack.
+
 **A public URL for the running stack.** `mise run dev:tunnel` opens a Cloudflare Quick Tunnel
 (`cloudflared`, no account) to this checkout's Caddy and prints a random
 `https://<name>.trycloudflare.com`, alive until Ctrl+C: enough to open the app on a phone. The

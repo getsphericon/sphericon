@@ -8,7 +8,9 @@ linters and the link check), rather than the one Claude Code picks by default
 
 - Create them with the `EnterWorktree` tool or `claude --worktree`: the hook makes
   `.worktrees/<name>` on the branch `worktree-<name>` from `origin/main`. By hand: `git fetch origin
-  && git worktree add --no-track -b worktree-<name> .worktrees/<name> origin/main`.
+  && git worktree add --no-track -b worktree-<name> .worktrees/<name> origin/main`. Either way the new
+  worktree has no `node_modules` and no Playwright browser yet: `mise run install` in it comes before
+  any check, test or commit.
 - A worktree made before under `.claude/worktrees/<name>` moves with `git worktree move
   .claude/worktrees/<name> .worktrees/<name>`; its directory name, and with it its database and
   origin, stay the same.
