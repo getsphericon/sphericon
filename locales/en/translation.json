@@ -1931,6 +1931,11 @@
     },
     "updateError": "Could not update the custom field"
   },
+  "dnsRecord": {
+    "host": "Host",
+    "type": "Type",
+    "value": "Value"
+  },
   "draft": {
     "pending": "Unpublished changes",
     "publish": "Publish",
@@ -2074,9 +2079,6 @@
     "notChecked": "Not checked yet. DNS changes can take a while to appear.",
     "pending": "Waiting for DNS",
     "recordHint": "Add this record at your DNS provider, then select Verify",
-    "recordHost": "Host",
-    "recordType": "Type",
-    "recordValue": "Value",
     "remove": "Remove",
     "removeConfirmDescription": "The workspace stops claiming the domain. Existing members stay.",
     "removeConfirmTitle": "Remove this domain?",
@@ -3350,9 +3352,6 @@
       "hostTaken": "Another workspace has already verified this host, so it stays pending here. Choose another host, or ask the other workspace to release it.",
       "loadError": "Failed to load the tracking domain",
       "recordHint": "Add these two records at your DNS provider and keep both, then click Verify: the CNAME serves the host, and the TXT shows it is this workspace's",
-      "recordHost": "Host",
-      "recordType": "Type",
-      "recordValue": "Value",
       "remove": "Remove",
       "removeDeletes": "{{host}} has never served, so it is deleted.",
       "removeError": "Could not remove the host",

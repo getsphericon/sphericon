@@ -1,23 +1,10 @@
-import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  Grid,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-} from '@mantine/core'
+import { Badge, Box, Button, Card, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CopyField } from '../../components/CopyField.tsx'
+import { DnsRecordFields } from '../../components/DnsRecordFields.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -104,21 +91,11 @@ function JoinDomainRow({
         {header}
         <Stack gap="xs">
           <Text size="sm">{t(($) => $.joinDomains.recordHint)}</Text>
-          <Grid>
-            <Grid.Col span={{ base: 12, sm: 2 }}>
-              <TextInput
-                readOnly
-                label={t(($) => $.joinDomains.recordType)}
-                value={domain.record.type}
-              />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 5 }}>
-              <CopyField label={t(($) => $.joinDomains.recordHost)} value={domain.record.host} />
-            </Grid.Col>
-            <Grid.Col span={{ base: 12, sm: 5 }}>
-              <CopyField label={t(($) => $.joinDomains.recordValue)} value={domain.record.value} />
-            </Grid.Col>
-          </Grid>
+          <DnsRecordFields
+            type={domain.record.type}
+            host={domain.record.host}
+            value={domain.record.value}
+          />
         </Stack>
         <Text size="xs" c="dimmed">
           {domain.lastCheckedAt

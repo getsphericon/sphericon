@@ -225,24 +225,19 @@ test('shows the CNAME, a pending replacement and the retired hosts', async () =>
   await expect
     .element(screen.getByRole('paragraph').filter({ hasText: /^t\.acme\.test$/ }))
     .toBeInTheDocument()
-  // The current host's CNAME and its replacement's point at the same edge.
+  // The current host's CNAME and its replacement's point at the same edge: the first Value of
+  // each section is its CNAME's target, the second its TXT record's.
+  const current = screen.getByRole('region', { name: 'Current host' })
+  const replacement = screen.getByRole('region', { name: 'Replacement' })
   await expect
-    .element(
-      screen
-        .getByRole('region', { name: 'Current host' })
-        .getByText('edge.sphericon.test', { exact: true }),
-    )
-    .toBeInTheDocument()
+    .element(current.getByLabelText('Value', { exact: true }).nth(0))
+    .toHaveValue('edge.sphericon.test')
   await expect
-    .element(
-      screen
-        .getByRole('region', { name: 'Replacement' })
-        .getByText('edge.sphericon.test', { exact: true }),
-    )
-    .toBeInTheDocument()
+    .element(replacement.getByLabelText('Value', { exact: true }).nth(0))
+    .toHaveValue('edge.sphericon.test')
   await expect
-    .element(screen.getByText('_sphericon-tracking.t.acme.test', { exact: true }))
-    .toBeInTheDocument()
+    .element(current.getByLabelText('Host', { exact: true }).nth(1))
+    .toHaveValue('_sphericon-tracking.t.acme.test')
   await expect
     .element(
       screen.getByText(

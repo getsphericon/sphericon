@@ -1,10 +1,10 @@
-import { Badge, Box, Button, Card, Code, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Badge, Box, Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
+import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -59,58 +59,19 @@ function HostTakenNote({ domain }: { domain: TrackingDomainResource }) {
   ) : null
 }
 
-function CopyValue({ value }: { value: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="xs" wrap="nowrap" align="center">
-      <Code>{value}</Code>
-      <CopyTextButton
-        value={value}
-        size="compact-xs"
-        aria-label={t(($) => $.settings.copyValue, { value })}
-      />
-    </Group>
-  )
-}
-
-// DnsRecord is one record to publish: its type, the name it goes at and what it holds.
-function DnsRecord({ type, host, value }: { type: string; host: string; value: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="lg" wrap="wrap">
-      <Box>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.settings.trackingDomain.recordType)}
-        </Text>
-        <Text size="sm" ff="monospace">
-          {type}
-        </Text>
-      </Box>
-      <Box>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.settings.trackingDomain.recordHost)}
-        </Text>
-        <CopyValue value={host} />
-      </Box>
-      <Box>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.settings.trackingDomain.recordValue)}
-        </Text>
-        <CopyValue value={value} />
-      </Box>
-    </Group>
-  )
-}
-
 // DnsRecords are the two records to publish at the DNS provider of the host and keep (ADR 0173): the
 // CNAME at the edge, and the TXT that shows the host is this Workspace's.
 function DnsRecords({ domain }: { domain: TrackingDomainResource }) {
   const { t } = useTranslation()
   return (
-    <Stack gap={4}>
+    <Stack gap="xs">
       <Text size="sm">{t(($) => $.settings.trackingDomain.recordHint)}</Text>
-      <DnsRecord type={domain.record.type} host={domain.record.host} value={domain.record.target} />
-      <DnsRecord
+      <DnsRecordFields
+        type={domain.record.type}
+        host={domain.record.host}
+        value={domain.record.target}
+      />
+      <DnsRecordFields
         type={domain.ownershipRecord.type}
         host={domain.ownershipRecord.host}
         value={domain.ownershipRecord.value}
