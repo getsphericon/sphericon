@@ -595,11 +595,6 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{AutomationSkippedEntriesColumns[10], AutomationSkippedEntriesColumns[9]},
 			},
-			{
-				Name:    "automationskippedentry_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{AutomationSkippedEntriesColumns[1]},
-			},
 		},
 	}
 	// AutomationStepRecordsColumns holds the columns for the "automation_step_records" table.
@@ -1892,11 +1887,6 @@ var (
 				Name:    "erasure_workspace_id_updated_at_id",
 				Unique:  false,
 				Columns: []*schema.Column{ErasuresColumns[10], ErasuresColumns[2], ErasuresColumns[0]},
-			},
-			{
-				Name:    "erasure_erased_at",
-				Unique:  false,
-				Columns: []*schema.Column{ErasuresColumns[9]},
 			},
 		},
 	}
@@ -3524,11 +3514,6 @@ var (
 				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[9]},
 			},
 			{
-				Name:    "rulefiring_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{RuleFiringsColumns[1]},
-			},
-			{
 				Name:    "rulefiring_workspace_id_version_id",
 				Unique:  false,
 				Columns: []*schema.Column{RuleFiringsColumns[11], RuleFiringsColumns[10]},
@@ -4214,11 +4199,6 @@ var (
 				Name:    "testsendreceipt_workspace_id_destination_digest",
 				Unique:  false,
 				Columns: []*schema.Column{TestSendReceiptsColumns[6], TestSendReceiptsColumns[3]},
-			},
-			{
-				Name:    "testsendreceipt_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{TestSendReceiptsColumns[1]},
 			},
 		},
 	}

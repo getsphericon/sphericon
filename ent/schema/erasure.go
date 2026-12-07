@@ -75,7 +75,5 @@ func (Erasure) Indexes() []ent.Index {
 		index.Fields("workspace_id", "erasure_key").Unique().StorageKey("erasures_workspace_id_erasure_key"),
 		// Backs the Erasures stream (ADR 0045): the keyset page over (updated_at, id).
 		index.Fields("workspace_id", "updated_at", "id"),
-		// Backs the prune by age.
-		index.Fields("erased_at"),
 	}
 }

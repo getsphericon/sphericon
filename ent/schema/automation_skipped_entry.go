@@ -117,8 +117,6 @@ func (AutomationSkippedEntry) Indexes() []ent.Index {
 		index.Fields("workspace_id", "contact_id"),
 		// The firing foreign key's index.
 		index.Fields("workspace_id", "firing_id"),
-		// The retention prune (ADR 0019) selects the skipped entries older than the window.
-		index.Fields("created_at"),
 	}
 }
 
