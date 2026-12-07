@@ -1,3 +1,4 @@
+import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
@@ -12,10 +13,13 @@ import type {
   SiteUpdateConfirmationEmailInput,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { revisioned } from '../../../test/revisioned.ts'
 import { worker } from '../../../test/worker.ts'
 import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
 
@@ -46,6 +50,10 @@ const email = (
   ...over,
 })
 
+// The confirmation email on the page: its label over what it sends.
+const emailSetting = (screen: Screen) =>
+  screen.getByRole('group', { name: 'Confirmation email', exact: true })
+
 test('confirmed opt-in cannot be turned on before the confirmation email is set up', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
@@ -60,34 +68,51 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
   await expect
     .element(screen.getByText('Set up the confirmation email below before turning this on'))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByPlaceholder('Confirm your subscription to Acme'))
-    .toBeInTheDocument()
+  await expect.element(emailSetting(screen).getByText('—')).toBeInTheDocument()
+  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
 })
 
 // The form edits the email as read (ADR 0206): a blank name, subject or intro is sent blank and
-// goes out as its default, which its placeholder shows.
-test('an admin sets up the confirmation email', async () => {
+// goes out as its default, which its placeholder and the page show.
+test('an admin sets up the confirmation email in its modal', async () => {
+  const stored = revisioned(email())
   const sent: SiteUpdateConfirmationEmailInput[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
-    handleSiteWorkspacesUpdateConfirmationEmail(
-      recording(sent, email({ fromEmail: 'hello@mail.acme.com' })),
-    ),
+    handleSiteWorkspacesGetConfirmationEmail(() => HttpResponse.json(stored.current)),
+    handleSiteWorkspacesUpdateConfirmationEmail(async ({ request }) => {
+      const body = await request.json()
+      sent.push(body)
+      return stored.write(() => ({ fromEmail: body.fromEmail }))
+    }),
   )
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
 
-  await screen.getByLabelText(/^From address/).fill('hello@mail.acme.com')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
+  const pencil = screen.getByRole('button', { name: 'Edit confirmation email' })
+  await pencil.click()
+  const dialog = screen.getByRole('dialog', { name: 'Confirmation email' })
   await expect
-    .poll(() => sent)
-    .toEqual([expect.objectContaining({ fromEmail: 'hello@mail.acme.com', fromName: '' })])
+    .element(dialog.getByPlaceholder('Confirm your subscription to Acme'))
+    .toBeInTheDocument()
+  await expectAccessible()
+  await dialog.getByLabelText(/^From address/).fill('hello@mail.acme.com')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(pencil).toHaveFocus()
+  await expect
+    .element(emailSetting(screen).getByText('Acme <hello@mail.acme.com>'))
+    .toBeInTheDocument()
+  await expect
+    .element(emailSetting(screen).getByText('Confirm your subscription to Acme'))
+    .toBeInTheDocument()
+  expect(sent).toEqual([
+    expect.objectContaining({ fromEmail: 'hello@mail.acme.com', fromName: '' }),
+  ])
 })
 
-test('a From the server refuses shows under it', async () => {
+test('a From the server refuses shows under it and keeps the modal open', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace()] }),
     handleSiteWorkspacesGetConfirmationEmail({ body: email() }),
@@ -101,13 +126,16 @@ test('a From the server refuses shows under it', async () => {
 
   const { screen } = await renderWithRouter(<ConfirmedOptInSection workspace={workspace()} />)
 
-  const from = screen.getByLabelText(/^From address/)
+  await screen.getByRole('button', { name: 'Edit confirmation email' }).click()
+  const dialog = screen.getByRole('dialog')
+  const from = dialog.getByLabelText(/^From address/)
   await from.fill('hello@elsewhere.test')
-  await screen.getByRole('button', { name: 'Save' }).click()
+  await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect
     .element(from)
     .toHaveAccessibleDescription(/Use an address on a verified sending domain/)
+  await expect.element(dialog).toBeInTheDocument()
 })
 
 test('turning confirmed opt-in on asks the person to affirm the list consented', async () => {

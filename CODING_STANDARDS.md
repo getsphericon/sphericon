@@ -492,9 +492,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `expectAccessible()` once the page or the dialog shows its data; the check and its rule are under
   "Project checks".
 - **A setting shows its value; its form opens on demand.** A value people set once and rarely
-  change (a retention window, a cap, a default) shows on the page as text with a Change action that
-  opens its form in a `Modal` (`src/console/SendCapCard.tsx`, the Audit log retention), never as an
-  input and a save button that stay open. What stays open on a page is what the page is used for:
+  change (a retention window, a cap, a default) shows on the page as text with a pencil beside it
+  that opens its form in a `Modal` (`docs/standards/ui.md`, "Settings"), never as an input and a
+  save button that stay open. What stays open on a page is what the page is used for:
   a filter, a search, an editor.
 - **Theming & responsiveness.** Light and dark color schemes are supported via
   `MantineProvider` (`defaultColorScheme="auto"`) + `ColorSchemeScript` in `index.html`;

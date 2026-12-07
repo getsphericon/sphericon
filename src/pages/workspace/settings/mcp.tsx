@@ -1,20 +1,8 @@
-import {
-  ActionIcon,
-  Anchor,
-  Box,
-  Button,
-  CopyButton,
-  EmptyState,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-  Tooltip,
-} from '@mantine/core'
-import { IconCheck, IconCopy } from '@tabler/icons-react'
+import { Anchor, Box, Button, EmptyState, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
@@ -47,28 +35,7 @@ function McpSection({ workspace }: { workspace: SiteWorkspaceResource }) {
       <Text c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.mcp.description)}
       </Text>
-      <TextInput
-        readOnly
-        maw={480}
-        value={url}
-        aria-label={t(($) => $.settings.mcp.addressLabel)}
-        rightSection={
-          <CopyButton value={url}>
-            {({ copied, copy }) => (
-              <Tooltip label={copied ? t(($) => $.settings.copied) : t(($) => $.settings.copy)}>
-                <ActionIcon
-                  variant="subtle"
-                  color={copied ? 'teal' : 'gray'}
-                  onClick={copy}
-                  aria-label={t(($) => $.settings.copy)}
-                >
-                  {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
-                </ActionIcon>
-              </Tooltip>
-            )}
-          </CopyButton>
-        }
-      />
+      <CopyField maw={480} value={url} aria-label={t(($) => $.settings.mcp.addressLabel)} />
       <Text size="sm" mt="md">
         {t(($) => $.settings.mcp.approveNote)}
       </Text>

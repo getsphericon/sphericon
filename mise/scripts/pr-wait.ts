@@ -7,9 +7,10 @@
 //   mise run pr:wait -- [--merge] [<pr>]
 //
 // `gh pr checks --watch` alone exits at once when it runs before the workflows have registered their
-// checks, which is right after a push: this waits for checks to appear, and for the set to hold still
-// for a grace period, before it trusts an all-done answer.
+// checks, which is right after a push: this waits for every check the ruleset requires of main to
+// appear, and for the set to hold still for a grace period, before it trusts an all-done answer.
 import { spawnSync } from 'node:child_process'
+import { stripVTControlCharacters } from 'node:util'
 
 import { z } from 'zod'
 
@@ -21,7 +22,7 @@ type Check = z.infer<typeof checkList>[number]
 const pollSeconds = 20
 const graceSeconds = 40
 const timeoutMinutes = Number(process.env.SPHERICON_PR_WAIT_MINUTES ?? '60')
-const logLines = 40
+const logLines = 60
 
 function gh(args: string[]): { status: number; out: string; err: string } {
   const r = spawnSync('gh', args, { encoding: 'utf8' })
@@ -59,6 +60,21 @@ function checks(): Check[] {
   return checkList.parse(JSON.parse(r.out))
 }
 
+// The checks the ruleset requires of main. A fast workflow (the body's) can be all done while CI has not
+// registered yet, and a pull request that conflicts with main runs no CI at all: until each of these
+// has reported, an all-done answer is early. Unreadable rules leave the grace period alone to judge.
+function requiredChecks(): string[] {
+  const r = gh([
+    'api',
+    'repos/{owner}/{repo}/rules/branches/main',
+    '--jq',
+    '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context',
+  ])
+  return r.status === 0 && r.out !== '' ? r.out.split('\n') : []
+}
+
+const required = requiredChecks()
+
 function summary(list: Check[]): string {
   const counts = new Map<string, number>()
   for (const c of list) {
@@ -76,7 +92,10 @@ function waitForChecks(): Check[] {
   for (;;) {
     const list = checks()
     const pending = list.filter((c) => c.bucket === 'pending')
-    const line = list.length === 0 ? 'no checks yet' : summary(list)
+    const missing = required.filter((name) => !list.some((c) => c.name === name))
+    const line =
+      (list.length === 0 ? 'no checks yet' : summary(list)) +
+      (missing.length > 0 ? `; not reported yet: ${missing.join(', ')}` : '')
     if (line !== last) {
       process.stdout.write(`#${pr}: ${line}\n`)
       last = line
@@ -84,7 +103,14 @@ function waitForChecks(): Check[] {
     if (list.some((c) => c.bucket === 'fail' || c.bucket === 'cancel')) {
       return list
     }
-    if (list.length > 0 && pending.length === 0) {
+    if (list.length > 0 && pending.length === 0 && missing.length > 0) {
+      if (view('mergeable') === 'CONFLICTING') {
+        fail(
+          `#${pr} conflicts with main, so CI does not run on it: rebase onto origin/main and push`,
+        )
+      }
+      doneKey = ''
+    } else if (list.length > 0 && pending.length === 0) {
       const key = list
         .map((c) => c.name)
         .toSorted()
@@ -105,12 +131,24 @@ function waitForChecks(): Check[] {
   }
 }
 
-// A log line is "<job>\t<step>\t<time> <text>": the text, without its colours (gh prints their
-// escape as the two characters `^[`).
+// A log line is "<time> <text>": the text, without its colours.
 function logText(line: string): string {
-  return (line.split('\t').at(-1) ?? line)
-    .replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '')
-    .replaceAll(/\^\[\[[\d;]*m/g, '')
+  return stripVTControlCharacters(line.replace(/^\d{4}-\d\d-\d\dT[\d:.]+Z ?/, ''))
+}
+
+// The tail of the failed step: the job's log up to its first `##[error]`, from that step's start. The
+// job's own log, because `gh run view --log-failed` prints nothing while the run's other jobs go on.
+function failedStepTail(job: string): string[] {
+  const log = gh([
+    'api',
+    '--allow-escape-sequences',
+    `repos/{owner}/{repo}/actions/jobs/${job}/logs`,
+  ])
+  const lines = log.out.split('\n')
+  const error = lines.findIndex((l) => l.includes('##[error]'))
+  const end = error === -1 ? lines.length : error + 1
+  const start = lines.slice(0, end).findLastIndex((l) => l.includes('##[group]Run '))
+  return lines.slice(Math.max(start, end - logLines, 0), end)
 }
 
 function reportFailures(list: Check[]): never {
@@ -120,9 +158,11 @@ function reportFailures(list: Check[]): never {
     if (job === undefined) {
       continue
     }
-    const log = gh(['run', 'view', '--job', job, '--log-failed'])
-    const tail = log.out.split('\n').slice(-logLines)
-    process.stdout.write(tail.map((l) => `  ${logText(l)}`).join('\n') + '\n')
+    process.stdout.write(
+      failedStepTail(job)
+        .map((l) => `  ${logText(l)}`)
+        .join('\n') + '\n',
+    )
   }
   fail(`#${pr} is red`)
 }

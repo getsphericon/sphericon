@@ -4,6 +4,12 @@ status: accepted
 
 # Email content is authored in an embedded editor; the server builds the HTML
 
+> **Amended by [[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]]:** points 3 and 5 are replaced. The editor is BlockNote, its
+> document is rendered to HTML in Go with no JavaScript runtime, and an agent writes BlockNote's
+> `Block[]` from the JSON Schema `email_schema` returns. Point 6: the editor offers BlockNote's named
+> colors; the Brand kit sets the style a message starts with. Point 7: the lint warns of no value
+> outside the Brand kit.
+
 > **Amended by [[0216-an-email-is-always-written-as-the-editors-document]]:** point 2 no longer lets
 > a message arrive as HTML: every surface writes the `doc`, and the editor has no source mode.
 

@@ -5,6 +5,9 @@ build: done
 
 # A third-party component Mantine cannot style gets a CSS module
 
+> **Amended by [[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]]:** the Inspector goes with `@react-email/editor`; BlockNote's
+> editor takes one rule of a CSS module for the app's font, under the same rule.
+
 > Amends `CODING_STANDARDS.md` ("No custom CSS") and [[0040-email-content-is-html-authored-in-an-embedded-editor]]:
 > the message editor shows its Inspector.
 

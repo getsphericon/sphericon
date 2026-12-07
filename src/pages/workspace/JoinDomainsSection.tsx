@@ -1,22 +1,10 @@
-import {
-  Badge,
-  Box,
-  Button,
-  Card,
-  Code,
-  Group,
-  Menu,
-  Modal,
-  Stack,
-  Switch,
-  Text,
-} from '@mantine/core'
+import { Badge, Box, Button, Card, Group, Menu, Modal, Stack, Switch, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { DnsRecordFields } from '../../components/DnsRecordFields.tsx'
 import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -37,10 +25,12 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zSiteAddJoinDomainInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 
-// JoinDomainRow shows one Join domain with its state, the TXT record still to publish while it
-// is pending, a Verify button and Remove in the row's menu.
+// JoinDomainRow shows one Join domain. A verified one is a single line with the date it was
+// proven; a pending one has Verify next to its menu and shows the TXT record to publish, each part
+// in a field to copy, and when it was last checked. Remove is in the row's menu.
 function JoinDomainRow({
   domain,
   verifying,
@@ -53,60 +43,65 @@ function JoinDomainRow({
   onRemove: () => void
 }) {
   const { t } = useTranslation()
-  return (
-    <Card withBorder padding="sm">
-      <Stack gap="xs">
-        <Group justify="space-between">
-          <Group gap="sm">
-            <Text fw={600}>{domain.domain}</Text>
-            {domain.verified ? (
-              <Badge color="teal" variant="light">
-                {t(($) => $.joinDomains.verified)}
-              </Badge>
-            ) : (
-              <Badge color="gray" variant="light">
-                {t(($) => $.joinDomains.pending)}
-              </Badge>
-            )}
-          </Group>
-          <Group gap="xs">
-            {domain.verified ? null : (
-              <Button size="xs" loading={verifying} onClick={onVerify}>
-                {t(($) => $.joinDomains.verify)}
-              </Button>
-            )}
-            <RowActionsMenu>
-              <Menu.Item leftSection={<IconTrash size={16} />} color="red" onClick={onRemove}>
-                {t(($) => $.joinDomains.remove)}
-              </Menu.Item>
-            </RowActionsMenu>
-          </Group>
-        </Group>
-        {domain.verified ? null : (
-          <Stack gap={4}>
-            <Text size="sm">{t(($) => $.joinDomains.recordHint)}</Text>
-            <div>
-              <Text size="xs" c="dimmed">
-                {t(($) => $.joinDomains.recordHost)}
-              </Text>
-              <Code>{domain.record.host}</Code>
-            </div>
-            <div>
-              <Text size="xs" c="dimmed">
-                {t(($) => $.joinDomains.recordValue)}
-              </Text>
-              <Group gap="xs" wrap="nowrap" align="center">
-                <Code>{domain.record.value}</Code>
-                <CopyTextButton
-                  value={domain.record.value}
-                  size="compact-xs"
-                  label="⧉"
-                  copiedLabel="✓"
-                />
-              </Group>
-            </div>
-          </Stack>
+  const { formatDate, formatRelative } = useFormat()
+  const header = (
+    <Group justify="space-between" wrap="nowrap">
+      <Group gap="sm">
+        <Text fw={600}>{domain.domain}</Text>
+        {domain.verified ? (
+          <Badge color="teal" variant="light">
+            {t(($) => $.joinDomains.verified)}
+          </Badge>
+        ) : (
+          <Badge color="yellow" variant="light">
+            {t(($) => $.joinDomains.pending)}
+          </Badge>
         )}
+        {domain.verifiedAt ? (
+          <Text size="sm" c="dimmed">
+            {t(($) => $.joinDomains.verifiedSince, { date: formatDate(domain.verifiedAt) })}
+          </Text>
+        ) : null}
+      </Group>
+      <Group gap="xs" wrap="nowrap">
+        {domain.verified ? null : (
+          <Button size="xs" loading={verifying} onClick={onVerify}>
+            {t(($) => $.joinDomains.verify)}
+          </Button>
+        )}
+        <RowActionsMenu>
+          <Menu.Item leftSection={<IconTrash size={16} />} color="red" onClick={onRemove}>
+            {t(($) => $.joinDomains.remove)}
+          </Menu.Item>
+        </RowActionsMenu>
+      </Group>
+    </Group>
+  )
+
+  if (domain.verified) {
+    return (
+      <Card withBorder padding="sm">
+        {header}
+      </Card>
+    )
+  }
+  return (
+    <Card withBorder padding="md">
+      <Stack gap="md">
+        {header}
+        <Stack gap="xs">
+          <Text size="sm">{t(($) => $.joinDomains.recordHint)}</Text>
+          <DnsRecordFields
+            type={domain.record.type}
+            host={domain.record.host}
+            value={domain.record.value}
+          />
+        </Stack>
+        <Text size="xs" c="dimmed">
+          {domain.lastCheckedAt
+            ? t(($) => $.joinDomains.lastChecked, { when: formatRelative(domain.lastCheckedAt) })
+            : t(($) => $.joinDomains.notChecked)}
+        </Text>
       </Stack>
     </Card>
   )

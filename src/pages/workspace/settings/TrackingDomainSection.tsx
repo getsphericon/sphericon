@@ -1,10 +1,12 @@
-import { Badge, Box, Button, Card, Code, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Badge, Box, Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
+import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
+import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -25,6 +27,7 @@ import { zSetTrackingDomainInput } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { can } from '../../../utils/permissions.ts'
+import { Setting, SettingActions } from './Setting.tsx'
 
 const stateColor: Record<TrackingStateValue, string> = {
   pending: 'gray',
@@ -59,58 +62,19 @@ function HostTakenNote({ domain }: { domain: TrackingDomainResource }) {
   ) : null
 }
 
-function CopyValue({ value }: { value: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="xs" wrap="nowrap" align="center">
-      <Code>{value}</Code>
-      <CopyTextButton
-        value={value}
-        size="compact-xs"
-        aria-label={t(($) => $.settings.copyValue, { value })}
-      />
-    </Group>
-  )
-}
-
-// DnsRecord is one record to publish: its type, the name it goes at and what it holds.
-function DnsRecord({ type, host, value }: { type: string; host: string; value: string }) {
-  const { t } = useTranslation()
-  return (
-    <Group gap="lg" wrap="wrap">
-      <Box>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.settings.trackingDomain.recordType)}
-        </Text>
-        <Text size="sm" ff="monospace">
-          {type}
-        </Text>
-      </Box>
-      <Box>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.settings.trackingDomain.recordHost)}
-        </Text>
-        <CopyValue value={host} />
-      </Box>
-      <Box>
-        <Text size="xs" c="dimmed">
-          {t(($) => $.settings.trackingDomain.recordValue)}
-        </Text>
-        <CopyValue value={value} />
-      </Box>
-    </Group>
-  )
-}
-
 // DnsRecords are the two records to publish at the DNS provider of the host and keep (ADR 0173): the
 // CNAME at the edge, and the TXT that shows the host is this Workspace's.
 function DnsRecords({ domain }: { domain: TrackingDomainResource }) {
   const { t } = useTranslation()
   return (
-    <Stack gap={4}>
+    <Stack gap="xs">
       <Text size="sm">{t(($) => $.settings.trackingDomain.recordHint)}</Text>
-      <DnsRecord type={domain.record.type} host={domain.record.host} value={domain.record.target} />
-      <DnsRecord
+      <DnsRecordFields
+        type={domain.record.type}
+        host={domain.record.host}
+        value={domain.record.target}
+      />
+      <DnsRecordFields
         type={domain.ownershipRecord.type}
         host={domain.ownershipRecord.host}
         value={domain.ownershipRecord.value}
@@ -119,18 +83,11 @@ function DnsRecords({ domain }: { domain: TrackingDomainResource }) {
   )
 }
 
-// HostForm sets a host: the Workspace's first, or another one that replaces the current host. The
-// host is sent as typed: the server trims it, and a host it refuses (spaces alone, not a host below
-// a domain, or one of the Instance's own) shows on the field (ADR 0206).
-function HostForm({
-  workspaceId,
-  submitLabel,
-  onDone,
-}: {
-  workspaceId: string
-  submitLabel: string
-  onDone?: () => void
-}) {
+// HostForm sets a host, in a modal: the Workspace's first, or another one that replaces the current
+// host. The host is sent as typed: the server trims it, and a host it refuses (spaces alone, not a
+// host below a domain, or one of the Instance's own) shows on the field (ADR 0206). A Save the
+// server accepts closes the modal.
+function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { host: '' },
@@ -142,37 +99,36 @@ function HostForm({
     successMessage: t(($) => $.settings.trackingDomain.setDone),
     errorTitle: t(($) => $.settings.trackingDomain.setError),
     form,
-    // The host set becomes the current one or its replacement, and the form leaves with its modal
-    // or with the empty state it stood in.
-    onDone: () => onDone?.(),
+    onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(body: SetTrackingDomainInput) {
     setMutation.mutate({ path: { workspaceId }, body })
   }
+  // isDirty stays once a field changed, even when it is typed back; this follows the values.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
-    <SaveForm form={form} pending={setMutation.isPending}>
-      <Group align="flex-end" gap="sm">
-        <form.AppField name="host">
-          {(field) => (
-            <field.TextField
-              flex={1}
-              miw={220}
-              maw={420}
-              label={t(($) => $.settings.trackingDomain.hostLabel)}
-              description={t(($) => $.settings.trackingDomain.hostDescription)}
-              placeholder="t.example.com"
-              withAsterisk
-              data-autofocus
-            />
-          )}
-        </form.AppField>
-        <Button type="submit" loading={setMutation.isPending}>
-          {submitLabel}
-        </Button>
-      </Group>
-    </SaveForm>
+    <>
+      <SaveForm form={form} pending={setMutation.isPending}>
+        <Stack>
+          <form.AppField name="host">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.settings.trackingDomain.hostLabel)}
+                description={t(($) => $.settings.trackingDomain.hostDescription)}
+                placeholder="t.example.com"
+                withAsterisk
+                data-autofocus
+              />
+            )}
+          </form.AppField>
+          <SettingActions onCancel={onClose} pending={setMutation.isPending} />
+        </Stack>
+      </SaveForm>
+      {/* A pending Save carries the changes: leaving then loses nothing. */}
+      <LeaveDialog dirty={changed && !setMutation.isPending} message={t(($) => $.leave.message)} />
+    </>
   )
 }
 
@@ -276,12 +232,20 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
           </Stack>
         </Card>
       ) : null}
-      {!current && canManage ? (
-        <HostForm workspaceId={workspaceId} submitLabel={t(($) => $.settings.trackingDomain.set)} />
-      ) : null}
-      {!current && !canManage ? (
-        <Text size="sm">{t(($) => $.settings.trackingDomain.empty)}</Text>
-      ) : null}
+      {current ? null : (
+        <Stack gap="xs">
+          <Setting
+            label={t(($) => $.settings.trackingDomain.hostLabel)}
+            value={null}
+            editLabel={canManage ? t(($) => $.settings.trackingDomain.editHost) : undefined}
+            errorTitle={t(($) => $.settings.trackingDomain.loadError)}
+            renderForm={(close) => <HostForm workspaceId={workspaceId} onClose={close} />}
+          />
+          <Text size="sm" c="dimmed">
+            {t(($) => $.settings.trackingDomain.empty)}
+          </Text>
+        </Stack>
+      )}
 
       {replacement ? (
         <Card component="section" withBorder padding="sm" aria-labelledby={replacementTitleId}>
@@ -350,11 +314,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
           <Text size="sm">
             {t(($) => $.settings.trackingDomain.changeDescription, { host: current?.host ?? '' })}
           </Text>
-          <HostForm
-            workspaceId={workspaceId}
-            submitLabel={t(($) => $.settings.trackingDomain.set)}
-            onDone={closeChange}
-          />
+          {changeOpened && <HostForm workspaceId={workspaceId} onClose={closeChange} />}
         </Stack>
       </Modal>
     </Stack>

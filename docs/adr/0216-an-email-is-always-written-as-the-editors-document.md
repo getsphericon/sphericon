@@ -5,6 +5,8 @@ build: done
 
 # An email is always written as the editor's document
 
+> **Amended by [[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]]:** the editor's document is BlockNote's `Block[]`.
+
 > Amends [[0040-email-content-is-html-authored-in-an-embedded-editor]]: point 2 no longer lets a
 > message arrive as HTML, and the editor has no source mode. Amends
 > [[0118-email-html-is-stored-and-sent-as-written]]: a body is the render of its document, never

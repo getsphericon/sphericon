@@ -156,19 +156,17 @@ The rest of this file is for maintainers and the agents they run: how work lands
   **Nothing lands on `main` as a merge commit** (`chore: merge origin/main` and the like): its
   history stays linear. Bring `main` into a worktree's branch with `git fetch origin && git rebase
   origin/main`, never `git merge`. The one exception is `implement-spec`, whose own steps win: the
-  merges it makes between its implementer branches and its integration branch are allowed, and so
-  is bringing `main` in before it marks the pull request ready (`docs/agents/skill-overrides.md`). The squash of that pull
-  request keeps `main` linear.
+  merges it makes between its implementer branches and its integration branch are allowed. The
+  squash of its pull request keeps `main` linear.
 - The configuration reference is generated: `mise run generate` writes the variables' section of
   `docs/configuration.md` with envdoc from `config.Environment` (each variable's `env` and
   `envDefault` tags and its field's doc comment, which a new variable must have). The app reads the
   process environment only: no `.env` file, no `_FILE` sibling, no defaults that depend on
   `SPHERICON_ENV`; a value the dev stack, the tests or the end-to-end suite need is set in
-  `.mise.toml` or by the harness. The documentation site repository
-  (`getsphericon/getsphericon.github.io`, served at https://getsphericon.com/docs/configuration)
-  copies the file by hand to `src/content/docs/docs/configuration.md`: after changing a variable,
-  copy it there too. The README links to the page; all other public documentation lives in that
-  repository, not here.
+  `.mise.toml` or by the harness. The documentation site
+  (`getsphericon/getsphericon.github.io`, https://getsphericon.com/docs/configuration) lists the
+  required variables and links to this file. The README links to the page; all other public
+  documentation lives in that repository, not here.
 - **Agent guidance lives in this file, not in personal agent memory.** The repo has several
   developers: a rule an agent should follow goes here (or in `docs/`), never into one person's
   memory. Auto memory is off for this project (`autoMemoryEnabled: false` in
@@ -186,7 +184,8 @@ The rest of this file is for maintainers and the agents they run: how work lands
   contracts, schemas or paths requiring owner review.
   `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
   [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
-  `origin/main`, the title and body checks CI will run, push of the worktree's branch and
+  `origin/main`, the checks CI runs on the title, the body and the rebased branch (`check:upgrade`:
+  a breaking change's `Upgrade:` line; `check:adr`; `check:i18n`), push of the worktree's branch and
   `gh pr create` (an open pull request of the branch is updated instead). It runs neither `check`
   nor `test`: run the ones that cover the change first ("Run only what the change touches"), CI runs
   the rest. On a pull request
@@ -248,8 +247,8 @@ Make every change on its own branch in `.worktrees/<name>`. Keep the shared prim
 clean `main`. For a live preview, run `mise run dev` in the worktree and give the user the URL of the
 changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
 
-### Vendored skills
+### Research notes
 
-A run of a vendored skill (`to-spec`, `to-tickets`, `implement-spec`, `pr`, `research`,
-`wayfinder`, `supabase-postgres-best-practices`) starts by reading `docs/agents/skill-overrides.md`:
-this repository's rules that override the skill.
+A research note (the file the `research` skill writes, the `research/<name>` branch of the
+`wayfinder` skill) is never committed or pushed to this repository, on any branch: the maintainers
+keep such notes elsewhere. An ADR or a ticket that rests on research states the finding itself.

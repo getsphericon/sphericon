@@ -1,5 +1,4 @@
-import { Button, CloseButton, Divider, Group, Modal, Stack, Text, Title } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Button, CloseButton, Divider, Group, Stack, Text, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +32,7 @@ import { takesCountry } from '../../../utils/sendingRules.ts'
 import { useChannelNames } from './sendingRuleNames.ts'
 import { CAP_CHANNELS, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
+import { Setting, SettingActions } from './Setting.tsx'
 
 // The bounds the contract declares, read off its generated schemas.
 const MAX_MESSAGES = boundsOf(zFrequencyCapMaxMessages)
@@ -289,14 +289,7 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
               </>
             )}
           </form.AppField>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t(($) => $.actions.cancel)}
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              {t(($) => $.actions.save)}
-            </Button>
-          </Group>
+          <SettingActions onCancel={onClose} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}
@@ -305,61 +298,51 @@ function SendingRulesForm({ workspaceId, onClose }: { workspaceId: string; onClo
   )
 }
 
+// The rules as lines of text, the caps under their label and the windows under theirs, with one
+// pencil for both: they are saved together.
 function SendingRules({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
   const { data } = useSuspenseQuery(
     siteWorkspacesGetSendingRulesOptions({ path: { workspaceId: workspace.id } }),
   )
   return (
-    <Stack gap="xs">
-      <Text size="sm" fw={500}>
-        {t(($) => $.settings.sendingRules.capsTitle)}
-      </Text>
-      {data.frequencyCaps.length === 0 ? (
-        <Text size="sm">{t(($) => $.settings.sendingRules.noCaps)}</Text>
-      ) : (
-        data.frequencyCaps.map((cap) => <CapLine key={`${cap.channel}-${cap.country}`} cap={cap} />)
-      )}
-      <Text size="sm" fw={500}>
-        {t(($) => $.settings.sendingRules.windowsTitle)}
-      </Text>
-      {data.sendingWindows.length === 0 ? (
-        <Text size="sm">{t(($) => $.settings.sendingRules.noWindows)}</Text>
-      ) : (
-        data.sendingWindows.map((window) => (
-          <WindowLine key={`${window.channel}-${window.country}`} window={window} />
-        ))
-      )}
-      {/* Only an Owner or Admin changes them (ADR 0137); every member reads them. */}
-      {can(workspace, 'workspace:update') ? (
-        <Group>
-          <Button variant="light" onClick={open}>
-            {t(($) => $.settings.sendingRules.change)}
-          </Button>
-        </Group>
-      ) : null}
-      <Modal
-        opened={opened}
-        onClose={close}
-        title={t(($) => $.settings.sendingRules.formTitle)}
-        size="xl"
-      >
-        {opened && (
-          <QueryBoundary
-            fallback={<BlockSkeleton />}
-            errorTitle={t(($) => $.settings.sendingRules.loadError)}
-          >
-            <SendingRulesForm workspaceId={workspace.id} onClose={close} />
-          </QueryBoundary>
-        )}
-      </Modal>
-    </Stack>
+    <Setting
+      label={t(($) => $.settings.sendingRules.capsTitle)}
+      value={
+        <Stack gap={2}>
+          {data.frequencyCaps.length === 0 ? (
+            <Text size="sm">{t(($) => $.settings.sendingRules.noCaps)}</Text>
+          ) : (
+            data.frequencyCaps.map((cap) => (
+              <CapLine key={`${cap.channel}-${cap.country}`} cap={cap} />
+            ))
+          )}
+          <Text size="xs" c="dimmed" mt="xs">
+            {t(($) => $.settings.sendingRules.windowsTitle)}
+          </Text>
+          {data.sendingWindows.length === 0 ? (
+            <Text size="sm">{t(($) => $.settings.sendingRules.noWindows)}</Text>
+          ) : (
+            data.sendingWindows.map((window) => (
+              <WindowLine key={`${window.channel}-${window.country}`} window={window} />
+            ))
+          )}
+        </Stack>
+      }
+      // Only an Owner or Admin changes them (ADR 0137); every member reads them.
+      editLabel={
+        can(workspace, 'workspace:update') ? t(($) => $.settings.sendingRules.edit) : undefined
+      }
+      title={t(($) => $.settings.sendingRules.title)}
+      size="xl"
+      errorTitle={t(($) => $.settings.sendingRules.loadError)}
+      renderForm={(close) => <SendingRulesForm workspaceId={workspace.id} onClose={close} />}
+    />
   )
 }
 
 // SendingRulesSection holds the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137)
-// as text, with a Change action that opens their form. It says that the Workspace answers for its
+// as text, with a pencil that opens their form. It says that the Workspace answers for its
 // compliance: the defaults are not legal advice.
 export function SendingRulesSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()

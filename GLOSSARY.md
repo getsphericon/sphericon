@@ -1176,7 +1176,8 @@ _Avoid_: Layout, theme, master, partial
 
 **Message content** (a value, not an entity):
 What one message on one Channel says, its shape fixed by the Channel and never shared between
-Channels: on email a subject plus a body of email-ready HTML; on SMS a text; on Telegram a
+Channels: on email a subject, a preview text (shown beside the subject in the inbox), a style (its
+background, fonts, colors and button style) and a body of email-ready HTML; on SMS a text; on Telegram a
 formatted text with an optional image and link buttons; on web and mobile push a title, a text, a
 link and an optional image; on WhatsApp a WhatsApp template reference. Every Channel uses the same
 Liquid merge tags. An email's image is referenced by its address, never carried inside the email, and may be an **Image** of the Workspace's image library; the other Channels' images are https URLs. A Telegram text is Telegram's HTML subset (`b strong i em u ins s strike del a code pre tg-spoiler blockquote`, `a` with an http(s) `href` only): merge-tag values are HTML-escaped, then the whole text is sanitized to the subset and balanced, and its length is checked as written (Publish of an Automation and Schedule of a Broadcast refuse it, by the same rule) and as rendered (`content_too_long` fails that one message): 4096 characters, or 1024 when the message has an image, where the text is the image's caption. A Telegram message may also carry an `https` image (sent by `sendPhoto`), up to 8 link buttons (one per row, an inline keyboard) and a link-preview switch (on by default). `{{ unsubscribe_url }}` is a merge tag on Telegram: it renders a source-scoped unsubscribe link whose token names the Channel, so it opts the chat's Telegram user id out of that source on Telegram only and leaves email untouched. An SMS text is plain: merge-tag values are written as they are, nothing is appended to it, and `{{ unsubscribe_url }}` renders the same source-scoped link for the phone number on SMS only. An SMS text is counted as written in characters and segments (the parts it is sent in): GSM-7 is 160 characters in one segment or 153 per segment, with an extension character (`€ { } [ ] ~ | \ ^`) counting two; one character outside GSM-7 (any Cyrillic, any emoji) makes the whole text UCS-2, 70 or 67 per segment. The editor shows the count as the text is typed and flags a text longer than the provider sends, and a save refuses it: the provider's length limit is in characters of the text's encoding, counted the same way (Twilio's: 1,600 in GSM-7, 700 in UCS-2; it caps no number of segments). A Telegram Broadcast holds the same Message content as a Telegram step (text, image, link buttons, link preview, unsubscribe button): its columns are the step's fields. One shared editor edits it, in the Automation step and the Broadcast. On email the message is the editor's document, written on every surface (ADR 0216), and its body
@@ -1185,6 +1186,12 @@ named instance of it; a Broadcast and each email Automation send step each hold 
 copy; a Transactional send renders a _referenced_ Template's content with per-call variables.
 The same value across surfaces — copied for marketing, referenced for transactional.
 _Avoid_: Email body, content block
+
+**Email block**:
+One piece of an email's document, the unit an author inserts, moves and deletes: a text, a
+heading, a list item, a quote, an image, a button or a divider. The pair of a **Form
+block** on the email Channel.
+_Avoid_: Element, component, node, section
 
 **WhatsApp template**:
 A message approved by Meta for the customer's WhatsApp account, created and reviewed there, not in
@@ -1203,7 +1210,7 @@ _Avoid_: Plain-text email, text template, text version
 
 **Brand kit**:
 A Workspace's visual identity as data — colors, fonts, logo, website, button style and footer. It
-sets the palette the editor offers, where the starter Templates link, and what an agent is told to
+sets the style a message starts with (its fonts, colors and button style), where the starter Templates link, and what an agent is told to
 use. Its values are written into a message when the message is authored, so changing the Brand kit
 never changes a message that is already written. The **Preference page** reads it live, as the sender's page.
 _Avoid_: Theme, style guide
