@@ -21,6 +21,7 @@ import { problem } from '../test/problem.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { worker } from '../test/worker.ts'
+import { DOCS_URL } from '../utils/docs.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
 
 const MOUNT = routeMount(workspaceRoute, { workspaceId: '1' })
@@ -41,6 +42,13 @@ const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource 
 
 const list = (items: SiteWorkspaceResource[]) => handleSiteWorkspacesList({ body: items })
 
+// The switcher sits on top of the sidebar, which a narrow viewport (the tests') keeps behind the
+// burger: a person on a phone opens the navigation first.
+async function openSwitcher(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
+  await screen.getByRole('button', { name: 'Toggle navigation' }).click()
+  await screen.getByRole('navigation').getByRole('combobox', { name: 'Workspace' }).click()
+}
+
 test('an active workspace renders its sidebar and neither a suspension nor a hold banner', async () => {
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
@@ -51,11 +59,24 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
+test('the sidebar holds the workspace switcher on top and the documentation at the bottom', async () => {
+  worker.use(list([workspace({})]))
+  const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+  await screen.getByRole('button', { name: 'Toggle navigation' }).click()
+  const navigation = screen.getByRole('navigation')
+
+  await expect.element(navigation.getByRole('combobox', { name: 'Workspace' })).toBeInViewport()
+  await expect
+    .element(navigation.getByRole('link', { name: 'Docs', exact: true }))
+    .toHaveAttribute('href', DOCS_URL)
+  await expect.element(screen.getByRole('banner').getByRole('combobox')).not.toBeInTheDocument()
+})
+
 test('the last switcher option opens the create screen', async () => {
   worker.use(list([workspace({})]))
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-  await screen.getByRole('combobox').click()
+  await openSwitcher(screen)
   await screen.getByRole('option', { name: 'Create workspace' }).click()
 
   await expect
@@ -173,7 +194,7 @@ test('the switcher navigates to the chosen workspace overview', async () => {
   worker.use(list([workspace({}), workspace({ name: 'Beta', id: '102' })]))
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-  await screen.getByRole('combobox').click()
+  await openSwitcher(screen)
   await screen.getByRole('option', { name: 'Beta ID: 102' }).click()
 
   await expect

@@ -46,8 +46,6 @@ function WorkspaceSwitcher({
       value={workspaceId}
       aria-label={t(($) => $.accessibility.workspace)}
       allowDeselect={false}
-      // The closed select is narrow on a phone: the list sizes to its options, or they wrap and clip.
-      comboboxProps={{ width: 'max-content', position: 'bottom-end' }}
       renderOption={({ option }) =>
         option.value === CREATE_OPTION ? (
           <Group gap="xs" wrap="nowrap">
@@ -70,9 +68,6 @@ function WorkspaceSwitcher({
           void navigate({ to: overviewRoute.to, params: { workspaceId: value } })
         }
       }}
-      flex={1}
-      miw={0}
-      maw={220}
     />
   )
 }
@@ -165,6 +160,7 @@ export function WorkspaceLayout() {
 
   return (
     <DashboardShell
+      sidebarTop={<WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />}
       sidebar={
         inSettings ? (
           <SettingsNavbar workspaceId={workspaceId} />
@@ -188,12 +184,7 @@ export function WorkspaceLayout() {
       content={
         standing.kind === 'blocked' ? <SecondFactorBlocked workspace={current} /> : undefined
       }
-      headerRight={
-        <>
-          <WorkspaceSwitcher workspaceId={workspaceId} workspaces={workspaces} />
-          <UserMenu workspaceId={workspaceId} />
-        </>
-      }
+      headerRight={<UserMenu workspaceId={workspaceId} />}
     />
   )
 }

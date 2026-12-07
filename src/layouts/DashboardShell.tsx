@@ -1,4 +1,4 @@
-import { AppShell, Box, Burger, Button, Group, ScrollArea, Stack, Title } from '@mantine/core'
+import { AppShell, Box, Burger, Group, NavLink, ScrollArea, Stack, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconBook } from '@tabler/icons-react'
 import { Outlet, useLocation } from '@tanstack/react-router'
@@ -11,15 +11,20 @@ import { DOCS_URL } from '../utils/docs.ts'
 
 // DashboardShell is the common authenticated chrome shared by the
 // workspace-scoped and account (workspace-independent) layouts: the brand
-// header with a right-side slot, a left sidebar slot, and the routed main area.
+// header with a right-side slot, the sidebar, and the routed main area. The sidebar is Mantine's
+// sections: what it applies to on top (the Workspace switcher), the navigation in the middle, which
+// scrolls, and the link to the documentation at the bottom.
 // On narrow viewports the sidebar collapses behind a burger; it reopens per
 // navigation and auto-closes whenever the route changes.
 export function DashboardShell({
+  sidebarTop,
   sidebar,
   headerRight,
   banner,
   content,
 }: {
+  /** Above the navigation, outside its scroll (e.g. the Workspace switcher). */
+  sidebarTop?: ReactNode
   sidebar: ReactNode
   headerRight?: ReactNode
   /** A notice shown above every routed page (e.g. a workspace suspension). */
@@ -59,17 +64,6 @@ export function DashboardShell({
               aria-label={t(($) => $.accessibility.toggleNavigation)}
             />
             <Title order={3}>{t(($) => $.app.name)}</Title>
-            <Button
-              component="a"
-              href={DOCS_URL}
-              target="_blank"
-              rel="noreferrer"
-              variant="subtle"
-              visibleFrom="sm"
-              leftSection={<IconBook size={18} />}
-            >
-              {t(($) => $.nav.docs)}
-            </Button>
           </Group>
           <Group gap="sm" wrap="nowrap" flex={1} miw={0} justify="flex-end">
             {headerRight}
@@ -79,8 +73,22 @@ export function DashboardShell({
       </AppShell.Header>
 
       <AppShell.Navbar>
+        {sidebarTop ? (
+          <AppShell.Section p="md" pb={0}>
+            {sidebarTop}
+          </AppShell.Section>
+        ) : null}
         <AppShell.Section grow component={ScrollArea} scrollFade="y">
           <Box p="md">{sidebar}</Box>
+        </AppShell.Section>
+        <AppShell.Section p="md" pt={0}>
+          <NavLink
+            href={DOCS_URL}
+            target="_blank"
+            rel="noreferrer"
+            label={t(($) => $.nav.docs)}
+            leftSection={<IconBook size={18} />}
+          />
         </AppShell.Section>
       </AppShell.Navbar>
 
