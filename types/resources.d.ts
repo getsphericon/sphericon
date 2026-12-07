@@ -1980,7 +1980,7 @@ export default interface Resources {
     },
     "linkClicks": {
       "clicks": "Clicks",
-      "hint": "Every click counts here, so a link clicked twice by one person shows twice.",
+      "hint": "Every click counts here, so a link clicked twice by one person shows twice",
       "title": "Clicked links",
       "url": "Link"
     },
