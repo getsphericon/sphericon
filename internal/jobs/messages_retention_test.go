@@ -41,7 +41,7 @@ func TestTheMessageRetentionTickFansOutAPrunePerWorkspace(t *testing.T) {
 		fixtures.AcmeID, fixtures.GlobexID, fixtures.InitechID, fixtures.HooliID, fixtures.KramericaID,
 		fixtures.BrightpathID, fixtures.GothamID, fixtures.EmporiumID, fixtures.MeterID, fixtures.LumonID,
 		fixtures.UmbrellaID, fixtures.DunderID, fixtures.BazaarID, fixtures.MercadoID, fixtures.SoukID,
-		fixtures.MeridianID, fixtures.PinewoodID,
+		fixtures.MeridianID, fixtures.PinewoodID, fixtures.LedgerID,
 	}, pruned, "one prune per Workspace with expired messages")
 
 	env.PerformEnqueuedJobs(t, jobs.PruneWorkspaceMessagesArgs{})
