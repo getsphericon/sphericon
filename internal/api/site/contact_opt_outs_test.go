@@ -118,7 +118,8 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageEndsTheEnrollment(t *testing.T
 
 // The page offers only the Workspace's unarchived Automations that send email, and the operation
 // holds to the same: an archived one, one without an email step and another Workspace's are
-// refused, as a narrower source on SMS and Telegram is, and nothing is recorded.
+// refused, as a narrower source on SMS and Telegram is and a Channel the Contact has no current
+// Destination on (its section shows history alone), and nothing is recorded.
 func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOffer(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -138,7 +139,9 @@ func TestAnOptOutFromTheContactsPageRefusesASourceTheChannelOrWorkspaceDoesNotOf
 		"an automation on sms":          {siteapi.ChannelStateChannelSMS, fixtures.ContactTexterID, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)},
 		"broadcasts on telegram":        {siteapi.ChannelStateChannelTelegram, fixtures.ContactLiamID, sendingsource.Broadcasts()},
 		"an automation on telegram":     {siteapi.ChannelStateChannelTelegram, fixtures.ContactLiamID, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)},
-		"a telegram contact has none":   {siteapi.ChannelStateChannelTelegram, fixtures.ContactAliceID, sendingsource.Everything()},
+		"no address of the contact":     {siteapi.ChannelStateChannelEmail, fixtures.ContactTexterConfirmedID, sendingsource.Everything()},
+		"no number of the contact":      {siteapi.ChannelStateChannelSMS, fixtures.ContactAliceID, sendingsource.Everything()},
+		"no chat of the contact":        {siteapi.ChannelStateChannelTelegram, fixtures.ContactAliceID, sendingsource.Everything()},
 		"an automation of no workspace": {siteapi.ChannelStateChannelEmail, fixtures.ContactAliceID, sendingsource.Automation(999999)},
 	} {
 		_, err := owner.SiteContactOptOutsCreate(ctx, optOutOf(tc.ch, tc.src), optOutParams(fixtures.AcmeID, tc.contactID))
