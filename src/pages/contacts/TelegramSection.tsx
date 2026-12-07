@@ -14,6 +14,7 @@ import {
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { RecordOptOut } from './RecordOptOut.tsx'
 
 const copyIcon = <IconCopy size={14} aria-hidden />
 
@@ -84,6 +85,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
               </Menu.Dropdown>
             </Menu>
           ) : null}
+          <RecordOptOut workspaceId={workspaceId} contactId={contactId} channel="telegram" />
         </Group>
       </PageHeader>
       <TableRefresh

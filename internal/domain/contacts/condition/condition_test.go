@@ -14,7 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/conditiontree"
+	"github.com/getsphericon/sphericon/internal/kernel/sendingsource"
 	"github.com/getsphericon/sphericon/internal/kernel/systemevent"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -235,7 +237,9 @@ func TestSMSConditions(t *testing.T) {
 	_, err := testhelper.Module[*confirmations.Module](env).ConfirmContactSMS(ctx, tyrell, fixtures.TyrellMatrixCleanID,
 		confirmations.Evidence{Wording: "Text me offers.", Source: "test", Brand: "Tyrell"})
 	require.NoError(t, err)
-	_, err = testhelper.Module[*channelstop.Module](env).OptOutContactSMS(ctx, tyrell, fixtures.TyrellMatrixConfirmedID)
+	_, err = testhelper.Module[*channelstop.Module](env).SMSUnsubscribe(ctx, tyrell, channelstop.HandStop{
+		Destination: fixtures.TyrellMatrixConfirmedPhone, Source: sendingsource.Everything(), Via: events.UnsubscribedByManual,
+	})
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.TyrellMatrixCleanID}, matching(fixtures.TyrellID, textable))
 	assert.Contains(t, matching(fixtures.TyrellID, untextable), int64(fixtures.TyrellMatrixConfirmedID))

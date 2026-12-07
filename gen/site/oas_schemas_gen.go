@@ -13306,6 +13306,38 @@ func (s *ContactImportWarning) UnmarshalText(data []byte) error {
 	}
 }
 
+// An opt-out a contact made by another route (a call, a reply), as a member records it from the
+// contact's page.
+// Ref: #/components/schemas/ContactOptOutInput
+type ContactOptOutInput struct {
+	// The Channel of the contact's Destination that opted out.
+	Channel ChannelStateChannel `json:"channel"`
+	// The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived
+	// Automation of the Workspace whose live version has an email step; on `sms` and `telegram`
+	// `everything` only.
+	SendingSource SendingSourceInput `json:"sendingSource"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactOptOutInput) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *ContactOptOutInput) GetSendingSource() SendingSourceInput {
+	return s.SendingSource
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactOptOutInput) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *ContactOptOutInput) SetSendingSource(val SendingSourceInput) {
+	s.SendingSource = val
+}
+
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
 // difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
 // confidence interval.
@@ -35520,6 +35552,34 @@ func (s *SendingSource) SetKind(val SendingSourceKind) {
 
 // SetAutomationId sets the value of AutomationId.
 func (s *SendingSource) SetAutomationId(val OptEntityId) {
+	s.AutomationId = val
+}
+
+// A Sending source a request names (ADR 0148).
+// Ref: #/components/schemas/SendingSourceInput
+type SendingSourceInput struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` source; absent on every other kind.
+	AutomationId OptEntityId `json:"automationId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SendingSourceInput) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationId returns the value of AutomationId.
+func (s *SendingSourceInput) GetAutomationId() OptEntityId {
+	return s.AutomationId
+}
+
+// SetKind sets the value of Kind.
+func (s *SendingSourceInput) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationId sets the value of AutomationId.
+func (s *SendingSourceInput) SetAutomationId(val OptEntityId) {
 	s.AutomationId = val
 }
 

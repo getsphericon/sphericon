@@ -147,17 +147,3 @@ func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop)
 	}
 	return m.unsubs.SMSOptOut(ctx, s, number)
 }
-
-// OptOutContactSMS records an SMS opt-out of a Contact's phone that reached the Workspace by
-// another route by hand (SMSUnsubscribe) and returns the phone's SMS consent after it.
-func (m *Module) OptOutContactSMS(ctx context.Context, s *ent.Scoped, contactID int64) (confirmations.ContactSMS, error) {
-	number, err := m.confirmations.ContactPhone(ctx, s, contactID)
-	if err != nil {
-		return confirmations.ContactSMS{}, err
-	}
-	stop := HandStop{Destination: number, Source: sendingsource.Everything(), Via: events.UnsubscribedByManual}
-	if _, err := m.SMSUnsubscribe(ctx, s, stop); err != nil {
-		return confirmations.ContactSMS{}, err
-	}
-	return m.confirmations.ReadContactSMS(ctx, s, contactID)
-}

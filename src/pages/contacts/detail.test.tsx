@@ -12,7 +12,7 @@ import {
   handleSiteEventsContactTimeline,
   handleSiteIntegrationsList,
   handleSiteSmsConsentsConfirm,
-  handleSiteSmsConsentsOptOut,
+  handleSiteContactOptOutsCreate,
   handleSiteTelegramIssueStartLink,
   handleSiteTelegramListBindings,
   handleSiteWorkspacesList,
@@ -38,7 +38,7 @@ import {
   NO_CONTACT_FIELDS,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
-import { recording, requestTarget } from '../../test/recording.ts'
+import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -575,6 +575,40 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
   expect(bodies).toEqual([{ integrationId: testId(9) }])
 })
 
+test("records an opt-out of the contact's Telegram from its section, after confirming", async () => {
+  const optOuts: unknown[] = []
+  worker.use(
+    handleSiteContactsGet({ body: ADA }),
+    NO_EVENTS,
+    handleSiteTelegramListBindings({
+      body: [
+        {
+          id: testId(1),
+          integrationId: testId(9),
+          integrationName: 'Acme bot',
+          botUsername: 'acme_bot',
+          boundAt: NOW,
+        },
+      ],
+    }),
+    handleSiteContactConsentsGet({
+      body: { channels: [channelConsent({ channel: 'telegram', destination: '70001' })] },
+    }),
+    handleSiteContactOptOutsCreate(recording(optOuts, { channels: [] })),
+  )
+
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('tab', { name: 'Channels' }).click()
+  await expect.element(screen.getByText('@acme_bot')).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Record opt-out' }).click()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/Only the person can undo an opt-out/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Record opt-out' }).click()
+
+  await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
+  expect(optOuts).toEqual([{ channel: 'telegram', sendingSource: { kind: 'everything' } }])
+})
+
 const TEXTER: SiteContactResource = { ...ADA, phone: '+14155550810' }
 
 // The consent read of the texter: its phone's SMS entry, with the fields given.
@@ -641,21 +675,15 @@ test('an SMS opt-out recorded before the way was kept says nothing of how', asyn
   expect(screen.getByText(/^How they opted out/).query()).toBeNull()
 })
 
-test('records SMS consent with its evidence and an SMS opt-out', async () => {
+test('records SMS consent with its evidence and an SMS opt-out of everything', async () => {
   const consents: unknown[] = []
-  const optOutRequests: string[] = []
+  const optOuts: unknown[] = []
   worker.use(
     handleSiteContactsGet({ body: TEXTER }),
     NO_EVENTS,
     texterConsent({ state: 'needs_confirmation' }),
     handleSiteSmsConsentsConfirm(recording(consents, { phone: '+14155550810' })),
-    handleSiteSmsConsentsOptOut(({ request }) => {
-      optOutRequests.push(requestTarget(request))
-      return HttpResponse.json({
-        phone: '+14155550810',
-        optOut: { via: 'manual', optedOutAt: NOW },
-      })
-    }),
+    handleSiteContactOptOutsCreate(recording(optOuts, { channels: [] })),
   )
 
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
@@ -669,14 +697,15 @@ test('records SMS consent with its evidence and an SMS opt-out', async () => {
   await screen.getByRole('dialog').getByRole('button', { name: 'Record consent' }).click()
   await expect.element(screen.getByText('SMS consent recorded')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/Only the person can undo an opt-out/)).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Record opt-out' }).click()
+  await dialog.getByRole('button', { name: 'Record opt-out' }).click()
 
-  await expect.element(screen.getByText('SMS opt-out recorded')).toBeInTheDocument()
+  await expect.element(screen.getByText('Opt-out recorded')).toBeInTheDocument()
   // The evidence goes as typed: the server trims it.
   expect(consents).toEqual([{ wording: '  Text me offers  ', source: 'phone call', brand: 'Acme' }])
-  expect(optOutRequests).toEqual([`POST /site/workspaces/101/contacts/${testId(9)}/sms-opt-outs`])
+  expect(optOuts).toEqual([{ channel: 'sms', sendingSource: { kind: 'everything' } }])
 })
 
 test('a consent texted with START carries no evidence, so its evidence rows show a dash', async () => {

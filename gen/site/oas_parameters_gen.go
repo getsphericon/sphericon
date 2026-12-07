@@ -4798,6 +4798,8 @@ type SiteAutomationsListParams struct {
 	Name OptString `json:",omitempty,omitzero"`
 	// Keeps the automations in this state.
 	State OptSiteAutomationState `json:",omitempty,omitzero"`
+	// True keeps the automations whose live version has an email step, in any of its paths.
+	SendsEmail OptBool `json:",omitempty,omitzero"`
 	// What the list is ordered by; the default is createdAt.
 	Sort OptSiteAutomationsSort `json:",omitempty,omitzero"`
 	// The direction of the order; the default is desc, the newest first, or asc when sorted by name.
@@ -4855,6 +4857,15 @@ func unpackSiteAutomationsListParams(packed middleware.Parameters) (params SiteA
 		}
 		if v, ok := packed[key]; ok {
 			params.State = v.(OptSiteAutomationState)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "sendsEmail",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.SendsEmail = v.(OptBool)
 		}
 	}
 	{
@@ -5208,6 +5219,47 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "state",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: sendsEmail.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "sendsEmail",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSendsEmailVal bool
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToBool(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSendsEmailVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SendsEmail.SetTo(paramsDotSendsEmailVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "sendsEmail",
 			In:   "query",
 			Err:  err,
 		}
@@ -10345,6 +10397,138 @@ func decodeSiteContactImportsUploadParams(args [1]string, argsEscaped bool, r *h
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteContactOptOutsCreateParams is parameters of SiteContactOptOuts_create operation.
+type SiteContactOptOutsCreateParams struct {
+	WorkspaceId EntityId
+	ContactId   EntityId
+}
+
+func unpackSiteContactOptOutsCreateParams(packed middleware.Parameters) (params SiteContactOptOutsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceId = packed[key].(EntityId)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "contactId",
+			In:   "path",
+		}
+		params.ContactId = packed[key].(EntityId)
+	}
+	return params
+}
+
+func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteContactOptOutsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIdVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToStringInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: contactId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "contactId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotContactIdVal int64
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToStringInt64(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContactIdVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContactId = EntityId(paramsDotContactIdVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "contactId",
 			In:   "path",
 			Err:  err,
 		}
@@ -23497,138 +23681,6 @@ func unpackSiteSmsConsentsConfirmParams(packed middleware.Parameters) (params Si
 }
 
 func decodeSiteSmsConsentsConfirmParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSmsConsentsConfirmParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToStringInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: contactId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "contactId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotContactIdVal int64
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToStringInt64(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotContactIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "contactId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSmsConsentsOptOutParams is parameters of SiteSmsConsents_optOut operation.
-type SiteSmsConsentsOptOutParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
-}
-
-func unpackSiteSmsConsentsOptOutParams(packed middleware.Parameters) (params SiteSmsConsentsOptOutParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "contactId",
-			In:   "path",
-		}
-		params.ContactId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsConsentsOptOutParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSmsConsentsOptOutParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -31,18 +32,20 @@ type UseCase struct {
 	automations *automations.Module
 	unsubs      *unsubscribes.Module
 	stops       *channelstop.Module
+	consent     *contactconsent.Module
 	now         func() time.Time
 }
 
 // New builds the unsubscribe use case over the bus, Outbound send, which reads the Broadcast or
 // Automation a text came from, the Automations, whose Enrollment an unsubscribe from one exits,
 // the opt-outs, which an opt-out by hand is read back from, the Channel stops, which record an
-// opt-out on email, telegram and sms with its contacts effects, and the Instance clock.
+// opt-out on email, telegram and sms with its contacts effects, the consent read, which a
+// Contact's opt-out from its page answers, and the Instance clock.
 func New(bus *events.Bus, out *outboundmessages.Module, enrollments *automations.Module, unsubs *unsubscribes.Module,
-	stops *channelstop.Module, now func() time.Time,
+	stops *channelstop.Module, consent *contactconsent.Module, now func() time.Time,
 ) *UseCase {
 	return &UseCase{
-		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, now: now,
+		bus: bus, out: out, automations: enrollments, unsubs: unsubs, stops: stops, consent: consent, now: now,
 	}
 }
 

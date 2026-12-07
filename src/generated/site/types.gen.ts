@@ -3340,6 +3340,20 @@ export const ContactImportWarning = { DISPOSABLE_EMAIL: 'disposable_email', ROLE
 export type ContactImportWarning = typeof ContactImportWarning[keyof typeof ContactImportWarning];
 
 /**
+ * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
+ */
+export type ContactOptOutInput = {
+  /**
+   * The Channel of the contact's Destination that opted out
+   */
+  channel: ChannelStateChannel;
+  /**
+   * The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived Automation of the Workspace whose live version has an email step; on `sms` and `telegram` `everything` only
+   */
+  sendingSource: SendingSourceInput;
+};
+
+/**
  * One figure of a Control group period, for the Control group and for the rest of the Contacts:
  * the difference is the rest's minus the Control group's, which is what the marketing adds, with
  * its 95% confidence interval
@@ -17878,6 +17892,11 @@ export type SiteAutomationsListFilterDirection = SortDirection;
 export type SiteAutomationsListFilterName = string;
 
 /**
+ * true keeps the automations whose live version has an email step, in any of its paths
+ */
+export type SiteAutomationsListFilterSendsEmail = boolean;
+
+/**
  * What the list is ordered by; the default is createdAt
  */
 export type SiteAutomationsListFilterSort = SiteAutomationsSort;
@@ -20939,6 +20958,10 @@ export type SiteAutomationsListData = {
      */
     state?: SiteAutomationState;
     /**
+     * true keeps the automations whose live version has an email step, in any of its paths
+     */
+    sendsEmail?: boolean;
+    /**
      * What the list is ordered by; the default is createdAt
      */
     sort?: SiteAutomationsSort;
@@ -23590,6 +23613,39 @@ export type SiteEngagementTrackingCreateResponses = {
 
 export type SiteEngagementTrackingCreateResponse = SiteEngagementTrackingCreateResponses[keyof SiteEngagementTrackingCreateResponses];
 
+export type SiteContactOptOutsCreateData = {
+  body: ContactOptOutInput;
+  path: {
+    workspaceId: EntityId;
+    contactId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/contacts/{contactId}/opt-outs';
+};
+
+export type SiteContactOptOutsCreateErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
+   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
+   * as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteContactOptOutsCreateError = SiteContactOptOutsCreateErrors[keyof SiteContactOptOutsCreateErrors];
+
+export type SiteContactOptOutsCreateResponses = {
+  /**
+   * The request has succeeded.
+   */
+  200: ContactConsent;
+};
+
+export type SiteContactOptOutsCreateResponse = SiteContactOptOutsCreateResponses[keyof SiteContactOptOutsCreateResponses];
+
 export type SiteSmsConsentsConfirmData = {
   body: ConsentEvidence;
   path: {
@@ -23622,39 +23678,6 @@ export type SiteSmsConsentsConfirmResponses = {
 };
 
 export type SiteSmsConsentsConfirmResponse = SiteSmsConsentsConfirmResponses[keyof SiteSmsConsentsConfirmResponses];
-
-export type SiteSmsConsentsOptOutData = {
-  body?: never;
-  path: {
-    workspaceId: EntityId;
-    contactId: EntityId;
-  };
-  query?: never;
-  url: '/workspaces/{workspaceId}/contacts/{contactId}/sms-opt-outs';
-};
-
-export type SiteSmsConsentsOptOutErrors = {
-  /**
-   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
-   * status is the response's and the body's `status`, and `code` tells apart the answers a client
-   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
-   * rate limit, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`; the body's
-   * `retryAfter` is the wait for a client that reads only the body. Every operation declares it,
-   * as the `default` response (ADR 0103).
-   */
-  default: ProblemDetails;
-};
-
-export type SiteSmsConsentsOptOutError = SiteSmsConsentsOptOutErrors[keyof SiteSmsConsentsOptOutErrors];
-
-export type SiteSmsConsentsOptOutResponses = {
-  /**
-   * The request has succeeded.
-   */
-  200: SmsConsent;
-};
-
-export type SiteSmsConsentsOptOutResponse = SiteSmsConsentsOptOutResponses[keyof SiteSmsConsentsOptOutResponses];
 
 export type SiteTagsListForContactData = {
   body?: never;

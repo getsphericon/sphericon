@@ -618,6 +618,17 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contact-imports
 	SiteContactImportsUpload(ctx context.Context, req SiteContactImportsUploadReq, params SiteContactImportsUploadParams) (*SiteContactImport, error)
+	// SiteContactOptOutsCreate implements SiteContactOptOuts_create operation.
+	//
+	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a
+	// Channel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, and an opt-out
+	// of an Automation ends the contact's Enrollment in it; on `sms` its phone; on `telegram` the Telegram
+	// user of each of its chats. Idempotent. Only the person can undo it. 422 when the contact has no
+	// Destination on the Channel, for a source the Channel does not take, and for an Automation that is
+	// archived, sends no email or is not the Workspace's. Answers the contact's consent after it.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/opt-outs
+	SiteContactOptOutsCreate(ctx context.Context, req *ContactOptOutInput, params SiteContactOptOutsCreateParams) (*ContactConsent, error)
 	// SiteContactsCreate implements SiteContacts_create operation.
 	//
 	// Create a resource from the site UI.
@@ -1461,13 +1472,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
 	SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
-	// SiteSmsConsentsOptOut implements SiteSmsConsents_optOut operation.
-	//
-	// Record an SMS opt-out that reached you by another route (an email, a call): the contact's number
-	// gets no more texts from the Workspace. Idempotent. 422 when the contact has no phone.
-	//
-	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-opt-outs
-	SiteSmsConsentsOptOut(ctx context.Context, params SiteSmsConsentsOptOutParams) (*SmsConsent, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
 	// Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.

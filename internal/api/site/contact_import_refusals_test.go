@@ -17,6 +17,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -266,7 +267,7 @@ func TestAnImportedUnsubscribeIsOrderedByItsTime(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	left := time.Now().UTC().Add(-48 * time.Hour).Truncate(time.Second)
 	_, err := unsubscriberecording.New(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*automations.Module](env), testhelper.Module[*unsubscribes.Module](env),
-		testhelper.Module[*channelstop.Module](env), func() time.Time { return left }).
+		testhelper.Module[*channelstop.Module](env), testhelper.Module[*contactconsent.Module](env), func() time.Time { return left }).
 		Unsubscribe(ctx, acme, fixtures.ContactAliceEmail, sendingsource.Everything())
 	require.NoError(t, err)
 	require.NoError(t, confirmations.New(env.Bus, unsubscribes.New(), func() time.Time { return left.Add(24 * time.Hour) }).

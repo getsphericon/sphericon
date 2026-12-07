@@ -817,6 +817,10 @@ const (
 	AutomationTyrellMatrixID = 5551
 	// AutomationTyrellMatrixName is from fixtures/automations.
 	AutomationTyrellMatrixName = "Matrix welcome"
+	// AutomationVantageSplitEmailID is from fixtures/automations.
+	AutomationVantageSplitEmailID = 2233
+	// AutomationVantageSplitEmailName is from fixtures/automations.
+	AutomationVantageSplitEmailName = "Split welcome"
 	// AutomationVantageWelcomeID is from fixtures/automations.
 	AutomationVantageWelcomeID = 2232
 	// AutomationVantageWelcomeName is from fixtures/automations.
