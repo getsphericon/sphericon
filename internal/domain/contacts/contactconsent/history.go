@@ -11,12 +11,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/channels"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
@@ -72,19 +72,14 @@ type held struct {
 	current     bool
 }
 
-// historyOf reads the Consent history of each Destination the Contact has or had on each Channel
+// histories is the Consent history of each Destination the Contact has or had on each Channel
 // (ADR 0141): the ones it holds now (current, on Telegram the chat that fares best first) and the
-// ones its consent rows or consent Events name; chats are the Contact's Telegram chats. A
-// Destination's facts are read by the Destination, not by the Contact, from its consent Events and
-// from the rows no Event stands for: a fact with no Event stands on its row; a past opt-out a return
-// removed stands on its Events. A Telegram Event names the Contact and the bot, not the Telegram
-// user: it is the user of the Contact's chat with that bot, else the Contact's first Telegram
-// Destination, else a Destination of its own that names no user.
-func historyOf(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*ent.Binding, current map[channels.Channel][]string) (map[channels.Channel][]DestinationHistory, error) {
-	r, err := readHistory(ctx, s, c, chats, current)
-	if err != nil {
-		return nil, err
-	}
+// ones its consent rows or consent Events name. A Destination's facts are read by the Destination,
+// not by the Contact, from its consent Events and from the rows no Event stands for: a fact with no
+// Event stands on its row; a past opt-out a return removed stands on its Events. A Telegram Event
+// names the Contact and the bot, not the Telegram user: it is the one user telegramUser finds, else
+// a Destination of its own that names no user.
+func (r *historyRead) histories() (map[channels.Channel][]DestinationHistory, error) {
 	out := map[channels.Channel][]DestinationHistory{}
 	for _, ch := range channels.All() {
 		var hs []DestinationHistory
@@ -121,12 +116,14 @@ func historyOf(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*ent.
 	return out, nil
 }
 
-// historyRead is what a Contact's Consent history is assembled from.
+// historyRead is what a Contact's Consent history and its opt-outs' messages are assembled from.
 type historyRead struct {
 	destinations map[channels.Channel][]held
 	// facts are the consent Events read back, by Channel and Destination, in the order they
-	// occurred; telegramUnknown the entries of Telegram Events no Destination could be found for.
+	// occurred; own the Contact's own among them, the Telegram ones' Destination found by
+	// telegramUser; telegramUnknown the entries of Telegram Events no Destination could be found for.
 	facts           map[destKey][]factEvent
+	own             []factEvent
 	telegramUnknown []HistoryEntry
 	optOuts         map[destKey][]*ent.Unsubscribe
 	confirmations   map[destKey][]*ent.Confirmation
@@ -148,101 +145,115 @@ type factEvent struct {
 }
 
 // readHistory reads the Destinations of the Contact's on each Channel and their consent rows and
-// Events.
-func readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*ent.Binding, current map[channels.Channel][]string) (historyRead, error) {
+// Events; current is each Channel's Destinations it holds now, chats its Telegram chats.
+func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, chats []*ent.Binding, current map[channels.Channel][]string) (historyRead, error) {
 	r := historyRead{destinations: map[channels.Channel][]held{}, facts: map[destKey][]factEvent{}}
-	add := func(ch channels.Channel, dest string, isCurrent bool) {
-		if dest == "" || r.holds(ch, dest) {
-			return
-		}
-		r.destinations[ch] = append(r.destinations[ch], held{destination: dest, current: isCurrent})
-	}
 	for _, ch := range channels.All() {
 		for _, d := range current[ch] {
-			add(ch, d, true)
+			r.add(ch, d, true)
 		}
 	}
 	// The Destinations the Contact's rows name: an opt-out, a Confirmation or a Suppression keeps its
 	// Contact (an Engagement tracking consent does not, its Events do).
-	ownOptOuts, err := s.Unsubscribe().Query().Where(unsubscribe.ContactID(c.ID)).All(ctx)
-	if err != nil {
-		return r, fmt.Errorf("read the contact's opt-outs: %w", err)
+	if err := r.addRowsOf(ctx, s, c.ID); err != nil {
+		return r, err
 	}
-	ownConfirmations, err := s.Confirmation().Query().Where(confirmation.ContactID(c.ID)).All(ctx)
-	if err != nil {
-		return r, fmt.Errorf("read the contact's confirmations: %w", err)
+	// Every consent Event of the Contact's, and every one that names one of its Destinations, whoever's
+	// it was: those its rows name, and those its own consent Events name.
+	ownEvents := func(column string) *sql.Selector {
+		sub := sql.Select(column).From(sql.Table(event.Table))
+		events.IsConsentFact()(sub)
+		return sub.Where(sql.EQ(sub.C(event.FieldContactID), c.ID))
 	}
-	ownSuppressions, err := s.Suppression().Query().Where(suppression.ContactID(c.ID)).All(ctx)
-	if err != nil {
-		return r, fmt.Errorf("read the contact's suppressions: %w", err)
-	}
-	for _, optOut := range ownOptOuts {
-		add(optOut.Channel, optOut.Destination, false)
-	}
-	for _, conf := range ownConfirmations {
-		add(conf.Channel, conf.Destination, false)
-	}
-	for _, sup := range ownSuppressions {
-		add(sup.Channel, sup.Destination, false)
-	}
-	// The Destinations the Contact's consent Events name.
-	ownEvents, err := s.Event().Query().
-		Where(event.ContactID(c.ID), events.IsConsentFact()).
-		All(ctx)
-	if err != nil {
-		return r, fmt.Errorf("read the contact's consent events: %w", err)
-	}
-	for _, e := range ownEvents {
-		if f, ok := events.ConsentFactOf(e); ok {
-			add(f.Channel, f.Destination, false)
-		}
-	}
-	// Every consent Event that names one of the Destinations, whoever's it was, and the Contact's own
-	// Telegram ones, which name no Telegram user.
 	all, err := s.Event().Query().
 		Where(events.IsConsentFact(), event.Or(
 			event.ContactID(c.ID),
 			event.EmailIn(destinationsOf(r.destinations[channels.Email])...),
 			event.PhoneIn(destinationsOf(r.destinations[channels.SMS])...),
+			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldEmail), ownEvents(event.FieldEmail))) },
+			func(sel *sql.Selector) { sel.Where(sql.In(sel.C(event.FieldPhone), ownEvents(event.FieldPhone))) },
 		)).
 		Order(ent.Asc(event.FieldOccurredAt), ent.Asc(event.FieldID)).
 		All(ctx)
 	if err != nil {
-		return r, fmt.Errorf("read the destinations' consent events: %w", err)
+		return r, fmt.Errorf("read the consent events: %w", err)
 	}
-	// The Telegram user of each of the Contact's chats, by the bot it is with.
-	bots := lo.SliceToMap(chats, func(b *ent.Binding) (int64, string) { return b.IntegrationID, b.Destination })
-	telegram := destinationsOf(r.destinations[channels.Telegram])
+	read := make([]factEvent, 0, len(all))
 	for _, e := range all {
 		f, ok := events.ConsentFactOf(e)
 		if !ok {
 			continue
 		}
+		mine := e.ContactID != nil && *e.ContactID == c.ID
 		switch f.Channel {
 		case channels.Telegram:
-			if e.ContactID == nil || *e.ContactID != c.ID {
+			// A Telegram Event names its Contact and the bot, not the user: another Contact's is not
+			// this one's.
+			if !mine {
 				continue
 			}
-			// A Telegram Event names its Contact and the bot: its Telegram user is the one of the
-			// Contact's chat with that bot, else the Contact's first Telegram Destination.
-			f.Destination = lo.CoalesceOrEmpty(bots[f.IntegrationID], lo.FirstOrEmpty(telegram))
+			f.Destination = telegramUser(f, chats)
 			if f.Destination == "" {
 				r.telegramUnknown = append(r.telegramUnknown, entryOf(f, e))
 				continue
 			}
 		case channels.Email, channels.SMS:
-			// Named by its email or its phone.
+			// Named by its email or its phone: the Contact's own name its past Destinations.
+			if mine {
+				r.add(f.Channel, f.Destination, false)
+			}
 		}
-		k := destKey{f.Channel, f.Destination}
-		if !r.holds(f.Channel, f.Destination) {
-			continue
+		fe := factEvent{event: e, fact: f}
+		read = append(read, fe)
+		if mine {
+			r.own = append(r.own, fe)
 		}
-		r.facts[k] = append(r.facts[k], factEvent{event: e, fact: f})
 	}
-	if err := r.readRows(ctx, s); err != nil {
+	for _, fe := range read {
+		if k := (destKey{fe.fact.Channel, fe.fact.Destination}); r.holds(k.channel, k.destination) {
+			r.facts[k] = append(r.facts[k], fe)
+		}
+	}
+	if err := r.readRows(ctx, m.states, s); err != nil {
 		return r, err
 	}
 	return r, nil
+}
+
+// add adds dest to the Contact's Destinations on ch, once.
+func (r *historyRead) add(ch channels.Channel, dest string, isCurrent bool) {
+	if dest == "" || r.holds(ch, dest) {
+		return
+	}
+	r.destinations[ch] = append(r.destinations[ch], held{destination: dest, current: isCurrent})
+}
+
+// addRowsOf adds the Destinations the consent rows of the Contact contactID name, reading only the
+// Channel and the Destination of each.
+func (r *historyRead) addRowsOf(ctx context.Context, s *ent.Scoped, contactID int64) error {
+	var optOuts, confirmations, suppressions []namedDestination
+	if err := s.Unsubscribe().Query().Where(unsubscribe.ContactID(contactID)).
+		Select(unsubscribe.FieldChannel, unsubscribe.FieldDestination).Scan(ctx, &optOuts); err != nil {
+		return fmt.Errorf("read the contact's opt-outs: %w", err)
+	}
+	if err := s.Confirmation().Query().Where(confirmation.ContactID(contactID)).
+		Select(confirmation.FieldChannel, confirmation.FieldDestination).Scan(ctx, &confirmations); err != nil {
+		return fmt.Errorf("read the contact's confirmations: %w", err)
+	}
+	if err := s.Suppression().Query().Where(suppression.ContactID(contactID)).
+		Select(suppression.FieldChannel, suppression.FieldDestination).Scan(ctx, &suppressions); err != nil {
+		return fmt.Errorf("read the contact's suppressions: %w", err)
+	}
+	for _, d := range slices.Concat(optOuts, confirmations, suppressions) {
+		r.add(d.Channel, d.Destination, false)
+	}
+	return nil
+}
+
+// namedDestination is the Destination a consent row names, on its Channel.
+type namedDestination struct {
+	Channel     channels.Channel `json:"channel"`
+	Destination string           `json:"destination"`
 }
 
 // holds reports whether dest is one of the Contact's Destinations on ch.
@@ -250,63 +261,57 @@ func (r *historyRead) holds(ch channels.Channel, dest string) bool {
 	return slices.ContainsFunc(r.destinations[ch], func(h held) bool { return h.destination == dest })
 }
 
-// keys are the keys each Destination's rows may be kept by (destkey): on sms the number and its
-// hash, mapped back to the Destination.
-func (r *historyRead) keys() map[destKey]string {
-	out := map[destKey]string{}
+// readRows reads the consent rows of the Destinations (eligibility.ConsentRows), the lifted
+// Suppressions and the Engagement tracking consents too, by the Destination each is kept for: on sms
+// by the number or its hash (destkey).
+func (r *historyRead) readRows(ctx context.Context, states *eligibility.Module, s *ent.Scoped) error {
+	keys := map[destKey]string{}
+	in := eligibility.RowsInput{Keys: map[channels.Channel][]string{}, Lifted: true, Tracking: true}
 	for ch, hs := range r.destinations {
 		for _, h := range hs {
 			for _, k := range destkey.Keys(ch, h.destination) {
-				out[destKey{ch, k}] = h.destination
+				keys[destKey{ch, k}] = h.destination
+				in.Keys[ch] = append(in.Keys[ch], k)
 			}
 		}
 	}
-	return out
-}
-
-// readRows reads the consent rows of the Destinations, by the Destination each is kept for.
-func (r *historyRead) readRows(ctx context.Context, s *ent.Scoped) error {
-	keys := r.keys()
-	if len(keys) == 0 {
-		return nil
-	}
-	of := func(sel *sql.Selector) {
-		ps := make([]*sql.Predicate, 0, len(keys))
-		for k := range keys {
-			ps = append(ps, sql.And(
-				sql.EQ(sel.C(unsubscribe.FieldChannel), string(k.channel)),
-				sql.EQ(sel.C(unsubscribe.FieldDestination), k.destination),
-			))
-		}
-		sel.Where(sql.Or(ps...))
+	rows, err := states.ConsentRows(ctx, s, in)
+	if err != nil {
+		return err
 	}
 	key := func(ch channels.Channel, stored string) destKey { return destKey{ch, keys[destKey{ch, stored}]} }
-	optOuts, err := s.Unsubscribe().Query().Where(predicate.Unsubscribe(of)).Order(ent.Asc(unsubscribe.FieldID)).All(ctx)
-	if err != nil {
-		return fmt.Errorf("read the destinations' opt-outs: %w", err)
-	}
-	r.optOuts = lo.GroupBy(optOuts, func(optOut *ent.Unsubscribe) destKey { return key(optOut.Channel, optOut.Destination) })
-	confirmations, err := s.Confirmation().Query().Where(predicate.Confirmation(of)).Order(ent.Asc(confirmation.FieldID)).All(ctx)
-	if err != nil {
-		return fmt.Errorf("read the destinations' confirmations: %w", err)
-	}
-	r.confirmations = lo.GroupBy(confirmations, func(conf *ent.Confirmation) destKey { return key(conf.Channel, conf.Destination) })
-	suppressions, err := s.Suppression().Query().Where(predicate.Suppression(of)).Order(ent.Asc(suppression.FieldID)).All(ctx)
-	if err != nil {
-		return fmt.Errorf("read the destinations' suppressions: %w", err)
-	}
-	r.suppressions = lo.GroupBy(suppressions, func(sup *ent.Suppression) destKey { return key(sup.Channel, sup.Destination) })
-	tracking, err := s.EngagementTrackingConsent().Query().Where(predicate.EngagementTrackingConsent(of)).All(ctx)
-	if err != nil {
-		return fmt.Errorf("read the destinations' tracking consents: %w", err)
-	}
-	r.tracking = lo.GroupBy(tracking, func(consent *ent.EngagementTrackingConsent) destKey { return key(consent.Channel, consent.Destination) })
-	stamps, err := s.ConsentStamp().Query().Where(predicate.ConsentStamp(of)).Order(ent.Asc(consentstamp.FieldID)).All(ctx)
-	if err != nil {
-		return fmt.Errorf("read the destinations' consent stamps: %w", err)
-	}
-	r.stamps = lo.GroupBy(stamps, func(st *ent.ConsentStamp) destKey { return key(st.Channel, st.Destination) })
+	r.optOuts = lo.GroupBy(rows.OptOuts, func(optOut *ent.Unsubscribe) destKey { return key(optOut.Channel, optOut.Destination) })
+	r.confirmations = lo.GroupBy(rows.Confirmations, func(conf *ent.Confirmation) destKey { return key(conf.Channel, conf.Destination) })
+	r.suppressions = lo.GroupBy(rows.Suppressions, func(sup *ent.Suppression) destKey { return key(sup.Channel, sup.Destination) })
+	r.tracking = lo.GroupBy(rows.Tracking, func(consent *ent.EngagementTrackingConsent) destKey { return key(consent.Channel, consent.Destination) })
+	r.stamps = lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) destKey { return key(st.Channel, st.Destination) })
 	return nil
+}
+
+// optOutEvent is the latest of the Contact's own Events that opted destination out of src on ch;
+// nil when none is kept. An observation that changed nothing opted nothing out.
+func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src sendingsource.Source) *ent.Event {
+	for i := len(r.own) - 1; i >= 0; i-- {
+		f := r.own[i].fact
+		if f.Channel == ch && f.Kind == events.ConsentOptedOut && !f.ChangedNothing && f.Destination == destination &&
+			f.SendingSource != nil && *f.SendingSource == src {
+			return r.own[i].event
+		}
+	}
+	return nil
+}
+
+// telegramUser is the Telegram user a Telegram consent Event of the Contact's is about: the one
+// user of the Contact's chats with the bot it came through, or of all its chats when it names no
+// bot; "" when no one user is, as for a bot the Contact has no chat, or several users' chats, with.
+func telegramUser(f events.ConsentFact, chats []*ent.Binding) string {
+	users := lo.Uniq(lo.FilterMap(chats, func(b *ent.Binding, _ int) (string, bool) {
+		return b.Destination, f.IntegrationID == 0 || b.IntegrationID == f.IntegrationID
+	}))
+	if len(users) != 1 {
+		return ""
+	}
+	return users[0]
 }
 
 // entries is the Consent history of destination on ch in the order its facts occurred: its consent
@@ -319,38 +324,29 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 	for i := range facts {
 		out = append(out, entryOf(facts[i].fact, facts[i].event))
 	}
-	stamps, err := stampsBySource(r.stamps[k])
+	stamps, err := eligibility.StampsBySource(r.stamps[k])
 	if err != nil {
 		return nil, err
 	}
-	// The stamp of everything holds when a Confirmation and an Engagement tracking decision occurred.
-	everything := stamps[sendingsource.Everything()]
 	// An opt-out that stands with no Event of it after its latest return stands on its row.
 	for _, optOut := range r.optOuts[k] {
-		src, err := sendingsource.Of(optOut.SendingSource, optOut.AutomationID)
+		src, err := unsubscribes.SourceOf(optOut)
 		if err != nil {
 			return nil, fmt.Errorf("read the sending source of opt-out %d: %w", optOut.ID, err)
 		}
 		if standsOnEvent(facts, src) {
 			continue
 		}
-		at := optOut.CreatedAt
-		st := stamps[src]
-		if st != nil && st.OptOutOccurredAt != nil {
-			at = *st.OptOutOccurredAt
-		}
-		out = append(out, HistoryEntry{Kind: HistoryOptedOut, OccurredAt: at.UTC(), SendingSource: &src, Via: optOut.Via})
+		out = append(out, HistoryEntry{
+			Kind: HistoryOptedOut, OccurredAt: eligibility.OptedOutAt(src, optOut.CreatedAt, stamps), SendingSource: &src, Via: optOut.Via,
+		})
 	}
 	// A Confirmation no Event proves stands on its row.
 	confirmedByEvent := slices.ContainsFunc(facts, kindOf(HistoryConfirmed))
 	if !confirmedByEvent {
 		for _, conf := range r.confirmations[k] {
-			at := conf.CreatedAt
-			if everything != nil && everything.ConfirmationOccurredAt != nil {
-				at = *everything.ConfirmationOccurredAt
-			}
 			out = append(out, HistoryEntry{
-				Kind: HistoryConfirmed, OccurredAt: at.UTC(), Provenance: new(conf.Provenance),
+				Kind: HistoryConfirmed, OccurredAt: eligibility.ConfirmedAt(conf.CreatedAt, stamps), Provenance: new(conf.Provenance),
 				Wording: conf.Wording, EvidenceSource: conf.Source, Brand: conf.Brand,
 			})
 		}
@@ -362,9 +358,11 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 			out = append(out, HistoryEntry{Kind: HistorySuppressionLifted, OccurredAt: sup.LiftedAt.UTC(), SuppressionReason: new(sup.Reason)})
 		}
 	}
-	// An Engagement tracking consent no Event records stands on its row.
+	// An Engagement tracking consent no Event records stands on its row; the stamp of everything holds
+	// when the decision occurred.
 	decidedByEvent := slices.ContainsFunc(facts, kindOf(HistoryTrackingGranted, HistoryTrackingDenied))
 	if !decidedByEvent {
+		everything := stamps[sendingsource.Everything()]
 		for _, consent := range r.tracking[k] {
 			at := consent.UpdatedAt
 			if everything != nil && everything.EngagementTrackingOccurredAt != nil {
@@ -375,22 +373,6 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 		}
 	}
 	return sorted(out), nil
-}
-
-// stampsBySource is the consent stamps of a Destination by their Sending source, the first of each
-// in the order they were read.
-func stampsBySource(stamps []*ent.ConsentStamp) (map[sendingsource.Source]*ent.ConsentStamp, error) {
-	out := make(map[sendingsource.Source]*ent.ConsentStamp, len(stamps))
-	for _, st := range stamps {
-		src, err := sendingsource.Of(st.SendingSource, st.AutomationID)
-		if err != nil {
-			return nil, fmt.Errorf("read the sending source of consent stamp %d: %w", st.ID, err)
-		}
-		if _, ok := out[src]; !ok {
-			out[src] = st
-		}
-	}
-	return out, nil
 }
 
 // standsOnEvent reports whether the latest opt-out or return of src among facts that changed the

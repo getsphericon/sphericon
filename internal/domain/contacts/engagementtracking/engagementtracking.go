@@ -408,17 +408,11 @@ type ContactConsents struct {
 	Destinations []Consent
 }
 
-// ReadContact reads the consent of each Destination of a Contact: its email address, its phone,
-// and the Telegram user of each of its chats. A Contact without any has none.
-func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, contactID int64) (ContactConsents, error) {
-	c, err := contactOf(ctx, s, contactID)
-	if err != nil {
-		return ContactConsents{}, err
-	}
-	held, err := destinationsOf(ctx, s, c)
-	if err != nil {
-		return ContactConsents{}, err
-	}
+// ReadContact reads the consent of each Destination of the Contact c: its email address, its phone,
+// and each of telegramUsers, the Telegram users of its own chats, which its caller has read. A
+// Contact without any has none.
+func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, c *ent.Contact, telegramUsers []string) (ContactConsents, error) {
+	held := destinationsOf(c, telegramUsers)
 	dflt, err := defaultOf(ctx, s)
 	if err != nil {
 		return ContactConsents{}, err
@@ -484,10 +478,11 @@ func (m *Module) RecordByMember(ctx context.Context, s *ent.Scoped, contactID in
 		if err != nil {
 			return err
 		}
-		held, err := destinationsOf(ctx, ts, c)
+		users, err := bindings.NewReads().OwnTelegramUsers(ctx, ts, c.ID)
 		if err != nil {
-			return err
+			return fmt.Errorf("list the contact's telegram users: %w", err)
 		}
+		held := destinationsOf(c, users)
 		if !slices.Contains(held, destination{channel: in.Channel, address: address}) {
 			return ErrNotTheContacts
 		}
@@ -506,7 +501,7 @@ type destination struct {
 // destinationsOf is the Destinations of c that take a consent: its email address, its phone, and
 // the Telegram users of its own Bindings on any bot of the Workspace, the chats its card lists and
 // its sends reach (a Visitor's Binding reaches no Contact, ADR 0171).
-func destinationsOf(ctx context.Context, s *ent.Scoped, c *ent.Contact) ([]destination, error) {
+func destinationsOf(c *ent.Contact, telegramUsers []string) []destination {
 	var out []destination
 	if c.Email != nil {
 		out = append(out, destination{channel: channels.Email, address: *c.Email})
@@ -514,14 +509,10 @@ func destinationsOf(ctx context.Context, s *ent.Scoped, c *ent.Contact) ([]desti
 	if c.Phone != nil {
 		out = append(out, destination{channel: channels.SMS, address: *c.Phone})
 	}
-	users, err := bindings.NewReads().OwnTelegramUsers(ctx, s, c.ID)
-	if err != nil {
-		return nil, fmt.Errorf("list the contact's telegram users: %w", err)
-	}
-	for _, user := range users {
+	for _, user := range slices.Sorted(slices.Values(lo.Uniq(telegramUsers))) {
 		out = append(out, destination{channel: channels.Telegram, address: user})
 	}
-	return out, nil
+	return out
 }
 
 // contactOf is the Contact contactID of the Workspace, or ErrContactNotFound.
