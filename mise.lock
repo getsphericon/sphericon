@@ -1646,39 +1646,6 @@ url = "https://github.com/samber/cc-skills-golang/archive/refs/tags/v2.0.0.tar.g
 checksum = "sha256:42d4d60c6273bf53452af92ba69186d28edcde4978dd1c825ebe225d8b194701"
 url = "https://github.com/samber/cc-skills-golang/archive/refs/tags/v2.0.0.tar.gz"
 
-[[tools."http:supabase-agent-skills"]]
-version = "0.1.9"
-backend = "http:supabase-agent-skills"
-specifiers = ["latest"]
-
-[tools."http:supabase-agent-skills"."platforms.linux-arm64"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
-[tools."http:supabase-agent-skills"."platforms.linux-arm64-musl"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
-[tools."http:supabase-agent-skills"."platforms.linux-x64"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
-[tools."http:supabase-agent-skills"."platforms.linux-x64-musl"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
-[tools."http:supabase-agent-skills"."platforms.macos-arm64"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
-[tools."http:supabase-agent-skills"."platforms.macos-x64"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
-[tools."http:supabase-agent-skills"."platforms.windows-x64"]
-checksum = "sha256:c0c1dc088238432f55bda802375bfe01dcdc6efb5bbad25313487ceef5d48950"
-url = "https://github.com/supabase/agent-skills/archive/refs/tags/v0.1.9.tar.gz"
-
 [[tools."http:trailofbits-skills"]]
 version = "149d7b21f4067765b82e67029730b42d228ef4b4"
 backend = "http:trailofbits-skills"
