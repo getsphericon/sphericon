@@ -373,6 +373,7 @@ var (
 	ErrorsPresetParamsInvalid                             = ID{key: "errors.preset_params_invalid"}
 	ErrorsPresetParamsWithoutPreset                       = ID{key: "errors.preset_params_without_preset"}
 	ErrorsPresetUnknown                                   = ID{key: "errors.preset_unknown"}
+	ErrorsPrivacyAddressInvalid                           = ID{key: "errors.privacy_address_invalid"}
 	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
 	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}

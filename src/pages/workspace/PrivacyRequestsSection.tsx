@@ -1,6 +1,7 @@
 import { Alert, Box, Button, Group, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -13,10 +14,12 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useContactExport } from '../../hooks/useContactExport.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
+import { StandingRefusals } from './StandingRefusals.tsx'
 
 // The two decisions the lookup drives. Erase is possible exactly while Erasure would find
 // something: a Contact, delivery records or captured messages hold the address (kept
-// opt-outs alone do not count). Nothing is held when every count is zero and no Contact exists.
+// opt-outs alone do not count). Nothing is held when every count is zero, no Contact exists and
+// no tracking refusal stands (one is kept without a count of its own).
 function canErase(held: SiteContactHoldings): boolean {
   return held.contactHeld || held.deliveryRecords > 0 || held.capturedMessages > 0
 }
@@ -28,7 +31,8 @@ function holdsNothing(held: SiteContactHoldings): boolean {
     held.deliveryRecords === 0 &&
     held.unsubscribes === 0 &&
     held.suppressions === 0 &&
-    held.capturedMessages === 0
+    held.capturedMessages === 0 &&
+    held.trackingRefusals.length === 0
   )
 }
 
@@ -94,9 +98,10 @@ function EraseAction({
   )
 }
 
-// LookupResult shows what the Workspace holds for the looked-up address, as counts.
-// Erase and Export build on this result: Erase reads the same lookup (canErase) to decide
-// whether it is offered.
+// LookupResult shows what the Workspace holds for the looked-up address, as counts, and the
+// refusals that still stand for it. Erase and Export build on this result: Erase reads the same
+// lookup (canErase) to decide whether it is offered. A phone number leads to neither, since both
+// find a person by email address, so its result is the refusals alone.
 function LookupResult({
   workspaceId,
   email,
@@ -107,14 +112,49 @@ function LookupResult({
   held: SiteContactHoldings
 }) {
   const { t } = useTranslation()
-  const exportMutation = useContactExport(workspaceId)
 
   if (holdsNothing(held)) {
     return <Text>{t(($) => $.settings.privacy.nothingHeld)}</Text>
   }
+  const byKind = {
+    email_address: <EmailHoldings workspaceId={workspaceId} email={email} held={held} />,
+    phone_number: (
+      <Text c="dimmed" size="sm">
+        {t(($) => $.settings.privacy.phoneHint)}
+      </Text>
+    ),
+  } satisfies Record<SiteContactHoldings['addressKind'], ReactNode>
+  return (
+    <Stack gap="md">
+      <Stack gap={4}>
+        <Title order={5}>{t(($) => $.settings.privacy.resultTitle)}</Title>
+        <Text>{t(($) => $.settings.privacy.unsubscribes, { n: held.unsubscribes })}</Text>
+        <Text>{t(($) => $.settings.privacy.suppressions, { n: held.suppressions })}</Text>
+      </Stack>
+      {byKind[held.addressKind]}
+      <Stack gap="xs">
+        <Title order={5}>{t(($) => $.settings.privacy.standingTitle)}</Title>
+        <StandingRefusals held={held} />
+      </Stack>
+    </Stack>
+  )
+}
+
+// EmailHoldings is what only an email address has: the Contact and the counts Erasure removes,
+// and the Export and Erase that find the person by the address.
+function EmailHoldings({
+  workspaceId,
+  email,
+  held,
+}: {
+  workspaceId: string
+  email: string
+  held: SiteContactHoldings
+}) {
+  const { t } = useTranslation()
+  const exportMutation = useContactExport(workspaceId)
   return (
     <Stack gap={4}>
-      <Title order={5}>{t(($) => $.settings.privacy.resultTitle)}</Title>
       <Text>
         {held.contactHeld
           ? t(($) => $.settings.privacy.contactHeld)
@@ -123,9 +163,7 @@ function LookupResult({
       <Text>{t(($) => $.settings.privacy.events, { n: held.events })}</Text>
       <Text>{t(($) => $.settings.privacy.deliveryRecords, { n: held.deliveryRecords })}</Text>
       <Text>{t(($) => $.settings.privacy.capturedMessages, { n: held.capturedMessages })}</Text>
-      <Text>{t(($) => $.settings.privacy.unsubscribes, { n: held.unsubscribes })}</Text>
-      <Text>{t(($) => $.settings.privacy.suppressions, { n: held.suppressions })}</Text>
-      <Group>
+      <Group mt="xs">
         <Button
           variant="default"
           disabled={!held.contactHeld}
@@ -140,16 +178,16 @@ function LookupResult({
   )
 }
 
-// PrivacyRequestsSection answers the first step of a Privacy request: type the address
-// the person wrote from and see what the Workspace holds for it. The caller shows it to
-// owners and admins only.
+// PrivacyRequestsSection answers the first step of a Privacy request: type the address or the
+// phone number the person wrote from and see what the Workspace holds for it. The caller shows it
+// to owners and admins only.
 export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const [draft, setDraft] = useState('')
-  const [email, setEmail] = useState('')
+  const [address, setAddress] = useState('')
   const lookup = useQuery({
-    ...siteContactsLookupOptions({ path: { workspaceId }, query: { email } }),
-    enabled: email !== '',
+    ...siteContactsLookupOptions({ path: { workspaceId }, query: { address } }),
+    enabled: address !== '',
     retry: false,
   })
 
@@ -161,12 +199,12 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          setEmail(draft.trim().toLowerCase())
+          setAddress(draft.trim().toLowerCase())
         }}
       >
         <Group align="flex-end">
           <TextInput
-            label={t(($) => $.settings.privacy.emailLabel)}
+            label={t(($) => $.settings.privacy.addressLabel)}
             value={draft}
             onChange={(event) => setDraft(event.currentTarget.value)}
             miw={280}
@@ -180,12 +218,12 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
         {lookup.isError ? (
           <Alert color="red">
             {hasErrorStatus(lookup.error, [422])
-              ? t(($) => $.settings.privacy.invalidEmail)
+              ? t(($) => $.settings.privacy.invalidAddress)
               : t(($) => $.settings.privacy.lookupError)}
           </Alert>
         ) : null}
         {lookup.data ? (
-          <LookupResult workspaceId={workspaceId} email={email} held={lookup.data} />
+          <LookupResult workspaceId={workspaceId} email={address} held={lookup.data} />
         ) : null}
       </Stack>
     </Box>

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -34,7 +35,23 @@ func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 	assert.False(t, still)
 
 	got := lookup(t, c, fixtures.AcmeID, fixtures.ContactExportSubjectEmail)
-	assert.Equal(t, siteapi.SiteContactHoldings{Unsubscribes: 1, Suppressions: 1}, *got)
+	assert.Equal(t, siteapi.SiteContactHoldings{
+		AddressKind:  siteapi.SiteHoldingsAddressKindEmailAddress,
+		Unsubscribes: 1, Suppressions: 1,
+		StandingOptOuts: []siteapi.SiteHeldOptOut{{
+			Channel:        siteapi.ChannelStateChannelEmail,
+			SendingSource:  siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts},
+			AutomationName: siteapi.NilString{Null: true},
+			Via:            siteapi.NilOptOutVia{Null: true},
+			OptedOutAt:     siteapi.Timestamp(time.Date(2026, time.February, 4, 0, 0, 0, 0, time.UTC)),
+		}},
+		ActiveSuppressions: []siteapi.SiteHeldSuppression{{
+			Channel:      siteapi.SuppressionChannelEmail,
+			Reason:       siteapi.SuppressionReasonManual,
+			SuppressedAt: siteapi.Timestamp(time.Date(2026, time.February, 5, 0, 0, 0, 0, time.UTC)),
+		}},
+		TrackingRefusals: []siteapi.SiteHeldTrackingRefusal{},
+	}, *got)
 }
 
 // An address nothing holds, and one of another Workspace, answer not-found.

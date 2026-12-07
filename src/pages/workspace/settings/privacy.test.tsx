@@ -38,17 +38,30 @@ const workspace: SiteWorkspaceResource = workspacePayload({
   mcpUrl: 'https://mcp.sphericon.test/',
 })
 
+// No refusal stands: the lists of an answer whose counts hold none.
+const noneStanding = { standingOptOuts: [], activeSuppressions: [], trackingRefusals: [] }
+
 const held: SiteContactHoldings = {
+  addressKind: 'email_address',
   contactHeld: true,
   events: 12,
   deliveryRecords: 3,
   unsubscribes: 1,
   suppressions: 2,
   capturedMessages: 4,
+  ...noneStanding,
 }
 
-async function lookUp(screen: Screen, email: string) {
-  await screen.getByLabelText('Email address').fill(email)
+// The text of each cell of each row of the page's table, the header row's none.
+function tableCells(screen: Screen): string[][] {
+  return screen
+    .getByRole('row')
+    .elements()
+    .map((row) => [...row.querySelectorAll('td')].map((cell) => cell.textContent.trim()))
+}
+
+async function lookUp(screen: Screen, address: string) {
+  await screen.getByLabelText('Email address or phone number').fill(address)
   await screen.getByRole('button', { name: 'Look up' }).click()
 }
 
@@ -57,7 +70,7 @@ test('contacts:erase looks up an address and sees what is held as counts', async
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup(({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('email'))
+      asked.push(new URL(request.url).searchParams.get('address'))
       return Response.json(held)
     }),
   )
@@ -80,12 +93,14 @@ test('an address nothing holds says nothing is held', async () => {
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup({
       body: {
+        addressKind: 'email_address',
         contactHeld: false,
         events: 0,
         deliveryRecords: 0,
         unsubscribes: 0,
         suppressions: 0,
         capturedMessages: 0,
+        ...noneStanding,
       },
     }),
   )
@@ -105,7 +120,11 @@ test('a rejected address shows the problem instead of a result', async () => {
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'not an address')
 
-  await expect.element(screen.getByText('This is not a valid email address')).toBeInTheDocument()
+  await expect
+    .element(
+      screen.getByText('This is not a valid email address or phone number with its country code'),
+    )
+    .toBeInTheDocument()
   await expect.element(screen.getByText('Could not look up the address')).not.toBeInTheDocument()
 })
 
@@ -148,12 +167,14 @@ test('Export is disabled when the address has no Contact', async () => {
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup({
       body: {
+        addressKind: 'email_address',
         contactHeld: false,
         events: 4,
         deliveryRecords: 0,
         unsubscribes: 0,
         suppressions: 0,
         capturedMessages: 0,
+        ...noneStanding,
       },
     }),
   )
@@ -173,10 +194,12 @@ test('without contacts:erase the section is not offered', async () => {
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
 
   await expect.element(screen.getByText(/Only owners and admins/)).toBeInTheDocument()
-  await expect.element(screen.getByLabelText('Email address')).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByLabelText('Email address or phone number'))
+    .not.toBeInTheDocument()
 })
 
-const noOptOuts = { unsubscribes: 0, suppressions: 0, capturedMessages: 0 }
+const noOptOuts = { unsubscribes: 0, suppressions: 0, capturedMessages: 0, ...noneStanding }
 
 test('Erase asks for a confirmation that says what is removed, anonymized and kept, then erases', async () => {
   const erased: (string | null)[] = []
@@ -216,12 +239,14 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
     handleSiteContactsLookup(() => Response.json(current)),
     handleSiteContactsErase(() => {
       current = {
+        addressKind: 'email_address',
         contactHeld: false,
         events: 0,
         deliveryRecords: 0,
         unsubscribes: 1,
         suppressions: 2,
         capturedMessages: 0,
+        ...noneStanding,
       }
       return new Response(null, { status: 204 })
     }),
@@ -243,23 +268,34 @@ test('after an Erase the lookup shows only the kept opt-outs and Erase is disabl
 test('Erase is enabled for delivery records alone and disabled when only opt-outs remain', async () => {
   // What a lookup finds for each address.
   const lookups = new Map<string | null, unknown>([
-    ['records@example.com', { contactHeld: false, events: 0, deliveryRecords: 2, ...noOptOuts }],
+    [
+      'records@example.com',
+      {
+        addressKind: 'email_address',
+        contactHeld: false,
+        events: 0,
+        deliveryRecords: 2,
+        ...noOptOuts,
+      },
+    ],
     [
       'kept@example.com',
       {
+        addressKind: 'email_address',
         contactHeld: false,
         events: 0,
         deliveryRecords: 0,
         unsubscribes: 1,
         suppressions: 1,
         capturedMessages: 0,
+        ...noneStanding,
       },
     ],
   ])
   worker.use(
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup(({ request }) =>
-      Response.json(answerOf(lookups, new URL(request.url).searchParams.get('email'))),
+      Response.json(answerOf(lookups, new URL(request.url).searchParams.get('address'))),
     ),
   )
 
@@ -277,6 +313,7 @@ test('Erase is enabled for captured messages alone, shown as a count', async () 
     handleSiteWorkspacesList({ body: [workspace] }),
     handleSiteContactsLookup({
       body: {
+        addressKind: 'email_address',
         contactHeld: false,
         events: 0,
         deliveryRecords: 0,
@@ -313,4 +350,104 @@ test('a not-found answer says nothing was found and refreshes the lookup', async
 
   await expect.element(screen.getByText(/Nothing found for this address/)).toBeInTheDocument()
   await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
+})
+
+test('the lookup lists the refusals that stand, each by what it refuses, how and since when', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteContactsLookup({
+      body: {
+        ...held,
+        contactHeld: false,
+        standingOptOuts: [
+          {
+            channel: 'email',
+            sendingSource: { kind: 'automation', automationId: testId(7) },
+            automationName: 'Retired drip',
+            via: 'link',
+            optedOutAt: '2026-01-04T00:00:00Z',
+          },
+          {
+            channel: 'email',
+            sendingSource: { kind: 'everything' },
+            automationName: null,
+            via: null,
+            optedOutAt: '2026-01-05T00:00:00Z',
+          },
+        ],
+        activeSuppressions: [
+          { channel: 'email', reason: 'complaint', suppressedAt: '2026-01-06T00:00:00Z' },
+        ],
+        trackingRefusals: [{ channel: 'email', provenance: 'page' }],
+      },
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, 'erased@example.com')
+
+  // The header row, then a row per refusal: what it refuses, its Channel, how, since when.
+  await expect
+    .poll(() => tableCells(screen))
+    .toEqual([
+      [],
+      ['Opted out of Retired drip', 'Email', 'Unsubscribe link', expect.any(String)],
+      ['Opted out of everything', 'Email', '-', expect.any(String)],
+      ['Suppressed: Complaint', 'Email', '-', expect.any(String)],
+      ['Refused engagement tracking', 'Email', 'By the person', '-'],
+    ])
+  await expectAccessible()
+})
+
+test('an address no refusal stands for shows the empty list', async () => {
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteContactsLookup({ body: held }),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, 'alice@example.com')
+
+  await expect.element(screen.getByText('No refusals stand')).toBeInTheDocument()
+})
+
+test('a phone number shows its refusals without the counts and actions of an address', async () => {
+  const asked: (string | null)[] = []
+  worker.use(
+    handleSiteWorkspacesList({ body: [workspace] }),
+    handleSiteContactsLookup(({ request }) => {
+      asked.push(new URL(request.url).searchParams.get('address'))
+      return Response.json({
+        addressKind: 'phone_number',
+        contactHeld: false,
+        events: 0,
+        deliveryRecords: 0,
+        unsubscribes: 1,
+        suppressions: 0,
+        capturedMessages: 0,
+        standingOptOuts: [
+          {
+            channel: 'sms',
+            sendingSource: { kind: 'everything' },
+            automationName: null,
+            via: 'keyword',
+            optedOutAt: '2026-01-05T00:00:00Z',
+          },
+        ],
+        activeSuppressions: [],
+        trackingRefusals: [],
+      } satisfies SiteContactHoldings)
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, ' +1 415 555 0302 ')
+
+  await expect
+    .poll(() => tableCells(screen))
+    .toEqual([[], ['Opted out of everything', 'SMS', 'Stop keyword', expect.any(String)]])
+  await expect.element(screen.getByText(/Export and erasure find a person/)).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Contact: none')).not.toBeInTheDocument()
+  expect(asked).toEqual(['+1 415 555 0302'])
 })

@@ -909,8 +909,9 @@ func (UnimplementedHandler) SiteContactsList(ctx context.Context, params SiteCon
 
 // SiteContactsLookup implements SiteContacts_lookup operation.
 //
-// Look up what the Workspace holds for one email address (a Privacy request): counts only. An address
-// nothing holds answers with zeros, not 404. Owner or admin only.
+// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
+// and the opt-outs, Suppressions and tracking refusals that still stand for it. An address nothing
+// holds answers with zeros and empty lists, not 404. Owner or admin only.
 //
 // GET /workspaces/{workspaceId}/contacts/lookup
 func (UnimplementedHandler) SiteContactsLookup(ctx context.Context, params SiteContactsLookupParams) (r *SiteContactHoldings, _ error) {

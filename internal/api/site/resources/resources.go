@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/timezone"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
@@ -708,6 +709,22 @@ type Converter interface {
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
 	// goverter:useEmptyOnNil:slice
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource
+	// A Privacy request lookup (ADR 0141): its counts, and the refusals that stand for the address,
+	// which carry no Destination, so a phone number looked up is never in the answer.
+	// goverter:useEmptyOnNil:slice
+	// goverter:map OptOuts StandingOptOuts
+	HoldingsToResource(source contacterasure.Holdings) siteapi.SiteContactHoldings
+	// goverter:enum:transform value
+	HoldingsAddressKindToResource(source contacterasure.AddressKind) siteapi.SiteHoldingsAddressKind
+	// goverter:map . SendingSource | unsubscribeSendingSource
+	// goverter:map Edges.Automation AutomationName | heldAutomationName
+	// goverter:map CreatedAt OptedOutAt
+	HeldOptOutToResource(source *ent.Unsubscribe) siteapi.SiteHeldOptOut
+	// goverter:map CreatedAt SuppressedAt
+	HeldSuppressionToResource(source *ent.Suppression) siteapi.SiteHeldSuppression
+	HeldTrackingRefusalToResource(source *ent.EngagementTrackingConsent) siteapi.SiteHeldTrackingRefusal
+	// goverter:enum:transform value
+	ChannelStateChannelToResource(source channels.Channel) siteapi.ChannelStateChannel
 	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) siteapi.CustomFieldConditionTests
 	// goverter:enum:transform value
@@ -1297,6 +1314,15 @@ func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProvide
 		return siteapi.NilProviderLimitSource{Null: true}
 	}
 	return siteapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
+}
+
+// heldAutomationName is the name of the Automation an opt-out is of, loaded archived or not; null on
+// an opt-out of no Automation.
+func heldAutomationName(a *ent.Automation) siteapi.NilString {
+	if a == nil {
+		return siteapi.NilString{Null: true}
+	}
+	return siteapi.NewNilString(a.Name)
 }
 
 // nilEventReference is null on an Event that names no such record.
