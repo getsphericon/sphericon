@@ -1,4 +1,4 @@
-import { Fieldset, Select, Stack } from '@mantine/core'
+import { Select, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -103,8 +103,8 @@ const CountryFields = withForm({
   },
 })
 
-// The postal address of the General section's form: the country, then the fields its layout uses,
-// in its order. Choosing another country starts a blank address in it; clearing it clears the
+// The postal address of the Workspace's form: the country, then the fields its layout uses, in its
+// order. Choosing another country starts a blank address in it; clearing it clears the
 // address. `saved` is the last Save's answer, whose advice on the postal code it saved shows under
 // the postal code while the form holds that code.
 export const PostalAddressFields = withForm({
@@ -116,35 +116,33 @@ export const PostalAddressFields = withForm({
     const country = useSelector(form.store, (state) => state.values.postalAddress?.country)
 
     return (
-      <Fieldset legend={t(($) => $.settings.postalAddressLabel)}>
-        <Stack>
-          <form.Field name="postalAddress.country">
-            {(field) => (
-              <Select
-                name={field.name}
-                label={t(($) => $.settings.postalAddressCountry)}
-                description={t(($) => $.settings.postalAddressDescription)}
-                data={data.items.map(({ code, name }) => ({ value: code, label: name }))}
-                searchable
-                clearable
-                clearButtonProps={{
-                  'aria-label': t(($) => $.settings.postalAddressClear),
-                  'aria-hidden': false,
-                  tabIndex: 0,
-                }}
-                // No address has no country: the field reads none.
-                value={field.state.value || null}
-                onChange={(value) => {
-                  form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
-                }}
-                onBlur={field.handleBlur}
-                error={shownError(field.state.meta)}
-              />
-            )}
-          </form.Field>
-          {country && <CountryFields form={form} country={country} saved={saved} />}
-        </Stack>
-      </Fieldset>
+      <Stack>
+        <form.Field name="postalAddress.country">
+          {(field) => (
+            <Select
+              name={field.name}
+              label={t(($) => $.settings.postalAddressCountry)}
+              description={t(($) => $.settings.postalAddressDescription)}
+              data={data.items.map(({ code, name }) => ({ value: code, label: name }))}
+              searchable
+              clearable
+              clearButtonProps={{
+                'aria-label': t(($) => $.settings.postalAddressClear),
+                'aria-hidden': false,
+                tabIndex: 0,
+              }}
+              // No address has no country: the field reads none.
+              value={field.state.value || null}
+              onChange={(value) => {
+                form.setFieldValue('postalAddress', value ? blankAddress(value) : null)
+              }}
+              onBlur={field.handleBlur}
+              error={shownError(field.state.meta)}
+            />
+          )}
+        </form.Field>
+        {country && <CountryFields form={form} country={country} saved={saved} />}
+      </Stack>
     )
   },
 })

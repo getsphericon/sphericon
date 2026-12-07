@@ -11,9 +11,12 @@ import type {
   SiteRevenueSettingsResource,
   SiteWorkspaceResource,
 } from '../../../generated/site/types.gen.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { revisioned } from '../../../test/revisioned.ts'
 import { worker } from '../../../test/worker.ts'
 import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 
@@ -31,56 +34,81 @@ const unset: SiteRevenueSettingsResource = {
   revision: 1,
 }
 
-test('revenue:configure chooses the reporting currency and the attribution window', async () => {
-  const bodies: string[] = []
+// A setting of the section: its label over its value, found by the label.
+const settingOf = (screen: Screen, label: string) =>
+  screen.getByRole('group', { name: label, exact: true })
+
+test('revenue:configure chooses the reporting currency in its modal', async () => {
+  const stored = revisioned<SiteRevenueSettingsResource>(unset)
+  const bodies: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetRevenueSettings({ body: unset }),
+    handleSiteWorkspacesGetRevenueSettings(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
-      bodies.push(await request.text())
-      return HttpResponse.json({ reportingCurrency: 'EUR', attributionWindowDays: 14, revision: 1 })
+      const body = await request.json()
+      bodies.push(body)
+      return stored.write((current) => ({
+        reportingCurrency: body.reportingCurrency ?? current.reportingCurrency,
+      }))
     }),
   )
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
   )
 
-  const window = screen.getByRole('textbox', { name: /Attribution window/ })
-  await expect.element(window).toHaveValue('5')
-  await screen.getByRole('combobox', { name: 'Reporting currency' }).fill('EUR')
-  await screen.getByRole('option', { name: 'EUR' }).click()
-  await window.fill('14')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
+  await expect.element(settingOf(screen, 'Reporting currency').getByText('—')).toBeInTheDocument()
+  const pencil = screen.getByRole('button', { name: 'Edit reporting currency' })
+  await pencil.click()
+  const dialog = screen.getByRole('dialog', { name: 'Reporting currency' })
+  await expectAccessible()
   await expect
-    .poll(() => bodies)
-    .toEqual(['{"reportingCurrency":"EUR","attributionWindowDays":14,"revision":1}'])
+    .element(dialog.getByRole('textbox', { name: /Attribution window/ }))
+    .not.toBeInTheDocument()
+  await dialog.getByRole('combobox', { name: 'Reporting currency' }).fill('EUR')
+  await screen.getByRole('option', { name: 'EUR' }).click()
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(pencil).toHaveFocus()
+  await expect.element(settingOf(screen, 'Reporting currency').getByText('EUR')).toBeInTheDocument()
+  expect(bodies).toEqual([{ reportingCurrency: 'EUR', attributionWindowDays: 5, revision: 1 }])
 })
 
 // A read gives a currency not chosen yet as null, which the update takes and keeps (ADR 0206).
 test('revenue:configure saves the attribution window before a currency is chosen', async () => {
-  const bodies: string[] = []
+  const stored = revisioned<SiteRevenueSettingsResource>(unset)
+  const bodies: unknown[] = []
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
-    handleSiteWorkspacesGetRevenueSettings({ body: unset }),
+    handleSiteWorkspacesGetRevenueSettings(() => HttpResponse.json(stored.current)),
     handleSiteWorkspacesUpdateRevenueSettings(async ({ request }) => {
-      bodies.push(await request.text())
-      return HttpResponse.json({ reportingCurrency: null, attributionWindowDays: 7, revision: 2 })
+      const body = await request.json()
+      bodies.push(body)
+      return stored.write((current) => ({
+        attributionWindowDays: body.attributionWindowDays ?? current.attributionWindowDays,
+      }))
     }),
   )
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
   )
 
-  await screen.getByRole('textbox', { name: /Attribution window/ }).fill('7')
-  await screen.getByRole('button', { name: 'Save' }).click()
+  await expect
+    .element(settingOf(screen, 'Attribution window (days)').getByText('5'))
+    .toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Edit attribution window' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Attribution window (days)' })
+  await expectAccessible()
+  await dialog.getByRole('textbox', { name: /Attribution window/ }).fill('7')
+  await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect
-    .poll(() => bodies)
-    .toEqual(['{"reportingCurrency":null,"attributionWindowDays":7,"revision":1}'])
+    .element(settingOf(screen, 'Attribution window (days)').getByText('7'))
+    .toBeInTheDocument()
+  expect(bodies).toEqual([{ reportingCurrency: null, attributionWindowDays: 7, revision: 1 }])
 })
 
-test('without revenue:configure both values show and do not change', async () => {
+test('without revenue:configure both values show as text', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace([])] }),
     handleSiteWorkspacesGetRevenueSettings({
@@ -89,30 +117,35 @@ test('without revenue:configure both values show and do not change', async () =>
   )
   const { screen } = await renderWithRouter(<RevenueSettingsSection workspace={workspace([])} />)
 
-  const currency = screen.getByRole('combobox', { name: 'Reporting currency' })
-  await expect.element(currency).toHaveValue('USD')
-  await expect.element(currency).toBeDisabled()
-  const window = screen.getByRole('textbox', { name: /Attribution window/ })
-  await expect.element(window).toHaveValue('9')
-  await expect.element(window).toBeDisabled()
-  await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Reporting currency').getByText('USD')).toBeInTheDocument()
+  await expect
+    .element(settingOf(screen, 'Attribution window (days)').getByText('9'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
 })
 
-test('says why when the server refuses the currency', async () => {
+test('says why when the server refuses the currency, and keeps the modal open', async () => {
   worker.use(
     handleSiteWorkspacesList({ body: [workspace(['revenue:configure'])] }),
     handleSiteWorkspacesGetRevenueSettings({ body: unset }),
     handleSiteWorkspacesUpdateRevenueSettings(() =>
-      problem(422, { title: 'unknown currency: use an ISO 4217 code such as EUR' }),
+      problem(422, {
+        title: 'Validation failed',
+        errors: { reportingCurrency: ['unknown currency: use an ISO 4217 code such as EUR'] },
+      }),
     ),
   )
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
   )
 
-  await screen.getByRole('combobox', { name: 'Reporting currency' }).fill('EUR')
+  await screen.getByRole('button', { name: 'Edit reporting currency' }).click()
+  const dialog = screen.getByRole('dialog')
+  const currency = dialog.getByRole('combobox', { name: 'Reporting currency' })
+  await currency.fill('EUR')
   await screen.getByRole('option', { name: 'EUR' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
+  await dialog.getByRole('button', { name: 'Save' }).click()
 
-  await expect.element(screen.getByText(/unknown currency/)).toBeInTheDocument()
+  await expect.element(currency).toHaveAccessibleDescription(/unknown currency/)
+  await expect.element(dialog).toBeInTheDocument()
 })

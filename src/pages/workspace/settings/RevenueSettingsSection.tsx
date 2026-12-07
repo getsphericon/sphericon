@@ -1,4 +1,4 @@
-import { Button, Fieldset, Group, Stack, Title } from '@mantine/core'
+import { Stack, Title } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -21,6 +21,7 @@ import {
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
+import { Setting, SettingActions } from './Setting.tsx'
 
 // The bounds the contract declares, read off its generated schema.
 const WINDOW_DAYS = boundsOf(zAttributionWindowDays)
@@ -30,9 +31,19 @@ const CURRENCIES = Intl.supportedValuesOf('currency')
 // Reporting currency not chosen yet is null, which the update keeps as it is.
 type RevenueValues = z.input<typeof zSiteUpdateRevenueSettingsInput>
 
-function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
+// The Reporting currency or the Attribution window, each a setting of its own: the update sends the
+// settings as read with the one changed (ADR 0206), so the other goes back as it was.
+function RevenueForm({
+  workspaceId,
+  part,
+  onClose,
+}: {
+  workspaceId: string
+  part: 'reportingCurrency' | 'attributionWindowDays'
+  onClose: () => void
+}) {
   const { t } = useTranslation()
-  const path = { workspaceId: workspace.id }
+  const path = { workspaceId }
   const { data } = useSuspenseQuery(siteWorkspacesGetRevenueSettingsOptions({ path }))
   const values: RevenueValues = data
   const form = useAppForm({
@@ -45,7 +56,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
     successMessage: t(($) => $.settings.saved),
     errorTitle: t(($) => $.settings.revenue.errorTitle),
     form,
-    onDone: (saved) => form.reset(saved),
+    onDone: onClose,
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   function save(value: RevenueValues) {
@@ -53,14 +64,12 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-  // An Owner or Admin edits them; a Member sees them read-only (the server refuses a Member).
-  const canEdit = can(workspace, 'revenue:configure')
 
   return (
     <>
       <SaveForm form={form} pending={mutation.isPending}>
-        <Fieldset variant="unstyled" disabled={!canEdit}>
-          <Stack maw={420}>
+        <Stack>
+          {part === 'reportingCurrency' ? (
             <form.AppField name="reportingCurrency">
               {(field) => (
                 <field.SelectField
@@ -73,6 +82,7 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
                 />
               )}
             </form.AppField>
+          ) : (
             <form.AppField name="attributionWindowDays">
               {(field) => (
                 <field.NumberField
@@ -83,22 +93,50 @@ function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
                   allowDecimal={false}
                   allowNegative={false}
                   clampBehavior="strict"
+                  data-autofocus
                 />
               )}
             </form.AppField>
-            {canEdit && (
-              <Group justify="flex-end">
-                <Button type="submit" loading={mutation.isPending}>
-                  {t(($) => $.actions.save)}
-                </Button>
-              </Group>
-            )}
-          </Stack>
-        </Fieldset>
+          )}
+          <SettingActions onCancel={onClose} pending={mutation.isPending} />
+        </Stack>
       </SaveForm>
       {/* A pending Save carries the changes: leaving then loses nothing. */}
       <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
     </>
+  )
+}
+
+function RevenueSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
+  const workspaceId = workspace.id
+  const { data } = useSuspenseQuery(
+    siteWorkspacesGetRevenueSettingsOptions({ path: { workspaceId } }),
+  )
+  // An Owner or Admin changes them; a Member reads them (the server refuses a Member).
+  const canEdit = can(workspace, 'revenue:configure')
+  const errorTitle = t(($) => $.settings.revenue.loadError)
+  return (
+    <Stack>
+      <Setting
+        label={t(($) => $.settings.revenue.currencyLabel)}
+        value={data.reportingCurrency}
+        editLabel={canEdit ? t(($) => $.settings.revenue.editCurrency) : undefined}
+        errorTitle={errorTitle}
+        renderForm={(close) => (
+          <RevenueForm workspaceId={workspaceId} part="reportingCurrency" onClose={close} />
+        )}
+      />
+      <Setting
+        label={t(($) => $.settings.revenue.windowLabel)}
+        value={data.attributionWindowDays}
+        editLabel={canEdit ? t(($) => $.settings.revenue.editWindow) : undefined}
+        errorTitle={errorTitle}
+        renderForm={(close) => (
+          <RevenueForm workspaceId={workspaceId} part="attributionWindowDays" onClose={close} />
+        )}
+      />
+    </Stack>
   )
 }
 

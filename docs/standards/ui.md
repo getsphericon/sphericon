@@ -450,10 +450,6 @@ A departure from Cloudscape, which edits a container's several properties in one
 page is a list of settings that do not depend on one another, so each is edited alone and its
 modal asks nothing the person did not mean to change.
 
-**Target** ([#2264](https://github.com/getsphericon/sphericon/issues/2264)): the General and Revenue
-settings, the confirmation email and a Tracking domain's first host save their forms in place;
-Sending rules and Link identity open their modal from a Change button, which becomes the pencil.
-
 ## Checklists
 
 An editor whose content is delivered (a Broadcast) shows its settings above the content as a
