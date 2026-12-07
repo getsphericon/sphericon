@@ -92,7 +92,7 @@ func TestCheckUnsubscribedEverything(t *testing.T) {
 
 func TestCheckUnsubscribedFromOneSourceOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	src := sendingsource.Automation(7)
+	src := sendingsource.Automation(fixtures.AutomationTyrellMatrixID)
 
 	fromSource := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixUnsubAutomationEmail, eligibility.Marketing(src))
 	assert.Equal(t, skipreason.UnsubscribedSource, fromSource.Reason)
@@ -202,7 +202,7 @@ func TestPredicateAndCheckAgree(t *testing.T) {
 		"gate off, broadcasts": {fixtures.TyrellID, eligibility.Marketing(sendingsource.Broadcasts()), []string{
 			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubAutomationEmail, fixtures.TyrellMatrixConfirmedEmail,
 		}},
-		"gate off, automation": {fixtures.TyrellID, eligibility.Marketing(sendingsource.Automation(7)), []string{
+		"gate off, automation": {fixtures.TyrellID, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationTyrellMatrixID)), []string{
 			fixtures.TyrellMatrixCleanEmail, fixtures.TyrellMatrixUnsubBroadcastsEmail, fixtures.TyrellMatrixConfirmedEmail,
 		}},
 		"gate on, transactional": {fixtures.LumonID, eligibility.Transactional(), []string{
@@ -210,7 +210,7 @@ func TestPredicateAndCheckAgree(t *testing.T) {
 			fixtures.LumonMatrixUnsubAutomationEmail, fixtures.LumonMatrixConfirmedEmail,
 		}},
 		"gate on, broadcasts": {fixtures.LumonID, eligibility.Marketing(sendingsource.Broadcasts()), []string{fixtures.LumonMatrixConfirmedEmail}},
-		"gate on, automation": {fixtures.LumonID, eligibility.Marketing(sendingsource.Automation(7)), []string{fixtures.LumonMatrixConfirmedEmail}},
+		"gate on, automation": {fixtures.LumonID, eligibility.Marketing(sendingsource.Automation(fixtures.AutomationLumonMatrixID)), []string{fixtures.LumonMatrixConfirmedEmail}},
 	} {
 		byCheck, byPredicate := matrixEligibility(t, env, tc.ws, tc.mode)
 		assert.ElementsMatch(t, tc.want, byCheck, "%s: point Check", name)

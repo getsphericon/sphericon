@@ -40,7 +40,8 @@ var noBroadcast = siteapi.NilSiteEventBroadcastReference{Null: true}
 
 // The feed names what each Event's row is about as the Workspace has it now: the Tag (whatever the
 // case the change recorded) and the Custom field, by what the Event recorded once they are gone,
-// and the Automation and the Broadcast, archived or not, the Broadcast with its Channel.
+// and the Automation and the Broadcast, archived or not, the Broadcast with its Channel: an
+// archived Automation is named by an Enrollment and by an opt-out of its source alike.
 func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -72,6 +73,8 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 		of(fixtures.EventFieldChangedGoneFieldID))
 	assert.Equal(t, named{Tag: none, CustomField: none, Automation: reference(fixtures.AutomationArchivedID, fixtures.AutomationArchivedName), Broadcast: noBroadcast},
 		of(fixtures.EventEnrolledArchivedAutomationID))
+	assert.Equal(t, named{Tag: none, CustomField: none, Automation: reference(fixtures.AutomationArchivedID, fixtures.AutomationArchivedName), Broadcast: noBroadcast},
+		of(fixtures.EventUnsubscribedArchivedAutomationID))
 	assert.Equal(t, named{Tag: none, CustomField: none, Automation: none, Broadcast: broadcastReference(fixtures.BroadcastSentID, fixtures.BroadcastSentName, siteapi.BroadcastChannelEmail)},
 		of(fixtures.EventOpenedSentBroadcastID))
 	assert.Equal(t, named{Tag: none, CustomField: none, Automation: none, Broadcast: broadcastReference(fixtures.BroadcastSmsSentID, fixtures.BroadcastSmsSentName, siteapi.BroadcastChannelSMS)},
